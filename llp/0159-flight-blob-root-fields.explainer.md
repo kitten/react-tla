@@ -229,8 +229,7 @@ The input block of `β` can come before or after any block of any
 handle, any other Promise retry block, any other input block, and any
 `C`. Two Blob retries can share one batch, also with Promise retries,
 and then run in ping order. This LLP does not claim that every order
-that satisfies O1–O4 is realizable. The source argument considers every
-completing trace, because it uses only O1–O4.
+that satisfies O1–O4 is realizable. The proposed extension uses only O1–O4 as its ordering premises.
 
 ### B4: Isolation
 
@@ -291,8 +290,8 @@ definition tokens of `β`, at the long-text and binary sites
 (`Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`),
 once each, because the retry runs once. No other step reserves for a
-new key. So the token sum of LLP 0134 B8 holds under every
-interleaving of jobs, retries and read steps.
+new key. The proposed LLP 0134 B8 token sum would use these charges across
+interleavings of jobs, retries and read steps.
 
 **IDs.** Let `A0` be the ID bound of the base input: `AM`, `AX` or
 `AB` of its class. Let `hβ` be one if the type of `β` takes the
@@ -303,7 +302,7 @@ Promise-result fields. The maximum ID is
 
 with the sum over the new Blobs. Require `AR ≤ 2^31 - 1` and the
 length bounds of LLP 0128 B3, so every row ID is a lowercase hex
-number of at most eight digits, and LLP 0100 frames every row. The ID
+number of at most eight digits, which is the source-side ID premise of the proposed LLP 0100 framing. The ID
 of a handle need not be `si = i`, because the root walk can reserve a
 `b` or a `q` before it. No step of the explanation uses which ID a role gets.
 
@@ -333,15 +332,15 @@ payload, and the model at `b` follows it in the same block.
 **Projection.** Remove every row that is not of a handle `i` or of a
 Blob of handle `i`. The result is the projection of LLP 0158 B5 for the
 base input, because the new rows are at the new IDs `q` and `b` only,
-and the root row is not in the projection. So the per-handle results
-of the base class apply.
+and the root row is not in the projection. This is the proposed projection for transferring the per-handle
+results of the base class.
 
 ### B6: Client routing, rank composition and the late root grant
 
 Prose-only. All IDs are distinct (B5), so no new row has the ID of a
 handle. The rows of an input block route by ID to the response chunks
-(LLP 0158 B6). So each controller sees the rows of the base input, and
-its lemmas hold for the rows it sees.
+(LLP 0158 B6). The proposed controller transfer uses the base-input rows at
+that controller.
 
 **Installation.** The part and type IDs occur only in the model at
 `b`, which follows them in its block. So each definition installs
@@ -359,8 +358,8 @@ read the result of `p`: `$@` returns the chunk of `q` and adds no
 dependency
 (`Source packages/react-client/src/ReactFlightClient.js:3082@f732f2ad70f3`),
 as for every strong Promise handle of LLP 0134 B8. The new nodes have
-no edge to a handle, to another part or to `R`, so the graph stays a
-finite DAG and the rank induction of LLP 0134 B8 holds.
+no edge to a handle, to another part or to `R`. These are the
+proposed finite DAG premises for transferring LLP 0134 B8.
 
 **The late root grant.** `$B` calls `getOutlinedModel` with
 `createBlob`
@@ -418,21 +417,19 @@ zero at the parse, the root completes in that parse. In the fill
 form, this needs no direct field, and it is the root release of the
 base class, in the dispatch of row 0. In the subscription form, the root
 completes in the call of the program. This is the release of
-LLP 0158 B13 with the root in place of the outline `u`. The order of
-the rows at the `b` changes which row completes the root, not the
-value.
+LLP 0158 B13 with the root in place of the outline `u` in the
+proposed transfer. That comparison needs the same root value when
+different orders of `b` rows change which row completes it.
 
 **Effect on the handles.** The program can make a call on a handle
 only after it observes the root. A late root grant removes the
 schedules in which a call comes before the dispatch of the last
 missing `b`. It adds no row to a controller and no call between the
-steps of a controller. The lemmas of LLP 0156 B6, LLP 0157 B4 and
-LLP 0158 B6 hold at every step boundary, for every interleaving of
-calls with row dispatch. They also hold when every row of a handle and
-its `C` come before the first call: the fast path after the latch for
-a single-shot handle (LLP 0156 B6), and a factory call after `C` or
-EOF for an `X` (LLP 0157 B1 item 5). So they hold for the remaining
-schedules. The rows of a handle that arrive while the
+steps of a controller. The proposed transfer of LLP 0156 B6,
+LLP 0157 B4 and LLP 0158 B6 covers interleavings at step boundaries.
+It would need the case in which every row and `C` precede the first
+call, using the single-shot fast path after the latch (LLP 0156 B6)
+or the factory call after `C` or EOF for an `X` (LLP 0157 B1 item 5). The rows of a handle that arrive while the
 root is blocked stay in its controller.
 
 **Promise results.** The row at `q` holds the marker of `b`, and it
@@ -473,13 +470,14 @@ comparison remains open beyond the recorded finite profiles.
 Prose-only. Assume the service of the base class and, for each new
 Blob, the service of every read step, its ping and its batch, and for
 each Promise-result field the fulfillment of `p`, its ping and its
-batch. Each list is finite, so each task is pinged, retried and
-written. By B5 the response does not close before that. Under complete
-FIFO delivery every row reaches the client. Each missing `b` then
-arrives, so the root is granted and every subscribed Promise result is
-granted (B6). After the root grant the service of the base class
-gives every call its outcome. Complete receipt alone gives no demand,
-and EOF grants nothing (LLP 0128 B5).
+batch. The proposed completion argument uses the finite read lists,
+the assumed pings and retries, and the B5 close accounting to target
+every owed write before close. Under complete FIFO delivery, each
+missing `b` would then arrive. The proposed transfer of B6 uses that
+arrival to grant the root and each subscribed Promise result. Serving
+each call after the root grant additionally needs the base service
+premise. Complete receipt alone gives no demand, and EOF grants
+nothing (LLP 0128 B5).
 
 ### B9: The ledger flag bridge
 
@@ -1326,14 +1324,14 @@ at index 0 of its pair, not a slot key.
   a new chunk comes from its own holder, and each new row affects only
   new chunks and its holder chunk.
 
-So B4 holds with these keys added.
+The proposed B4 extension applies the isolation cases to these keys.
 
 **Tokens, IDs and debt.** Each `κ` spends one collection token of
 LLP 0134 B8, once, at its one visit, in the root job or in the retry
 of `q`. The identity table makes the first visit of any walk spend the
 token, and no second visit occurs. Each container, list and pair
-reserves nothing. Each Blob reserves as in B5. So the bound of B13
-holds,
+reserves nothing. Each Blob reserves as in B5. The candidate accounting
+therefore uses the B13 expression
 
 `AR = A0 + nP + nC + Σβ (1 + mβ + hβ)`,
 
@@ -1438,17 +1436,18 @@ blocked at that parse. It has no base dependency, because `U` holds
 only containers, Blobs and collections. If the count is zero, the
 group completes in its parse: in the fill of its row or in the call of
 the program at a subscription. Otherwise it completes in the dispatch
-of the last missing row at some `b` of `U` or of its lists. The order
-of these rows changes which row completes a group, not its value.
+of the last missing row at some `b` of `U` or of its lists. The
+proposed comparison requires that changing the row responsible for
+completion still yields the same completed value.
 
 **One construction.** The marker of each `L` occurs once, at one slot
 of its holder row, and the holder row is parsed once. So
 `getOutlinedModel` runs once for `L`. It calls the mapper inline only
 when `L` is complete, and otherwise it adds one reference. Chunk `L`
 leaves the blocked state once (2041), so that reference is woken once.
-So each collection is constructed exactly once, and never with a
-placeholder. The row at `L` is parsed once, so each Blob of a list is
-made once. Each Blob of `U` outside a list is made once (B12).
+The candidate construction rule needs one construction per collection
+with no placeholder, and one Blob per marker. Its source cases are one
+parse of `L` and the proposed B12 transfer for Blobs outside a list.
 
 **Observation.** For a nested field `f`, the decoded root has `f` as an
 own field. Its value is a fresh client container with the shape of
@@ -1464,20 +1463,19 @@ and the placeholders are not observed. The proposed extension of B7 uses these a
 from each `p` to the top of its tree and from each container to each of
 its children, and for each `κ` the edges of B13. No new node has an
 edge to a handle, to a node of another tree, to the base input or to
-`R`. So the joint graph stays a finite DAG, and the rank induction
-of LLP 0134 B8 holds.
+`R`. The proposed rank uses those edges to extend the finite DAG
+argument of LLP 0134 B8 to the joint graph.
 
 **Effect on the handles.** As in B6, B12 and B13. A holder group can
 complete later, and a later grant only removes the schedules in which
-a call comes before it. So the lemmas of LLP 0156 B6, LLP 0157 B4 and
-LLP 0158 B6 hold.
+a call comes before it. The proposed comparison uses this restriction
+to transfer LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
 
-**Service.** B8 holds for each Blob of each tree and each list. After
-every missing `b` arrives, each list group completes, then the root
-group is granted, and each Promise group of a subscribed Promise is
-granted.
+**Service.** The proposed B8 extension follows each subscribed
+group's missing `b` rows through its list dependencies to the grants
+of the root group and each subscribed Promise group.
 
-**Ledger flag.** B9 holds with these additions, in the pinned build
+**Ledger flag.** The proposed B9 extension uses these additions in the pinned build
 with the flag on and the premise of B1 item 6:
 
 1. **Creators.** As in the table above. Each creator read writes only
@@ -1496,9 +1494,9 @@ with the flag on and the premise of B1 item 6:
 4. **Client.** `$Q`, `$W`, `$B` and `$@` take their own cases. None is a
    ledger tag or `$y`.
 
-Each step keeps `J1`–`J6` of LLP 0156 B12. So the flag adds no ID,
-pending unit, row, wait or service dependency, and the client gets the
-word of the ledger-off build.
+The candidate flag bridge needs each case to preserve `J1`–`J6` of
+LLP 0156 B12 and targets the ledger-off word, with no additional ID,
+pending unit, row, wait or service dependency.
 
 **Joint root and mixed base dependencies.** By item 5 each node of `U`
 is reached only by the root walk, the retry of its own `q` and the
@@ -1511,10 +1509,10 @@ released by its own base writer, as in the base class. The new rows
 release only new dependencies. No step of the explanation reads a row, key
 or controller of a handle.
 
-**Claim.** B2–B9 hold for `MRT`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7 and the additions of
-B12, B13 and this section.
+**Proposed transfer.** The open B2–B9 extension targets the B7
+observation with the additions of B12, B13 and this section for
+`MRT`, both in the pinned build with the ledger flag on and no
+authored ledger use and in the ledger-off profile of LLP 0134.
 
 **Beyond B14.** Each case is outside `MRT`. The second part names its
 first missing premise.
@@ -1570,9 +1568,9 @@ of two kinds:
 | Collection at the end of a path | 0 or `q` | record key or array index | `L` | B14 |
 | Whole-result collection | `q` | empty key | `L` | B17 |
 
-B19 extends the table to every use in a fresh tree of its grammar,
-with a holder 0, `q` or `L` at any position, and shows U1–U4 for
-each such use.
+B19 proposes extending the table to fresh trees of its grammar,
+with holder 0, `q` or `L` at any position. The transfer needs U1–U4
+for each additional use.
 
 The class premises give these facts for each admitted use:
 
@@ -1595,7 +1593,7 @@ The class premises give these facts for each admitted use:
   parse ends with no dependency and makes the Blob (2902,
   LLP 0128 B4). A list holds only uses of the row "Blob of a list".
 
-Under U1–U4 these claims hold.
+Under U1–U4 the proposed correspondence uses these client cases.
 
 1. **Inline.** If `t` is a recipe whose parse ends with no dependency,
    `getOutlinedModel` initializes it in a nested parse with its own
@@ -1630,10 +1628,9 @@ Under U1–U4 these claims hold.
    its row, which has the reference as a listener (1014). For `L` it is
    the removal of its last dependency (2041, 2016). Each runs in the
    dispatch of a row. A parse runs no release: it is synchronous, and
-   it initializes only recipe targets, which have no listeners. This
-   holds also for a parse that a `then` call of a program listener
-   starts inside a row dispatch. So no release runs inside the parse
-   of `H`.
+   it initializes only recipe targets, which have no listeners. The candidate transfer uses the same condition when a program
+   listener starts a parse by calling `then` inside a row dispatch.
+   The resulting obligation excludes releases during the parse of `H`.
    `wakeChunk` calls `fulfillReference` for the reference (723, 2083).
    With the empty path and no lazy wrapper, it runs the mapper once on
    the value of `t`. Then:
@@ -1664,9 +1661,9 @@ Under U1–U4 these claims hold.
    (785), at a subscription in the `then` call (325), and at a release
    through `wakeChunk` (2016, 723). If `H` is blocked at the end of a
    fill-form parse, its listeners stay on `H` (785) until the release.
-   So no listener receives a placeholder, and each delivery is inside
-   one row dispatch or one call of the program, at a step boundary of
-   every controller (B6). A blocked list `L` has one listener, the
+   The proposed delivery rule excludes placeholders and places each
+   delivery inside one row dispatch or one call of the program, at a
+   step boundary of every controller (B6). A blocked list `L` has one listener, the
    reference of its holder, so the delivery of `L` is the release of
    claim 5 for the use of `L` in its holder.
    [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md) describes
@@ -1677,10 +1674,9 @@ Under U1–U4 these claims hold.
    Each ID has one model row (B5). `resolveModelChunk` initializes
    only a pending chunk (1014), and `initializeChunkIfUnblocked` only a
    blocked one (2041). After that, `t` holds its value, not its
-   listeners, so the reference is woken at most once. So each Blob,
-   Map and Set of an admitted use is allocated exactly once. A list
-   mapper runs only when the list group has no dependency, so a
-   collection never holds a placeholder.
+   listeners, so the reference is woken at most once. The proposed construction rule requires exactly one allocation
+   per admitted Blob, Map or Set use. It requires the list mapper to
+   run on a dependency-free list, excluding placeholders.
 
 **Dependency counts.** Each use adds at most one dependency to the
 group of its holder. A Blob use adds one if its model at `b` is
@@ -1693,8 +1689,8 @@ It reads no row, key or controller of a handle.
 ### B16: The synchronous outline frame at admitted sites
 
 Prose-only. B13, B14 and B17 use one server lemma for the outline of
-a collection `κ` that satisfies items 2–5 of B13. It holds only at
-these admitted sites:
+a collection `κ` that satisfies items 2–5 of B13. The proposed
+correspondence is limited to these admitted sites:
 
 | Site | Walk that reaches `κ` | Running unit | `modelRoot` at `κ` | Section |
 |---|---|---|---|---|
@@ -1703,7 +1699,7 @@ these admitted sites:
 | S3 | second walk of the retry of `q`, at the end of a path | unit of `q` | `null` | B14 |
 | S4 | first render of the retry of `q`, as the whole result | unit of `q` | `κ` | B17 |
 
-At each site these steps hold.
+The proposed transfer at each site uses these source steps.
 
 1. **Synchronous frame.** `outlineModel`
    (`Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`)
@@ -1733,9 +1729,9 @@ The lemma is not claimed for other sites: an outline inside the retry
 of another list, in an iterator job or a handle return, inside an
 element or a lazy value, in the retry of a Promise below a container,
 or during authored code. Each such site needs the facts of B18
-item N1. B19 gives them for the walks W1–W4 of a fresh tree, which
-include the retry of another list and the retry of a Promise at any
-position.
+item N1. B19 proposes the extension for walks W1–W4 of a fresh
+tree, including the retry of another list and the retry of a Promise
+at any position.
 
 ### B17: A collection as the whole result of a direct Promise
 
@@ -1775,13 +1771,13 @@ each `E` with its entry at `L`, each pair with its path entry below
 arrays and the windows. By item 3 they are fresh and belong to one
 field. The only hits of the new work are the two own-root hits of each
 `E` and the own root of each Blob retry. Other work meets no new key,
-and the IDs `q`, `L` and `b` are fresh (B5). So B4 holds with these
-keys added.
+and the IDs `q`, `L` and `b` are fresh (B5). These are the source
+cases for the proposed extension of B4.
 
 **Tokens, IDs and debt.** Each `κ` spends one collection token of
 LLP 0134 B8 at its one visit, in the retry of `q`. The list and the
-pairs reserve nothing, and each Blob reserves as in B5. So the bound
-`AR` of B13 holds, with `nP` counting each `p` of this section, `nC`
+pairs reserve nothing, and each Blob reserves as in B5. The proposed
+accounting uses `AR` of B13, with `nP` counting each `p` of this section, `nC`
 each `κ`, and the sum over each Blob of each `κ`. The lifetime pending
 count of B5 adds `nC` as in B13. Each Blob task holds one unit until
 its retry, so the response does not close while a Blob of `κ` is read.
@@ -1832,9 +1828,9 @@ no dependency (3082). So the shared root readiness of B14 is
 unchanged by these fields.
 
 **One construction.** The row at `q` is parsed once and holds one
-marker of `L`, so each `κ` is constructed exactly once and never with
-a placeholder. The row at `L` is parsed once, so each Blob of `E` is
-made once (B15 claim 7).
+marker of `L`. These are the cases for the proposed rule of one
+construction of `κ` with no placeholder and one allocation per
+Blob in `E` (B15 claim 7).
 
 **Observation.** For a whole-result field `f`, the value at `f` is a
 thenable that fulfills with a fresh client Map or Set with the
@@ -1845,17 +1841,18 @@ The proposed extension of B7 uses these additions to compare completed runs.
 
 **Rank.** Add a slot edge from `f` to `p`, a result edge from `p` to
 `κ`, and the edges of B13 for `κ`. No new node has an edge to a
-handle, another field, the base input or `R`. So the joint graph stays
-a finite DAG, and the rank induction of LLP 0134 B8 holds.
+handle, another field, the base input or `R`. This defines the
+candidate finite DAG rank for applying LLP 0134 B8.
 
 **Effect on the handles, and service.** The group of `q` is not the
 root group, and it completes only in a row dispatch or in a call of
-the program. So the lemmas of LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6
-hold, as in B6. B8 holds for each Blob of each `κ`. After every
-missing `b` arrives, each list completes, and each subscribed `q` is
-granted.
+the program in these source cases. The proposed handle transfer
+uses that boundary to apply LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
+The B8 extension targets completion of each list and a grant of each
+subscribed `q` after the missing `b` rows arrive.
 
-**Ledger flag.** B9 holds with these additions. The root unit is the
+**Ledger flag.** The proposed B9 extension uses these additions.
+The root unit is the
 creator of `q`, the unit of `q` is the creator of `L`, and the unit of
 `L` is the creator of each Blob task of `E` (B16 item 2). The outline
 is the collection frame of LLP 0156 B12 item 3, nested in the retry
@@ -1863,8 +1860,9 @@ frame of `q`. The miss of `κ` makes no ledger call, and `κ` gets no
 path entry. The two own-root hits of `E` and the own root of each Blob
 retry take the branch of the current root, with no call of
 `recordUnitReference` (5039). On the client, `$@`, `$Q`, `$W` and `$B`
-take their own cases, and none is a ledger tag or `$y`. Each step
-keeps `J1`–`J6` of LLP 0156 B12.
+take their own cases, and none is a ledger tag or `$y`. The
+proposed bridge needs preservation of `J1`–`J6` of LLP 0156 B12
+in each of these cases.
 
 **Joint root.** By item 3 each `p`, `κ` and Blob of `κ` is reached only
 by the root walk, the retry of its own `q` and the retry of its own
@@ -1872,10 +1870,10 @@ list. So they are part of the ordinary part of LLP 0156 B10 item 3,
 with no key that another walk meets. No step reads a row, key or
 controller of a handle.
 
-**Claim.** B2–B9 hold for `MRP`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7 and the additions of
-B12–B14 and this section.
+**Proposed transfer.** The open B2–B9 extension targets the B7
+observation with the additions of B12–B14 and this section for
+`MRP`, both in the pinned build with the ledger flag on and no
+authored ledger use and in the ledger-off profile of LLP 0134.
 
 **Beyond B17.** Each case is outside `MRP`. The second part names its
 first missing premise.
@@ -1923,12 +1921,12 @@ first missing premise in B10, B12–B14, B17 and B19.
   nested slot in its holder group or as an independent chunk, with its
   contribution to the count of its holder.
 
-The induction over these obligations is in B19.
+B19 explains a proposed induction over these obligations.
 
 ### B19: Recursive fresh trees
 
-Prose-only. This section gives one structural induction for the
-obligations N1–N7 of B18, for one grammar. A **fresh tree** is a value
+Prose-only. This section explains a proposed structural induction for the
+obligations N1–N7 of B18 for one grammar. A **fresh tree** is a value
 `V` of this grammar:
 
 `V ::= s | β | {k1: V1, …, kn: Vn} | [V1, …, Vn] | Map⟨(c1, V1), …, (cn, Vn)⟩ | Set⟨V1, …, Vn⟩ | Promise⟨W⟩`
@@ -1989,7 +1987,7 @@ that satisfies items 1–7. The premise on `Number` of item 5 is in B13
 item 4 for the number keys of `MRC`, `MRT` and `MRP`. The new fields
 of `MR` and `MRN` hold no number, so their results do not read
 `Number`. So `MRF` contains these classes under the premise of item 5,
-and this section repeats their results as cases of one induction.
+and this section includes them as cases of the proposed induction.
 
 **Chunk nodes and holders.** A Blob, a Map, a Set and a Promise are
 **chunk nodes**. A Blob has its Blob task `b`, a Map or Set its list
@@ -2136,13 +2134,12 @@ outside the short scalar domain. The render of `undefined` returns the
 `$undefined` marker (5283, 4079), and the render of a long string reserves a
 text row (4332). Neither case is proved here.
 
-The argument is an induction on the height of the frame nesting, which
-is finite because each tree is finite. A walk of kind W3 starts with
-`null` after its second own-root hit, and each nested frame in it ends
-with `null` by induction. So it ends with `null`. A scalar step and an
-empty container do not change `modelRoot`. By item 6 each walk visits
-each of its nodes once, and apart from the Promise results above, each
-node has one walk.
+The proposed induction uses the height of the frame nesting, which
+is finite for each tree. A walk of kind W3 starts with `null` after its
+second own-root hit. The inductive premise would preserve `null` across
+each nested frame exit, and the scalar and empty-container cases leave
+`modelRoot` unchanged. Item 6 is the identity premise for the proposed
+one-visit rule, with the Promise result cases above as exceptions.
 
 **N1: every outline site.** An outline runs at each visit of a Map or
 a Set. The visit is in a walk of kind W1, W2 or W3, or it is the
@@ -2158,7 +2155,7 @@ first render W4. The facts of N1 at each site are these:
 S1 and S2 of B16 are the row W1, S3 is the row W2 for a Promise held
 directly by a root field, and S4 is the row W4. The row W3 and the
 rows W2 and W4 for a Promise at any other position are the new sites.
-At each new site the five steps of B16 hold with the same argument: the
+The proposed transfer of B16 at the new sites uses the same source cases: the
 frame is synchronous, the creators are those below, the frame queues
 the row at `L` and ends with `null`, and the row at `L` precedes the
 holder row. A walk reads `modelRoot` only at a hit (B4 item 3). The
@@ -2204,8 +2201,8 @@ and its own task arrays, once each. So each lookup misses, except the
 own-root hits above, and these read only entries that the same task
 wrote. No path entry is read, and no path reference is written. The
 walks of the base input, of the handles and of the other fields reach
-no new node. The IDs `b`, `L` and `q` are fresh (B5). So B4 holds with
-these keys added.
+no new node. The IDs `b`, `L` and `q` are fresh (B5). These are
+the cases for the proposed isolation extension of B4.
 
 **Tokens, IDs and debt.** Each node is visited once, so each chunk
 node reserves once: a Blob its task and, in its retry, the
@@ -2214,11 +2211,12 @@ collection token of LLP 0134 B8, also when it is empty; a Promise its
 Promise task. Inline nodes, also empty ones, lists, pairs and short
 scalars reserve nothing. A short scalar is in none of the sets `P`,
 `B` and `L` of the LLP 0107 charge table: a string of it has fewer
-than 1024 units and takes no long-text branch (5265). So
+than 1024 units and takes no long-text branch (5265). The proposed
+accounting uses
 
 `AR = A0 + nP + nC + Σβ (1 + mβ + hβ)`
 
-holds with `nP` the number of all Promises, `nC` the number of all
+with `nP` the number of all Promises, `nC` the number of all
 Maps and Sets, and the sum over all Blobs of all new fields. The
 lifetime pending count of B5 adds `nP + nC + Σβ (1 + 2(mβ + hβ))`.
 Each row is queued in the job that makes its task or in the retry of
@@ -2258,8 +2256,7 @@ This LLP does not claim that each such order is realizable.
 
 **N3: uses.** A **use** is a marker `$B`, `$Q` or `$W` in the row of a
 holder `H` (0, `q` or `L`). A `$@` marker is not a use: it returns the
-Promise chunk and adds no dependency and no listener (3082). B15
-applies to each use with these readings:
+Promise chunk and adds no dependency and no listener (3082). the proposed B15 transfer uses these readings:
 
 - **Positions.** An ordinary slot at any depth of the inline nodes of
   the row: a field of `R`, a record key, an array index, a Set member
@@ -2275,8 +2272,8 @@ applies to each use with these readings:
   row at `L` precedes the row of `H` by P1, and delivery is FIFO, so
   chunk `L` is a recipe at the parse of `H`, never absent or pending.
 - **U4.** A model at `b` completes with no dependency (2902). The parse
-  of `L` is itself the parse of a holder whose uses satisfy U1–U4, by
-  induction on the height of the list nesting.
+  of `L` would itself be a holder parse with uses satisfying U1–U4.
+  The proposed induction uses the height of the list nesting.
 
 **Client: short scalars and empty containers.** `reviveModel` keeps a
 short scalar at its slot. A string that starts with `$` goes to
@@ -2303,15 +2300,13 @@ that parse with the decoded scalar.
 - the root adds its base dependencies (B6), and no other holder has a
   base dependency.
 
-The argument is by induction on the height of the list nesting, with B15
-claims 1–4 at each use. In particular, the parse of a list `L` ends
-with a dependency exactly when some Blob of its subtree is missing at
-that parse, where the subtree goes through inline nodes and inner
-lists but not through a Promise. So a list with no Blob in that
-subtree, such as an empty list or a list of short scalars, never
-waits. An inner list that waits adds one dependency to its
-outer list group, once, because its marker is read once. This is the
-second part of N3.
+The proposed induction uses the height of the list nesting and B15
+cases 1–4 at each use. It would count a dependency exactly when a
+Blob is missing below `L` through inline nodes or inner lists,
+stopping the subtree at a Promise. A list with no Blob in that
+subtree would then have no wait. The second part of N3 is the
+proposed one-dependency contribution from a waiting inner list to
+its outer list group, using one read of its marker.
 
 **Release chain.** The row at a missing `b` fills its slot and removes
 one dependency of its holder `L1` or of a holder 0 or `q` (B15 claim
@@ -2363,8 +2358,8 @@ field to each child node, a list edge from each Map or Set to each
 position of its list, a result edge from each Promise to its result,
 and for each Blob the owner node and edges of B6. Each tree is finite
 and acyclic, and no new node has an edge to a handle, another tree,
-the base input or `R`. So the joint graph stays a finite DAG, and the
-rank induction of LLP 0134 B8 holds. By U2 and because the program
+the base input or `R`. These restrictions motivate the proposed
+application of LLP 0134 B8 to the finite joint graph. By U2 and because the program
 does not run during a parse, no listener is added to a chunk during
 its own parse. So the cycle steps of 1232 and 785 do not run.
 
@@ -2385,12 +2380,13 @@ scalars and empty containers, or a row at `q` with a short scalar
 result. Otherwise it completes in the dispatch of the row at `b` whose release
 chain removes its last dependency, or, for the root, in the dispatch of
 a late writer of the base input. A Promise group exists only from the
-parse of `q`, in its fill or at the first `then`. The order of the rows
-at the `b` changes which row completes a group, not its value.
+parse of `q`, in its fill or at the first `then`. The proposed
+comparison requires the completed value to remain equal when the
+order of the `b` rows changes which row completes the group.
 
 **Once-only allocation.** Each marker is read once, in the one parse
-of its holder row. So by B15 claim 7 each Blob, Map and Set is made
-once, and no collection holds a placeholder. Each record and array,
+of its holder row. The proposed B15 transfer requires one allocation
+per Blob, Map or Set, with no placeholder in a constructed collection. Each record and array,
 also an empty one, is allocated once by the parse of its holder row. A
 short scalar is a value, not an allocation. Each Promise chunk is
 made once by `getChunk` for its ID (1966). Each Map and Set mapper
@@ -2420,15 +2416,15 @@ pairs, windows, placeholders and wrappers are not observed. The proposed extensi
 
 **Effect on the handles, and service.** Each group completes only in a
 row dispatch or in a call of the program. A later grant only removes
-the schedules in which a call comes before it. So the lemmas of
-LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6 hold. Assume the service of
-B8 for each read step, fulfillment, ping and batch. The number of
-tasks is finite, so each task is retried and its row written, and the
-response closes only after that (B5). After every missing `b` arrives,
-each list group completes, the root group is granted, and each
-subscribed Promise group is granted.
+the schedules in which a call comes before it. The proposed transfer
+uses this restriction to apply LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
+Assume the service of B8 for each read step, fulfillment, ping and
+batch. The proposed progress argument relies on the finite task
+count and B5 close accounting to target every retry and owed row.
+After arrival of the missing `b` rows, it targets completion of the
+lists and delivery to the root and subscribed Promise groups.
 
-**Ledger flag.** B9 holds with these additions, in the pinned build
+**Ledger flag.** The proposed B9 extension uses these additions in the pinned build
 with the flag on and the premise of B1 item 6:
 
 1. **Creators.** As in the table above. Each creator read writes only
@@ -2446,7 +2442,7 @@ with the flag on and the premise of B1 item 6:
 4. **Client.** `$Q`, `$W`, `$B` and `$@` take their own cases. None is a
    ledger tag or `$y`.
 
-Each step keeps `J1`–`J6` of LLP 0156 B12.
+The proposed bridge needs each case to preserve `J1`–`J6` of LLP 0156 B12.
 
 **Joint root.** By item 6 each node of a tree is reached only by the
 root walk, the retries of the Promises of its tree and the retries of
@@ -2454,10 +2450,11 @@ the lists of its tree. So each tree is part of the ordinary part of
 LLP 0156 B10 item 3, with no key that another walk meets. No step
 reads a row, key or controller of a handle.
 
-**Claim.** B2–B9 hold for `MRF`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7 and the additions of
-B12–B14, B17 and this section. N1–N7 of B18 are discharged for `MRF`.
+**Proposed transfer.** The open B2–B9 extension targets the B7
+observation with the additions of B12–B14, B17 and this section
+for `MRF`, both in the pinned build with the ledger flag on and no
+authored ledger use and in the ledger-off profile of LLP 0134. The
+source cases above explain the N1–N7 obligations of B18.
 
 **Beyond B19.** Each case is outside `MRF`. The second part names its
 first missing premise.
@@ -2557,9 +2554,7 @@ Any first unit is allowed, `$` included, and the string can end with
    the bound `H` of LLP 0107.
 
 Items 1–7 of B19 hold for the nodes of `MRL` with these changes. Each
-input of `MRF` is an input of `MRL` with `nT = 0`. So this section
-repeats the results of B19 as cases of one induction, with one more
-leaf step.
+input of `MRF` is an input of `MRL` with `nT = 0`. This section adds one leaf case to the proposed induction of B19.
 
 **Server: the long-text step.** Take a visit of a long text `ℓ` by a
 walk of kind W1–W3, with a parent `c` and a slot key `k`. Here `c` is
@@ -2616,8 +2611,8 @@ byte after the colon is `"`, so it is an untagged model row (B19, W4).
 A string left in `modelRoot` has no effect, as for a short scalar.
 
 The long-text step does not change `modelRoot` and makes no outline.
-So the walk lemma, the table of N1 and the creators of B19 hold for
-`MRL` as stated. The step reads only `c[k]`, the registry, the row
+The proposed transfer of the walk, N1 and creator cases of B19
+to `MRL` relies on this frame. The step reads only `c[k]`, the registry, the row
 size, the counters and the host byte length of `ℓ`.
 
 **Exact slot token.** The slot of `ℓ` is a key of the set `L` of the
@@ -2628,9 +2623,8 @@ a Map list. So a Map key is index 0 of its pair, a Map value is index 1
 of its pair, and a Set member is an index of `E`. Each slot is visited
 once: by B19 item 6 each container is walked once, and its walk visits
 each child slot once. The result slot of `q` is visited once, by W4,
-because a string result has no second walk. So each long-text slot
-consumes its own token once, and equal strings at two slots take two
-IDs. With B19,
+because a string result has no second walk. The proposed slot accounting charges one token per long-text slot
+and assigns two IDs to equal strings at two slots. With B19 it uses
 
 `AT = A0 + nP + nC + Σβ (1 + mβ + hβ) + nT`,
 
@@ -2675,15 +2669,13 @@ that visits its slot:
 - holder `q` with a long-text result: in W4, before the row at `q`
   (7813).
 
-So the pair of a slot precedes the row of its holder, and both are
-pushed in the same job. With P1 the order holds through nested
-outline frames: a pair of a slot of an inner list `L2` precedes the
+The proposed order puts the pair before its holder row in the same
+job. Its extension through nested outline frames uses P1: a pair of a slot of an inner list `L2` precedes the
 row at `L2`, which precedes the row of the outer list and then the
 row of its holder. In one job the regular queue holds the pairs at the
 visits of their slots and each list row at the end of its frame, which
 is the post-order of the frames. The reference `"$t"` occurs once, at
-the slot of `ℓ` in the row of its holder. So the pair precedes every
-row that names `t`.
+the slot of `ℓ` in the row of its holder. The proposed order requires the pair to precede each row that names `t`.
 
 **The pair under cuts.** On the server the regular loop writes a pair
 in one step: at the sentinel it writes the header and then the
@@ -2708,7 +2700,8 @@ to the writable as it is, which the host encodes as UTF-8 (item 4)
 (`Source packages/react-server/src/ReactServerStreamConfigNode.js:62@f732f2ad70f3`).
 So the content bytes are the UTF-8 bytes of `ℓ`, `Lℓ` of them.
 
-On the client every partition of the bytes gives the same rows. The
+The proposed client framing correspondence compares the rows
+across FIFO byte partitions. The
 row state reads the hex ID up to the colon, the tag `T`, which is a
 length tag, and the hex length up to the comma. It then reads exactly
 `Lℓ` bytes
@@ -2736,9 +2729,9 @@ Only the row of the holder names `t`, and it comes later. So no chunk
 exists at `t`, and `resolveText` makes chunk `t` `INITIALIZED` with
 `ℓ` and a `null` reason
 (`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
-So each text definition of `MRL` is installed before its first
-reader, the fact that LLP 0161 B1 states for the text definitions of
-`MRF` and that LLP 0161 B13 reads for `MRL`.
+The proposed readiness correspondence uses this source case to
+require installation before the first reader, extending the rules
+described by LLP 0161 B1 and B13.
 
 **Client: the text use.** The marker `"$t"` is read in the one parse
 of its holder row (U1 of B19). `reviveModel` sees a leading `$` and
@@ -2762,7 +2755,7 @@ long-text result is parsed in the fill or at the first `then`, as
 every row at `q`. Its parse makes no handler, so chunk `q` completes
 in that parse with `ℓ`.
 
-**N1–N7 for `MRL`.** Each obligation of B18 holds as in B19, with
+**N1–N7 for `MRL`.** The proposed transfer of B18 and B19 uses
 these readings for the long-text slots:
 
 - **N1.** The long-text step makes no outline, so the sites and the
@@ -2772,8 +2765,8 @@ these readings for the long-text slots:
   (P2).
 - **N3.** `"$t"` is not a use in the sense of B15: it adds no
   dependency and no listener, as `$@`. Chunk `t` is read once, in the
-  one parse of the holder, and it is never parsed. U1–U4 hold for the
-  uses of B19 with this marker added.
+  one parse of the holder, and it is never parsed. Transferring the B19 use cases would require
+  U1–U4 with this marker added.
 - **N4.** The slot keys are those of B19. A reference `"$t"` is at the
   empty key only in a row at `q` whose result is a long text, and it
   revives to a string. Each holder value is still a record, an array,
@@ -2790,12 +2783,12 @@ these readings for the long-text slots:
   marker reads an `INITIALIZED` definition, so it adds no dependency
   to the group of its holder.
 
-**Groups and readiness.** The group lemma of B19 holds with one more
-case: each `"$t"` adds no dependency. P4, FIFO delivery and the row
-state above give chunk `t` `INITIALIZED` at every parse of its holder,
-for every partition of the bytes and every flush cut. So the counts
-of the root group, each list group and each Promise group are those of
-B19 for the same Blob and list uses. A row whose slots hold only short
+**Groups and readiness.** The proposed B19 transfer adds the
+`"$t"` marker with no dependency. It requires P4, FIFO delivery
+and the framing correspondence to find `t` initialized at each
+holder parse across the admitted partitions and cuts. The proposed
+comparison then uses the same counts for the root, list and Promise
+groups with the same Blob and list uses. A row whose slots hold only short
 scalars, long texts and empty containers has a zero count, apart from
 the base dependencies of the root. A row at `q` with a long-text
 result completes in its parse.
@@ -2823,30 +2816,31 @@ distinct allocations (B19). The keys of each decoded Map are the
 authored keys, distinct by value, in the same order. Each key is fixed
 when `createMap` runs, because chunk `t` is `INITIALIZED` before the
 list parse (P4). A string key needs no equality certificate, unlike a
-node key (B13). The observation of B19 holds for `MRL` with this
-leaf rule added, and it is a composition with no new observation.
+node key (B13). The proposed `MRL` comparison adds this leaf rule to the B19
+observation.
 
-**Ledger flag.** B9 and the ledger flag paragraph of B19 hold. The
+**Ledger flag.** The proposed transfer uses the flag cases of B9
+and B19. The
 long-text step makes no ledger call and reads no unit (above). On the
 client the `T` row and the reference `"$t"` take no ledger case: `T` is
 not a ledger tag, and `$` followed by a hex digit is not `$y`
-(LLP 0148 B2 item 9, LLP 0151 B2). Each step keeps `J1`–`J6` of
+(LLP 0148 B2 item 9, LLP 0151 B2). The proposed extension needs preservation of `J1`–`J6` of
 LLP 0156 B12.
 
 **Isolation, service and the handles.** A string gets no dedupe entry
-and reads none. So the dedupe isolation of B19 holds with no new key,
+and reads none. The proposed B19 isolation transfer uses the absence of a new key,
 and no walk of the base input, a handle or another field reads a
 long-text slot. The IDs `t` are fresh (bound `AT`). A pair has no task,
 so it needs no service other than a flush, and the service of B8 and
 B19 writes every pair before close (debt above). The projection of B5
-removes every pair, because each pair is at a new ID. So the lemmas
-of LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6 hold.
+removes every pair, because each pair is at a new ID. That projection is the premise for the proposed transfer of
+LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
 
-**Claim.** B2–B9 hold for `MRL`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7 and the additions of
-B12–B14, B17, B19 and this section. N1–N7 of B18 are discharged for
-`MRL`.
+**Proposed transfer.** The open B2–B9 extension for `MRL` targets the
+B7 observation and the additions of
+B12–B14, B17, B19 and this section. It covers the pinned flag-on build without authored
+ledger use and the ledger-off profile of LLP 0134. The source cases
+above describe the N1–N7 obligations of B18.
 
 **Beyond B20.** Each case is outside `MRL`. The second part names its
 first missing premise.
@@ -2899,8 +2893,8 @@ production build, for every finite number of `undefined` slots. Let
 
 Items 1–7 of B19 and items 3–5 of B20 hold for the nodes and long
 texts of `MRU`. Each input of `MRL` is an input of `MRU` with no
-`undefined` slot. So this section repeats the results of B19 and B20
-as cases of one induction, with one more leaf step.
+`undefined` slot. This section adds one leaf case to the proposed induction of B19
+and B20.
 
 **Server: the `undefined` step.** Take a visit of a slot that holds
 `undefined` by a walk of kind W1–W3, with a parent `c` and a slot key
@@ -2949,13 +2943,13 @@ first byte after the colon is `"`, so it is an untagged model row
 the string left at 7778 have no effect, as for a short scalar.
 
 The `undefined` step does not change `modelRoot` within a walk and
-makes no outline. So the walk lemma, the table of N1, the creators
-and the dedupe isolation of B19 hold for `MRU` as stated, and the
-long-text step of B20 is not changed.
+makes no outline. The proposed transfer to `MRU` uses that frame for the walk, N1,
+creators and B19 isolation, and leaves the B20 long-text step
+outside the new cases.
 
 **Tokens, bound and debt.** `undefined` is in none of the sets `P`,
 `B` and `L` of the LLP 0107 charge table. So it is charged nothing at
-any position, and the bound `AT` of B20 holds with the same terms. The
+any position, so the proposed accounting uses the same terms of `AT` in B20. The
 lifetime pending count is that of B20. No term of the debt of
 LLP 0158 B5 changes. The IDs within a job are those of B20, because
 the step advances no counter.
@@ -2963,7 +2957,8 @@ the step advances no counter.
 **Publication.** The step adds no row and no pair. A row that holds
 `"$undefined"` is the row of the holder of the slot, queued in the
 same job and at the same place as for any other value at that slot.
-So P1–P4 of B19 and B20 hold for `MRU`, with the same rows and pairs.
+The proposed publication transfer to `MRU` uses P1–P4 with the
+same rows and pairs.
 The row at `q` with an `undefined` result is one row at `q`, as for a
 short scalar result.
 
@@ -3024,15 +3019,15 @@ resolve function calls it with `undefined`
 So the Promise group of `q` has a zero count, and chunk `q` completes
 in its parse.
 
-**N1–N7 for `MRU`.** Each obligation of B18 holds as in B19 and B20,
-with these readings for the `undefined` slots:
+**N1–N7 for `MRU`.** The proposed transfer of B18–B20 uses these
+readings for the `undefined` slots:
 
 - **N1.** The step makes no outline, so the sites and the table of N1
   are those of B19.
 - **N2.** `undefined` is not a Promise. An `undefined` Promise result
   is rendered in the retry of `q`, after the holder job ends (P2).
 - **N3.** `"$undefined"` is not a use in the sense of B15. It names no
-  chunk, so it adds no dependency and no listener. U1–U4 hold with
+  chunk, so it adds no dependency and no listener. The proposed use transfer needs U1–U4 with
   this marker added.
 - **N4.** The slot keys are those of B19. `"$undefined"` is at the
   empty key only in a row at `q` whose result is `undefined`. The
@@ -3048,8 +3043,8 @@ with these readings for the `undefined` slots:
 - **N7.** An `undefined` slot is inline in the row of its holder and
   adds no dependency to its group.
 
-**Groups and readiness.** The group lemma of B19 holds with one more
-case: each `"$undefined"` adds no dependency. So the counts of the root
+**Groups and readiness.** The proposed B19 transfer adds the
+`"$undefined"` case with no dependency. So the counts of the root
 group, each list group and each Promise group are those of B20 for the
 same Blob and list uses. A row whose slots hold only short scalars,
 long texts, `undefined` and empty containers has a zero count, apart
@@ -3065,9 +3060,9 @@ change. At EOF a chunk `q` with an `undefined` result is `INITIALIZED`
 with a `null` reason, so the EOF sweep does not change it (1539, 1553,
 1557). The step makes no other chunk.
 
-**Observation.** The certified observation of B19 and B20 holds for
-`MRU` with the LLP 0107 leaf rule for `undefined`, and it applies
-R-087 exactly as that ruling states:
+**Observation.** The proposed `MRU` comparison adds the LLP 0107
+leaf rule for `undefined` to B19 and B20 and uses R-087 at its
+record-field scope:
 
 - **Plain-record fields.** Each record of the trees and `R` is a plain
   record: its prototype is the unmodified `Object.prototype`, and its
@@ -3099,29 +3094,31 @@ R-087 exactly as that ruling states:
 
 R-087 is applied only at plain-record fields. It is not applied to
 array indices, collection lists, pairs, Map keys or values, Set
-members, Promise results or the order of rows. Two completed decodes
-of one input revive the same rows. So they delete the same fields and
-have equal decoded trees, with no projection between them. This
+members, Promise results or the order of rows. The proposed comparison needs each completed decode of one input
+to revive corresponding rows and delete the same fields, yielding
+equal decoded trees directly. This
 composes the observations of LLP 0107 and LLP 0112 B3, with R-087 at
 plain-record fields, and LLP 0117 B3, LLP 0128 B1 and LLP 0134 B1
 item 5. It adds no ruling and no observation.
 
-**Ledger flag.** B9 and the ledger flag paragraphs of B19 and B20
-hold. The step makes no ledger call and reads no unit (above). On the
+**Ledger flag.** The proposed transfer uses the flag cases of B9,
+B19 and B20. The step makes no ledger call and reads no unit (above). On the
 client `$undefined` takes its own case `u`, which is not the ledger
-case `$y`. Each step keeps `J1`–`J6` of LLP 0156 B12.
+case `$y`. The proposed extension needs preservation of `J1`–`J6`
+of LLP 0156 B12.
 
 **Isolation, service and the handles.** `undefined` gets no dedupe
-entry and reads none, so the dedupe isolation of B19 holds with no
-new key. The step adds no task and no row, so it needs no service. The
-projection of B5 does not change. So the lemmas of LLP 0156 B6,
-LLP 0157 B4 and LLP 0158 B6 hold.
+entry and reads none. The proposed B19 isolation uses the absence
+of a new key. The step adds no task and no row, so it needs no service. The
+projection of B5 does not change in this source case. The proposed
+transfer uses it to apply LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
 
-**Claim.** B2–B9 hold for `MRU`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7, the additions of
+**Proposed transfer.** The open B2–B9 extension for `MRU` targets the
+B7 observation, the additions of
 B12–B14, B17, B19 and B20, and the observation above with R-087 at
-plain-record fields only. N1–N7 of B18 are discharged for `MRU`.
+plain-record fields only. It covers the pinned flag-on build without authored
+ledger use and the ledger-off profile of LLP 0134. The source cases
+above describe the N1–N7 obligations of B18.
 
 **Beyond B21.** Each case is outside `MRU`. The second part names its
 first missing premise.
@@ -3186,9 +3183,7 @@ production build, for every finite number of special-number slots. Let
 
 Items 1–7 of B19, items 3–5 of B20 and items 1–4 of B21 hold for the
 nodes, long texts and `undefined` slots of `MRS`. Each input of `MRU`
-is an input of `MRS` with no special number. So this section repeats
-the results of B19–B21 as cases of one induction, with one more leaf
-step.
+is an input of `MRS` with no special number. This section adds a leaf case to the proposed induction of B19–B21.
 
 **Server: the special-number step.** Take a visit of a slot that holds
 a special number `z` by a walk of kind W1–W3, with a parent `c` and a
@@ -3249,9 +3244,9 @@ object at a hit (4776, 5015, 5039, B4 item 3). So the value `z` at
 7754 and the string left at 7778 have no effect, as for a short scalar.
 
 The step does not change `modelRoot` within a walk and makes no
-outline. So the walk lemma, the table of N1, the creators and the
-dedupe isolation of B19 hold for `MRS` as stated, and the steps of B20
-and B21 are not changed.
+outline. The proposed transfer to `MRS` uses that frame for the
+walk, N1, creators and B19 isolation. B20 and B21 describe the
+other leaf cases.
 
 **Tokens, bound and debt.** A special number is in none of the sets
 `P`, `B` and `L` of the LLP 0107 charge table. So it is charged
@@ -3262,8 +3257,7 @@ the step advances no counter.
 
 **Publication.** The step adds no row and no pair. A row that holds a
 marker is the row of the holder of the slot, queued in the same job
-and at the same place as for any other value at that slot. So P1–P4
-of B19 and B20 hold for `MRS`, with the same rows and pairs. The row at
+and at the same place as for any other value at that slot. The proposed P1–P4 transfer for `MRS` uses the same rows and pairs. The row at
 `q` with a special-number result is one row at `q`, as for a short
 scalar result.
 
@@ -3315,7 +3309,7 @@ function calls it with `z`
 So the Promise group of `q` has a zero count, and chunk `q` completes
 in its parse.
 
-**N1–N7 for `MRS`.** Each obligation of B18 holds as in B19–B21, with
+**N1–N7 for `MRS`.** The proposed transfer of B18 follows the cases of B19–B21, with
 these readings for the special numbers:
 
 - **N1.** The step makes no outline, so the sites and the table of N1
@@ -3340,8 +3334,7 @@ these readings for the special numbers:
 - **N7.** A special-number slot is inline in the row of its holder and
   adds no dependency to its group.
 
-**Groups and readiness.** The group lemma of B19 holds with one more
-case: each marker adds no dependency. So the counts of the root group,
+**Groups and readiness.** The proposed B19 transfer adds a marker case with no dependency. So the counts of the root group,
 each list group and each Promise group are those of B21 for the same
 Blob and list uses. A row whose slots hold only short scalars, long
 texts, `undefined`, special numbers and empty containers has a zero
@@ -3357,8 +3350,7 @@ change. At EOF a chunk `q` with a special-number result is
 `INITIALIZED` with a `null` reason, so the EOF sweep does not change it
 (1539, 1553, 1557). The step makes no other chunk.
 
-**Observation.** The certified observation of B19–B21 holds for `MRS`
-with the LLP 0107 leaf rule for numbers: SameValue. SameValue tells
+**Observation.** The proposed `MRS` comparison uses the observation of B19–B21 with the LLP 0107 leaf rule for numbers: SameValue. SameValue tells
 negative zero from `+0` and makes `NaN` equal to `NaN`, so the
 comparison is exact for each special number. Strict equality is not
 the rule: it would make negative zero equal to `+0` and `NaN` unequal
@@ -3381,29 +3373,29 @@ to itself.
   decodes to a thenable that fulfills with a SameValue value. No
   projection applies.
 
-Two completed decodes of one input revive the same rows by the same
-client cases. So they have equal decoded trees, with no projection
-between them, and each special number is SameValue in the two decodes.
+The proposed comparison needs corresponding row revival through the
+same client cases, yielding equal decoded trees directly. It compares
+each special number by SameValue.
 This composes the observations of LLP 0107 and LLP 0112 B3, with
 R-087 at plain-record fields as in B21, and LLP 0117 B3, LLP 0128 B1
 and LLP 0134 B1 item 5. It adds no ruling and no observation.
 
-**Ledger flag.** B9 and the ledger flag paragraphs of B19–B21 hold.
+**Ledger flag.** The proposed transfer uses the flag cases of B9 and B19–B21.
 The step makes no ledger call and reads no unit (above). On the client
 the markers take the cases `I`, `-` and `N`, which are not the ledger
-case `$y`. Each step keeps `J1`–`J6` of LLP 0156 B12.
+case `$y`. The proposed extension needs preservation of `J1`–`J6` of LLP 0156 B12.
 
 **Isolation, service and the handles.** A special number gets no
-dedupe entry and reads none, so the dedupe isolation of B19 holds with
-no new key. The step adds no task and no row, so it needs no service.
-The projection of B5 does not change. So the lemmas of LLP 0156 B6,
-LLP 0157 B4 and LLP 0158 B6 hold.
+dedupe entry and reads none, so the proposed B19 isolation transfer uses the absence of a new key. The step adds no task and no row, so it needs no service.
+The projection of B5 does not change. The proposed transfer uses this projection to apply LLP 0156 B6,
+LLP 0157 B4 and LLP 0158 B6.
 
-**Claim.** B2–B9 hold for `MRS`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7, the additions of
+**Proposed transfer.** The open B2–B9 extension for `MRS` targets the
+B7 observation, the additions of
 B12–B14, B17 and B19–B21, and the observation above with SameValue for
-each special number. N1–N7 of B18 are discharged for `MRS`.
+each special number. It covers the pinned flag-on build without authored
+ledger use and the ledger-off profile of LLP 0134. The source cases
+above describe the N1–N7 obligations of B18.
 
 **Beyond B22.** Each case is outside `MRS`. The second part names its
 first missing premise.
@@ -3484,9 +3476,8 @@ Let `MRK` be `MRS` with these changes:
 
 Items 1–4 of B22 hold for `MRK`, with item 1 above in place of the
 restriction of B22 item 2. Each input of `MRS` is an input of `MRK`
-with no special-number key or member. So this section repeats the
-results of B19–B22 as cases of one induction, with the special-number
-step at two more kinds of slot.
+with no special-number key or member. This section extends the proposed induction of B19–B22 with
+the special-number step at two more kinds of slot.
 
 **Server: keys and members.** Take a Map or a Set `κ` of a tree at a
 site of B16. `serializeMap` makes the list `E = Array.from(κ)`. The
@@ -3510,8 +3501,8 @@ and `serializeNumber` returns `$NaN`, `$Infinity` or `$-Infinity`
 of a Set list, because negative zero is never a key or a member. The
 step reserves nothing and adds no ID, row or pair. So the row at `L`
 holds the markers at these slots, and the tokens, the bound `AT`, the
-debt and the publication facts of B22 hold for `MRK` with the same
-terms.
+debt and publication cases of B22 supply the terms for the
+proposed `MRK` accounting.
 
 **Client: keys and members.** The row at `L` is parsed once (B13). The
 array branch of `reviveModel` revives each element of `E` and of each
@@ -3556,15 +3547,15 @@ B13 item 4. A key or a member never waits: it is a scalar, and only a
   no dedupe entry. It is in no alias class. The collection is one
   allocation, as in B13.
 
-**N1–N7 for `MRK`.** The readings of B22 hold. The step at a key or a
+**N1–N7 for `MRK`.** The proposed transfer uses the readings of B22. The step at a key or a
 member makes no outline (N1) and is not a Promise (N2). Its marker is
 not a use and names no chunk (N3). The slot keys are those of B19, and
 a key or member slot is not at the empty key (N4). It is charged
 nothing (N5), adds no node, edge or listener (N6), and is inline in
 the row at `L` with no dependency in the list group (N7).
 
-**Observation.** The observation of B22 holds for `MRK`, with these
-readings at the keys and members:
+**Observation.** The proposed `MRK` comparison extends B22 with
+these readings at the keys and members:
 
 - **Map keys.** Each decoded Map has the keys of the authored Map in
   the same order, and each special-number key is SameValue to the
@@ -3575,10 +3566,9 @@ readings at the keys and members:
 
 Exact key and member equality is SameValueZero in the domain of
 LLP 0117, and SameValue by the leaf rule of LLP 0107. With no negative
-zero among the keys and members, the two give the same result. Two
-completed decodes of one input revive the same rows by the same client
-cases and construct each collection once from the same list. So they
-have equal decoded trees, with no projection between them. This
+zero among the keys and members, the two give the same result. The proposed comparison needs corresponding row revival through the
+same client cases and one construction of each collection from the
+corresponding list, yielding equal decoded trees directly. This
 composes the observations of LLP 0107 and LLP 0117 B3, with R-087 at
 plain-record fields as in B21, and LLP 0128 B1 and LLP 0134 B1 item 5.
 It adds no ruling and no observation.
@@ -3588,11 +3578,11 @@ step at a key or a member is the step of B22 at another index of a
 list. It makes no ledger call, reads no unit, gets no dedupe entry and
 adds no task or row.
 
-**Claim.** B2–B9 hold for `MRK`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7, the additions of
-B12–B14, B17 and B19–B22, and the observation above. N1–N7 of B18 are
-discharged for `MRK`.
+**Proposed transfer.** The open B2–B9 extension for `MRK` targets the
+B7 observation, the additions of
+B12–B14, B17 and B19–B22, and the observation above. It covers the pinned flag-on build without authored
+ledger use and the ledger-off profile of LLP 0134. The source cases
+above describe the N1–N7 obligations of B18.
 
 **Beyond B23.** Each case is outside `MRK`. The second part names its
 first missing premise.
@@ -3655,8 +3645,7 @@ be `MRK` with these changes:
 
 Items 1–4 of B22 and items 1–3 of B23 hold for the nodes, long texts,
 `undefined` slots, special numbers, keys and members of `MRI`. Each
-input of `MRK` is an input of `MRI` with no BigInt. So this section
-repeats the results of B19–B23 as cases of one induction, with one more
+input of `MRK` is an input of `MRI` with no BigInt. The proposed extension adds to the source cases of B19–B23, with one more
 leaf step.
 
 **Language facts.** The specification gives these facts:
@@ -3747,9 +3736,8 @@ at 7754 and the string left at 7778 have no effect, as for a special
 number in B22.
 
 The step does not change `modelRoot` within a walk and makes no
-outline. So the walk lemma, the table of N1, the creators and the
-dedupe isolation of B19 hold for `MRI` as stated, and the steps of
-B20–B23 are not changed.
+outline. The proposed transfer for `MRI` uses the same walk, N1, creator and
+isolation cases of B19 and leaves B20–B23 outside the new cases.
 
 **Tokens, bound, size and debt.** A BigInt is in none of the sets `P`,
 `B` and `L` of the LLP 0107 charge table, which charges only Promises,
@@ -3765,8 +3753,7 @@ advances no counter.
 
 **Publication.** The step adds no row and no pair. A row that holds a
 marker is the row of the holder of the slot, queued in the same job
-and at the same place as for any other value at that slot. So P1–P4
-of B19 and B20 hold for `MRI`, with the same rows and pairs. The row at
+and at the same place as for any other value at that slot. The proposed P1–P4 transfer for `MRI` uses the same rows and pairs. The row at
 `q` with a BigInt result is one row at `q`, as for a short scalar
 result.
 
@@ -3816,7 +3803,7 @@ resolve function calls it with the BigInt
 So the Promise group of `q` has a zero count, and chunk `q` completes
 in its parse.
 
-**N1–N7 for `MRI`.** Each obligation of B18 holds as in B22, with the
+**N1–N7 for `MRI`.** The proposed transfer of B18 follows the cases of B22, with the
 BigInt step in place of the special-number step: it makes no outline
 (N1), is not a Promise (N2), and its marker is not a use and names no
 chunk (N3). It is at the empty key only in a row at `q` whose result
@@ -3825,8 +3812,7 @@ is a BigInt, which is not an element, so the element arm of
 identity in the walk (N5), adds no node, edge or listener (N6), and is
 inline in the row of its holder with no dependency in its group (N7).
 
-**Groups and readiness.** The group lemma of B19 holds with one more
-case: each marker adds no dependency. So the counts of the root group,
+**Groups and readiness.** The proposed B19 transfer adds a marker case with no dependency. So the counts of the root group,
 each list group and each Promise group are those of B23 for the same
 Blob and list uses. A row whose slots hold only short scalars, long
 texts, `undefined`, special numbers, BigInts and empty containers has
@@ -3843,8 +3829,7 @@ takes the forms of B19. At EOF a chunk `q` with a BigInt result is
 `INITIALIZED` with a `null` reason, so the EOF sweep does not change it
 (1539, 1553, 1557). The step makes no other chunk.
 
-**Observation.** The certified observation of B19–B23 holds for `MRI`
-with the LLP 0107 leaf rule for a BigInt: SameValue, which for two
+**Observation.** The proposed `MRI` comparison uses the observation of B19–B23 with the LLP 0107 leaf rule for a BigInt: SameValue, which for two
 BigInts is equality of the mathematical values (fact 3).
 
 - **Record fields.** Each decoded record has the authored own fields
@@ -3862,9 +3847,8 @@ BigInts is equality of the mathematical values (fact 3).
 - **Promise results.** A Promise whose result is a BigInt decodes to a
   thenable that fulfills with a SameValue value. No projection applies.
 
-Two completed decodes of one input revive the same rows by the same
-client cases. So they have equal decoded trees, with no projection
-between them. This composes the observations of LLP 0107 and LLP 0112
+The proposed comparison needs corresponding row revival through the
+same client cases, yielding equal decoded trees directly. This composes the observations of LLP 0107 and LLP 0112
 B3, with R-087 at plain-record fields as in B21, and LLP 0117 B3,
 LLP 0128 B1 and LLP 0134 B1 item 5. It adds no ruling and no
 observation.
@@ -3873,14 +3857,15 @@ observation.
 step makes no ledger call and reads no unit. On the client the marker
 takes case `n`, which is not the ledger case `$y`. A BigInt gets no
 dedupe entry and reads none. The step adds no task and no row, so it
-needs no service. The lemmas of LLP 0156 B6, LLP 0157 B4 and LLP 0158
-B6 hold.
+needs no service. The proposed transfer uses these source cases to apply LLP 0156 B6,
+LLP 0157 B4 and LLP 0158 B6.
 
-**Claim.** B2–B9 hold for `MRI`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7, the additions of
+**Proposed transfer.** The open B2–B9 extension for `MRI` targets the
+B7 observation, the additions of
 B12–B14, B17 and B19–B23, and the observation above with SameValue for
-each BigInt. N1–N7 of B18 are discharged for `MRI`.
+each BigInt. It covers the pinned flag-on build without authored
+ledger use and the ledger-off profile of LLP 0134. The source cases
+above describe the N1–N7 obligations of B18.
 
 **Beyond B24.** Each case is outside `MRI`. The second part names its
 first missing premise.
@@ -3934,9 +3919,8 @@ changes:
 Items 1–5 of B24 hold for `MRG`, with item 1 above in place of the
 restriction of B24 item 2. Items 2 and 3 of B23 hold for the keys and
 members that are not BigInts. Each input of `MRI` is an input of `MRG`
-with no BigInt key or member. So this section repeats the results of
-B19–B24 as cases of one induction, with the BigInt step of B24 at two
-more kinds of slot.
+with no BigInt key or member. This section extends the proposed induction of B19–B24 with
+the BigInt step of B24 at two more kinds of slot.
 
 **Server: keys and members.** Take a Map or a Set `κ` of a tree at a
 site of B16. `serializeMap` makes the list `E = Array.from(κ)`, whose
@@ -3962,8 +3946,8 @@ and the decimal text of `n`
 The step never reaches the string branch, so the marker is not escaped,
 not charged and not outlined. It reserves nothing and adds no ID, row
 or pair. So the row at `L` holds the markers at these slots, and the
-tokens, the bound `AT`, the debt and the publication facts of B24 hold
-for `MRG` with the same terms.
+tokens, `AT`, debt and publication cases of B24 supply the proposed
+`MRG` accounting.
 
 **Client: keys and members.** The row at `L` is parsed once (B13). The
 array branch of `reviveModel` revives each element of `E` and of each
@@ -4012,15 +3996,15 @@ B13 item 4. A key or a member never waits: it is a scalar, and only a
   dedupe entry. It is in no alias class. The collection is one
   allocation, as in B13.
 
-**N1–N7 for `MRG`.** The readings of B24 hold. The step at a key or a
+**N1–N7 for `MRG`.** The proposed transfer uses the readings of B24. The step at a key or a
 member makes no outline (N1) and is not a Promise (N2). Its marker is
 not a use and names no chunk (N3). The slot keys are those of B19, and
 a key or member slot is not at the empty key (N4). It is charged
 nothing (N5), adds no node, edge or listener (N6), and is inline in
 the row at `L` with no dependency in the list group (N7).
 
-**Observation.** The observation of B24 holds for `MRG`, with these
-readings at the keys and members:
+**Observation.** The proposed `MRG` comparison extends B24 with
+these readings at the keys and members:
 
 - **Map keys.** Each decoded Map has the keys of the authored Map in
   the same order, and each BigInt key is SameValue to the authored key.
@@ -4031,10 +4015,9 @@ readings at the keys and members:
 
 Exact key and member equality is SameValueZero in the domain of
 LLP 0117, and SameValue by the leaf rule of LLP 0107. For two BigInts
-both are `BigInt::equal`. Two completed decodes of one input revive
-the same rows by the same client cases and construct each collection
-once from the same list. So they have equal decoded trees, with no
-projection between them. This composes the observations of LLP 0107
+both are `BigInt::equal`. The proposed comparison needs corresponding row revival through the
+same client cases and one construction of each collection from the
+corresponding list, yielding equal decoded trees directly. This composes the observations of LLP 0107
 and LLP 0117 B3, with R-087 at plain-record fields as in B21, and
 LLP 0128 B1 and LLP 0134 B1 item 5. It adds no ruling and no
 observation.
@@ -4044,11 +4027,11 @@ step at a key or a member is the step of B24 at another index of a
 list. It makes no ledger call, reads no unit, gets no dedupe entry and
 adds no task or row.
 
-**Claim.** B2–B9 hold for `MRG`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7, the additions of
-B12–B14, B17 and B19–B24, and the observation above. N1–N7 of B18 are
-discharged for `MRG`.
+**Proposed transfer.** The open B2–B9 extension for `MRG` targets the
+B7 observation, the additions of
+B12–B14, B17 and B19–B24, and the observation above. It covers the pinned flag-on build without authored
+ledger use and the ledger-off profile of LLP 0134. The source cases
+above describe the N1–N7 obligations of B18.
 
 **Beyond B25.** Each case is outside `MRG`. The second part names its
 first missing premise.
@@ -4197,10 +4180,9 @@ bytes in either placement, with no escape or embedded LF
 Measure pressure on the actual rows, not on the rows with `null`.
 No Date reserves an ID or pending unit, adds a ledger reference,
 emits a pair, or introduces a tag or row; the root, list or Promise
-row keeps its existing charge. The publication order, creator
-relation, close debt and binary/text length bounds of B19–B25 still
-apply. B5 and LLP 0100 frame each resulting word independently under
-every complete cut, including pressure that cuts inside the marker.
+row keeps its existing charge. The proposed transfer uses the publication, creator, close-debt and
+length cases of B19–B25. The framing obligation under B5 and LLP 0100
+includes cuts inside the marker.
 
 **Revival and induction.** Case `D` returns
 `new Date(Date.parse(value.slice(2)))` directly, with no lookup,
@@ -4222,14 +4204,13 @@ is one client Date allocation per materialized new marker, retained
 by the slot or the initialized result, not a new allocation per grant,
 cut, or Map construction. It is not the authored object.
 
-In the induction of B19–B25 replace the terminal step at each of
-these positions by the corresponding step above. The other visits,
-ID reservations, reference fills, readiness ranks and release tests
-are unaffected. For a holder that waits on another slot, the Date
+The proposed induction replaces the terminal step at each of these
+positions by the corresponding step above, with the other visits, ID
+reservations, fills, readiness ranks and release tests as frame obligations. For a holder that waits on another slot, the Date
 is already in place and the fill only changes its own destination
-(B15). Completed observation extends B7 by native Date kind and
-finite epoch at each new slot, including each corresponding Map
-value, with the same key order, presence and sizes. The proposed observation compares each decoded epoch with the authored epoch in completed runs. No identity observation
+(B15). The proposed extension of B7 compares native Date kind and finite
+epoch at each new slot, including Map values, with the same key
+order, presence and sizes. The proposed observation compares each decoded epoch with the authored epoch in completed runs. No identity observation
 is added, and equal epochs are not an alias test. DS fixes the marker
 for a given slot, not the entire wire word across different schedules.
 
@@ -4329,8 +4310,8 @@ The wrapper of `JSON.stringify` sees only this string, as in B26.
 nothing to `serializedSize`. Its token `"$Dnull"` is 8 ASCII bytes,
 with no escape or LF. No invalid Date reserves an ID or pending unit,
 adds a ledger reference, emits a pair, or introduces a tag or row.
-The publication order, creator relation, close debt, framing and
-length bounds of B19–B26 apply as in B26.
+The proposed transfer uses the publication, creator, debt, framing
+and length cases of B19–B26.
 
 **Revival.** At a nested slot the client parses `null`. `reviveModel`
 keeps it at the own record field, the array index or index 1 of the
@@ -4350,15 +4331,16 @@ listener. There is one client Date per materialized marker.
 
 **Observation.** In the induction of B19–B26 replace the terminal
 step at a nested slot by the `null` step of B19, and at `q` by the
-step above. Under DN, completed observation extends B7 at each new
+step above. Under DN, the proposed comparison would extend B7 at each new
 slot by plain `null` at a nested slot, including a Map value, and by
 native Date kind and the time value `TimeClip(P)` at `q`, compared by
 SameValue. Key order, presence and sizes are as in B26. A `null`
 record field stays present, because R-087 removes only `undefined`
-fields. So two completed runs agree at each new slot. No identity
-observation is added.
+fields. Agreement at each new slot remains a proposed completed-run
+result. No identity observation is added.
 
-This is agreement of completed runs, not a full authored round trip.
+The proposed agreement concerns two completed runs. Authored round
+trip has a separate condition.
 At `q`, the decoded Date has the authored kind and time value only
 under the further host premise **DN0**: `TimeClip(P)` is `NaN`. The
 specification of `Date.parse` in ECMAScript 2025 states: "Strings
@@ -4432,15 +4414,14 @@ in a run of `MRDS` takes a new Date:
   element, debug, ledger and component writes do not take a Date
   of this class.
 
-So each lookup of `d` in W4 misses, whatever slots of `d` the run
-visited before and in whatever job order. `modelRoot` is compared
+These cases explain the proposed W4 miss at every slot regardless
+of prior visits or job order. `modelRoot` is compared
 only after a hit, so it does not change a Date step. Each nested
 visit and each W4 retry reads only its slot, the Date's time value
 and unmodified built-ins. It writes only the task model, the size
-counter and the slot of its own resolved copy or its row at `q`. So
-the visit of one slot does not change the step at another slot. This
-holds for the root job, the list jobs and the Promise retries in
-every admitted order of the native reactions and pings.
+counter and the slot of its own resolved copy or its row at `q`. The proposed isolation would let each slot run independently in
+root jobs, list jobs and Promise retries across native reaction and
+ping orders.
 
 **Reduction to B26.** Let `B′` be the input of `MRD` that replaces
 each slot of each shared Date by its own fresh Date with the same
@@ -4449,12 +4430,10 @@ are the registered-reference test, the taint test of W4 and the W4
 lookup. A request of this class has no temporary references (LLP
 0156 B1 item 5, from LLP 0126 B1). The premises of B26 give no
 registered reference and no taint entry for a new Date, and the
-paragraph above gives no dedupe entry. Thus each of these steps
-gives the same result in `B` and `B′`, and for each
-schedule the server run of `B` takes the steps of the run of `B′`,
-with the same toJSON calls per slot, charges, IDs, rows, pairs,
-ledger references, close debt, publication order and creator
-relation. A nested slot adds `k.length` and its ISO length, and W4
+paragraph above gives no dedupe entry. The proposed per-schedule reduction from `B` to `B′` uses equal
+results at each of these identity tests. Its target is matching
+server steps, toJSON calls per slot, charges, IDs, rows, pairs,
+ledger references, close debt, publication order and creator relation. A nested slot adds `k.length` and its ISO length, and W4
 adds nothing, at each slot. A repeat of `d` saves nothing. No slot
 reserves an ID or pending unit, adds a ledger reference, emits a
 pair or introduces a tag or row. The text of each marker is the
@@ -4483,8 +4462,8 @@ uses the count for allocation only, not as an observation.
 
 **Observation.** B28 applies the observation of B26 at each slot:
 native Date kind and finite epoch `t`, with the same key order,
-presence and sizes. So two completed runs agree at each slot, and
-the epoch at each slot equals the authored one. B28 adds no identity
+presence and sizes. The proposed completed-run comparison needs equal observations at
+each slot, including the authored epoch. B28 adds no identity
 observation and certifies no identity result for authored or decoded
 Dates. Equal epochs at two slots are not an alias test.
 
@@ -4583,8 +4562,8 @@ input for the proposed first-home correspondence across schedules.
 is not empty (B19 N4). Each parent in the walk of `H` has an entry:
 `R` has its by-value entry at 0, each list `E` its entry at `L`, and
 each record or array result its by-value entry at `q` (3505, 7800).
-By induction on depth, each record, array and pair at its first visit
-writes a path entry below its parent with the ID `H` (5059). In
+The proposed induction on depth uses the first-visit path write
+(5059) below each record, array or pair parent with ID `H`. In
 particular `X` at its first home writes the entry with the ID `H` and
 the reference `$H:k1:…:kn`, where `k1 … kn` with `n ≥ 1` are the keys
 from the value of the row of `H` to the first home, and `$H` is the
@@ -4615,23 +4594,22 @@ of `H` and does not descend (3558). So:
   row, pair, outline or ledger write, and adds only the bytes of the
   string to the row of `H`;
 - each hit reads only an entry that the same walk wrote, so the
-  dedupe isolation of B19 holds with the entries of `X` added, and no
-  walk of the base input, of a handle or of another holder reads one
-  of these entries.
+  proposed B19 isolation keeps the added entries of `X` outside the
+  reads of the base input, handles and other holders.
 
 **Tokens, IDs, debt and order.** Each chunk node is visited once, so
-the charges, `AR` and the pending count of B19 hold with each node
-counted once, whatever its number of positions. The rows, their IDs,
+the proposed charge and pending accounting uses `AR` of B19 with
+one charge per node regardless of its number of positions. The rows, their IDs,
 their creators, and the facts P1–P3 of B19 are those of the input of
 `MRF` that has a short string at each later position of `X`. Only the
 text of the row of `H` changes. That row stays a model row with a newline end
 and no length header, and the string is a JSON string, so it has no
-raw newline. So LLP 0100 frames the word under every byte partition,
-as in B5. The ID `H` in the string can change between schedules, as
+raw newline. The proposed framing transfer uses the LLP 0100 cases under FIFO
+partitions as in B5. The ID `H` in the string can change between schedules, as
 other IDs can (B5). The first home and the keys do not change.
 
-**Ledger flag.** B9 and the ledger part of B19 hold, with this
-addition to item 3 of that part: a later visit of a shared node takes
+**Ledger flag.** The proposed B9 and B19 transfer adds this hit
+case to item 3: a later visit of a shared node takes
 the plain hit arm, and its call of `recordUnitReference` returns at
 the own-row test. So each step keeps `J1`–`J6` of LLP 0156 B12. The
 flag adds no ID, pending unit, row, dirty unit or dirty reference.
@@ -4645,17 +4623,15 @@ the patches and delivery for these aliases. In short, the parse of
 `H` leaves the placeholder at each alias, and the completion of that
 parse writes the shell of `X` into each alias slot, before `H` is
 initialized and before any wake of another chunk fills a slot of `H`.
-The other uses of the row of `H` are those of B19, so the group lemma
-holds with the self references added and then removed in the same
-parse.
+The other uses of the row of `H` are those of B19, so the proposed group transfer adds and removes the self references
+in the same parse.
 
-**Observation.** The observation of B19 holds with one addition: a
-shared node decodes to one allocation, and each of its positions holds
-that allocation. The decoded tree at a later position is the decoded
+**Observation.** The proposed comparison extends B19 by assigning
+one decoded allocation to every position of a shared node. The decoded tree at a later position is the decoded
 tree at the first home, by identity. For the **alias partition**, two
 node positions are equivalent when they hold the same authored node.
-Two positions hold the same decoded object exactly when they are
-equivalent:
+The proposed comparison requires equivalence exactly when two
+positions hold the same decoded object:
 
 - an equivalent pair holds `X` at the first home and the patched shell
   of `X` at each later position;
@@ -4664,23 +4640,22 @@ equivalent:
   slot allocates nothing, so distinct authored nodes decode to
   distinct allocations.
 
-So the decoded partition is the authored partition, at every position
-of the new work, also below a shared node. The decoded node members of
+The proposed alias observation compares the decoded and authored
+partitions at every position, including below shared nodes. The decoded node members of
 a Set are distinct, because the authored members are distinct. This is
 the alias partition of LLP 0107 B3 and LLP 0117 B3, with no new
 observation. The new nodes are disjoint from the base input, so the
 partition of the base input is unchanged.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRA` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-tree above, with the same values, presence, order and alias partition,
-modulo renaming of IDs. So B7 holds for `MRA`, and the decoded tree
-corresponds to the authored tree, with the alias partition included.
+**Proposed completed agreement.** The B7 extension for `MRA` would
+compare completed schedules over job orders, batches, read orders,
+flush cuts, byte partitions and call interleavings. It needs the same
+values, field presence, order and alias partition modulo renaming of
+IDs, and correspondence with the authored tree.
 
-**Claim.** B2–B9 hold for `MRA` in both ledger profiles, with the
-observation of B19 and the alias partition above. This advances Q62
-coverage for `MRA` only. It adds no ruling.
+**Proposed transfer.** The open B2–B9 extension for `MRA` targets the
+B19 observation and the alias partition above in both ledger profiles.
+This source argument supplies no general Q62 credit and adds no ruling.
 
 **First missing obligations.**
 
@@ -4801,8 +4776,8 @@ so each writer is checked:
   (`Source scripts/rollup/build.js:438@f732f2ad70f3`,
   `Source scripts/rollup/build.js:439@f732f2ad70f3`).
 
-So each visit of `X` after its first home hits the entry of the first
-home
+The proposed correspondence uses these writer cases to retain the
+first-home entry for each later visit of `X`
 (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
 
 **Server: a nested slot of `q`.** Take a visit of `X` at a nested slot
@@ -4843,8 +4818,8 @@ So:
   the bytes of the string to the row at `q`;
 - the only reads of a root path entry by another walk are these hits
   of a cross-holder node. The walks of the base input and of the
-  handles reach no new node, so the dedupe isolation of B19 holds for
-  them.
+  handles reach no new node in these cases. The proposed B19 isolation
+  transfer relies on that disjointness.
 
 **Tokens, IDs, debt and order.** Each chunk node is visited once. So
 the rows, their IDs, their creators, the charges, `AR`, the pending
@@ -4854,8 +4829,8 @@ before the string branch of the walk, so the reference takes no text
 row at any length. Only the text of row 0 and of the rows at the
 Promises change. Each such row stays a model row with a newline end
 and no length header, and each reference is a JSON string with no raw
-newline. So LLP 0100 frames the word under every byte partition, as
-in B5. By P2 and induction, row 0 precedes each row at `q` in the
+newline. The proposed B5 transfer uses the LLP 0100 framing cases across
+FIFO partitions. By P2 and induction, row 0 precedes each row at `q` in the
 regular queue, so the target row of each cross-holder reference
 precedes the row that holds it. The proposed cross-holder correspondence uses the fixed ID 0 and keys to align the text `$0:k1:…:kn` across schedules. The ID `q` of
 the row can change between schedules (B5).
@@ -4876,7 +4851,7 @@ repeated reference
 (`Source packages/react-server/src/ReactFlightServer.js:1291@f732f2ad70f3`).
 The ID 0 is reserved. Each other hit in a walk of `q` is a same-holder
 hit or an own-root hit and writes nothing (B29, B19), so the dirty
-references of `uq` are exactly the ID 0. So each step keeps `J1`–`J6`
+references of `uq` are exactly the ID 0. The proposed ledger transfer requires preservation of `J1`–`J6`
 of LLP 0156 B12. No authored ledger use occurs (B1 item 6), so the
 declarations stay `null`. After the first such call the ledger state
 is not `null`, so each completion passes the test for `null` state and
@@ -4901,11 +4876,10 @@ returns the allocation of `X` with no wait, no reference and no entry
 on a resolve list. A row at `q` that is the reference alone completes in its
 parse with that allocation as the value of `q`.
 
-**Observation.** The observation of B29 holds, with the positions of
-the Promise results included. For the alias partition, two node
+**Observation.** The proposed comparison extends B29 to Promise-result positions. For the alias partition, two node
 positions are equivalent when they hold the same authored node, and
-the result of a Promise is a position. Two positions hold the same
-decoded object exactly when they are equivalent:
+the result of a Promise is a position. The proposed comparison matches shared decoded objects exactly
+with equivalent positions:
 
 - an equivalent pair holds `X`: the allocation of the parse of row 0
   at the first home, the patched shell of `X` at each later position
@@ -4916,20 +4890,19 @@ decoded object exactly when they are equivalent:
   slot and a cross-holder read allocate nothing, so distinct authored
   nodes decode to distinct allocations.
 
-So the decoded partition is the authored partition at every position
-of the new work, Promise results included. A Promise whose result is
+The proposed comparison requires agreement of the decoded and
+authored partitions at each position, including Promise results. A Promise whose result is
 `X` decodes to a thenable that fulfills with the allocation at the
 first home, which is the result slot of LLP 0107 B1 with its payload
 identity. This is the alias partition of LLP 0107 B3, with no new
 observation.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRAX` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-tree above, with the same values, presence, order and alias partition,
-modulo renaming of IDs. So B7 holds for `MRAX`.
+**Proposed completed agreement.** The B7 extension for `MRAX` would
+compare completed schedules over job orders, batches, read orders,
+flush cuts, byte partitions and call interleavings. It needs the same values, presence, order and alias partition,
+modulo renaming of IDs.
 
-**Reachability and liveness.** These are separate results.
+**Reachability and liveness obligations.**
 
 - **Source reachability.** This section gives the arm that each
   admitted visit takes at the pin and the client step that each
@@ -4938,12 +4911,12 @@ modulo renaming of IDs. So B7 holds for `MRAX`.
 - **Liveness.** Under the service of B8 and B19, each Promise is
   retried and its row is written, and the response closes only after
   that (B5). A cross-holder reference adds no pending unit and no
-  wait, and the buffered ledger edge is never flushed or waited on. So
-  each group completes as in B19, after its own Blob and list waits.
+  wait, and the buffered ledger edge is never flushed or waited on. The proposed B19 progress transfer completes each group after its
+  own Blob and list waits.
 
-**Claim.** B2–B9 hold for `MRAX` in both ledger profiles, with the
-observation of B19 and the alias partition above. This advances Q62
-coverage for `MRAX` only. It adds no ruling.
+**Proposed transfer.** The open B2–B9 extension for `MRAX` targets the
+observation of B19 and the alias partition above in both ledger profiles. This source argument supplies
+no general Q62 credit and adds no ruling.
 
 **First missing obligations.**
 
@@ -5033,8 +5006,8 @@ first home. The models of the new tasks are `R`, a Promise, a list
 retry of `L` has the result `E`, and no Promise has the result `Y`
 (item 1). The thenable arm does not run for `Y`. The excluded
 producer writers of B30, the element write at 4888 among them, write
-no entry of a node. So each later visit of `Y` hits the entry of its
-first home (4998).
+no entry of a node. The proposed correspondence uses these cases to
+retain the first-home entry for later visits of `Y` (4998).
 
 **Server: later visits.** At a later position, the walk of `H` is of
 kind W1–W3 after its own-root hit, so `modelRoot` is `null` (walk
@@ -5066,12 +5039,13 @@ short string at each later position of each shared node and each
 shared collection. The row at `L` precedes the row of `H` in the
 regular queue (B19). Only the text of the row of `H` changes. It stays
 a model row with a newline end and no length header, and each
-reference is a JSON string with no raw newline. So LLP 0100 frames
-the word under every byte partition, as in B5. The ID `H` in the
+reference is a JSON string with no raw newline. The proposed B5 transfer uses the LLP 0100 framing cases across
+FIFO partitions. The ID `H` in the
 string can change between schedules (B5). The first home and the keys
 do not change.
 
-**Ledger flag.** B9 and the ledger part of B29 hold. Each later visit
+**Ledger flag.** The proposed transfer uses B9 and the ledger
+cases of B29. Each later visit
 of a shared collection is a same-holder hit, and its call returns at
 the own-row test. So each step keeps `J1`–`J6` of LLP 0156 B12, and
 the flag adds no ID, pending unit, row, dirty unit or dirty reference.
@@ -5089,14 +5063,13 @@ slot, before `H` is `INITIALIZED`.
 **Byte cuts.** Every byte partition of the word is admitted. A model
 row is parsed only when it is complete (LLP 0100), and the row at `L`
 precedes the row of `H`, so at each parse of `H` the row at `L` is
-complete. Item 2 is a fact of the input, not of the schedule. So the
-list of `Y` is ready at the parse of `H` under every byte partition,
-batch composition and read completion order.
+complete. Item 2 is a fact of the input, not of the schedule. The proposed readiness transfer requires the list of `Y` to be
+ready at the parse of `H` across those byte partitions, batches and
+read orders.
 
-**Observation.** The observation of B29 holds with the shared
-collections included. Two node positions are equivalent when they hold
-the same authored node. Two positions hold the same decoded object
-exactly when they are equivalent:
+**Observation.** The proposed comparison extends B29 to shared collections. Two node positions are equivalent when they hold
+the same authored node. The proposed comparison matches shared decoded objects exactly
+with equivalent positions:
 
 - an equivalent pair of a shared collection holds the collection that
   the mapper made at the first home, at the first home and at each
@@ -5109,17 +5082,16 @@ exactly when they are equivalent:
 A Map value or a Set member at an alias slot of a list is the
 collection itself, because the mapper of that list reads the patched
 list (LLP 0161 B22). Each decoded collection has the entries or members
-of its list in order (B13). So the decoded partition is the authored
-partition at every position of the new work. This is the alias
+of its list in order (B13). The proposed comparison requires agreement with the authored
+partition at each position of the new work. This is the alias
 partition of LLP 0107 B3 and LLP 0117 B3, with no new observation.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRM` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-tree above, with the same values, presence, order and alias partition,
-modulo renaming of IDs. So B7 holds for `MRM`.
+**Proposed completed agreement.** The B7 extension for `MRM` would
+compare completed schedules over job orders, batches, read orders,
+flush cuts, byte partitions and call interleavings. It needs the same values, presence, order and alias partition,
+modulo renaming of IDs.
 
-**Reachability and liveness.** These are separate results.
+**Reachability and liveness obligations.**
 
 - **Source reachability.** This section gives the arm that each
   admitted visit takes at the pin and the client step that each
@@ -5128,12 +5100,12 @@ modulo renaming of IDs. So B7 holds for `MRM`.
 - **Liveness.** It needs normal completion: A2 of LLP 0161 and the
   service of B8 and B19. Under these premises the list of each shared
   collection adds no wait, and each alias is patched in the parse that
-  holds it. So each group completes as in B29, after its own Blob and
-  list waits.
+  holds it. The proposed B29 progress transfer completes each group after
+  its own Blob and list waits.
 
-**Claim.** B2–B9 hold for `MRM` in both ledger profiles, with the
-observation of B19 and the alias partition above. This advances Q62
-coverage for `MRM` only. It adds no ruling.
+**Proposed transfer.** The open B2–B9 extension for `MRM` targets the
+observation of B19 and the alias partition above in both ledger profiles. This source argument supplies
+no general Q62 credit and adds no ruling.
 
 **First missing obligations.**
 
@@ -5240,8 +5212,8 @@ write (1846). A retry writes the by-value entry of an object result
 (7800). The retry of `L` has the result `E`, and a retry with the
 result `Y` has a string result (below). The thenable arm does not run
 for `Y`. The excluded producer writers of B30 write no entry of a
-node. So each visit of `Y` after its first home hits the entry of the
-first home (4998).
+node. The proposed correspondence uses these cases to retain the
+first-home entry for later visits of `Y` (4998).
 
 **Server: a nested slot of `q`.** Take a visit of `Y` at a nested slot
 of `q`, in W2. `modelRoot` is `null` there (walk lemma of B19), so the
@@ -5273,7 +5245,7 @@ So:
   once;
 - the only reads of a root path entry by another walk are these hits.
   The walks of the base input and of the handles reach no new node,
-  so the dedupe isolation of B19 holds for them.
+  which is the premise for the proposed B19 isolation transfer.
 
 **Tokens, IDs, debt and order.** Each chunk node is visited once. So
 the rows, their IDs, their creators, the charges, `AR`, the pending
@@ -5283,12 +5255,12 @@ hit returns before the string branch of the walk, so the reference
 takes no text row at any length. Only the text of the rows at the
 Promises changes. Each such row stays a model row with a newline end
 and no length header, and each reference is a JSON string with no raw
-newline. So LLP 0100 frames the word under every byte partition, as
-in B5. The row at `L` precedes row 0 in the regular queue (B19). By P2
+newline. The proposed B5 transfer uses the LLP 0100 framing cases across
+FIFO partitions. The row at `L` precedes row 0 in the regular queue (B19). By P2
 and induction, row 0 precedes each row at `q`. These cases explain the proposed target-before-holder order and reference correspondence, using ID 0 and the fixed keys for `$0:k1:…:kn`. It does not name `L`. The ID `q` of the row can change between
 schedules (B5).
 
-**Ledger flag.** The ledger part of B30 holds. Each Promise position
+**Ledger flag.** The proposed transfer uses the ledger cases of B30. Each Promise position
 of a cross-holder collection makes one call of `recordUnitReference`
 with the unit `uq` of `q` and the row 0. The first such call of the
 request creates the ledger state, if it is `null`. The first call for
@@ -5302,9 +5274,9 @@ exactly the ID 0, never `L`. The declarations stay `null`, and each
 completion returns at the test for `null` declarations (6106). So no
 unit is declared, no reference is emitted and no ledger row is queued.
 This is the buffered edge of LLP 0112 B8. The unit of `L` gets no
-dirty reference from a Promise position. Each step keeps `J1`–`J6` of
-LLP 0156 B12. The ledger-off build makes no call and returns the same
-string, so J5 holds.
+dirty reference from a Promise position in this source case. The
+proposed bridge needs preservation of `J1`–`J6` of LLP 0156 B12. The ledger-off build makes no call and returns the same
+string in the proposed J5 comparison.
 
 **Client.** LLP 0161 B25 describes the parse and the delivery. In short,
 the row at `L` is complete before row 0, and it is parsed only at the
@@ -5323,11 +5295,10 @@ row is parsed only when it is complete (LLP 0100). The row at `L`
 precedes row 0, and row 0 precedes each row at `q`. Item 4 is a fact
 of the input, not of the schedule. The proposed framing transfer requires the list of `Y` to be ready at the parse of row 0 and chunk 0 to be `INITIALIZED` before parsing a row at `q`. General transfer across byte cuts, batches and read orders remains open.
 
-**Observation.** The observation of B30 holds with the cross-holder
-collections included. Two node positions are equivalent when they hold
+**Observation.** The proposed comparison extends B30 to cross-holder collections. Two node positions are equivalent when they hold
 the same authored node, and the result of a Promise is a position.
-Two positions hold the same decoded object exactly when they are
-equivalent:
+The proposed comparison matches shared decoded objects exactly
+with equivalent positions:
 
 - an equivalent pair of a cross-holder collection holds `Y′`: the
   collection that the mapper made at the first home, and at each
@@ -5340,18 +5311,16 @@ equivalent:
 
 `Y′` has the entries or members of its list in order (B13). A Promise
 whose result is `Y` decodes to a thenable that fulfills with `Y′`,
-which is the result slot of LLP 0107 B1 with its payload identity. So
-the decoded partition is the authored partition at every position of
-the new work, Promise results included. This is the alias partition of
+which is the result slot of LLP 0107 B1 with its payload identity. The proposed comparison requires agreement with the authored
+partition at each position, including Promise results. This is the alias partition of
 LLP 0107 B3 and LLP 0117 B3, with no new observation.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRMX` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-tree above, with the same values, presence, order and alias partition,
-modulo renaming of IDs. So B7 holds for `MRMX`.
+**Proposed completed agreement.** The B7 extension for `MRMX` would
+compare completed schedules over job orders, batches, read orders,
+flush cuts, byte partitions and call interleavings. It needs the same values, presence, order and alias partition,
+modulo renaming of IDs.
 
-**Reachability and liveness.** These are separate results.
+**Reachability and liveness obligations.**
 
 - **Source reachability.** This section gives the arm that each
   admitted visit takes at the pin and the client step that each
@@ -5362,12 +5331,12 @@ modulo renaming of IDs. So B7 holds for `MRMX`.
   and its row is written, and the response closes only after that
   (B5). The list of a cross-holder collection adds no wait, a
   reference adds no pending unit and no wait, and the buffered ledger
-  edge is never flushed or waited on. So each group completes as in
-  B19, after its own Blob and list waits.
+  edge is never flushed or waited on. The proposed B19 progress transfer completes each group after
+  its own Blob and list waits.
 
-**Claim.** B2–B9 hold for `MRMX` in both ledger profiles, with the
-observation of B19 and the alias partition above. This advances Q62
-coverage for `MRMX` only. It adds no ruling.
+**Proposed transfer.** The open B2–B9 extension for `MRMX` targets the
+observation of B19 and the alias partition above in both ledger profiles. This source argument supplies
+no general Q62 credit and adds no ruling.
 
 **First missing obligations.**
 
@@ -5471,7 +5440,8 @@ position reserves one. The tee pair counter is as in B20.
 **Ledger flag.** A leaf step makes no ledger call and reads no unit
 (B20–B26). Each later visit calls `recordUnitReference` with the unit
 of `H` and the ID `H`, and the call returns at the own-row test (B29).
-So each step keeps `J1`–`J6` of LLP 0156 B12. The flag adds no ID,
+The proposed ledger transfer requires preservation of `J1`–`J6`
+of LLP 0156 B12. The flag adds no ID,
 pending unit, row, dirty unit or dirty reference.
 
 **Text pairs and publication.** The holder of a long-text slot below
@@ -5480,10 +5450,9 @@ task of the nearest such chunk node (B29 item 2). By P4 of B20 its
 pair is pushed in the walk of that holder, before the row of that
 holder, and only that row names `t`. If that holder is a list below
 `X`, its row precedes the row of `H` (P1). If it is a Promise below
-`X`, its row is the row at `q`. No alias names `t`. So each pair
-precedes the one row that names it, under every flush cut and byte
-partition (B20, the pair under cuts). P1–P4 hold for `I` with the rows
-and pairs of `ρ(I)`. Only the text of the row of `H` changes, by the
+`X`, its row is the row at `q`. No alias names `t`. The proposed P1–P4 transfer requires the pair before its referring
+row across cuts and partitions (B20), using the rows and pairs of
+`ρ(I)`. Only the text of the row of `H` changes, by the
 alias strings, so LLP 0100 frames each row as in B29.
 
 **Client: deletion and alias slots.** The plain-record branch of
@@ -5516,8 +5485,8 @@ with its leaves already in place, before `H` is `INITIALIZED`. A long
 text, special-number or BigInt Map key is fixed before the mapper runs
 (B20, B23, B25).
 
-**Observation.** The observation of `MRD` holds at each slot, and the
-alias partition of B29 holds at each node position:
+**Observation.** The proposed comparison uses the `MRD` observation at each slot
+and B29 alias partition at each node position:
 
 - two node positions hold one decoded object exactly when they hold
   one authored node (B29);
@@ -5533,17 +5502,16 @@ alias partition of B29 holds at each node position:
   from the node partition. It is not a Date identity observation, and
   this section adds none.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRAD` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-tree above, with the same values, presence, order, R-087 projection,
+**Proposed completed agreement.** The B7 extension for `MRAD` would
+compare completed schedules over job orders, batches, read orders,
+flush cuts, byte partitions and call interleavings. It needs the same values, presence, order, R-087 projection,
 Date kind and epoch at each slot, and alias partition, modulo renaming
-of IDs. So B7 holds for `MRAD`. DS of B26 is needed only for claims on
+of IDs. DS of B26 is needed only for claims on
 producer bytes at a Date slot.
 
-**Claim.** B2–B9 hold for `MRAD` in both ledger profiles, with the
-observation of `MRD` and the alias partition above. This advances Q62
-coverage for `MRAD` only. It adds no ruling.
+**Proposed transfer.** The open B2–B9 extension for `MRAD` targets the
+observation of `MRD` and the alias partition above in both ledger profiles. This source argument supplies
+no general Q62 credit and adds no ruling.
 
 **First missing obligations.**
 
@@ -5676,8 +5644,8 @@ the rows, their IDs, their creators, the charges, `AR`, the pending
 count and P1–P3 of B19 are those of the input of `MRF` with a short
 string at each later position of each shared node. Each changed row
 is a model row with a newline end and no length header, and each
-reference is a JSON string with no raw newline, so LLP 0100 frames the
-word under every byte partition. Each row at `L` precedes the row of
+reference is a JSON string with no raw newline, which is the premise for the proposed LLP 0100 framing transfer
+across FIFO partitions. Each row at `L` precedes the row of
 its holder (B19). Row 0 precedes each row at `q` (P2 and induction).
 These orders motivate the proposed requirement that a reference’s target row precede its holder.
 
@@ -5705,18 +5673,15 @@ outside, so the Promise arm with another ID (5021) does not run. So:
 The root unit and each list unit get no dirty reference: each hit in
 their walks is a same-holder hit or an own-root hit. The declarations
 stay `null`, and each completion returns at the test for `null`
-declarations (6106). This is the buffered edge of LLP 0112 B8. Each
-step keeps `J1`–`J6` of LLP 0156 B12. The ledger-off build makes no
-call, or no unit exists and the call returns at once, and it returns
-the same strings, so J5 holds.
+declarations (6106). This is the buffered edge of LLP 0112 B8. The proposed flag transfer needs each case to preserve `J1`–`J6`
+of LLP 0156 B12. The ledger-off case skips or returns from the call.
+The proposed J5 comparison needs the same reference strings.
 
 **Client.** LLP 0161 B27 describes the parse and the delivery.
 
-**Observation.** The observation of B19 holds with this alias
-partition. Two node positions are equivalent when they hold the same
-authored node, and the result of a Promise is a position. Two
-positions hold the same decoded object exactly when they are
-equivalent:
+**Observation.** The proposed comparison adds this alias partition to B19. Two node positions are equivalent when they hold the same
+authored node, and the result of a Promise is a position. The proposed comparison matches shared decoded objects exactly
+with equivalent positions:
 
 - at the first home of `Z` the parse of the holder row allocates `Z′`:
   the inline shell, or the collection that the mapper makes at the one
@@ -5734,13 +5699,13 @@ partition of LLP 0107 B3 and
 LLP 0117 B3, with the result slots of LLP 0107 B1, with no new
 observation.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRAMX` with any job order, batch composition, read completion order,
+**Proposed completed agreement.** Compare two completed schedules
+of an input of `MRAMX` with any job order, batch composition, read completion order,
 flush cut, byte partition and interleaving of calls. The open B7 obligation compares
 the two decoded observations by values, presence, order and alias partition, modulo
 renaming of IDs.
 
-**Reachability and liveness.** These are separate results.
+**Reachability and liveness obligations.**
 
 - **Source reachability.** This section gives the arm that each
   admitted visit takes at the pin and the client step that each
@@ -5854,12 +5819,11 @@ of B20):
 - holder `H` of a same-holder node: as in B33.
 
 The reference `"$t"` occurs once, at the slot, in the row of its
-holder. No alias and no cross-holder reference names `t`. So each pair
-precedes the one row that names it, under every flush cut and byte
-partition (B20, the pair under cuts). P1–P4 hold for `I` with the rows
-and pairs of `ρ(I)`, and only the text of the rows with later
-positions changes, by the reference strings. LLP 0100 frames each row
-as in B34.
+holder. No alias or cross-holder reference names `t`. The proposed
+P1–P4 transfer uses the rows and pairs of `ρ(I)` and requires the
+pair before the unique referring row under the cuts and partitions
+of B20. Later-position reference strings affect the row text, and
+the proposed framing uses the LLP 0100 cases through B34.
 
 **Ledger flag.** A leaf step makes no ledger call and reads no unit
 (B20–B26). The calls of `recordUnitReference` are those of B34. So the
@@ -5924,9 +5888,9 @@ keys, values or members is still ready: item 2 of B31 is unchanged,
 and its parse ends `INITIALIZED`. The count of each handler is that of
 `ρ(I)`. LLP 0161 B28 gives the delivery.
 
-**Observation.** The observation of `MRD` holds at each leaf slot, and
-the alias partition of B34 holds at each node position, Promise
-results included:
+**Observation.** The proposed comparison uses the `MRD` observation at each leaf
+slot and the B34 alias partition at each node position, including
+Promise results:
 
 - two node positions hold one decoded object exactly when they hold
   one authored node (B34);
@@ -5937,26 +5901,25 @@ results included:
   that node, in one decoded object. For a Date this is its one
   allocation. This is not a Date identity observation.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRAMXD` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-same values, presence, order, R-087 projection, Date kind and epoch at
+**Proposed completed agreement.** The B7 extension for `MRAMXD` would
+compare completed schedules over job orders, batches, read orders,
+flush cuts, byte partitions and call interleavings. It needs the same values, presence, order, R-087 projection, Date kind and epoch at
 each slot, keys and members in order, and alias partition, modulo the
-renaming of IDs. So B7 holds for `MRAMXD`.
+renaming of IDs.
 
-**Reachability and liveness.** These are separate results.
+**Reachability and liveness obligations.**
 
 - **Source reachability.** This section gives the arm of each admitted
   step at the pin. It does not show that an input or a schedule
   occurs. It runs no probe.
 - **Liveness.** It needs normal completion, as in B34. Each text pair
   is pushed in a job and written by a flush, which releases its two
-  pending units (B20). The leaves add no wait and no list wait. So
-  each group completes as in B34, after its own Blob and list waits.
+  pending units (B20). The proposed B34 progress transfer uses leaves with no added wait
+  and targets completion after each group’s own Blob and list waits.
 
-**Claim.** B2–B9 hold for `MRAMXD` in both ledger profiles, with the
-observation of `MRD` and the alias partition of B34. This advances
-Q62 coverage for `MRAMXD` only. It adds no ruling.
+**Proposed transfer.** The open B2–B9 extension for `MRAMXD` targets
+the `MRD` observation and B34 alias partition in both ledger profiles.
+The source cases supply no general Q62 credit and add no ruling.
 
 **First missing obligations.**
 
@@ -6043,17 +6006,16 @@ slot, plus the later visits below.
   node. A later position of a shared node returns a reference string
   (5043, 5057), a later position of a shared Promise returns `$@q`
   (5021), and `resolveModel` does not descend into either (4636,
-  3653). The result of a Promise is walked only by the one retry of
-  its task (LLP 0164 B2). So each slot of the authored graph is
-  visited once, in the walk of its holder, at the first visit of its
-  parent;
+  3653). The proposed walk correspondence uses one retry per
+  Promise task (LLP 0164 B2) and one visit per authored slot, in the
+  walk of its holder on the first visit of its parent;
 - each task is made in the walk of a holder: a Promise task at the
   first visit of its Promise (LLP 0164 B2), a list task at the first
   home of its Map or Set, which retries it at once in that walk (4226,
   B31), and a Blob task at its one slot. By N2 and P2 of B19 the retry
   of a Promise task runs in a work batch after the job in which the
-  task is made. By item 5 and induction on the nesting of Promises,
-  each Promise retry runs after the root job;
+  task is made. The proposed induction uses item 5 and Promise
+  nesting to order each retry after the root job;
 - so the first home of each same-holder node, collection and kind S
   Promise is its first position in the walk of its holder, and the
   first home of each cross-holder node, collection and kind X Promise
@@ -6113,8 +6075,8 @@ these:
   `$0:k1:…:kn`. The retry sets `modelRoot` to that string (7778),
   writes no entry (7800), and queues the row at `q′` with `stringify`
   of the string (7817, 7818). By the whole-result lemma of B34 that row
-  is the string alone. This holds when `q′` is unshared and when it is
-  a shared Promise of either kind, because each Promise has one retry.
+  is the string alone. The proposed transfer uses the same one-retry condition for an
+  unshared `q′` and a shared Promise of either kind.
 - **A shared Promise of either kind.** The lookup hits, the context
   test is false (5006), and `modelRoot` is `R`, the result of the row,
   a list `E` or `null`, never `P`, because no Promise result is a
@@ -6150,8 +6112,8 @@ position (1176). Take the unit `u` of a row `r`. The calls
   cross-holder node, collection or Promise has a list holder, and a
   same-holder hit with the holder `L` returns at 1279.
 
-So the dirty references of `u` are the union of the IDs of the kind S
-Promises of its row, the IDs of the kind X Promises with a later
+The proposed ledger relation takes the dirty references of `u` to
+be the union of the IDs of the kind S Promises of its row, the IDs of the kind X Promises with a later
 position in its row, and the ID 0 when its row is a Promise row with a
 cross-holder position. The steps are those of
 `recordUnitReference`
@@ -6168,8 +6130,9 @@ Set that holds 0. This replaces the remark of B34 that no Set is
 made: in `MRAMQXD` a Set can be made, and it can hold 0.
 
 Each ID is reserved before its call: 0 at the start, and `q` at the
-first visit of its Promise, which precedes each later visit. So each
-call keeps `J1`–`J6` of LLP 0156 B12. J3 admits one reserved ID or a
+first visit of its Promise, which precedes later visits in the
+proposed walk correspondence. The flag bridge needs each call to
+preserve `J1`–`J6` of LLP 0156 B12. J3 admits one reserved ID or a
 set of reserved IDs. The declarations stay `null`, so each completion
 returns at the buffered test
 (`Source packages/react-server/src/ReactFlightServer.js:6106@f732f2ad70f3`),
@@ -6177,8 +6140,8 @@ before the loop over the dirty list. No unit is declared, no reference
 is emitted and no ledger row is queued (LLP 0112 B8, buffered edge).
 The order of the dirty list and of a Set depends on the order of the
 retries, and no step reads it. The ledger-off build makes no call and
-returns the same strings, so J5 holds. The flag adds no ID, pending
-unit, row, wait or service dependency.
+would return the same strings under the proposed J5 correspondence,
+with no additional ID, pending unit, row, wait or service dependency.
 
 **Tokens, IDs and debt.** Each Promise, list and Blob is a chunk node
 and reserves once, at its first visit, and each long-text slot reserves
@@ -6189,14 +6152,15 @@ is the number of long-text slots of the authored graph, each counted
 once. The lifetime pending count adds `2 nT`. The later positions
 reserve nothing. The pending unit of each `q` is paid only when its row
 is written, and the two units of each pair at its flush. The response
-does not close while one of them is pending (B19, B20). So each row at
-`q` and each pair is written before the close.
+does not close while one of them is pending (B19, B20). This motivates the proposed requirement that each row at `q` and
+each pair be written before close.
 
-**Order and FIFO.** The rows, their IDs, their creators and P1–P4 are
-those of `ρ(I)`. Only the text of each row that holds a later position
+**Order and FIFO.** The proposed reduction uses the rows, IDs,
+creators and P1–P4 ordering of `ρ(I)`. Only the text of each row that holds a later position
 changes. Each reference is a JSON string with no raw newline, and each
 changed row stays a model row with a newline end and no length header,
-so LLP 0100 frames the word under every byte partition. The order
+which is the premise for the proposed LLP 0100 framing transfer
+across FIFO partitions. The order
 facts are these:
 
 - each list row precedes the row of its holder (P1);
@@ -6210,24 +6174,26 @@ facts are these:
   `"$t"` is in that one row. No alias, cross-holder reference or `$@q`
   names `t`. The regular queue is FIFO under every flush cut
   (LLP 0135 B5), and the regular loop writes a pair in one step (B20).
-  So each pair precedes the one row that names it.
+  The proposed FIFO transfer requires each pair to precede its
+  unique referring row.
 
 **Client.** LLP 0161 B29 describes the parse and the delivery. In short:
 
-- each `$@q`, in any row, revives to the one chunk for `q`, which the
-  normal close keeps (LLP 0164 B12);
-- chunk 0 is `INITIALIZED` at each parse of a row at a Promise chunk,
-  of either kind or unshared, with any number of `$@` for that chunk.
+- the proposed LLP 0164 B12 transfer uses one retained chunk per
+  `q` for each `$@q` revival;
+- the proposed readiness condition requires chunk 0 to be
+  `INITIALIZED` at each Promise-row parse, regardless of Promise
+  sharing or the number of `$@` markers for the chunk.
   The argument goes through the exposure of the chunk in a delivered
   value, not through the number of `$@`;
-- each list of a shared Map or Set ends `INITIALIZED` at its one
-  marker, because `$@` is not a use;
+- the proposed list condition requires each shared Map or Set list
+  to end `INITIALIZED` at its marker, with `$@` adding no use;
 - each first-home slot keeps its value from the revival on, each self
   patch runs before its chunk is `INITIALIZED`, and each cross-holder
   read returns the decoded node with no wait.
 
-**Client: R-087.** The argument of B35 holds, with the Promise slots
-added. The plain-record branch deletes a field only when its revived
+**Client: R-087.** The proposed transfer of B35 includes the
+Promise slots. The plain-record branch deletes a field only when its revived
 value is `undefined` (6548, 6551). A `$@q` slot holds a chunk, which is
 an object, an alias slot holds the placeholder `null` until its patch,
 a cross-holder read slot holds the decoded node, and each key on a path
@@ -6265,16 +6231,15 @@ key or a member (B26). A nested Date is converted once, with one
 `toJSON` call, in the walk of the holder of its slot, and a later
 position above it visits no slot (B35). A Date that is the whole result
 of a Promise, shared or not, misses the dedupe map, writes no path
-entry, and is one `$D` in the row at `q` (LLP 0164 B10). Each
-registration on that chunk gets that one Date. The certified comparison
-is kind and epoch. No Date identity observation is added.
+entry, and is one `$D` in the row at `q` (LLP 0164 B10). The proposed registration correspondence would deliver that one
+Date to each registration on the chunk. The comparison is kind
+and epoch. No Date identity observation is added.
 
-**Observation.** The observation of `MRD` holds at each leaf slot. The
-alias partition of B34 holds at each position of a record, an array, a
-Map or a Set, Promise results included. The Promise alias partition of
-LLP 0164 B7 holds at each Promise position of either kind, in every
-row. Two positions hold one decoded object or one chunk exactly when
-they hold one authored node or one authored Promise. A chunk is not a
+**Observation.** The proposed comparison uses `MRD` at each leaf
+slot, B34 at each structural position including Promise results,
+and LLP 0164 B7 at each Promise position. It requires that two
+positions share a decoded object or chunk exactly when they share
+the corresponding authored node or Promise. A chunk is not a
 decoded node, so the two partitions do not mix. A Promise below a
 shared node is at one slot. It is read through each position of that
 node in one decoded object, so it is one chunk, by the node partition.
@@ -6282,15 +6247,14 @@ R-087 is applied at plain-record fields only. This is the alias
 partition of LLP 0107 B3 and LLP 0117 B3 with the result slots and the
 Promise handle identity of LLP 0107 B1, with no new observation.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MRAMQXD` with any job order, batch composition, read completion
-order, flush cut, byte partition, order of the retries of the Promises
-and interleaving of calls. Each decodes the same values, presence,
-order, R-087 projection, SameValue special numbers and BigInts, Date
-kind and epoch at each slot, keys and members in order, Promise
-outcomes, node alias partition and Promise alias partition, modulo the
-renaming of IDs. So B7 holds for `MRAMQXD`. Agreement is a claim on
-completed runs only.
+**Proposed completed agreement.** The B7 extension for `MRAMQXD`
+would compare completing schedules over job orders, batches, read
+orders, flush cuts, byte partitions, Promise retry orders and call
+interleavings. The target observation includes the same values,
+presence, order, R-087 projection, SameValue special numbers and
+BigInts, Date kind and epoch by slot, collection keys and members in
+order, Promise outcomes and both alias partitions, modulo renaming
+of IDs.
 
 **Reachability and liveness.** These are separate results.
 
@@ -6304,16 +6268,17 @@ completed runs only.
   runs, each `q` is retried once, its row is written and its pending
   unit is paid, each pair is written, and the close follows. `$@q`, the
   references, the leaves and the buffered ledger edge add no wait, and
-  each list of a shared Map or Set is ready. So each group completes as
-  for `ρ(I)`, after its own Blob and list waits.
+  each list of a shared Map or Set is ready in the proposed
+  correspondence. The candidate completion uses `ρ(I)` to target
+  progress after each group’s own Blob and list waits.
 
 Liveness does not give reachability, and agreement does not give
 liveness.
 
-**Claim.** B2–B9 hold for `MRAMQXD` in both ledger profiles, with the
-observation of `MRD`, the alias partition of B34 and the Promise alias
-partition of LLP 0164 B7. This advances Q62 coverage for `MRAMQXD`
-only. It adds no ruling and no observation.
+**Proposed transfer.** The open B2–B9 extension for `MRAMQXD`
+targets the `MRD` observation, B34 alias partition and LLP 0164 B7
+Promise alias partition in both ledger profiles. The source cases
+supply no general Q62 credit and add no ruling or observation.
 
 **First missing obligations.** Each case is outside `MRAMQXD`.
 
@@ -6463,7 +6428,7 @@ composition, callback timing or new gate claim follows.
 
 ## Boundary contract
 
-The covered class is `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
+The proposed source domain starts with `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
 of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
 `MRS` of B22, `MRK` of B23, `MRI` of B24, `MRG` of B25, `MRD` of B26,
 `MRDN` of B27, `MRDS` of B28, `MRA` of B29, `MRAX` of B30, `MRM` of B31,
@@ -6473,8 +6438,7 @@ build with the ledger flag on and no authored ledger use, and in the
 ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
 Proxy, every array has no own property other than its indices and
 `length`, every Promise is an exact native Promise, and every Promise
-fulfills. Its certified observation is that
-of B7, with the additions of B12 for nested paths, of B13 for
+fulfills. Its proposed comparison uses the observation of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result, of B19 for fresh trees and of
 B20 for long texts, of B21 for `undefined`, of B22 for the special
@@ -6482,8 +6446,8 @@ numbers, of B23 for the special-number keys and members, of B24 for
 the BigInt values, of B25 for the BigInt keys and members, and of
 B26 for Date kind and epoch, and of B27 under DN for plain `null` at
 a nested invalid Date slot and Date kind and time value at an invalid
-whole result. B27 certifies agreement of completed runs, not the
-authored round trip at a nested slot. B28 applies the observation of
+whole result. The B27 proposal compares completed runs. An authored round trip
+at a nested slot remains a separate open obligation. B28 applies the observation of
 B26 at each slot of a shared valid Date, with no identity claim. B29
 adds the alias partition of each shared record or array of `MRA`, and
 B30 the alias partition of each cross-holder node of `MRAX`, Promise
@@ -6779,9 +6743,8 @@ as one ID or a Set, and they are never sent.
 ## Model
 
 B1–B36 are prose composition. B37 checks the finite grant and controller.
-B38 checks selected-yield attachments and callbacks separately. B39 checks word and slicing safety at the stated landmarks. The source order facts are
-O1–O4 of LLP 0158 B3, and the per-handle results come from the base
-classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
+B38 checks selected-yield attachments and callbacks separately. B39 checks word and slicing safety at the stated landmarks. The proposed source ordering uses O1–O4 of LLP 0158 B3 and the
+per-handle comparison would use the base classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
 `MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD`, `MRAMX`, `MRAMXD` or
 `MRAMQXD`.
@@ -6789,8 +6752,7 @@ classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
-and allowances. Q62 is closed with no qualified pass, and its
-coverage requirement is not met. No Q66: B7
+and allowances. Q62 remains unmet, with no qualified pass. No Q66: B7
 applies the Blob observation of LLP 0128 B1 to each new Blob, and the
 Promise result observation of LLP 0134 B1 item 5 to each
 Promise-result field, with no new observation. B12 adds the ordinary
@@ -6862,8 +6824,9 @@ Keep three results apart.
 
 1. **Checked abstract rules.** B37 at its two stated profiles and B38 at
    its single callback profile. B39 checks the six words and their landmarks.
-2. **Source correspondence.** B2–B9, B12–B17 and B19–B36 with the cited
-   source lines and family LLPs. B37–B39 link their separate
+2. **Proposed source correspondence.** B2–B9, B12–B17 and B19–B36
+   explain the open extensions from the cited source lines and family
+   LLPs. B37–B39 link their separate
    replay evidence. Run `pnpm check:llp-refs` and `pnpm check:pairing`
    on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

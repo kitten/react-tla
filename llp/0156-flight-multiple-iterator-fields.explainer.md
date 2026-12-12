@@ -835,9 +835,9 @@ checks it.
 
 Consider the pinned run and the ledger-off run of `M` with the same
 order of jobs and flushes. The flag steps schedule no job (items 2–3
-and the host premise), so both runs have the same jobs. `J` holds
-after the constructor: the ledger state and the queue are empty, and
-the flag adds only fields of its own (item 1). Each step keeps `J`:
+and the host premise), so the proposed correspondence compares the same jobs. The base case
+starts with empty ledger state and queue and flag-only fields (item 1).
+The following cases describe the proposed preservation of `J`:
 
 - **A new task** makes a clean unit with the task ID (J3). Its creator
   read changes nothing.
@@ -864,14 +864,12 @@ the flag adds only fields of its own (item 1). Each step keeps `J`:
   ledger field, so it acts in the same way on equal fields (J5).
   Items 2, 3 and 6 name the flag code that is not reached.
 
-**Consequences.** By J5 the two runs reserve the same IDs, add and
-debit the same pending units and queue the same rows in the same
-queues. So the flag-only bookkeeping adds no ID, no debt and no row.
+**Consequences to check.** If J5 is preserved, it would match the IDs, pending units and row queues across the two runs. So the flag-only bookkeeping adds no ID, no debt and no row.
 The close test reads only the pending counter, so the response closes
 at the same flush. By J2 the ledger loop is never a stop point, so a
-false write result stops the same loop as in the ledger-off build, and
-no new drain or service dependency appears. The client gets the same
-word. It has no ledger row tag `K`, `Y`, `Q`, `Z` or `F`
+false write result would stop the same loop as in the ledger-off build.
+The resulting comparison would have no additional drain or service
+dependency and would deliver the same client word. It has no ledger row tag `K`, `Y`, `Q`, `Z` or `F`
 (`Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`),
 because only `emitLedgerChunk` makes such rows. It has no `$y` model
 string
@@ -881,9 +879,7 @@ of a symbol, the `$Q` and `$W` of a collection and the `$@` of a
 Promise take their own cases. Only ledger branches create the client
 ledger state, so it stays `null`, and the close step returns at once
 (`Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3`).
-So the waits, grants and the observation of B10 and LLP 0134,
-including Date materialization per slot and symbol identity by
-registry key (LLP 0133), are those of the ledger-off build.
+The resulting open comparison would match the waits, grants and observations of B10 and LLP 0134 to the ledger-off build, including Date materialization per slot and symbol identity by registry key (LLP 0133).
 
 The dirty list and the dirty references are never sent or cleared.
 They hold at most one entry per unit and one ID per reuse hit, and
@@ -1022,8 +1018,7 @@ debug destination and no authored ledger use.
    `undefined`, does not throw and is not used (KH1). So each `hi`
    then continues as `gi`, and each later job of handle `i` pushes the
    block of the same job of `R`, with the IDs that the counter gives
-   at its start. B2–B5 read only the jobs, their blocks, the counters
-   and the flush, so they hold for `RH` with the same results: stream
+   at its start. The proposed B2–B5 transfer compares the jobs, blocks, counters and flushes of `RH` with those of `R`: stream
    IDs `si = i`, the maximum ID `A`, the lifetime count of pending
    units, no early close, the blocks and their projections. The hints
    add no ID, no pending unit and no regular row.
@@ -1091,9 +1086,7 @@ debug destination and no authored ledger use.
    at once (LLP 0143 B3). The scheduled flush runs in the captured
    context, and its ledger loop finds an empty queue (LLP 0148 B2
    item 7). On the client the tag `H` is not a ledger tag, and by KH3
-   no hint string is `$y`. So the bridge of B2 holds for `RH`: the
-   flag adds no ID, pending unit or row, and both builds queue the same
-   hint rows.
+   no hint string is `$y`. The proposed B2 bridge for `RH` would add no ID, pending unit or row and would match the queued hint rows across builds.
 7. **Erasure with an empty successor.** Take a completed run of `RH`.
    By step 4 its accepted bytes are whole rows. Remove the hint rows.
    The rest is the regular word `w0` of the run, which has the facts
@@ -1105,7 +1098,7 @@ debug destination and no authored ledger use.
    `Source packages/react-client/src/ReactFlightClient.js:6206@f732f2ad70f3`).
    So an empty text item and an empty binary definition each complete
    at the first byte after their header, as an empty text row does in
-   LLP 0143 B6. The **re-split** of LLP 0143 B6 holds with "empty
+   LLP 0143 B6. The proposed **re-split** adapts LLP 0143 B6 with "empty
    length row" in place of "empty text row" and one change in its
    item 1. **Successor existence:** every empty row has a later
    nonempty regular row (B5): the `C` of the same handle for an empty
@@ -1124,8 +1117,7 @@ debug destination and no authored ledger use.
    sees exactly the projected rows of step 3, and call `m` of reader
    `i` gets item `m` of `gi` for `m ≤ ni`, the return `ri` at `ti` and
    done with `undefined` after it, also for cross-handle calls. The proposed service transfer uses B7 and the close case in step 5. The proposed comparison assigns completed runs of `RH` the observation of `R`: the root with its `k` handles and, for each
-   reader, its calls and their outcomes. Step 7 gives the same fact
-   slice by slice, for arguments that need it.
+   reader, its calls and their outcomes. Step 7 describes the corresponding slice comparison to check.
 9. **The dispatch list.** The proposed dispatch correspondence requires exactly the `Hcert` of step 2, once per entry and in order (step 5 and
    LLP 0143 B7). Its position against the regular rows is fixed only
    under a premise of step 5.
@@ -1388,11 +1380,9 @@ this for host read code.
    By step 4 its accepted bytes are whole rows. Remove the hint rows.
    The rest is the word `w0` of the run: its import rows in push order
    and its regular rows in push order, each row once and each pair
-   adjacent, merged at the cuts of the run. The certificate of the
-   base uses only the order facts that LLP 0135 B5 makes invariant:
+   adjacent, merged at the cuts of the run. The proposed erasure would use these base order cases from LLP 0135 B5:
    LLP 0134 B8 for `M`, with LLP 0157 B3 for `X` fields and the order
-   facts O1–O4 of LLP 0158 B3 for Blob work. So it applies to `w0`. The re-split of B13 step 7
-   holds with one change: the row after an empty length row `E` is the
+   facts O1–O4 of LLP 0158 B3 for Blob work. Applying that certificate to `w0` remains open. The proposed re-split adapts B13 step 7 with one change: the row after an empty length row `E` is the
    next row of `w0`, which can be an import row. That row exists,
    because every empty length row of `B` has a later nonempty regular
    row: B5 for the handles, LLP 0134 B2 for the ordinary part,
@@ -1400,10 +1390,7 @@ this for host read code.
    Every import row and every regular row has a hex ID and a colon
    before its tag or payload (step 4), so the moved byte is never the
    last byte of its row. Items 2–4 of the re-split use only this fact,
-   that different empty rows have different next rows, and step 4. So
-   they hold, the re-split slices concatenate to `w0`, and in each
-   slice the client completes the same import and regular rows in the
-   same order as in the run of `BH`.
+   that different empty rows have different next rows, and step 4. The resulting re-split obligation is that its slices concatenate to `w0` and match import and regular completions in order in each slice.
 7. **The observation.** In the run of `BH` the client completes the
    rows of `w0` in order, with hint dispatches between them. By step 4
    a dispatch changes no chunk, controller or cursor, and by KH5 it
@@ -1415,18 +1402,18 @@ this for host read code.
    collections, Dates and symbols, the handles, each reader's calls
    and their outcomes, and each Blob with its bytes and type. Service
    is that of the base (B7, LLP 0157 B6 or LLP 0158 B8), with step 5
-   for close. Step 6 gives the same fact slice by slice.
+   for close. Step 6 describes the corresponding slice comparison to check.
 8. **The dispatch list.** The proposed dispatch correspondence requires exactly `Hcert` in completed runs, once each and in order (step 5 and
    LLP 0143 B7). Its position against the other rows is fixed only
    under a premise of step 5.
 
 **Host effects and Q61.** As in B13, this section makes no claim
 about what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 carries `MH`
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 proposes carrying `MH`
 to the final tree for the container, with no claim on host effects.
-Its B22 carries `MXH` and its B23 carries `MBH` in the same way, with
-the added premise SI of stable input for `MBH`. Its B24 carries the
-classes of B15, and its B25 carries `MRFH` of B16.
+Its B22 and B23 propose the same comparisons for `MXH` and `MBH`, with
+the added premise SI of stable input for `MBH`. Its B24 proposes a comparison for the
+classes of B15, and its B25 for `MRFH` of B16.
 
 **Limits.** Each names its first missing obligation.
 
@@ -1454,8 +1441,8 @@ classes of B15, and its B25 carries `MRFH` of B16.
 Prose-only. B14 leaves out the inputs of LLP 0158 B12–B14 and `MX1`
 of LLP 0157 B12, because its classes keep `k ≥ 2` for `MB` and need
 another field for `MX`. This section reads the steps of B14 against
-the arguments of those sections. It is a source explanation for every
-finite number of calls, items, readers and Blob windows. No model
+the arguments of those sections. It describes a proposed extension to
+arbitrary finite numbers of calls, items, readers and Blob windows. No model
 checks it.
 
 **The classes.** Let `B` be an input of `MX1` of LLP 0157 B12, of
@@ -1472,8 +1459,7 @@ host read code of each Blob makes none.
 **The zero-Blob corollary.** An input of `MB1` whose field is an `X`
 field and that has no Blob leaf is an input of `MX1` (LLP 0158 B12
 item 4). So `MX1H` is the part of `MB1H` with an `X` field and no
-Blob leaf, and the steps below hold for it with their Blob clauses
-vacuous. An input of `MB1` with a single-shot field and no Blob leaf
+Blob leaf, and the proposed transfer would use the steps below with their Blob clauses vacuous. An input of `MB1` with a single-shot field and no Blob leaf
 is `M` with `k = 1` and an empty ordinary part, and an input of
 `MB1+` with no Blob leaf is `M` with `k = 1` or `MX` (LLP 0158 B12
 item 4 and B14). With hints these inputs are in `MH` or `MXH` of B14
@@ -1546,8 +1532,7 @@ and LLP 0158 B1–B9.
      hits only its own root (LLP 0158 B13 and B9 item 4). No arm is
      added.
 
-   The bridge of B14 step 2 then holds: the hint step keeps `J` with
-   the hint key set in J5, and the other steps of `BH` are the steps
+   The proposed bridge adapts B14 step 2 by requiring the hint step to preserve `J` with the hint key set in J5, and the other steps of `BH` are the steps
    of LLP 0158 B9 by LLP 0158 B12 item 7, B13 and B14 item 6, and the
    steps of LLP 0157 B8 by LLP 0157 B12 item 5. None of them reads the
    key set. The proposed transfer of B12 to `BH` relies on preserving `J` in those cases.
@@ -1568,8 +1553,7 @@ and LLP 0158 B1–B9.
    and the empty successors.
 4. **Framing.** The proposed framing transfer uses B14 step 4. It names no second
    field.
-5. **The initial queue, later batches, pressure and close.** Step 5
-   of B14 holds, with the byte bound over the import rows of `B`. At
+5. **The initial queue, later batches, pressure and close.** The candidate transfer uses B14 step 5, with the byte bound over the import rows of `B`. At
    a close after a hint stop the one handle has written its `C` and
    removed its abort listener (B5, or LLP 0157 B3 for an `X` field),
    every Promise task of the ordinary part of `MB1+` is done, and every
@@ -1595,7 +1579,7 @@ and LLP 0158 B1–B9.
 
 **Host effects and Q61.** As in B14, this section makes no claim
 about what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B24 carries these
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B24 proposes carrying these
 classes to the final tree for the container, with no claim on host
 effects.
 
@@ -1787,9 +1771,7 @@ facts of B14 and B15 for `B0`.
    done job, a Blob read step and a Blob batch.
 
    The proposed transfer across job orders, batch compositions, read completion orders and flush cuts uses the cases of LLP 0159: B3 uses only
-   O1–O4 of LLP 0158 B3, B5 gives the token sum under every
-   interleaving and the debt terms at every job boundary, and B19
-   gives the tokens, IDs and debt and the publication facts P1–P3. The preservation obligation for `BH` includes the bound `AR` of
+   O1–O4 of LLP 0158 B3, B5 describes the token and debt accounting cases at job boundaries, and B19 describes the token, ID, debt and P1–P3 publication obligations. The preservation obligation for `BH` includes the bound `AR` of
    LLP 0159 B19, the lifetime pending count, no close while a Blob is
    read or a Promise is pending, the blocks and their projections, and
    the empty successors. The hints add no ID, no pending unit, no
@@ -1801,8 +1783,7 @@ facts of B14 and B15 for `B0`.
    definition, list chunk, Promise chunk at `q` or chunk of the base,
    and no handler or dependency count of the root group, a list group
    or a Promise group (group lemma of LLP 0159 B19).
-5. **The initial queue, later batches, pressure and close.** Step 5
-   of B14 holds. No flush runs inside the root task (step 1). So at
+5. **The initial queue, later batches, pressure and close.** The candidate transfer uses B14 step 5. No flush runs inside the root task (step 1). So at
    the end of the root task all of `Hcert` is in the hint queue, and
    the first pass flushes right after it, before any read step of a
    Blob that the root walk starts. The trees hold no registry symbol,
@@ -1828,9 +1809,7 @@ facts of B14 and B15 for `B0`.
    any owner.
 7. **The observation.** A dispatch changes no chunk, group or
    controller (step 4), and by KH5 it runs no code of this response.
-   So the late root grant of LLP 0159 B6, the group lemma, the release
-   chain and the once-only allocation of LLP 0159 B19 are those of
-   `B`. The proposed comparison assigns completed runs of `BH` the certified observation of
+   The proposed comparison requires the late root grant of LLP 0159 B6 and the group, release-chain and allocation cases of LLP 0159 B19 to match those of `B`. The proposed comparison assigns completed runs of `BH` the certified observation of
    `B`: LLP 0159 B7 with the additions of its B12–B14, B17 and B19,
    over the observation of `B0`. Service is that of LLP 0159 B8 and
    B19, with step 5 for close.
@@ -1848,7 +1827,7 @@ step 3 shows that this changes only when a flush runs.
 
 **Host effects and Q61.** As in B14, this section makes no claim
 about what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B25 carries
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B25 proposes carrying
 `MRFH` to the final tree for the container, through a slice transfer
 `ST-F` for the root, list and Promise groups of LLP 0159 B19 over the
 re-split of step 6, with SIP for the part rows of the Blobs of the
@@ -1872,7 +1851,7 @@ trees and no claim on host effects.
 Prose-only. B16 reads `MRF` only. This section reads B16 for the
 class `MRL` of LLP 0159 B20, whose trees can hold long texts at every
 position, Map keys and whole Promise results included. It is a source
-source explanation for every finite number of fields, calls, nodes and
+explanation for every finite number of fields, calls, nodes and
 long-text slots. No model checks it.
 
 **The class `MRLH`.** Let `B` be an input of `MRL` of LLP 0159 B20,
@@ -1905,7 +1884,7 @@ base facts of LLP 0159 B20 for `B` in addition to those of B16.
 *Explanation.* The steps of B16 with these readings for the long-text
 slots.
 
-1. **Where each call runs.** Step 1 of B16 holds. The long-text step
+1. **Where each call runs.** The candidate transfer uses B16 step 1. The long-text step
    runs in the walk of the holder job of its slot (P4 of LLP 0159
    B20): in the root walk for holder 0, in the nested frame of a list
    for holder `L`, and in the retry of `q` for holder `q`, which is a
@@ -1918,14 +1897,14 @@ slots.
    it does not change where a hint call runs. Each hint call still
    runs in the root task, with `currentRequest` set, while
    `hasPendingTask` holds, and no flush runs inside the root task.
-2. **The hint step under the flag.** Step 2 of B16 holds. The
+2. **The hint step under the flag.** The candidate transfer uses B16 step 2. The
    long-text step makes no lookup, no dedupe entry and no ledger call,
    and it reads no `currentUnit` (LLP 0159 B20, ledger flag). So it
    creates no ledger state, and the tests of `completeLedgerWork` that
-   a completion reaches are those of B16. The bridge `J` holds: the
+   a completion reaches are those of B16. The proposed preservation of `J` uses this case: the
    hint step reads no field that the long-text step writes, and the
    long-text step reads neither the key set nor the hint queue.
-3. **The inventory.** Step 3 of B16 holds, with the text pairs added.
+3. **The inventory.** The candidate transfer uses B16 step 3, with the text pairs added.
    The hint path reads and writes neither `nextChunkId` nor
    `pendingChunks`, reads neither `modelRoot` nor the row size, and
    pushes only to the hint queue (B13 step 3). The long-text step
@@ -1949,20 +1928,15 @@ slots.
    frame pushes the pairs of its list before the row at `L`.
 
    **Order and debt.** P4 of LLP 0159 B20 is a fact of push order in
-   one job, and the hint path pushes nothing to the regular queue. So
-   P4 holds in the run of `BH`: each pair precedes the row of its
-   holder, in post-order through nested outline frames. The two units
+   one job, and the hint path pushes nothing to the regular queue. The proposed P4 transfer requires each pair to precede its holder row in post-order through nested outline frames. The two units
    of each pair are in the debt of LLP 0159 B20 from its push to the
-   flush that writes it. So the bound `AT`, the lifetime pending count
-   with `2 nT` added, and the other base facts of LLP 0159 B20 hold for
-   `BH` with the same results. The hints add no ID, no pending unit, no
+   flush that writes it. The proposed transfer would retain `AT`, the lifetime pending count with `2 nT` added, and the other LLP 0159 B20 base obligations for `BH`. The hints add no ID, no pending unit, no
    import row, no regular row and no pair.
 4. **Framing.** The proposed transfer uses B16 step 4. A text pair is a regular entry
    with the hex ID `t`, a colon, the length tag `T`, the hex length
    `Lℓ`, a comma and then exactly `Lℓ` bytes (LLP 0159 B20). A hint
    row registers on no chunk, so it changes no chunk `t` and no group.
-5. **The initial queue, later batches, pressure and close.** Step 5
-   of B16 holds, with these readings for the pairs.
+5. **The initial queue, later batches, pressure and close.** The candidate transfer uses B16 step 5, with these readings for the pairs.
    - **No hint inside a pair.** The hint loop and the regular loop are
      different loops of a flush, and a pair is wholly in the regular
      queue. In the regular loop a pair is one step: the loop writes
@@ -2000,7 +1974,7 @@ slots.
    B17, B19 and B20.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
-**Disjointness.** The disjointness of B16 holds. In addition, the
+**Disjointness.** The disjointness case uses B16 as a proposed comparison. In addition, the
 long-text step reads no state that the hint path writes (step 3), and
 the hint path reads none that the long-text step writes: the counters,
 the regular queue and the row size. With no tee, the tee pair counter
@@ -2009,7 +1983,7 @@ that `queueAtomicPair` advances is read by no step of this request
 
 **Host effects and Q61.** As in B16, this section makes no claim about
 what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B26 carries
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B26 proposes carrying
 `MRLH` to the final tree for the container, through `ST-F` with the
 text chunks added, and puts the hint-free inputs of `MRL` in its set
 `D`.
@@ -2073,7 +2047,7 @@ B17.
 *Explanation.* The steps of B17 with these readings for the `undefined`
 slots.
 
-1. **Where each call runs.** Step 1 of B17 holds. The `undefined` step
+1. **Where each call runs.** The candidate transfer uses B17 step 1. The `undefined` step
    runs in the walk of the holder job of its slot: in the root walk for
    holder 0, in the nested frame of a list for holder `L`, and in the
    retry of `q` for holder `q`, which is a later job. Beyond the walk
@@ -2083,14 +2057,14 @@ slots.
    change where a hint call runs. Each hint call still runs in the
    root task, with `currentRequest` set, while `hasPendingTask` holds,
    and no flush runs inside the root task.
-2. **The hint step under the flag.** Step 2 of B17 holds. The
+2. **The hint step under the flag.** The candidate transfer uses B17 step 2. The
    `undefined` step makes no lookup, no dedupe entry and no ledger
    call, and it reads no `currentUnit` (LLP 0159 B21, ledger flag). So
    it creates no ledger state, and the tests of `completeLedgerWork`
-   that a completion reaches are those of B16. The bridge `J` holds:
+   that a completion reaches are those of B16. The proposed preservation of `J` uses this case:
    the hint step reads no field that the `undefined` step writes, and
    the `undefined` step reads neither the key set nor the hint queue.
-3. **The inventory.** Step 3 of B17 holds, with the `undefined` slots
+3. **The inventory.** The candidate transfer uses B17 step 3, with the `undefined` slots
    added. The `undefined` step reads only its slot `c[k]` and the
    length of `k`. The slot is an own data slot (LLP 0159 B21 item 3),
    so the read runs no getter. The step writes only the task model,
@@ -2121,16 +2095,14 @@ slots.
    **Order and debt.** `undefined` is in none of the sets `P`, `B` and
    `L` of the LLP 0107 charge table, and it adds no term to the debt
    (LLP 0159 B21). So P1–P4 of LLP 0159 B19 and B20, the bound `AT` and
-   the lifetime pending count of LLP 0159 B20 hold for `BH` with the
-   same results. The hints add no ID, no pending unit, no import row,
+   the lifetime pending count of LLP 0159 B20 are candidate preservation obligations for `BH`. The hints add no ID, no pending unit, no import row,
    no regular row and no pair.
 4. **Framing.** The proposed transfer uses B17 step 4. The marker is a JSON string in
    the row of its holder, so it adds no row kind and no length tag. The
    row `q:"$undefined"` is an untagged model row with a hex ID and a
    colon (LLP 0159 B21). A hint row registers on no chunk, so it
    changes no chunk `q` and no group.
-5. **The initial queue, later batches, pressure and close.** Step 5
-   of B17 holds. The `undefined` step adds no entry to a queue and no
+5. **The initial queue, later batches, pressure and close.** The candidate transfer uses B17 step 5. The `undefined` step adds no entry to a queue and no
    pending unit. So the pressure facts, the priority facts and the
    close facts are those of B17.
 6. **Erasure with an empty successor.** The proposed transfer uses B17 step 6. The
@@ -2148,14 +2120,14 @@ slots.
    and a hint row reads, writes and registers on no chunk. These parse cases explain the proposed correspondence of field deletions between `BH` and its re-split.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
-**Disjointness.** The disjointness of B17 holds. In addition, the
+**Disjointness.** The disjointness case uses B17 as a proposed comparison. In addition, the
 `undefined` step reads no state that the hint path writes (step 3),
 and the hint path reads none that the `undefined` step writes: the
 task model, the row size and the slots of the copy.
 
 **Host effects and Q61.** As in B16, this section makes no claim about
 what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B27 carries
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B27 proposes carrying
 `MRUH` to the final tree for the container, through `ST-F` with the
 `undefined` slots read, and puts the hint-free inputs of `MRU` in its
 set `D`.
@@ -2224,7 +2196,7 @@ base facts of LLP 0159 B22 for `B` in addition to those of B16–B18.
 *Explanation.* The steps of B18 with these readings for the special
 numbers.
 
-1. **Where each call runs.** Step 1 of B18 holds. The special-number
+1. **Where each call runs.** The candidate transfer uses B18 step 1. The special-number
    step runs in the walk of the holder job of its slot: in the root
    walk for holder 0, in the nested frame of a list for holder `L`, and
    in the retry of `q` for holder `q`, which is a later job. Beyond the
@@ -2234,15 +2206,15 @@ numbers.
    not change where a hint call runs. Each hint call still runs in the
    root task, with `currentRequest` set, while `hasPendingTask` holds,
    and no flush runs inside the root task.
-2. **The hint step under the flag.** Step 2 of B18 holds. The
+2. **The hint step under the flag.** The candidate transfer uses B18 step 2. The
    special-number step makes no lookup, no dedupe entry and no ledger
    call, and it reads no `currentUnit` (LLP 0159 B22, ledger flag). So
    it creates no ledger state, and the tests of `completeLedgerWork`
-   that a completion reaches are those of B16. The bridge `J` holds:
+   that a completion reaches are those of B16. The proposed preservation of `J` uses this case:
    the hint step reads no field that the special-number step writes,
    and the special-number step reads neither the key set nor the hint
    queue.
-3. **The inventory.** Step 3 of B18 holds, with the special numbers
+3. **The inventory.** The candidate transfer uses B18 step 3, with the special numbers
    added. The special-number step reads only its slot `c[k]` and the
    length of `k`. The slot is an own data slot (LLP 0159 B22 item 3),
    so the read runs no getter. The step writes only the task model,
@@ -2270,16 +2242,14 @@ numbers.
    **Order and debt.** A special number is in none of the sets `P`,
    `B` and `L` of the LLP 0107 charge table, and it adds no term to the
    debt (LLP 0159 B22). So P1–P4 of LLP 0159 B19 and B20, the bound
-   `AT` and the lifetime pending count of LLP 0159 B20 hold for `BH`
-   with the same results. The hints add no ID, no pending unit, no
+   `AT` and the lifetime pending count of LLP 0159 B20 are candidate preservation obligations for `BH`. The hints add no ID, no pending unit, no
    import row, no regular row and no pair.
 4. **Framing.** The proposed transfer uses B18 step 4. The marker is a JSON string in
    the row of its holder, so it adds no row kind and no length tag. The
    row at a `q` whose whole result is a special number is an untagged
    model row with a hex ID and a colon (LLP 0159 B22). A hint row
    registers on no chunk, so it changes no chunk `q` and no group.
-5. **The initial queue, later batches, pressure and close.** Step 5
-   of B18 holds. The special-number step adds no entry to a queue and
+5. **The initial queue, later batches, pressure and close.** The candidate transfer uses B18 step 5. The special-number step adds no entry to a queue and
    no pending unit. So the pressure facts, the priority facts and the
    close facts are those of B18.
 6. **Erasure with an empty successor.** The proposed transfer uses B18 step 6. The
@@ -2297,14 +2267,14 @@ numbers.
    and a hint row reads, writes and registers on no chunk. These parse cases explain the proposed correspondence of decoded special numbers at each slot in `BH` and its re-split.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
-**Disjointness.** The disjointness of B18 holds. In addition, the
+**Disjointness.** The disjointness case uses B18 as a proposed comparison. In addition, the
 special-number step reads no state that the hint path writes (step 3),
 and the hint path reads none that the special-number step writes: the
 task model, the row size and the slots of the copy.
 
 **Host effects and Q61.** As in B16, this section makes no claim about
 what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B28 carries
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B28 proposes carrying
 `MRSH` to the final tree for the container, through `ST-F` with the
 special numbers read, and puts the hint-free inputs of `MRS` in its
 set `D`.
@@ -2372,17 +2342,15 @@ members.
    publication facts of LLP 0159 B23.
 7. **The observation.** The proposed comparison assigns completed runs of `BH` the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B23, with each special-number key and member compared
-   by SameValue and each collection in the authored order and size. A
-   hint row reads, writes and registers on no chunk, so the run of `BH`
-   and the client run of its re-split construct the same collections.
+   by SameValue and each collection in the authored order and size. Because a hint row reads, writes and registers on no chunk, the proposed re-split comparison would match the collections constructed by the two runs.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
-**Disjointness.** The disjointness of B19 holds. The hint path reads
+**Disjointness.** The disjointness case uses B19 as a proposed comparison. The hint path reads
 and writes no list `E`, pair or row at `L`.
 
 **Host effects and Q61.** As in B16, this section makes no claim about
 what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B29 carries
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B29 proposes carrying
 `MRKH` to the final tree for the container, and puts the hint-free
 inputs of `MRK` in its set `D`.
 
@@ -2401,7 +2369,7 @@ B20 for the class `MRI` of LLP 0159 B24, whose trees can also hold
 BigInt values at every value position: a field of `R`, the value at a
 record key, an array index, a Map value and the whole result of a
 Promise. A BigInt is never a Map key or a Set member. It is a source
-source explanation for every finite number of fields, calls, nodes and
+explanation for every finite number of fields, calls, nodes and
 leaves. No model checks it.
 
 **The class `MRIH`.** Let `B` be an input of `MRI` of LLP 0159 B24,
@@ -2483,19 +2451,17 @@ base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
    B17 and B19–B24, with SameValue for each BigInt. The client decodes
    each marker by case `n` in the parse of its holder row
    (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`),
-   and a hint row reads, writes and registers on no chunk. So the run
-   of `BH` and the client run of its re-split decode the same BigInts at
-   the same slots.
+   and a hint row reads, writes and registers on no chunk. These parse cases motivate the proposed comparison of BigInt values at corresponding slots in the two runs.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
-**Disjointness.** The disjointness of B20 holds. In addition, the
+**Disjointness.** The disjointness case uses B20 as a proposed comparison. In addition, the
 BigInt step reads no state that the hint path writes (step 3), and the
 hint path reads none that the BigInt step writes: the task model, the
 row size and the slots of the copy.
 
 **Host effects and Q61.** As in B16, this section makes no claim about
 what a host does with a dispatch.
-[LLP 0162](0162-flight-final-tree-lift.explainer.md) B31 carries
+[LLP 0162](0162-flight-final-tree-lift.explainer.md) B31 proposes carrying
 `MRIH` to the final tree for the container, and puts the hint-free
 inputs of `MRI` in its set `D`.
 
@@ -2520,7 +2486,7 @@ the hint programs of B16, as in B21. KH1–KH5 and KR hold as B21 reads
 them, with `B` in place of the input of `MRI` there. A BigInt key or
 member is a leaf, not a node, so KR does not change.
 
-**EH for `MRGH`.** EH holds as B21 reads it. `Array.from` of the Map or
+**EH for `MRGH`.** The proposed transfer uses the B21 reading of EH. `Array.from` of the Map or
 Set uses the unmodified built-ins of LLP 0159 B13 item 4. At a key or a
 member the walk takes the BigInt step of B21: the `toJSON` test stops
 at its `typeof` conjunct
@@ -2571,8 +2537,8 @@ members.
 7. **The observation.** The proposed comparison assigns completed runs of `BH` the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B25, with each BigInt key and member compared by
    SameValue and each collection in the authored order and size. A
-   hint row reads, writes and registers on no chunk, so the run of `BH`
-   and the client run of its re-split construct the same collections.
+   hint row reads, writes and registers on no chunk, which is the source basis for the proposed preservation of collections
+   under re-splitting.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B20 and B21 holds. The hint path
@@ -2602,7 +2568,7 @@ the new Date objects. Take DS of LLP 0159 B26 for both producer runs.
 The Date walks use only unchanged built-ins, read the own slot and
 time value, and may read the taint registry and dedupe table as in
 LLP 0159 B26. They do not call authored code, run a hint, reserve a
-task, or get a dedupe entry. Thus EH extends to these visits.
+task, or get a dedupe entry. These visits motivate the proposed EH transfer.
 
 The eight steps of B14 extend from B22 as follows. In the root job,
 a Date visit is inline, including visits of synchronous list frames.
@@ -2636,8 +2602,8 @@ calls only the built-in `toJSON` and then takes the `null` step of
 LLP 0159 B19. A whole-result visit takes the terminal Date retry of
 B23 with the marker `"$Dnull"`. Neither visit reads a hint key, queue
 or dispatch state, calls authored code, runs a hint, reserves a task
-or gets a dedupe entry. Thus EH extends to these visits, and the
-eight steps of B14 extend as in B23.
+or gets a dedupe entry. These visits motivate the proposed EH transfer and the eight-step
+B14 correspondence as in B23.
 
 The language facts of LLP 0159 B27 fix the bytes at each invalid
 Date slot. So the byte inventory needs no DS for these slots. DS
@@ -2734,7 +2700,7 @@ which returns the unit that the retry set
 `Source packages/react-server/src/ReactFlightServer.js:7720@f732f2ad70f3`),
 and `recordUnitReference`. So no step at a later position runs
 authored code, makes a hint, makes a task, pings or schedules work,
-and EH holds as B22 reads it.
+which is the proposed EH preservation case under B22.
 
 **Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRAMQXDH`, with
 the base facts of LLP 0159 B36 for `B` in addition to those of
@@ -2852,13 +2818,11 @@ B16–B23.
 7. **Dependencies, root exposure and observation.** A hint dispatch
    changes no chunk (step 4), and by KH5 it runs no code of this
    response. So the parse sites of LLP 0161 B29 are unchanged: no hint
-   adds a readiness edge into `q` or a lazy wrapper of `q`. Chunk 0 is
-   `INITIALIZED` at each parse of a Promise row, through its exposure
-   in a delivered value, for any number of `$@`, in the run of `BH`
-   and in the client run of each re-split. Each first-home slot keeps
-   its value, each self patch runs before its chunk is `INITIALIZED`,
-   each list is ready at its marker, and each `$@q` revives to the one
-   chunk for `q`. R-087 applies at plain-record fields only, as in B36.
+   adds a readiness edge into `q` or a lazy wrapper of `q`. The proposed transfer requires chunk 0 to be `INITIALIZED` at each
+   eligible Promise-row parse, in both the actual and re-split client
+   runs. It would preserve first-home slot values, self patches before
+   chunk initialization, list readiness at each marker and revival of
+   each `$@q` to its chunk for `q`. R-087 applies at plain-record fields only, as in B36.
    The observation the proposed transfer would preserve from `B` to completed runs of `BH` is the `MRD` observation, the node alias partition of LLP 0159
    B34 and the Promise alias partition of LLP 0164 B7, with DS for
    Dates, modulo the renaming of IDs. This is completed agreement
@@ -3082,15 +3046,15 @@ build with the repository patch is neither profile.
    controller. This is a case of the cross-handle calls of B6. Call
    `m` of reader `i` gets item `m` for `m ≤ ni`, `ri` at `ti`, and
    done with `undefined` after `ti`.
-6. **Completed agreement.** The projection of B4 item 3 holds for
-   each handle on the regular rows. The outcomes of each reader are
+6. **Completed agreement.** The proposed transfer requires the B4 item 3 projection for each
+   handle on the regular rows. The outcomes of each reader are
    fixed by the author and the program. Those are the prerequisites for the proposed equality of completed runs on the authored projection of B6. The `_debugInfo` of each handle, the
    debug fields of chunks, `_children`, `_timeOrigin`,
    `_pendingInitialRender` and the timers are outside that projection.
    B27 makes no ruling on whether a comparison includes them.
-7. **Liveness.** B7 holds with MS and the drain service of LLP 0135 B6
-   for the debug residue. The timers change only debug data, so the
-   outcome does not depend on them. This is apart from item 6, which
+7. **Liveness.** The open transfer of B7 uses MS and the drain
+   service of LLP 0135 B6 for the debug residue. The independent timer
+   operations in the source motivate outcome preservation. This is apart from item 6, which
    is about completed runs only.
 
 **Proposed transfer.** Under these premises, the open B2–B7 correspondence concerns `MD` and `MD-P`, with
@@ -3435,8 +3399,7 @@ Each premise names a finite set of steps or values. None is a ruling.
    the last missing `b`. In the subscription form it is granted in the
    `then` call or in such a dispatch. The development `then` runs each
    listener in a later job (B27 client item 5). So each call of the
-   program on a handle is at a step boundary of every controller, and
-   the effect on the handles of LLP 0159 B6 holds.
+   program on a handle is at a step boundary of every controller, which is the proposed transfer of the LLP 0159 B6 handle effects.
 7. **Projection and metadata.** The decoded root is that of B27 with
    each new field a native Blob with the fixed bytes and the normalized
    type of `β`, one allocation each (LLP 0159 B7). These are outside
@@ -3446,15 +3409,15 @@ Each premise names a finite set of steps or values. None is a ruling.
    chunk `b`, `_children` in `MDB-P`, the `_debugInfo` of each
    development wrapper Promise (line 354 of the client) and the
    timers. B28 makes no ruling on whether a comparison includes them.
-8. **Agreement and liveness.** Completed runs agree on the projection
-   of item 7, by B27 client item 6 and LLP 0159 B7. Under SB, MS and
-   the drain service, each Blob task is pinged, retried and written,
-   the response does not close before that (server item 7), each
-   missing `b` arrives, and the root is granted (LLP 0159 B8). Then
-   B27 client item 7 gives the calls of the program.
+8. **Agreement and liveness.** The proposed completed-run comparison
+   uses the projection in item 7, B27 client item 6 and LLP 0159 B7.
+   Under SB, MS and drain service, the liveness target is to ping,
+   retry and write each Blob task before close, receive each missing
+   `b`, grant the root (LLP 0159 B8) and serve the program calls
+   (B27 client item 7).
 
-**Result.** Under these premises, B2–B7 hold for `MDB` and `MDB-P`
-with the Direct fields of LLP 0159 B1: the per-Blob counts of server
+**Proposed transfer.** The open B2–B7 correspondence concerns `MDB`
+and `MDB-P` with the Direct fields of LLP 0159 B1: the per-Blob counts of server
 item 3, the bounds of server item 4, the merged word of server item 5
 (`N` first in `MDB-P`), the debt and close of server item 7, and the
 routing, retention and agreement of the client. No new observation and
@@ -3827,12 +3790,11 @@ Each premise names a finite set of steps or values. None is a ruling.
 10. **Agreement and liveness.** The decoded root is that of B28, with
     each new field the exposed chunk `q`, a thenable that fulfills with
     a native Blob with the fixed bytes and type of `β`, one allocation
-    (LLP 0159 B7). Completed runs agree on the projection of B28
-    client item 7 with item 7 here. Under SB, MS and the drain service,
-    each `p` fulfills, each task `q` and `b` is retried and written,
-    the response does not close before that (server item 10), and each
-    subscribed chunk `q` is granted (LLP 0159 B8). B28 client item 8
-    gives the rest.
+    (LLP 0159 B7). The proposed completed-run comparison uses B28 client item 7 with
+    item 7 here. Under SB, MS and drain service, the open liveness
+    transfer targets fulfillment of each `p`, retry and submission of
+    each task `q` and `b` before close (server item 10), and grants of
+    subscribed `q` chunks (LLP 0159 B8), as in B28 client item 8.
 
 **No direct field (`n = 0`).** The items above use B28 only for the
 direct fields. With `n = 0` they read as follows. Each premise of B28
@@ -3882,14 +3844,14 @@ Promise fields.
    item 7). In `MDBQ-P`, `_children` of chunk 0 holds each chunk `q`.
    No ruling on metadata.
 
-**Result.** Under these premises, B2–B7 hold for `MDBQ` and `MDBQ-P`
-with `n ≥ 0` direct and `nP ≥ 1` Promise-result fields of LLP 0159 B1:
+**Proposed transfer.** The open B2–B7 correspondence concerns
+`MDBQ` and `MDBQ-P` with `n ≥ 0` direct and `nP ≥ 1` Promise-result
+fields of LLP 0159 B1:
 the per-field counts of server item 6, the bound of server item 7, the
 blocks and FIFO bounds of server item 8 (`N` first in `MDBQ-P`), the
 debt and close of server item 10, and the routing, exposure,
-registration service, retention and agreement of the client. With
-`n = 0` the root is granted at row 0 in the fill form and in the first
-`then` in the subscription form. No new observation and no ruling.
+registration service, retention and agreement of the client. With `n = 0`, the intended grant is at row 0 in the fill form or the
+first `then` in the subscription form. No new observation and no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
 
@@ -4009,14 +3971,13 @@ numbers, BigInt and `undefined` are already in `MD` and `MD-P`
    client items 3–5 are unchanged.
 4. **Projection.** Each new Date decodes to a fresh client Date with
    the time value `t`, one allocation per slot. It is not the
-   authored object (LLP 0159 B26, LLP 0133 B1). The decode is the
-   same in both profiles, so no decoded authored value differs from
-   production. B30 adds no metadata, and B27 client items 6–7 are
-   unchanged.
+   authored object (LLP 0159 B26, LLP 0133 B1). The proposed comparison would preserve the decoded authored value
+   across the two profiles and production. B30 adds no metadata. The
+   open agreement and liveness transfer uses B27 client items 6–7.
 
-**Result.** Under these premises, B2–B7 hold for `MDD` and `MDD-P`,
-with the word, bounds, debt, routing, retention and agreement of B27
-and one decoded Date per new slot. A Date adds no ID, debt unit,
+**Proposed transfer.** The open B2–B7 correspondence concerns `MDD`
+and `MDD-P`, with the word, bounds, debt, routing, retention and
+agreement of B27 and one decoded Date per new slot. A Date adds no ID, debt unit,
 capture, row, metadata or readiness edge. No new observation and no
 ruling.
 
@@ -4135,8 +4096,8 @@ B31 adds no premise.
    Date slot a fresh client Date with the time value `t` of its Date
    (B30 client item 4). This epoch observation does not need DS.
 
-**Result.** Under these premises, B2–B7 hold for `MDBD`, `MDBD-P`,
-`MDBQD` and `MDBQD-P`, with the counts, bounds, word, debt, routing,
+**Proposed transfer.** The open B2–B7 correspondence concerns `MDBD`,
+`MDBD-P`, `MDBQD` and `MDBQD-P`, with the counts, bounds, word, debt, routing,
 grant, retention and agreement of B28 or B29 and one decoded Date per
 new slot. Against the input with each Date replaced by `null`, the
 counts of IDs, pending units, captures, rows, timing rows, dependencies
@@ -4380,12 +4341,14 @@ unchanged. B32 adds no Date, Blob or other leaf.
 
    After the last regular row and the last import row, main carries
    only diagnostic rows and EOF, as in B27 client item 4.
-7. **Callbacks, agreement and liveness.** B27 client items 5–7 hold. A
+7. **Callbacks, agreement and liveness.** The proposed transfer uses
+   B27 client items 5–7. A
    symbol row calls no controller and gives no value to a listener. The
    decoded root is that of B27, with each symbol slot the registry
    symbol of its key.
 
-**Result.** Under these premises, B2–B7 hold for `MDS` and `MDS-P`,
+**Proposed transfer.** The open B2–B7 correspondence concerns
+`MDS` and `MDS-P`,
 with `|S|` more IDs, regular units and import rows in the order of the
 first visits of the root walk, no capture, debug unit, timing row or
 ledger row, the bound `AM' + |S| + Δ`, the main word of B27 with the
@@ -4499,8 +4462,8 @@ B33 adds no premise.
    block and after the last `C`. Import rows are not regular. The last
    regular row is the last `C`, the model at some `q` or the model at
    some `b`.
-6. **`MDSB-P` and `MDSBQ-P`: `N` the first non-import row.** The lemma
-   of B32 server item 7 holds, with these facts for the new fields.
+6. **`MDSB-P` and `MDSBQ-P`: `N` the first non-import row.** The proposed transfer uses the B32 server item 7 case split with
+   these facts about the new fields.
    The request constructor queues `N` first on the debug queue, before
    `startWork` schedules the first pass, and `pipe` flushes at once
    (B32 server item 7). The root walk is synchronous. The code that
@@ -4516,20 +4479,21 @@ B33 adds no premise.
    ledger loops are empty, and the debug loop writes at least its
    first entry `N` (LLP 0135 B2 item 2). A Blob or `q` row that is
    queued before `F1` is written only in the regular loop, after `N`.
-   So main is `imp_1 … imp_m`, then `N`, then the other rows. `N` is
-   the first non-import row. It is the first row on main exactly when
-   `m = 0`, and the pinned source does not fix `m`. B33 assumes neither
+   The proposed order is `imp_1 … imp_m`, then `N`, then the other
+   rows. It would make `N` the first non-import row, and the first
+   row on main exactly when `m = 0`. The pinned source does not fix `m`. B33 assumes neither
    case.
 7. **Close.** Close needs a regular count of zero
    (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`),
    and the import loop removes one unit for each row it writes
-   (B32 server item 5). So every import row, every Blob and `q` block
-   and every `C` is written before close and before the cache abort.
+   (B32 server item 5). The proposed accounting requires each import
+   row, Blob and `q` block and `C` to be written before close and
+   cache abort.
    The symbol units only delay the abort, so each Blob abort listener
    is still removed by its own done step (B28 server item 7, B29
    server item 10). The development branch keeps main open for the
-   debug units, and the drain service ends the debug debt. EOF follows
-   every row.
+   debug units, and the drain service is the premise for paying the
+   debug debt. The proposed close order puts EOF after all rows.
 
 **Client.**
 
@@ -4542,7 +4506,8 @@ B33 adds no premise.
    and for IO info (line 5393), which no row of this class carries.
    Every `D` row is at a `q` or a `b`, so it is regular and follows
    `N` on main (server item 6). Case `S` and case `D` read no time
-   origin. So every timing entry is read with the server time origin.
+   origin. The proposed time-origin transfer would read each timing
+   entry with the server time origin.
    B33 makes no claim on the timing values (FT, B31 server item 4).
 2. **Root waits.** The root row is parsed once: at row 0 in the fill
    form, at the first `then` in the subscription form. Each `$` marker
@@ -4564,11 +4529,10 @@ B33 adds no premise.
    its own slot, removes one dependency and initializes chunk 0 when
    the count is zero
    (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`,
-   line 2273). So the root is granted in the fill form at row 0 if
-   there is no dependency, and otherwise in the dispatch of the last
-   model row at a missing `b` or import row at a missing symbol. In
-   the subscription form it is granted in the first `then` or in such
-   a dispatch. This amends B27 client item 3, B28 client items 4 and
+   line 2273). The proposed root grant in the fill form is at row 0
+   for zero debt, or in the dispatch of the last model row at a
+   missing `b` or import row at a missing symbol. The proposed
+   subscription grant is in the first `then` or such a dispatch. This amends B27 client item 3, B28 client items 4 and
    6, and B29 client items 4 and 5 for `n = 0`. A symbol row that
    finds no chunk installs a recipe with no retain. A symbol row that
    finds a PENDING chunk, which only the root parse makes, removes its
@@ -4589,7 +4553,7 @@ B33 adds no premise.
      PENDING with a retain, so the response is held.
    - **Chunk 0 INITIALIZED.** No symbol or direct `b` row remains,
      because the parse read them all.
-   - **A `q` or its `b`.** B29 client item 9 holds unchanged, with the
+   - **A `q` or its `b`.** The proposed retention uses B29 client item 9 and the
      hand-off of the retain from `q` to `b` in one synchronous step. A
      symbol reads no `q` or `b`.
 
@@ -4598,8 +4562,9 @@ B33 adds no premise.
 4. **Registrations.** The development `then`
    (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`)
    on chunk 0 and on each exposed `q` makes one wrapper for each
-   registration, which is called once, in a later job, in registration
-   order (B27 client item 5, B29 client item 8). A symbol adds no
+   registration in these source cases. The proposed delivery rule
+   calls each wrapper once in a later job, in registration order
+   (B27 client item 5, B29 client item 8). A symbol adds no
    exposed chunk and no authored registration. A development `then`
    on a PENDING symbol chunk writes only that chunk's `_debugInfo`
    (B32 client item 3). A grant by a symbol wake also runs the
@@ -4627,15 +4592,15 @@ B33 adds no premise.
      `q`, and the timing entries on the debug chunks of `q` and `b`.
    - No decoded authored value gets debug data, except the handle
      `_debugInfo` of B27 client item 2. No ruling on metadata.
-6. **Projection, agreement and liveness.** The decoded root is that of
-   B28 or B29, with each Date slot a fresh client Date with the time
+6. **Projection, agreement and liveness.** The proposed comparison
+   uses the decoded root of B28 or B29 with each Date slot a fresh client Date with the time
    value `t` of its Date (B31 client item 5) and each symbol slot
    `Symbol.for` of its key, so a repeated key gives the same symbol.
-   Agreement and liveness are those of B27 client items 6 and 7, B28
-   client item 8, B29 client item 10 and B32 client item 7.
+   The open agreement and progress transfers use B27 client items 6
+   and 7, B28 client item 8, B29 client item 10 and B32 client item 7.
 
-**Result.** Under these premises, B2–B7 hold for `MDSB`, `MDSB-P`,
-`MDSBQ` and `MDSBQ-P`, with distinct IDs from one counter, the bound
+**Proposed transfer.** The open B2–B7 obligations for `MDSB`,
+`MDSB-P`, `MDSBQ` and `MDSBQ-P` use distinct IDs from one counter, the bound
 `AMBQ + |S| + Δ`, the regular units of B28 and B29 plus `|S|`, the
 debug units of B27, one `D` row at each `q` and `b` in the `-P`
 profiles, `N` the first non-import row in place of `N` first on main,
@@ -4737,7 +4702,7 @@ rows, name Blob and Promise steps, and the input has none.
    `N` in `MDSD-P`, then the captures of B27. The hint queue is empty.
    In `MDSD-P` the ledger queue is empty: no Date step reaches a ledger
    arm (B30 server item 1), and no symbol step calls ledger code
-   (B32 server item 4). So B27 server item 6 holds. Main is the merge
+   (B32 server item 4). The proposed transfer uses B27 server item 6. Main is the merge
    of LLP 0135 B2, as in B32 server item 6. So an import row can come
    after the root row and after the last `C`.
 5. **No timing rows.** In `MDSD-P` the tasks are those of B27 server
@@ -4745,8 +4710,7 @@ rows, name Blob and Promise steps, and the input has none.
    or debug row. There is no Blob field and no `q`, so no `D` row is
    at a `b` or a `q`. So, as in B27 server item 5, no timing `D` row
    is queued.
-6. **`MDSD-P`: `N` the first non-import row.** The lemma of B32 server
-   item 7 holds, and its facts hold with Dates. The request constructor
+6. **`MDSD-P`: `N` the first non-import row.** The proposed transfer of B32 server item 7 uses these Date cases. The request constructor
    queues `N` first on the debug queue before `startWork` schedules the
    first pass, and `pipe` flushes at once. `R` has no Promise, so the
    root task ends in the first pass. The root walk is synchronous. The
@@ -4795,7 +4759,7 @@ rows, name Blob and Promise steps, and the input has none.
    no dependency, and otherwise in the dispatch of the import row that
    removes the last one. This is B32 client item 5 with Dates. The
    value is the production value.
-3. **Retention after the last `C`.** B32 client item 6 holds. A Date
+3. **Retention after the last `C`.** The proposed transfer uses B32 client item 6. A Date
    adds no chunk and no retain, so every PENDING chunk of this class
    other than those of B27 is a symbol chunk that the root parse made.
    Take an import row that is dispatched after the last `C`. If chunk
@@ -4813,7 +4777,7 @@ rows, name Blob and Promise steps, and the input has none.
    no time origin. So a symbol row before `N` changes only debug data
    (B32 client item 4), and no decoded Date depends on the place of
    `N`.
-5. **Metadata scope.** B32 client item 3 holds. A Date is never a
+5. **Metadata scope.** The proposed transfer uses B32 client item 3. A Date is never a
    chunk value and gets no `_debugInfo` (B30 client item 2). So
    `_debugInfo` of chunk 0 gets its own entries and the entries of each
    symbol chunk, each once, when the parse reads an initialized symbol
@@ -4826,16 +4790,16 @@ rows, name Blob and Promise steps, and the input has none.
    B27, with each Date slot a fresh client Date with the time value
    `t` of its Date (B30 client item 4) and each symbol slot
    `Symbol.for` of its key, so a repeated key gives the same symbol.
-   This epoch observation does not need DS. B27 client items 5–7 and
-   B32 client item 7 hold.
+   This proposed epoch observation needs no DS. The proposed transfer
+   uses B27 client items 5–7 and B32 client item 7.
 
 **Date steps.** In both profiles a Date adds or removes no ID, pending
 unit, capture, task, row, length field, chunk, dependency, wait,
 retain, wake, `_debugInfo` entry or `_children` push. It changes only
 the text of the model row of its parent and its own decoded slot.
 
-**Result.** Under these premises, B2–B7 hold for `MDSD` and `MDSD-P`,
-with `|S|` more IDs, regular units and import rows in the order of the
+**Proposed transfer.** The open B2–B7 obligations for `MDSD` and
+`MDSD-P` use `|S|` more IDs, regular units and import rows in the order of the
 first visits of the root walk, the bound `AM' + |S| + Δ`, the debug
 units of B27, no timing row, the lemma of B32 server item 7 in place of
 `N` first on main, the root waits and retention of B32 for symbol
@@ -4865,7 +4829,8 @@ from the root `{sequence: g}` to the mixed roots of B27 with `k ≥ 2`
 single-shot fields. It restates B10 item 3 and the job isolation of B2
 with Date slots in outcomes, and uses LLP 0126 B10 and B11 as local
 lemmas for each handle. It is a positive source explanation at the
-pin for every finite number of fields, items, nodes, Dates and calls.
+pin of a proposed extension to arbitrary finite numbers of fields,
+items, nodes, Dates and calls.
 It reads committed source with `git show`. It uses no build, probe,
 model or gate, and no model checks it.
 
@@ -4944,22 +4909,23 @@ These are the effects on the shared state of B2:
    A nested record or array of `ri` can get a path entry below `u`,
    and a Date gets none (LLP 0126 B10 server item 2). So the keys of
    the map are still `R`, the generators and the objects of the return
-   trees, and the hit facts of B2 item 2 hold.
+   trees, in the candidate extension of the B2 item 2 hit cases.
 3. **The model root.** The string arm reads no `modelRoot`. A walk
    reads it only after a dedupe hit
    (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`),
-   and a Date has no lookup. So B2 item 3 holds.
+   and a Date has no lookup. The proposed transfer uses the frame of
+   B2 item 3.
 4. **The row size.** A Date adds `k.length` and the length of its text
    to `serializedSize` (LLP 0159 B26, "Charges and service"). The task
    and stream frames restore the counter on exit, and its limit is
    read only for elements and lazy values (B2 item 4). So the charge
    stays in the frame of its job and changes no branch.
 5. **Task sets and the abort signal.** A Date makes no task and no
-   abort listener. B2 item 5 holds.
+   abort listener. The proposed transfer uses the cases of B2 item 5.
 
-So the rows that a job of handle `i` pushes, and the IDs relative to
-the counter at the start of the job, are those of the same job in the
-single-field run of `gi` with its Dates. That run is an input of `SUT`
+The proposed job comparison matches the rows and relative IDs of
+a job of handle `i` to the corresponding single-field run of `gi`
+with its Dates. That run is an input of `SUT`
 of LLP 0126 B10, because `ri` is not an array. Only the absolute IDs
 differ.
 
@@ -4969,8 +4935,9 @@ It adds no pending unit, so the lifetime count of B5 does not change.
 The word of B4 changes only in the text of the model row of an item at
 `si` or of an outline `u`. The marker is 28 or 31 ASCII bytes with no
 escape and no LF (LLP 0126 B10 server item 3), so the frame facts and
-the empty-row successors of B5 hold. The projection of B4 item 3 for
-handle `i` is the word of the `SUT` run of `gi` without its root model.
+the empty-row successors of B5 are the proposed framing cases. The
+proposed projection of B4 item 3 matches handle `i` to the `SUT` word
+without its root model.
 The authored slot keeps its Date (LLP 0126 B10 server item 4).
 
 **Ledgers.** For `MT` with the flag on, the candidate ledger argument uses B12. A Date is never a
@@ -4981,14 +4948,14 @@ item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. T
 
 **Client.**
 
-1. **Routing.** B6 holds. The controller of handle `i` gets only the
+1. **Routing.** The proposed transfer uses the routing of B6. The controller of handle `i` gets only the
    rows of the projection of handle `i`. Its cells are made by that
    controller or by its one reader only (lines 4108, 4137, 4158 and
    4217 of
    `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
    No cell is in the buffer of two handles.
-2. **One parse per chunk.** Each cell and each outline `u` is parsed
-   at most once. The argument of
+2. **One parse per chunk.** The proposed transfer requires at most one
+   parse of each cell and outline `u`. The argument of
    [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16
    ("Client: one parse per chunk") is about the status of one chunk
    and the call sites of `initializeModelChunk`. It does not use the
@@ -5015,8 +4982,8 @@ item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. T
    `releasePendingChunk` act only under `__DEV__` (lines 553 and 579
    of
    `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
-   So a Date adds no readiness edge and no retain, and the readiness
-   facts of LLP 0126 B4 hold for each handle.
+   So a Date adds no readiness edge and no retain, which is the frame for the proposed LLP 0126 B4 readiness
+   transfer to each handle.
 5. **The Date identity partition.** Take as Date sites the triples
    `(i, m, p)`, where the reader of handle `i` makes call `m ≤ ti` and
    `p` is the path of a Date slot in the outcome of ordinal `m`. Its
@@ -5080,7 +5047,7 @@ development premise.
    state of B27 server item 1 is the debug queue, the debug pending
    counter, `canEmitDebugInfo`, the console wrapper and the map of the
    async hook. A Date step touches none of them.
-2. **Server, totals.** B27 server items 3–7 hold: the bound
+2. **Server, totals.** The proposed transfer uses B27 server items 3–7: the bound
    `AM' + Δ`, the word and order, `N` first on main in `MDT-P`, the
    ledger facts and the debt. In `MDT-P` a Date makes no task, ping,
    thenable or forwarding call and no clock read, so no timing `D` row
@@ -5097,10 +5064,10 @@ development premise.
    gets the same client Dates as in production. A Date adds no chunk,
    no reserved cell and no retain. So the pending count, the retention
    of B27 client item 4 and the timer of `MD-P` do not change.
-4. **Result.** Under these premises the results of B27 hold for `MDT`
-   and `MDT-P`, with the Date steps, the observation and the Date
-   identity partition of `MT`. No decoded authored value differs from
-   production. The client metadata of B27 client item 6 is outside the
+4. **Proposed transfer.** The open B27 extension for `MDT` and
+   `MDT-P` uses the Date steps, observation and candidate identity
+   partition of `MT`. It targets the same decoded authored values
+   as in production. The client metadata of B27 client item 6 is outside the
    observation, with no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
@@ -5124,11 +5091,11 @@ development premise.
 ### B36: Outcome Dates beside the root families of B28–B34, the `T` classes of `MDB` to `MDSD`
 
 Prose-only. B36 joins the Date steps of B35 with the root families of
-B28–B34. It is a positive source explanation at the pin for every
-finite number of handles, Blob fields, Promise fields, root Dates,
+B28–B34. It is a source explanation of a proposed extension at the pin to
+arbitrary finite numbers of handles, Blob fields, Promise fields, root Dates,
 symbols, keys, windows, items, outcome Dates and calls. It reads
 committed source with `git show`. It uses no build, probe, model or
-gate, and no model checks it. It is a development result only.
+gate, and no model checks it. This proposed extension concerns development.
 
 **Classes.** Let `E` be one of the classes `MDB`, `MDBQ`, `MDD`,
 `MDBD`, `MDBQD`, `MDS`, `MDSB`, `MDSBQ` and `MDSD` of B28–B34, or its
@@ -5137,8 +5104,8 @@ gate, and no model checks it. It is a development result only.
 `MDSBQT`, `MDSDT` and their `-P` classes. Only these eighteen classes
 are in B36. B36 makes no other combination of root families. The
 classes without `-P` are conditional and do not establish coverage for the
-default bundle of the pin. The `-P` classes are. No class of B36 is a
-production class.
+default bundle of the pin. The proposed `-P` extension describes
+that bundle. No class of B36 is a production class.
 
 **Inputs.** An input of `ET` is an input of `E` with valid native
 Dates added to the outcomes of its generators, under these terms:
@@ -5207,10 +5174,9 @@ B36 adds no premise.
    a Blob or an object that the Blob path makes. The symbol IDs are in
    `writtenSymbols`. An outcome walk can hit a key only at the same
    object, and by input item 2 it meets none of these objects. It
-   meets no symbol. So the keys that an outcome walk can hit are those
-   of B35, and the rows of a job of handle `i`, with the IDs relative
-   to the counter at its start, are those of the same job in the `SUT`
-   run of `gi` with its Dates (B35). Only the absolute IDs differ:
+   meets no symbol. The proposed B35 transfer uses the same outcome keys and would
+   match each handle job’s rows and relative IDs to the corresponding
+   `SUT` run of `gi` with its Dates. Only the absolute IDs differ:
    symbol IDs, `q`, `b` and the Blob definitions take the one counter
    between the other reservations, so `si = i` need not hold (B33
    server item 2, B34 server item 2).
@@ -5234,8 +5200,8 @@ B36 adds no premise.
    outline `u`.
 6. **`N`, flush cuts and timing values.** In the `-P` classes `N` is
    first on main when `E` has no symbol (B28 server item 6, B29 server
-   item 9, B30 server item 4). With symbols, the lemma of B32 server
-   item 7 holds as B33 server item 6 and B34 server item 6 state it:
+   item 9, B30 server item 4). With symbols, the proposed ordering uses the B32 server item 7 cases as read
+   in B33 server item 6 and B34 server item 6:
    main is `imp_1 … imp_m`, then `N`, then the other rows. An outcome
    Date step runs only the native `toJSON`, which calls no `pipe`, and
    it queues no row. So the cases (A) and (B) of the lemma are
@@ -5254,12 +5220,12 @@ B36 adds no premise.
    `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
    Each item row of handle `i` is queued in an earlier job. The regular
    queue is FIFO (LLP 0135 B5). These queue cases explain the proposed ordering of outcome Date rows before their handle’s `C` on main.
-8. **Ledgers in the `-P` classes.** The bridge of `E` holds (B28
+8. **Ledgers in the `-P` classes.** The proposed transfer uses the bridge of `E` (B28
    server item 6, B29 server item 9, B32 server item 4, B33 server
    item 5, B34 server item 4). An outcome Date is not a dedupe key and
    its marker is not `$y` (B35, "Ledgers"). So every dirty reference
    stays `null`, and the ledger queue stays empty.
-9. **Debt and close.** The debt and close of `E` hold (B28 server
+9. **Debt and close.** The proposed transfer uses the debt and close cases of `E` (B28 server
    item 7, B29 server item 10, B32 server item 5, B33 server item 7,
    B34 server item 3). EOF follows every row.
 
@@ -5339,10 +5305,10 @@ B36 adds no premise.
    claims only that an outcome Date adds no entry, push or transfer to
    any of them, and that no decoded Date gets `_debugInfo` or another
    own property. No ruling on metadata.
-10. **Agreement and liveness.** Completed runs agree on the
-    observation of `E` extended by item 7, by the agreement of `E` and
-    B35. Liveness is that of `E`, under SB, the service of each `p`,
-    MS and the drain service. An outcome Date adds no step that needs
+10. **Agreement and liveness.** The proposed comparison combines the
+    open comparisons of `E` and B35 for the observation of `E`
+    extended by item 7. The candidate progress transfer uses SB,
+    service of each `p`, MS and drain service. An outcome Date adds no step that needs
     service.
 
 **Proposed transfer.** Under these premises the correspondence described for `E` is the target for `ET`,
@@ -5350,7 +5316,7 @@ with the Date steps, the observation and the Date identity partition
 of `MDT` for the outcomes, extended to the root Dates of `E`. Against
 the input with each outcome Date replaced by `null`, the counts of
 IDs, pending units, captures, debug units, diagnostic IDs, rows, timing
-rows, import rows, dependencies and retains are the same. The row text,
+rows, import rows, dependencies and retains are intended to match. The row text,
 the flush cuts, `m` and the timing values can differ. No new
 observation and no ruling.
 
@@ -5484,17 +5450,17 @@ state of B2 is this:
    leave a value of their own task in `modelRoot`, and a collection
    outline leaves `null` (B10, LLP 0159 B4 item 3). A job of a handle reads `modelRoot`
    only at a hit, and its one hit is its own outline root, whose retry
-   sets `modelRoot` first. A Date step reads no `modelRoot`. So B2
-   item 3 holds as in B10.
+   sets `modelRoot` first. A Date step reads no `modelRoot`. The proposed transfer uses the
+   B2 item 3 frame from B10.
 4. **The row size.** A Date adds its key length and its text length.
    The frame of its job restores the counter (B35).
 5. **Task sets and the abort signal.** A Date makes no task and no
    abort listener. Each Blob abort listener belongs to its Blob
    (LLP 0159 B4 item 5).
 
-So the rows that a job of handle `i` pushes, with the IDs relative to
-the counter at the start of the job, are those of the same job in the
-`SUT` run of `gi` with its Dates. Only the absolute IDs differ. The
+The proposed job comparison would match the rows and relative IDs
+of each handle job to the same job in the `SUT` run of `gi` with its
+Dates. Only the absolute IDs differ. The
 reservations of the ordinary part, and in `MRE` of each `q`, each `b`
 and the Blob definitions, take the one counter between those of the
 handles, so `si = i` need not hold. B37 uses only the relative IDs.
@@ -5536,7 +5502,7 @@ handles, so `si = i` need not hold. B37 uses only the relative IDs.
 
 **Client.** These are production steps.
 
-1. **Routing.** B6 and B35 client item 1 hold. All IDs are distinct
+1. **Routing.** The proposed transfer uses B6 and B35 client item 1. All IDs are distinct
    (B10, LLP 0159 B5). So a row of the ordinary part, a symbol row, a
    row at `q` or `b` and a Blob definition reach a chunk of the
    response by their own ID, and no controller. The parse of a cell or
@@ -5626,22 +5592,23 @@ handles, so `si = i` need not hold. B37 uses only the relative IDs.
    ordinary part, chunk 0 or a Promise chunk (LLP 0133 B1). A
    collection list holds no Date (LLP 0134), and the rows at `q` and
    `b` hold no `$D` (LLP 0159 B2). So:
-   - **Two outcome sites.** The client Dates are the same object
-     exactly when the sites are the same (B35 client item 5). By input
+   - **Two outcome sites.** The proposed comparison needs client Date
+     identity exactly for equal sites (B35 client item 5). By input
      item 2 that is exactly when the authored Dates are the same
      object.
    - **An outcome site and an ordinary allocation.** The client Dates
      come from different parses, so they are different objects. The
      authored Dates are also different (input item 2).
-   - **Two ordinary allocations.** The relation of LLP 0133 B1 and B4
-     holds unchanged. It is not the authored identity, and B37 does not
+   - **Two ordinary allocations.** The proposed transfer uses the
+     relation of LLP 0133 B1 and B4. It is not the authored identity, and B37 does not
      claim that it is.
 
    Preservation of the relation across completed schedules remains open. B37 makes no
    ruling on whether the certified observation includes the relation
    at outcome sites. The proposed agreement would use that correspondence if the identity relation is included.
-9. **Epoch and observation.** Each client Date at an outcome site has
-   the authored time value `t`, with no DS (LLP 0159 B26). The
+9. **Epoch and observation.** The proposed outcome comparison needs
+   the authored time value `t` at each client Date without DS
+   (LLP 0159 B26). The
    observation of the base is extended at each outcome site by a native
    Date of the client realm with that time value, at the same own key
    or index. Ordinary Dates, symbols, Promise results, collections and
@@ -5821,8 +5788,8 @@ B38 adds no other premise.
 
 **Server.**
 
-1. **Reach.** Item 3 of B10 holds with outcome Dates, in this form for
-   one field:
+1. **Reach.** The proposed one-field B10 item 3 transfer uses these
+   cases with outcome Dates:
    - No walk of the ordinary part reaches `g1`, an outcome object or an
      outcome Date. These walks are the root walk outside `f1`, every
      Promise retry and every collection outline frame (B10). At `f1`
@@ -5855,7 +5822,8 @@ B38 adds no other premise.
    (`Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
    `Source packages/react-server/src/ReactFlightServer.js:5250@f732f2ad70f3`).
    The shared state that B2 names is the same for one job of one
-   handle, so B37 items 1–5 hold with `k = 1`:
+   handle in these cases. The proposed transfer uses B37 items 1–5
+   at `k = 1`:
    - **Counters and queues.** No ID, pending unit, task or row. No
      import row and no read or write of `writtenSymbols`, because the
      string arm returns before the symbol branch.
@@ -5874,9 +5842,9 @@ B38 adds no other premise.
    - **Task sets and the abort signal.** A Date makes no task and no
      abort listener.
 
-   So the rows that a job of the handle pushes, with the IDs relative
-   to the counter at the start of the job, are those of the same job
-   in the `SUT` run of `g1` with its Dates. The reservations of the
+   The proposed job comparison would match the rows and relative IDs
+   of a job of the handle to the same job in the `SUT` run of `g1`
+   with its Dates. The reservations of the
    ordinary part take the one counter between them, so only the
    absolute IDs differ.
 3. **Counts and bound.** An outcome Date adds no ID, pending unit,
@@ -5886,16 +5854,16 @@ B38 adds no other premise.
 4. **Word and order.** The word of `ME1` changes only in the text of
    the model row of the holder of an outcome Date: an item row at
    `s1` or the row at `u`. The marker is 28 or 31 ASCII bytes with no
-   escape and no LF (LLP 0126 B10 server item 3), so the LLP 0100
-   frame facts and the empty-row successors hold. The done job queues
+   escape and no LF (LLP 0126 B10 server item 3), which are the
+   proposed LLP 0100 framing and empty-row cases. The done job queues
    `u` before `C`: `outlineModel` retries the outline task at once
    (line 4245 of
    `Source packages/react-server/src/ReactFlightServer.js:4226@f732f2ad70f3`),
    and the `C` row is queued after it (lines 2050 and 2061 of
    `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
    Each item row is queued in an earlier job, and the regular queue is
-   FIFO (LLP 0135 B5). So every row that holds an outcome Date
-   precedes `C` on main. An outcome Date queues nothing. B38 makes no
+   FIFO (LLP 0135 B5). These cases describe the proposed order of
+   each outcome Date row before `C` on main. An outcome Date queues nothing. B38 makes no
    claim that the flush cuts are those of the input with each outcome
    Date replaced by `null`.
 5. **Ledgers.** For `ME1` with the flag on, the candidate ledger argument uses B12. Its alias arms
@@ -5925,8 +5893,8 @@ B38 adds no other premise.
    its own slot, so no wake reads or writes an outcome Date slot. The
    program gets the handle only from the root value, so it reads a
    cell only after the grant.
-3. **One parse for each chunk.** Each cell and `u` is parsed at most
-   once. The argument of
+3. **One parse for each chunk.** The proposed comparison requires at
+   most one parse of each cell and `u`. The argument of
    [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16
    ("Client: one parse per chunk") is about the status of one chunk
    and the call sites of `initializeModelChunk`. It does not use the
@@ -5935,8 +5903,9 @@ B38 adds no other premise.
    `getOutlinedModel`
    (`Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`).
    No other parse reads `u` (item 1). No step of the ordinary part
-   changes the status of a cell, so the count holds with any demand
-   from a listener of chunk 0 or of a Promise chunk. Each parse of a
+   changes the status of a cell in these cases. The candidate parse
+   count also needs the demand cases from listeners of chunk 0 and
+   of Promise chunks. Each parse of a
    cell or of `u` revives each `$D` marker by case `D`, which returns
    `new Date(Date.parse(value.slice(2)))`
    (`Source packages/react-client/src/ReactFlightClient.js:3248@f732f2ad70f3`).
@@ -6018,8 +5987,8 @@ B38 adds no other premise.
      parses and are different objects. The authored Dates are also
      different (input item 2).
    - **Two ordinary allocations.** The relation of LLP 0133 B1 and B4
-     holds unchanged. It is not the authored identity, and B38 does
-     not claim that it is.
+     is the premise for the proposed ordinary-allocation comparison.
+     B38 proposes no authored-identity result for those allocations.
 
    The proposed comparison assigns two outcome sites the same client Date exactly when they
    are the same site, and by input item 2 that is exactly when the
@@ -6039,8 +6008,9 @@ B38 adds no other premise.
 profiles. The Date steps are those of LLP 0126 B10 for the one
 handle. The observation is extended by Date kind and epoch at each
 outcome site, with the partition of client item 7. Against the input
-with each outcome Date replaced by `null`, the counts of IDs, pending
-units, rows, import rows and dependencies are the same. The row text
+with each outcome Date replaced by `null`, the proposed comparison
+needs equal counts of IDs, pending units, rows, import rows and
+dependencies. The row text
 and the flush cuts can differ. No new outcome shape and no ruling.
 
 **Limits.** Each names its first missing fact where it is known.
@@ -6114,9 +6084,9 @@ only the client steps that one handle changes.
   item 2 uses the same reading. LLP 0159 B1 lists `M` with `k ≥ 1` as
   a base.
 
-LLP 0159 B2–B8 cover both bases with ledgers off, and LLP 0159 B9 with
-the flag on. The base results that they use are B10 and B12 with
-`k = 1`, as B38 reads them. No two of `MRE1`, `MR1`, `ME1` of B38 and
+The proposed transfer uses LLP 0159 B2–B8 for both bases with ledgers
+off and B9 with the flag on, with the B10 and B12 cases at `k = 1`
+as described in B38. No two of `MRE1`, `MR1`, `ME1` of B38 and
 `MRE` of B37 have a common input: `MRE` has `k ≥ 2`, `ME1` has no Blob
 field, and `MR1` has no field other than `f1` and the Blob fields,
 while `MRE1` has one.
@@ -6145,7 +6115,7 @@ B39 adds no other premise.
 LLP 0159 B1, and they use no second handle. B39 reads them with the
 one handle and adds outcome Dates.
 
-1. **Reach.** Server item 1 of B38 holds, with the Blob fields as part
+1. **Reach.** The proposed reach transfer uses server item 1 of B38 with the Blob fields as part
    of the ordinary part (LLP 0159 B1 item 3). The walks of the
    ordinary part are then also the retry of each `q` and each Blob
    retry (LLP 0159 B2). The retry of `q` walks only `β`, and a Blob
@@ -6153,7 +6123,7 @@ one handle and adds outcome Dates.
    `g1`, no outcome object and no outcome Date. An item or done job of
    the handle reaches no `β`, no `p`, no task array and no window
    (input item 2, LLP 0159 B1 item 3).
-2. **Shared state.** Server item 2 of B38 holds, with the keys of
+2. **Shared state.** The proposed state transfer uses server item 2 of B38 with the keys of
    LLP 0159 B4 item 2 added to the dedupe map: each direct `β`, each
    `p`, each Blob task array and each window. They are fresh and owned
    by one Blob field. An outcome walk meets none of them, and a walk of
@@ -6163,9 +6133,9 @@ one handle and adds outcome Dates.
    the marker string in `modelRoot` (LLP 0159 B4 item 3), and a job of
    the handle reads `modelRoot` only at its own hit, after its retry
    sets it. A read step runs in no job, and no job runs inside a read
-   step (LLP 0159 B3). So the rows that a job of the handle pushes,
-   with the IDs relative to the counter at the start of the job, are
-   those of the same job in the `SUT` run of `g1` with its Dates.
+   step (LLP 0159 B3). The proposed job comparison would match the
+   rows and relative IDs to the same job in the `SUT` run of `g1`
+   with its Dates.
 3. **IDs, bound and `s1`.** The bound is `AR` of LLP 0159 B5, with
    `A0 = AM` of B10 item 2 for `k = 1`. In `MR1` the ordinary terms of
    `AM` are zero, so `A0 = 1 + R1 + D1`. Require `AR ≤ 2^31 - 1`. An
@@ -6187,8 +6157,8 @@ one handle and adds outcome Dates.
    only after every Blob task is retried and every row is written,
    also after `C` has flushed. So EOF comes after every row of the
    input: each row at `q`, each input block and `C`.
-6. **Ledgers.** With the flag on, B12 holds for the base with `k = 1`,
-   and LLP 0159 B9 for the new work: the root unit creates each direct
+6. **Ledgers.** With the flag on, the proposed ledger transfer uses B12 for the
+   base with `k = 1` and LLP 0159 B9 for the new work: the root unit creates each direct
    Blob task and each new Promise task, the unit of `q` creates the
    Blob task of its result, and no new walk calls
    `recordUnitReference`. An outcome Date is not a dedupe key, and
@@ -6196,7 +6166,7 @@ one handle and adds outcome Dates.
 
 **Client.** These are production steps.
 
-1. **Routing.** Client item 1 of B38 holds. All IDs are distinct
+1. **Routing.** The proposed routing uses client item 1 of B38. All IDs are distinct
    (server item 3). So a row at `q`, a model at `b` and a part or type
    definition reach a chunk of the response by their own ID, and no
    controller. An outcome has no `$B` or `$@` marker (input item 1,
@@ -6227,16 +6197,15 @@ one handle and adds outcome Dates.
    hand off (B38 client item 5). A listener of `q` can call `next()`.
    That call is a call of the one reader, and client item 4 applies to
    it.
-4. **Parses, wake transients and readiness.** Client items 3–5 of B38
-   hold. The parse count depends only on the status of a chunk, and no
+4. **Parses, wake transients and readiness.** The proposed transfer uses client items 3–5 of B38. The parse count depends only on the status of a chunk, and no
    step of the ordinary part, of `q`, of `b` or of a definition
    changes the status of a cell (item 1). A cell parse inside a wake of
    the root grant, of a Promise chunk or of a chunk `q` is one call of
    `initializeModelChunk`, as in B38 client item 4. Case `D` makes no
    lookup, chunk, dependency, listener or wait, and production has no
    pending count.
-5. **EOF, recipes and strong references.** Client item 6 of B38 holds
-   for the cells, `u` and the stream chunk. EOF comes after every row
+5. **EOF, recipes and strong references.** Client item 6 of B38 explains the proposed transfer for the cells,
+   `u` and the stream chunk. EOF comes after every row
    (server item 5). At EOF `settleChunkOnClose` acts only on a pending
    chunk, a weak pending chunk and an initialized chunk with a
    `reason` that is not `null` (lines 1548, 1553 and 1557 of
@@ -6254,7 +6223,8 @@ one handle and adds outcome Dates.
      (`Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`,
      `Source packages/react-client/src/ReactFlightClient.js:952@f732f2ad70f3`).
 
-   No chunk of the input is pending or blocked at EOF. Each row has
+   The proposed EOF transfer requires that no chunk of the input
+   remain pending or blocked at EOF. Each row has
    arrived, a fill with listeners initializes its chunk at once
    (1014), and the dispatch of the row at a missing `b` removes its
    dependency (LLP 0159 B6). A first `then` on chunk 0 after EOF parses
@@ -6275,7 +6245,7 @@ one handle and adds outcome Dates.
    response, and the response holds its chunk map. The client source
    has no call that deletes an entry of that map. So each recipe can
    still be read after EOF.
-6. **The Date identity partition.** Client item 7 of B38 holds, with
+6. **The Date identity partition.** The proposed identity comparison uses client item 7 of B38 with
    these additions. A Blob is not a Date site. The rows at `q` and `b`
    and the definitions hold no `$D` (LLP 0159 B2). So no parse of `q`
    or `b` makes a client Date, and the client Date of an outcome site
@@ -6284,27 +6254,27 @@ one handle and adds outcome Dates.
    not equal to another value of the observation (LLP 0159 B7). In
    `MR1T` there is no ordinary allocation, so the partition has only
    outcome sites.
-7. **Epoch and observation.** Client item 8 of B38 holds: the
-   observation of the base is extended at each outcome site by a
+7. **Epoch and observation.** The proposed comparison extends the observation of B38 item 8 at each outcome site by a
    native Date of the client realm with the authored time value, at
    the same own key or index, with no DS. Blob fields decode as in
    LLP 0159 B7: a native Blob with the fixed bytes and normalized type
    at a direct field, and a thenable that fulfills with such a Blob at
    a Promise-result field.
-8. **Agreement and liveness.** Completed runs agree on the observation
-   of item 7: by LLP 0159 B7 for the base, and by the
-   schedule-independent relation of item 6. Liveness is that of
-   LLP 0159 B8, with the service of LLP 0126 B4 for the one handle. An
+8. **Agreement and liveness.** The proposed completed-run comparison
+   combines item 7, the open LLP 0159 B7 comparison for the base and
+   the candidate identity relation of item 6. The proposed progress
+   transfer uses LLP 0159 B8 with LLP 0126 B4 service for the one handle. An
    outcome Date adds no step that needs service, and EOF grants
    nothing.
 
-**Result.** Under these premises the results of LLP 0159 B2–B9 hold
-for `MRE1T` and `MR1T`, in both ledger profiles, with the base results
-of B10 and B12 for `k = 1`. The Date steps are those of LLP 0126 B10
+**Proposed transfer.** The open extension of LLP 0159 B2–B9 to
+`MRE1T` and `MR1T` in both ledger profiles uses the cases of B10 and
+B12 for `k = 1`. The Date steps are those of LLP 0126 B10
 for the one handle. The observation is extended by Date kind and epoch
 at each outcome site, with the partition of client item 6. Against the
-input with each outcome Date replaced by `null`, the counts of IDs,
-pending units, rows, import rows and dependencies are the same. The
+input with each outcome Date replaced by `null`, the proposed
+comparison needs the same counts of IDs, pending units, rows,
+import rows and dependencies. The
 row text and the flush cuts can differ. No new outcome shape and no
 ruling.
 
@@ -6483,81 +6453,82 @@ per site and an actual stable primary render in the same replay.
 
 ## Boundary contract
 
-The covered class is B1, and the composed class is the mixed input
+The proposed source domain starts with B1, and the proposed composition concerns the mixed input
 `M` of the first item of B10. The proposed composition concerns the
 ledger-off profile of LLP 0134 and, by B12, for the pinned build with
 no authored ledger use. LLP 0157 widens it to successful repeatable
 `X` fields, and LLP 0158 to Blob leaves in iterator outcomes. B13
-covers the class `KH`: the class of B1 with admitted hint calls before
+describes a proposed extension for the class `KH`: the class of B1 with admitted hint calls before
 the first suspension of each generator, under KH1–KH5. Its priority
 claim also needs the accepting writable or the byte bound of
-LLP 0143 B5. B14 covers the classes `MH`, `MXH` and `MBH`: the same
+LLP 0143 B5. B14 describes a proposed extension for the classes `MH`, `MXH` and `MBH`: the same
 calls in `M`, `MX` and `MB`, under the premises of the base, KH1–KH5
 and EH, in the pinned flag-on build. Its priority claim needs the
 accepting writable or the byte bound of B14 step 5, which counts the
-import rows. B15 covers `MX1H`, `MB1H` and `MB1+H`, the same calls in
+import rows. B15 describes a proposed extension for `MX1H`, `MB1H` and `MB1+H`, the same calls in
 `MX1`, `MB1` and `MB1+`, and `MBH`, `MB1H` and `MB1+H` with several
-Blob leaves in one return (W13), under the same premises. B16 covers
+Blob leaves in one return (W13), under the same premises. B16 describes a proposed extension for
 `MRFH`, the same calls in the inputs of `MRF` of LLP 0159 B19, under
-the premises of that section, KH1–KH5, KR and EH. B17 covers `MRLH`,
+the premises of that section, KH1–KH5, KR and EH. B17 describes a proposed extension for `MRLH`,
 the same calls in the inputs of `MRL` of LLP 0159 B20, under the same
-premises read for `MRL`. B18 covers `MRUH`, the same calls in the
+premises read for `MRL`. B18 describes a proposed extension for `MRUH`, the same calls in the
 inputs of `MRU` of LLP 0159 B21, under the same premises read for
-`MRU`. B19 covers `MRSH`, the same calls in the inputs of `MRS` of
-LLP 0159 B22, under the same premises read for `MRS`. B20 covers
+`MRU`. B19 describes a proposed extension for `MRSH`, the same calls in the inputs of `MRS` of
+LLP 0159 B22, under the same premises read for `MRS`. B20 describes a proposed extension for
 `MRKH`, the same calls in the inputs of `MRK` of LLP 0159 B23, under
-the same premises read for `MRK`. B21 covers `MRIH`, the same calls in
+the same premises read for `MRK`. B21 describes a proposed extension for `MRIH`, the same calls in
 the inputs of `MRI` of LLP 0159 B24, under the same premises read for
-`MRI`. B22 covers `MRGH`, the same calls in the inputs of `MRG` of
-LLP 0159 B25, under the same premises read for `MRG`. B23 covers
+`MRI`. B22 describes a proposed extension for `MRGH`, the same calls in the inputs of `MRG` of
+LLP 0159 B25, under the same premises read for `MRG`. B23 describes a proposed extension for
 `MRDH` over `MRD` of LLP 0159 B26, with DS for the byte inventory.
-B24 covers `MRDNH` over `MRDN` of LLP 0159 B27, with DS only for its
+B24 describes a proposed extension for `MRDNH` over `MRDN` of LLP 0159 B27, with DS only for its
 valid Dates and DN for the observation of an invalid whole result.
-B25 covers `MRDSH` over `MRDS` of LLP 0159 B28, with DS per slot.
-B26 covers `MRAMQXDH` over `MRAMQXD` of LLP 0159 B36, with DS per
+B25 describes a proposed extension for `MRDSH` over `MRDS` of LLP 0159 B28, with DS per slot.
+B26 describes a proposed extension for `MRAMQXDH` over `MRAMQXD` of LLP 0159 B36, with DS per
 Date slot, and the hint classes of its subclasses that B26 names.
-B27 covers the development roots `MD` (conditional profile, profiling
+B27 describes a proposed extension for the development roots `MD` (conditional profile, profiling
 and ledgers off) and `MD-P` (unpatched default `NODE_DEV` bundle),
-under the premises that B27 names. B28 covers `MDB` and `MDB-P`, the
+under the premises that B27 names. B28 describes a proposed extension for `MDB` and `MDB-P`, the
 same roots with direct root Blob fields, under the premises that B28
-names. B29 covers `MDBQ` and `MDBQ-P`, the roots of B27 with
+names. B29 describes a proposed extension for `MDBQ` and `MDBQ-P`, the roots of B27 with
 Promise-result Blob fields and zero or more direct root Blob fields,
-under the premises that B29 names. B30 covers `MDD` and `MDD-P`, the
+under the premises that B29 names. B30 describes a proposed extension for `MDD` and `MDD-P`, the
 roots of B27 with valid singly held Dates at ordinary record fields
-and array indices, under the premises that B30 names. B31 covers
+and array indices, under the premises that B30 names. B31 describes a proposed extension for
 `MDBD`, `MDBD-P`, `MDBQD` and `MDBQD-P`, the roots of B28 and B29 with
-the Dates of B30, under the premises that B31 names. B32 covers `MDS`
+the Dates of B30, under the premises that B31 names. B32 describes a proposed extension for `MDS`
 and `MDS-P`, the roots of B27 with ordinary registry symbols other than
 the element sentinel at ordinary record fields and array indices, under
-the premises that B32 names. B33 covers `MDSB`, `MDSB-P`, `MDSBQ` and
+the premises that B32 names. B33 describes a proposed extension for `MDSB`, `MDSB-P`, `MDSBQ` and
 `MDSBQ-P`, the roots of B28 and B29, with or without the Dates of B31,
-with the symbols of B32, under the premises that B33 names. B34 covers
+with the symbols of B32, under the premises that B33 names. B34 describes a proposed extension for
 `MDSD` and `MDSD-P`, the roots of B27 with the symbols of B32 and the
 Dates of B30 and no Blob field, under the premises that B34 names. B35
-covers `MT`, the production subclass `MO` of `M` with valid singly held
+describes a proposed extension for `MT`, the production subclass `MO` of `M` with valid singly held
 Dates in the item trees and record returns of its handles, in both
 ledger profiles, and `MDT` and `MDT-P`, the roots of B27 with those
-Dates, under the premises that B35 names. B36 covers `MDBT`, `MDBQT`,
+Dates, under the premises that B35 names. B36 describes a proposed extension for `MDBT`, `MDBQT`,
 `MDDT`, `MDBDT`, `MDBQDT`, `MDST`, `MDSBT`, `MDSBQT`, `MDSDT` and their
 `-P` classes, the roots of B28–B34 with the outcome Dates of B35, under
 the premises that B36 names, with the Date identity partition of B36.
-B37 covers `MET` and `MRET`, the production roots `M` of B10 with
+B37 describes a proposed extension for `MET` and `MRET`, the production roots `M` of B10 with
 `k ≥ 2` fields and no array return, and those roots with the root Blob
 fields of LLP 0159 B1, with the outcome Dates of B35, in both ledger
 profiles, under the premises that B37 names, with the outcome Date
-identity partition of B37. B38 covers `ME1T`, a separate production
+identity partition of B37. B38 describes a proposed extension for `ME1T`, a separate production
 class: the roots `M` of B10 with one single-shot field, a nonempty
 ordinary part in the families that B38 lists, no Blob and no array
 return, with the outcome Dates of B35, in both ledger profiles, under
 the premises that B38 names, with the outcome Date identity partition
-of B38. B39 covers `MRE1T` and `MR1T`, separate production classes:
+of B38. B39 describes a proposed extension for `MRE1T` and `MR1T`, separate production classes:
 the roots `M` of B10 with one single-shot field and one or more direct
 or Promise-result Blob fields of LLP 0159 B1, with a nonempty ordinary
 part in the families of B38 (`MRE1T`) or with no other field (`MR1T`),
 no Blob in an outcome and no array return, with the outcome Dates of
 B35, in both ledger profiles, under the premises that B39 names, with
 the outcome Date identity partition of B39.
-Every other input is open, as in LLP 0134 B7. The open items of
+These source extensions are open beyond their recorded finite
+profiles. Other inputs remain open as in LLP 0134 B7. The open items of
 B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
 
@@ -6672,8 +6643,7 @@ transfer remains open.
 The successful mixed-sequence bounds in [R-105](../docs/support/rulings.md#r-105) apply at the profiles recorded there. The general mixed-field composition remains open.
 
 The pin, Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
-and allowances. Q62 is closed with no qualified pass, and its coverage
-requirement is not met. No Q60 cutoff and no Q66. The
+and allowances. Q62 remains unmet, with no qualified pass. No Q60 cutoff and no Q66. The
 [decision index](../docs/decisions.md) names the next question and the
 counted failures.
 
@@ -6687,8 +6657,9 @@ Keep three results apart.
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
    that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B7, B9–B10 and B12–B39 with the cited
-   source lines and family LLPs. No model run checks it. Run
+2. **Proposed source correspondence.** B2–B7, B9–B10 and B12–B39
+   explain the open extensions from the cited source lines and family
+   LLPs. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

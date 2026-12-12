@@ -1,4 +1,4 @@
-# A checked refinement of the surplus client under a dispatched word premise
+# Surplus client refinement under a dispatched word premise
 
 **Type:** Explainer
 **Status:** Active
@@ -26,7 +26,7 @@ the pinned-source transfer remain open.
 ### B1: The dispatched word premise
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks the proof that uses it.
+The archived proof run used it as a premise.
 
 `WordNext(r)` of `FlightSurplusClientProof` constrains the row `r` that
 one dispatch appends to `drows`. It reads only `drows`, the constants
@@ -59,7 +59,7 @@ variables.
 ### B2: The client refines FlightSurplusNext
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+The archived proof run is historical evidence.
 
 **Claim.** `ClientRefines` of `FlightSurplusClientProof`: assume
 `ClientConsts`, which is `SurplusConsts` of `FlightSurplusNext` as a
@@ -92,9 +92,9 @@ A focused probe on 2026-12-10 gave the same result on tla-ts 0.0.20 and
 ### B3: Step projections and mutants
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks the theorems and the mutants.
+The archived run exercised these theorems and proof controls.
 
-Each theorem proves `ClientInv'` and the image step:
+The historical step theorems targeted `ClientInv'` and the image step:
 
 | Theorem | Client step | Image under `SN` |
 | --- | --- | --- |
@@ -110,8 +110,8 @@ Each theorem proves `ClientInv'` and the image step:
 
 `FillR` maps one controller write to `Fill` of `FlightSurplusNext`.
 `RowFacts` maps the read set, the objects and the writer chunk of one
-row initialization. `StepR` joins the cases, and `ClientRefines`
-follows by PTL. The historical run discharged all 1397 obligations, and its summary
+row initialization. The archived proof joined the step cases in
+`StepR` and used PTL for `ClientRefines`. The historical run discharged all 1397 obligations, and its summary
 reports no missing or omitted proof.
 
 **Mutants.** `surplus-client.proofs.mjs` makes 13 one-edit mutants.
@@ -192,8 +192,8 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
 
 **Not claimed.**
 
-- B5 itself assumes the producer word. B11 supplies it for the
-  long-text return composition only. The other producer compositions
+- B5 itself assumes the producer word. The historical B11 case targeted that premise for the long-text return
+  composition only. The other producer compositions
   do not get a checked transfer here.
 - No source transfer. The link from `FlightSurplusClient` to the pinned
   client is the prose of LLP 0155 B2–B7.
@@ -300,10 +300,9 @@ an instance, so the tables make it compute each row once.
 `LiveRow` of `FlightSurplusLiveRowProof`: assume `LiveRowConsts`. This
 is `LayoutWordConsts` with `DefId(k) = ER!DefId(k)` for each natural
 `k`, in place of natural `DefId`. Then `ER!Done = Done`, and
-`ER!EntryRow(k) = EntryRow(k)` for each `k` of `1 .. Done`. `DefIdNat`
-proves that each `ER!DefId(k)` is natural, so `LiveRowConsts` gives
-`LayoutWordConsts`. With `LayoutWord`, `LiveWord` gives `WriterConsts`
-and the producer invariant on each prefix of
+`ER!EntryRow(k) = EntryRow(k)` for each `k` of `1 .. Done`. In the archived derivation, `DefIdNat` related
+`LiveRowConsts` to `LayoutWordConsts` via natural IDs. `LiveWord` used
+`LayoutWord` to target `WriterConsts` and the producer invariant on prefixes of
 `[k \in 1 .. ER!Done |-> ER!EntryRow(k)]`. The historical live-row run discharged all 72 obligations without a `PICK` step.
 
 `surplus-live-row.proofs.mjs` pins the constants of
@@ -330,8 +329,7 @@ each does:
   (`LiveRow`).
 
 The `"none"` edit does not change a row of `FlightRecordReturnDemand`.
-It tests proof dependence. B6 checks only that each definition ID is
-natural, not its value: the producer invariant reads the references of
+It tests proof dependence. The historical B6 derivation concerned ID naturality: the producer invariant reads the references of
 a `Y` row only to test that they are nonempty.
 
 **Hand steps that remain.**
@@ -341,7 +339,7 @@ a `Y` row only to test that they are nonempty.
   word, free for the instance. `K` is free. The other parts need these
   facts:
   - `P(a)` is natural and `P(a) >= 1` for each record, and
-    `U = 2 + PTotal` is natural. B10 checks these two facts for every
+    `U = 2 + PTotal` is natural. the archived B10 derivation targeted these two facts for symbolic
     `NItems` and `Recs`;
   - `Len(Chunks(k))` is natural;
   - `RetP >= 1`, because `Ret` is `"ref"` or `"text"`. With `RetText`,
@@ -355,8 +353,7 @@ a `Y` row only to test that they are nonempty.
 - `FlightSurplusPlainRowProof` checks the live `FlightReturnDemand`
   row correspondence under `Ret <- "plain"` and `RetP <- 0`, using
   pinned layout, `CRow`, `CRows` and `Chunks` text. The archived `PlainWord` theorem targeted authored prefixes with no dispatched rows under the live job assumptions and `K \in Nat`. It does not cover live
-  submission, transport or dispatch by itself. B12 supplies the
-  live composition certificate.
+  submission, transport or dispatch by itself. B12 describes the historical live composition certificate.
 - `FlightSurplusNoWriterRowProof` checks the `FlightPublicationBlocks`
   correspondence under `Ret <- "none"` and `RetP <- 0`, including
   the fallback outside the cached row table. It puts `C` at
@@ -371,8 +368,8 @@ prefix and `DecRows` to its dispatched prefix. The entry
 `WordNext` and the live read gate for `Idle`. The arbitrary-size
 transfer remains open under Q69. It does not prove symbolic reachability, liveness or source
   correspondence.
-- B6 does not cover the read order of LLP 0178 B5. B6 shows only that
-  the entry word satisfies the producer invariant. It does not show a
+- B6 does not cover the read order of LLP 0178 B5. The historical B6 theorem targeted the producer invariant for the
+  entry word. It does not show a
   producer transition, a run or a dispatch of a composition. B7 and B8 record historical TLAPS checks for conditional read order
   and the joined model relation. R-110 records the finite live checks.
 
@@ -472,7 +469,7 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
 - The compositions extend the live module, restrict its steps by
   `JobNext`, and add client steps that leave all core `vars` unchanged.
   The finite check does not use the composition constants.
-- B8 checks the join of `Dispatched` and B6, and the bound
+- The historical B8 run concerned the join of `Dispatched` and B6 and the bound
   `n <= reg <= NReg` for each transport state `TOK(sub, n)` of the live
   `Spec`. For a composition, `NReg = Done` is its assumption
   `NReg = QNReg`, a hand step. The live row hypotheses of B6 are still
@@ -504,9 +501,9 @@ remains open under Q62.
 ### B8: The dispatched rows are a producer state, with a checked bound
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+The archived proof run is historical evidence.
 
-B6 gives the producer invariant on each prefix of the live entry word.
+The archived B6 theorem targeted the producer invariant on prefixes of the live entry word.
 The historical B7–B8 checks concerned decoded IDs as a prefix of
 submitted entries, including the bound `n ≤ NReg`. Their every-size
 transfer is outside the current Plan 9 checked credit.
@@ -605,7 +602,7 @@ the edited text.
 <a id="b9-every-live-state-is-a-transport-state-with-the-live-count"></a>
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+The archived proof run is historical evidence.
 
 B7 and B9 record the historical TLAPS read-order and transport-step
 results for the core of B8. R-110 records the two finite transport
@@ -693,8 +690,8 @@ and both variable frames. It uses the pinned flush core in place of
 `FlightIteratorHintsFlush`. Neither the recursive byte scans nor the
 recursive split relation is needed for this projection.
 
-`DemandInit` proves `DInit => Init`, and `DemandStep` proves
-`DNext => [Next]_vars`. In the text composition the lifted job action
+The archived `DemandInit` and `DemandStep` theorems targeted
+`DInit => Init` and `DNext => [Next]_vars`, respectively. In the text composition the lifted job action
 implies `Next`. A surplus-client action leaves `dvars` unchanged, and
 stuttering on `zvars` also leaves `vars` unchanged. `TextCore` therefore
 was checked historically for `CSpec => Spec`. The historical
@@ -702,9 +699,9 @@ was checked historically for `CSpec => Spec`. The historical
 statement did not require a finite profile or text-only constant.
 The general live transfer remains open under Q69.
 
-`LiveDone` takes the live record/text assumption
-`NReg = QNReg /\ RPair = QRPair` as a hypothesis and derives
-`NReg = ER!Done` using the actual layout instance. `LiveUnits` proves
+The archived `LiveDone` derivation took the live record/text assumption
+`NReg = QNReg /\ RPair = QRPair` as a hypothesis and targeted
+`NReg = ER!Done` using the actual layout instance. The archived `LiveUnits` case addressed
 the units premise for that instance because `Chunks(k)` has length one
 or two. The runner pins the complete copied declarations, the live
 inheritance chain, and the count assumption. The controls drop demand
@@ -823,7 +820,7 @@ selection. Their models are checked above, and the agreement of
 
 **What remains.**
 
-- B9 checks `Len(Chunks(k))` natural and the consequence
+- The historical B9 check targeted natural `Len(Chunks(k))` and the consequence
   `NReg = ER!Done` of the live count assumption. The live `DefId` and
   remaining row hypotheses, including `RetP >= 1`, still need checking
   under the live substitution. The record writer with `RetP = 0` stays
@@ -870,7 +867,7 @@ behaviors, or that they complete fairly. It gives no Q62 qualified pass.
 ### B12: The live plain return has certified prefixes
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+The archived proof run is historical evidence.
 
 **Q60 first.** Deleting an item or a field changes subsequent entry
 positions, definition IDs, or the writer ID. A smaller flush can also
@@ -889,8 +886,8 @@ initialization, job restriction, and exact product actions by text.
 **Joined certificate.** `PlainJoined` uses the live job assumptions
 `JobCount`, `JobRecs` and `JobOnce`, the product's natural `Calls`,
 and the demand assumptions `NRoot = 2` and
-`NReg = RetNReg /\ RPair = RetRPair`. B8 bounds `NSub` by `Done`.
-The checked `PlainWord` applies at that count. The transport's
+`NReg = RetNReg /\ RPair = RetRPair`. The historical B8 bound on `NSub` by `Done` enabled the archived
+application of `PlainWord` at that count. The transport's
 `Dispatched` theorem makes the actual `CRows(dec)` a prefix of the
 submitted rows. `PlainSubmittedIds` shows that the IDs selected from
 `wire \o sub` are exactly `1 .. NSub` in order, so the certificate's
@@ -1069,8 +1066,8 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     passed. Zero return width stays outside these two positive-width
     proofs.
 20. **Scalar-only ref client.** The historical `FlightSurplusScalarRecordProof` run used the scalar prefix certificate and live read gate to target the image spec and ten B13 safety laws with `Ret = "ref"` and
-    `RefHasDefs = FALSE`. First terminal parse reads only `U` and
-    allocates a writer object distinct from the result. The historical tla-ts 0.0.20 audit discharged 134 obligations and caught four controls.
+    `RefHasDefs = FALSE`. In the finite scalar profile below, the first terminal parse reads
+    only `U` and allocates a writer object distinct from the result. The historical tla-ts 0.0.20 audit discharged 134 obligations and caught four controls.
     The 38,006-state profile and writer-object witness matched on
     tla-ts 0.0.20 and everystate 0.4.7. This model result does not
     establish source transfer, symbolic reachability or liveness.

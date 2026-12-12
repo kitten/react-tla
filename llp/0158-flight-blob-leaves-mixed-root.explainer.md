@@ -1153,9 +1153,8 @@ B15 adds no other premise.
 8. **Observation, agreement and liveness.** The observation of B7 for
    `MB1Y` is extended at each Date site by a native Date of the client
    realm with the authored time value, at the same own key or index.
-   The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
-   schedule-independent relation of client item 6. Liveness is that
-   of B8. A Date adds no step that needs service, and EOF grants
+   The proposed comparison would align completed runs on that observation, using B7 for the base, and by preserving the identity relation proposed in client item 6.
+   The liveness obligation uses B8. A Date adds no step that needs service, and EOF grants
    nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them, concern
@@ -1548,9 +1547,8 @@ B16 adds no other premise.
 8. **Observation, agreement and liveness.** The observation of B7 for
    `MB1U` is extended at each Date site by a native Date of the client
    realm with the authored time value, at the same own key or index.
-   The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
-   schedule-independent relation of client item 7. Liveness is that
-   of B8. A Date adds no step that needs service, and EOF grants
+   The proposed comparison would align completed runs on that observation, using B7 for the base, and by preserving the identity relation proposed in client item 7.
+   The liveness obligation uses B8. A Date adds no step that needs service, and EOF grants
    nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them and with
@@ -1937,9 +1935,8 @@ disjoint from `MB1YUT`. B17 does not replace B15 or B16.
 7. **Observation, agreement and liveness.** The observation of B7 for
    `MB1YU` is extended at each Date site by a native Date of the
    client realm with the authored time value, at the same own key or
-   index. The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
-   schedule-independent relation of client item 6. Liveness is that of
-   B8. A Date adds no step that needs service, and EOF grants nothing.
+   index. The proposed comparison would align completed runs on that observation, using B7 for the base, and by preserving the identity relation proposed in client item 6.
+   The liveness obligation uses B8. A Date adds no step that needs service, and EOF grants nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them and with the
 widening of B13 when `p ≥ 2`, concern `MB1YUT` in the ledger-off
@@ -2026,8 +2023,8 @@ In each, items 3–7 of B1 hold as B12 reads them, over all leaves
 together, and there is no hint. For `p = 1` the base is B1 item 2 as
 B12 reads it. For `p ≥ 2` it is the widening of B13, which fixes one
 field and its return tree, puts no condition on the yields or on the
-field kind, and claims `MB1` by the check of B12. So B2–B9 hold for
-each restriction in both profiles, with the `X` outcomes of LLP 0157
+field kind. The proposed transfer uses B12 and B2–B9 for each
+restriction in both profiles, with the `X` outcomes of LLP 0157
 B4–B5 (B12 item 6) and the shared Blobs of designated cells (B7).
 
 **Inputs.** An input of `MB1XYT`, `MB1XUT` or `MB1XYUT` is an input of
@@ -2184,9 +2181,10 @@ separate claim below. B18 adds no other premise.
    If the parse completes with no missing `b`, a fill wakes the list
    with the parsed object (line 793 of
    `Source packages/react-client/src/ReactFlightClient.js:785@f732f2ad70f3`),
-   and a `then` calls its callback at once. So every callback of every
-   reader for call `k ≤ t` gets the one parsed object of cell `k - 1`,
-   with the same client Dates and the same client Blobs.
+   and a `then` calls its callback at once. The proposed delivery
+   correspondence uses these cases to assign reader callbacks at
+   call `k ≤ t` the parsed object of cell `k - 1`, including its Dates
+   and Blobs.
 6. **Reentrant calls.** A callback can call the factory, `next()` or
    `then` at once, on any reader of the handle. These are the reentrant
    calls of LLP 0157 B4:
@@ -2216,9 +2214,10 @@ separate claim below. B18 adds no other premise.
      blocked cell appends its callback, which the release of that cell
      calls (item 5).
 
-   So nested calls keep the equations, the latch and closed lemmas and
-   the site law of LLP 0157 B4. They change no designated cell to
-   another value.
+   These cases motivate the proposed reentrant transfer of the equations,
+   the latch and closed lemmas and the site law of LLP 0157 B4.
+   The candidate preservation condition leaves each designated cell
+   at its existing value.
 7. **The terminal cell and `u`.** The terminal is the designated cell
    `n` for call `t` of every reader. `C` writes it with the text
    `"$u"` (B16 client item 1). Its one parse reaches `$u` once, and the
@@ -2321,9 +2320,8 @@ separate claim below. B18 adds no other premise.
     the base, which is that of LLP 0157 B5 with each Blob leaf as a
     native Blob, is extended at each Date site by a native Date of the
     client realm with the authored time value, at the same own key or
-    index. The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
-    schedule-independent relation of item 10. Liveness is that of B8
-    under service of each reader's own demand. A Date adds no step that
+    index. The proposed comparison would align completed runs on that observation, using B7 for the base, and by preserving the identity relation proposed in item 10. The liveness
+    obligation uses B8 under service of each reader’s own demand. A Date adds no step that
     needs service, and EOF grants nothing.
 
 **Zero readers.** For `MB1XYT0`, `MB1XUT0` and `MB1XYUT0` the server
@@ -2437,7 +2435,8 @@ and the Date and Blob identity at each site.
 *Base membership.* `MBO` is a subclass of `MB`, with the widening of
 B13 for each handle with `ph ≥ 2`. B13 fixes one field and its return
 tree, and it puts no condition on the yields, on the field kind or on
-the other fields. So B2–B9 hold for `MBO` in both profiles. With each
+the other fields. The proposed B2–B9 transfer includes `MBO` in both
+profiles. With each
 Blob leaf replaced by `null` at its own slot, an input of `MBO` is an
 input of `MO` of LLP 0156 B35 when `x = 0`, and of `MXO` of LLP 0157
 B18 when `x ≥ 1`.
@@ -2562,8 +2561,8 @@ LLP 0156 B35 when `x = 0`, and of `MXT` of LLP 0157 B18 when `x ≥ 1`.
 3. **IDs.** Each job and each retry takes its IDs from the one counter
    in its own synchronous order (B5). A Date takes none. So each job of
    each handle and each Blob retry takes the IDs of the base, relative
-   to the counter at its start. The induction of LLP 0156 B3 gives
-   distinct IDs across all handles in every order of jobs and retries.
+   to the counter at its start. The proposed LLP 0156 B3 transfer would give distinct IDs across
+   handles under each admitted order of jobs and retries.
    `AB` of B5 sums over the leaves of all handles, and a Date adds no
    term. B19 does not claim that a run and a run of its base have the
    same order or the same absolute IDs.
@@ -2729,9 +2728,9 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
      of `h`. A nested `then` on a blocked cell of `h'` appends its
      callback, which the release of that cell calls.
 
-   So a call across handles changes no designated cell, handler, slot,
-   client Date or client Blob of `h`, and the other listeners of the
-   cell of `h` get the same object. For `h' = h` the calls are those of
+   The proposed cross-handle transfer uses these cases to preserve the
+   designated cells, handlers, slots, Dates and Blobs of `h`, and to
+   give its listeners the same object. For `h' = h` the calls are those of
    B18 client item 6, and for a single-shot handle those of LLP 0156 B6.
 7. **Close, EOF and strong references.** The server closes only after
    every row of every handle (server item 6). So under the complete
@@ -2751,7 +2750,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
    because `Ch` has set the latch (line 4183 of
    `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
    This holds also for an `X` handle with no reader. Under this
-   delivery no chunk and no cell is blocked at EOF. A parse waits only
+   delivery the proposed extension requires every chunk and cell to be
+   unblocked at EOF. A parse waits only
    on a chunk that is pending or blocked (lines 2836–2839 of
    `Source packages/react-client/src/ReactFlightClient.js:2664@f732f2ad70f3`),
    and that chunk has a lower rank (item 3). A pending chunk with
@@ -2759,9 +2759,9 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
    woken (lines 1034–1041 of
    `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
    A blocked chunk is released and wakes its listeners when its last
-   dependency is removed (item 5). Every row arrives before EOF. So, by
-   induction on rank, each dependency that a parse adds is removed
-   before EOF. No other chunk is pending, weak pending or initialized
+   dependency is removed (item 5). Under complete delivery, every row arrives before EOF. The
+   candidate rank argument uses that premise to target removal of
+   each parse dependency before EOF. No other chunk is pending, weak pending or initialized
    with a `reason` that is not `null`: each `uh`, `b` and `bj` and the
    root chunk is resolved or initialized with a `null` reason, and
    each definition has a `null` reason (B17 client item 5). So
@@ -2828,9 +2828,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     `MBO`, which is that of LLP 0157 B5 with each Blob leaf as a native
     Blob, is extended at each Date site by a native Date of the client
     realm with the authored time value, at the same own key or index.
-    The proposed comparison would align completed runs on that observation, using B7 for the base, and by the
-    schedule-independent relation of item 8. Liveness is that of B8
-    under service of the demand of each reader. A Date adds no step
+    The proposed comparison would align completed runs on that observation, using B7 for the base, and by preserving the identity relation proposed in item 8. The liveness
+    obligation uses B8 under service of each reader’s demand. A Date adds no step
     that needs service, and EOF grants nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
@@ -2933,7 +2932,7 @@ limits named for `MB1+` with Dates.
    B1.
 
 *Base membership.* `MB1+O` is a subclass of `MB1+`, with the widening
-of B13 when `p1 ≥ 2`. So B2–B9 and B13 hold for `MB1+O` in both
+of B13 when `p1 ≥ 2`. The proposed transfer to `MB1+O` uses B2–B9 and B13 in both
 profiles (B14). The ordinary part is in the first family of item 2 of
 `ME1` of LLP 0156 B38. With each Blob leaf replaced by `null` at its
 own slot, an input of `MB1+O` is an input of `ME1` of LLP 0156 B38 for
@@ -3066,8 +3065,8 @@ that it names.
    ID and the definitions of the ordinary part, and it makes no Date or
    Blob step (item 1). A Date takes no ID. So the root job, each job
    of the handle and each Blob retry take the IDs of the base,
-   relative to the counter at their start. The induction of LLP 0156
-   B3 gives distinct IDs in every order of jobs and retries. The bound
+   relative to the counter at their start. The proposed LLP 0156 B3 transfer targets distinct IDs under each
+   admitted order of jobs and retries. The bound
    is `AM` of LLP 0156 B10 item 2 with `k = 1` and the `X` cost of
    LLP 0157 B3 (B14 item 3), with the terms of `AB` of B5 for the
    leaves. A Date adds no term. B20 does not claim that a run and a run
@@ -3189,8 +3188,8 @@ items 1–9 do not depend on `N`, also for `N = 0`.
    "Client: one parse per chunk", LLP 0126 B10 client item 2, B15
    client item 3, B18 client item 3). The count depends only on the
    status of the chunk, and no step of the root changes the status of
-   a cell (LLP 0156 B38 client item 3). So it holds with any demand,
-   also from a listener of chunk 0. The parse of a cell reaches only
+   a cell (LLP 0156 B38 client item 3). The proposed parse-count transfer includes demand from a listener
+   of chunk 0. The parse of a cell reaches only
    chunks of the handle and definitions of its scope (items 1–2).
 6. **Independent wakes.** Each parse starts with no handler
    (`Source packages/react-client/src/ReactFlightClient.js:1205@f732f2ad70f3`)
@@ -3252,9 +3251,9 @@ items 1–9 do not depend on `N`, also for `N = 0`.
    `settleChunkOnClose` calls its `error`, which returns at once,
    because `C` has set the latch (line 4183 of
    `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`).
-   This holds also for an `X` field with no reader. Under this delivery
-   no chunk and no cell is blocked at EOF, by the rank induction of
-   B19 client item 7 with the ranks of item 4. Chunk 0, each
+   This holds also for an `X` field with no reader. Under this delivery, the proposed EOF extension would apply the
+   rank argument of B19 client item 7 with the ranks of item 4 to
+   leave no chunk or cell blocked. Chunk 0, each
    definition of the ordinary part and of the handle, `u`, each `b`
    and each `bj` is resolved or initialized with a `null` reason (B17
    client item 5). So `settleChunkOnClose` acts on no other chunk
@@ -3325,8 +3324,8 @@ items 1–9 do not depend on `N`, also for `N = 0`.
     for the ordinary part, is extended at each Date site by a native
     Date of the client realm with the authored time value, at the same
     own key or index. The proposed comparison would align completed runs on that observation, using B14 for the base,
-    and by the schedule-independent relation of item 9. Liveness is
-    that of B8 under service of the demand of each reader. A Date adds
+    and by preserving the identity relation proposed in item 9. The
+    liveness obligation uses B8 under service of each reader’s demand. A Date adds
     no step that needs service, and EOF grants nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
@@ -3458,8 +3457,9 @@ conditions:
    - **(c) The class with no outcome Date.** With each outcome Date
      replaced by `null` at its own slot, the input is an input of `MB`
      of B1 when `k ≥ 2` and of `MB1+` of B14 when `k = 1`, whose
-     ordinary part is that of `M` of LLP 0156 B10. So B2–B9 hold for it
-     in both profiles, with the widening of B13 for each `ph ≥ 2`.
+     ordinary part is that of `M` of LLP 0156 B10. The proposed B2–B9
+     correspondence includes both profiles and the B13 widening for
+     each `ph ≥ 2`.
 
    DS of LLP 0159 B26 is needed only for a claim that compares the
    bytes of a Date text.
@@ -3476,7 +3476,7 @@ outcome placement other than those of B19 and B20.
 B21 uses run (a) for the steps inside the handles, the Blob work and
 the outcome Dates, run (b) for the decode of the ordinary Dates and
 symbols (LLP 0133 B1–B4), and run (c) for B2–B9. It does not join
-these runs as black boxes. Each step where they meet is checked below.
+these runs as black boxes. The cases below explain the proposed correspondence where they meet.
 
 **Server.**
 
@@ -3558,8 +3558,8 @@ these runs as black boxes. Each step where they meet is checked below.
    its other reservations, in the order of the first slots. Each job of
    a handle and each Blob retry takes its IDs from the one counter in
    its own synchronous order, so they are those of run (a), relative to
-   the counter at its start. The induction of LLP 0156 B3 gives
-   distinct IDs in every order of jobs and retries. The bound is `AB`
+   the counter at its start. The proposed LLP 0156 B3 transfer would give distinct IDs in each
+   admitted order of jobs and retries. The bound is `AB`
    of B5, whose `AX` takes the term `|S|` from `AM` of LLP 0156 B10
    item 2, with one term for each distinct key. A Date adds no term.
    B21 does not claim the order or the absolute IDs of run (a).
@@ -3571,8 +3571,8 @@ these runs as black boxes. Each step where they meet is checked below.
    `writtenSymbols` calls no ledger code (LLP 0156 B12 item 4), and the
    first slot of a key calls none either (item 1). The root job makes
    no task for a Date or a symbol, so the creators of the ledger units
-   are those of B19 or B20 server item 4. So `J1`–`J6` of LLP 0156 B12
-   hold after each step, and B9 holds for run (c). The flush of the
+   are those of B19 or B20 server item 4. The proposed transfer to run (c) uses preservation of `J1`–`J6`
+   from LLP 0156 B12 as the basis for B9. The flush of the
    flag-on build has a ledger loop between the hint loop and the
    regular loop, which returns early on a false write (lines 8078–8103
    of
@@ -3638,8 +3638,7 @@ items 1–7 do not depend on the reader counts, also with no reader.
 2. **Reach and rank.** A symbol chunk has no edge, so it has rank zero.
    The parse of chunk 0 reaches the definitions of the ordinary part,
    the stream chunks and the symbol chunks, all of rank zero. So chunk
-   0 has rank at most one, and the ranks of B19 client item 3 and B20
-   client item 4 hold. No cell, `u`, `b` or `bj` has an edge to a
+   0 has rank at most one, in the proposed extension of B19 client item 3 and B20 client item 4. No cell, `u`, `b` or `bj` has an edge to a
    symbol chunk, because no outcome holds a symbol and a Blob model
    holds none (input item 1, B2). So the reach of chunk 0 and the
    reaches of the cells stay disjoint.
@@ -3730,16 +3729,16 @@ items 1–7 do not depend on the reader counts, also with no reader.
    `then` of case (c) runs outside every row dispatch. A listener that
    the grant calls is a call of the program under B19 client item 6
    or B20 client item 7.
-6. **Independent wakes.** Client item 5 of B19 and client item 6 of
-   B20 hold with the symbol chunks on the side of the root. A reference
+6. **Independent wakes.** The proposed transfer of B19 client item 5 and B20 client item 6
+   puts the symbol chunks on the root side. A reference
    on a symbol chunk is a dependency of chunk 0 (item 3), and a
    dependency of a cell or of a `u` waits on a chunk of its handle or a
    definition of its scope. So an import row wakes only references of
    chunk 0, and a row of a handle wakes no reference on a symbol chunk.
    The wake of one changes no cell, handler, slot, Date or Blob of the
    other.
-7. **EOF and service after `C` or EOF.** Client item 7 of B19 and
-   client item 8 of B20 hold, with these additions. EOF comes after
+7. **EOF and service after `C` or EOF.** The open transfer would extend B19 client item 7 and B20 client
+   item 8 with these cases. EOF comes after
    every import row (server item 5). Under the complete FIFO delivery
    of B8, chunk 0 is a recipe if no `then` parsed it, or `INITIALIZED`
    with a `null` reason. It is not `BLOCKED`, because each of its
@@ -3810,10 +3809,10 @@ items 1–7 do not depend on the reader counts, also with no reader.
     `null` until its wake writes it in place, so the parsed record keeps
     its own fields and their order, and an array keeps its index
     (LLP 0133 B3). The program reads chunk 0 only after the grant, when
-    every slot is written. Completed runs agree on the observation: by
-    B19 or B20 for run (a), by LLP 0133 B4 for the symbols and by the
-    relation of item 8. Liveness is that of B8 under service of the
-    demand of the root and of each reader. The root needs only rows
+    every slot is written. The proposed completed-run comparison would use B19 or B20 for run
+    (a), LLP 0133 B4 for symbols and the identity relation in item 8.
+    The liveness obligation uses B8 under service of the root and
+    each reader’s demand. The root needs only rows
     that the server writes before close (server item 5). A Date adds
     no step that needs service, and EOF grants nothing.
 
@@ -4092,8 +4091,8 @@ renderer lift and no new outcome placement.
      reserves only the definitions of `Tj`. Each `qj` is pinged once.
    - **The abort signal.** The Promise path adds no abort listener.
 6. **IDs.** Each job and each retry takes its IDs from the one counter
-   in its own synchronous order. The induction of LLP 0156 B3 gives
-   distinct IDs in every order of jobs and retries. Against run (a)
+   in its own synchronous order. The proposed LLP 0156 B3 transfer would give distinct IDs across
+   the admitted job and retry orders. Against run (a)
    the root job reserves one more ID for each `j`, and the retry of
    `qj` reserves the definitions of `Tj`. The bound is `AB` of B5 with
    `AM` of LLP 0156 B10 item 2 for the ordinary part of run (b), which
@@ -4291,9 +4290,8 @@ items 1–12 do not depend on `N`, also for `N = 0`.
    `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:1563@f732f2ad70f3`).
    The definitions of `Tj` are as each definition of the ordinary part
-   at EOF (B20 client item 8). So EOF changes no chunk at `qj` and no
-   definition of `Tj`, and B20 client item 8 holds with these chunks
-   added. A late demand finds the chunk:
+   at EOF (B20 client item 8). The proposed B20 client item 8 transfer would leave `qj` and the
+   definitions of `Tj` unchanged at EOF. A late demand finds the chunk:
    - **Root parse after EOF.** `getChunk` makes an error chunk only for
      an ID with no chunk (lines 1968–1983 of
      `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
@@ -4324,9 +4322,8 @@ items 1–12 do not depend on `N`, also for `N = 0`.
       each `bj` read no chunk of `qj` other than through case `@` in
       chunk 0, which returns the chunk and not its value (item 2).
 
-   The authored nodes are fresh and disjoint (input items 3 and 4). So
-   the partition of decoded nodes agrees with that of the authored
-   nodes, and it does not depend on the schedule.
+   The authored nodes are fresh and disjoint (input items 3 and 4). The proposed partition would agree for decoded and authored nodes
+   across admitted schedules.
 9. **Zero readers and cells that no call demands.** B20 client item 10
    holds. The results of the `pj` are decoded from the chunks `qj`, not
    from a cell. So an `X` field with no reader still has no client Date
@@ -4341,8 +4338,8 @@ items 1–12 do not depend on `N`, also for `N = 0`.
     its dense indices and its leaves, and the partition of item 8.
     The proposed comparison would align completed runs on that observation, using B20 for run (a), by run (b) for each
     result (LLP 0134 B5 with ledgers off, LLP 0156 B12 with the flag on,
-    LLP 0107 B3), and by the schedule-independent relation of item 8.
-    Liveness is that of B8 under service of the demand of each reader,
+    LLP 0107 B3), and by preserving the identity relation proposed in
+    item 8. The liveness obligation uses B8 under service of each reader’s demand,
     with, for each `j`, the fulfillment of `pj`, its value reaction, its
     ping and its batch. Each list is finite, so each `qj` is retried and
     its block is written before close (server item 9). A demand on `qj`
@@ -4608,9 +4605,8 @@ one-field run of B19 is a lemma for the steps inside `h` only.
    - **The abort signal.** The Promise path adds no listener. The
      listeners of the handles are those of run (a).
 6. **IDs.** Each job and each retry takes its IDs from the one counter
-   in its own synchronous order. The induction of LLP 0156 B3 gives
-   distinct IDs across all handles, all Blob leaves and all `qj` in
-   every order of jobs and retries. The bound is `AB` of B5 over the
+   in its own synchronous order. The proposed LLP 0156 B3 transfer would give distinct IDs across all
+   handles, Blob leaves and `qj` under the admitted job and retry orders. The bound is `AB` of B5 over the
    leaves of all handles, with `AM` of LLP 0156 B10 item 2 for the
    ordinary part of run (b), which counts the Promise tokens and the
    definitions of the results. Require that bound to be at most
@@ -4756,10 +4752,10 @@ items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
 7. **Close, EOF and a late demand.** The server closes only after every
    row of every handle and every block of a `qj` (server item 9). So
    under the complete FIFO delivery of B8, EOF comes after every row.
-   B19 client item 7 holds for the handles: the stream chunk of each
+   The proposed EOF transfer uses B19 client item 7 for the handles: the stream chunk of each
    handle calls `error`, which returns at once because `Ch` has set the
-   latch, also for an `X` handle with no reader, and no chunk and no
-   cell is blocked at EOF. B22 client item 7 holds for each `qj`: at
+   latch, also for an `X` handle with no reader, and the candidate closure condition leaves no chunk or cell blocked
+   at EOF. The proposed transfer also uses B22 client item 7 for each `qj`: at
    EOF it is a recipe or initialized with a `null` reason, so
    `settleChunkOnClose` acts on neither form, and the definitions of
    `Tj` are as each definition of the ordinary part. A root parse
@@ -4778,9 +4774,8 @@ items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
    because that parse reads only the definitions of `Tj` and no parse
    of a cell, a `uh`, a `b` or a `bj` of any handle reads a chunk of
    `qj` (B22 client item 8, items 1 and 4). The authored nodes are
-   fresh and disjoint (input items 1–2). So the partition of decoded
-   nodes agrees with that of the authored nodes, and it does not
-   depend on the schedule.
+   fresh and disjoint (input items 1–2). The proposed comparison would preserve the authored node partition
+   in the decoded nodes across schedules.
 9. **Zero readers and values that no call demands.** B19 client item 9
    holds. A Promise callback reaches a cell of `h` only through a
    reader of `h`, because only a reader of `h` returns one (B19 client
@@ -4795,9 +4790,8 @@ items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
     chunk `qj`, that fulfills on demand with the decoded `Tj`, with the
     partition of item 8. The proposed comparison would align completed runs on that observation, using B19 for run
     (a), by run (b) for each result (LLP 0156 B37 for `x = 0`,
-    LLP 0157 B20 for `x ≥ 1`, LLP 0107 B3), and by the
-    schedule-independent relation of item 8. Liveness is that of B8
-    under service of the demand of each reader, with, for each `j`, the
+    LLP 0157 B20 for `x ≥ 1`, LLP 0107 B3), and by preserving the identity relation proposed in item 8. The
+    liveness obligation uses B8 under service of each reader’s demand, with, for each `j`, the
     fulfillment of `pj`, its value reaction, its ping and its batch.
     Each list is finite, so each `qj` is retried and its block is
     written before close (server item 9). A demand on `qj` after its
@@ -5006,9 +5000,9 @@ and each step where they meet is derived below.
    inside each handle and of the Blob work are those of projection (a)
    and projection (b), relative to the counter at their start.
 4. **IDs and bound.** Each job and each retry takes its IDs from the
-   one counter in its own synchronous order. The induction of LLP 0156
-   B3 gives distinct IDs across all handles, Blob leaves, symbol keys
-   and `qj` in every order of jobs and retries. The bound is `AB` of B5
+   one counter in its own synchronous order. The proposed LLP 0156 B3 transfer would keep IDs for handles, Blob
+   leaves, symbol keys and `qj` distinct under the admitted job and
+   retry orders. The bound is `AB` of B5
    with `AM` of LLP 0156 B10 item 2 for the ordinary part of projection
    (c), which counts the term `|S|`, the Promise tokens and the
    definitions of the results. Require that bound to be at most
@@ -5185,9 +5179,9 @@ items 1–8 do not depend on the reader counts, also with no reader.
    rank zero (B21 client item 2), and each `qj` has rank at most one
    with edges only to the definitions of `Tj` (B22 client item 4).
    Case `@` gives chunk 0 no edge to a `qj`. So chunk 0 has rank at
-   most one, the local ranks of B19 client item 3 or B20 client
-   item 4 hold with these chunks added, and the reaches of chunk 0, of
-   each `qj` and of the cells stay disjoint.
+   most one, the proposed local-rank transfer adds these chunks to B19 client
+   item 3 or B20 client item 4 while requiring disjoint reach for
+   chunk 0, each `qj` and the cells.
 8. **Close, EOF and a late demand.** The server closes only after every
    import row, every block of a `qj` and every row of every handle
    (server item 6). So under the complete FIFO delivery of B8, EOF comes
@@ -5224,9 +5218,8 @@ items 1–8 do not depend on the reader counts, also with no reader.
    `@`, which returns the chunk and not its value. It is also different
    from each outcome client Date, each client Blob and each other
    decoded node (B22 or B23 client item 8). The authored values are
-   fresh, singly held and disjoint (input items 1–2). So the partition
-   of decoded values agrees with that of the authored values, and it
-   does not depend on the schedule.
+   fresh, singly held and disjoint (input items 1–2). The proposed comparison would preserve the authored partition in
+   the decoded values across schedules.
 10. **Zero readers and values that no call demands.** B19 client item 9
     or B20 client item 10 holds. The ordinary Dates and the symbols are
     decoded from chunk 0 and the symbol chunks, and the results from
@@ -5240,8 +5233,8 @@ items 1–8 do not depend on the reader counts, also with no reader.
     Date slot and each symbol slot as B21 client item 10 states, and at
     each field `ej` as B22 or B23 client item 10 states. The proposed comparison would align completed runs on that observation, using B21 for projection (a), by B22 or B23 for
     projection (b), by LLP 0133 B4 and LLP 0107 B3 for the symbols and
-    the results, and by the relation of item 9. Liveness is that of B8
-    under service of the demand of the root and of each reader, with,
+    the results, and by preserving the proposed relation of item 9.
+    The liveness obligation uses B8 under service of the root and each reader’s demand, with,
     for each `j`, the fulfillment of `pj`, its value reaction, its ping
     and its batch. The root needs only the import rows and row 0, which
     the server writes before close. EOF grants nothing.
@@ -5565,8 +5558,8 @@ items 1–7 do not depend on `N`, also for `N = 0`.
    item 9). So they are different objects. Each result client Date is
    also different from each client Blob, from each authored Date and
    from every other decoded node. The authored result Dates are singly
-   held and disjoint (input item 2). So the decoded partition agrees
-   with the authored one, and it does not depend on the schedule. Equal
+   held and disjoint (input item 2). The proposed comparison would preserve the authored partition in
+   the decoded values across schedules. Equal
    epochs are not an alias test. Each client Date has the authored time
    value, with no DS (LLP 0133 B1, LLP 0159 B26).
 7. **Zero readers and values that no call demands.** B22 client item 9
@@ -5580,7 +5573,8 @@ items 1–7 do not depend on `N`, also for `N = 0`.
    key or index. The proposed comparison would align completed runs on that observation, using B22 for projection (a),
    by projection (b) for the decode of each result (LLP 0133 B1 and B4
    with ledgers off, LLP 0156 B12 with the flag on), and by the
-   relation of item 6. Liveness is that of B22 client item 10. A result
+   identity relation proposed in item 6. The liveness obligation uses
+   B22 client item 10. A result
    Date adds no step that needs service, and EOF grants nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
@@ -5756,17 +5750,16 @@ the counts of B24 server item 8 against projection (a) or (d).
    client Date by the parse of a cell or of a `uh`, and a result client
    Date by the parse of `qj`. So they are different objects. The
    authored Dates are singly held and disjoint (item 2, B21 input
-   item 2). Each symbol slot holds the registry symbol of its key. So
-   the decoded partition agrees with the authored one, and it does not
-   depend on the schedule. Each client Date has the authored time
+   item 2). Each symbol slot holds the registry symbol of its key. The proposed comparison would preserve the authored partition in
+   the decoded values across schedules. Each client Date has the authored time
    value, with no DS.
-4. **EOF, zero readers and observation.** B23 client items 6–10 or
-   B24 client items 6–11 hold, with B25 client items 5, 7 and 8 for
-   the result Dates. The observation is extended at each result Date
-   site of a demanded `qj`. Completed runs agree on it by B23 or B24
-   for projection (a) of `MBTPD` or (d) of the B24 classes, by the
-   no-Blob projection for the decode of each result, and by the
-   relation of item 3.
+4. **EOF, zero readers and observation.** The proposed transfer uses
+   B23 client items 6–10 or B24 client items 6–11, with B25 client items
+   5, 7 and 8 for the result Dates. The observation is extended at each result Date
+   site of a demanded `qj`. The proposed completed-run comparison
+   uses B23 or B24 for projection (a) of `MBTPD` or (d) of the B24
+   classes, the no-Blob projection for each result, and the candidate
+   identity relation in item 3.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
 each handle with `ph ≥ 2`, concern `MBTPD`, `MBSDTPD` and
@@ -5994,9 +5987,9 @@ in one request, and each step where they meet is derived below.
      and one import row, at its first slot in the order of the walk of
      `Tj`. Each other slot of the retry, also a later slot of a key that
      it charged, takes the hit arm and costs none.
-   - **Fixed total.** Over all retries the charged sets partition `S`.
-     So the request charges each key of `S` exactly once, `|S|` IDs,
-     pending units and import rows in all, in every order of batches.
+   - **Proposed accounting.** The source cases motivate a partition of
+     `S` by charged sets and a charge of one ID, pending unit and
+     import row per key across batch orders.
    - **Not claimed.** Which retry charges a key, its ID and the marker
      text at each slot depend on the order of the batches, which the
      source does not fix (B22 server item 3). The marker of a key is
@@ -6032,8 +6025,8 @@ in one request, and each step where they meet is derived below.
    charges go to the import queue in the order of the walk. Each job
    and each retry takes its IDs from the one counter in its own
    synchronous order, so the definitions of `Tj` and the keys that the
-   retry charges interleave in the order of the walk. The induction of
-   LLP 0156 B3 gives distinct IDs in every order of jobs and retries.
+   retry charges interleave in the order of the walk. The proposed LLP 0156 B3 correspondence would keep IDs distinct in
+   each admitted job and retry order.
    The bound is `AB` of B5 with `AM` of LLP 0156 B10 item 2 for the
    ordinary part of projection (b), which counts the Promise tokens,
    the definitions of the results and the term `|S|` (LLP 0133 B2).
@@ -6240,8 +6233,9 @@ items 1–10 do not depend on `N`, also for `N = 0`.
    `Tj` and a `null` reason, and calls `wakeChunk` on the listeners of
    `qj` in their order (lines 2028–2032 of
    `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
-   So the callbacks of item 4 run in the order of their `then` calls,
-   each with the one parsed `Tj`, in which every slot is written. The
+   The proposed callback correspondence uses this release for the
+   item 4 callbacks in registration order, each with the one parsed
+   `Tj` after its slots are written. The
    references of a repeated key wake one by one, one dependency each.
    The wake reads and writes no state of the controller, no cell, `u`,
    `b` or `bj`, no chunk of the root and no Date or Blob.
@@ -6336,10 +6330,10 @@ items 1–10 do not depend on `N`, also for `N = 0`.
     of `p`. The proposed correspondence assigns each initialized result symbol site
     `Symbol.for` of its key in both the inline and wake cases, so the target partition
     is key equality within and across results (LLP 0133 B4). The nodes
-    of each decoded `Tj` are fresh and distinct and the partition of
-    B22 client item 8 holds, because a symbol is a primitive and no
-    symbol step makes or shares a node. The one parsed `Tj` is the
-    value of each `then` on `qj` (item 5). The proposed correspondence would preserve the relation across schedules.
+    of each decoded `Tj` would remain fresh and distinct under the
+    proposed B22 client item 8 transfer, since a symbol is a primitive
+    and no symbol step makes or shares a node. The proposed delivery
+    target is one parsed `Tj` for the callbacks on `qj` (item 5). The proposed correspondence would preserve the relation across schedules.
 11. **Zero readers and values that no call demands.** B22 client item 9
     holds. The result symbols are decoded from the chunks `qj` and the
     symbol chunks, not from a cell. So an `X` field with no reader
@@ -6353,8 +6347,8 @@ items 1–10 do not depend on `N`, also for `N = 0`.
     use B22 for projection (a), projection (b) for the decode of each result (LLP 0133
     B3 and B4 with ledgers off, LLP 0156 B12 with the flag on), and the proposed
     partition in item 10.
-    Liveness is that of B22 client item 10, with the service of each
-    import row that a demanded `qj` waits on. The server writes every
+    The open liveness obligation uses B22 client item 10 with service
+    of each import row that a demanded `qj` waits on. The server writes every
     import row before close (server item 7), and each such row removes
     its dependencies of every `qj` (item 5). EOF grants nothing.
 
@@ -6640,8 +6634,8 @@ below.
 5. **IDs, import accounting, debt and close.** A Date step reserves no
    ID and adds no pending unit (B25 server item 3). So the IDs, pending
    units and import rows are those of projection (a), and against
-   projection (b) the request has `|S|` more of each. The induction of
-   LLP 0156 B3 gives distinct IDs in every order of jobs and retries.
+   projection (b) the request has `|S|` more of each. The proposed LLP 0156 B3 transfer would keep IDs distinct across
+   admitted job and retry orders.
    The bound is `AB` of B5 with `AM` of LLP 0156 B10 item 2 for the
    ordinary part of projection (c), which counts the Promise tokens, the
    definitions of the results and the term `|S|`, and no term for a
@@ -6765,9 +6759,9 @@ items 1–7 do not depend on `N`, also for `N = 0`.
    `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`),
    which sets it as the value of `qj` (lines 2028–2030 of
    `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
-   So each client Date that the one parse made stays at its slot of the
-   one parsed `Tj`, with the same object and time value, from the parse
-   to the release, and each callback on `qj` gets that `Tj`.
+   The proposed release correspondence would retain each Date at its
+   slot, with its object and time value from parse through release,
+   and give the retained `Tj` to callbacks on `qj`.
 4. **The import-row wake writes only symbol slots.** B27 client item 5
    holds with the result Dates. `wakeChunk` takes the references of the
    list of a key `s` in the order that the waits added them
@@ -6811,9 +6805,9 @@ items 1–7 do not depend on `N`, also for `N = 0`.
    changes no handler, slot, cell, client Date, client Blob or chunk of
    another kind, and no reference writes a Date slot of a result
    (item 3).
-8. **EOF and a late demand.** B27 client item 9 holds. At EOF each `qj`
-   is a recipe or `INITIALIZED` with a `null` reason, and not `BLOCKED`.
-   So at EOF no client Date of a result is held only by a handler. Each
+8. **EOF and a late demand.** The proposed B27 client item 9 transfer
+   would leave each `qj` at EOF as a recipe or `INITIALIZED` with a
+   `null` reason, with no result Date held only by a handler. Each
    symbol chunk is a recipe or `INITIALIZED`. A `then` on a recipe `qj`
    after EOF parses it with no dependency, makes its client Dates in
    that parse and calls the callback in the same call. Case `D` reads no
@@ -6836,8 +6830,8 @@ items 1–7 do not depend on `N`, also for `N = 0`.
      equal, in one result or across results (LLP 0133 B4).
 
    The authored result Dates are singly held and disjoint, and no
-   symbol step makes or shares a node. So the decoded partition agrees
-   with the authored one, and it does not depend on the schedule.
+   symbol step makes or shares a node. The proposed comparison would preserve the authored partition in
+   the decoded values across schedules.
 10. **Zero readers and values that no call demands.** B22 client item 9
     holds. The result Dates and symbols are decoded from the chunks `qj`
     and the symbol chunks, not from a cell. So an `X` field with no
@@ -6851,8 +6845,8 @@ items 1–7 do not depend on `N`, also for `N = 0`.
     own key or index. The proposed comparison would align completed runs on that observation, using B27 for projection
     (a), by B25 for projection (b), by projection (c) for the decode of
     each result (LLP 0133 B1, B3 and B4 with ledgers off, LLP 0156 B12
-    with the flag on), and by the relation of item 9. Liveness is that
-    of B27 client item 12. A result Date adds no step that needs
+    with the flag on), and by preserving the relation proposed in item 9. The liveness
+    obligation uses B27 client item 12. A result Date adds no step that needs
     service, and EOF grants nothing.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 when
@@ -7060,10 +7054,10 @@ is derived below.
      of `Sj` that are not in `Wj`. Each costs one ID, one pending unit
      and one import row, at its first slot in the order of the walk of
      `Tj`. Each other slot takes the hit arm and costs none.
-   - **Fixed total.** Each `qj` is retried once (B23 server item 4).
-     So over all retries the charged sets partition `S`, and the
-     request charges each key of `S` exactly once, `|S|` IDs, pending
-     units and import rows in all, in every order of jobs and batches.
+   - **Proposed accounting.** The single-retry premise from B23 server
+     item 4 motivates partitioning `S` by charged sets and charging
+     one ID, pending unit and import row per key across job and batch
+     orders.
    - **Schedule dependence.** Which retry charges a key depends on the
      order of the Promise retries. A batch takes the whole pinged list,
      with Promise tasks and Blob tasks of several handles in ping order
@@ -7110,8 +7104,8 @@ is derived below.
    its start. Each job and each retry takes its IDs from the one
    counter in its own synchronous order, so the definitions of `Tj` and
    the keys that its retry charges interleave in the order of the walk.
-   The induction of LLP 0156 B3 gives distinct IDs across all handles,
-   Blob leaves, `qj` and keys in every order of jobs and retries. The
+   The proposed LLP 0156 B3 transfer would keep IDs for handles, Blob
+   leaves, `qj` and keys distinct across job and retry orders. The
    bound is `AB` of B5 over the leaves of all handles, with `AM` of
    LLP 0156 B10 item 2 for the ordinary part of the no-Blob projection,
    which counts the Promise tokens, the definitions of the results and
@@ -7255,9 +7249,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
    dependency `initializeChunkIfUnblocked` passes `handler.value` to
    `initializeBlockedChunk` (line 2061 of
    `Source packages/react-client/src/ReactFlightClient.js:2041@f732f2ad70f3`).
-   So each client Date of the one parse stays at its slot of the one
-   parsed `Tj` from the parse to the release, whatever the rows and the
-   calls of the handles in between.
+   The proposed release correspondence would retain each client Date
+   in its slot of the parsed `Tj` across intervening rows and calls.
 6. **The import-row wake beside `k` handles.** B27 client item 5 holds,
    and for `MBTPDS` B28 client item 4. `wakeChunk` takes the references
    of the list of a key `s` in the order that the waits added them
@@ -7332,16 +7325,19 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
 10. **EOF and a late demand.** The server closes only after every row of
     every handle, every block of a `qj` and every import row (server
     item 6). So under the complete FIFO delivery of B8, EOF comes after
-    every row. B23 client item 7 holds for the handles: each stream
+    every row. The proposed transfer uses B23 client item 7 for the
+    handles: each stream
     chunk calls `error`, which returns at once because `Ch` has set the
     latch, also for an `X` handle with no reader, and no chunk and no
-    cell of a handle is blocked at EOF. B27 client item 9 holds for
-    each `qj` and each symbol chunk: each is a recipe or `INITIALIZED`
+    cell of a handle would be blocked at EOF under the candidate
+    closure condition. The proposed transfer uses B27 client item 9
+    for each `qj` and each symbol chunk: each is a recipe or `INITIALIZED`
     with a `null` reason, and no `qj` is `BLOCKED`, so
     `settleChunkOnClose` acts on none of them (lines 1548, 1553 and 1557
     of
     `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`).
-    So at EOF no result client Date is held only by a handler. A `then`
+    The corresponding EOF target leaves no result Date held only by a
+    handler. A `then`
     on a recipe `qj` after EOF parses it with no dependency, makes its
     client Dates in that parse and calls the callback in the same call.
     In production the response is held strongly, and no client call
@@ -7367,9 +7363,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     The nodes of each decoded `Tj` are fresh and distinct, and the
     partition of B23 client item 8 holds, because a symbol is a
     primitive and no symbol step makes or shares a node. The authored
-    result Dates are singly held and disjoint. So the decoded partition
-    agrees with the authored one, and it does not depend on the
-    schedule.
+    result Dates are singly held and disjoint. The proposed comparison would preserve the authored partition in
+    the decoded values across schedules.
 12. **Zero readers and values that no call demands.** B23 client item 9
     holds. The result symbols and the result Dates are decoded from the
     chunks `qj` and the symbol chunks, not from a cell. A Promise
@@ -7385,8 +7380,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     client item 10 is extended at each result symbol site by the
     registry symbol of its key, and for `MBTPDS` at each result Date
     site by a native Date of the client realm with the authored time
-    value, at the same own key or index. Completed runs agree on it in
-    two steps, and no step uses the conclusion that it gives:
+    value, at the same own key or index. The proposed completed-run
+    comparison has two parts:
     - **`MBTPS`.** By B23 for projection (a), by the no-Blob projection
       for the decode of each result (LLP 0133 B1, B3 and B4 with
       ledgers off, LLP 0156 B12 with the flag on), by items 5–7 for the
@@ -7396,8 +7391,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
       input of `MBTPS`, by B26 for projection (b), by the no-Blob
       projection and by the relation of item 11.
 
-    Liveness is that of B23 client item 10, with
-    the service of each import row that a demanded `qj` waits on. The
+    The liveness obligation uses B23 client item 10 with service of each
+    import row that a demanded `qj` waits on. The
     server writes every import row before close (server item 6), and
     each such row removes its dependencies of every `qj` (item 6). EOF
     grants nothing.
@@ -7529,8 +7524,8 @@ Dates beside result symbols, for these narrow forms only.
    **result-only key**. A key can repeat at several slots of the root,
    of one result and of several results. The intrinsics of B21 input
    item 3 are unmodified on the server and on the client.
-4. **Bases.** These projections are inputs of classes that are already
-   proved, or, for (c) of the second group, of item 1:
+4. **Bases.** These projections are inputs of previously described
+   classes, or, for (c) of the second group, of item 1:
    - **`MBSDTPS` and `MB1+SDTPS`.** (a) With each result symbol
      replaced by `null` at its own slot, an input of `MBSDTP` or of
      `MB1+SDTP` of B24 with the same fields, reader counts, ordinary
@@ -7648,11 +7643,10 @@ derived below.
      result, takes the hit arm. So a key at several slots is charged
      once, at its first slot in the order of the root walk and then of
      the retries.
-   - **Total.** Each `qj` is retried once (B23 server item 4). So the
-     root job charges `SR`, the retries charge a partition of
-     `SP \ SR`, and the request charges each key of `SR ∪ SP` exactly
-     once: `|SR ∪ SP|` IDs, pending units and import rows in all, in
-     every order of jobs and batches.
+   - **Proposed total.** With one retry per `qj` (B23 server item 4),
+     the candidate accounting charges `SR` in the root job and
+     partitions `SP \ SR` across retries, targeting `|SR ∪ SP|` IDs,
+     pending units and import rows across job and batch orders.
    - **Schedule dependence.** The root job reserves the ID of each key
      of `SR`. Which retry charges a result-only key, its ID and the
      marker text at its slots depend on the order of the Promise
@@ -7671,9 +7665,8 @@ derived below.
    reads `writtenSymbols` or the import queue. A retry reads a value
    that the root job wrote only in the counts and in `writtenSymbols`.
 5. **IDs and bound.** Each job and each retry takes its IDs from the
-   one counter in its own synchronous order. The induction of LLP 0156
-   B3 gives distinct IDs across all handles, Blob leaves, `qj` and keys
-   in every order of jobs and retries. The bound is `AB` of B5 with
+   one counter in its own synchronous order. The proposed LLP 0156 B3 transfer would keep IDs for handles, Blob
+   leaves, `qj` and keys distinct across job and retry orders. The bound is `AB` of B5 with
    `AM` of LLP 0156 B10 item 2 for the ordinary part of the no-Blob
    projection, which counts the Promise tokens, the definitions of the
    results and the term `|SR ∪ SP|`, and no term for a Date. Require
@@ -7792,10 +7785,10 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
    before the grant. The list of the chunk of a result-only key holds
    only references of handlers of parses of `qj`, all added after the
    grant. A shared key has one ID and one chunk, and that chunk never
-   holds a reference of a `qj`. So no wake loop mixes references of
-   chunk 0 with references of a `qj`. B21 client item 4 and B24 client
-   item 3 hold for the chunks of `SR`, and B27 client item 5 and B29
-   client item 6 hold for the chunks of the result-only keys.
+   holds a reference of a `qj`. The proposed transfer would exclude mixed chunk 0 and `qj`
+   references from a wake loop. It uses B21 client item 4 and B24
+   client item 3 for `SR` and B27 client item 5 and B29 client item 6
+   for result-only keys.
 5. **The parse of `qj`.** B27 client item 3 holds for the classes of
    item 1, and B28 client item 2 for the classes of item 2, with the
    state of each key that items 3 and 4 fix. Each slot of a shared key
@@ -7958,9 +7951,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
 
     The nodes of chunk 0 and of each decoded `Tj` are fresh and
     distinct, a symbol is a primitive, and no symbol step makes or
-    shares a node. The authored Dates are singly held and disjoint. So
-    the decoded partition agrees with the authored one, and it does not
-    depend on the schedule.
+    shares a node. The authored Dates are singly held and disjoint. The proposed comparison would preserve the authored partition in
+    the decoded values across schedules.
 12. **Zero readers and values that no call demands.** B24 client item
     10 holds. The ordinary Dates, the root symbols, the result symbols
     and the result Dates are decoded from chunk 0, the `qj` and the
@@ -7975,9 +7967,8 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
     client item 11 is extended at each result symbol site by the
     registry symbol of its key, and for the classes of item 2 at each
     result Date site by a native Date of the client realm with the
-    authored time value, at the same own key or index. Completed runs
-    agree on it in two steps, and no step uses the conclusion that it
-    gives:
+    authored time value, at the same own key or index. The proposed
+    completed-run comparison has two parts:
     - **Item 1 classes.** By B24 for projection (a), by the no-Blob
       projection for the decode of chunk 0 and of each result
       (LLP 0133 B1, B3 and B4 with ledgers off, LLP 0156 B12 with the
@@ -7987,7 +7978,7 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
       for projection (c), by the no-Blob projection and by the relation
       of item 11.
 
-    Liveness is that of B24 client item 11, with the service of each
+    The liveness obligation uses B24 client item 11 with service of each
     import row that a demanded `qj` waits on. The server writes every
     import row before close (server item 6), and each such row removes
     its dependencies of every `qj` (item 8). EOF grants nothing.
@@ -8304,8 +8295,8 @@ where they meet is derived below.
      reserves nothing. Each `qj` is pinged once.
    - **The abort signal.** The Promise path adds no abort listener.
 10. **IDs, debt and close.** Each job and each retry takes its IDs from
-    the one counter in its own synchronous order, and the induction of
-    LLP 0156 B3 gives distinct IDs in every order. The retry of `qj`
+    the one counter in its own synchronous order. The proposed LLP
+    0156 B3 transfer would preserve distinct IDs across job orders. The retry of `qj`
     takes no ID. Against projection (a) the root job reserves one more
     ID for each `j`. The bound is `AB` of B5 with `AM` of LLP 0156 B10
     item 2 for the ordinary part of projection (b), in which a Date
@@ -8419,9 +8410,8 @@ items 1–13 do not depend on `N`, also for `N = 0`.
    from each result client Date. Each result client Date is also
    different from each client Blob, from each authored Date and from
    every decoded node of the root and the ordinary part. The `Dj` are
-   distinct and disjoint (input item 2). So the decoded partition by
-   result owner agrees with the authored one, and it does not depend
-   on the schedule. Equal epochs are not an alias test. Each client
+   distinct and disjoint (input item 2). The proposed comparison would preserve the authored partition by
+   result owner across schedules. Equal epochs are not an alias test. Each client
    Date has the authored time value, with no DS (LLP 0133 B1,
    LLP 0159 B26).
 5. **Row wake and inline `then`.** B22 client item 5 holds unchanged.
@@ -8454,12 +8444,12 @@ items 1–13 do not depend on `N`, also for `N = 0`.
 8. **Observation, agreement and liveness.** The observation of B20
    client item 11 is extended at each field `ej` by a thenable, the
    chunk `qj`, that fulfills on demand with a native Date of the client
-   realm with the authored time value. It is the same object for each
-   `then` on `qj`, and it is different for each result owner. Completed
-   runs agree on it: by B20 for projection (a), by projection (b) for
-   the decode of each result (LLP 0133 B1 and B4 with ledgers off,
-   LLP 0156 B12 with the flag on), and by the relation of item 4.
-   Liveness is that of B22 client item 10: for each `j`, the
+   realm with the authored time value. The proposed correspondence would use one Date per `qj` and
+   distinguish different result owners. The open completed-run
+   comparison uses B20 for projection (a), projection (b) for each
+   result (LLP 0133 B1 and B4 with ledgers off, LLP 0156 B12 with the
+   flag on), and the candidate relation in item 4. The liveness
+   obligation uses B22 client item 10: for each `j`, the
    fulfillment of `pj`, its value reaction, its ping and its batch. A
    demand on `qj` after its row or after EOF is served inline. EOF
    grants nothing.
@@ -8489,7 +8479,7 @@ under DS are not claimed. No new outcome shape and no ruling.
   `MB1+TP` of B22, or the classes of B25, B27 and B28, with some `pj`
   fulfilled with a whole Date. Not in `MB1+TPWD`. The first missing
   fact is a base projection with both kinds of Promise field:
-  projection (a) of B31 removes every Promise, and no proved class of
+  projection (a) of B31 removes every Promise, and no class analyzed in
   this LLP has both.
 - **Several iterator fields, ordinary Dates and registry symbols.**
   `MBTP` of B23 and `MBSDTP` and `MB1+SDTP` of B24 with whole Date
@@ -8746,10 +8736,8 @@ below.
      `kj` is not in `Wj`, with one ID, one pending unit and one import
      row. Otherwise it takes the hit arm, costs none, and its row holds
      the marker of the earlier charge.
-   - **Fixed total.** The first retry of each key of `S` charges it, and
-     no other retry does. So the request charges each key of `S`
-     exactly once, `|S|` IDs, pending units and import rows in all, in
-     every order of batches.
+   - **Proposed total.** The first-key charge case motivates one ID,
+     pending unit and import row per key in `S` across batch orders.
    - **Shared marker.** In one run the rows at all `qj` with the same
      key hold the same marker text.
    - **Not claimed.** Which retry charges a key, its ID and the marker
@@ -8780,8 +8768,8 @@ below.
    `Source packages/react-server/src/ReactFlightServer.js:7713@f732f2ad70f3`).
    It pushes one regular row, and at a miss one import row. Each job
    and each retry takes its IDs from the one counter in its own
-   synchronous order, and the induction of LLP 0156 B3 gives distinct
-   IDs in every order of jobs and retries. The bound is `AB` of B5 with
+   synchronous order. The proposed LLP 0156 B3 transfer would preserve
+   distinct IDs across job and retry orders. The bound is `AB` of B5 with
    `AM` of LLP 0156 B10 item 2 for the ordinary part of projection (b),
    which counts the Promise tokens and the term `|S|` (LLP 0133 B2).
    Require that bound to be at most `2^31 - 1`. So LLP 0100 frames every
@@ -8985,9 +8973,9 @@ items 1–12 do not depend on `N`, also for `N = 0`.
      runs the listeners of `qj` in their order (lines 2028–2032 of
      `Source packages/react-client/src/ReactFlightClient.js:2016@f732f2ad70f3`).
 
-   So each callback of `qj` gets `Symbol.for(s)` and never the `null`
-   placeholder, because the update of line 2227 comes before the
-   release of line 2273 in the same call. The wake reads and writes no
+   The proposed callback correspondence delivers `Symbol.for(s)` in
+   place of the `null` placeholder, using the line 2227 update before
+   the line 2273 release in the same call. The wake reads and writes no
    state of the controller, no cell, `u`, `b` or `bj`, no chunk of the
    root and no Date or Blob.
 
@@ -9103,8 +9091,8 @@ items 1–12 do not depend on `N`, also for `N = 0`.
     `kj`. The proposed comparison would align completed runs on that observation, using B20 for projection (a), by
     projection (b) for the decode of each result (LLP 0133 B3 and B4
     with ledgers off, LLP 0156 B12 with the flag on), and by the
-    relation of item 9. Liveness is that of B22 client item 10 for each
-    `j`, with the service of the import row of `kj` when a demanded `qj`
+    relation proposed in item 9. The liveness obligation uses B22 client
+    item 10 for each `j`, with the service of the import row of `kj` when a demanded `qj`
     waits on it. The server writes every import row before close
     (server item 9), and each such row removes the dependency of every
     `qj` that waits on it (item 4). A demand on `qj` after its rows or
@@ -9143,7 +9131,7 @@ IDs are not claimed. No new outcome shape and no ruling.
   `MB1+TP` of B22, or the classes of B25, B27 and B28, with some `pj`
   fulfilled with a whole symbol. Not in `MB1+TPWS`. The first missing
   fact is a base projection with both kinds of Promise field:
-  projection (a) of B32 removes every Promise, and no proved class of
+  projection (a) of B32 removes every Promise, and no class analyzed in
   this LLP has both.
 - **Whole symbol results beside whole Date results.** `MB1+TPWD` of B31
   with some `pj` fulfilled with a whole symbol. Not in `MB1+TPWS`. The
@@ -9185,8 +9173,7 @@ IDs are not claimed. No new outcome shape and no ruling.
 ### B33: Footprint table of Date, symbol and Blob leaves across the proposed positions
 
 Prose-only. B33 is an index lemma for source correspondence under the
-Q62 coverage requirement. It proves no new class and adds no step to
-B1–B32. For three leaf kinds and five positions it restates the
+Q62 coverage requirement. It indexes the source cases of B1–B32. For three leaf kinds and five positions it restates the
 footprint that B1–B32 derive from the source at the pin, and it names
 the rule by which the steps of two owners meet at each shared location.
 Its scope is that of B1–B32: the pinned webpack Node main transport and
@@ -9223,8 +9210,9 @@ pass. The Q62 coverage requirement is still unmet.
   an array, and for one `B` also the whole return (B1 item 2, B13,
   B16).
 
-**Table 1: cells.** A cell names the sections and classes that prove
-it. A cell holds only inside those classes, with their exact premises.
+**Table 1: cells.** Each cell names the sections and classes whose
+source cases explain the proposed correspondence under their exact
+premises.
 `U` marks a cell that this LLP does not cover, with the first missing
 fact where a section names it.
 
@@ -9264,12 +9252,12 @@ item 1. A `D` or `S` leaf adds none of them.
 **Table 4: shared locations and meet rules.** A location is owner-local
 when only the steps of one owner read or write it. B33 does not assume
 that the counters or queues are disjoint across owners, or that steps of
-different owners commute. Each rule below is the fact that the cited
-sections derive, and nothing more.
+different owners commute. Each rule identifies an obligation or
+local source step used in the proposed correspondence.
 
 - **FT1, the ID counter. Shared.** Each reservation takes the current
-  value in the synchronous order of its step, so IDs are distinct in
-  every order (LLP 0156 B3). A run and a projection are compared by
+  value in the synchronous order of its step. The proposed LLP 0156 B3
+  transfer requires distinct IDs across admitted orders. A run and a projection are compared by
   role and count, with IDs relative to the counter at the start of each
   step. Absolute IDs are not claimed (B5, B19 server item 3, B23 server
   item 6).
@@ -9280,8 +9268,8 @@ sections derive, and nothing more.
   zero test is only at a flush end
   (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`,
   B5, B23 server item 9, B32 server item 9).
-- **FT3, the regular queue. Shared.** It is FIFO under every flush cut
-  (LLP 0135 B5). Each job or retry pushes one contiguous block (O1).
+- **FT3, the regular queue. Shared.** The proposed correspondence
+  requires FIFO under each admitted flush cut (LLP 0135 B5). Each job or retry pushes one contiguous block (O1).
   O2 and O3 order some blocks of one owner. The block of a `qj` follows
   the root job and the value reaction of `pj`. No other order between
   blocks of different owners follows from the source (B3, B23 server
@@ -9296,9 +9284,8 @@ sections derive, and nothing more.
   pinged
   (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`),
   and each batch flushes at its end. A false write stops the loop of its
-  queue, and the drain resumes it (LLP 0135). So the written word of
-  each queue is its queue word for every cut, pressure and drain (B5,
-  B23 server item 3).
+  queue, and the drain resumes it (LLP 0135). The proposed transport comparison would preserve each queue’s word
+  across cuts, pressure stops and drains (B5, B23 server item 3).
 - **FT6, `writtenSymbols`. Shared, one map of the request.** A step
   charges `k` exactly when `k` is not in the map at that step, with one
   ID, one unit and one import row. The set of keys at the end is fixed
@@ -9358,10 +9345,9 @@ sections derive, and nothing more.
   client item 5, B23 client items 4–5, B32 client items 1–2). A row at a
   `b` can complete a blocked cell, under the wake cases of B6.
 
-**Lemma F, local correspondence.** Fix a class `C` of Table 1 and an
-input of `C`, under the premises of `C`. The section of `C` derives
-these facts for its steps (for example B23 server item 8, B32 server
-item 7):
+**Proposed Lemma F, local correspondence.** For a class `C` of
+Table 1 and an input satisfying its premises, the source cases
+identify these obligations (B23 server item 8 and B32 server item 7):
 
 1. **F1, blocks.** The rows that one job or retry pushes depend only on
    the input of its owner, on the counter at its start and, for an `S`
@@ -9380,15 +9366,14 @@ item 7):
 4. **F4, wakes.** A wake changes only the state of the owners that
    FT13 names.
 
-So two completed schedules of one input of `C` can differ in the
-absolute IDs, the step that charges a key, the marker texts, the flush
-cuts, the dependency counts and the wake times, and in nothing that the
-certified observation of `C` reads. Lemma F does not state that each
+The proposed comparison would allow absolute IDs, charging steps,
+marker texts, flush cuts, dependency counts and wake times to vary
+while preserving the observation of `C` across completed schedules. Lemma F does not state that each
 interleaving of steps is realizable, and it does not swap steps of
 different owners.
 
-**Use for a new class.** A new class `C'` follows from Lemma F only when
-all three of these hold:
+**Use for a new class.** A proposed extension of Lemma F to `C'`
+requires these three premises:
 
 1. Each leaf of `C'` is in a described cell, with the premises of the
    section of that cell.
@@ -9514,8 +9499,8 @@ and client items 3 and 4 of B22 unchanged, because they name no handle.
 For a whole Date result, B31 server items 1, 2 and 4–8 and client items
 1–4 replace them. These items also name no handle, other than the
 clause "the handle" in B31 server item 8 and client items 1 and 3. That
-clause holds for every handle: the guard of FT9 is a fact of the source
-lines, and case `D` reads no chunk. They keep each fact of those items
+clause is a proposed transfer to each handle. It uses the FT9 guard
+in the cited source and the absence of a chunk read in case `D`. They keep each fact of those items
 that B23 reads, with these changes:
 
 - **Server.** The retry of `qj` runs in its own unit frame, renders only
@@ -9529,7 +9514,8 @@ that B23 reads, with these changes:
   program, and it reads and writes no state of any controller, no chunk
   of the root and no chunk of any handle.
 
-**Server.** B23 server items 1–12 hold, with these readings:
+**Server.** The proposed transfer uses B23 server items 1–12 with
+these readings:
 
 1. **Items 1–3.** Unchanged. The root job reads no `Dj` (B31 server
    item 1). The reactions write only `pj` and the model of `qj`, and
@@ -9562,7 +9548,8 @@ that B23 reads, with these changes:
 The readers and their calls touch no server state (LLP 0157 B3), so
 these items do not depend on any `Nh`, also for `Nh = 0`.
 
-**Client.** B23 client items 1–10 hold, with these readings:
+**Client.** The proposed transfer uses B23 client items 1–10 with
+these readings:
 
 1. **Items 1 and 3.** The row at `qj` takes the default arm as a model
    row (B31 client items 1–2). No row of any handle has the ID `qj`.
@@ -9584,9 +9571,8 @@ these items do not depend on any `Nh`, also for `Nh = 0`.
    different objects. Different `qj` give different client Dates, also
    for equal time values. The ordinary part holds no Date. Each client
    Date is also different from each client Blob and from each decoded
-   node. The authored `Dj` are distinct and disjoint (item 2). So the
-   decoded partition agrees with the authored one, and it does not
-   depend on the schedule. Each client Date has the authored time
+   node. The authored `Dj` are distinct and disjoint (item 2). The proposed correspondence would preserve the authored partition
+   in the decoded values across schedules. Each client Date has the authored time
    value, with no DS.
 6. **Item 9.** An `X` handle with `Nh = 0` still has no client Date and
    no client Blob, also when the program calls `then` on every `qj`.
@@ -9596,13 +9582,13 @@ these items do not depend on any `Nh`, also for `Nh = 0`.
    value. It is the same object for each `then` on `qj`. The proposed comparison would align completed runs on that observation, using B19 for projection (a), by projection (b) for the
    decode of each result (LLP 0133 B1 and B4 with ledgers off,
    LLP 0156 B12 with the flag on), and by the relation of item 5.
-   Liveness is that of B23 client item 10. EOF grants nothing.
+   The proposed liveness transfer uses B23 client item 10. EOF grants
+   nothing.
 
 **Meets used.** FT1–FT3, FT7–FT10, FT13 and FT14. The `qj` of B34 meet
 the handles at the same locations as the `qj` of `MBTPD` in B26, and
 one `qj` meets the handle and the Blob work at the same locations as in
-B31. No `S` leaf is present, so FT4 and FT6 add nothing. So item 3 of
-the rule of B33 holds.
+B31. No `S` leaf is present, so FT4 and FT6 add nothing. These are the cases proposed for item 3 of B33.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, with the widening of B13 for
 each handle with `ph ≥ 2`, concern `MBTPWD` in the ledger-off profile
@@ -9798,7 +9784,7 @@ claims.
 
 ## Boundary contract
 
-The covered class is `MB` of B1, `MB1` of B12, `MB1+` of B14, their
+The proposed source correspondence includes `MB` of B1, `MB1` of B12, `MB1+` of B14, their
 widening by B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, and
 `MB1XYT`, `MB1XUT`, `MB1XYUT` and their zero-reader classes of B18,
 `MBT` of B19, `MB1+T` of B20, `MBSDT` and `MB1+SDT` of B21,
@@ -9808,7 +9794,7 @@ widening by B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, and
 `MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS` and `MB1+SDTPDS` of B30,
 `MB1+TPWD` of B31, `MB1+TPWS` of B32 and `MBTPWD` of B34, in the pinned
 build with the ledger flag on and no authored ledger use, and in
-the ledger-off profile of LLP 0134. B33 adds no class. Its certified
+the ledger-off profile of LLP 0134. B33 adds no class. The candidate
 observation is that of B7, extended for `MB1YT`, `MB1UT`, `MB1YUT`,
 with at least one reader the `X` classes of B18, `MBT`, `MB1+T`,
 `MBSDT`, `MB1+SDT`, `MB1+TP`, `MBTP`, `MBSDTP`, `MB1+SDTP` and the
@@ -10030,11 +10016,13 @@ known open cases. The list is not complete.
 
 ## Invariants
 
-Each Blob task holds one pending unit until its retry, so the response
-does not close while a Blob is read. Each input block is contiguous and
-follows the job that made its task. Blob keys and rows belong to one
-leaf of one handle. Each Blob grants only cells of its own handle, and
-the readers of an `X` share the Blob of a designated cell.
+The proposed family invariants require one pending unit per Blob task
+until retry, preventing close during that read. They require contiguous
+input blocks following their task creation jobs, keys and rows owned
+by one leaf of one handle, and grants confined to cells of that handle.
+The proposed repeatable-reader transfer would share a designated
+cell’s Blob across readers. B35–B37 check the listed finite single-shot
+profiles and receipt or callback cuts.
 
 ## Model
 
@@ -10089,7 +10077,7 @@ Keep three results apart.
 1. **Checked abstract rules.** B35 at its two finite profiles and B36 at
    its selected-ordinal callback programs. B37 checks the six exact words
    at the stated FIFO landmarks.
-2. **Source correspondence.** B2–B9 and B12–B34 with the cited source lines
+2. **Proposed source correspondence.** B2–B9 and B12–B34 with the cited source lines
    and family LLPs, with separate pinned replay for B35–B37. Run `pnpm check:llp-refs` and
    `pnpm check:pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
