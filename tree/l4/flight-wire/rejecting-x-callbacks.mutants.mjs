@@ -57,4 +57,18 @@ export default [
     replace: '',
     property: 'NormalService',
   },
+  {
+    name: 'rejecting-x-callbacks-reverse-error-wake-order',
+    file,
+    find: 'Key(woken[1]) > Key(woken[2])',
+    replace: 'Key(woken[1]) < Key(woken[2])',
+    property: 'ErrorWakeOrder',
+  },
+  {
+    name: 'rejecting-x-callbacks-witness-two-native-error-wakes',
+    file,
+    find: 'ProbeErrorPair == FALSE',
+    replace: 'ProbeErrorPair == TRUE',
+    property: 'ExcludeErrorPair',
+  },
 ];

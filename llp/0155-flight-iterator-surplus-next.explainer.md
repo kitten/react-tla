@@ -60,9 +60,9 @@ carries B15 to the yield and plain-writer compositions. B17 gives the
 projection of the plain-writer composition onto the split certificate
 of LLP 0152.
 
-This LLP advances Q62 coverage for these families only. The Q62
-coverage requirement is still unmet. It gives no qualified pass and no
-Q60 cutoff.
+Current model-checking credit is limited to the profiles identified
+in B18 and R-109. The general family correspondence remains open
+under Q62, and no Q60 cutoff has been established.
 
 ## Behaviour
 
@@ -157,9 +157,9 @@ P5 makes that append a real array element. The new cell has no
 listener. In production, making a pending chunk changes no counter
 (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
 
-So the equations hold again after each step. Reentrant calls inside a
-fill are B7. The equations do not depend on the kind of item, on
-listeners or on the order of rows and calls.
+The cases explain candidate preservation of the equations across
+item kinds, listeners and row or call orders. B7 describes the separate
+reentrant cases inside a fill.
 
 ### B3: The terminal at M + 1 and the close loop
 

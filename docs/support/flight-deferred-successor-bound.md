@@ -75,8 +75,8 @@ destinations (including reserved ones), and remaining semantic
 itinerary steps. Parsing decreases the first component, committing
 decreases the second, and advancing or transferring consumes at least
 one step from the third. Administrative steps cannot replenish the
-rank indefinitely. It follows that all original writes commit and the
-completed read can be serviced. Mere existence of a next step or first
+rank indefinitely. The proposed service obligation is that all original writes commit
+and the completed read can be serviced. Mere existence of a next step or first
 root notice gives no such service conclusion.
 
 In the pinned client, `waitForReference` enrolls the original debt
@@ -205,5 +205,5 @@ check passed both existing configurations (48 and 25 distinct states).
 The five registered faults were rejected: early writer selection,
 payment on migration, skipped cycle recheck, missing wake, and cursor
 rewind. Those checks concern the existing bounded abstraction. The
-per-token service conclusion above uses the stated service premises and
-the hand argument.
+per-token rank argument explains the proposed extension beyond those
+checked profiles under the stated service premises.

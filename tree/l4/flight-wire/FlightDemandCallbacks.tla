@@ -77,4 +77,11 @@ StableCapture == [][D!Submitted => UNCHANGED submission]_vars
 
 \* @ref LLP 0289#b2
 JointCompletion == A!OwedCallbacks /\ D!OwedCommit
+
+WitnessCut == -1
+
+\* @ref LLP 0289#b2
+ExcludeJointCompletionWitness ==
+  ~(cut = WitnessCut /\ eof /\ issued = D!Want /\ host # <<>>
+    /\ native = "done" /\ A!Ids = {0, 1, 2, 3, 5, 6})
 ====

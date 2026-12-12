@@ -138,6 +138,6 @@ Everystate 0.4.7 exhausted 2392/1136, 6134/2285 and 3384/1486
 generated/distinct states, with depths 16, 19 and 17, in table order.
 The [paired replay](../docs/support/flight-demand-render/README.md#record-yield-composition-replay)
 exercised 36 positive runs. Coverage samples React's actual
-registration, settled wake path and later ping or retry. The source
-argument in B2 supplies per-registration identity, delivery and
-stability, beyond the coverage counts.
+registration, settled wake path and later ping or retry. B2 explains the registration projection for the three checked words.
+Identity, delivery and stability for arbitrary concrete React
+registrations and schedules outside the replay remain open.

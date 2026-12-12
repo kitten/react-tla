@@ -175,4 +175,24 @@ Complete ==
 
 \* @ref LLP 0278#b3
 NormalService == <>Complete
+ErrorPair ==
+  /\ row < Len(Word)
+  /\ Word[row + 1] = "E"
+  /\ Len(service.waiting) = 2
+  /\ \A i \in Registrations : Kind(i) = "native"
+  /\ {Key(1), Key(2)} = {2, 3}
+
+ErrorWakeStep ==
+  (ErrorPair /\ row' = row + 1) =>
+    LET first == IF Key(1) = 2 THEN 1 ELSE 2
+    IN service.jobs' = service.jobs \o
+      <<<<first, "J2", "reason">>, <<3 - first, "J2", "reason">>>>
+
+\* @ref LLP 0278#b2
+ErrorWakeOrder == [][ErrorWakeStep]_vars
+
+ProbeErrorPair == FALSE
+
+\* @ref LLP 0278#b2
+ExcludeErrorPair == ~(ProbeErrorPair /\ ErrorPair)
 =============================================================================

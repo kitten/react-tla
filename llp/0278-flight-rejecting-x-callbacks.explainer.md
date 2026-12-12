@@ -49,6 +49,8 @@ dispatch and each issued site's binding and settled outcome.
 ### B2: Observe a site through either registration path
 
 TLA tree/l4/flight-wire/FlightRejectingXCallbacks.tla#RegistrationOutcomes
+TLA tree/l4/flight-wire/FlightRejectingXCallbacks.tla#ErrorWakeOrder
+TLA tree/l4/flight-wire/FlightRejectingXCallbacks.tla#ExcludeErrorPair
 
 Each registration can select any issued site, including the same site
 as the other registration. The check uses unordered pairs of site/kind
@@ -157,3 +159,11 @@ distinct states. The named controls collapse a reserved cell, split
 the shared reason, overwrite A2 with the owed null, notify an absent
 handler, silence a matching handler, drop one registration on an
 aliased cell, or omit fairness for J1 or J2.
+
+`ErrorWakeOrder` checks the E transition when both native registrations
+wait on reserved cells 2 and 3. The transition appends their J2 jobs in
+cell order after the existing job prefix. The order-reversal control
+keeps the wake guard and changes only the ordering comparison. A
+separate exclusion probe reaches the two-waiter state. These checks
+use the same four archived profiles and add no concrete host-checkpoint
+or reentrant-E correspondence.

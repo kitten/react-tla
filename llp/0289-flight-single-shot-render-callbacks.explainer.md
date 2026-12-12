@@ -54,6 +54,7 @@ of LLP 0254 B2.
 TLA tree/l4/flight-wire/FlightDemandCallbacks.tla#CaptureAndReads
 TLA tree/l4/flight-wire/FlightDemandCallbacks.tla#StableCapture
 TLA tree/l4/flight-wire/FlightDemandCallbacks.tla#JointCompletion
+TLA tree/l4/flight-wire/FlightDemandCallbacks.tla#ExcludeJointCompletionWitness
 
 The root-submission schedules reserve both surplus chunks. In the
 mixed-route schedule, issue all but the last call in the root grant
@@ -94,9 +95,10 @@ the timing of a particular commit are outside the observation.
 
 ## Sources
 
-LLP 0126 B12 supplies the words and ordinal routing. LLP 0126 B13
-and LLP 0160 B3–B4 give callback service. LLP 0254 B1–B3 and
-LLP 0162 B2–B9 give the production renderer correspondence.
+LLP 0126 B12 describes the words and ordinal routing. LLP 0126 B13 and
+LLP 0160 B3–B4 explain the callback projection. LLP 0254 B1–B3 records
+bounded renderer evidence, and LLP 0162 B2–B9 explains the proposed
+broader renderer correspondence.
 
 ## Invariants
 
@@ -140,5 +142,9 @@ NODE_ENV=production node docs/support/flight-demand-render/replay.mjs \
 The zero and mixed graphs exhausted 9,336 and 22,194 distinct
 states at depths 19 and 25. Four registered controls caught a
 lost application fill, outstanding calls completed before EOF,
-rewritten capture, and unserviced native reaction. The 36 positive
+rewritten capture, and unserviced native reaction. Six reachability
+controls exclude joint completion at one demand cut at a time and
+find a counterexample for each cut in both profiles. Each witness
+has EOF, full demand, a primary commit and a completed application
+registration program including its native reaction. The 36 positive
 replays cover 12 zero and 24 mixed runs.

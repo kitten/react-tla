@@ -40,8 +40,8 @@ ordinary slots and at the empty key of a model root. B16 restricts the
 synchronous outline frame to its admitted sites. B17 admits such a
 collection as the whole result of an unshared native Promise held
 directly by a root field. B18 lists the obligations for further
-nesting. B19 discharges them by one structural induction for
-successful finite fresh trees of records, dense arrays, Blobs, Maps
+nesting. B19 explains the proposed structural extension to successful finite
+fresh trees of records, dense arrays, Blobs, Maps
 with scalar keys, Sets and exact native Promises at any depth, with
 short scalar leaves and empty containers. B20 adds long-text leaves at
 every position of those trees, Map keys and whole Promise results
@@ -74,10 +74,8 @@ This is a source explanation of a proposed extension to arbitrary finite number 
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
-B19–B26 and B29–B36. It
-advances Q62 coverage for this class only. The Q62 coverage
-requirement is still unmet. This LLP gives no qualified pass and no
-Q60 cutoff.
+B19–B26 and B29–B36. The general correspondence for this class remains open under Q62.
+This source explanation supplies no Q60 cutoff.
 
 ## Behaviour
 
@@ -214,9 +212,9 @@ Prose-only. Two facts must be kept apart.
   queued by the job that made the task. The enqueue cases explain the proposed order of the holder row before the input block of `β` in the regular queue.
 
 The writers are those of LLP 0158 B3, with the Blob tasks of `MR` as
-more tasks of its item 4. The order facts are O1–O4 of LLP 0158 B3.
-With the holder as the job that made the task, O2 gives these
-constraints, and no others:
+more tasks of its item 4. The proposed ordering correspondence uses O1–O4 of LLP 0158 B3.
+With the holder as the job that made the task, the O2 case motivates
+these constraints:
 
 - The input block of a direct field follows the root job. So it
   follows the start rows, the rows of the root walk and the root row.

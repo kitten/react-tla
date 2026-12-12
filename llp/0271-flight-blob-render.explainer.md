@@ -137,8 +137,8 @@ transport and controller steps to complete-row receipt, ordinal tokens
 and recipe readiness. It explores independent call and submission cuts,
 one arbitrary actual registration, native reaction service and final
 commit. It abstracts internal render attempts, object allocations and
-byte offsets. Delivery at all concrete registrations follows from the
-source correspondence in B3. A call made before C has the same abstract
+byte offsets. B3 explains the projection for the selected registration. General
+concrete delivery across registrations remains open. A call made before C has the same abstract
 buffer route whether its cell is already written or must be reserved.
 The replay checks the concrete surplus distinction.
 

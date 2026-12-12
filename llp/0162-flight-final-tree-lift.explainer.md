@@ -311,21 +311,22 @@ whose base input (LLP 0159 B1) is one of these:
 - `MB` of LLP 0158 B1, `MB1` of its B12 or `MB1+` of its B14, with the
   widening of its B13.
 
-**`MX1` in `D`.** These prerequisites hold for `MX1`, and they are the
-ones that B3–B8 use for the other bases:
+**`MX1` in `D`.** The proposed transfer uses these prerequisites for
+`MX1`, as B3–B8 do for the other bases:
 
-1. **Base of LLP 0159.** LLP 0159 B1 names `MX1` as a base input, and
-   its B7 and B19 give the certified observation of `MRF` over it.
-2. **Chunk delivery.** LLP 0161 B1 takes every input of `MRF` of
-   LLP 0159 B19, with its base input. So the model chunks of an input
-   over `MX1` are in the domain of LLP 0161.
-3. **Site delivery.** LLP 0160 B11 gives B2–B7 and B9 of LLP 0160 for
-   each site of the one handle of `MX1`, and LLP 0160 B1 item 3 names
-   that handle. Every grant on such a site is eager or late.
-4. **Family lemmas.** LLP 0157 B12 gives LLP 0157 B2–B8 for `MX1`.
-   These include the site law, the outcome law and the identity
-   relations of LLP 0157 B4–B5 that B3 and B5 read. The site law
-   across handles of LLP 0156 B6 is vacuous with one handle.
+1. **Base of LLP 0159.** LLP 0159 B1 names `MX1` as a base input. The
+   transfer would use its B7 and B19 observation for the corresponding
+   `MRF` input.
+2. **Chunk delivery.** LLP 0161 B1 takes inputs of `MRF` of
+   LLP 0159 B19, with their base inputs. This identifies the model
+   chunks over `MX1` to which the proposed transfer applies.
+3. **Site delivery.** LLP 0160 B1 item 3 names the one handle of
+   `MX1`. LLP 0160 B11 supplies the proposed B2–B7 and B9 obligations
+   for that handle, with eager and late grants as the cases to check.
+4. **Family lemmas.** The proposed transfer requires the LLP 0157 B12
+   extension of B2–B8 to `MX1`, including the site law, outcome law
+   and identity relations read by B3 and B5. The cross-handle
+   comparison of LLP 0156 B6 has no pair to compare with one handle.
 
 An `MB1` whose `X` field has no Blob leaf is `MX1` (LLP 0158 B12
 item 4), so it is in `D` by the same steps. The other inputs with no
@@ -694,16 +695,13 @@ premise.
    that React writes no field.
 2. **Delivery.** Each React registration of items 2–4 is a path-D
    registration with a resolve function: `noop`, `onResolution` or
-   `settle`. On an iterator site, LLP 0160 B3 gives it exactly one
-   call, with the result object of the site. On a `$@` chunk,
-   LLP 0161 B5 gives it exactly one call, with the value of the
-   chunk. No reject function is called. The same holds for any other
-   path-D registration by React. `noop`, `onResolution` and `settle`
-   return normally and act on no Flight state (`RJ` below). So every
-   entry that precedes another entry in a dispatched array returns,
-   and the loop reaches each later entry. A `then` on a recipe parses
-   it inside the call (L1 of LLP 0160 B2, M1 of LLP 0161 B3), also
-   inside a React render.
+   `settle`. The proposed delivery obligation requires exactly one
+   call and no rejection. It uses the result object for an iterator
+   site (LLP 0160 B3) and the chunk value for a `$@` chunk
+   (LLP 0161 B5). The normally returning callbacks explain how the
+   dispatcher can reach later entries without changing Flight state
+   (`RJ` below). A `then` on a recipe parses it inside the call
+   (L1 of LLP 0160 B2, M1 of LLP 0161 B3), also inside a React render.
 3. **The Flight half of render service.** LLP 0111 B5 item 1 takes as
    a premise that resolution can reach React's ping and retry
    listeners. For an admitted chunk, item 2 describes it. That React then
@@ -806,9 +804,9 @@ factory call, so the site law of LLP 0157 B4 sees only the calls of
 `Π`. `RS` item 2 is still the
 premise that the React jobs run and return.
 
-**`EX`: extra React registrations.** **Claim.** Take a run of an input
-of `D` under `Π` with the React registrations of a render. These parts
-of the run are those that the family arguments specify for `Π` alone:
+**`EX`: extra React registrations.** The open extension compares a run
+of an input of `D` under `Π` with extra React registrations against
+the family observations for `Π` alone. It compares these parts:
 
 1. the call program of `Π`;
 2. the outcome of each call, by the outcome law of its site
@@ -818,17 +816,16 @@ of the run are those that the family arguments specify for `Π` alone:
    which the chunk that holds it is settled;
 4. the delivery of each registration of `Π`.
 
-So the run has the certified observation `≈` of B5. This holds for any
-number of React registrations, at any steps, in any order.
+The proposed result is preservation of the B5 observation `≈` across
+the number, placement and order of React registrations.
 
 The claim compares specified outcomes and decoded values. It does not
 compare a chunk of this run with the same chunk in a run of `Π` alone.
 In a run of `Π` alone a cell with a late write that no `then` reaches
 stays a recipe, with no result object (LLP 0160 B4), so that run can
-have no settled value at the chunk. The family arguments fix the outcome
-of a call by its ordinal and the decoded value of a position by the
-input. This holds whatever step parses the chunk: in a write with a
-listener, or at a later first `then` (LLP 0155 B5, LLP 0160 B4).
+have no settled value at the chunk. The family arguments motivate comparing outcomes by call ordinal and
+decoded values by input position in both parse cases: a write with a
+listener and a later first `then` (LLP 0155 B5, LLP 0160 B4).
 
 *Explanation.* **The call program.** By `RJ` no React step that acts on a
 chunk runs before `f0` returns. `Π` makes all its calls in `f0`, and
@@ -882,17 +879,16 @@ LLP 0160 B2 and M1 of LLP 0161 B3 do not depend on the caller. A
 `then` by React is made in a job, at a step boundary of every
 controller (`RJ`), which is a call in a job of LLP 0161 B7 item 4. So
 the late form applies to it with the same argument.
-In each form the parse reads the same row and the same settled targets
-(B4), so each slot gets the same value. The time of the first parse of
-a chunk is a schedule fact in those arguments, not a fact of the program,
-and their claims hold for a parse at any step boundary. `RJ` puts each
+The proposed correspondence compares the row and settled targets of
+each parse form (B4) to explain agreement of slot values when first
+parse timing differs across schedules. `RJ` puts each
 React parse at a step boundary of every controller.
 
-**Delivery.** Each React registration gets one call with the value of
-its chunk (consequence 2). `f0` gets one call with `v`: chunk 0 has no
-React entry, and LLP 0161 B5 counts per registration. The handles keep
-the outcomes of the base class (LLP 0159 B7), because their
-controllers see the same rows and the same calls.
+**Delivery.** The proposed delivery comparison requires one call per
+React registration with the chunk value (consequence 2) and one call
+to `f0` with `v`. Chunk 0 has no React entry, and LLP 0161 B5
+compares delivery per registration. The open handle comparison uses the
+base observations of LLP 0159 B7 and aligns controller rows and calls.
 
 So the calls, their outcomes and the decoded value at each authored
 position are the proposed observations for `Π` alone. The two-run `≈` obligation would use the base-class correspondence discussed in LLP 0159 B7 and B19.
@@ -904,10 +900,9 @@ step, the grant kind or the parse step between runs.
 
 ### B4: Settled values do not change
 
-Prose-only. **Claim.** Let `c` be chunk 0 or an admitted chunk. From
-the step that sets `c.status` to `'fulfilled'` until the sample,
-`c.value` does not change, and no slot of a decoded object in the
-value of `c` changes. Here the value of `c` includes the objects of other chunks that it
+Prose-only. The open stability obligation for chunk 0 and the admitted
+chunks requires `c.value` and its decoded slots to stay fixed from
+`c.status = 'fulfilled'` through the sample. Here the value of `c` includes the objects of other chunks that it
 reaches by a readiness edge, but not the inside of a chunk that it
 names by `$@` or holds in `C`.
 
@@ -931,7 +926,7 @@ dependency count is zero
 A2 of LLP 0161 B1 excludes the error path. A self reference is
 patched before its chunk is `INITIALIZED` (LLP 0161 B11), and every
 Blob position of an iterator result object is filled before its grant
-(LLP 0160 B4). So every write precedes the step that sets the status.
+(LLP 0160 B4). These are the candidate cases for placing each write before settlement.
 A readiness edge from `c` to `t` makes `c` wait until `t` is
 `INITIALIZED` (LLP 0161 B4), so the objects of `t` are settled first.
 The accessor that the client can define on a decoded parent is made
@@ -941,10 +936,10 @@ only in development branches
 The program writes no decoded value (B1), the renderer writes none
 (B2 item 3), and the reconciler writes no chunk field (B3, `RW`).
 
-So in one run, a declared read on a settled path gives the same result
-in every render. This is the immutability premise of LLP 0111 B5,
-derived here for `D`, with `WS` on the client and `RW` on React as
-premises.
+The open immutability obligation for `D` requires repeated renders
+in one run to obtain the same result from a declared read on a settled
+path. It would supply the premise of LLP 0111 B5 under client
+`WS` and React `RW`.
 
 ### B5: Congruence of the declared reads
 
@@ -957,10 +952,10 @@ includes the outcome of every serviced call of `Π`, by (field, reader,
 ordinal). Two decoded values correspond when they have the same
 authored position: the same path from the root, or the same path from
 the same call site. Wrapper shape, wrapper identity and relation 3 of
-LLP 0157 B5 are outside `≈` (LLP 0157 B7). LLP 0159 B7 and LLP 0161
-B10 give agreement of the alias partition and of each position. These
-family arguments are about `Π` alone. `EX` of B3 carries `≈` to the runs
-with the React registrations of the renderer.
+LLP 0157 B5 are outside `≈` (LLP 0157 B7). The conditional read comparison assumes agreement of the alias
+partition and each position for `Π` alone (LLP 0159 B7 and LLP 0161
+B10). With renderer registrations, it requires the open `EX`
+transfer of B3.
 
 | Declared read | Congruence under `≈` |
 | --- | --- |
@@ -2831,7 +2826,7 @@ entries of the resolve array of the cell. Chunk 0 is never deferred
 (Claim A), so `f0` is not among them, and the React entries are
 `noop`, `onResolution` and `settle` (B3 items 2–4).
 
-**`EX` for `SB`.** The claim and argument of `EX` in B3 hold with the
+**`EX` for `SB`.** The proposed `EX` transfer from B3 uses the
 parse forms of LLP 0158 B6: a cell is parsed in the fill or at a
 later `then`, and the row at each `b` comes before or after that
 parse. In each form the Blob position gets the Blob of its own `b`,
@@ -2842,18 +2837,17 @@ registers only on the cells in `C`. It never registers on chunk 0, on
 and they are not in `C`. A React `then` that first reaches a recipe
 cell parses it in a React job, at a step boundary of every controller
 (`RJ`). That is the late form of LLP 0160 B4, deferred when a row at
-some `b` is missing. So React changes only the step of a parse and
-the kind of a grant. It does not change a value, and it makes no
-call.
+some `b` is missing. The proposed comparison requires React to affect parse timing and
+grant kind without changing values or making iterator calls.
 
-**Settled reads (L3).** B4 holds for chunk 0 and for each cell. The
+**Settled reads (L3).** The open B4 transfer for `SB` covers chunk 0
+and the iterator cells. The
 write sites of `WS` that `SB` reaches are the parse that makes an
 object, and the write of a Blob position by a reference
 (`Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
 That reference is counted in the handler of the parse, and the cell
-becomes `INITIALIZED` only when the count is zero. So each Blob
-position is written before the status of its cell is set, also for a
-deferred return through `u`. A Blob is a leaf of the decoded tree.
+becomes `INITIALIZED` only when the count is zero. The proposed L3 transfer requires each Blob position to be written
+before its cell status is set, including a deferred return through `u`. A Blob is a leaf of the decoded tree.
 No write site of B4 writes a property of a Blob: `createBlob` makes
 it with `new Blob(model.slice(1), {type: model[0]})`, and a reference
 writes the slot that holds it. Its `size` and `type` are those of

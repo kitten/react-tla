@@ -7,8 +7,8 @@ two registry keys, four regular rows and two definition rows. Root
 output precedes result retry. This is not a Q60 cutoff. In a larger
 DAG, removing unrelated-looking visits can change the first home, ID
 allocation, import cut or listeners reached during a release. No
-violation-preserving reduction is supplied. B1–B4 retain their source
-correspondence outside this bound. The producer row stays open. The ruling preserves
+violation-preserving reduction is supplied. B1–B4 explain the proposed source correspondence outside this
+bound, which remains open. The producer row stays open. The ruling preserves
 the authored alias loss in R-092.
 
 ## Seam and pin correspondence

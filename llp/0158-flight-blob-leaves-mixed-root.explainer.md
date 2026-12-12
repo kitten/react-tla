@@ -12,11 +12,10 @@ identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
 [LLP 0127](0127-flight-iterator-blob-return.explainer.md) and
-[LLP 0128](0128-flight-iterator-blob-yields.explainer.md) prove native
-Blob leaves in the outcomes of one single-shot iterator, with ledgers
-off. [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) and
+[LLP 0128](0128-flight-iterator-blob-yields.explainer.md) describe the source cases for native Blob leaves in the outcomes of
+one single-shot iterator with ledgers off. [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) and
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-prove several iterator fields in the mixed root without Blob leaves.
+describe mixed roots with several iterator fields and no Blob leaves.
 LLP 0157 B10 names the first missing premise: isolation of the Blob
 read jobs from the jobs of other handles and of the ordinary part.
 
@@ -87,8 +86,8 @@ the end of such paths or as the whole result of a Promise.
 B35–B37 add checked evidence for a finite single-shot slice of B12.
 The rest is a source explanation of a proposed extension to arbitrary finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
-advances Q62 coverage for this class only. The Q62 coverage requirement
-is still unmet. This LLP gives no qualified pass and no Q60 cutoff.
+supplies no additional Q62 credit beyond the checked profiles in
+B35–B37. The general correspondence and a Q60 cutoff remain open.
 
 ## Behaviour
 
@@ -298,11 +297,10 @@ touches it as follows.
 6. **Generators.** The read steps call no generator, and an iterator
    job calls no read. By B1 item 5 the host reads run no authored code.
 
-Thus each iterator job pushes the rows of LLP 0157 B2–B3 for its handle,
-with a `$B` marker in place of each Blob leaf. Each Blob retry pushes
-the input block of its own leaf. No Blob work reads or writes a dedupe
-entry, a controller or a value of another handle or of the ordinary
-part.
+The proposed projection uses the LLP 0157 B2–B3 rows for a handle
+with a `$B` marker per Blob leaf and an input block per Blob retry.
+Its open isolation obligation excludes cross-handle and ordinary-part
+dedupe entries, controllers and values from the Blob work.
 
 ### B5: IDs, pending units, close, pressure and framing
 
@@ -359,21 +357,20 @@ pinged
 (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`),
 and the batch flushes at its end. Either way a flush writes the queue in
 order. A false write result stops the loop and detaches the
-destination, and the drain resumes it (LLP 0135). So the written word is
-the queue word for every cut, pressure and drain.
+destination, and the drain resumes it (LLP 0135). The proposed transport correspondence requires delivery of the queue
+word across cuts, pressure stops and drains.
 
 **Empty rows.** An empty window is a length pair with an empty payload,
 and the model at `b` follows it in the same block. A list with no
-window gives only the model at `b`. With LLP 0156 B5, every empty row
-has a later nonempty row on the main endpoint, and LLP 0100 gives the
-same rows for every byte partition.
+window gives only the model at `b`. The proposed framing transfer uses LLP 0156 B5 for a later nonempty
+row on the main endpoint and LLP 0100 to explain the partition cases.
 
 **Projection.** Remove every row that is not of handle `i` or of a
 Blob of handle `i`. The result satisfies the order edges of LLP 0128
 B2 for handle `i`: the start row, the item blocks in order, the return
 block ending in `C`, and each input block after the block that made
 its task. LLP 0128 B3–B5 use only these edges and the counts by role.
-So they apply to the projection. This LLP does not claim that the
+They identify what the proposed transfer to the projection must preserve. This LLP does not claim that the
 projection is a realizable trace of the single-field run.
 
 ### B6: Client routing, installation, readiness and local rank
@@ -385,8 +382,8 @@ a controller. A part row installs an initialized chunk at its new ID
 The model at `b` resolves the pending chunk at `b` in place, or is
 kept as a recipe
 (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
-So the controller of each handle sees the rows of LLP 0156 B6 and
-LLP 0157 B4, and their lemmas hold as they are.
+The proposed routing transfer requires each controller to see its
+rows as described by LLP 0156 B6 and LLP 0157 B4.
 
 **Installation.** The part and type IDs occur only in the model at
 `b`, which follows them in its block. So each replacement-style row
@@ -495,8 +492,8 @@ Prose-only. Assume the service of LLP 0157 B6 and, for each Blob, the
 service of every read step, its ping and its batch. Each list is
 finite, so each Blob task is pinged, retried and written. By B5 the
 response does not close before that. Under complete FIFO delivery every
-input block reaches the client. Each subscribed call then discharges
-its own finite rank, and the observation of B7 follows. Complete
+input block reaches the client. The open completion obligation uses a finite rank per subscribed call
+and asks whether service yields the B7 observation. Complete
 receipt alone gives no demand, and EOF grants nothing (LLP 0128 B5).
 
 ### B9: The ledger flag bridge

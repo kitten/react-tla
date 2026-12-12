@@ -13,6 +13,12 @@ export default [
                     job, reads, policy, reserved, app>>`],
   ['demand-callbacks-unserviced-native-reaction', '.alt', 'JointCompletion',
     ' /\\ WF_vars(Fixed(AppReaction))', ''],
+  ...['', '.alt'].flatMap(variant =>
+    [['zero', '0'], ['before-last', 'D!Want - 1'], ['all', 'D!Want']].map(([cut, value]) => [
+      'demand-callbacks-witness-' + (variant ? 'zero-' : 'mixed-') + cut,
+      variant, 'ExcludeJointCompletionWitness', 'WitnessCut == -1', 'WitnessCut == ' + value,
+    ]),
+  ),
 ].map(([name, variant, property, find, replace]) => ({
   name,
   file: 'FlightDemandCallbacks.tla',
