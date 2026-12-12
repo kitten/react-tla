@@ -1165,3 +1165,16 @@ value at its own definition ID before its owner reads it, and the
 owner's single ordinal must remain ordered through enqueue and drain.
 [LLP 0263](../../llp/0263-flight-object-stream-development-bound.explainer.md)
 records the remaining evidence. This obstruction is for end review.
+
+## R-102
+
+Plan 9 round 3 coordinator. ROW 69 FULFILLED-BYTE OFFSET AT E.
+For ordinary producer error, the archived local evidence preserves
+fulfilled bytes and discards the unread suffix. A common fulfilled
+offset on the same certified word gives the same concatenation.
+Under R-094 the completed comparison still needs the same designated
+default-reader or admitted BYOB program through rejection, with all
+settlements, consumed bytes and capability observations retained.
+Demand may change the fulfilled offset at E. The archived local
+error and interrupted EOF checks do not establish this concrete
+same-program comparison. LLP 0257's successful bound stands.

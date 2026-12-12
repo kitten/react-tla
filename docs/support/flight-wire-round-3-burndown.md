@@ -3007,7 +3007,7 @@ two exact Q64 and Q65 FAILs. Q62 remains unmet.
 | Failing and locally cancelled object streams | A concrete complete same-program pair through all designated reads, plus rejected item models and earlier cancellation cases. |
 | Single-shot async sequence | General item and return writers and separate legal error frontiers, with joint producer delivery to the full serviced program. |
 | Repeatable async sequence | Wider writer, cursor and service correspondence, and the rejecting branch. Retain all Q63 results and the exact Q64 and Q65 failures. |
-| Native byte streams | Same-program completed error/cancel observations with consumed offsets, retained read shapes, and admitted BYOB service. Existing successful drains stay in their own bound. |
+| Native byte streams | [R-102](rulings.md#r-102) names the fulfilled-byte offset at E. Same-program completed error/cancel observations need consumed offsets, retained read shapes, and admitted BYOB service. Existing successful drains stay in their own bound. |
 | Paired byte and object streams | R-100 runtime verification obstruction. Requires an admitted isolation-enforcing public delivery path and a same-program completed trace of both default drains. |
 | Configured partial response | Admitted Node producer lifecycle mapping authored pending and fulfilled occurrences to the retained receiver slots. Resumption requires its own lifecycle. |
 | Failed or incomplete transport | Concrete mixed-stream correspondence for the same designated completed program. The ordinary root-then-child check covers a separate program. |
