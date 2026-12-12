@@ -22,6 +22,16 @@ consumer correspondence still needs its own evidence. See
 [LLP 0090](../../llp/0090-flight.explainer.md) and the
 [local action-state contract](../../llp/0021-transitions.explainer.md).
 
+## Successful invocation
+
+[LLP 0295](../../llp/0295-flight-server-actions.explainer.md) checks three
+invocation slots, two authorized callers and two argument values. Each
+issued slot records one handler effect, receives only its own result,
+and completes under fair invocation and delivery. The offline audit
+and the check on the integrated branch both exhausted 1,183 distinct
+states in Everystate 0.4.7 and detected all four named controls. The
+model starts with trusted, resolved callables and abstract delivery.
+
 ## Data-only result delivery
 
 The [action-result replay](../../scripts/check-flight-action-result.mjs)
