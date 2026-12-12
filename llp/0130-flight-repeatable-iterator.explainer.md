@@ -1314,8 +1314,7 @@ chunk value (B16 input item 1). B12 client items 1, 3 and 4 write
 iterable. So no decoded
 Date gets `_debugInfo` or another own property. The development `then`
 resolves each wrapper with the stored chunk value (B12 client item 4,
-B14 client item 4). So every listener of every reader of one cell gets
-the one stored result object, and with it the same client Dates. The
+B14 client item 4). The proposed listener correspondence takes the cell’s stored result object as the common result for all its readers, including the client Dates. The
 late service of B12 client item 6 and B14 client item 6 parses a
 retained cell once, with no debug row. A Date adds no chunk, no
 pending unit and no retain, so the pending count, the retention and

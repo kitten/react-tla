@@ -363,9 +363,7 @@ root model reads only installed handles. Each designated cell is filled
 by its own row. Each reserved surplus cell is resolved by the close
 loop of its own handle. A fast-path chunk is initialized when it is
 made. Item and return initialization follows LLP 0126 B4 and
-LLP 0110 under writer service. So under service of each reader's own
-demand, subscription and observation, every call of the program
-settles with the outcome of B5.
+LLP 0110 under writer service. These cases explain the proposed settlement of program calls with the outcomes of B5 under each reader’s demand, subscription and observation service.
 
 Complete receipt does not imply observation, and EOF grants nothing.
 After complete receipt the close sweep at EOF finds the latched
@@ -385,8 +383,7 @@ program makes the same calls in both schedules. By B5 each call has
 the same outcome, and the designated identities are the same. For a
 single-shot handle, LLP 0156 B6 gives the same result. For the
 ordinary part, LLP 0156 B10 and LLP 0134 B8 give the same root,
-results and alias partition. So the two schedules agree on the
-certified observation of B5. They can differ in relation 3 of B5 and
+results and alias partition. The proposed comparison would align the two schedules on the certified observation of B5 if those correspondences are discharged. They can differ in relation 3 of B5 and
 in wrapper shape, which are outside that observation.
 
 ### B8: The ledger flag bridge extends to MX
@@ -901,21 +898,17 @@ facts about one `X` controller and its readers, so they apply to the
    bounds of B4 apply to the combined demand of all `r` readers, with
    `L` the largest cursor or the write index. Neither bound is a Q60
    cutoff.
-6. **Late service.** B13 client item 6 holds for each of the `r`
-   readers. A new reader after the last `C` or EOF reads only the
+6. **Late service.** The B13 late-service cases explain the proposed extension to arbitrary finite reader counts; late service beyond the recorded profiles remains open. A new reader after the last `C` or EOF reads only the
    shared variables of the handle. A closed controller does not reach
    `createPendingChunk` (line 4208).
-7. **Agreement and liveness.** B13 client item 8 holds with any of the
-   `r` readers in place of either reader: call `k` of each reader of
+7. **Agreement and liveness.** The proposed extension of B13 client item 8 has this settlement target for arbitrary finite reader counts: call `k` of each reader of
    the `X` field settles with the outcome of B5 at `k`, and the
    single-shot reader with that of LLP 0156 B6. The client metadata of
    B13 client item 8 stays outside the observation of B5.
 
-**Result for `MXR` and `MXR-P`.** Under these premises B2–B7 hold for
-`MXR` and B2–B8 for `MXR-P`, with the merged main word, bounds and debt
+**Result for `MXR` and `MXR-P`.** The proposed transfer concerns B2–B7 for `MXR` and B2–B8 for `MXR-P`, with the merged main word, bounds and debt
 of B13 server items 4, 5 and 8. No ID, debt unit, row, capture or debug
-entry depends on `r`. B7 gives the completed agreement on the certified
-observation of B5. The client metadata of B13 client item 8 is outside
+entry depends on `r`. The proposed completed comparison uses the observation of B5 and the correspondence cases of B7. The client metadata of B13 client item 8 is outside
 it. B14 makes no ruling on whether a comparison includes it.
 
 **One reader, `MXR1` and `MXR1-P`.** B1 item 5 admits `ri = 1`, so the
@@ -923,7 +916,7 @@ production base exists. The client items above do not use `r ≥ 2`.
 With one reader, that reader reserves every reserved cell of the `X`
 handle. Relations 1 and 3 of B5 have no second reader, and no retained
 read after `C` occurs (B5). The development transfer does not need
-them. So the result above holds for `MXR1` and `MXR1-P`.
+them. These cases explain the proposed one-reader transfer for `MXR1` and `MXR1-P`.
 
 **Limits.** The limits of B13 stay, except other reader counts.
 `r = 0` is not in B14. B16 covers it. Several `X` fields and more than
@@ -1115,13 +1108,10 @@ come only from the server walk.
 7. **Guards.** Each `ri` and each count of calls are finite (B1
    item 5). The bounds of B4 apply to each `X` handle for the combined
    demand of its own readers. Neither bound is a Q60 cutoff.
-8. **Late service.** B13 client item 6 holds for each handle and each
-   reader. A closed controller does not reach `createPendingChunk`
+8. **Late service.** The proposed late-service transfer uses B13 client item 6 for each handle and reader. A closed controller does not reach `createPendingChunk`
    (line 4208), a fast-path extra reads no response, and a resolved
    cell initializes with the response that its reason holds strongly.
-   So root observation, a new reader of any `X` field, a first
-   subscription and a resumed reader of any handle can be serviced
-   after the last `C` or EOF.
+   These cases explain the proposed service of root observation, new readers, first subscriptions and resumed readers after the last `C` or EOF.
 9. **`MXF-P` bookkeeping.** B13 client item 7 holds: `N` only sets the
    time origin, each chunk gets an own `_children` array, and the
    100 ms timer only extends retention.
@@ -1134,8 +1124,7 @@ come only from the server walk.
     client metadata of B13 client item 8 is outside that observation.
     B15 makes no ruling on whether a comparison includes it.
 
-**Result.** Under these premises B2–B7 hold for `MXF` and B2–B8 for
-`MXF-P`, with the merged main word of server item 5 (`N` first in
+**Result.** The proposed transfer concerns B2–B7 for `MXF` and B2–B8 for `MXF-P`, with the merged main word of server item 5 (`N` first in
 `MXF-P`), the bounds of server item 4, the debt of server item 8, and
 the disjoint controllers, retention, callbacks and late service of the
 client items. Each `X` handle with `ri = 1` takes the one-reader
@@ -1212,11 +1201,7 @@ for a handle with no reader are facts about that controller alone.
    calls `releasePendingChunk` for no cell.
 3. **Independence.** The rows, fills and `close` of a handle with no
    reader touch only its own controller and the shared count, and
-   they call no listener. B15 client item 6 holds for every reader of
-   every other handle. So each reader of another `X` handle observes
-   the outcome of B5 at each of its sites, and each single-shot reader
-   that of LLP 0156 B6, with or without the handles that have no
-   reader. The only shared client state is the pending count and the
+   they call no listener. The proposed independence comparison uses B15 client item 6 to match each other reader’s outcomes with B5 or LLP 0156 B6, regardless of whether the zero-reader handles are present. The only shared client state is the pending count and the
    chunk map. On the server the only shared state is the order of the
    counter and the queues (B15 result).
 4. **Debug writes.** B15 client item 3 holds for each handle. The
@@ -1224,16 +1209,14 @@ for a handle with no reader are facts about that controller alone.
    iterable
    (`Source packages/react-client/src/ReactFlightClient.js:3670@f732f2ad70f3`). That metadata stays on the
    iterable and depends on the schedule.
-5. **Late service.** B15 client item 8 holds for each handle that has
-   readers. For a handle with no reader, root observation and handle
+5. **Late service.** The proposed late-service transfer for handles with readers uses B15 client item 8. For a handle with no reader, root observation and handle
    observation after the last `C` or EOF read the initialized chunk 0
    and the handle. They read no weak reference and no cell.
 6. **Liveness, agreement and reachability.** These are separate
    claims. Liveness: each call of each reader of a handle with readers
    settles as in B15 client item 10, under the service of LLP 0156 B27
    client item 7, and root observation settles. A handle with no reader
-   has no open call. Agreement: B7 gives the completed agreement on the
-   certified observation of B5. For a handle with no reader that
+   has no open call. Agreement: The proposed completed comparison uses the observation of B5 and the correspondence cases of B7. For a handle with no reader that
    observation is the root and the handle, with the alias partition of
    the named allocations, and relations 1–3 of B5 are vacuous for it.
    The client metadata of B13 client item 8 and the retained cells are
@@ -1243,8 +1226,7 @@ for a handle with no reader are facts about that controller alone.
    that factory has `ri ≥ 1` for that field, and B15 or another input
    of B16 applies.
 
-**Result.** Under these premises B2–B7 hold for `MXZ` and B2–B8 for
-`MXZ-P`, with the merged main word of B15 server item 5 (`N` first in
+**Result.** The proposed transfer concerns B2–B7 for `MXZ` and B2–B8 for `MXZ-P`, with the merged main word of B15 server item 5 (`N` first in
 `MXZ-P`), the bounds of B15 server item 4, the debt of B15 server
 item 8, and the client items above. No ID, debt unit or row depends on
 a reader count. A handle with no reader adds no program call, no
