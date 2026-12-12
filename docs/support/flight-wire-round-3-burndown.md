@@ -2987,3 +2987,42 @@ boundary traces. The later recipe names the model owner. Its
 nested binary lookup finds the already installed definition,
 and both results retain one view allocation. Other reservation
 routes remain open. No tally change.
+
+## Round 3 end-review inventory
+
+The matrix has 20 bounded producer closures and 15 open producer rows.
+Three exact producer FAILs remain on two open rows under R-093 and R-096.
+The iterator ledger has 72 bounded closures, four open cells, and the
+two exact Q64 and Q65 FAILs. Q62 remains unmet.
+
+| Open producer row | Evidence still needed for closure |
+| --- | --- |
+| Native binary definitions | Pre-install naming and reservation inventory with per-route correspondence. The checked positive root, Promise, return and nested path roles do not include a pending fresh definition lookup or ordinary empty definitions. |
+| Mixed closed-outline collections | Wider registered homes and producer schedules, including the written admission gap evidenced by both exact R-093 failures. |
+| Ordinary Blob and FormData | Shared-constructor correspondence with the R-096 failure retained, and an authored and generated File metadata observation rule under R-097. |
+| Nested strong reservation | Public-author reachability of the same-array catch before registration and the supplied forward/definition certificate. |
+| Deferred constructor and lazy successor | A checked concrete transfer with eligible cyclic cut, committed selection footprint, and continuing ownership through later batch search. |
+| Lazy, weak and contextual outcomes | Concrete producer-to-receiver mapping for weak admission/drop, thenable outcomes, and supplied-prefix EOF, beyond the fixed successful lazy authors. |
+| Successful object streams | Nonfinal direct empty view correspondence, wider wake/tail cuts, and the R-101 zero-length owned-view header-cut correspondence. |
+| Failing and locally cancelled object streams | A concrete complete same-program pair through all designated reads, plus rejected item models and earlier cancellation cases. |
+| Single-shot async sequence | General item and return writers and separate legal error frontiers, with joint producer delivery to the full serviced program. |
+| Repeatable async sequence | Wider writer, cursor and service correspondence, and the rejecting branch. Retain all Q63 results and the exact Q64 and Q65 failures. |
+| Native byte streams | Same-program completed error/cancel observations with consumed offsets, retained read shapes, and admitted BYOB service. Existing successful drains stay in their own bound. |
+| Paired byte and object streams | R-100 runtime verification obstruction. Requires an admitted isolation-enforcing public delivery path and a same-program completed trace of both default drains. |
+| Configured partial response | Admitted Node producer lifecycle mapping authored pending and fulfilled occurrences to the retained receiver slots. Resumption requires its own lifecycle. |
+| Failed or incomplete transport | Concrete mixed-stream correspondence for the same designated completed program. The ordinary root-then-child check covers a separate program. |
+| Joint production | Joint Ordinary Rejecting X publication-to-service within the accepting domain, plus actual retained registration across admitted producer choices. |
+
+The four open Ordinary Rejecting X iterator cells are:
+
+- **Word, blocks, and slicing.** LLP 0277 covers the three archived complete
+  words. A legal final-empty owed row and its actual dispatch remain open.
+- **Attachments and callbacks.** LLP 0278 covers exactly two passive
+  registrations on the archived profiles. Wider programs and error-loop
+  reentry need correspondence.
+- **Completion.** LLP 0272 covers all three Q65 calls. Settled calls alone
+  do not establish dispatch of the final-empty owed row.
+- **Composition and Q61.** The fixed common fulfilled reads give a
+  conditional primary projection, while full completed equality fails
+  on Q64 and Q65. The exact rejecting call program lacks pinned
+  correspondence for actual React registrations and commit.
