@@ -1573,3 +1573,76 @@ original-event delivery. Substituting a stale mouse replay identity
 is rejected. The scope includes successful retained boundaries. It
 does not establish a cutoff for multiple blockers, portal replay,
 other replay families or replaced server markup.
+
+## R-120
+
+Plan 11, coordinator coverage ruling. Class state and lifecycle parity,
+PureComponent's shallow comparison and the base class's updater behavior
+remain assigned to Plan 13 under Q21. ReactBaseClasses.js defines these
+surfaces. LLP 0023 checks the error-boundary seam only. That seam does
+not establish general class parity.
+
+## R-121
+
+Plan 11, coordinator coverage ruling under Q56. The ViewTransition
+component and transition type admission, gesture transitions and the
+Compiler memo-cache ABI remain assigned to Plan 14. At the pin the
+ViewTransition token reaches the reconciler via ReactClient.js,
+gesture admission starts in ReactStartTransition.js, and
+ReactCompilerRuntime.js forwards memo-cache calls to the dispatcher.
+The equivalent FB aliases retain the same disposition. The ordinary
+transition contract does not establish gesture or view semantics.
+
+## R-122
+
+Plan 11, coordinator coverage ruling under Q56. Record unmodeled runtime
+families for the Plan 14 expansion. The relevant source groups are
+ReactChildren.js and jsx/ReactJSXElement.js for record construction and
+traversal, ReactMemo.js and ReactHooks.js for memo and event hooks,
+ReactCacheClient.js and ReactCacheServer.js for cache dispatch,
+ReactLedgers.js and ReactTaint.js for server experiments, and
+ReactClient.js with the reconciler/Flight dispatcher for special
+component tokens, IDs and optimistic keys. The inventory names each
+affected export and its source availability. Generic reconciliation
+or Flight delivery is insufficient to claim these API contracts.
+
+## R-123
+
+Plan 11, coordinator coverage ruling under Q56. Preserve the bounded
+nodes listed for partly covered APIs and assign their missing behavior
+to Plan 14. The inventory states each missing facet. ReactHooks.js
+exposes more dispatcher paths than these nodes exercise, including
+server snapshots and request-scoped use. The ref node starts at
+attachment, after allocation and forwarding. The child-reconciliation
+node starts with supplied children, after fragment normalization.
+The suspense node starts at suspension, after a lazy resource is
+selected. The render/commit node checks insertion callback phase, with
+the full insertion lifecycle open. The Flight capture modules check
+selected one-bit-ledger cases and leave general aggregation open. These are correspondence boundaries, not observed failures.
+
+## R-124
+
+Plan 11, coordinator coverage ruling. Version and private internals
+are recorded as build surface entries with no library behavioral
+contract. Profiler, act, captureOwnerStack and useDebugValue behavior
+remain in the Plan 14 API sweep under Q56. DevTools integration is
+Plan 15 under Q57. The inventory distinguishes own-property presence
+from development-only observable functionality. See ReactAct.js,
+ReactOwnerStack.js, ReactHooks.js and ReactVersion.js.
+
+## R-125
+
+Plan 11, coordinator coverage ruling. The Flow exports of the literal
+index are compile-time aliases and are erased from the checked
+JavaScript entry points. Record them separately from runtime behavior.
+Static type checking and Flow alias consistency remain for the
+Plan 14 full surface audit under Q56.
+
+## R-126
+
+Plan 11, coordinator Q55 coverage ruling. The DOM event map references
+LLPs 0306–0310 and R-115–R-119. The Fabric event map references LLPs
+0304–0305 and R-113–R-114. These are the existing checked profiles.
+Broader plugin families, root topologies, blockers, platform listeners
+and native event policies outside those profiles remain for the
+Plan 14 full surface audit. This map makes no new cutoff claim.

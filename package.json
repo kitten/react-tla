@@ -15,6 +15,7 @@
     "check:llp-refs": "node scripts/check-llp-refs.mjs",
     "check:pairing": "node scripts/check-pairing.mjs",
     "check:proofs": "node scripts/check-proofs.mjs",
+    "check:api-coverage": "node tree/l5/api-coverage/check.mjs",
     "check:gate": "node kit/gate.mjs",
     "conformance": "node kit/cli.mjs",
     "generate:trace-types": "pnpm --filter react-tla-harness run generate:trace-types",
