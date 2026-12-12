@@ -61,13 +61,16 @@ label and Blob contents. Each step is atomic in this projection.
 ## Rulings
 
 The evidence covers this authored record, the direct FormData API
-boundary and one normal completion on the pinned production artifacts.
+boundary and one normal completion on the recorded React 19.3.1
+production artifacts.
 The named controls exercise the abstract contract only.
 
 ## Verification and completion
 
 Run on an existing checkout with a byte-identical lockfile and the
-installed pnpm artifacts.
+installed pnpm artifacts. The runner verifies the webpack entrypoints
+and loaded production bundles, including the React and React DOM server
+peers, against the [release artifact record](../docs/support/flight-date-roundtrip/release.json).
 
 ```sh
 NODE_ENV=production node --conditions=react-server \

@@ -13,25 +13,24 @@ assert.deepEqual(readFileSync(join(checkout, 'pnpm-lock.yaml')), lockfile);
 const load = createRequire(join(checkout, 'harness/package.json'));
 const name = 'react-server-dom-webpack';
 const manifest = load.resolve(name + '/package.json');
-assert(manifest.startsWith(join(checkout, 'node_modules/.pnpm') + '/'));
-assert.equal(load(manifest).version, '19.3.1');
+const bundleRoot = realpathSync(join(checkout, 'node_modules/.pnpm')) + '/';
+assert(manifest.startsWith(bundleRoot));
 const artifact = createRequire(manifest);
-const hashes = {
-  'client.node.js': '704a07592993924515710e08c9365e8d6b49d96df54166b869f0210d004b8685',
-  'server.node.js': '218c48074fc0737329d0db31603fa0194d659f980b12c1920c88aa644e07d906',
-  'cjs/react-server-dom-webpack-client.node.production.js':
-    '72747b5877956983d587effd3502cd357d4b8a9bf6409380e4eefcb1c562a9a4',
-  'cjs/react-server-dom-webpack-server.node.production.js':
-    '5ccf49ef1504f7e6819b55122363f1dd3ae107dcf3ac7ba0ea7d86534ca211d0',
-};
-for (const [file, hash] of Object.entries(hashes)) {
-  const path = artifact.resolve('./' + file);
-  assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), hash, file);
+const release = JSON.parse(readFileSync(new URL('../docs/support/flight-date-roundtrip/release.json', import.meta.url)));
+for (const [pkg, version] of Object.entries(release.versions)) {
+  const path = artifact.resolve(pkg + '/package.json');
+  assert(path.startsWith(bundleRoot), path);
+  assert.equal(artifact(path).version, version, pkg);
 }
-assert.equal(load.resolve(name + '/client.node'), artifact.resolve('./client.node.js'));
-assert.equal(load.resolve(name + '/server.node'), artifact.resolve('./server.node.js'));
 const { encodeReply } = load(name + '/client.node');
 const { decodeReply } = load(name + '/server.node');
+for (const [entry, hash] of Object.entries(release.artifacts)) {
+  const files = entry.includes('/') ? [load.resolve(entry)] :
+    Object.keys(load.cache).filter(file => file.endsWith('/cjs/' + entry + '.production.js'));
+  assert.equal(files.length, 1, entry);
+  assert(files[0].startsWith(bundleRoot), files[0]);
+  assert.equal(createHash('sha256').update(readFileSync(files[0])).digest('hex'), hash, entry);
+}
 
 const bytes = Uint8Array.of(104, 101, 108, 108, 111);
 const data = new Blob([bytes], { type: 'text/plain' });

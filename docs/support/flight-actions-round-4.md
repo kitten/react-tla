@@ -33,6 +33,14 @@ audit reproduced eight completed decodes and 20 distinct Everystate
 0.4.7 states, and it detected both named controls. The finite scope is
 the four authored lists and the direct complete-string API.
 
+[LLP 0296](../../llp/0296-flight-ordinary-multipart.explainer.md) checks
+one React 19.3.1 production record with a label and a five-byte Blob.
+The stock decoder receives the original FormData and preserves the label,
+media type and bytes. The runner verifies the loaded server peers and
+webpack bundles. The audit reproduced four distinct Everystate 0.4.7
+states and detected all three named controls. Credit applies to the
+direct FormData API.
+
 ## Successful invocation
 
 [LLP 0295](../../llp/0295-flight-server-actions.explainer.md) checks three
