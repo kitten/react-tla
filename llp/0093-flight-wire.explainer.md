@@ -311,19 +311,13 @@ the fixture, not a claimed implementation-wide simulation proof.
 
 ## Model
 
-For any finite width and any string alphabet with its dollar-leading
-subset, the modeled encoder forms a single-token word for an ordinary
-atom and a marker followed by the original atom for an escaped one.
-The decoder's length cases return the payload in either representation.
-This abstraction preserves the distinction between an escaped string
-and a reference. The schema fixes distinct IDs independently of string
-values. In any admissible completed schedule, row i has the immutable
-server payload for i. If read before its row, the listener is initially
-waiting and delivery sets the result. If read after its row, the same
-decoder reads the retained payload. End cannot remove a complete row.
-Independence follows componentwise, not from assuming the final tree
-in the client transition. This argument does not depend on the small
-config alphabets or widths.
+The configured models check escaped and ordinary string tokens at their
+finite widths and alphabets. The proposed wider abstraction uses a
+single token for an ordinary atom and a marker and payload for an
+escaped one. It compares logical slots with stable IDs independently
+of string contents. The wait-before-row and retained-read cases explain
+the proposed componentwise agreement. The general transfer beyond the
+configured profiles remains open.
 
 ### Q18 constructor inventory and value observations
 
