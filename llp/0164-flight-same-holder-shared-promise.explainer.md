@@ -341,7 +341,7 @@ exactly once, with the value of `q` and no receiver, and never calls
 `g`. The count is per registration, not per position: a function
 registered once through each of two positions is called twice. Under
 path N each `await` at any position is one registration with one J2
-(LLP 0161 B5). LLP 0161 B6 holds unchanged, because `MRQ` adds no
+(LLP 0161 B5). The proposed reference transfer uses the unchanged premises of LLP 0161 B6 because `MRQ` adds no
 reference.
 
 ### B7: Observation and completed agreement
@@ -712,8 +712,7 @@ section adds none.
   record, array, Map, Set or Blob value is as in B6. So no value of a
   chunk is a thenable.
 
-LLP 0161 B2 holds with its `MRQ` exception. LLP 0161 B5 holds per
-registration: each registration with a resolve function, through any
+LLP 0161 B2 holds with its `MRQ` exception. The proposed per-registration transfer uses LLP 0161 B5: each registration with a resolve function, through any
 position of `P`, calls it exactly once with the value of `q`, which
 can be a leaf. B3–B11 of LLP 0161 do not depend on the number of `$@`
 markers.
@@ -984,7 +983,7 @@ R-087 is not used.
 
 LLP 0161 B2 holds with its `MRQX` exception: the chunk for `q` is named
 by one or more `$@` in row 0 and in the row of each `q′` of item 2,
-and by no other row. LLP 0161 B5 holds per registration. Each
+and by no other row. The proposed per-registration transfer uses LLP 0161 B5. Each
 registration `then(f, g)` through any position of `P`, in any row, is
 a registration on the one chunk for `q`. So each such registration
 with a resolve function `f` calls `f` exactly once, with the value of
@@ -1288,7 +1287,7 @@ depend on the holders of `P`.
 LLP 0161 B2 holds with its `MRQXD` exception: the chunk of a kind S
 Promise is named by `$@` in the row of its holder only, and the chunk
 of a kind X Promise by `$@` in row 0 and in the rows at its `q′` only.
-LLP 0161 B5 holds per registration: each registration with a resolve
+The proposed per-registration transfer uses LLP 0161 B5: each registration with a resolve
 function, through any position of `P` in any row, calls it exactly
 once with the value of `q`, which can be a leaf, and never calls the
 reject function. B3–B11 of LLP 0161 do not depend on the number of

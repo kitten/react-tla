@@ -5050,7 +5050,7 @@ item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. T
    different from the authored Date and from every other decoded node.
    Equal epochs are not an alias test. B35 makes no ruling on whether
    the certified observation includes this relation. The agreement of
-   B6 holds either way, because The proposed correspondence would preserve the relation across schedules.
+   The proposed comparison uses B6 with or without this relation. Its schedule independence remains an open correspondence.
 6. **Epoch and observation.** By the language facts of LLP 0159 B26
    each client Date has the authored time value `t`, with no DS. The
    observation of B6 is extended at each Date site by a native Date of
