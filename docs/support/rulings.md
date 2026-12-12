@@ -2098,8 +2098,8 @@ return the configured singleton array. The model rejects flipping its
 shape and the flattening mutant violates `Construction`. Numeric key
 coercion and the enumerable key check are also inside that property.
 R-147 records the corrected profile. The package inventory now accounts
-for all 89 Rollup declarations, including four browser Flight entries
-whose values start on the next line. The shim and nested npm wrappers
+for all 93 Rollup declarations and their 87 distinct names, including four
+browser Flight entries whose values start on the next line. The shim and nested npm wrappers
 are in the pinned source snapshot. The package map cites the renderer
 dispositions directly as R-138/R-139, with the checked transition and
 Fragment profiles cited separately.
