@@ -2924,3 +2924,13 @@ checkpoint. The audit reproduced 63,330 distinct states, ten
 controls on the refined model, and all fourteen archived framing
 and callback controls. The concrete producer and host correspondence
 remains open. The original Q64 and Q65 programs and FAILs stand.
+
+### Q69 ordinary transport callback program
+
+[LLP 0290](../../llp/0290-flight-ordinary-transport-observation.explainer.md#rulings)
+checks the same root-then-child callback program through normal
+non-partial EOF. The exact rerun generated 42 states, exhausted 26
+distinct states, and caught all five named faults. A missing-slot
+callback completes the program while leaving the authored result
+unpaid. The omitted-E case remains source-derived. Mixed and
+stream correspondence remain open. No tally change.
