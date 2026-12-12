@@ -129,7 +129,8 @@ ordering here. Completing every write synchronously on this empty
 sink instead returns true at zero length, regardless of the write
 sizes. It is not a way to get an earlier sampled drain.
 
-Both orders *after* halt have constructive service schedules. For
+The following source cases explain proposed service schedules for
+both orders after halt. For
 drain first, deliver each accepted write to the FIFO sink and
 complete it via `process.nextTick`. After the checkpoint, completion
 of the staged prefix starts the buffered large write, and the
@@ -147,10 +148,9 @@ on reader readiness, and neither emits a manual drain.
 
 In the drain-first cases the queued callback still runs but owns
 nothing. In the callback-first cases it cannot restore main.
-Both sampled cases require marker submission before main end, so
-main EOF before marker *submission* is unreachable. Main EOF before
-marker *dispatch* remains possible by withholding debug delivery
-behind the accepting FIFO. The outlined case cannot end debug
+The proposed ordering requires marker submission before main end.
+It allows main EOF before marker dispatch if debug delivery is
+withheld behind the accepting FIFO. The outlined case cannot end debug
 while still detached, but can deliver the marker while detached and
 leave debug installed. In the inline callback-first case debug can
 also reach EOF before main is reattached if its reader is serviced

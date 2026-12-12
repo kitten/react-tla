@@ -79,17 +79,17 @@ even across fragmented input, preserve definition-before-use on
 these edges. Receiving a text definition installs a value, whereas
 receiving an owner or stack model retains a model ready to initialize.
 The outlined-model reader initializes such a model synchronously.
-Induction over the text, owner/stack and wrapper ranks shows that W
-initialization uses no unresolved slot and attaches no waiter. It
+The text, owner/stack and wrapper cases explain why the proposed W
+transfer would need neither an unresolved slot nor a waiter. It
 does not need EOF, ordinary model publication or even the ordinary
 root's receipt. In particular this source explanation does not depend on waking a
 text waiter when a later row installs the text.
 
 The response starts with no blocked-console tail. W dispatch creates
 a separate unindexed console model, and on successful initialization
-replays it inline. Induction over W dispatches leaves the tail null
-and yields one replay call per W in their FIFO occurrence order. The
-general tail chain for blocked entries is therefore unreachable here.
+replays it inline. The proposed correspondence leaves the tail null and compares one
+replay call per W in FIFO occurrence order, excluding the blocked
+entry chain under the stated premises.
 Repeated equal messages are separate occurrences. This conclusion is
 about successfully serviced calls, not durable console output.
 
@@ -123,9 +123,8 @@ though no value reference crosses the boundary.
 With LLP 0113's successful framing, allocation, complete delivery
 and service assumptions, there are at most 2R inline calls and
 bounded stack traversal per call. Each returns in the dispatch
-that enables it. Finite diagnostic work therefore drains alongside
-ordinary work with no additional asynchronous obligation, provided
-the existing producer, transport and ordinary demand work is serviced.
+that enables it. The proposed drain uses finite diagnostic work alongside the
+existing producer, transport and ordinary demand service.
 No latency, fairness, output flushing or service under host blocking
 is implied. The producer accounting and ordinary framing witnesses
 are unchanged by the reader option.

@@ -143,10 +143,9 @@ Authored readiness still needs M and S, and Te when timed (with O
 and any earlier recipes implied by the FIFO prefixes), plus local
 handler service and demand. There is no dependency on P, end calls
 or EOF. It can precede halt dispatch or a close-only main end, or be
-observed after both EOFs with retention. Eventual healthy drain,
-callback, accepted FIFO input, EOF, handler and selected demand
-service give the fixed authored projection without any service of
-P's settlement.
+observed after both EOFs with retention. The proposed transfer to the fixed authored projection assumes
+healthy drain, callback, accepted FIFO input, EOF, handler and
+selected demand service without service of P's settlement.
 
 ### B5: Check the finite composition
 
