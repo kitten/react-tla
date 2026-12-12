@@ -2,11 +2,14 @@
 EXTENDS Naturals, Sequences
 
 CONSTANT Profile
+
+RenderOptions == [profile |-> Profile, earlyOrdinal |-> 0]
+RenderProfile == RenderOptions.profile
 ReturnProfiles == {"scalar", "record", "text"}
 RecordReturnProfiles == {"b18-scalar", "b18-record-inline", "b18-record-long", "b18-text"}
-Records == Profile \in {"one-record", "adjacent-records", "record-text"}
-Long == Profile \in {"long-one", "long-distinct", "long-equal"}
-ASSUME Records \/ Long \/ Profile \in ({"zero", "mixed", "hint"} \cup ReturnProfiles \cup RecordReturnProfiles)
+Records == RenderProfile \in {"one-record", "adjacent-records", "record-text"}
+Long == RenderProfile \in {"long-one", "long-distinct", "long-equal"}
+ASSUME Records \/ Long \/ RenderProfile \in ({"zero", "mixed", "hint"} \cup ReturnProfiles \cup RecordReturnProfiles)
 
 R == INSTANCE FlightIteratorCallbacks WITH Focus <- 1,
   front <- 0, issued <- 0, eof <- FALSE, phase <- "absent",
@@ -17,14 +20,14 @@ H == INSTANCE FlightHintDemand WITH NReg <- 4, EmptyRows <- {3},
   NHint <- 1, RLen <- 2, HLen <- 1, Want <- 3, Fault <- "none",
   logs <- <<>>, cursor <- 0, recv <- <<>>, issued <- 0, result <- <<>>, eof <- FALSE
 S == INSTANCE FlightSingleShot WITH
-  Profile <- IF Profile = "zero" THEN "zero" ELSE "mixed",
+  Profile <- IF RenderProfile = "zero" THEN "zero" ELSE "mixed",
   Fault <- "none", offset <- 0, parser <- <<>>, events <- <<>>, buffer <- <<>>,
   read <- 0, issued <- 0, results <- <<>>, eof <- FALSE
 
-Hint == Profile = "hint"
-FieldCount == IF Profile = "long-one" THEN 1 ELSE 2
+Hint == RenderProfile = "hint"
+FieldCount == IF RenderProfile = "long-one" THEN 1 ELSE 2
 L == INSTANCE FlightLongFieldsReturn WITH
-  RetP <- FieldCount, Equal <- (Profile = "long-equal"), Fault <- "none",
+  RetP <- FieldCount, Equal <- (RenderProfile = "long-equal"), Fault <- "none",
   received <- 0, hint <- FALSE, defs <- <<>>, writer <- <<>>,
   initialized <- <<>>, issued <- 0, results <- <<>>, eof <- FALSE
 
@@ -35,15 +38,15 @@ WriterEntry == L!Rows!EntryRow(L!Rows!Writer)
 CloseEntry == L!Rows!EntryRow(L!Rows!Done)
 Recipe(n) == IF n >= L!Rows!Writer /\ WriterEntry.k = "W"
              THEN L!WriterRecipe ELSE <<>>
-RecordYield == Profile \in RecordReturnProfiles
-Outlined == Profile \in ReturnProfiles \/ RecordYield
+RecordYield == RenderProfile \in RecordReturnProfiles
+Outlined == RenderProfile \in ReturnProfiles \/ RecordYield
 T == INSTANCE FlightTextYieldSlices WITH
-  profile <- IF Profile = "record" THEN "record-inline" ELSE Profile,
+  profile <- IF RenderProfile = "record" THEN "record-inline" ELSE RenderProfile,
   pub <- 1, pos <- 0, parser <- <<>>, coalesced <- FALSE
 B18 == INSTANCE FlightRecordYieldSlices WITH
-  profile <- CASE Profile = "b18-scalar" -> "scalar"
-              [] Profile = "b18-record-inline" -> "record-inline"
-              [] Profile = "b18-record-long" -> "record-long"
+  profile <- CASE RenderProfile = "b18-scalar" -> "scalar"
+              [] RenderProfile = "b18-record-inline" -> "record-inline"
+              [] RenderProfile = "b18-record-long" -> "record-long"
               [] OTHER -> "text",
   pub <- 1, pos <- 0, parser <- <<>>, coalesced <- FALSE
 ReturnRows == SelectSeq(IF RecordYield THEN B18!Expected ELSE T!Expected,
@@ -58,7 +61,7 @@ Sites == 1..Want
 ReturnDue(i) ==
   CASE RecordYield /\ i = 1 -> <<"record", FALSE, "outlined-leaf">>
     [] i = 1 -> <<"text", FALSE, "wide-yield">>
-    [] i = Terminal -> <<"outlined", TRUE, Profile>>
+    [] i = Terminal -> <<"outlined", TRUE, RenderProfile>>
     [] i = 2 -> <<"text", FALSE, "">>
     [] OTHER -> <<"undefined", TRUE>>
 Due(i) == CASE Outlined -> ReturnDue(i) [] Records -> IF i < R!Terminal THEN <<"yield", R!Items[i]>> ELSE <<"done", FALSE>> [] Long -> L!Answer(i, Last, L!Expected) [] Hint -> H!Due(i) [] OTHER -> S!Due(i)
@@ -98,19 +101,19 @@ Init ==
   /\ reads = <<>> /\ host = <<>>
 
 DefinitionRows ==
-  CASE Profile = "adjacent-records" -> <<<<3, 4>>, <<6>>>>
-    [] Profile = "one-record" -> <<<<3>>>>
-    [] Profile = "record-text" -> <<<<3>>, <<>>>>
+  CASE RenderProfile = "adjacent-records" -> <<<<3, 4>>, <<6>>>>
+    [] RenderProfile = "one-record" -> <<<<3>>>>
+    [] RenderProfile = "record-text" -> <<<<3>>, <<>>>>
     [] OTHER -> <<>>
 Writer(i) ==
   IF Outlined THEN (IF i < Terminal THEN (IF RecordYield THEN 4 ELSE i + 2) ELSE Last)
   ELSE IF Long /\ i > 1 THEN Last
   ELSE IF Records THEN
-    IF i = 1 THEN (IF Profile = "adjacent-records" THEN 5 ELSE 4)
+    IF i = 1 THEN (IF RenderProfile = "adjacent-records" THEN 5 ELSE 4)
     ELSE IF i < R!Terminal THEN R!CloseAt + 1 ELSE Last
   ELSE IF i + 2 < Last THEN i + 2 ELSE Last
 Answer(n, i) ==
-  IF n < Writer(i) THEN Pending
+  IF n < Writer(i) /\ i # RenderOptions.earlyOrdinal THEN Pending
   ELSE IF Long /\ i = 2
        THEN L!Answer(i, n, L!Decode(Recipe(n), Definitions(n)))
        ELSE Due(i)
@@ -241,7 +244,7 @@ ReturnRoutes ==
             /\ ReturnRows[4][1] = 1 /\ ReturnRows[4][2] = 0
             /\ (B18!HasDef => ReturnRows[Last - 2][1] = 4 /\ ReturnRows[Last - 2][2] = 84)
        ELSE /\ ReturnRows[4][4] = T!EmptyEnd + 1
-            /\ (Profile = "text" => ReturnRows[Last - 2][1] = 3)
+            /\ (RenderProfile = "text" => ReturnRows[Last - 2][1] = 3)
     /\ ReturnRows[Last - 1][1] = (IF RecordYield THEN 3 ELSE 2)
     /\ ReturnRows[Last][1] = 1 /\ ReturnRows[Last][2] = 67
     /\ reserved \subseteq Surplus..issued
