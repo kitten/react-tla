@@ -45,7 +45,7 @@ guard (`MRQXDE`).
 `MRQXD` in one input with the shared records, arrays, Maps and Sets
 and the leaves of its `MRAMXD` (`MRAMQXD`).
 
-This is a source explanation for every finite input of `MRQ`,
+This is a source explanation of a proposed extension to arbitrary finite input of `MRQ`,
 `MRQD`, `MRQX`, `MRQXD` and `MRQXDE`. It advances Q62 coverage for
 `MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` only. The Q62 coverage requirement is
 still unmet. This LLP gives no qualified pass, no Q60 cutoff and no

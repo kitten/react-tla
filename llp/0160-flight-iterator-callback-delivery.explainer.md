@@ -218,7 +218,7 @@ the step dispatches it once (L5), or reattaches it (L4), and then
 earlier entry returns, so the loop reaches `f` (LLP 0141 B5). After
 the dispatch the array is in no field, so `f` is not called again
 through `ρ`. No other step calls `f` through `ρ`: L2 and L5. By L6 `g`
-is never called. ∎
+is never called.
 
 The argument `o` is the same object for every registration on `c`:
 `c.value` is written once to `o` and does not change (LLP 0141 B4).

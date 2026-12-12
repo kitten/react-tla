@@ -1355,10 +1355,7 @@ abstract machine. It does not claim that each abstract trace, such as a
 given sampled `false` or drain time, is concretely reachable for some
 admitted author and writable.
 
-**Result.** For every admitted author, under these premises, B12's
-observation holds for every legal completing schedule. This includes any
-`true` or `false` result of each sampled write, any drain time, pipe
-time and byte partition. The canonical array and its aliases are as in
+**Open transfer.** The queue cases explain the proposed extension of the B12 observation to admitted authors across completing schedules, including each sampled write result, drain time, pipe time and byte partition. The canonical array and its aliases are as in
 B12, and each `T_i` fulfills with `w_σ(i)` after normal EOF. B12's
 size condition is one case in which no host write occurs inside a queue
 loop.

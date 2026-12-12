@@ -85,7 +85,7 @@ record and array paths and in fresh Maps and Sets at root fields, at
 the end of such paths or as the whole result of a Promise.
 
 B35–B37 add checked evidence for a finite single-shot slice of B12.
-The rest is a source explanation for every finite number of fields,
+The rest is a source explanation of a proposed extension to arbitrary finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
 advances Q62 coverage for this class only. The Q62 coverage requirement
 is still unmet. This LLP gives no qualified pass and no Q60 cutoff.

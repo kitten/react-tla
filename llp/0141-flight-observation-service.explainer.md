@@ -360,7 +360,7 @@ registration.
 
 No later step calls `ρ` again, because the list is gone and a settled
 chunk keeps its state (B4). For path N, the first resolve call
-enqueues J2, and H3 runs it. With H2, J2 sees the result object. ∎
+enqueues J2, and H3 runs it. With H2, J2 sees the result object.
 
 **Aliases and several listeners.** Two registrations on one chunk get
 the same result object or the same reason object. This covers two

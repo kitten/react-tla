@@ -232,8 +232,7 @@ gives that value. It does not check that a pending cell ever settles.
 [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes that
 under fairness premises.
 
-So the outcome `Obs(r, i)` of each site is fixed once it is not
-pending. With B4 it is:
+The site cases explain why the proposed law treats `Obs(r, i)` as fixed after settlement. With B4 it is:
 
 - Done for a done site.
 - `yk` for a bound cell `k ≤ w`.
@@ -354,7 +353,7 @@ cut, or any Q62 obligation.
 
 ## Invariants
 
-Prose-only. The prose induction asserts these invariants: the regular rows
+Prose-only. The candidate invariants explained in B3–B5 are: the regular rows
 of the word and the queue form a prefix of the authored rows, E is
 accepted at most once and after X, and `owed` counts the items after
 E. The client state is a function of the dispatched prefix. The write
@@ -388,7 +387,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Prose argument.** B3–B5 give the induction. B6 gives the source
+1. **Open extension.** B3–B5 explain the proposed preservation cases. B6 describes the proposed source
    correspondence with the cited lines.
 2. **Regressions.**
 

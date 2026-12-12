@@ -111,7 +111,7 @@ Each theorem proves `ClientInv'` and the image step:
 `FillR` maps one controller write to `Fill` of `FlightSurplusNext`.
 `RowFacts` maps the read set, the objects and the writer chunk of one
 row initialization. `StepR` joins the cases, and `ClientRefines`
-follows by PTL. All 1397 obligations are proved, and the summary
+follows by PTL. The historical run discharged all 1397 obligations, and its summary
 reports no missing or omitted proof.
 
 **Mutants.** `surplus-client.proofs.mjs` makes 13 one-edit mutants.
@@ -419,8 +419,7 @@ and the variables `wire`, `rd`, `dec` and `disp`. It holds:
   `n2 = n + 1`, the hand-over of `s` to `wire` with `s2` empty, or a
   step that changes none of `wire`, `rd`, `dec`, `s` and `n`.
 
-**Claim.** `FlightEntryTransportProof` proves, with no hypothesis on the
-constants:
+**Historical transport run.** `FlightEntryTransportProof` used these statements without a constant hypothesis:
 
 - `TInit`: `TOK(<<>>, 0)` holds when `wire`, `rd` and `dec` are
   empty or zero;
@@ -434,10 +433,8 @@ constants:
   each operator `F` the rows `F(dec[j])` are the first `Len(dec)` rows
   of `F(1), ..., F(n)`.
 
-So along a behaviour whose steps are all `TStep`, the client dispatches
-a prefix of the entry word, in push order, each entry once. With
-`F <- CRow` this is the read order that LLP 0178 B5 needs. All 472
-obligations are proved, with no `PICK` step. The proof uses the step
+The archived transport derivation targeted dispatch of a push-order prefix without repeated entries under `TStep`. With
+`F <- CRow` this is the read order that LLP 0178 B5 needs. The historical run discharged 472 obligations without a `PICK` step. The proof uses the step
 lemmas `AppendHint`, `AppendEntry` and `FramedPrefix` on the chunk
 word and the uniqueness of `Last`. It uses no theorem of another module.
 
@@ -637,7 +634,7 @@ and that the rest holds `NSub + 2 .. reg`.
   `TStep`. [R-110](../docs/support/rulings.md#r-110) records the current
   `Transport` and `TransportSteps` checks at the two finite live profiles.
 - `SubmittedIndex`: under `BInv`, each `n` with `TOK(sub, n)` is
-  `NSub`. So the submitted index of B8 is the live count.
+  `NSub`. The historical statement identified the B8 submitted index with the live count.
 
 **Historical live join.** Under `LiveRowConsts`, `RegHyp` and `NReg = ER!Done`, the archived `LiveJoined` run targeted the following invariant of the core:
 `InvOf(SubSeq(LW, 1, NSub), ItAt(NSub), WdAt(NSub), DnAt(NSub), DRows)`.
@@ -721,8 +718,7 @@ Prose-only. No checker configuration names this rule.
 
 B6 needs two facts about the constants of `FlightYieldJobs` under the
 live substitution of `ER`: each record item has a positive natural
-count `P(a)` of long fields, and `U = 2 + PTotal` is natural. B10
-checks both for every `NItems` and `Recs`.
+count `P(a)` of long fields, and `U = 2 + PTotal` is natural. The archived B10 derivation treated `NItems` and `Recs` symbolically.
 
 **The live change.** `FlightYieldJobs` defined `PBefore` as a
 `RECURSIVE` operator, and the pinned prover does not load such a
@@ -761,7 +757,7 @@ The proof follows `FlightItemLayoutProof`: `SolExists` shows by
 induction that a function solves the recursion on `1 .. n + 1`, and
 `PBeforeFix` gives the equation of `PBeforeF`. `PPast` shows that
 `P(i) = 0` past `NItems`, from `JobRecs`. The clamp needs this fact.
-All 154 obligations are proved, with no `PICK` step.
+The historical run discharged all 154 obligations without a `PICK` step.
 
 `yield-jobs.proofs.mjs` stages `FlightYieldJobs` as it is. The runner
 needs its three assumptions in order, with their exact text, and the
@@ -950,10 +946,9 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 
 ## Verification and completion
 
-1. **Proof.** `pnpm check:proofs` runs the prover of the pinned tla-ts
+1. **Historical client proof run.** The archived `pnpm check:proofs` run invoked the prover
    on a copy of `FlightSurplusClientProof`, `FlightSurplusClient`
-   and `FlightSurplusNext`. On the pinned tla-ts 0.0.20, all 1397
-   obligations are proved, with no missing or omitted proof
+   and `FlightSurplusNext`. The run on tla-ts 0.0.20 discharged all 1397 obligations, with no missing or omitted proof
    (2026-12-10). tla-ts 0.0.10, the former pin, gave the same result.
    The script allows the one `INSTANCE` of `FlightSurplusClient`,
    because the entry names `FlightSurplusNext` and that module is staged
@@ -962,18 +957,18 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    and the script needs the two counts to agree. A probe on 0.0.20
    still shows this.
 2. **Mutants.** The 13 mutants of B3 each break their named theorem.
-3. **Regression.** The B13 proof and its ten mutants still pass. The 16
+3. **Regression.** The archived B13 run also recorded the ten mutant detections. The 16
    surplus composition models of LLP 0155 B11–B17 and their 80 mutants
    pass with the named `IsItemRow` test.
-4. **Laws on the image.** `pnpm check:proofs` proves the 11
+4. **Laws on the image.** The historical `pnpm check:proofs` run discharged the 11
    obligations of `ClientLaws` of B5, and its four controls fail. On
    2026-12-10, tla-ts 0.0.20 and 0.0.10 each took about 6 seconds for the
    five items with `--jobs 4`.
-5. **Layout entry word.** `pnpm check:proofs` proves the 443
+5. **Layout entry word.** The historical `pnpm check:proofs` run discharged the 443
    obligations of `FlightSurplusLayoutWordProof` of B6, and its nine
    mutants fail. On 2026-12-10, tla-ts 0.0.20 and 0.0.10 each took
    about 84 seconds for the ten items with `--jobs 4`.
-6. **Live row link.** `pnpm check:proofs` proves the 72 obligations of
+6. **Live row link.** The historical `pnpm check:proofs` run discharged the 72 obligations of
    `FlightSurplusLiveRowProof` of B6, and its eight mutants fail. On
    2026-12-10, tla-ts 0.0.20 took about 53 seconds for the nine items
    with `--jobs 4`. The finite checks of the live module did not change:
@@ -984,14 +979,14 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    at the base commit. The deep cases were not run. With the tables,
    the quick record section took 61 seconds, not 116 seconds, and the
    `FlightSurplusRecordReturn` model took 4 seconds, not 18 seconds.
-7. **Read order.** `pnpm check:proofs` proves the 472 obligations of
+7. **Read order.** The historical `pnpm check:proofs` run discharged the 472 obligations of
    `FlightEntryTransportProof` of B7, and its nine mutants fail. On
    2026-12-10, tla-ts 0.0.20 took about 52 seconds for the ten items
    with `--jobs 4`. `pnpm check` passes the two configurations of
    `FlightEntryTransportLive` (795 and 145 distinct states) and its
    four mutants, in about one second. The live modules did not change,
    so their finite checks were not run again.
-8. **Join and bound.** `pnpm check:proofs` proves the 236 obligations
+8. **Join and bound.** The historical `pnpm check:proofs` run discharged the 236 obligations
    of `FlightSubmittedBoundProof` and the 96 obligations of
    `FlightSurplusDispatchBridgeProof` of B8, and their 19 mutants fail.
    On 2026-12-10, tla-ts 0.0.20 took about 19 seconds for the nine bound
@@ -1001,7 +996,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    indented line after a pinned paragraph stopped before any proof. The
    live modules did not change, so their finite checks were not run
    again.
-9. **Live binding.** `pnpm check:proofs` proves the 516 obligations
+9. **Live binding.** The historical `pnpm check:proofs` run discharged the 516 obligations
    of `FlightTransportBindingProof` and the 14 obligations of
    `FlightSurplusLiveJoinProof` of B9, and their 17 mutants fail.
    On 2026-12-10, tla-ts 0.0.20 took about 152 seconds for the 14
@@ -1014,7 +1009,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    and rejects its eight proof controls on tla-ts 0.0.20. Both existing
    `FlightSurplusTextReturn` model profiles pass, and all 12 selected
    model controls are caught. These profiles are regression checks.
-10. **Live jobs.** `pnpm check:proofs` proves the 154 obligations of
+10. **Live jobs.** The historical `pnpm check:proofs` run discharged the 154 obligations of
     `FlightYieldJobsProof` of B10, and its 11 mutants fail. On
     2026-12-10, tla-ts 0.0.20 took about 34 seconds for the 12 items
     with `--jobs 4`. A run with an edited live `U`, an extra assumption on its own line,

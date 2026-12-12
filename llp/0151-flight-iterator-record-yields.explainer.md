@@ -675,7 +675,7 @@ weak fairness of `Yield`, `Return`, `Flush` and `Read`. In it,
 `ENABLED` is that of the certificate. An action is enabled when some
 valuation of the primed certificate variables satisfies it from the
 mapped state. It does not quantify over the concrete successors. A pass
-shows that every behaviour of `BlocksFairSpec` meets this weak fairness
+explains how the proposed transfer from `BlocksFairSpec` would meet this weak fairness
 under the mapping. That is an obligation that the per-action fairness
 of `BlocksFairSpec` must discharge. No check assumes the mapped
 fairness. Demand has no fairness here.

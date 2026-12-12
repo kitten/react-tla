@@ -221,7 +221,7 @@ the reduced counter.
    takes every shuffle of these sequences. `NoEofEmpty` follows from
    the other two by logic, because an owner row is never empty.
 
-So the checked step of B3 covers every size, every number of walks,
+The candidate reduction in  would extend the checked step beyond its finite universe to arbitrary sizes, every number of walks,
 streams and items and every queue length. With the initial state of
 the pinned request, `RealInit`, which is in the universe, induction on
 steps gives the invariants on every run of the model. The argument

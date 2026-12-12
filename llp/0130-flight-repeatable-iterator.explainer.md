@@ -20,7 +20,7 @@ success; B6–B8 also cover the named ordinary rejecting X family. This is a sou
 correspondence for one main response, not the byte/iterator product of
 [LLP 0129](0129-flight-byte-iterator-product.explainer.md). B12 and B13
 transfer the successful case without Blob leaves to development builds.
-B14 extends that transfer to every finite positive number of readers,
+B14 explains the proposed transfer to arbitrary positive reader counts,
 with one reader as a separate claim. B15 adds zero readers. B16 adds
 valid singly held Dates in the item trees and record returns of one
 `X` as the only root field, with any finite number of readers, in
@@ -781,7 +781,7 @@ is known.
 
 ### B14: Development readers for any positive count, `SXR`, `SXR-P`, `SXR1` and `SXR1-P`
 
-Prose-only. B14 extends B12 and B13 from two readers to every finite
+Prose-only. B14 explains the proposed extension of B12 and B13 from two readers to an arbitrary finite
 positive number of readers. It is a positive source explanation at the pin.
 It reads committed source with `git show`. It uses no build, probe,
 model or gate, and it adds no runtime evidence. No model checks it.

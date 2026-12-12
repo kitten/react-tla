@@ -1476,22 +1476,17 @@ them.
   met. So its enablement depends only on `vars`, and no client step
   changes `vars`. C2–C5 of LLP 0153 B14 use only these conjuncts, the
   frames of the transport steps, and R1 and R2, which hold by `Z` of
-  B12. C1 holds with one change: `CLift(Read)` also needs `Idle`. So
-  C2–C5 hold word for word: the render ends, `reg = NReg` comes, and `closed` comes. C6 changes as
+  B12. In the proposed C1 transfer, `CLift(Read)` also needs `Idle`.
+  The C2–C5 cases describe the proposed milestones: ending render, reaching `reg = NReg`, and closing. C6 changes as
   follows. After `closed`, `wire` is constant. By C1 and K0,
   `CLift(Read)` is enabled exactly when `rd < Len(wire)` and `Idle`.
   Assume that `rd < Len(wire)` in every later state. Only a read
   changes `rd`, and `rd ≤ Len(wire)`, so `rd` is eventually constant.
-  After that no read runs. By K1, `Idle` comes, and by K0 it holds
-  in every later state. So `CLift(Read)` is enabled forever with no
-  step. This breaks the transport obligation. So `GC`,
-  `closed ∧ rd = Len(wire)`, comes, and it is stable. The paragraph on
+  After that no read runs. The proposed contradiction uses K1 and K0 to obtain persistent `Idle`. So `CLift(Read)` is enabled forever with no
+  step. This breaks the transport obligation. This explains the proposed progress to stable `GC = closed ∧ rd = Len(wire)`. The paragraph on
   the image of `GC` in LLP 0153 B14 uses only R1, R2 and the frames of
-  the transport steps, so the image of `GC` satisfies `GT`. The image satisfies `SInd`, by the safety claim
-  and LLP 0153 B12. So T3 and T4 of LLP 0153 B14 apply to the image.
-- K3, **the finished client.** After `GC` no read runs. By K1 and K0 a
-  state comes in which `GC` and `Idle` hold, and they hold in every
-  later state. Call this `G2`. At `GC`, `Len(dec) = Done`, so `C` is
+  the transport steps, so the image of `GC` satisfies `GT`. Applying the T3 and T4 cases to the image would require `SInd` from the proposed safety transfer in LLP 0153 B12.
+- K3, **the finished client.** After `GC` no read runs. The proposed K1 and K0 transfer targets stable `G2`, where `GC` and `Idle` both hold. At `GC`, `Len(dec) = Done`, so `C` is
   dispatched, `qlatch` holds (C4 of `Z`), and `qroot` holds (C1 of
   `Z`). With `Idle`, `qwi = Len(qbuf)` (K0). So `ProgramRuns` holds,
   and `QLoop` and `QEndWake` are disabled in every later state.
@@ -1506,8 +1501,7 @@ them.
   and `Calls ≥ NItems + 1` gives `Len(qsites) < Calls`. Only `QCall`
   changes `qsites`. By the method with
   `NItems + 1 − Min(Len(qsites), NItems + 1)` and the call
-  obligation, `Len(qsites) ≥ NItems + 1` comes. So the image has
-  `ri = NItems + 1`, and this is stable.
+  obligation, the intended stable target is `Len(qsites) ≥ NItems + 1`, with image `ri = NItems + 1`.
 - K5, **the attachments.** Let `ν` be the number of cells in
   `1 … NItems + 1` that are not initialized. In `G2` the call with
   ordinal `k ≤ NItems + 1` has the index `k − 1` (`OutcomeLaw`), so
@@ -1522,8 +1516,7 @@ them.
   and the variables of `ProgramRuns`. In `G2`, `qsites[k]` does not
   change once it exists, only `QThen(k)` changes the cell `k`
   (`DistinctSites`: no other call has the index `k − 1`), and the variables of `ProgramRuns` are constant.
-  By the method with `ν` and the attachment obligation, a state comes
-  in which each of the cells `1 … NItems + 1` is initialized.
+  The proposed attachment argument uses `ν` to target initialization of cells `1 … NItems + 1`.
 - K6, **the goal on the image.** In that state the image has `GT`,
   `ri = NItems + 1`, each item cell initialized (`ItemCells` is
   `1 … NItems`, by K3) and `tc.st = "init"`. `SWriterReady` on the
@@ -1595,8 +1588,7 @@ of each writer, with `RetP = 1` and no text item. They are regressions at the st
 `p ≥ 1` and the text compositions only, for every admitted profile.
 The liveness claim covers the same compositions, for every admitted
 profile with `Calls ≥ NItems + 1`, under the four obligations. Both
-are prose arguments, not TLAPS. Neither is a Q60 bound. The liveness claim
-gives `STerminates` on the image only. It does not give the fairness of
+are prose arguments, not TLAPS. Neither is a Q60 bound. The liveness argument targets `STerminates` on the image only. It does not give the fairness of
 the certificate on the image, and it does not give completion of
 surplus calls or of a `then` on a surplus site; B15 gives that on the
 composition, and leaves this claim unchanged. That the server, the
@@ -1662,8 +1654,7 @@ and these steps of B14 as they stand.
   steps of the composition. K1 uses only the controller obligation. K2
   uses only the transport obligation, `Z` of B12 and LLP 0153 B14, and
   no transport step waits for a call or a `then`. K3 uses only K0–K2
-  and the B10 laws. So `G2` comes under `PSpec`, `PService` and
-  `PClient`, for any program: `GC` and `Idle` hold, `qlatch` holds,
+  and the B10 laws. Under `PSpec`, `PService` and `PClient`, the proposed program-independent goal is `G2`: `GC` and `Idle` hold, `qlatch` holds,
   `qwi = Len(qbuf) ≥ NItems + 1`, `ProgramRuns` holds, and `QLoop` and
   `QEndWake` are disabled, in every later state. Every cell of `qbuf`
   is below `qwi`, so it is written (`WriteOnce`), and it is resolved or
@@ -1675,7 +1666,7 @@ and these steps of B14 as they stand.
   and `NeedCalls ≤ Calls` gives `Len(qsites) < Calls`. Only `QCall`
   changes `qsites`, and it appends one site. By the method with
   `NeedCalls − Min(Len(qsites), NeedCalls)` and the call obligation,
-  `Len(qsites) ≥ NeedCalls` comes. That is `OwedCalls`. After that,
+  the proposed goal for `OwedCalls` is `Len(qsites) ≥ NeedCalls`. After that,
   call `k` is made for each `k` in `NeedThens`, and `qsites[k]` does
   not change again.
 - **K5 with `NeedThens`.** Take `k` in `NeedThens`, in a state of `G2`
@@ -1705,8 +1696,7 @@ and these steps of B14 as they stand.
   `k − 1`: no other call has that index (`DistinctSites`). So the
   attachment obligation gives a `QThen(k)` step. Its resolved branch
   initializes the cell. An initialized cell does not change again,
-  because `QThen` is disabled on it and no write reaches it. That is
-  `OwedThens`.
+  because `QThen` is disabled on it and no write reaches it. This identifies the intended `OwedThens` goal.
 
 **Separation of the routes.** The claim does not say which route a
 surplus site takes. The schedule decides it. A surplus call before the
@@ -1737,9 +1727,7 @@ every behaviour. `NeedThens ⊆ 1 … NeedCalls`: a `then` on a call that
 is not owed can stay disabled forever. The explanation needs both, and no
 premise on a call or `then` that is not owed. It does not need
 `NeedCalls ≥ NItems + 1`. With `NeedCalls ≥ NItems + 1` and
-`1 … NItems + 1 ⊆ NeedThens`, K4 and K5 above give the conclusions of
-K4 and K5 of B14, so K6 of B14 gives `SplitTerminates` under
-`OFairSpec` too. That corollary is a prose argument and is not checked.
+`1 … NItems + 1 ⊆ NeedThens`, Transferring `SplitTerminates` under `OFairSpec` would require the K4 and K5 goals above and the image argument in B14 K6. That corollary is a prose argument and is not checked.
 
 **Checks.** `pnpm check` runs, with one record item, `RetP = 1`,
 `Calls = 3`, `NeedCalls = 3` and `NeedThens = {1, 2, 3}`, so one owed
@@ -1921,10 +1909,9 @@ check module states it. The controller obligation is `PClient` of B14
 progress to stable `GC` with `Len(dec) = Done` under transport and
 controller obligations alone.
 
-*Explanation.* K0 and K1 of B14 hold word for word. They use only the client
+*Explanation.* The proposed transfer uses the controller cases K0 and K1 of B14. They use only the client
 steps, the wait of a read for `SC!Idle`, and that `C` is the last row
-of the word (L1). K2 of B14 holds with R1⁻ and R2 in place of R1 and
-R2:
+of the word (L1). The candidate K2 cases use R1⁻ and R2 in place of R1 and R2:
 
 - C0: a lifted transport step other than a read changes neither `rd`
   nor `dec`. So its added conjuncts are `UNCHANGED qvars`, and
@@ -2190,13 +2177,9 @@ is read in the composition only, as in B14.
   `NeedThens = 1 … NItems + 1`. It is admitted, because
   `Calls ≥ NItems + 1`. Its call obligation is `PCalls` and its
   attachment obligation is `PThens`, so `PFairSpec` is `OFairSpec` of
-  `FlightSurplusReturnOwed` with `pv`, which constrains no step. The proposed H2 argument assumes the owed completion and stability discussed in B16 step 3. So a
-  state comes in which `Len(qsites) ≥ NItems + 1`, and the image has
-  `ri = NItems + 1`. By `OutcomeLaw` the site of call `k ≤ NItems + 1`
+  `FlightSurplusReturnOwed` with `pv`, which constrains no step. The proposed H2 argument assumes the owed completion and stability discussed in B16 step 3. The target is `Len(qsites) ≥ NItems + 1`, which would put the image at `ri = NItems + 1`. By `OutcomeLaw` the site of call `k ≤ NItems + 1`
   has the cell `k − 1`, so it is settled exactly when the cell `k` is
-  initialized. So a state comes in which each of the cells
-  `1 … NItems + 1` is initialized. By the stability of `GC` and of the
-  two owed properties, a state comes in which all of these hold. K3 of
+  initialized. The other target is initialization of cells `1 … NItems + 1`. Combining these targets with `GC` requires the proposed stability of all three. K3 of
   B14, which B16 step 3 uses, gives `Len(qbuf) ≥ NItems + 1` there.
 - H3, **the goal on the image.** In that state the image has `GT`,
   `ri = NItems + 1`, each item cell initialized (`ItemCells` is
@@ -2259,7 +2242,7 @@ at the stated bounds. The general claim remains open.
 **Scope of the open claims.** The claims concern `FlightSurplusReturn` for every admitted
 profile, the liveness claim with `Calls ≥ NItems + 1` under the four
 obligations. They are prose arguments, not TLAPS, and not a Q60 bound. The
-liveness claim gives `STerminates` on the image only. It gives no
+liveness argument targets `STerminates` on the image only. It gives no
 fairness of the certificate on the image and no completion of a surplus
 call or a `then` on a surplus site. That the server, the host and the
 program supply the four obligations is a premise. `FlightSurplusYield`

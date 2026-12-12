@@ -429,7 +429,7 @@ dispatches it at once (M4), or puts it back (M3), and then
 returns: a function by A4, a reference when its chain ends (B4). So the
 loop reaches `f`. After the dispatch the array is in no field, so `f`
 is not called again through `ρ`. No other step calls `f` through `ρ`
-(M1, M4). By M5 `g` is never called. ∎
+(M1, M4). By M5 `g` is never called.
 
 **The argument.** `H.value` is written once (M6). It is the value of
 the parse, or `h.value` at the last release (2041). So every
@@ -864,10 +864,10 @@ A4 and A6 do not read a value of the class.
   The trees of the new work have no alias.
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
-of this LLP hold for every input of `MRL` of LLP 0159 B20 under B1,
+of this LLP are the proposed obligations for inputs of `MRL` of LLP 0159 B20 under B1,
 with A1–A7 read as above. The text chunks are outside the domain:
 each is installed before its first reader, has no list and changes no
-other chunk. ∎
+other chunk.
 
 The limits of B12 hold for `MRL`, with the cases beyond B20 of
 LLP 0159 in place of the cases outside `MRF`.
@@ -988,10 +988,10 @@ A4 and A6 do not read a value of the class.
   the new work have no alias.
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
-of this LLP hold for every input of `MRU` of LLP 0159 B21 under B1,
+of this LLP are the proposed obligations for inputs of `MRU` of LLP 0159 B21 under B1,
 with A1–A7 read as above. The marker adds no chunk, edge, entry or
 reference. A registration on a `q` whose whole result is `undefined`
-gets the argument `undefined`. ∎
+gets the argument `undefined`.
 
 The limits of B12 hold for `MRU`, with the cases beyond B21 of
 LLP 0159 in place of the cases outside `MRF`. An array hole is among
@@ -1113,10 +1113,10 @@ A4 and A6 do not read a value of the class.
   alias.
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
-of this LLP hold for every input of `MRS` of LLP 0159 B22 under B1,
+of this LLP are the proposed obligations for inputs of `MRS` of LLP 0159 B22 under B1,
 with A1–A7 read as above. The marker adds no chunk, edge, entry or
 reference, and no field is deleted. A registration on a `q` whose whole
-result is a special number gets that number as its argument. ∎
+result is a special number gets that number as its argument.
 
 The limits of B12 hold for `MRS`, with the cases beyond B22 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt and an array
@@ -1193,10 +1193,10 @@ them, with the key and member slots added. In addition:
   key or member slot (A2 above).
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
-of this LLP hold for every input of `MRK` of LLP 0159 B23 under B1,
+of this LLP are the proposed obligations for inputs of `MRK` of LLP 0159 B23 under B1,
 with A1–A7 read as above. The marker at a key or a member adds no
 chunk, edge, entry or reference, and the construction adds each key
-and member once. ∎
+and member once.
 
 The limits of B12 hold for `MRK`, with the cases beyond B23 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt, an array hole
@@ -1315,10 +1315,10 @@ place of the special number:
   (A2 above). The trees of the new work have no alias.
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
-of this LLP hold for every input of `MRI` of LLP 0159 B24 under B1,
+of this LLP are the proposed obligations for inputs of `MRI` of LLP 0159 B24 under B1,
 with A1–A7 read as above. The marker adds no chunk, edge, entry or
 reference, and no field is deleted. A registration on a `q` whose whole
-result is a BigInt gets that BigInt as its argument. ∎
+result is a BigInt gets that BigInt as its argument.
 
 The limits of B12 hold for `MRI`, with the cases beyond B24 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt Map key or Set
@@ -1396,10 +1396,10 @@ them, with the key and member slots added. In addition:
   key or member slot (A2 above).
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
-of this LLP hold for every input of `MRG` of LLP 0159 B25 under B1,
+of this LLP are the proposed obligations for inputs of `MRG` of LLP 0159 B25 under B1,
 with A1–A7 read as above. The marker at a key or a member adds no
 chunk, edge, entry or reference, and the construction adds each key
-and member once. ∎
+and member once.
 
 The limits of B12 hold for `MRG`, with the cases beyond B25 of
 LLP 0159 in place of the cases outside `MRF`. An array hole and a

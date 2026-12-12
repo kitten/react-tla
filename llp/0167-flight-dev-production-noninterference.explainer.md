@@ -115,7 +115,7 @@ well formed when:
 - the counter equals one plus the number of ordinary and diagnostic
   IDs.
 
-`Inductive` implies B2–B5 (`Implied`) at every size. In B4, completion means every
+The proposed lift uses `Inductive` to target B2–B5 (`Implied`) beyond the checked profiles. In B4, completion means every
 slot is installed with its key's reference and content, which is the
 authored projection.
 

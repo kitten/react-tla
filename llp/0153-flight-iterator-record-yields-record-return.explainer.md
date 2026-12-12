@@ -1135,8 +1135,7 @@ only on variables that only steps of that set change. Suppose that the
 goal never holds. Then the measure is eventually constant. After that
 point no step of the set occurs, so those variables are constant and
 that action stays enabled forever with no step. This breaks its weak
-fairness. So the goal eventually holds. Each goal below is stable: once
-it holds, it holds in each later state. Steps of other actions, also
+fairness. The contradiction explains the proposed progress criterion. Each application below requires a stable goal. Steps of other actions, also
 infinitely many, do not change this argument, because they do not change
 the measure or the enablement. This is the interleaving with the calls
 and the attachments.
@@ -1256,8 +1255,7 @@ state below satisfies `SRel` (B13), and its image under `QS` satisfies
   in `"end"` and `0` in `"idle"`. In each state of a flush exactly one
   flush action is enabled: `HintEntry` or `HintDone`, `RegEntry` or
   `RegDone`, or `End`. Each decreases `φ`, also a step with a false
-  sample, which moves to the next loop. By the method, `fl = "idle"`
-  comes.
+  sample, which moves to the next loop. The flush measure targets `fl = "idle"`.
 - C3, **render.** At `DInit`, `StartRender` is enabled, and no other
   service action can disable it (`Begin` needs a queued row). While
   `rendering` holds, `Call` and `RootRow` are enabled one at a time, in
@@ -1274,7 +1272,7 @@ state below satisfies `SRel` (B13), and its image under `QS` satisfies
   finitely many flushes begin, and the last one ends (C2). After that
   `Idle` holds, and `Lift(Push)` is enabled forever: `¬rendering`,
   `pc > NCalls` and `NRoot ≤ reg < NReg`. This breaks
-  `WF(Lift(Push))`. So `reg` grows, and `reg = NReg` comes. This covers
+  `WF(Lift(Push))`. Growth of `reg` across jobs is the proposed route to `reg = NReg`. This covers
   the partial pushes: inside a job only `Push` and `Read` run, `fl`
   stays `"idle"`, and `Push` stays enabled until the job is complete.
   Each completing push is the image step `QYield` or `QReturn` (B13).
@@ -1290,7 +1288,7 @@ state below satisfies `SRel` (B13), and its image under `QS` satisfies
   `Lift(Drain ∧ ¬InJob)` is enabled forever. Otherwise `dest` becomes
   true and stays true, because only an entry sets it false, and then
   `Lift(Begin ∧ ¬InJob)` is enabled forever. Each case breaks a
-  conjunct of `Service`. So `closed` comes. This covers the retained
+  conjunct of `Service`. This case targets `closed` under the service premises. This covers the retained
   suffix: an entry with a false sample is submitted, the flush ends
   with `dest` false and the rest of `hq` and `rq` kept, `Drain` sets
   `dest`, and a later `Begin` resumes. It covers the C submission with
@@ -1299,7 +1297,7 @@ state below satisfies `SRel` (B13), and its image under `QS` satisfies
 - C6, **read to the end.** `End` sets `fl = "idle"`, and after
   `closed` no `Begin` runs. So `wire` is constant. By C1 `Lift(Read)`
   stays enabled while `rd < Len(wire)`, and only `Read` changes `rd`.
-  So `GC`, `closed ∧ rd = Len(wire)`, comes, and it is stable.
+  The read case explains the proposed progress to stable `GC = closed ∧ rd = Len(wire)`.
 
 **The image of `GC`.** At `GC`, `Idle` gives `sub = ⟨⟩`, `closed` gives
 `N = Done` (R1), and R2 gives `m = Len(RIds(wire)) = N`. So the image
@@ -1334,22 +1332,18 @@ while `cr ≤ NItems`, and resolved or initialized after that. Let
 `SCall` is enabled while `cr < Want` and appends no cell. `SThen(c)`
 with `c ≤ cr` is enabled on a resolved cell and initializes it. Each
 step decreases `ν'` by one. `SHandlersC` has a conjunct for each
-`c ∈ 1 … Want`, so for every cell. By the method with `SCallsC ∧
-SHandlersC`, a state comes with `cr = NItems + 1` and every cell
-initialized. Its image has `ri = NItems + 1`, every item cell and the
+`c ∈ 1 … Want`, so for every cell. Using `SCallsC ∧ SHandlersC`, the candidate measure targets `cr = NItems + 1` and initialization of every cell. Its image has `ri = NItems + 1`, every item cell and the
 terminal cell initialized, `wch = "init"` (`QSMWriterReady`) and the
 image of `GC`. These conditions identify the target state for `QSMTerminates`. In that state and after it, the guards of `SDemand`,
 `SDemandDone`, `SAttach(c)` and `SAttachDone` are false on the image:
 `ri = NItems + 1`, and each `CASE` has only its `OTHER` branch. The proposed `QSMFair` transfer combines these guard conditions with the transport obligation in item 3.
 
 **Item 5: lower `Want`.** With `Want ≤ NItems`, `cr ≤ Want < NItems + 1`
-in every state. So the image never has `ri = NItems + 1`, and
-`QSMTerminates` fails on every behaviour. `cr` does not decrease, so it
+in every state. The image cannot meet the `ri = NItems + 1` conjunct. This is the obstruction illustrated by the finite `QSMTerminates` control. `cr` does not decrease, so it
 is eventually a constant `k ≤ NItems`. After that, the guard of
 `SDemand` (`k < NItems`) or of `SDemandDone` (`k = NItems`) is true on
 the image forever, and that action can change `ri` in the certificate.
-So it is enabled forever in the checked reading with no step, and
-`QS!SCalls` fails: `QSMFair` fails on every behaviour in that reading.
+This describes why the checked lower-demand control can keep an image call enabled without taking it, violating `QS!SCalls` and hence `QSMFair`.
 Even a concrete consumer that uses all of its demand can stop at
 `cr = Want`, where `SCall` is disabled. The transport still completes
 under the premises of items 1 and 3. Full-demand transfer needs

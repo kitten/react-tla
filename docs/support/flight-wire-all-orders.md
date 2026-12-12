@@ -392,13 +392,12 @@ follow it. It states cut conditions at each boundary, not their
 reachability in whole runs. It adds no gate result.
 
 [LLP 0151](../../llp/0151-flight-iterator-record-yields.explainer.md)
-extends it to any finite number of distinct fresh record yields with
-long text fields, between any admitted text yields. An induction over
-the items keeps the next ID, the dedupe map, the debt and the client
-cells in a fixed form, so block `i` has the next `pi` IDs and its own
-owner, and the client completes the blocks in push order. The explanation
-covers every finite size. The models check fixed sizes only, and the
-cut conditions stay conditional. Its B11 derives the blocks from the
+explains the proposed extension to arbitrary sequences of distinct fresh
+record yields with long text fields among admitted text yields. Its
+induction cases track the next ID, dedupe map, debt and client cells to
+explain the intended owner and ID allocation for block `i`, and the
+intended completion in push order. The models check fixed sizes, and
+the general extension remains open. Its B11 derives the blocks from the
 authored items and checks, at those sizes, that the block and flush
 model refines its certificate model and meets its invariants and a
 demand-free completion under the mapping. Its B12 adds a bounded

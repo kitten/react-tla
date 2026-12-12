@@ -220,7 +220,7 @@ pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
 
-1. **Proof.** The prover of the pinned tla-ts 0.0.20 proves all 155
+1. **Historical layout run.** The archived tla-ts 0.0.20 run discharged all 155
    obligations of `FlightItemLayoutProof`, with no missing or omitted
    proof (2026-12-10). The prover of tla-ts 0.0.10, the former pin, gave
    the same result when this LLP was written.

@@ -77,7 +77,7 @@ separate claims for one single-shot field with the root Blob fields of
 LLP 0159 B1, beside a nonempty ordinary part (`MRE1T`) and with no
 other field (`MR1T`).
 
-This is a source explanation for every finite number of handles,
+This is a source explanation of a proposed extension to arbitrary finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
 coverage for this class only. The Q62 coverage requirement is still
 unmet. This LLP gives no qualified pass and no Q60 cutoff.
@@ -900,7 +900,7 @@ The dirty list and the dirty references are never sent or cleared.
 They hold at most one entry per unit and one ID per reuse hit, and
 the successful allocation premise covers them.
 
-So B10's first item holds in the pinned build for `M`. These cases
+These source cases explain the proposed correspondence for B10 item 1 on `M`. These cases
 stay open, each with its first missing premise:
 
 - **Authored ledger use,** including ledger data, a ledger total, a
@@ -931,7 +931,7 @@ Prose-only. B1 item 3 excludes every hint. This section admits one
 kind: public hint calls that each generator makes in its body before
 it first suspends, with admission D of
 [LLP 0142](0142-flight-ordinary-hints.explainer.md) B1. Each such call
-runs in the root task (step 1). This section is a source explanation for every finite number `k ≥ 2` of handles and every finite
+runs in the root task (step 1). This section is a source explanation of a proposed extension to arbitrary finite number `k ≥ 2` of handles and every finite
 number of calls and items. No model checks it.
 
 **The class `KH`.** Take an input `R` of B1 with generators
@@ -1428,7 +1428,7 @@ this for host read code.
    inside a dispatch, and by KH5 no call depends on one. So the
    observation of the base holds for `BH`: B10 and B12 with LLP 0134
    B5 for `M`, LLP 0157 B5 and B7 for `MX`, and LLP 0158 B7 for `MB`.
-   Every completed run of `BH` has the certified observation of `B`:
+   The proposed comparison assigns completed runs of `BH` the certified observation of `B`:
    the root, the ordinary part with its aliases, Promise results,
    collections, Dates and symbols, the handles, each reader's calls
    and their outcomes, and each Blob with its bytes and type. Service
@@ -1498,7 +1498,7 @@ is `M` with `k = 1` and an empty ordinary part, and an input of
 item 4 and B14). With hints these inputs are in `MH` or `MXH` of B14
 already.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MX1H`, `MB1H`
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MX1H`, `MB1H`
 and `MB1+H`, and of `MBH`, `MB1H` and `MB1+H` with W13. The base facts
 are those of LLP 0157 B12 for `MX1`, LLP 0158 B12 for `MB1`, LLP 0158
 B14 for `MB1+` and LLP 0158 B13 for W13, in place of LLP 0157 B1–B8
@@ -1573,7 +1573,7 @@ and LLP 0158 B1–B9.
 3. **The inventory.** With one field the joined program of KH3 is
    `d(1,1), …, d(1,k1)`, and `Hcert` is the certificate of LLP 0142
    B2 for that list. The clause of B13 step 2 about the calls of a
-   later field is vacuous. The rest of B14 step 3 holds as stated: at
+   later field is vacuous. The candidate inventory transfer uses the rest of B14 step 3: at
    the end of the root task the runs of `BH` and `B` have the same
    queues, counters, task sets, pinged list, dedupe map, written
    symbols, units and ledger state, and each later job of `BH` pushes
@@ -1585,7 +1585,7 @@ and LLP 0158 B1–B9.
    LLP 0157 B3 by its B12 item 2. The preservation obligation for `BH` includes the bound `AB`, or `AX` with no Blob leaf, the lifetime
    pending count, no early close, the blocks and their projections,
    and the empty successors.
-4. **Framing.** Step 4 of B14 holds as stated. It names no second
+4. **Framing.** The proposed framing transfer uses B14 step 4. It names no second
    field.
 5. **The initial queue, later batches, pressure and close.** Step 5
    of B14 holds, with the byte bound over the import rows of `B`. At
@@ -1631,7 +1631,7 @@ Prose-only. B14 and B15 leave out the inputs of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md). In those inputs
 the root walk itself starts Blob work beside the hint calls. This
 section reads the steps of B14 against the argument in LLP 0159 for the
-class `MRF` of its B19. It is a source explanation for every finite
+class `MRF` of its B19. It is a source explanation of a proposed extension to arbitrary finite
 number of fields, calls, items, readers, nodes and Blob windows. No
 model checks it.
 
@@ -1669,7 +1669,7 @@ of the ordinary part of an input of these classes, and then both
 readings apply. An input with a Blob in a tree is in none of these
 classes, because they have Blob leaves only in iterator outcomes.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRFH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRFH`, with the
 base facts of LLP 0159 B2–B9 and B19 for `B` in addition to the base
 facts of B14 and B15 for `B0`.
 
@@ -1849,7 +1849,7 @@ facts of B14 and B15 for `B0`.
    controller (step 4), and by KH5 it runs no code of this response.
    So the late root grant of LLP 0159 B6, the group lemma, the release
    chain and the once-only allocation of LLP 0159 B19 are those of
-   `B`. Every completed run of `BH` has the certified observation of
+   `B`. The proposed comparison assigns completed runs of `BH` the certified observation of
    `B`: LLP 0159 B7 with the additions of its B12–B14, B17 and B19,
    over the observation of `B0`. Service is that of LLP 0159 B8 and
    B19, with step 5 for close.
@@ -1918,7 +1918,7 @@ the calls `d(i,j)`.
 (LLP 0159 B20). So `MRLH` contains `MRFH`, and for `nT = 0` the steps
 below repeat B16.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRLH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRLH`, with the
 base facts of LLP 0159 B20 for `B` in addition to those of B16.
 
 *Explanation.* The steps of B16 with these readings for the long-text
@@ -2015,8 +2015,7 @@ slots.
    `Lℓ ≥ 1024`, so a pair is never an empty length row, and the empty
    length rows of `w0` are those of B16 step 6.
 7. **The observation.** Step 7 of B16 holds, with the leaf rule of
-   LLP 0159 B20: every completed run of `BH` has the certified
-   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   LLP 0159 B20: the proposed comparison uses the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17, B19 and B20.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
@@ -2086,7 +2085,7 @@ are the calls `d(i,j)`.
 `undefined` slot (LLP 0159 B21). So `MRUH` contains `MRLH` and
 `MRFH`, and for those inputs the steps below repeat B17 and B16.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRUH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRUH`, with the
 base facts of LLP 0159 B21 for `B` in addition to those of B16 and
 B17.
 
@@ -2160,8 +2159,7 @@ slots.
    with the publication facts of LLP 0159 B21, which are facts of push
    order that every flush cut keeps (LLP 0135 B5).
 7. **The observation.** Step 7 of B17 holds, with the leaf rule of
-   LLP 0159 B21: every completed run of `BH` has the certified
-   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   LLP 0159 B21: the proposed comparison uses the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B21. R-087 applies only to own enumerable string-keyed
    `undefined` fields of plain records. The client deletes such a
    field in the parse of its holder row
@@ -2198,7 +2196,7 @@ the special numbers negative zero, `NaN`, `Infinity` and `-Infinity`
 at every value position: a field of `R`, the value at a record key, an
 array index, a Map value and the whole result of a Promise. In `MRS`
 a special number is never a Map key or a Set member. B20 reads the
-class `MRK`, where `NaN` and the infinities can be. It is a source explanation for every finite number of fields, calls, nodes, long texts,
+class `MRK`, where `NaN` and the infinities can be. It is a source explanation of a proposed extension to arbitrary finite number of fields, calls, nodes, long texts,
 `undefined` slots and special numbers. No model checks it.
 
 **The class `MRSH`.** Let `B` be an input of `MRS` of LLP 0159 B22,
@@ -2240,7 +2238,7 @@ are the calls `d(i,j)`.
 number (LLP 0159 B22). So `MRSH` contains `MRUH`, `MRLH` and `MRFH`,
 and for those inputs the steps below repeat B18, B17 and B16.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRSH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRSH`, with the
 base facts of LLP 0159 B22 for `B` in addition to those of B16–B18.
 
 *Explanation.* The steps of B18 with these readings for the special
@@ -2311,8 +2309,7 @@ numbers.
    with the publication facts of LLP 0159 B22, which are facts of push
    order that every flush cut keeps (LLP 0135 B5).
 7. **The observation.** Step 7 of B18 holds, with the leaf rule of
-   LLP 0159 B22: every completed run of `BH` has the certified
-   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+   LLP 0159 B22: the proposed comparison uses the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B22, with SameValue for each special number. The client
    decodes each marker by its case in the parse of its holder row and
    writes the number back
@@ -2348,7 +2345,7 @@ set `D`.
 Prose-only. B19 reads `MRS` only. This section reads B19 for the class
 `MRK` of LLP 0159 B23, whose Maps can have the keys `NaN`, `Infinity`
 and `-Infinity`, and whose Sets can have these members. No key and no
-member is negative zero (LLP 0159 B23 item 2). It is a source explanation for every finite number of fields, calls, nodes and leaves. No
+member is negative zero (LLP 0159 B23 item 2). It is a source explanation of a proposed extension to arbitrary finite number of fields, calls, nodes and leaves. No
 model checks it.
 
 **The class `MRKH`.** Let `B` be an input of `MRK` of LLP 0159 B23,
@@ -2370,7 +2367,7 @@ runs no authored code and makes no hint.
 special-number key or member. So `MRKH` contains `MRSH`, and for those
 inputs the steps below repeat B19.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRKH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRKH`, with the
 base facts of LLP 0159 B23 for `B` in addition to those of B16–B19.
 
 *Explanation.* The steps of B19, with these readings at the keys and
@@ -2395,8 +2392,7 @@ members.
    step 5.
 6. **Erasure with an empty successor.** As in B19 step 6, with the
    publication facts of LLP 0159 B23.
-7. **The observation.** Every completed run of `BH` has the certified
-   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+7. **The observation.** The proposed comparison assigns completed runs of `BH` the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B23, with each special-number key and member compared
    by SameValue and each collection in the authored order and size. A
    hint row reads, writes and registers on no chunk, so the run of `BH`
@@ -2462,7 +2458,7 @@ are the calls `d(i,j)`.
 (LLP 0159 B24). So `MRIH` contains `MRKH`, and for those inputs the
 steps below repeat B20.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRIH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRIH`, with the
 base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
 
 *Explanation.* The steps of B20, with these readings for the BigInt values.
@@ -2505,8 +2501,7 @@ base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
    step 5. The BigInt step adds no entry to a queue and no pending unit.
 6. **Erasure with an empty successor.** As in B19 step 6, with the
    publication facts of LLP 0159 B24.
-7. **The observation.** Every completed run of `BH` has the certified
-   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+7. **The observation.** The proposed comparison assigns completed runs of `BH` the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B24, with SameValue for each BigInt. The client decodes
    each marker by case `n` in the parse of its holder row
    (`Source packages/react-client/src/ReactFlightClient.js:3252@f732f2ad70f3`),
@@ -2538,7 +2533,7 @@ inputs of `MRI` in its set `D`.
 
 Prose-only. B21 reads `MRI` only. This section reads B20 and B21 for
 the class `MRG` of LLP 0159 B25, whose Maps can also have BigInt keys
-and whose Sets can also have BigInt members. It is a source explanation for every finite number of fields, calls, nodes and leaves. No
+and whose Sets can also have BigInt members. It is a source explanation of a proposed extension to arbitrary finite number of fields, calls, nodes and leaves. No
 model checks it.
 
 **The class `MRGH`.** Let `B` be an input of `MRG` of LLP 0159 B25,
@@ -2563,7 +2558,7 @@ no authored code and makes no hint.
 key or member. So `MRGH` contains `MRIH`, and for those inputs the
 steps below repeat B21.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRGH`, with the
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRGH`, with the
 base facts of LLP 0159 B25 for `B` in addition to those of B16–B21.
 
 *Explanation.* The steps of B21, with the readings of B20 at the keys and
@@ -2595,8 +2590,7 @@ members.
    step 5.
 6. **Erasure with an empty successor.** As in B21 step 6, with the
    publication facts of LLP 0159 B25.
-7. **The observation.** Every completed run of `BH` has the certified
-   observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
+7. **The observation.** The proposed comparison assigns completed runs of `BH` the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B25, with each BigInt key and member compared by
    SameValue and each collection in the authored order and size. A
    hint row reads, writes and registers on no chunk, so the run of `BH`
@@ -2717,7 +2711,7 @@ with the hint programs of B16 under B22's KH1–KH5 and KR, read as in
 B23, and with DS per Date slot as B23 reads it. KR applies to each
 shared record, array, Map, Set and Promise: no hint argument is such a
 node or reaches one (LLP 0159 B19 item 6, LLP 0164 B1 item 4). It is
-a source explanation for every finite number of fields, calls,
+a source explanation of a proposed extension to arbitrary finite number of fields, calls,
 nodes, Promises, positions and leaves. No model checks it. In this
 section B34, B35 and B36 are sections of LLP 0159.
 
@@ -2764,7 +2758,7 @@ and `recordUnitReference`. So no step at a later position runs
 authored code, makes a hint, makes a task, pings or schedules work,
 and EH holds as B22 reads it.
 
-**Claim.** Steps 1–8 of B14 hold for every input of `MRAMQXDH`, with
+**Proposed transfer.** The following cases adapt steps 1–8 of B14 to `MRAMQXDH`, with
 the base facts of LLP 0159 B36 for `B` in addition to those of
 B16–B23.
 
@@ -2889,8 +2883,7 @@ B16–B23.
    its value, each self patch runs before its chunk is `INITIALIZED`,
    each list is ready at its marker, and each `$@q` revives to the one
    chunk for `q`. R-087 applies at plain-record fields only, as in B36.
-   So every completed run of `BH` has the certified observation of
-   `B`: the `MRD` observation, the node alias partition of LLP 0159
+   The observation the proposed transfer would preserve from `B` to completed runs of `BH` is the `MRD` observation, the node alias partition of LLP 0159
    B34 and the Promise alias partition of LLP 0164 B7, with DS for
    Dates, modulo the renaming of IDs. This is completed agreement
    only. Liveness and reachability stay apart, as in B36.
@@ -4078,7 +4071,7 @@ ruling.
 ### B31: Development mixed roots with Blob fields and valid Date leaves, `MDBD`, `MDBD-P`, `MDBQD` and `MDBQD-P`
 
 Prose-only. B31 adds the valid Dates of B30 to the roots of B28 and
-B29. It is a source explanation at the pin for every finite number
+B29. It is a source explanation at the pin of a proposed extension to arbitrary finite number
 of handles, Blob fields, Promise fields, Dates, windows, items, calls
 and ordinary nodes. It reads committed source only. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
@@ -4443,7 +4436,7 @@ new observation and no ruling.
 ### B33: Development mixed roots with registry symbols beside Blob fields and Dates, `MDSB`, `MDSB-P`, `MDSBQ` and `MDSBQ-P`
 
 Prose-only. B33 puts the registry symbols of B32 in the roots of B28
-and B29, with or without the Dates of B31. It is a source explanation at the pin for every finite number of handles, Blob fields,
+and B29, with or without the Dates of B31. It is a source explanation at the pin of a proposed extension to arbitrary finite number of handles, Blob fields,
 Promise fields, Dates, symbols, keys, windows, items, calls and
 ordinary nodes. It reads committed source only. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
@@ -4995,7 +4988,7 @@ single-field run of `gi` with its Dates. That run is an input of `SUT`
 of LLP 0126 B10, because `ri` is not an array. Only the absolute IDs
 differ.
 
-**Server results.** B3–B5 hold with Date slots. A Date adds no ID, so
+**Server results.** The proposed Date-slot transfer uses the cases of B3–B5. A Date adds no ID, so
 `A = k + Σi (Ri + Di)` and the bound `AM` of B10 item 2 do not change.
 It adds no pending unit, so the lifetime count of B5 does not change.
 The word of B4 changes only in the text of the model row of an item at
@@ -5005,7 +4998,7 @@ the empty-row successors of B5 hold. The projection of B4 item 3 for
 handle `i` is the word of the `SUT` run of `gi` without its root model.
 The authored slot keeps its Date (LLP 0126 B10 server item 4).
 
-**Ledgers.** With the flag on, B12 holds for `MT`. A Date is never a
+**Ledgers.** For `MT` with the flag on, the candidate ledger argument uses B12. A Date is never a
 dedupe key, so no walk hits it and no arm of B12 item 4 runs for it.
 With no alias, the only hits are `R` and each return root at its own
 ID, which take the current-root branch with no call, as B27 server
@@ -5289,8 +5282,7 @@ B36 adds no premise.
    and the `C` row is queued after it (lines 2050 and 2061 of
    `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
    Each item row of handle `i` is queued in an earlier job. The regular
-   queue is FIFO (LLP 0135 B5). So every row that holds an outcome Date
-   precedes the `C` of its handle on main.
+   queue is FIFO (LLP 0135 B5). These queue cases explain the proposed ordering of outcome Date rows before their handle’s `C` on main.
 8. **Ledgers in the `-P` classes.** The bridge of `E` holds (B28
    server item 6, B29 server item 9, B32 server item 4, B33 server
    item 5, B34 server item 4). An outcome Date is not a dedupe key and
@@ -5418,7 +5410,7 @@ Prose-only. B37 reads B35 on the ordinary part of `M` of B10 in place
 of that of `MO`, and on the root Blob fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 over that
 `M`. This is the production join that B35 and B36 name as missing. It
-is a positive source explanation at the pin for every finite number
+is a positive source explanation at the pin of a proposed extension to arbitrary finite number
 of handles, ordinary nodes, Promises, collections, root Dates,
 symbols, Blob fields, windows, items, outcome Dates and calls. It
 reads committed source with `git show`. It uses no build, probe, model
@@ -5561,15 +5553,14 @@ handles, so `si = i` need not hold. B37 uses only the relative IDs.
    and the `C` row is queued after it (lines 2050 and 2061 of
    `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`).
    Each item row of handle `i` is queued in an earlier job, and the
-   regular queue is FIFO (LLP 0135 B5). So every row that holds an
-   outcome Date precedes the `C` of its handle on main. A Blob input
+   regular queue is FIFO (LLP 0135 B5). These queue cases explain the proposed ordering of outcome Date rows before their handle’s `C` on main. A Blob input
    block can come before or after any `C` (LLP 0159 B3), and an
    outcome Date does not change that.
 4. **Flush cuts.** The write results of LLP 0135 B2 are free inputs,
    and an outcome Date changes the bytes of a row. So B37 makes no
    claim that the flush cuts are those of the input with each outcome
    Date replaced by `null`.
-5. **Ledgers.** With the flag on, B12 holds for `ME` and LLP 0159 B9
+5. **Ledgers.** For `ME` with the flag on, the proposed ledger transfer uses B12 and the argument of LLP 0159 B9
    for `MRE`. An outcome Date is not a dedupe key, so no arm of B12
    item 4 runs for it. Those arms run only in the ordinary part, and
    an outcome walk meets none of their keys. The marker `$D` is not the
@@ -5942,7 +5933,7 @@ B38 adds no other premise.
    precedes `C` on main. An outcome Date queues nothing. B38 makes no
    claim that the flush cuts are those of the input with each outcome
    Date replaced by `null`.
-5. **Ledgers.** With the flag on, B12 holds for `ME1`. Its alias arms
+5. **Ledgers.** For `ME1` with the flag on, the candidate ledger argument uses B12. Its alias arms
    (B12 item 4) run only in the ordinary part, and an outcome walk
    meets none of their keys (item 1). An outcome Date is not a dedupe
    key, and the marker `$D` is not the ledger case `$y`. These cases explain the proposed transfer of B12’s `J1`–`J6` and the intended agreement with the ledger-off word, with no additional ID, pending unit or row.
@@ -6224,8 +6215,7 @@ one handle and adds outcome Dates.
    reserves its `b` or `q` before the stream task, so `s1 = 1` need
    not hold, in `MR1` also. B39 uses only the IDs relative to the
    start of a job and the fact that all IDs are distinct.
-4. **Word and order.** Server item 4 of B38 holds: every row that
-   holds an outcome Date precedes `C` on main. The start row at `s1` is
+4. **Word and order.** The proposed outcome Date ordering before `C` on main uses the queue cases of B38 server item 4. The start row at `s1` is
    queued in the root walk at `f1`, so it precedes the root row. The
    row at each `q` and the input block of each Blob follow O1–O4 of
    LLP 0159 B3, and they can come before or after `C`. An outcome Date
@@ -6693,25 +6683,25 @@ known cases. The lists are not complete.
 - INV-MIXEDOWED TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety
 - INV-MIXEDOWEDMAIN TLA tree/l4/flight-wire/FlightMixedOwedMain.tla#OwedSafety
 
-Each reservation takes a fresh ID of the one counter. The word has each
-start row before the root, each definition before its reader, and the
-rows at `si` are the items of `gi` and then `C`. The response does not
-close while a handle owes a row. Each reader's call `m` gets the
-certified outcome of its own handle at `m`. For the mixed input with the
-ledger flag on, the flag adds no ID, pending unit or row (B12). For
-`KH`, the hint rows are `Hcert` of the joined program in field order,
-they add no ID, pending unit or regular row, and with them erased each
-reader's outcomes are those of the base input (B13). For `MH`, `MXH`
-and `MBH` the same holds with the import rows kept in the erased word,
-the flag adds nothing for the hint step, and the observation is that of
-the base input (B14). The same holds for the classes of B15, for
-`MRFH` of B16, for `MRLH` of B17, whose text pairs are the same in
-the runs with and without hints, for `MRUH` of B18, whose
-`undefined` slots add no ID, pending unit or row in either run, and
-for `MRSH` of B19, whose special numbers add none either, for
-`MRKH` of B20, whose special-number keys and members add none either,
-for `MRIH` of B21, whose BigInt values add none either, and for `MRGH`
-of B22, whose BigInt keys and members add none either.
+The checked owed-safety properties are linked above. The source cases
+explain the proposed broader invariant: one counter for fresh IDs,
+starts before the root, definitions before readers, each handle's
+items before its `C`, and no closing while a handle owes a row. The
+proposed observation assigns each call the certified outcome of its
+own handle and ordinal.
+
+B12 explains the intended ledger noninterference for IDs, pending
+units and rows. B13 targets the joint `Hcert` in field order and
+base outcomes after hint erasure. B14 describes the preservation
+obligation for `MH`, `MXH` and `MBH`, including import rows in the
+erased word and no extra work from the ledger flag at the hint step.
+B15–B22 explain the corresponding obligations for the additional
+classes: unchanged text pairs for `MRLH`, no extra allocation,
+pending unit or row for `MRUH` undefined slots, `MRSH` special
+numbers, `MRKH` special-number keys and members, `MRIH` BigInt values,
+and `MRGH` BigInt keys and members. B16 addresses `MRFH`. The general
+transfer remains open.
+
 
 ## Model
 

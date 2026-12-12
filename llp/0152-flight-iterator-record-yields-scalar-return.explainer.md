@@ -848,8 +848,7 @@ LLP 0153 B14. R-108 records the finite evidence. The models are the
 benign successful runs of B1. B14 makes no claim about the production
 server, the host, the production client or callback delivery.
 
-**Part a: the certificate.** T1–T4 of LLP 0153 B14 hold with these
-changes. `L = Len(Word(NItems + 2))` and
+**Part a: the certificate.** The candidate certificate argument adapts T1–T4 of LLP 0153 B14 as follows. `L = Len(Word(NItems + 2))` and
 `μ = 3L − Len(wire ∘ q) − Len(wire) − rd`. `RReturn` adds two rows to
 `q`. In T2 the disjuncts of `SRead` are `Read` for `X`, `M0`, an item
 `T` row or a `V` row, and `SReadY`, `ReadW` and `SReadC` for `Y`, `W`
@@ -858,13 +857,10 @@ read, so `wi = NItems`, `W` is read, `wch ≠ "none"` (A4) and
 `wch ∈ {"resolved", "init"}` (`SWriterReady`). `SReservation` gives
 `Len(cells) = NItems` with each cell resolved or initialized. This is
 the body of `SDrained`. The proposed certificate argument uses `μ` under `STransport` for item 1 and `ν` under `SCalls ∧ SHandlers` for item 2. At its end `tc` is initialized, so
-`wch = "init"` (`SWriterReady`). With `GT` this is the body of
-`STerminates`. No return definition is owed. The argument that each of the
+`wch = "init"` (`SWriterReady`). Together with `GT`, this identifies the intended `STerminates` goal. No return definition is owed. The argument that each of the
 three obligations is needed is that of LLP 0153 B14.
 
-**Part b: the concrete split model.** C0–C6 of LLP 0153 B14 hold for
-`SplitSpec` under `SService`, as LLP 0155 B16 step 2 carries them to
-the plain word. The changes: the lifted step is `SLift`, and its added
+**Part b: the concrete split model.** The candidate concrete argument uses the C0–C6 obligations of LLP 0153 B14 and their plain-word interpretation in LLP 0155 B16 step 2. The changes: the lifted step is `SLift`, and its added
 conjunct `SClientStep` can always be met, because each case of
 `SAbsorb` and of `Settle` can be met. No read waits for a client, so
 `SLift(Read)` is enabled exactly when `rd < Len(wire)` (C1 with R2).
@@ -879,10 +875,7 @@ image, and T3 makes the guards of the four transport actions false on
 the image in every later state.
 
 Item 3 would use progress to `GC` for `RSMDrained`, and `RSRefines` plus disabled image guards after `GC` for `RSMTransport`. This proposed argument does not use `Want`.
-Item 4: as in LLP 0153 B14 with `ν'`, under `SCallsC ∧ SHandlersC`. At
-the end every cell is initialized and `cr = NItems + 1`, so the image
-has `wch = "init"` (`RSMWriterReady`) and is the body of
-`STerminates`. The disabled call and attachment guards at that goal are the proposed basis for transferring `RSMFair`. Item 5: as in LLP 0153
+Item 4: as in LLP 0153 B14 with `ν'`, under `SCallsC ∧ SHandlersC`. If the measure reaches the goal of all cells initialized and `cr = NItems + 1`, `RSMWriterReady` supplies `wch = "init"` for the intended `STerminates` image. The disabled call and attachment guards at that goal are the proposed basis for transferring `RSMFair`. Item 5: as in LLP 0153
 B14. `cr ≤ Want < NItems + 1`, so the image never has
 `ri = NItems + 1`. The guard of `SDemand` or `SDemandDone` stays true on
 the image, so `RS!SCalls` fails in the checked reading.

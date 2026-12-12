@@ -273,7 +273,7 @@ upstream line.
 
 ## Invariants
 
-Prose-only. `PInv` of B2 holds in every state of `PCSpec`.
+Prose-only. The historical B2 derivation targeted `PInv` in each state of `PCSpec`. The general model-checked claim remains open.
 
 ## Model
 

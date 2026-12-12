@@ -13,9 +13,7 @@ string text, number and BigInt values, Date epochs and registry symbol
 keys. Keep each kind, each encoded width profile and the equality
 pattern of the contents. If the source premises hold and the pinned
 source refines the abstract model, the legal schedules stay the same,
-and each completed decoded model is the renamed model. So every
-violating pair of one input maps to a violating pair of the renamed
-input. This is the Q60 test for the content dimension only.
+and each completed decoded model is the renamed model. A reduction to renamed inputs would need to preserve each violating pair. This is the Q60 test for the content dimension only.
 
 Keep two results apart:
 
@@ -122,12 +120,12 @@ The renaming keeps every content difference of the input. The copies
 complete together. One copy has a completed observation that differs
 from its expectation exactly when the other copy has one.
 
-*Q60 argument for the content dimension.* Take any legal completing
+*Candidate Q60 reduction for contents.* Take any legal completing
 pair (σ, τ) of an input I whose observations differ. Take an admitted
 renaming h. The reduction in B6 relates enabled labels and decoded values after
 each step. Under that relation, σ and τ complete for h(I) and their
 observations are renamed by h.
-h is injective, so they still differ. The shared input constraints are
+Injectivity would preserve a difference once the proposed schedule correspondence is established. The shared input constraints are
 the same. Conversely h is invertible on its image, so a pass for h(I) is
 a pass for I. For the source, the legality premise is B2, in particular
 item 2, and the correspondence of source and model is open (B7).
@@ -247,7 +245,7 @@ The following maps keep the violation in the universe:
 Each map keeps the label, the kinds and the equality pattern that the
 step reads. For the proposed induction to transfer `WellFormed`, `GuardsAgree` and `Lockstep` to arbitrary schedules, these maps would have to preserve counterexamples outside the checked universe. `Done` reads only content-free fields, and
 `Expect` and the decoded values are renamed slot by slot by the same
-injective map, so `ViolationPreserved` follows slot by slot.
+injective map, which motivates checking `ViolationPreserved` slot by slot.
 `DistinguishPreserved` is the injectivity of `h`.
 
 This is a candidate Q60 reduction for the abstract content obligation. The general lift remains open. Item 1
@@ -265,7 +263,7 @@ the Q61 renderer lift, or the Q63 iterator call outcomes. It does not
 reduce the shape sizes of a family check. The source premises of B2 are
 taken from the cited LLPs and indexed lines. This LLP did not read the
 pinned source again. No refinement mapping relates the pinned source
-steps to the model steps, so the abstract guarantee of B6 does not
+steps to the model steps, so the proposed reduction of B6 does not
 transfer to the source.
 
 ## Boundary contract
@@ -384,7 +382,7 @@ None. This LLP uses Q60 and Q62 as ruled and asks no new question.
 
 Keep three results apart.
 
-1. **Conditional abstract guarantee.** Run:
+1. **Finite abstract checks.** Run:
 
    ```sh
    sh scripts/check-flight-scalar-independence.sh <new report dir>

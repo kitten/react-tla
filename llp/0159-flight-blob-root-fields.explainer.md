@@ -70,7 +70,7 @@ and B19. Its argument is separate from B29–B35. B36 puts the shared
 Promises of its B12 in one input with the shared nodes and the leaves
 of B35 (`MRAMQXD`).
 
-This is a source explanation for every finite number of such
+This is a source explanation of a proposed extension to arbitrary finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
@@ -3441,7 +3441,7 @@ No model run checks `MRS`.
 ### B23: Special numbers as Map keys and Set members
 
 Prose-only. This section widens B22 to the keys of the Maps and the
-scalar members of the Sets of the trees. It is a source explanation, in the pinned production build, for every finite number of such
+scalar members of the Sets of the trees. It is a source explanation, in the pinned production build, of a proposed extension to arbitrary finite number of such
 keys and members. For the language facts it reads the ECMAScript
 specification: the 2025 edition and the current draft. The draft adds
 `Map.prototype.getOrInsert` and `Map.prototype.getOrInsertComputed`,
@@ -3913,7 +3913,7 @@ No model run checks `MRI`.
 ### B25: BigInt values as Map keys and Set members
 
 Prose-only. This section widens B24 to BigInt keys of the Maps and
-BigInt members of the Sets of the trees. It is a source explanation, in the pinned production build, for every finite number of such
+BigInt members of the Sets of the trees. It is a source explanation, in the pinned production build, of a proposed extension to arbitrary finite number of such
 keys and members. For the language facts it reads the ECMAScript
 specification: the 2025 edition and the current draft, which state
 the steps below in the same way. Let `MRG` be `MRI` with these

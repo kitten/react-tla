@@ -53,7 +53,7 @@ Blob fields of LLP 0159 B1, over `MX` beside a nonempty ordinary part
 (`MXRE1T` and `MXRE1T0`) and over `MX1` of B12 (`MX1RT` and
 `MX1RT0`), each with `r ≥ 1` and with `r = 0` readers.
 
-This is a source explanation for every finite number of fields,
+This is a source explanation of a proposed extension to arbitrary finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
 coverage for this class only. The Q62 coverage requirement is still
 unmet. This LLP gives no qualified pass and no Q60 cutoff.
@@ -205,7 +205,7 @@ A factory call adds a reader with `dρ = 0 ≤ L`. Each step keeps the
 equations. So a reader at an index below `L` takes the cell that is
 there, the same cell that another reader reserved or that an item
 filled, and adds no reservation. A call inside a wake is treated by
-the wake transient, and it also keeps the equations. ∎
+the wake transient, and it also keeps the equations.
 
 **Wake transient.** An item that fills a reserved cell `w` in place
 writes the cell first. A text or binary value sets the cell
@@ -584,7 +584,7 @@ have a second handle, so no model run checks `MX1`.
 ### B13: Development mixed roots with one `X` field, `MXD` and `MXD-P`
 
 Prose-only. B13 transfers the development argument in LLP 0156 B27 and
-LLP 0130 B12–B13 to a narrow subclass of `MX`. It is a source explanation at the pin for every finite number of items, calls and ordinary
+LLP 0130 B12–B13 to a narrow subclass of `MX`. It is a source explanation at the pin of a proposed extension to arbitrary finite number of items, calls and ordinary
 nodes. It reads committed source with `git show`. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
 it.
@@ -2316,7 +2316,7 @@ ordinary part of `MX`, with no root Blob field. It uses
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B38 for
 the ordinary part and the steps that do not depend on the start tag,
 and [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 as
-the local lemma for the one handle. It is a positive source explanation at the pin for every finite number of readers, ordinary nodes,
+the local lemma for the one handle. It is a positive source explanation at the pin of a proposed extension to arbitrary finite number of readers, ordinary nodes,
 Promises, collections, ordinary Dates, symbols, items, outcome Dates
 and calls. It reads committed source with `git show`. It uses no
 build, probe, model or gate, and no model checks it. It uses no step

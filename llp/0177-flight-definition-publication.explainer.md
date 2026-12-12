@@ -211,7 +211,7 @@ for equality and against `next`, so the renaming is safe.
    and `Universe` takes every order, cut and completion prefix. The
    projected `s'` has at most four IDs and is within `Bounded`.
 
-So the checked step of B2 covers every size, every number of walks
+The candidate reduction in  would extend the checked step beyond its finite universe to arbitrary sizes, every number of walks
 and every queue length. The argument depends on the operator text. A
 changed operator needs a new argument. With the initial state of the
 pinned request, `RealInit`, which is in the universe, induction on

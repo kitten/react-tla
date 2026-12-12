@@ -111,8 +111,7 @@ the action reads or writes, with the input kinds of all sites for
 - FrameJob after the step. TLA tree/l4/flight-wire/FlightInlineDateStep.tla#StepFrameJob
 
 **Base case.** `Init0` has no Date marker, no client Date and no open
-frame. So `Erase(Init0) = Init0` and `FrameJob` holds, for every `N`,
-`S` and `W`.
+frame. The empty frame and `Erase(Init0) = Init0` are the base cases used by the proposed extension of `FrameJob`.
 
 **Reduction of a step violation at any size.** Take `N, S, W ≥ 1`, a
 lockstep state with `Couple` and `FrameJob`, and a choice `p` that
@@ -404,7 +403,7 @@ counted failures.
 
 ## Verification and completion
 
-1. **Checked abstract rules.** B2 with the inductive step of B3, by
+1. **Finite abstract checks.** Run the configured profiles and the local step universe of B3 with
    `pnpm check --only FlightInlineDateCompose --only
    FlightInlineDateCompose.alt --only FlightInlineDateStep`, and its
    mutants.
