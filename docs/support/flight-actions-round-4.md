@@ -108,3 +108,10 @@ Everystate configurations and all 24 named controls, checked 1,418
 LLP references and 1,212 paired properties across 189 LLPs, and passed
 all ten report allowance tests. The model run was targeted. The Round 4
 runtime replays are standalone evidence outside the existing report gate.
+
+The standard strict repository gate ran both sources, modes and hosts
+on the committed snapshot at `0388000c`. It reported 10,509 checks,
+with 8,376 passes, 13 allowed failures, 2,120 skips, zero unexpected
+failures, zero unused allowances and zero snapshot drift. The later
+Round 4 evidence commits add standalone checks and leave the gate and
+its enrolled findings unchanged.
