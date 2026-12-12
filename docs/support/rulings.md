@@ -1984,11 +1984,11 @@ carry no cutoff or correspondence claim in this ruling.
 
 ## R-147
 
-Plan 14b, Q69. ELEMENT AND JSX RECORDS. Everystate exhausted 13
+Plan 14b, Q69. ELEMENT AND JSX RECORDS. Everystate exhausted 15
 primary, 4 alternate and 3 zero-budget caller states. The primary
-checks two draws over six fixed shapes, and the alternate one draw
+checks two draws over seven fixed shapes, and the alternate one draw
 over three. The explicit caller covers the JSX spread key and the
-explicit null clone ref. Eight mutants were rejected. The pin and
+explicit null clone ref. Nine mutants were rejected. The pin and
 React 19.3.1 pass eight development observations and seven production
 observations per build, including the public `jsx`, `jsxs` and, in
 development, `jsxDEV` entries. The replay projects only ordinary
@@ -2087,3 +2087,19 @@ Scope, SuspenseList, LegacyHidden, cache and transition-tracing paths use
 forks and lifecycle state outside the configured tree. Their uncovered
 facets receive no additional model credit. Code using debug labels for
 inspection stays under Q57.
+
+## R-155
+
+Plan 14b coordinator, model and inventory corrections. The initial
+element model accepted the scalar projection of the static JSX call.
+The replay now supplies the original element brand and observes the
+array shape in TLA. Development and production on the pin and release
+return the configured singleton array. The model rejects flipping its
+shape and the flattening mutant violates `Construction`. Numeric key
+coercion and the enumerable key check are also inside that property.
+R-147 records the corrected profile. The package inventory now accounts
+for all 89 Rollup declarations, including four browser Flight entries
+whose values start on the next line. The shim and nested npm wrappers
+are in the pinned source snapshot. The package map cites the renderer
+dispositions directly as R-138/R-139, with the checked transition and
+Fragment profiles cited separately.

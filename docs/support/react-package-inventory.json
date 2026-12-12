@@ -1215,8 +1215,10 @@
         "packages/react-server-dom-turbopack/static.node.js"
       ],
       "rollupEntries": [
+        "react-server-dom-turbopack/src/client/react-flight-dom-client.browser",
         "react-server-dom-turbopack/src/client/react-flight-dom-client.edge",
         "react-server-dom-turbopack/src/client/react-flight-dom-client.node",
+        "react-server-dom-turbopack/src/server/react-flight-dom-server.browser",
         "react-server-dom-turbopack/src/server/react-flight-dom-server.edge",
         "react-server-dom-turbopack/src/server/react-flight-dom-server.node"
       ]
@@ -1399,8 +1401,10 @@
         "react-server-dom-webpack/node-loader",
         "react-server-dom-webpack/plugin",
         "react-server-dom-webpack/src/ReactFlightWebpackNodeRegister",
+        "react-server-dom-webpack/src/client/react-flight-dom-client.browser",
         "react-server-dom-webpack/src/client/react-flight-dom-client.edge",
         "react-server-dom-webpack/src/client/react-flight-dom-client.node",
+        "react-server-dom-webpack/src/server/react-flight-dom-server.browser",
         "react-server-dom-webpack/src/server/react-flight-dom-server.edge",
         "react-server-dom-webpack/src/server/react-flight-dom-server.node"
       ]
@@ -1581,6 +1585,9 @@
         "packages/scheduler/index.native.js",
         "packages/scheduler/npm/index.js",
         "packages/scheduler/npm/index.native.js",
+        "packages/scheduler/npm/umd/scheduler.development.js",
+        "packages/scheduler/npm/umd/scheduler.production.min.js",
+        "packages/scheduler/npm/umd/scheduler.profiling.min.js",
         "packages/scheduler/npm/unstable_mock.js",
         "packages/scheduler/npm/unstable_post_task.js",
         "packages/scheduler/unstable_mock.js",

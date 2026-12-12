@@ -16,7 +16,7 @@ manifests both declare `packages/*` within their respective
 workspaces. That gives 40 packages under `packages/` and nine under
 `compiler/packages/`. Package manifests hold public export conditions,
 wildcards, binaries, module targets and published files. Rollup declares
-83 distinct React workspace entry names. Private sources and npm
+87 distinct React workspace entry names. Private sources and npm
 wrappers remain visible in the inventory. Fixture apps, test manifests
 embedded inside packages, and standalone build scripts are outside these
 two package workspaces.

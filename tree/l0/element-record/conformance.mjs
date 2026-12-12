@@ -8,7 +8,7 @@ const pinned = createRequire(new URL('.react/source/build/node_modules/react/pac
 const release = createRequire(new URL('harness/package.json', root));
 const tla = readFileSync(new URL('ElementRecord.tla', import.meta.url), 'utf8');
 
-async function accepts(name, fields, valid, hasPropKey) {
+async function accepts(name, fields, valid, hasPropKey, childIsArray) {
   const result = await check({
     source: `---- MODULE ElementReplay ----
 EXTENDS ElementRecord
@@ -16,6 +16,7 @@ ReplayNext ==
   /\\ observed = "none" /\\ Probe(${JSON.stringify(name)}) /\\ UNCHANGED left
   /\\ Fields(result') = <<${fields.map(field => JSON.stringify(field)).join(', ')}>>
   /\\ result'.hasPropKey = ${hasPropKey ? 'TRUE' : 'FALSE'}
+  /\\ result'.childIsArray = ${childIsArray ? 'TRUE' : 'FALSE'}
   /\\ Valid(result') = ${valid ? 'TRUE' : 'FALSE'}
 ReplaySpec == Init /\\ [][ReplayNext]_vars
 NeverAccepted == observed = "none"
@@ -60,19 +61,21 @@ export async function observeElementRecord({source, mode}) {
   ];
   const staticChild = jsxs('span', {...props, children: ['config']}, 'arg');
   assert.deepEqual(staticChild.props.children, ['config']);
-  shapes.push(['jsxArgument', staticChild, true]);
+  shapes.push(['jsxStatic', staticChild]);
   if (mode === 'development') shapes.push(['jsxArgument', jsxDEV('span', {...props}, 'arg', false)]);
   else assert.equal(jsxDEV, undefined);
   const observations = [];
-  for (const [name, element, staticChildren] of shapes) {
+  for (const [name, element] of shapes) {
     const valid = isValidElement(element);
     const hasPropKey = Object.keys(element.props).includes('key');
     const {type, key, props: {label, ref: observedRef, children}} = element;
-    const fields = [type, key, label, observedRef === ref ? 'first' : observedRef === null ? 'null' : 'absent', staticChildren ? children[0] : children];
-    assert.ok(await accepts(name, fields, valid, hasPropKey), `Element record trace rejected: ${JSON.stringify({name, fields, valid})}`);
-    assert.equal(await accepts(name, fields, !valid, hasPropKey), false);
-    assert.equal(await accepts(name, fields, valid, !hasPropKey), false);
-    observations.push({name, fields, valid});
+    const childIsArray = Array.isArray(children);
+    const fields = [type, key, label, observedRef === ref ? 'first' : observedRef === null ? 'null' : 'absent', childIsArray ? children[0] : children];
+    assert.ok(await accepts(name, fields, valid, hasPropKey, childIsArray), `Element record trace rejected: ${JSON.stringify({name, fields, valid})}`);
+    assert.equal(await accepts(name, fields, !valid, hasPropKey, childIsArray), false);
+    assert.equal(await accepts(name, fields, valid, !hasPropKey, childIsArray), false);
+    assert.equal(await accepts(name, fields, valid, hasPropKey, !childIsArray), false);
+    observations.push({name, fields, valid, childIsArray});
   }
   return observations;
 }

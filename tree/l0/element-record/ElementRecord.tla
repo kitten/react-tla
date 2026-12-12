@@ -7,7 +7,7 @@ vars == <<left, observed, result>>
 
 Make(kind, key, label, ref, child) ==
   [type |-> kind, key |-> key, label |-> label, ref |-> ref,
-   child |-> child, hasPropKey |-> FALSE, tag |-> "element"]
+   child |-> child, childIsArray |-> FALSE, hasPropKey |-> FALSE, tag |-> "element"]
 
 Create(kind, key, label, ref, configChild, argChild) ==
   Make(kind, ToString(key), label, ref, IF argChild = "absent" THEN configChild ELSE argChild)
@@ -25,6 +25,7 @@ Examples ==
   [ create |-> Create("span", 7, "keep", "first", "config", "argument"),
     jsxKey |-> JSX("span", "arg", "spread", "keep", "first", "config"),
     jsxArgument |-> JSX("span", "arg", "absent", "keep", "first", "config"),
+    jsxStatic |-> [JSX("span", "arg", "absent", "keep", "first", "config") EXCEPT !.childIsArray = TRUE],
     clone |-> Clone(Source, "new", "changed", "absent", "replacement"),
     cloneNullRef |-> Clone(Source, "absent", "absent", "null", "absent"),
     ordinary |-> [Source EXCEPT !.tag = "object"] ]
@@ -32,6 +33,7 @@ Expected ==
   [ create |-> <<"span", "7", "keep", "first", "argument">>,
     jsxKey |-> <<"span", "spread", "keep", "first", "config">>,
     jsxArgument |-> <<"span", "arg", "keep", "first", "config">>,
+    jsxStatic |-> <<"span", "arg", "keep", "first", "config">>,
     clone |-> <<"span", "new", "changed", "first", "replacement">>,
     cloneNullRef |-> <<"span", "old", "keep", "null", "original">>,
     ordinary |-> <<"span", "old", "keep", "first", "original">> ]
@@ -44,9 +46,10 @@ Next == /\ left > 0 /\ left' = left - 1
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0326#b1
-Construction == observed \in {"create", "jsxKey", "jsxArgument"} =>
+Construction == observed \in {"create", "jsxKey", "jsxArgument", "jsxStatic"} =>
   /\ Fields(result) = Expected[observed]
   /\ ~result.hasPropKey
+  /\ result.childIsArray = (observed = "jsxStatic")
 
 \* @ref LLP 0326#b2
 Cloning == observed \in {"clone", "cloneNullRef"} => Fields(result) = Expected[observed]

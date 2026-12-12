@@ -18,7 +18,8 @@ element record has been constructed.
 An explicit child argument replaces the children prop. In the
 checked JSX profile, a spread key overrides the separate key
 argument. The runtime removes the reserved key from the props
-projection.
+projection. The static JSX entry preserves the configured singleton
+array instead of exposing its child as a scalar.
 
 TLA tree/l0/element-record/ElementRecord.tla#Construction
 
@@ -70,5 +71,6 @@ arbitrary property descriptors, and server JSX are outside the checks.
 ## Verification and completion
 
 Check both configurations, the zero-budget caller and the mutants.
-Replay the six shapes, the static-child JSX entry and the development
-entry where it is implemented. The replay rejects the opposite brand and the opposite enumerable key bit.
+Replay the seven shapes and the development entry where it is
+implemented. The replay rejects flipped brand, enumerable-key and
+array-shape observations.

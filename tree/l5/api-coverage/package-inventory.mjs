@@ -16,13 +16,15 @@ export function packageInventory() {
   const files = git(['ls-tree', '-r', '--name-only', pin, 'packages', 'compiler/packages']).trim().split('\n');
   const workspaceManifests = files.filter(path => /^(?:compiler\/)?packages\/[^/]+\/package\.json$/.test(path));
   const rollup = source('scripts/rollup/bundles.js');
-  const entries = [...new Set([...rollup.matchAll(/^\s+entry: '([^']+)'/gm)].map(([, entry]) => entry))].sort();
-  assert.ok(entries.length, 'Pinned Rollup entry inventory is empty');
+  const declarations = [...rollup.matchAll(/^\s*entry:\s*'([^']+)'/gm)];
+  assert.ok(declarations.length, 'Pinned Rollup entry inventory is empty');
+  assert.equal(declarations.length, [...rollup.matchAll(/^\s*entry:/gm)].length, 'Unparsed Rollup entry');
+  const entries = [...new Set(declarations.map(([, entry]) => entry))].sort();
   const packages = workspaceManifests.map(path => {
     const dir = path.slice(0, -'/package.json'.length);
     const manifest = JSON.parse(source(path));
     const packageDir = dir.split('/').at(-1);
-    const wrappers = /^(?:(?:npm\/)?shim\/|npm\/)?[^/]+\.[cm]?[jt]sx?$/;
+    const wrappers = /^(?:npm\/(?:[^/]+\/)*|shim\/)?[^/]+\.[cm]?[jt]sx?$/;
     const sourceEntries = files.filter(file => file.startsWith(dir + '/')
       && wrappers.test(file.slice(dir.length + 1))
       && !/\.(?:test|config)\.[cm]?[jt]sx?$/.test(file));

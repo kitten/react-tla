@@ -93554,7 +93554,8 @@
             "first",
             "argument"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "jsxKey",
@@ -93565,7 +93566,8 @@
             "first",
             "config"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "jsxArgument",
@@ -93576,7 +93578,8 @@
             "first",
             "config"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "clone",
@@ -93587,7 +93590,8 @@
             "first",
             "replacement"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "cloneNullRef",
@@ -93598,7 +93602,8 @@
             "null",
             "original"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "ordinary",
@@ -93609,10 +93614,11 @@
             "first",
             "original"
           ],
-          "valid": false
+          "valid": false,
+          "childIsArray": false
         },
         {
-          "name": "jsxArgument",
+          "name": "jsxStatic",
           "fields": [
             "span",
             "arg",
@@ -93620,7 +93626,8 @@
             "first",
             "config"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": true
         }
       ]
     },
@@ -184863,7 +184870,8 @@
             "first",
             "argument"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "jsxKey",
@@ -184874,7 +184882,8 @@
             "first",
             "config"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "jsxArgument",
@@ -184885,7 +184894,8 @@
             "first",
             "config"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "clone",
@@ -184896,7 +184906,8 @@
             "first",
             "replacement"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "cloneNullRef",
@@ -184907,7 +184918,8 @@
             "null",
             "original"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": false
         },
         {
           "name": "ordinary",
@@ -184918,10 +184930,11 @@
             "first",
             "original"
           ],
-          "valid": false
+          "valid": false,
+          "childIsArray": false
         },
         {
-          "name": "jsxArgument",
+          "name": "jsxStatic",
           "fields": [
             "span",
             "arg",
@@ -184929,7 +184942,8 @@
             "first",
             "config"
           ],
-          "valid": true
+          "valid": true,
+          "childIsArray": true
         }
       ]
     },
