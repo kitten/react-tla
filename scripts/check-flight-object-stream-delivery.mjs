@@ -8,6 +8,7 @@ import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadPinnedFlight, loadProductionFlight, until } from './flight-production-replay.mjs';
+import { scan } from './flight-object-stream-rows.mjs';
 
 const [artifacts, mode] = process.argv.slice(2);
 const requireTiming = mode === '--development-timing';
@@ -20,39 +21,6 @@ const text = 'ready:🍐\n';
 const view = () => Uint8Array.of(58, 10, 0, 128, 255);
 const blobContents = Uint8Array.of(255, 0, 10, 58);
 const head = () => ({ blob: new Blob([blobContents], { type: 'text/x-object-stream' }), view: view() });
-
-// Only the admitted row alphabet. An incomplete final row is not emitted.
-function scan(wire) {
-  const rows = [];
-  let offset = 0;
-  while (offset < wire.length) {
-    const colon = wire.indexOf(58, offset);
-    if (colon === -1 || colon+1 === wire.length) break;
-    const hex = wire.toString('ascii', offset, colon);
-    assert.match(hex, /^[0-9a-f]*$/);
-    if (!hex) assert(dev && wire[colon+1] === 78, 'development time origin');
-    const tag = String.fromCharCode(wire[colon+1]);
-    let end;
-    let payload;
-    if (tag === 'T' || tag === 'o') {
-      const comma = wire.indexOf(44, colon+2);
-      if (comma < 0) break;
-      const length = wire.toString('ascii', colon+2, comma);
-      assert.match(length, /^[0-9a-f]+$/);
-      end = comma+1+parseInt(length, 16);
-      if (end > wire.length) break;
-      payload = wire.subarray(comma+1, end);
-    } else {
-      const newline = wire.indexOf(10, colon+1);
-      if (newline < 0) break;
-      end = newline+1;
-      payload = wire.toString('utf8', colon+1, newline);
-    }
-    rows.push({ id: hex, tag, payload, bytes: wire.subarray(offset, end) });
-    offset = end;
-  }
-  return { rows, offset };
-}
 
 async function capture(profile, order, highWaterMark) {
   const control = profile === 'control';
@@ -71,7 +39,7 @@ async function capture(profile, order, highWaterMark) {
   const authored = new ReadableStream({
     async pull(controller) {
       if ((order === 'before-successor' && i === 1) || (order === 'before-C' && i === 2) || order === i) {
-        await until(() => scan(Buffer.concat(chunks)).rows.some(row => row.tag === '['), 'await Blob row before next producer read');
+        await until(() => scan(Buffer.concat(chunks), dev).rows.some(row => row.tag === '['), 'await Blob row before next producer read');
       }
       if (i < values.length) controller.enqueue(values[i++]);
       else controller.close();
@@ -92,7 +60,7 @@ async function capture(profile, order, highWaterMark) {
   await finish;
   assert.equal(dev ? pressure : drains > 0, highWaterMark === 1, `${profile} ${order} Writable pressure`);
   const wire = Buffer.concat(chunks);
-  const { rows, offset } = scan(wire);
+  const { rows, offset } = scan(wire, dev);
   assert.equal(offset, wire.length);
   const [start, root] = dev ? rows.slice(1) : rows;
   if (dev) {
