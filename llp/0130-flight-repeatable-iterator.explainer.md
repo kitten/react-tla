@@ -212,11 +212,10 @@ Under eventual successful generator, Blob read and retry,
 write/drain, full stable FIFO delivery and writer initialization
 service, require root observation and each reader's own demand,
 subscription and observation through t to obtain both full
-designated prefixes. For every admitted completing execution
-these prefixes reproduce the same authored sequence and explicit
-return, with the same cross-reader identity relation at their
-corresponding reference sites. Any serviced extras are
-done/undefined. Compare neither numeric IDs nor the timing of
+designated prefixes. The proposed comparison requires those prefixes to reproduce the
+authored sequence and explicit return and retain the cross-reader
+identity relation at corresponding sites. Serviced extras would be
+compared as done/undefined. Compare neither numeric IDs nor the timing of
 assignments, wakes or observations. No assumption that every
 abstract interleaving is reachable, or that every execution
 supplies that service, is needed. [LLP 0141](0141-flight-observation-service.explainer.md)
@@ -275,8 +274,9 @@ Every empty length definition has its referring model as a later nonempty
 successor, and every empty direct item has at least E. Apply LLP 0100 to
 the whole ordered word under stable full FIFO delivery, including a cut
 just after an empty length field's comma. E dispatch needs its own newline,
-not EOF. Thus complete receipt dispatches X, root, the n item blocks and
-E in that order for every admitted partition. End on the server is neither
+not EOF. The proposed framing transfer requires complete receipt to dispatch
+X, root, the item blocks and E in that order. LLP 0277 checks the
+three exact complete words; transfer to the general family remains open. End on the server is neither
 receipt nor readiness. Normal EOF may follow complete receipt but is not
 needed for it.
 

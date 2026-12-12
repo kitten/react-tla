@@ -168,11 +168,10 @@ demand or service guarantee.
 ## Boundary contract
 
 Fix the Q18 pin and binding/mode, a successful family input as in B1,
-and the transport, task and consumer premises in B2–B4. The two
-prefix invariants hold together by induction because each delivery,
-effect or read projects to certified local steps or stutters. The
-completed projection is therefore the same for any two admitted
-schedules of that input, including differing producer words. This is
+and the transport, task and consumer premises in B2–B4. The proposed product projects each delivery, effect or read to a
+local step or stutter. Its open correspondence requires the completed
+projection to agree across admitted schedules, including differing
+producer words. This is
 not an interchangeability claim between default and BYOB read results
 as individual records, or between this object stream and an iterator.
 
@@ -192,17 +191,16 @@ as individual records, or between this object stream and an iterator.
 
 ## Invariants
 
-No new checked invariants. The joint result is a prose refinement using
-the existing paired byte, framing, writer and sequence models separately.
+No new checked invariants. The prose explains the proposed joint refinement. The existing
+paired byte, framing, writer and sequence models check their own profiles.
 
 ## Model
 
 For byte safety the offset and queue invariant summarize any finite word.
 For object safety the next-ready owner rule summarizes the published
-prefix. Projecting onto each rule and interleaving their local steps is
-a justified reduction of product prefix safety, not a cutoff for finding
-producer words or proving real service. Q48's fixture constants affect
-only the bounded checks, not these inductions. An adjacent-swap reduction
+prefix. Projecting onto each rule and interleaving local steps is a candidate
+reduction of product prefix safety. General producer words and concrete
+service remain open. The checks use the Q48 fixture constants. An adjacent-swap reduction
 of general publication orders would still need proved connectivity of
 reachable orders and observation-preserving swaps that respect ownership,
 installation and service.

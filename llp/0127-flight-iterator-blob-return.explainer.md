@@ -123,7 +123,7 @@ capacity cut, with no debit for the sentinel. Prefix submission,
 Node staging and final flush preserve the word as in LLP 0126.
 Zero debt permits normal end with an active destination, but
 does not establish receipt. Under full retained, stable, in-order
-byte delivery, LLP 0100 identifies the frames for every partition.
+byte delivery, LLP 0100 explains the proposed framing transfer across partitions.
 Each empty definition has its referencing model later (`b` for
 an empty part); an empty direct yield still has `C`. The next
 nonempty input dispatches the zero-length frame without taking
@@ -191,8 +191,8 @@ Assume serviced generator outcomes, reads and task retries,
 delivery without reentrant parser dispatch, retained response
 and stable input, successful initialization and returning wake
 listeners, and eventual service of issued subscriptions and
-observations. With demand and service through `n+1`, LLP 0110
-gives the full observed prefix for each completing execution.
+observations. With demand and service through `n+1`, the proposed transfer uses
+LLP 0110 to characterize the full observed prefix.
 Without that demand, its indexed ready and observed prefixes
 remain distinct. EOF supplies neither a value nor a demand.
 
@@ -232,8 +232,8 @@ remain distinct. EOF supplies neither a value nor a demand.
 Only the local terminal owns the return. Every replacement-style
 definition installs before lookup. The late-capable Blob input
 grants via an ordinary recipe without changing slot ownership.
-Every demanded result has its own fixed done flag and authored
-projection under successful service.
+The open service correspondence requires each demanded result to
+retain its own done flag and authored projection.
 
 ## Model
 

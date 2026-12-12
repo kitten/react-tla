@@ -199,8 +199,9 @@ the equality derivation:
 After the last required primary commit, no fallback node or fallback
 text remains under the container, each primary contributes exactly
 one span, and no pending work can change an observed field with these
-inputs. Applying B3 gives equal observations irrespective of retry
-or reveal order on this admitted path. The separate `CommitHistory`
+inputs. The two pinned R-088 replay orders give equal sampled observations.
+The proposed source lift uses B3 and the commit correspondence to
+explain the same comparison across other retry or reveal orders. The separate `CommitHistory`
 control writes reveal position from a layout effect to retained state
 and reads that state into `output` text. Even though its initial state
 agrees, this input is neither a constant nor a congruent decoded read.

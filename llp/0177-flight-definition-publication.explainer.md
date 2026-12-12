@@ -211,11 +211,11 @@ for equality and against `next`, so the renaming is safe.
    and `Universe` takes every order, cut and completion prefix. The
    projected `s'` has at most four IDs and is within `Bounded`.
 
-The candidate reduction in  would extend the checked step beyond its finite universe to arbitrary sizes, every number of walks
+The candidate reduction above would extend the checked step beyond
+its finite universe to arbitrary sizes, every number of walks
 and every queue length. The argument depends on the operator text. A
-changed operator needs a new argument. With the initial state of the
-pinned request, `RealInit`, which is in the universe, induction on
-steps gives both invariants on every run of the model.
+changed operator needs a new argument. Starting at `RealInit`, the proposed induction would require
+preservation of both invariants on every model step.
 
 ### B5: The completion premise comes from transport and framing
 

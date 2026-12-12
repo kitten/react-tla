@@ -141,19 +141,17 @@ is used as an implementation-wide readiness or lifecycle theorem.
 
 ## Model
 
-### Prefix proof for arbitrary finite n
+### Proposed prefix extension beyond the checked lengths
 
 In each schedule maintain that the ready set only grows and that the log
 of length k consists exactly of the first k pairs `(i, C(i))`, all of
 whose ordinals are ready. The empty log satisfies the invariant. A
 readiness grant leaves the log unchanged and cannot invalidate an old
 entry. A publication takes only the next owner k+1, requires it to be
-ready, and appends its certified value. Thus the invariant holds by
-induction, including through stuttering. The terminal can appear only
-as the last entry and that entry is unique. At completion k = n+1, so
-both schedules have the full certified log. Projecting to items and
-terminal gives the same observation. This proof does not infer C from a
-run's final output or derive it from schedule independence of readiness.
+ready, and appends its certified value. These cases explain the proposed prefix invariant, including through
+stuttering. The target at completion is the full certified log with
+one terminal as its last entry, which would yield equal projections.
+The proposal fixes C independently of either run's output.
 
 ### Abstract adapter from LLP 0100
 
@@ -188,8 +186,8 @@ references keep their existing names and each fresh reference extends
 the run's naming with its unused site-slot name. Freshness makes the
 extension injective and stable. Thus equal names are exactly equal
 allocations within a run, for the entire committed observation, not
-just within each result. All commits, including those in runs that
-stall, agree with the normal form after naming.
+just within each result. The proposed adapter correspondence requires commits, including in
+stalled runs, to agree with the named normal form.
 
 Define C(i) by applying the fixed ordinal projection to the normal
 form of its designated site. Completed occurrences and commits can
@@ -198,11 +196,9 @@ committed sites, so every newly ready ordinal has C(i) under the same
 naming as previously ready ordinals. In particular, a grant cannot
 split a shared identity or merge distinct identities across earlier
 and later items, nested fields or the terminal. Publish only the next
-ready ordinal, using that stable projection. The prefix proof now
-applies, and two completing runs have the same whole observation up
-to allocation renaming. This derives the certificate from the graph
-and local contracts, not by comparing the runs or assuming that their
-final logs agree.
+ready ordinal, using that stable projection. The open extension would combine the proposed prefix and adapter
+conditions to compare whole observations up to allocation renaming.
+The graph and local contracts determine the candidate certificate.
 
 For completion, consider the dependency closure of the designated
 sites. Once the required occurrences arrive, a remaining site of

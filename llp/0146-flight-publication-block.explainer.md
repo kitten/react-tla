@@ -158,11 +158,11 @@ stop, hint rows can fall between two entries of `B` on the wire, and
 the owner can be submitted while a hint row is still queued (Model).
 
 **Client completion.** Each entry of `B` is a row with a hex ID and a
-colon before its tag, so its first byte is never its last byte. A
-newline row completes at its LF, and a length row at its last body
-byte, which is after its first byte (LLP 0143 B6). So, in every byte
-partition of the accepted bytes, the client completes `e1..ek` in
-push order. In particular each definition completes before the owner.
+colon before its tag, so its first byte is never its last byte. A newline row completes at its LF. A nonempty length row completes
+at its last body byte, and an empty length row uses the successor-byte
+condition below. The open byte-to-row correspondence of LLP 0143 B6
+would transfer push order to client completions across partitions,
+including completion of each definition before its owner.
 
 **Definitions before the owner.** Under premise 5 no row before a
 definition refers to its ID. So when a definition row completes, its
