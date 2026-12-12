@@ -19,11 +19,7 @@ input. This is the Q60 test for the content dimension only.
 
 Keep two results apart:
 
-- **Conditional abstract guarantee.** B6 checks one lockstep step from
-  every state of a local universe and lifts it to every size, every set
-  of opaque contents and every injective per-kind renaming of the
-  abstract model. B3 and B4 then hold in every reachable state of the
-  model. The lift has stated hand items, as LLP
+- **Checked abstract step and proposed reduction.** B6 checks one step in the finite local universe and explains the proposed extension to larger lockstep states and other injective per-kind renamings, as LLP
   [0166](0166-flight-inline-date-composition.explainer.md) B3 does.
 - **Source transfer.** Open. B1 and B2 are prose premises from indexed
   citations. No refinement mapping or trace validation relates the
@@ -249,15 +245,12 @@ The following maps keep the violation in the universe:
    remain valid.
 
 Each map keeps the label, the kinds and the equality pattern that the
-step reads. So a violation at any size gives one in the universe, which
-the step check rules out. By induction on the length of the schedule,
-`WellFormed`, `GuardsAgree` and `Lockstep` hold in every reachable
-lockstep state of the model. `Done` reads only content-free fields, and
+step reads. For the proposed induction to transfer `WellFormed`, `GuardsAgree` and `Lockstep` to arbitrary schedules, these maps would have to preserve counterexamples outside the checked universe. `Done` reads only content-free fields, and
 `Expect` and the decoded values are renamed slot by slot by the same
 injective map, so `ViolationPreserved` follows slot by slot.
 `DistinguishPreserved` is the injectivity of `h`.
 
-This is a Q60 argument for this abstract content obligation only. Item 1
+This is a candidate Q60 reduction for the abstract content obligation. The general lift remains open. Item 1
 uses the symmetry fact, and items 1 to 6 are hand readings of the model
 text. It is not a source refinement, not a cutoff for completed
 agreement (B5) and not a cutoff for any family shape.
@@ -400,8 +393,7 @@ Keep three results apart.
    The script runs the three profiles, the step check of B6, the
    witnesses, the fault controls, the reduction controls and the benign
    action mutant with its control. `pnpm check` runs the main and alt
-   profiles, the step check and the repository mutants. With the hand
-   items of B6, B3 and B4 hold for the abstract model at every size.
+   profiles, the step check and the repository mutants. B3 and B4 are checked at the configured profiles, including the finite local step universe in B6.
 2. **Finite regression.** B5 at the three profiles. It has no Q60
    argument.
 3. **Source transfer.** Open. B1 and B2 with the cited LLPs and

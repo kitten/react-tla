@@ -714,8 +714,7 @@ that resolves a reserved record cell. The four controls above are
 faults with the property `SInd`. The script runs the step check and the
 reachable-state check on four profiles, and the A5 control.
 
-**Limits.** The induction covers only the certificate. B13 carries its
-safety invariants to the concrete `SplitSpec`. It covers no call past
+**Limits.** B12 explains certificate safety. B13 describes the proposed transfer to concrete `SplitSpec`. It covers no call past
 `M + 1` and no repeated, aliased, nested or cyclic record. It does not
 model callback delivery. It gives no Q60 cutoff.
 
@@ -752,11 +751,10 @@ chunk or `Chunks(k)` of one regular entry, and `EntryWord(a, b)` is
   cell `c > cw` has row `0`, is pending and has no value;
   `wst ≠ "missing"`, and `wst = "none"` exactly when `m < Writer`.
 
-**R1⁻ and R2.** Lemma W of LLP 0155 B16 gives them for every step of the
-loop model `Next` of `FlightIteratorHintsFlush`, with any word. A
+**R1⁻ and R2.** The candidate word relation in LLP 0155 B16 supplies the proposed initial and step cases for the loop model. A
 `SplitNext` step is a `Next` step with more conjuncts (`JobNext` and
 `SClientStep`), or a consumer step that keeps every variable of the
-loop model. So R1⁻ and R2 hold in every reachable state. The job
+loop model. This restriction of steps is what the proposed R1⁻ and R2 preservation would use. The job
 clauses: the first push of a record job takes `reg` to `JobStart[1]`,
 and the push of the writer row takes `reg` to `Writer`. Before it,
 `N ≤ reg` (R1⁻), so after it `N` is below the new `reg`. Inside a job
@@ -859,9 +857,7 @@ and `C`. No return pair exists. In T4, `GT` gives that every row is
 read, so `wi = NItems`, `W` is read, `wch ≠ "none"` (A4) and
 `wch ∈ {"resolved", "init"}` (`SWriterReady`). `SReservation` gives
 `Len(cells) = NItems` with each cell resolved or initialized. This is
-the body of `SDrained`. Item 1 follows by the method with `μ` under
-`STransport`. Item 2 follows with `ν` of LLP 0153 B14 under
-`SCalls ∧ SHandlers`. At its end `tc` is initialized, so
+the body of `SDrained`. The proposed certificate argument uses `μ` under `STransport` for item 1 and `ν` under `SCalls ∧ SHandlers` for item 2. At its end `tc` is initialized, so
 `wch = "init"` (`SWriterReady`). With `GT` this is the body of
 `STerminates`. No return definition is owed. The argument that each of the
 three obligations is needed is that of LLP 0153 B14.
@@ -873,8 +869,7 @@ conjunct `SClientStep` can always be met, because each case of
 `SAbsorb` and of `Settle` can be met. No read waits for a client, so
 `SLift(Read)` is enabled exactly when `rd < Len(wire)` (C1 with R2).
 `InJob` is `InBlock ∨ reg = Writer`, and every job ends at or before
-`Done = NReg`. So a behaviour of `SServiceSpec` reaches
-`GC = closed ∧ rd = Len(wire)`, and `GC` is stable.
+`Done = NReg`. The proposed progress argument targets stable `GC = closed ∧ rd = Len(wire)`.
 
 At `GC`, `fl = "idle"` gives `sub = ⟨⟩`, `closed` gives `N = Done`
 (R1⁻) and R2 gives `m = N`. So the image has `YClosed`, every row read,
@@ -883,14 +878,11 @@ At `GC`, `fl = "idle"` gives `sub = ⟨⟩`, `closed` gives `N = Done`
 image, and T3 makes the guards of the four transport actions false on
 the image in every later state.
 
-Item 3: `SServiceSpec` reaches `GC`, which gives `RSMDrained`.
-`RS!SSpec` is `RSRefines`, and the transport guards are false on the
-image from `GC` on, so `RSMTransport` holds. `Want` is not used.
+Item 3 would use progress to `GC` for `RSMDrained`, and `RSRefines` plus disabled image guards after `GC` for `RSMTransport`. This proposed argument does not use `Want`.
 Item 4: as in LLP 0153 B14 with `ν'`, under `SCallsC ∧ SHandlersC`. At
 the end every cell is initialized and `cr = NItems + 1`, so the image
 has `wch = "init"` (`RSMWriterReady`) and is the body of
-`STerminates`. The guards of the call and attachment actions are false
-on the image from there, so `RSMFair` holds. Item 5: as in LLP 0153
+`STerminates`. The disabled call and attachment guards at that goal are the proposed basis for transferring `RSMFair`. Item 5: as in LLP 0153
 B14. `cr ≤ Want < NItems + 1`, so the image never has
 `ri = NItems + 1`. The guard of `SDemand` or `SDemandDone` stays true on
 the image, so `RS!SCalls` fails in the checked reading.

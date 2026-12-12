@@ -56,11 +56,11 @@ runtime, failure, security or malformed-input case.
 
 ## Closure status
 
-- **Checked rule.** LLP 0166 B2, Couple and EnabledAgree, for `MB1YT`
-  in the abstract model, at every `N`, `S` and `W ≥ 1` by the inductive
-  step and the Q60 argument of LLP 0166 B3. Two parts of that argument
-  are hand readings of the model text: the field frame of each action,
-  and that no guard reads `serializedSize`.
+- **Checked step.** LLP 0166 B2 checks Couple and EnabledAgree for
+  `MB1YT` in the finite abstract step universe. LLP 0166 B3 explains
+  the candidate Q60 reduction to this universe, including each
+  action's field frame and the absence of guards reading
+  `serializedSize`. The general lift remains open.
 - **Regressions only.** Completed and NoEarlyClose at the two fixed
   sizes.
 - **Not closed.** Base agreement across schedules, Date identity at

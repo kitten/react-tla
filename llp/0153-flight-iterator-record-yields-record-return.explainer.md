@@ -894,8 +894,7 @@ step check, and `SInd` and `SIndListenerLaw` on the reachable states,
 on the four profiles of B11, and the control of A5. The `text`
 section runs them on the text profile of LLP 0154.
 
-**Limits.** The induction covers only the certificate. B13 carries its
-safety invariants to the concrete `SplitSpec`. It says nothing about
+**Limits.** B12 explains certificate safety. B13 describes the proposed transfer to concrete `SplitSpec`. It says nothing about
 `STerminates`, `SDrained` or other liveness. B14 gives a prose argument for these. B13 covers no
 call past `M + 1` and no repeated, aliased, nested or cyclic record,
 and it does not model callback delivery. It gives no Q60 cutoff: it
@@ -1197,11 +1196,9 @@ and let `GT` be `closed ∧ rd = Len(wire)`.
   `c ≤ wi` is resolved or initialized. This is the body of `SDrained`.
 
 **Item 1.** `STransport` is weak fairness of the four actions of T2.
-By the method with `μ`, `STransportSpec` reaches `GT`, and T4 gives the
-body of `SDrained` there. No call or attachment is assumed.
+The measure `μ` explains the proposed progress from `STransportSpec` to `GT`, where T4 identifies the `SDrained` goal. No call or attachment is assumed.
 
-**Item 2.** By item 1 a behaviour of `SFullSpec` reaches `GT`, and by
-T3 only `SDemand`, `SDemandDone`, `SAttach(c)` and `SAttachDone` steps
+**Item 2.** Assuming the progress to `GT` in item 1, T3 leaves only `SDemand`, `SDemandDone`, `SAttach(c)` and `SAttachDone` steps
 change the state after that. Let
 `ν = (NItems + 1 − ri) + |{c ∈ 1 … NItems : cells[c].st ≠ "init"}| +
 (IF tc.st = "init" THEN 0 ELSE 1)`. After `GT`, `wi = NItems`, so no
@@ -1219,11 +1216,8 @@ resolved while `ri ≤ NItems`, and resolved or initialized after that
 
 Each of these steps decreases `ν` by one, and their guards read only
 `ri`, `cells` and `tc`. The pending branches of `SAttach(c)` and
-`SAttachDone` cannot run after `GT`. By the method with `ν` and
-`SCalls ∧ SHandlers`, a state comes where `ri = NItems + 1`, every item
-cell is initialized and `tc` is initialized. There `SWriterReady` gives
-`wch = "init"`, and T4 gives the return definitions. With `GT` this is
-the body of `STerminates`.
+`SAttachDone` cannot run after `GT`. The proposed progress argument uses `ν` and `SCalls ∧ SHandlers` to target `ri = NItems + 1` with every item cell and `tc` initialized. There `SWriterReady` gives
+`wch = "init"`, and T4 gives the return definitions. Together with `GT`, those conditions identify the proposed `STerminates` goal.
 
 **Schedules illustrated by the finite fairness controls.** Without
 `STransport`: make every call, then a `then` on every called cell, then
@@ -1325,12 +1319,10 @@ premise of B13 that some concrete step is enabled when an image action
 is enabled. Part b does not use that premise. It uses the eventual
 disablement at `GC`.
 
-**Item 3.** C3 to C6 use only `Service`. So `SServiceSpec` reaches `GC`,
-and the image of `GC` gives `QSMDrained`. For `QSMTransport`:
+**Item 3.** C3 to C6 use only `Service`. The proposed argument targets progress from `SServiceSpec` to `GC`, whose image supplies the `QSMDrained` goal. For `QSMTransport`:
 `QS!SSpec` is `QSRefines` (B13). For each of the four transport
 actions, the guard is false on the image from `GC` on, so its `ENABLED`
-is false in both readings, and its weak fairness holds. `Want` is not
-used, so this holds for every `Want`.
+is false in both readings, which explains the proposed weak-fairness transfer without using `Want`.
 
 **Item 4.** Let `Want = NItems + 1`. After `GC`, no `Read` runs, so only
 `SCall` and `SThen(c)` change `cl` and `cr` (C0). At `GC`,
@@ -1346,11 +1338,9 @@ step decreases `ν'` by one. `SHandlersC` has a conjunct for each
 SHandlersC`, a state comes with `cr = NItems + 1` and every cell
 initialized. Its image has `ri = NItems + 1`, every item cell and the
 terminal cell initialized, `wch = "init"` (`QSMWriterReady`) and the
-image of `GC`. This is the body of `STerminates`, so `QSMTerminates`
-holds. In that state and after it, the guards of `SDemand`,
+image of `GC`. These conditions identify the target state for `QSMTerminates`. In that state and after it, the guards of `SDemand`,
 `SDemandDone`, `SAttach(c)` and `SAttachDone` are false on the image:
-`ri = NItems + 1`, and each `CASE` has only its `OTHER` branch. With
-item 3, each conjunct of `QS!SFullSpec` holds, so `QSMFair` holds.
+`ri = NItems + 1`, and each `CASE` has only its `OTHER` branch. The proposed `QSMFair` transfer combines these guard conditions with the transport obligation in item 3.
 
 **Item 5: lower `Want`.** With `Want ≤ NItems`, `cr ≤ Want < NItems + 1`
 in every state. So the image never has `ri = NItems + 1`, and

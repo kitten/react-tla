@@ -1299,8 +1299,7 @@ this for host read code.
    for `M`, with those of LLP 0157 B8 for `X` fields and of LLP 0158
    B9 for Blob work. None of them reads the key set. Only the hint
    loop of a flush reads the hint queue, and that loop is code of
-   both builds. So `J` holds after every step of `BH`, and the
-   consequences of B12 hold for `BH`: the flag adds no ID, pending
+   both builds. These step cases explain the proposed preservation of `J` and the intended transfer of B12 to `BH`: the flag adds no ID, pending
    unit, row, wait or service dependency, both builds queue the same
    hint rows, and the client gets the same word. On the client the tag
    `H` is not a ledger tag, and by KH3 no hint string is `$y`.
@@ -1325,10 +1324,9 @@ this for host read code.
    an item or done job, a Blob read step or a Blob batch) pushes the
    rows of the same job of `B`, with the IDs and units that the
    counters give at its start. A flush moves rows and debits units. It
-   does not change what a job pushes. The base facts that this section
-   uses hold for every order of jobs and every flush cut: B3–B5 and
+   does not change what a job pushes. The proposed transfer across job orders and flush cuts uses these base cases: B3–B5 and
    B10 for `M`, LLP 0157 B3 for `X` fields and LLP 0158 B5 for Blob
-   work. So they hold for `BH` with the same results: the ID bound
+   work. The preservation obligation for `BH` includes the ID bound
    (`AM`, or `AB` for `MB`), the lifetime pending count, no early
    close, the blocks and their projections, and the empty successors.
    The hints add no ID, no pending unit, no import row and no regular
@@ -1571,8 +1569,7 @@ and LLP 0158 B1–B9.
    the hint key set in J5, and the other steps of `BH` are the steps
    of LLP 0158 B9 by LLP 0158 B12 item 7, B13 and B14 item 6, and the
    steps of LLP 0157 B8 by LLP 0157 B12 item 5. None of them reads the
-   key set. So `J` holds after every step of `BH`, and the
-   consequences of B12 hold.
+   key set. The proposed transfer of B12 to `BH` relies on preserving `J` in those cases.
 3. **The inventory.** With one field the joined program of KH3 is
    `d(1,1), …, d(1,k1)`, and `Hcert` is the certificate of LLP 0142
    B2 for that list. The clause of B13 step 2 about the calls of a
@@ -1583,11 +1580,9 @@ and LLP 0158 B1–B9.
    the rows of the same job of `B`. The later jobs are the item and
    done jobs of the one handle, the retry of `u` with W13, the Blob
    read steps and batches, and for `MB1+` the Promise batches of the
-   ordinary part. The base facts hold for every order of jobs and
-   every flush cut: LLP 0158 B5 by its B12 item 4, its B13 (the
+   ordinary part. The proposed transfer across job orders and flush cuts uses these base cases: LLP 0158 B5 by its B12 item 4, its B13 (the
    counts sum over the leaves of the return) and its B14 item 3, and
-   LLP 0157 B3 by its B12 item 2. So they hold for `BH` with the same
-   results: the bound `AB`, or `AX` with no Blob leaf, the lifetime
+   LLP 0157 B3 by its B12 item 2. The preservation obligation for `BH` includes the bound `AB`, or `AX` with no Blob leaf, the lifetime
    pending count, no early close, the blocks and their projections,
    and the empty successors.
 4. **Framing.** Step 4 of B14 holds as stated. It names no second
@@ -1615,8 +1610,7 @@ and LLP 0158 B1–B9.
    LLP 0157 B5 by its B12 item 3 for `MX1`, and LLP 0158 B7 by its
    B12 item 6, B13 and B14 item 5. Service is that of the base
    (LLP 0157 B6 or LLP 0158 B8), with step 5 for close.
-8. **The dispatch list.** The client dispatches exactly `Hcert`, once
-   each and in order, as in B14 step 8. ∎
+8. **The dispatch list.** The dispatch correspondence to establish is exactly one dispatch per `Hcert` entry in order, using the cases of B14 step 8.
 
 **Host effects and Q61.** As in B14, this section makes no claim
 about what a host does with a dispatch.
@@ -1761,8 +1755,7 @@ facts of B14 and B15 for `B0`.
    base class (B12, LLP 0157 B8, LLP 0158 B9, with the readings of B15
    step 2 for `MX1`, `MB1`, `MB1+` and W13). None of them reads the key
    set. Only the hint loop of a flush reads the hint queue, and that
-   loop is code of both builds. So `J` holds after every step of `BH`,
-   and the consequences of B12 hold: the flag adds no ID, pending
+   loop is code of both builds. These step cases explain the proposed preservation of `J` and the intended transfer of B12: the flag adds no ID, pending
    unit, row, wait or service dependency, both builds queue the same
    hint rows, and the client gets the same word. On the client the
    tag `H` is not a ledger tag, and by KH3 no hint string is `$y`.
@@ -1812,12 +1805,10 @@ facts of B14 and B15 for `B0`.
    with its retries of `q` and their nested list frames, an item or
    done job, a Blob read step and a Blob batch.
 
-   The base facts of LLP 0159 hold for every order of jobs, batch
-   composition, read completion order and flush cut: B3 uses only
+   The proposed transfer across job orders, batch compositions, read completion orders and flush cuts uses the cases of LLP 0159: B3 uses only
    O1–O4 of LLP 0158 B3, B5 gives the token sum under every
    interleaving and the debt terms at every job boundary, and B19
-   gives the tokens, IDs and debt and the publication facts P1–P3. So
-   they hold for `BH` with the same results: the bound `AR` of
+   gives the tokens, IDs and debt and the publication facts P1–P3. The preservation obligation for `BH` includes the bound `AR` of
    LLP 0159 B19, the lifetime pending count, no close while a Blob is
    read or a Promise is pending, the blocks and their projections, and
    the empty successors. The hints add no ID, no pending unit, no
@@ -1862,8 +1853,7 @@ facts of B14 and B15 for `B0`.
    `B`: LLP 0159 B7 with the additions of its B12–B14, B17 and B19,
    over the observation of `B0`. Service is that of LLP 0159 B8 and
    B19, with step 5 for close.
-8. **The dispatch list.** The client dispatches exactly `Hcert`, once
-   each and in order, as in B14 step 8. ∎
+8. **The dispatch list.** The dispatch correspondence to establish is exactly one dispatch per `Hcert` entry in order, using the cases of B14 step 8.
 
 **Disjointness.** The hint path and the new work share no state that
 either one decides on. The hint path reads the size of the abortable
@@ -2028,7 +2018,7 @@ slots.
    LLP 0159 B20: every completed run of `BH` has the certified
    observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17, B19 and B20.
-8. **The dispatch list.** As in B16 step 8. ∎
+8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B16 holds. In addition, the
 long-text step reads no state that the hint path writes (step 3), and
@@ -2178,7 +2168,7 @@ slots.
    (`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`),
    and a hint row reads, writes and registers on no chunk. So the run
    of `BH` and the client run of its re-split delete the same fields.
-8. **The dispatch list.** As in B16 step 8. ∎
+8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B17 holds. In addition, the
 `undefined` step reads no state that the hint path writes (step 3),
@@ -2330,7 +2320,7 @@ numbers.
    and a hint row reads, writes and registers on no chunk. So the run
    of `BH` and the client run of its re-split decode the same special
    numbers at the same slots.
-8. **The dispatch list.** As in B16 step 8. ∎
+8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B18 holds. In addition, the
 special-number step reads no state that the hint path writes (step 3),
@@ -2411,7 +2401,7 @@ members.
    by SameValue and each collection in the authored order and size. A
    hint row reads, writes and registers on no chunk, so the run of `BH`
    and the client run of its re-split construct the same collections.
-8. **The dispatch list.** As in B16 step 8. ∎
+8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B19 holds. The hint path reads
 and writes no list `E`, pair or row at `L`.
@@ -2523,7 +2513,7 @@ base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
    and a hint row reads, writes and registers on no chunk. So the run
    of `BH` and the client run of its re-split decode the same BigInts at
    the same slots.
-8. **The dispatch list.** As in B16 step 8. ∎
+8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B20 holds. In addition, the
 BigInt step reads no state that the hint path writes (step 3), and the
@@ -2611,7 +2601,7 @@ members.
    SameValue and each collection in the authored order and size. A
    hint row reads, writes and registers on no chunk, so the run of `BH`
    and the client run of its re-split construct the same collections.
-8. **The dispatch list.** As in B16 step 8. ∎
+8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B20 and B21 holds. The hint path
 reads and writes no list `E`, pair or row at `L`, and the BigInt step
@@ -2837,8 +2827,7 @@ B16–B23.
    The dirty references of each unit are the B36 union in both runs:
    one reserved ID or a Set of reserved IDs, which can hold 0. The
    only difference between the runs is the read-only return of each
-   hint completion. So `J` holds after every step of `BH`, and
-   `J1`–`J6` of B12 hold as B36 states them. The order of the dirty
+   hint completion. These cases explain the proposed preservation of `J`, with `J1`–`J6` read as in B36. The order of the dirty
    list and of a Set can differ between runs (B36), and no step reads
    it.
 3. **The inventory: sequence, charge and debt.** The hint path reads
@@ -2906,7 +2895,7 @@ B16–B23.
    Dates, modulo the renaming of IDs. This is completed agreement
    only. Liveness and reachability stay apart, as in B36.
 8. **The dispatch list.** As in B16 step 8: exactly `Hcert`, once
-   each, in order. ∎
+   each, in order.
 
 **Disjointness.** The hint path reads the size of the abortable set
 and the length of the pinged list, and writes the key set, the hint
@@ -4334,7 +4323,7 @@ unchanged. B32 adds no Date, Blob or other leaf.
      The debug loop then writes at least its first entry, `N`
      (LLP 0135 B2 item 2). Rows `m+1..|S|` stay at the head of the
      import queue, so a later flush writes them after `N`. No regular
-     or error row precedes `N` in either case. ∎
+     or error row precedes `N` in either case.
    - **Consequence.** `N` is the first non-import row on main. `N` is
      the first row on main exactly when `m = 0`. The pinned source
      does not fix `m`: it depends on the time of `pipe` against the
@@ -4964,7 +4953,7 @@ task-root pass reads no field, and its row walk visits the tree of
 `ri` (LLP 0126 B10 server item 2). The walk does not enter a Date
 (LLP 0159 B26, "Nested walk"), so no walk goes from a Date to another
 node. The trees of different handles are disjoint (B1 item 1, input
-item 2). ∎
+item 2).
 
 **B2 with Date slots.** At a Date `d` in slot `k` of a job of handle
 `i`, the walk takes the steps of LLP 0126 B10 server item 1. It calls
@@ -5020,9 +5009,7 @@ The authored slot keeps its Date (LLP 0126 B10 server item 4).
 dedupe key, so no walk hits it and no arm of B12 item 4 runs for it.
 With no alias, the only hits are `R` and each return root at its own
 ID, which take the current-root branch with no call, as B27 server
-item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. So `J1`–`J6`
-hold, the flag adds no ID, pending unit or row, and the client gets
-the word of the ledger-off build.
+item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. These cases explain the proposed transfer of `J1`–`J6` and the intended agreement with the ledger-off word, with no additional ID, pending unit or row.
 
 **Client.**
 
@@ -5509,7 +5496,7 @@ B37 adds no other premise.
   wrapper `{'': v}` and the tree of `v`, or the outline `u` of `ri`
   (B35). These trees are disjoint from the ordinary part (B10 item 3
   for the base), and the outcome Dates also (input item 2). The walk
-  does not enter a Date (LLP 0159 B26, "Nested walk"). ∎
+  does not enter a Date (LLP 0159 B26, "Nested walk").
 - Each generator is held only by its field.
 
 **B2 with outcome Dates.** At an outcome Date the job takes the steps
@@ -5586,9 +5573,7 @@ handles, so `si = i` need not hold. B37 uses only the relative IDs.
    for `MRE`. An outcome Date is not a dedupe key, so no arm of B12
    item 4 runs for it. Those arms run only in the ordinary part, and
    an outcome walk meets none of their keys. The marker `$D` is not the
-   ledger case `$y`. So `J1`–`J6` of B12 hold, the flag adds no ID,
-   pending unit or row, and the client gets the word of the ledger-off
-   build.
+   ledger case `$y`. These cases explain the proposed transfer of B12’s `J1`–`J6` and the intended agreement with the ledger-off word, with no additional ID, pending unit or row.
 
 **Client.** These are production steps.
 
@@ -5902,7 +5887,7 @@ B38 adds no other premise.
      its row walk visits the tree of `r1` (LLP 0126 B10 server
      item 2). These trees are disjoint from the ordinary part (B10
      item 3 for the base), and the outcome Dates also (input item 2).
-     The walk does not enter a Date (LLP 0159 B26, "Nested walk"). ∎
+     The walk does not enter a Date (LLP 0159 B26, "Nested walk").
    - `g1` is held only by `f1`.
 
    No clause about another handle is needed, because there is none.
@@ -5960,9 +5945,7 @@ B38 adds no other premise.
 5. **Ledgers.** With the flag on, B12 holds for `ME1`. Its alias arms
    (B12 item 4) run only in the ordinary part, and an outcome walk
    meets none of their keys (item 1). An outcome Date is not a dedupe
-   key, and the marker `$D` is not the ledger case `$y`. So `J1`–`J6`
-   of B12 hold, the flag adds no ID, pending unit or row, and the
-   client gets the word of the ledger-off build.
+   key, and the marker `$D` is not the ledger case `$y`. These cases explain the proposed transfer of B12’s `J1`–`J6` and the intended agreement with the ledger-off word, with no additional ID, pending unit or row.
 
 **Client.** These are production steps.
 
@@ -6259,8 +6242,7 @@ one handle and adds outcome Dates.
    Blob task and each new Promise task, the unit of `q` creates the
    Blob task of its result, and no new walk calls
    `recordUnitReference`. An outcome Date is not a dedupe key, and
-   `$D` is not `$y` (B38 server item 5). So `J1`–`J6` hold, and the
-   client gets the word of the ledger-off build.
+   `$D` is not `$y` (B38 server item 5). These cases explain the proposed transfer of `J1`–`J6` and the intended agreement with the ledger-off word.
 
 **Client.** These are production steps.
 

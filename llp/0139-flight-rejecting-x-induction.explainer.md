@@ -24,9 +24,7 @@ evidence covers only the recorded profiles. A broader checked claim
 needs a Q60 cutoff, and finite acceptance without one needs an explicit
 Q69 ruling for that bound.
 
-The induction addresses safety. It fixes the value that each call site can
-observe, in every state of every behaviour. It does not prove that a
-site is serviced (B5). It holds for every abstract flush cut. It does
+The safety explanation describes the proposed observation law across abstract flush cuts. B5 separates the value of a serviced site from the obligation to service it. It does
 not show that a given cut or owed count is reachable by a concrete
 producer run (B2). It is not a Q60 reduction (B7). It adds no gate
 result and no ruling.
@@ -159,8 +157,7 @@ TLA tree/l4/flight-wire/FlightRejectingXInduction.tla#Lifted
    for each reader.
 3. Closed: `wAtE < F ≤ Len(buf)` and `itemsIn ≥ wAtE`.
 
-Prove `ReceiptFrame`, `ClientFrame`, `Storage` and `ObservationLaw`
-together by induction, given `ProducerFrame`. All four hold at Init.
+The proposed induction would establish `ReceiptFrame`, `ClientFrame`, `Storage` and `ObservationLaw` together, using `ProducerFrame` and the empty `Init` state.
 
 - **Produce and flush.** They append to `W` only at its end and do
   not change client variables. So `V`, the E position and `B` are
@@ -206,8 +203,7 @@ This source explanation is for the two readers A and B of the model. Open
 readers, but this LLP states no theorem and runs no check for another
 number.
 
-So `Storage` and `ObservationLaw` hold in every reachable state, for
-every size. After E, cell `i` holds `yi` for `i ≤ w`, the reason for
+The cases explain the candidate preservation of `Storage` and `ObservationLaw` beyond the R-108 profiles. After E, cell `i` holds `yi` for `i ≤ w`, the reason for
 `w < i ≤ F`, and `y(w + i − F)` for `F < i ≤ F + itemsIn − w`.
 
 ### B5: Settled cells and the value at each site
@@ -327,8 +323,7 @@ the source and the reason in the model until the loop rejects it with
 the same reason. The mapping holds at every point outside a controller
 method.
 
-So B3–B5 transfer to the pinned controller for each accepted word of
-the B1 family. The word itself comes from LLP 0136 B3 and depends on
+These cases describe how B3–B5 could transfer to the pinned controller on accepted B1 words. The general source correspondence remains open. The word itself comes from LLP 0136 B3 and depends on
 the concrete run (B2).
 
 ### B7: Limits

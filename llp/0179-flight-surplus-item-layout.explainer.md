@@ -98,8 +98,7 @@ The live producers instance the core with `N <- NItems` and
 for text. The assumptions of `FlightYieldJobs` give `NItems \in Nat`, and
 `P(a)` is `x % 100` for some `x` of `Recs \subseteq Nat`, or `0`. So each
 width is a natural number of at least one, and `LayoutConsts` holds under
-the substitution. By the instantiation rule, `Layout` then holds for
-`Lay`.
+the substitution. This checks the shape of the premise for a proposed instance of `Layout` at `Lay`.
 
 The pinned prover does not check this step. `FlightYieldJobs` declares
 the `RECURSIVE` operator `PBefore`, so the port cannot load it (LLP 0178

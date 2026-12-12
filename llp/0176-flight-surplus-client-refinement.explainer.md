@@ -164,15 +164,10 @@ current Plan 9 credit. The every-size client refinement remains open.
 
 Prose-only.
 
-**The B13 laws on the image.** `ClientLaws` of
-`FlightSurplusClientLaws`: assume `ClientConsts`. Then
-`CSpec => []SNP!ProvedLaws`. `SNP` instances `FlightSurplusNextProof`
-with the substitution of `SN`. `pnpm check:proofs` checks it in 11
-obligations:
+**Historical image-law derivation.** The archived `ClientLaws` run used `ClientConsts` and targeted `CSpec => []SNP!ProvedLaws`. Its `SNP` instance substituted `SN` into `FlightSurplusNextProof`. The run had 11 obligations:
 
 1. `ClientConsts` gives `SNP!SurplusConsts`.
-2. With it as a hypothesis, `SafetyAlways` of LLP 0155 B13 gives
-   `SNP!Spec => []SNP!ProvedLaws`.
+2. The historical derivation used `SafetyAlways` from LLP 0155 B13 for `SNP!Spec => []SNP!ProvedLaws`.
 3. `ClientRefines` of B2 gives `CSpec => SN!Spec`.
 4. `SN!Spec = SNP!Spec` by the definitions of both instances.
 
@@ -246,12 +241,10 @@ used these `LayoutWordConsts` premises:
 - `U`, each `DefId(k)` and each `Units(k)` are natural numbers;
 - `WR = RetIdSet` and `CR` is `{}` for `"none"` and `{U}` otherwise.
 
-Then `WriterConsts` of LLP 0178 holds, and for each `n` of `0 .. Done`
-the first `n` entry rows satisfy the producer invariant:
+The theorem targeted `WriterConsts` and the producer invariant on each prefix of length `n` in `0 .. Done`:
 `InvOf` holds with the job ordinal `ItAt(n)`, `W` pushed exactly when
 `WdAt(n)`, `C` pushed exactly when `DnAt(n)`, and nothing dispatched.
-Thus `Cert` holds for the whole word, and its in-order idle dispatch
-meets `WordNext` of B1. The exported theorem does not assert that
+The archived derivation used the prefix invariant to obtain whole-word `Cert` and `WordNext` for in-order idle dispatch. The exported theorem does not assert that
 each adjacent prefix is a producer transition. In particular, the
 invariant does not pin C-row references to `CR`.
 
@@ -311,8 +304,7 @@ is `LayoutWordConsts` with `DefId(k) = ER!DefId(k)` for each natural
 proves that each `ER!DefId(k)` is natural, so `LiveRowConsts` gives
 `LayoutWordConsts`. With `LayoutWord`, `LiveWord` gives `WriterConsts`
 and the producer invariant on each prefix of
-`[k \in 1 .. ER!Done |-> ER!EntryRow(k)]`. All 72 obligations are
-proved, with no `PICK` step.
+`[k \in 1 .. ER!Done |-> ER!EntryRow(k)]`. The historical live-row run discharged all 72 obligations without a `PICK` step.
 
 `surplus-live-row.proofs.mjs` pins the constants of
 `FlightSurplusEntryRows`, `ER` and `LiveRowConsts`, and the statement of
@@ -647,14 +639,10 @@ and that the rest holds `NSub + 2 .. reg`.
 - `SubmittedIndex`: under `BInv`, each `n` with `TOK(sub, n)` is
   `NSub`. So the submitted index of B8 is the live count.
 
-**The live join.** `LiveJoined` of `FlightSurplusLiveJoinProof`:
-assume `LiveRowConsts`, `RegHyp` and `NReg = ER!Done`. Then `Spec` of
-the core implies this in each state:
+**Historical live join.** Under `LiveRowConsts`, `RegHyp` and `NReg = ER!Done`, the archived `LiveJoined` run targeted the following invariant of the core:
 `InvOf(SubSeq(LW, 1, NSub), ItAt(NSub), WdAt(NSub), DnAt(NSub), DRows)`.
 The first `NSub` live entry rows are the pushed word, and the rows of
-the decoded IDs are the dispatched word. The proof applies `Joined` of
-B8 to `LiveBinding`. `SameSpec` shows that the two instances of the
-core give the same `Spec`.
+the decoded IDs are the dispatched word. The historical join applied `Joined` of B8 to `LiveBinding` and used `SameSpec` to identify the two core instances.
 
 `transport-binding.proofs.mjs` pins `RIds` to `FlightIteratorHintsFlush`,
 and `NSub`, `Transport` and `TransportSteps` to
@@ -920,8 +908,7 @@ The sources are those of LLP 0155. This LLP cites no new upstream line.
 
 ## Invariants
 
-Prose-only. `ClientInv` of B2 holds in every state of `CSpec`. Its
-image under `SN` is a state of `Spec` of `FlightSurplusNext`.
+Prose-only. The historical B2 derivation targeted `ClientInv` in `CSpec` and the image of those states under `SN` in `FlightSurplusNext`. The every-size transfer remains open.
 
 ## Model
 

@@ -510,8 +510,7 @@ atomic render it holds all of `Hcert`, and it starts with staged count
 is the bytes of entries `1..j-1`. So `s + b` for entry `j` is at most
 4095. The entry makes no in-loop write and samples `true`
 (LLP 0137 B3). So that flush submits all of `Hcert`, and every later
-flush has an empty hint queue. So no hint entry samples `false`, for
-every sequence of host results. This holds for every finite `Hcert`.
+flush has an empty hint queue. The argument uses the 4095-byte premise to explain why the candidate projection needs no `false` sample, regardless of the host results. The arbitrary-certificate extension remains open.
 
 **Projection to the queue-level model.** Map the loop machine to
 `FlightOrdinaryHints` like this. During a flush, the abstract hint

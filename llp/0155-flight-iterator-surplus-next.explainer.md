@@ -244,7 +244,7 @@ terminal cell and the length `L_C`, which B3 keeps fixed. That is
 item 1. The read index only grows, so `d ≥ d_C`. After the latch it
 is at most `L_C` (B4). If `d ≥ M + 1`, then `d ≥ max(M + 1, d_C) = L_C`,
 so `d = L_C`. That is item 2. If `d ≤ M`, then `d < M + 1 ≤ L_C`. That
-is item 3. ∎
+is item 3.
 
 So every cell past index `M` is a reservation that a call before the
 latch appended, and that same call moved the read index past it (B2).
@@ -271,7 +271,7 @@ is a reserved extra, because no step appends after the latch. A
 fast-path call has `k ≥ M + 2` (B4). For `k ≥ M + 2`, a call before
 the latch is not on the fast path, because the latch is not set. A
 call at or after the latch has read index `k - 1 ≥ M + 1`, so it takes
-the fast path by item 2 of the cursor lemma. ∎
+the fast path by item 2 of the cursor lemma.
 
 So a call never gets the terminal cell or an item cell by its timing.
 Its ordinal decides its role. The outcome of each site is fixed once
@@ -764,20 +764,16 @@ that reads the text chunk is the cell at index `M`, holds `C`, and
 reads it after the latch, with the text chunk recorded, the writer
 references recorded and chunk `U` initialized.
 
-**Claim (induction).** Fix an admitted profile of
+**Proposed induction.** The cases below use a symbolic profile of
 `FlightSurplusRecordReturn` or `FlightSurplusTextReturn`: constants
 that meet every `ASSUME` of the module and of the modules that it
 extends. So `NItems ≥ 1`, `Want = 0`, `Calls` is any natural number,
-and `RetP ≥ 1` without `RetText`, or `RetText` with `RetP = 1`. Let
-`Z` be `ZRel` of `FlightSurplusRecordRelation`. Then:
+and `RetP ≥ 1` without `RetText`, or `RetText` with `RetP = 1`. Let `Z` be `ZRel` of `FlightSurplusRecordRelation`. The proposed extension needs these two obligations:
 
-1. `CInit` satisfies `Z`, and each `CNext` step from a state that
-   satisfies `Z` goes to a state that satisfies `Z`.
-2. Under `SC!SN`, `CInit` maps to the `Init` state of
+1. Show that `CInit` establishes `Z` and that `CNext` preserves it.
+2. Under `SC!SN`, map `CInit` to the `Init` state of
    `FlightSurplusNext` with `M = NItems`, `Recs` the record items,
-   `Ret` the writer kind and `K = Calls`. Each `CNext` step from a
-   state that satisfies `Z` maps to a `Next` step of that module or to
-   a step that changes none of its variables.
+   `Ret` the writer kind and `K = Calls`. For each `CNext` step under `Z`, identify its candidate `Next` step or stutter.
 
 The case analysis explains the proposed extension of `SurplusRefines`
 and `DispatchReady` (C5 of `Z`) beyond the fixed profiles listed below.
@@ -809,14 +805,12 @@ a concrete step that happened.
   or `CRow(k)` for some `k ≤ m`.
 
 **R1 and R2 carry over.** In LLP 0153 B13, R1 and R2 name only
-producer, transport and decoder variables. B13 shows that `DInit`
-satisfies them and that each `JobNext` step keeps them. Those cases use
+producer, transport and decoder variables. B13 supplies the candidate initial-state and `JobNext` preservation cases. Those cases use
 R1, R2 and the layout lemmas, not the client clause R3. A producer
 step of the composition is a `JobNext` step with more conjuncts: a Read
 waits for `SC!Idle`, `SC!DispatchStep` constrains only client
 variables, and the old client variables do not change. A conjunct only
-removes steps. A client step changes no producer variable. So R1 and
-R2 hold in every reachable state of the composition. R3 of B13 is not
+removes steps. A client step changes no producer variable. The proposed reachability argument for R1 and R2 uses that restriction and the unchanged producer variables. R3 of B13 is not
 used: the old client stays at its initial state.
 
 **Base.** In `CInit`, `m = 0`. `QInit` gives no root, no definitions,
@@ -895,8 +889,7 @@ change.
 
 These steps change no clause of C1–C6, except that `qwst` can go from
 `"resolved"` to `"init"`, which C3 allows. New cells hold the empty row
-or the done row of the loop. So `Z` holds after each step, and both
-parts of the claim follow. ∎
+or the done row of the loop. The cases explain why these updates are candidates for preserving `Z` and matching the mapped step.
 
 **Text-writer cases of the proposed extension.** For
 `FlightSurplusTextReturn`, `qwobj` stays 0: only the record kind sets
@@ -936,10 +929,7 @@ the older clients do not refine to them. The definitions differ:
 - `alloc` counts the record values and `tobj`. `qobjs` counts every
   result object and `o`.
 
-The one shared object is the accepted row prefix. By R2, `dec` is
-`⟨1, …, m⟩` in every reachable state of the composition, and LLP 0153
-B13 gives the same for `SplitSpec`. So both clients read the same row
-prefix from the same producer steps. This LLP claims no equality of
+The two clients use the accepted row prefix. The proposed comparison relies on R2 making `dec` equal to `⟨1, …, m⟩` in both compositions after the same producer steps. This LLP claims no equality of
 the outcomes of calls `1, …, M + 1` between the two clients as models.
 The outcome law of B5 for those calls is source prose. The cell facts
 of LLP 0153 B6 and B11–B13 are about the older clients only.
@@ -1156,7 +1146,7 @@ their objects hold, since `objs` does not shrink.
 - `WriteOnce`: by J3, `wr = 1` exactly for `c < w`, and `wr ≤ 1`. With
   an owed move, `w = wi + 1` and the wake is `wi` (J2).
 - `WakeReady`: J2, with the wake clause of J3.
-- `CloseMicrostep`: J4. ∎
+- `CloseMicrostep`: J4.
 
 **Coverage of the actions.** The cases are every disjunct of `Next`:
 row and writer row, close, each loop turn, a wake end, a reservation, a
@@ -1539,7 +1529,7 @@ them.
   `1 … NItems`, by K3) and `tc.st = "init"`. `SWriterReady` on the
   image (the safety claim) then gives `wch = "init"`, as in item 2 of
   LLP 0153 B14, and T4 gives the return definitions initialized. This
-  is the body of `STerminates`. So `SplitTerminates` holds.
+  is the body of `STerminates`. This identifies the goal the proposed `SplitTerminates` argument would have to reach.
 
 **The premise `Calls ≥ NItems + 1`.** With `Calls ≤ NItems`, every
 state has `Len(qsites) ≤ Calls < NItems + 1`, so the image never has
@@ -1628,10 +1618,7 @@ TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#OwedCalls
 TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#OwedThens
 TLA tree/l4/flight-wire/FlightSurplusTextOwed.tla#OwedWitness
 
-B14 gives completion on the image only, through `M + 1`. This section
-gives completion on the composition itself, for a finite program that
-can owe calls and attachments past `M + 1`. It is a prose argument for
-every admitted profile of B14. It adds no step, variable or obligation
+B14 targets image completion through `M + 1`. The cases below explain the open extension to composition-level completion for programs that can owe calls and attachments past `M + 1`. It adds no step, variable or obligation
 to B14, and the claims, modules, checks and mutants of B14 are
 unchanged.
 
@@ -1805,7 +1792,7 @@ TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#OwedThens
 TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#OwedWitness
 
 B12–B15 cover the compositions over `FlightRecordReturnDemand`. This
-section carries B15 to `FlightSurplusYield` (LLP 0151, no writer) and
+section explains a proposed transfer of B15 to `FlightSurplusYield` (LLP 0151, no writer) and
 `FlightSurplusReturn` (LLP 0152, the plain writer) of B11. It has
 three steps, in this order: row dispatch safety, transport progress and
 owed completion. Each step is a prose argument, not TLAPS. It adds no step,
@@ -1829,9 +1816,7 @@ its two job clauses (on `InBlock` with `JobStart`, and on `InRet`),
 with `Done = NReg`. R2 is as it stands. `WordRel` and `ReadRel` of
 `FlightSurplusWordRelation` state them.
 
-*Lemma W.* For the loop model of `FlightIteratorHintsFlush` with any
-word, `Init` satisfies R1⁻ and R2, and each `Next` step from a state
-that satisfies them goes to a state that satisfies them.
+*Candidate word relation (Lemma W).* To extend R1⁻ and R2 beyond the checked words, the loop model needs initialization for both clauses and preservation by `Next` at arbitrary words.
 
 *Explanation.* The cases of LLP 0153 B13 for these clauses use only the
 guards and effects of the actions of `Next`, the definition of
@@ -1847,13 +1832,12 @@ when `N = reg`, so `N = NReg`. After `closed`, `Begin` is disabled, so
 no later entry is submitted. `Begin` and `End` make `sub` empty, and
 only `Begin` leaves `Idle`. A `Read` at the end of a block of `wire`
 takes the whole next block, and appends its regular ID or nothing.
-∎
+
 
 A step of either composition is a `Next` step with more conjuncts:
 `BlocksNext` or `JobNext`, the wait of a read for `SC!Idle`,
 `SC!DispatchStep`, and `UNCHANGED cvars` in the plain composition. A
-client step changes no producer variable. So R1⁻ and R2 hold in every
-reachable state of both compositions. The job clauses serve the
+client step changes no producer variable. The proposed lift relies on the restriction of transport steps and on client steps leaving producer variables intact. The job clauses serve the
 certificate images of LLP 0153 B13, and this section does not use
 them.
 
@@ -1977,13 +1961,13 @@ and the call and attachment obligations of B15.
 would carry `OwedCalls`, `OwedThens` and their stability to arbitrary
 admitted yield and plain-writer profiles with the B15 premises.
 
-*Explanation.* K3, K4 and K5 of B15 hold word for word. K3 uses `GC` and
+*Explanation.* K3, K4 and K5 of B15 describe the candidate completion steps for these two compositions. K3 uses `GC` and
 `Len(dec) = Done` (step 2), C1 and C4 of Z′, K0 and K1, and
 `SharpCursor` and `WriteOnce` on the image (step 1 and B13). K4 uses
 `ProgramRuns`, `NeedCalls ≤ K` and the call obligation. K5 uses
 `OutcomeLaw`, `SurplusSplit` and `DistinctSites` on the image, and the
 attachment obligation. The parse of the terminal cell depends on the
-writer kind (step 1), but K5 reads only the state of the cell. ∎
+writer kind (step 1), but K5 reads only the state of the cell.
 
 **The split projection is not needed.** B15 uses K0–K3 of B14, Z and
 the B10 laws. K2 of B14 ends with the image of `GC` under `PS` and T3
@@ -1995,8 +1979,7 @@ with no split certificate. So this section gives no analogue of
 gives the analogue of `SplitTerminates` for it, with steps 1 and 2 of
 this section as premises. B17 does not change this section.
 With `NeedCalls ≥ NItems + 1` and
-`1 … NItems + 1 ⊆ NeedThens`, K5 gives a fact on the composition: each
-of the cells `1 … NItems + 1` is initialized. For the plain writer the
+`1 … NItems + 1 ⊆ NeedThens`, the proposed K5 argument targets initialization of each cell in `1 … NItems + 1`. For the plain writer the
 parse of the terminal cell then has set `qwst` to `"init"`.
 
 **Exact model obligations.** For the yield composition, weak fairness
@@ -2194,9 +2177,7 @@ above, `Z′` of B16, the B10 laws on the mapped state, and B16 steps 2
 and 3. The every-size liveness claim remains open. Each fairness conjunct names a step of the composition, so `ENABLED`
 is read in the composition only, as in B14.
 
-- H0, **transport progress.** B16 step 2 gives, under the transport and
-  controller obligations, that every behaviour reaches `GC`, `GC` is
-  stable and `Len(dec) = Done` in `GC`. It uses K0 and K1 of B14 and
+- H0, **transport progress.** The proposed H0 argument needs the progress and stability at `GC` described in B16 step 2, including `Len(dec) = Done`. It uses K0 and K1 of B14 and
   no call or attachment obligation.
 - H1, **the image of `GC`.** At `GC`, `fl = "idle"` gives `sub = ⟨⟩`,
   `closed` gives `N = Done` (R1⁻) and R2 gives `m = N`. The producer
@@ -2209,8 +2190,7 @@ is read in the composition only, as in B14.
   `NeedThens = 1 … NItems + 1`. It is admitted, because
   `Calls ≥ NItems + 1`. Its call obligation is `PCalls` and its
   attachment obligation is `PThens`, so `PFairSpec` is `OFairSpec` of
-  `FlightSurplusReturnOwed` with `pv`, which constrains no step. B16
-  step 3 gives `OwedCalls` and `OwedThens`, and both are stable. So a
+  `FlightSurplusReturnOwed` with `pv`, which constrains no step. The proposed H2 argument assumes the owed completion and stability discussed in B16 step 3. So a
   state comes in which `Len(qsites) ≥ NItems + 1`, and the image has
   `ri = NItems + 1`. By `OutcomeLaw` the site of call `k ≤ NItems + 1`
   has the cell `k − 1`, so it is settled exactly when the cell `k` is
@@ -2223,7 +2203,7 @@ is read in the composition only, as in B14.
   `1 … NItems`, by K3) and `tc.st = "init"`. `SWriterReady` on the image
   (the safety claim) gives `wch = "init"`. No return definition is
   owed. This is the body of `STerminates`, which is `RTerminates` of
-  LLP 0152 B7. So `SplitTerminates` holds.
+  LLP 0152 B7. This identifies the goal the proposed `SplitTerminates` argument would have to reach.
 
 With `Calls ≤ NItems` the image never has `ri = NItems + 1`, and
 `SplitTerminates` fails on every behaviour, as in B14. The explanation gives

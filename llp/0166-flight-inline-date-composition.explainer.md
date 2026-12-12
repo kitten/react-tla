@@ -12,7 +12,7 @@ The rule says that a valid inline Date at an item slot of the
 `MB1YT` has the footprint of `null` on every shared location of the
 model, beside fresh Blob leaves in the same and other cells. The rule
 is checked as a lockstep relation between two runs of an abstract model,
-with an inductive step that B3 lifts to every size.
+with a finite step check and a proposed extension in B3.
 
 The source correspondence is the audited LLP 0158 B15 at `c63ffa9`, at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. B33 at `84657b6` is
@@ -154,12 +154,7 @@ the step. The following maps preserve the violation into the universe:
    has `W` definition rows and one model row, with no payload, so
    `Erase` keeps it for any `W`.
 
-Each map keeps the action and the leaf kinds that it reads. So a
-violation at any size gives one at the checked universe, which the step
-check rules out. By induction on the length of the schedule, Couple,
-EnabledAgree and FrameJob hold in every reachable lockstep state, for
-every `N`, `S` and `W ≥ 1`. This is a Q60 argument for this abstract
-safety obligation only. It is not a cutoff for the source refinement,
+Each proposed map preserves the action and the leaf kinds read by that action. To transfer `Couple`, `EnabledAgree` and `FrameJob` to arbitrary `N`, `S` and `W ≥ 1`, the induction needs a violation-preserving reduction to the finite step universe. The cases describe that candidate Q60 reduction. It is not a cutoff for the source refinement,
 for completed agreement or for drain. Item 1 and the claim that no guard
 reads `ss` are hand arguments over the model text.
 
