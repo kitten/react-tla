@@ -76,7 +76,7 @@ try {
       writeFileSync(join(report, name + '.err'), run.stderr ?? '');
       if (run.error) throw run.error;
       assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } = JSON.parse(run.stdout);
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>
@@ -110,6 +110,10 @@ try {
       console.log(`PASS ${name} two-cycle SCC across 174 schedules, including the off-root early-observation control`);
       assert.equal(deferredPath.schedules.length, 24);
       console.log(`PASS ${name} deferred Map path across 24 producer-row schedules`);
+      assert.equal(deferredCut.schedules.length, 24);
+      assert.equal(deferredCut.originalAlias, false);
+      assert.equal(deferredCut.schedules.filter(s => s.entryAlias).length, 8);
+      console.log(`PASS ${name} eligible deferred cut: completed Map alias and null outcomes on identical producer bytes`);
       const losses = { binary: scope.binary, recordAlias: scope.recordAlias,
         undefinedField: scope.undefinedField, constructors: scope.constructors, elements: scope.elements };
       witness ??= losses;

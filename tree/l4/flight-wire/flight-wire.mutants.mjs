@@ -6,7 +6,27 @@ const cycle = 'FlightWireCycle.tla';
 const branch = 'FlightWireBranchCycle.tla';
 const multi = 'FlightWireMultiCycle.tla';
 const deferred = 'FlightWireDeferred.tla';
+const writerCut = 'FlightWireWriterCut.tla';
 export default [
+  { name: 'stream-successor-early-dispatch', file: 'FlightStreamSuccessor.tla',
+    find: "Fault = \"early-frame\"", replace: "TRUE", property: 'Framed' },
+  { name: 'stream-successor-unpaid-writer', file: 'FlightStreamSuccessor.tla',
+    find: "IF Fault = \"ignore-writer\"", replace: "IF TRUE", property: 'Writers' },
+  { name: 'stream-successor-retained-tail', file: 'FlightStreamSuccessor.tla',
+    find: "Fault = \"retain-tail\"", replace: "TRUE", property: 'Cut' },
+  { name: 'stream-successor-detached-listener-loss', file: 'FlightStreamSuccessor.tla',
+    find: "Fault = \"lose-listeners\"", replace: "TRUE", property: 'Cut' },
+  { name: 'stream-successor-alt-early-dispatch', file: 'FlightStreamSuccessor.tla',
+    config: 'FlightStreamSuccessor.alt.cfg',
+    find: 'Fault = "early-frame"', replace: 'TRUE', property: 'Framed' },
+  { name: 'stream-successor-unfair-service', file: 'FlightStreamSuccessor.tla',
+    find: " /\\ WF_v(Next)", replace: "", property: 'Finishes' },
+  { name: 'writer-cut-assumes-own-is-ready', file: writerCut,
+    find: '!.phase = 2, !.alias = NullValue', replace: '!.phase = 2, !.alias = MapValue',
+    property: 'CutFootprint' },
+  { name: 'writer-cut-replays-paid-alias', file: writerCut,
+    find: '!.phase = 3, !.map = MapValue]', replace: '!.phase = 3, !.map = MapValue, !.alias = MapValue]',
+    property: 'CompletedCut' },
   { name: 'deferred-selects-before-writer', file: deferred,
     find: '!.available = @ \\cup {h}] IN', replace: '!.available = @ \\cup {h}, !.selected = TRUE] IN',
     property: 'WriterBeforeRead' },

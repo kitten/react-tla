@@ -147,4 +147,11 @@ This supersedes the TLAPS requirements in Q59, Q60, Q62 and Q67.
 For Plan 9, use everystate for Q60-justified checks or, where no
 cutoff argument holds, check a meaningful finite bound and explicitly
 rule the checked scope. Existing TLAPS files remain untouched for now.
-The next free question is Q70.
+## Q70 Plan 9 landing
+
+Decided by Phil Pluckthun on 2026-12-12. The Q69 checked-bound rulings
+and the enrolled React bugs under Q64 and Q65 satisfy the Q62 landing bar
+for Round 3. R-108–R-110 are final at their recorded Q69 bounds.
+R-103–R-107, including Row 70 under R-104, are temporary rulings to
+revisit in Plans 12 and 14. Row 70 runtime verification remains blocked.
+The general arrival-order claim remains open.

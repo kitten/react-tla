@@ -37,3 +37,21 @@ anchor must finish before the reader's Promise continuation, which
 checks contents and identity. This graph has no returning path from
 the anchor to the reader. It is a positive writer-before-read control,
 not evidence of a cut through a deferred field or a lazy transfer.
+
+## Eligible deferred cut (R-092)
+
+The same replay runs one cyclic counterpart to the acyclic deferred-path
+control. The Map contains an inline record whose `alias` points back to
+the Map, and the second promise resolves directly to the Map, exercising
+root forwarding. `deferredCut` records the exact bytes in `wireBase64`,
+the parsed rows, IDs, original observation and all 24 logical-row
+orders. Timing rows stay with their model row. Each replay demands both promises, records their readiness before EOF,
+and checks the completed values after EOF.
+The forwarded result is the anchor Map in every run.
+
+With root first and forward last, entries before anchor leaves a null
+alias, while anchor before entries restores the authored cycle. Eight
+of 24 orders preserve the alias, and 16 lose it. Original bytes lose
+it as well. Both outcomes are fully drained, with no mutable slot
+observation dependent on timing after the last model row. This is a
+value discrepancy, not the early visibility control above.

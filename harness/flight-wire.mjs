@@ -362,9 +362,10 @@ window.close();
 const multicycles = await checkMulticycleRows({ renderToPipeableStream, createFromNodeStream, manifest },
   reverse ? ['right', 'left'] : ['left', 'right']);
 const deferredPath = await checkDeferredPath({ renderToPipeableStream, createFromNodeStream, manifest });
+const deferredCut = await checkDeferredPath({ renderToPipeableStream, createFromNodeStream, manifest }, true);
 const branchingCycles = await checkBranchingRows({ renderToPipeableStream, createFromNodeStream, manifest });
 const cycles = await checkCyclicRows({ renderToPipeableStream, createFromNodeStream, manifest });
 const producer = await checkProducerPlacement({ renderToPipeableStream, createFromNodeStream, manifest, react: serverReact });
 
 console.log(JSON.stringify({ target, mode, versions, pin: pinned ? pin : null, artifacts, authored,
-  ids, settleOrder, observations, rows, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, debugBytes: Buffer.concat(debug).length, serverProbes }));
+  ids, settleOrder, observations, rows, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut, debugBytes: Buffer.concat(debug).length, serverProbes }));

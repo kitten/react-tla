@@ -1030,6 +1030,21 @@ for this domain. It is not a Q53 identity exception, a Q54 round-trip loss,
 or a waiver of arrival-order comparison at complete delivery. No public
 contract or finding closure changes.
 
+## R-092
+
+Plan 9 deferred writer cut, Q4. REACT-BUG, ruled by the implementation
+agent. On identical valid webpack Node producer bytes, with all rows
+delivered and all demanded handlers drained, a Map entry's ordinary
+`alias` is either the authored Map or null depending on the legal
+logical-row order. The producer's original bytes also give null.
+Both the pin and React 19.3.1 show this in development and production.
+The cut reads the own destination before its constructor writes there.
+The paid alias is never replayed. See [LLP 0093 B17](../../llp/0093-flight-wire.explainer.md#b17-a-deferred-selection-needs-its-writer-and-migration-does-not-pay)
+and the [paired control](flight-wire-multicycle.md).
+Unlike R-091 this difference persists after drain. Q53 does not equate
+null with a Map, and Q54 has no documented intentional loss here. No
+equivalence, arrival-order or final-tree qualification and no upstream action.
+
 ## R-093
 
 Plan 9 round 3, Q53 and Q63. REACT-BUG at the pinned webpack Node
@@ -1180,6 +1195,11 @@ error and interrupted EOF checks do not establish this concrete
 same-program comparison. LLP 0257's successful bound stands.
 
 ## R-103
+
+Q70 disposition (Phil, 2026-12-12): R-103–R-107 are accepted for
+landing at their recorded scopes and will be revisited in Plans 12
+and 14. This includes the blocked runtime verification for Row 70
+under R-104. R-108–R-110 are accepted as final Q69 bounds.
 
 Plan 9 round 3 coordinator, Q69. RESERVATION AND LIFECYCLE BOUNDS.
 Credit the exact checks below. The named obstructions leave all

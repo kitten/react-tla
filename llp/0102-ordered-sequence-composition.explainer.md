@@ -85,6 +85,37 @@ fairness. Certified prefixes do not require service.
 
 TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterDrains
 
+### B8: Queued successor and direct-item ordering
+
+`FlightStreamSuccessor` starts after two model rows have been dispatched.
+The first waits for writer A, and the second waits for the first and
+writer B. The model enumerates permutations of A, B, a direct item D
+and a terminal C with D before C. The configured byte widths restrict
+framing, and a zero cap removes the bound on one advance. Each
+nonstuttering step either advances the byte cursor or dispatches a row.
+Under weak fairness of their combined transition the four rows drain.
+The rank oracle predicts which direct effects bypass the second model.
+Everystate 0.4.7 exhausted 216, 168 and 330 distinct states in the
+primary, alternate and zero-cap profiles. Named controls detect early
+dispatch, ignoring a writer, retaining the old tail, losing detached
+listeners and dropping service fairness.
+
+The Node fixture in `harness/flight-stream-successor.mjs` captures three
+producer schedules and checks live and retained demand with write, row
+and one-byte partitions. In the A–D–B capture, the direct item overtakes
+the second model under live demand on both builds and under retained
+demand in production. Retained development demand keeps the authored
+order. The other two captures keep the authored order in both modes.
+Every replay checks the two Blob types and payloads, the direct text
+and terminal completion. The runtime captures put C after both
+writers. The abstract profiles do not establish a concrete dispatch
+correspondence, general arrival-order agreement or a cutoff.
+
+TLA tree/l4/flight-wire/FlightStreamSuccessor.tla#Framed
+TLA tree/l4/flight-wire/FlightStreamSuccessor.tla#Writers
+TLA tree/l4/flight-wire/FlightStreamSuccessor.tla#Cut
+TLA tree/l4/flight-wire/FlightStreamSuccessor.tla#Finishes
+
 ## Boundary contract
 
 A caller supplies a fixed finite ordered index and a schedule-independent

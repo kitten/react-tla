@@ -253,8 +253,8 @@ TLA tree/l4/flight-wire/FlightWireMultiCycle.tla#MultiObservation
 
 A reference through a deferred destination needs the unique writer to
 have committed that slot before selection. Waiting for a handler that
-owns the writer is sufficient on a normal ready path, but an eligible
-cut needs its own proof. A lazy hop that transfers a live reference
+owns the writer is sufficient on the ordinary ready path in the checked
+slice. An eligible cut can instead select the pre-write placeholder. A lazy hop that transfers a live reference
 changes its target and cursor, not its owner, destination or unpaid count.
 Check for a returning path before an attachment becomes searchable.
 The checked migration model assumes a finite, ordered cursor itinerary.
@@ -265,6 +265,8 @@ TLA tree/l4/flight-wire/FlightWireDeferred.tla#DeferredValues
 TLA tree/l4/flight-wire/FlightWireDeferred.tla#MigratedDAG
 TLA tree/l4/flight-wire/FlightWireDeferred.tla#MigratedProgress
 TLA tree/l4/flight-wire/FlightWireDeferred.tla#ConsumesRank
+TLA tree/l4/flight-wire/FlightWireWriterCut.tla#CutFootprint
+TLA tree/l4/flight-wire/FlightWireWriterCut.tla#CompletedCut
 
 ## Boundary contract
 
@@ -1278,15 +1280,44 @@ bytes and every complete logical-row order, not private cuts. No Q53
 record identity or Q54 content projection can substitute for that Map
 check. There is no new counterexample or Q4 ruling from this control.
 
-For an eligible cut in a cyclic instance, enumerate the writable
-destinations in the path and mapper footprint, identify their defining
-rows and exact writer obligations, and prove commitment before the
-individual selection (not merely before the end of the batch). The
-own check in `fulfillReference` is not a readiness check, and a later
-patch does not replay a projection that already consumed a placeholder.
-The missing producer theorem is to relate registration, constructor
-outlining and forwarding to that writer ordering at *each* eligible cut.
-The acyclic control does not settle it.
+**Eligible cuts (R-092).** Let `A` be the anchor promise's record row,
+`E` the Map's outlined entries and `F` a second strong promise whose
+result is the same Map. The authored Map contains an inline record at
+string key `entry`, with its `alias` pointing back to that Map. At the pin,
+uncontextual task creation registers the anchor root, and the regular
+object branch registers its Map at `A:map` *before* dispatching to the
+Map serializer. Outlining creates a fresh task for the entry array and
+retries it synchronously, so its alias uses that registration before
+the anchor row is published. On the second promise's retry the
+already-registered Map root forwards to `A:map` rather than becoming
+a second constructor. The emitted dependencies are `A → E` (Map
+mapper), `E → A` (own `map` then identity) and `F → A` (forward with
+the same path). The root's promise handles do not take on these debts.
+See server lines 1699, 3490, 4004, 4216, 4346, 4998–5100 and
+7741–7815 at the Q18 pin.
+
+With the root delivered and its promises demanded, hold `F` until
+after the pair. The two legal orders have different writers at the cut.
+
+| Pair order | Eligible cut | Footprint and commitment |
+|---|---|---|
+| `A`, then `E` | Arrival of `E` detaches the constructor reference. The entries parse installs its alias wait on blocked `A`. The return scan finds the entries handler through that wait. | The Map mapper reads the outer array, present pair, string key and inline record allocation, all already final. It does not read the record's alias. This cut writes `A.map`; readiness of `A` then wakes the alias and the alias reads the committed Map. |
+| `E`, then `A` | The entries row is retained. Parsing `A` initializes it, and its alias waits on the still-parsing `A`. The constructor then waits on blocked `E`. The parse-completion scan at `A` finds the return through `E`'s incoming constructor reference. | Identity mapping of `A.map` reads the own `null` placeholder installed by the constructor's wait. The cut writes and pays the alias. Entries readiness wakes the constructor, which reads the same stable shallow footprint and commits the Map. No route remains to replay the paid alias. |
+
+The selected shell is the entries allocation in the first cut and the
+anchor record in the second. The destination writer is unique in both
+orders, but producer registration, outline publication and forwarding do
+**not** imply writer-before-selection. The independently forwarded
+result sees the committed Map in both runs. The post-drain object
+difference is Map versus null, not merely an identity relation or an
+early snapshot. [Runtime evidence](../docs/support/flight-wire-multicycle.md)
+checks the two schedules, every permutation of the four complete rows,
+and unmodified bytes. `FlightWireWriterCut` contracts the two cited
+schedules into delivery, cut and wake steps. It checks the cut-time
+destinations and final distinction. Everystate 0.4.7 exhausted seven
+states and rejected both mutants: treating own as ready and replaying
+the paid alias. It is not the migration model or a proof for
+other constructor footprints.
 
 **Migration and progress.** Index a live obligation by handler identity
 and destination, and give it a current chunk and semantic cursor.
@@ -1333,13 +1364,50 @@ The model supplies one hop, not that implementation proof. Its
 returning-inner alternate checks an already-active target and a
 late activation, with no explorer budget used by the relation.
 
-For several handlers, multiple projections of a chunk must not be
-treated as one handler vertex. Before extending the proof, identify
-the handler that owns each count and each shell selected by
-`resolveBlockedCycle`, map shared-chunk listeners to the handlers
-whose readiness can actually wake them, and show that the concrete
-chunk-equality base case implements the intended return test. Without
-this mapping neither the DAG nor the sink argument transfers.
+**Chunk listeners and handler ownership.** A blocked target chunk's
+resolve and reject lists are incoming notification routes for potentially
+many owners. They do not sum into one target-handler count. A reference
+owns a fixed handler, allocation, key and mapper. It initially adds
+one to that handler, and a successful fill writes before decrementing.
+A zero-count, nonerrored handler wakes the chunk in its completion
+field if it is still blocked. In the ordinary record/array slice,
+`beginChunkInitialization` resets the parser frame, and
+`completeChunkInitialization` binds its one handler to that chunk
+before searching. A handler without a bound chunk is not yet a
+searchable source. For the two R-092 cuts the bound row handlers are
+distinct and this mapping is injective. Traversing a completion
+chunk's incoming reference objects is the reverse wait graph, so
+chunk equality at the base of the search identifies the returning
+shell. Function listeners are not edges. A forwarded result has
+its own handler and destination, even if it targets the same chunk
+and path as another listener.
+
+Model arrival saves both old lists before parse. Its wake scan tests
+and runs one candidate at a time, removes the matching rejection
+route by object identity, rereads status and either wakes, rejects
+or reattaches the remainder. Parse completion instead detaches
+newly added backreferences, classifies them all before running any,
+strips cut references from the reject list and reattaches both
+deferred routes before filling the cut batch. A synchronous
+completion can therefore wake the restored listeners. The running
+fill either pays its owner after its write, migrates the same
+reference on both routes without payment, or rejects its owner.
+A rejection route dispatches to that owner, not the owner of the
+target shell. The first error latches, and a bound blocked completion
+chunk propagates it via its own rejection routes. If failure arrives
+before binding, ordinary parse completion consumes the error latch.
+This describes routing, not a general rejection-drain theorem.
+
+Outside the ordinary slice, distinguish row chunks from the fresh
+completion chunks created for blocked elements, which are reachable
+through client-created lazy wrappers. Also distinguish chunk readiness
+owned by a stream's debug handler from the controller's item and
+terminal operations. Asynchronous module/bound-reference debts and
+halted dependencies need not have a searchable reference edge at all.
+A general simulation still needs to prove active handler ownership and
+searchability by phase, including reentry, migration while a batch is
+detached, and error or debug handoff. Chunk equality alone is not that
+proof.
 
 Client source at the Q18 pin:
 `Source packages/react-client/src/ReactFlightClient.js:723@f732f2ad70f3`,
@@ -1374,14 +1442,17 @@ configurations. It does not replay source lazy objects. Reentrant
 observers and ordered stream enqueue and terminal visibility still need
 separate arguments.
 
-Separately prove stable reservation across the remaining suspension and
-context cases and classify which authored walks satisfy the anchoring
-condition without relying on serialization success. Extend value and
-identity rules to Map keys, Set members, elements, thenables, streamed text,
-binary views and Errors under the existing projections. Byte stream
-partial dispatch, async iterator return/rejection, weak references,
-ledger and debug dependencies still need their own simulations.
-These are independent producer/decoder obligations, not exceptions under Q61.
+**Constructor and channel obligations.** This inventory distinguishes
+checked slices from the remaining correspondence work. Line ranges
+refer to the pinned server and client files listed below.
+
+| Boundary | Established in this work or earlier slices | Remaining proof |
+|---|---|---|
+| Registration and forwards (server 3490, 4216, 4998–5145, 7741–7815) | The R-092 Map slot, fresh entries and root forward follow the producer walk above. The earlier reservation slice covers its checked retries. | Classify winning addresses across suspension, contextual elements and stream item parents from the authored walk. Relate each reference to one defining allocation and enumerate path writers before allowing a cut. |
+| Compound outlines (server 4346–4432, 4496–4515; client 2891–2973, 3045–3260) | R-092 checks shallow Map construction and refutes readiness of an own Map slot. | Prove each Map key/value and Set member read, including identity, order and duplicate collapse. FormData reads each pair and appends, Blob reads type and parts, iterators consume the outlined sequence. Their inputs and effects are not implied by a stable container shell. Check element field rewrites, lazy payloads and module/server-reference async completion separately. |
+| Atomic values and framing (server 4061–4090, 5470–5513, 6518–6575; client 4259–4276, 5859–5990, 6188–6330) | Existing scalar, Error and binary controls check their projections and distinguish length-framed payloads from newline rows. | Prove all tag/length/UTF-8 and reconstruction correspondences, including split rows, byte windows, and Error data versus rejection. |
+| Ordered channels and terminals (server 1872–2080, 8001–8230; client 3906–4256, 6064–6088, 6569 onward) | The ordered object-stream control checks close behind a blocked enqueue, independent of transport EOF. | Compose data and terminal queues for object and byte streams, text, async iterator return/error and abort/close. Keep weak handles, ledger end and debug sideband obligations distinct from strong model completion. |
+| Render bridge | The fixed bounded renderer has no final input from reveal history. R-088 shows that unrestricted rendering can retain that history. | Keep graph equivalence separate from render input/domain and final-tree correspondence under Q61. |
 
 ### Final tree under fixed render inputs
 
@@ -1444,7 +1515,9 @@ stopping for a new question. The round-trip projections do not weaken
 decoded arrival-order equality. R-088 records the Q61 render-domain ruling
 and its paired producer witness. R-089 records the byte-stream boundary projection.
 R-090 qualifies only the unanchored stream-item array identity comparison under Q53.
-R-091 records off-root visibility before full delivery. Earlier rulings are unchanged.
+R-091 records off-root visibility before full delivery. R-092 records a
+completed-model arrival-order counterexample at a deferred cut. Earlier
+rulings are unchanged.
 
 ## Verification and completion
 
@@ -1454,31 +1527,7 @@ mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). See also
 [ordered decoder evidence](../docs/support/flight-wire-decoder.md) and
 [producer placement evidence](../docs/support/flight-wire-producer.md) and
-[cyclic row evidence](../docs/support/flight-wire-cycle.md).
-
-For the covered successful slices, compose the producer correspondence
-at authored observation paths with decoder independence at fixed
-operation occurrences. LLP 0099 gives completed normal flush before EOF.
-LLP 0100 preserves the operation word through in-order partition and
-commits mixed value dependencies before observation. LLP 0101 adds the
-controller prefix and iterator ordinal argument for its covered shape:
-one blocked model followed by a direct item, binary definitions before
-first lookup, and a local terminal with complete dependencies by EOF.
-Thus, where the producer gives the same authored-path observations and
-ordered occurrence roles, the framing and completion arguments make
-partition and covered live versus retained demand irrelevant to the
-completed value. The fixed acyclic graph argument above separately
-covers admissible cross-ID schedules within its own hypotheses. None of
-these arguments establishes producer correspondence for arbitrary legal
-publication schedules.
-
-Full-grammar round-trip and general decoded convergence remain open.
-In particular, immediate deletion versus delayed assignment of an
-undefined outlined field is not equated by R-087. Cyclic or lazy writer
-debt, multiple queued model successors, byte-stream/BYOB, unsuccessful
-terminal and cancellation lifecycle, and module, ledger or debug
-dependencies still need composition arguments. The next unit is to
-establish when a queued model successor takes ownership of the stream
-tail and preserves its unpaid predecessors through direct enqueue and
-local close, before extending LLP 0101 beyond its single-model prefix.
-Q61 closes the render-domain decision, not these proof obligations.
+[cyclic row evidence](../docs/support/flight-wire-cycle.md). Full-grammar round-trip is not established. R-092 records a completed-model discrepancy. R-088 records the separate
+final DOM discrepancy for a history-dependent renderer. Q61 limits the
+rendering claim, and Q70 governs landing at the accepted checked bounds.
+General producer, decoder and final-tree correspondence remain open.

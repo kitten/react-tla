@@ -129,9 +129,10 @@ export async function checkMulticycleRows({ renderToPipeableStream, createFromNo
   return runs;
 }
 
-export async function checkDeferredPath({ renderToPipeableStream, createFromNodeStream, manifest }) {
+export async function checkDeferredPath({ renderToPipeableStream, createFromNodeStream, manifest }, cyclic = false) {
   const map = new Map([['entry', { label: 'value' }]]);
-  const model = { anchor: Promise.resolve({ map }), reader: Promise.resolve({ alias: map }) };
+  if (cyclic) map.get('entry').alias = map;
+  const model = { anchor: Promise.resolve({ map }), reader: Promise.resolve(cyclic ? map : { alias: map }) };
   const buffers = [];
   const errors = [];
   const sink = new Writable({ write(bytes, _, done) { buffers.push(Buffer.from(bytes)); done(); } });
@@ -165,21 +166,33 @@ export async function checkDeferredPath({ renderToPipeableStream, createFromNode
   const anchor = promiseID(root.anchor);
   const reader = promiseID(root.reader);
   const writer = /^\$Q([a-f0-9]+)$/.exec(groups.get(anchor).value.map)[1];
-  assert.equal(groups.get(reader).value.alias, '$' + anchor + ':map');
-  assert.deepEqual(groups.get(writer).value, [['entry', { label: 'value' }]]);
+  assert.equal(cyclic ? groups.get(reader).value : groups.get(reader).value.alias, '$' + anchor + ':map');
+  assert.deepEqual(groups.get(writer).value, [['entry', {
+    label: 'value', ...(cyclic ? { alias: '$' + anchor + ':map' } : {}),
+  }]]);
   const ids = ['0', anchor, reader, writer];
   assert.equal(new Set(ids).size, groups.size);
   assert.equal(groups.size, ids.length);
 
   const observe = ([a, r]) => {
-    assert.deepEqual(a.map, map);
-    assert.equal(r.alias, a.map);
+    if (!cyclic) {
+      assert.deepEqual(a.map, map);
+      assert.equal(r.alias, a.map);
+      return null;
+    }
+    assert(a.map instanceof Map);
+    assert.deepEqual([...a.map.keys()], ['entry']);
+    const entry = a.map.get('entry');
+    assert.equal(entry.label, 'value');
+    assert(entry.alias === null || entry.alias === a.map);
+    assert.equal(r, a.map);
+    return entry.alias === a.map;
   };
   const original = new PassThrough();
   const originalResult = Promise.resolve(createFromNodeStream(original, manifest))
     .then(rootValue => Promise.all([rootValue.anchor, rootValue.reader]));
   original.end(bytes);
-  observe(await originalResult);
+  const originalAlias = observe(await originalResult);
   const schedules = [];
   for (const order of permutations(ids)) {
     const input = new PassThrough();
@@ -203,10 +216,16 @@ export async function checkDeferredPath({ renderToPipeableStream, createFromNode
       }
     }
     assert.equal(readerAt, ids.length);
-    observe(await result);
+    const completed = await result;
     input.end();
     await finished(input);
-    schedules.push({ order, anchorAt, readerAt });
+    const entryAlias = observe(completed);
+    schedules.push({ order, anchorAt, readerAt, entryAlias });
   }
-  return { rows, anchor, reader, writer, schedules };
+  if (cyclic) {
+    const aliasFor = order => schedules.find(s => s.order.join() === order.join()).entryAlias;
+    assert.equal(aliasFor(['0', writer, anchor, reader]), false);
+    assert.equal(aliasFor(['0', anchor, writer, reader]), true);
+  }
+  return { rows, wireBase64: bytes.toString('base64'), anchor, reader, writer, originalAlias, schedules };
 }
