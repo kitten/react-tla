@@ -4861,8 +4861,7 @@ and no length header, and each reference is a JSON string with no raw
 newline. So LLP 0100 frames the word under every byte partition, as
 in B5. By P2 and induction, row 0 precedes each row at `q` in the
 regular queue, so the target row of each cross-holder reference
-precedes the row that holds it. The text `$0:k1:…:kn` is the same in
-every schedule, because the ID 0 and the keys are fixed. The ID `q` of
+precedes the row that holds it. The proposed cross-holder correspondence uses the fixed ID 0 and keys to align the text `$0:k1:…:kn` across schedules. The ID `q` of
 the row can change between schedules (B5).
 
 **Ledger flag.** With the flag on, each visited Promise position of a

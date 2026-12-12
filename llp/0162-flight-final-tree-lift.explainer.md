@@ -3099,11 +3099,7 @@ LLP 0160 for each site of the one handle, and each grant is eager or
 late. For `SXB`, LLP 0160 B1 item 4 takes the `X` handle with the
 Blob leaves of LLP 0158 B12, and a grant can also be deferred
 (LLP 0160 B4), in the dispatch of the row at the last missing `b`, as
-in B14. A designated cell that both readers select is one chunk in
-every schedule (LLP 0157 B5, relation 1), so its resolve array can
-hold React entries from the positions of both readers in `C`. Each of
-them gets one call with the one result object of the cell
-(LLP 0160 B3). `ΠX` registers on no cell, so `f0` is not among them.
+in B14. The proposed comparison uses shared designated cells (LLP 0157 B5, relation 1) to place React entries from both readers in the same resolve array. The corresponding delivery obligation is one call per matching registration with the cell’s result object (LLP 0160 B3). `ΠX` registers on no cell, so `f0` is not among them.
 
 **`RJ` and `EX` for `SX`.** The word has no hint row: LLP 0126 B1
 excludes externally invoked hints, and G excludes hint calls in `g`
