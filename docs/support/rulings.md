@@ -1178,3 +1178,17 @@ settlements, consumed bytes and capability observations retained.
 Demand may change the fulfilled offset at E. The archived local
 error and interrupted EOF checks do not establish this concrete
 same-program comparison. LLP 0257's successful bound stands.
+
+## R-103
+
+Plan 9 round 3 coordinator, Q69. RESERVATION AND LIFECYCLE BOUNDS.
+Credit the exact checks below. The named obstructions leave all
+five producer rows open. There is no cutoff or Q62 pass.
+
+| Row | Checked finite ruling | Named obstruction |
+| --- | --- | --- |
+| 59 | [LLP 0283](../../llp/0283-flight-reservation-service.explainer.md), 3,962 states and eight faults. Under the supplied same-array certificate, both strong lookups and the later alias select the winner while the copy stays distinct. | **Public-author same-array reachability.** The historical control supplies a definition-first word. The reverse order is abstract, and the public lazy controls do not give the pre-registration catch, competing address, and retry of that same array. |
+| 61 | [Deferred writer bound](flight-deferred-successor-bound.md), 48 and 25 states and five faults. The acyclic source case covers one transferred reference whose original debt remains until writer commit. | **Cyclic writer and route correspondence.** The direct-write FIFO word and six decoder orders contain no eligible cyclic wait. A cyclic author needs an already committed selection footprint and continuing writer and handler ownership through the next listener scan. |
+| 64 | [LLP 0282](../../llp/0282-flight-outcome-slot.explainer.md), 3,330 states and seven faults. One target and one competing task distinguish a dropped weak notification from admitted work still owed at EOF. | **Producer-to-chunk mapping.** The gate, retry and receiver witnesses remain abstract. The fixed successful lazy authors of R-099 do not supply ordinary/custom and weak thenable admission or drop, enabled marker mapping, and retained aliases on the same author. |
+| 73 | [LLP 0273](../../llp/0273-flight-partial-slot.explainer.md), 240 states and six faults. Two probes retain one target across configured EOF, with unreceived designated value still owed. | **Admitted Node prelude lifecycle.** The receiver and prerender source checks and Browser/Edge controls do not bridge the Node author's pending and fulfilled task slots to the same retained receiver IDs. Resumption needs its own continuation. |
+| 74 | [LLP 0290](../../llp/0290-flight-ordinary-transport-observation.explainer.md) checks the fixed ordinary root-then-child program (26 states, five faults). [LLP 0262](../../llp/0262-flight-transport-envelope.explainer.md) separately checks per-run and paired abstract transport (1,134 and 144,896 states, thirteen faults). | **Concrete mixed-program completion.** The archived ordinary controls and abstract through-terminal and fixed-list witnesses do not provide two concrete runs of the same mixed program with every ordinary result, consumed position, and terminal retained. |

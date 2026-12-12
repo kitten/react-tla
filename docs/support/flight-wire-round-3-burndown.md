@@ -3034,3 +3034,9 @@ The four open Ordinary Rejecting X iterator cells are:
   conditional primary projection, while full completed equality fails
   on Q64 and Q65. The exact rejecting call program lacks pinned
   correspondence for actual React registrations and commit.
+
+### Reserved slots and lifecycle dispositions
+
+[R-103](rulings.md#r-103) records the exact checked bounds and
+named remaining obstructions for rows 59, 61, 64, 73 and 74.
+The closure counts are unchanged.
