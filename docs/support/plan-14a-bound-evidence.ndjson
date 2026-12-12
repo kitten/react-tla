@@ -1,3 +1,6 @@
+{"cfg":"tree/l0/children-traversal/ChildrenMapping.alt.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-146"}
+{"cfg":"tree/l0/children-traversal/ChildrenMapping.cfg","verdict":"pass","status":0,"generated":21,"distinct":9,"ruling":"R-146"}
+{"cfg":"tree/l0/children-traversal/ChildrenMappingCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-146"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversal.alt.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversal.cfg","verdict":"pass","status":0,"generated":21,"distinct":9,"ruling":"R-134"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversalCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
@@ -19,6 +22,9 @@
 {"cfg":"tree/l1/profiler/ProfilerCommit.alt.cfg","verdict":"pass","status":0,"generated":13,"distinct":13,"ruling":"R-142"}
 {"cfg":"tree/l1/profiler/ProfilerCommit.cfg","verdict":"pass","status":0,"generated":57,"distinct":49,"ruling":"R-142"}
 {"cfg":"tree/l1/profiler/ProfilerCommitCaller.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-142"}
+{"cfg":"tree/l3/fragment-refs/FragmentListeners.alt.cfg","verdict":"pass","status":0,"generated":51,"distinct":28,"ruling":"R-145"}
+{"cfg":"tree/l3/fragment-refs/FragmentListeners.cfg","verdict":"pass","status":0,"generated":829,"distinct":224,"ruling":"R-145"}
+{"cfg":"tree/l3/fragment-refs/FragmentListenersCaller.cfg","verdict":"pass","status":0,"generated":14,"distinct":14,"ruling":"R-145"}
 {"cfg":"tree/l3/view-transition/ViewTransitionCommit.alt.cfg","verdict":"pass","status":0,"generated":79,"distinct":26,"ruling":"R-144"}
 {"cfg":"tree/l3/view-transition/ViewTransitionCommit.cfg","verdict":"pass","status":0,"generated":1477,"distinct":417,"ruling":"R-144"}
 {"cfg":"tree/l3/view-transition/ViewTransitionCommitCaller.cfg","verdict":"pass","status":0,"generated":10,"distinct":10,"ruling":"R-144"}

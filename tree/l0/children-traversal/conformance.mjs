@@ -77,5 +77,61 @@ export async function observeChildren(variant) {
     }
     results.push({name, visits, output, only});
   }
-  return results;
+  return {traversal: results, mapping: await observeMapping(react)};
+}
+
+async function acceptsMapping(name, keys) {
+  function describe(key) {
+    const [first, rest] = key.split('/');
+    if (rest === undefined) return ['element', entryPath(first), '', []];
+    if (first.startsWith('.')) return ['array', entryPath(first), '', entryPath(rest)];
+    return ['element', entryPath(rest), first, []];
+  }
+  const expected = keys.map(key => {
+    const [kind, path, replacement, relative] = describe(key);
+    return `Path(${literal(kind)}, ${literal(path)}, ${literal(replacement)}, ${literal(relative)})`;
+  }).join(', ');
+  const result = await check({
+    source: `---- MODULE ChildrenMapReplay ----
+EXTENDS ChildrenMapping
+ReplayNext ==
+  /\\ chosen = "none" /\\ Probe(${literal(name)}) /\\ UNCHANGED remaining
+  /\\ observed' = <<${expected}>>
+ReplaySpec == Init /\\ [][ReplayNext]_vars
+NeverAccepted == chosen = "none"
+====`,
+    config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Cases = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
+    loadModule: name => name === 'ChildrenMapping' ? read(name) : modules[name],
+  });
+  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
+  assert.equal(result.status, 'success', result.failure?.message);
+  return false;
+}
+
+async function observeMapping(react) {
+  const {Children, createElement: h} = react;
+  const original = h('source', {key: 'k'});
+  const replacement = key => h('mapped', {key});
+  const profiles = [
+    ['same', original, replacement('k')],
+    ['changed', original, replacement('new')],
+    ['group', [[original]], [replacement('left'), null, replacement('right')]],
+    ['omitted', original, null],
+  ];
+  const observations = [];
+  for (const [name, input, output] of profiles) {
+    let visits = 0;
+    const mapped = Children.map(input, (child, index) => {
+      visits++;
+      assert.equal(child, original);
+      assert.equal(index, 0);
+      return output;
+    });
+    assert.equal(visits, 1);
+    const keys = mapped.map(element => element.key);
+    assert.ok(await acceptsMapping(name, keys), `Children map rejected ${name}: ${keys.join(', ')}`);
+    if (name === 'changed') assert.equal(await acceptsMapping(name, ['.$k']), false);
+    observations.push({name, keys});
+  }
+  return observations;
 }
