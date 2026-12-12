@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {classHost} from '../../../harness/class-host.mjs';
+import {check} from '../../../scripts/model-check.mjs';
+
+const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
+const modules = {
+  EffectEvent: read('EffectEvent.tla'),
+  RenderCommitContract: read('../render-commit/RenderCommitContract.tla'),
+};
+
+async function accepts(observed) {
+  const {duringRender, beforeCommit, insertion, afterCommit, freshWrapper} = observed;
+  const actions = [
+    'Prepare(2) /\\ UNCHANGED remaining',
+    'Invoke(TRUE)',
+    `Invoke(FALSE) /\\ result = ${duringRender === 'throw' ? 0 : -1} /\\ result' = ${beforeCommit}`,
+    'Seal',
+    'Publish',
+    `Invoke(FALSE) /\\ result' = ${insertion} /\\ (wrapper > 0) = ${freshWrapper ? 'TRUE' : 'FALSE'}`,
+    'Finish',
+    `Invoke(FALSE) /\\ result' = ${afterCommit}`,
+  ];
+  const result = await check({
+    source: `---- MODULE EventReplay ----
+EXTENDS EffectEvent
+VARIABLE pos
+ReplayInit == Init /\\ pos = 0
+ReplayNext ==
+  /\\ pos < ${actions.length} /\\ pos' = pos + 1
+  /\\ CASE ${actions.map((action, i) => `pos = ${i} -> (${action})`).join('\n          [] ')}
+ReplaySpec == ReplayInit /\\ [][ReplayNext]_<<vars,pos>>
+NeverAccepted == pos < ${actions.length}
+====`,
+    config: 'SPECIFICATION ReplaySpec\nCONSTANTS Budget = 0 Implementations = {}\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
+    loadModule: module => modules[module],
+  });
+  if (result.status === 'invariant-violation' && result.violation.name === 'NeverAccepted') return true;
+  assert.equal(result.status, 'success', result.failure?.message);
+  return false;
+}
+
+export async function observeEffectEvent(variant) {
+  const {react, reconciler, root, flush} = classHost(variant);
+  const {createElement: h, useEffectEvent, useInsertionEffect, Suspense, use} = react;
+  let release;
+  const blocker = new Promise(resolve => {release = resolve;});
+  let original, latest, duringRender, insertion;
+  const observed = [];
+  function HostChild({value}) {
+    if (value === 2) use(blocker);
+    return h('event-value', {value});
+  }
+  function Subject({value}) {
+    const event = useEffectEvent(() => value);
+    if (original) {
+      try {original();}
+      catch (error) {
+        assert.match(error.message, /useEffectEvent can't be called during rendering|Minified React error #440/);
+        duringRender = 'throw';
+      }
+    }
+    useInsertionEffect(() => {
+      original ??= event;
+      latest = event;
+      insertion = original();
+    }, [value]);
+    return h(HostChild, {value});
+  }
+  const render = value => reconciler.updateContainer(
+    h(Suspense, {fallback: null}, h(Subject, {value})), root, null, null);
+  render(1);
+  flush();
+  assert.equal(original(), 1);
+  react.startTransition(() => render(2));
+  flush();
+  await new Promise(resolve => setImmediate(resolve));
+  flush();
+  assert.equal(duringRender, 'throw');
+  const beforeCommit = original();
+  release();
+  await new Promise(resolve => setImmediate(resolve));
+  flush();
+  observed.push({duringRender, beforeCommit, insertion, afterCommit: original(), freshWrapper: latest !== original});
+  for (const entry of observed) {
+    assert.ok(await accepts(entry), `EffectEvent trace rejected ${JSON.stringify(entry)}`);
+    assert.equal(await accepts({...entry, beforeCommit: 2}), false);
+  }
+  return observed;
+}

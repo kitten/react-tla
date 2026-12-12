@@ -1074,3 +1074,7 @@
 - `Source packages/react-reconciler/src/ReactChildFiber.js:1851@f732f2ad70f3` — [Top-level Fragment handling](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactChildFiber.js#L1851)
 
 - `Source packages/react-reconciler/src/ReactFiberBeginWork.js:470@f732f2ad70f3` — [Memo component comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberBeginWork.js#L470)
+
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2025@f732f2ad70f3` — [Install Effect Event during mutation](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitWork.js#L2025)
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:2716@f732f2ad70f3` — [Effect Event wrapper and pending implementation](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L2716)

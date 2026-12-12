@@ -1807,3 +1807,20 @@ decision is rejected. The dependency lists have equal arity whenever
 both are present. These ordinary render pairs do not establish
 StrictMode call counts, hot reload behavior, concurrency across
 pending attempts, or custom comparator side effects.
+
+## R-137
+
+Plan 14a, Q69. EFFECT EVENT PUBLICATION. Everystate exhausted
+319 primary, 142 alternate and 9 zero-budget caller states. The primary
+allows three preparations over two implementation values, and the
+alternate two preparations over a second pair. The explicit caller
+supplies a canceled attempt and a published one. Six isolated mutants
+were rejected. A pending transition, render-time rejection, insertion
+call and post-commit call replay in all eight pin/release, mode and
+host variants. The replay rejects premature installation. This profile
+covers one mounted hook. Multiple hooks and Activity topology require
+a larger model. Two fixture issues were corrected during verification.
+A scheduler yield could drain the update before the observation, so
+the fixture now holds a descendant on a controlled promise. Production
+throws minified error 440 where development provides the full message,
+and the replay normalizes both to the same rejection.

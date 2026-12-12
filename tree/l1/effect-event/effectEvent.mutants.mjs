@@ -1,0 +1,17 @@
+const file = 'EffectEvent.tla';
+const caller = 'EffectEventCaller.tla';
+export default [
+  {name: 'effect-event-publishes-during-prepare', file, property: 'InstalledAtPublication',
+    find: 'UNCHANGED <<installed, wrapper, result, seen, renderCall, cycleVars>>',
+    replace: 'installed\' = value /\\ UNCHANGED <<wrapper, result, seen, renderCall, cycleVars>>'},
+  {name: 'effect-event-alt-keeps-stale-body', file, config: 'EffectEvent.alt.cfg', property: 'InstalledAtPublication',
+    find: "installed' = proposed", replace: "installed' = installed"},
+  {name: 'effect-event-permits-render-calls', file, property: 'Invocation',
+    find: 'IF inRender THEN 0 ELSE installed', replace: 'installed'},
+  {name: 'effect-event-reuses-wrapper', file, property: 'WrapperPublication',
+    find: "wrapper' = attempt", replace: "wrapper' = wrapper"},
+  {name: 'effect-event-caller-needs-budget', file: caller, property: 'CallerProgress',
+    find: '/\\ pos < 8', replace: '/\\ pos < 8 /\\ remaining > 0'},
+  {name: 'effect-event-caller-loses-implementation', file: caller, property: 'CallerResults',
+    find: 'Prepare(3)', replace: 'Prepare(2)'},
+];

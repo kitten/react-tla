@@ -41,3 +41,5 @@
 - `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes callback by comparing inputs"` — [Hook dependency comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js#L3321)
 
 - `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes value by comparing to previous inputs"` — [Hook dependency comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js#L3395)
+
+- `Test packages/react-reconciler/src/__tests__/useEffectEvent-test.js "event handlers always see the latest committed value"` — [Committed Effect Event binding](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/useEffectEvent-test.js#L925)
