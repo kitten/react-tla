@@ -83,14 +83,14 @@ TLA tree/l0/class-queue/ClassQueue.tla#JoinedScan
 
 ## Sources
 
-- COMMENTED B1 and B3, Source ReactFiberClassUpdateQueue.js:12@f732f2ad70f3
-  and Source ReactFiberClassUpdateQueue.js:593@f732f2ad70f3.
-- TESTED B1 and B5, Test ReactIncrementalUpdates-test.js "when rebasing, does not exclude updates that were already committed, regardless of priority (classes)".
-- TESTED B3, Test ReactClassSetStateCallback-test.js "regression: setState callback (2nd arg) should only fire once, even after a rebase".
-- COMMENTED B2 and B4, Source ReactBaseClasses.js:54@f732f2ad70f3
-  and Source ReactFiberClassUpdateQueue.js:386@f732f2ad70f3.
-- TESTED B6, Test ReactIncrementalUpdates-test.js "updates triggered from inside a class setState updater".
-- The [pinned reading](../docs/support/plan-13-class-components.md) indexes the implementation and test paths.
+- COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:45@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:588@f732f2ad70f3`.
+- TESTED B1 and B5, `Test packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js "when rebasing, does not exclude updates that were already committed, regardless of priority (classes)"`.
+- COMMENTED B2, `Source packages/react/src/ReactBaseClasses.js:85@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:455@f732f2ad70f3`.
+- COMMENTED B3, `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:614@f732f2ad70f3`.
+- TESTED B3, `Test packages/react-reconciler/src/__tests__/ReactClassSetStateCallback-test.js "regression: setState callback (2nd arg) should only fire once, even after a rebase"`.
+- COMMENTED B4, `Source packages/react/src/ReactBaseClasses.js:56@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:386@f732f2ad70f3`.
+- TESTED B6, `Test packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js "updates triggered from inside a class setState updater"`.
+- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
 
 ## Invariants
 

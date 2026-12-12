@@ -33,9 +33,10 @@ TLA tree/l1/class-lifecycle/ClassShallowCaller.tla#CallerIdentity
 
 ## Sources
 
-- COMMENTED B1, Source shared/shallowEqual.js:13@f732f2ad70f3 and Source shared/objectIs.js:14@f732f2ad70f3.
-- COMMENTED B1, Source ReactFiberClassComponent.js:245@f732f2ad70f3.
-- DERIVED B2 from the comparison's caller interface.
+- COMMENTED B1, `Source packages/shared/shallowEqual.js:13@f732f2ad70f3` and `Source packages/shared/objectIs.js:14@f732f2ad70f3`.
+- COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberClassComponent.js:245@f732f2ad70f3`.
+- DERIVED B2 from the comparison relation and the fixed caller.
+- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
 
 ## Invariants
 

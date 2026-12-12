@@ -92845,108 +92845,6 @@
       }
     },
     {
-      "id": "refs/happy-path/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/update-replaces-ref/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/unmount-detaches/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/callback-cleanup-before-reattach/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-handle-replaced/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/detached-not-current/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-to-callback/release/production/mutation",
-      "sourceTag": "OBSERVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-to-object/release/production/mutation",
-      "sourceTag": "OBSERVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-to-none/release/production/mutation",
-      "sourceTag": "OBSERVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/generated/release/production/mutation",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "mutation",
-      "status": "PASS",
-      "bound": 4,
-      "words": 340,
-      "ran": 53,
-      "invalid": 286,
-      "outside": 1,
-      "mismatches": 0,
-      "counterexamples": [],
-      "invalidChecked": 286,
-      "outsideBound": {
-        "constant": "Limit",
-        "value": 3
-      }
-    },
-    {
       "id": "class-components/queue-and-composition/release/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -93637,6 +93535,108 @@
           "stateRendered": true
         }
       ]
+    },
+    {
+      "id": "refs/happy-path/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/update-replaces-ref/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/unmount-detaches/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/callback-cleanup-before-reattach/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-handle-replaced/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/detached-not-current/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-callback/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-object/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-none/release/production/mutation",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/generated/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 53,
+      "invalid": 286,
+      "outside": 1,
+      "mismatches": 0,
+      "counterexamples": [],
+      "invalidChecked": 286,
+      "outsideBound": {
+        "constant": "Limit",
+        "value": 3
+      }
     },
     {
       "id": "update-queue/generated/release/production/mutation",
@@ -183664,108 +183664,6 @@
       }
     },
     {
-      "id": "refs/happy-path/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/update-replaces-ref/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/unmount-detaches/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/callback-cleanup-before-reattach/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-handle-replaced/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/detached-not-current/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-to-callback/release/production/persistence",
-      "sourceTag": "OBSERVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-to-object/release/production/persistence",
-      "sourceTag": "OBSERVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/imperative-to-none/release/production/persistence",
-      "sourceTag": "OBSERVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS"
-    },
-    {
-      "id": "refs/generated/release/production/persistence",
-      "sourceTag": "DERIVED",
-      "level": "MUST",
-      "source": "release",
-      "mode": "production",
-      "hostMode": "persistence",
-      "status": "PASS",
-      "bound": 4,
-      "words": 340,
-      "ran": 53,
-      "invalid": 286,
-      "outside": 1,
-      "mismatches": 0,
-      "counterexamples": [],
-      "invalidChecked": 286,
-      "outsideBound": {
-        "constant": "Limit",
-        "value": 3
-      }
-    },
-    {
       "id": "class-components/queue-and-composition/release/production/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -184456,6 +184354,108 @@
           "stateRendered": true
         }
       ]
+    },
+    {
+      "id": "refs/happy-path/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/update-replaces-ref/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/unmount-detaches/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/callback-cleanup-before-reattach/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-handle-replaced/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/detached-not-current/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-callback/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-object/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/imperative-to-none/release/production/persistence",
+      "sourceTag": "OBSERVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "refs/generated/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "bound": 4,
+      "words": 340,
+      "ran": 53,
+      "invalid": 286,
+      "outside": 1,
+      "mismatches": 0,
+      "counterexamples": [],
+      "invalidChecked": 286,
+      "outsideBound": {
+        "constant": "Limit",
+        "value": 3
+      }
     },
     {
       "id": "update-queue/generated/release/production/persistence",

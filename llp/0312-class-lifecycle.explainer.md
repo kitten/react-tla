@@ -87,12 +87,12 @@ TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerObserves
 
 ## Sources
 
-- COMMENTED B1, B2 and B6, Source ReactFiberClassComponent.js:129@f732f2ad70f3 and Source ReactFiberClassComponent.js:1004@f732f2ad70f3.
-- TESTED B3, Test ReactCompositeComponent-test.js "should call the setState callback even if shouldComponentUpdate = false".
+- COMMENTED B1, B2 and B6, `Source packages/react-reconciler/src/ReactFiberClassComponent.js:129@f732f2ad70f3`, `Source packages/react-reconciler/src/ReactFiberClassComponent.js:1004@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberCommitWork.js:589@f732f2ad70f3`.
+- TESTED B3, `Test packages/react-dom/src/__tests__/ReactCompositeComponent-test.js "should call the setState callback even if shouldComponentUpdate = false"`.
 - DERIVED B4 from LLP 0040 and LLP 0060.
-- TESTED B5, Test ReactCompositeComponent-test.js "should warn about `setState` in render" and Test ReactIncrementalUpdates-test.js "does not call callbacks that are scheduled by another callback until a later commit".
+- TESTED B5, ``Test packages/react-dom/src/__tests__/ReactCompositeComponent-test.js "should warn about `setState` in render"`` and `Test packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js "does not call callbacks that are scheduled by another callback until a later commit"`.
 - DERIVED B7 from the imported actions and fixed caller.
-- The [pinned reading](../docs/support/plan-13-class-components.md) gives source and test paths.
+- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
 
 ## Invariants
 
