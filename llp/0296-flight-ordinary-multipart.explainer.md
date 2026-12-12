@@ -55,8 +55,9 @@ before exercising those entry points.
 
 The [model](../tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.tla)
 projects the public observation onto encoder fulfillment, handoff and
-decoder fulfillment. The symbol `authored` stands for the observed
-label and Blob contents. Each step is atomic in this projection.
+decoder fulfillment. The completed record carries the label, media type
+and byte sequence, whose length supplies the Blob size. Each step is
+atomic in this projection.
 
 ## Rulings
 
@@ -87,6 +88,6 @@ and the temporal property.
 Apply each substitution in
 [ordinary-multipart.mutants.mjs](../tree/l4/flight-ordinary-multipart/ordinary-multipart.mutants.mjs)
 to a temporary copy of the module and configure only its designated
-property. Early completion violated `CompletionOrder` and a wrong result
+property. Early completion violated `CompletionOrder` and a changed final byte
 violated `PreservedValue` (both exit 12). Omitted completion violated
 `NormalCompletion` (exit 13). LLP reference and pairing checks passed.

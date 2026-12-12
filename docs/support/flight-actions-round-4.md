@@ -62,9 +62,9 @@ model starts with trusted, resolved callables and abstract delivery.
 
 [LLP 0297](../../llp/0297-form-progressive-enhancement.explainer.md)
 checks two forms with at most one successful submission each. It preserves
-argument order and state ownership, and reuses the result when the
-destination, form key and signature match. Plain actions publish no
-reusable state. The offline audit reproduced 3,600 distinct Everystate
+argument order and state ownership, preserves the destination URL, and
+reuses the result when the form key and signature match. Plain actions
+publish no reusable state. The offline audit reproduced 3,600 distinct Everystate
 0.4.7 states and detected all twelve named controls. The model assumes a
 trusted, resolved callable. The [source evidence](form-progressive-enhancement.md)
 includes authored React form tests on other bindings. A Q18-compatible
@@ -84,7 +84,13 @@ captures and 16 replays passed on Node v24.22.3 across the four builds.
 The runner records the resolved versions and bundle hashes. The pinned
 development run uses the existing patched artifacts. These checks start
 after action selection and cover the fixed result records and the two
-delivery schedules.
+delivery schedules. [LLP 0300](../../llp/0300-flight-action-result.explainer.md)
+pairs this runtime evidence with finite checks for prefix receipt,
+one-byte step size, EOF, projection and completion. The targeted Q68
+check exhausted 344 states for this model and caught its seven controls.
+It also checked settlement permanence for LLP 0295 and the concrete
+label, media type and byte projection in the abstract LLP 0296 model.
+All six Round 4 configurations and 32 controls passed.
 
 Run `NODE_ENV=<mode> node --conditions=react-server
 scripts/check-flight-action-result.mjs <target> <artifact-checkout>`

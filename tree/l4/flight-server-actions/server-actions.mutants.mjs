@@ -1,6 +1,7 @@
 export default [
   ['crossed reply', 'ReplyCorrelated'],
   ['duplicate effect', 'AuthorizedEffect'],
+  ['forget reply', 'StableSettlement'],
   ['wrong result', 'CoherentResult'],
   ['unfair delivery', 'IssuedCallDelivered'],
 ].map(([fault, property]) => ({

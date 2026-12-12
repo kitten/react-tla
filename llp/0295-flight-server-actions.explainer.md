@@ -34,6 +34,7 @@ request's handler and argument. Invocation and delivery can interleave
 across slots. Delivery updates only the destination slot and each
 settlement is permanent.
 TLA tree/l4/flight-server-actions/FlightServerActions.tla#CoherentResult
+and TLA tree/l4/flight-server-actions/FlightServerActions.tla#StableSettlement
 
 ### B4: Deliver issued calls under weak fairness
 
@@ -44,10 +45,10 @@ TLA tree/l4/flight-server-actions/FlightServerActions.tla#IssuedCallDelivered
 
 ## Boundary contract
 
-The caller supplies an invocation ID, a handler selection allowed for
-that caller and an abstract value. The server performs one handler
-effect and supplies a value to the caller's invocation slot. The
-contract assumes successful handling and delivery.
+The caller supplies an invocation ID, a trusted pre-resolved handler
+selection allowed for that caller and an abstract value. The server
+performs one handler effect and supplies a value to the caller's
+invocation slot. The contract assumes successful handling and delivery.
 
 ## Sources
 
@@ -84,12 +85,12 @@ failure, cancellation and retry are outside this slice.
 ## Verification and completion
 
 Run the model and its named controls with the workspace's lock-matched
-Everystate 0.4.7. Crossed reply, duplicate effect, wrong result and
-unfair delivery each target their corresponding check.
+Everystate 0.4.7. Crossed reply, duplicate effect, wrong result, unfair
+delivery and forgotten settlement each target their corresponding check.
 
     pnpm --offline --config.verify-deps-before-run=false check --only FlightServerActions
     pnpm --offline --config.verify-deps-before-run=false check:llp-refs
     pnpm --offline --config.verify-deps-before-run=false check:pairing
 
-Everystate exhausted 1,183 distinct states. All four controls triggered
+Everystate exhausted 1,183 distinct states. All five controls triggered
 their designated checks. LLP references and property pairing passed.

@@ -41,11 +41,18 @@ Deliver(call, origin) ==
      IN replies' = [replies EXCEPT ![call] = <<origin, Result(effect[1], arg)>>]
   /\ UNCHANGED <<requests, effects>>
 
+ForgetReply(call) ==
+  /\ Fault = "forget reply"
+  /\ replies[call] # <<>>
+  /\ replies' = [replies EXCEPT ![call] = <<>>]
+  /\ UNCHANGED <<requests, effects>>
+
 Next ==
   \/ \E call \in Calls, handler \in Handlers, arg \in Arguments:
        Issue(call, handler, arg)
   \/ \E call \in Calls: Invoke(call)
   \/ \E call, origin \in Calls: Deliver(call, origin)
+  \/ \E call \in Calls: ForgetReply(call)
 
 Spec ==
   /\ Init /\ [][Next]_vars
@@ -80,5 +87,9 @@ CoherentResult ==
 \* @ref LLP 0295#b4
 IssuedCallDelivered ==
   \A call \in Calls: (requests[call] # <<>>) ~> (replies[call] # <<>>)
+
+\* @ref LLP 0295#b3
+StableSettlement ==
+  [][\A call \in Calls: replies[call] # <<>> => replies'[call] = replies[call]]_vars
 
 ====
