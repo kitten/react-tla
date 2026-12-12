@@ -3330,7 +3330,7 @@ So React jobs and nodes do not nest. `EL` and item 1 still put every
 React render and commit in a job after `f0` returns. A node can run
 before, between or after React jobs, as the rows and the calls decide.
 
-**`EX` for `ΠL`.** The claim of `EX` in B3 holds with `ΠL` in place
+**`EX` for `ΠL`.** The proposed `EX` transfer uses `ΠL` in place
 of `Π`. Three steps of the argument change. The steps for the effect of
 one React `then`, items 1 and 3, the parse timing and the delivery of
 React entries stay as in B3.
@@ -3660,7 +3660,7 @@ So React jobs and path-N jobs do not nest. Their order is a host fact.
 `f0` is synchronous (item 4), so every React render and commit still
 runs in a job after `f0` returns.
 
-**`EX` for `ΠN`.** The claim of `EX` holds with `ΠN` in place of
+**`EX` for `ΠN`.** The proposed `EX` transfer uses `ΠN` in place of
 `ΠL`. The steps of B16 change as follows.
 
 1. **The call program.** Lemma NN gives each node once, and Lemma S
@@ -5037,14 +5037,13 @@ client run of the re-split under the same paired sequence. So:
 2. **Nodes and counts.** Lemmas N and O of B16 and Lemmas NN and S of
    B17 hold. Their steps read the root grant, LLP 0160 B3, B5 and B6
    for each handle and the outcome law of LLP 0155 B5 for each handle,
-   which hold by `ST-M`. So each node runs once, each reader makes its
+   whose proposed correspondence depends on `ST-M`. So each node runs once, each reader makes its
    fixed number of calls, and the render input `C` is fixed.
-3. **L1.** Server inventory item 7 gives the certified observation of
-   `B` for every completed run of `BH`, with the outcome of each call
+3. **L1.** The proposed comparison uses the certified observation of `B` from Server inventory item 7 for completed runs of `BH`, with the outcome of each call
    by field and ordinal (LLP 0155 B5 for each handle, LLP 0156 B6).
-   `EX` of B3, B16 and B17 holds: its steps read `RJ`, the call
+   The proposed transfer uses the `EX` obligations of B3, B16 and B17: its steps read `RJ`, the call
    program, the site and outcome laws, and the parse forms, grant
-   kinds and list lemmas, which hold by `ST-M`. A program function is
+   kinds and list lemmas, whose proposed correspondence depends on `ST-M`. A program function is
    an entry only of chunk 0 and of iterator sites (B1, B16), and
    React registers only on admitted chunks (B2 item 5), never on
    chunk 0. A list of a `$@` chunk can hold React entries and
@@ -5431,14 +5430,12 @@ of the route of B21 hold, with these readings:
    field, the loop makes one factory call (B17), which fact 2 covers,
    and Lemma S of B17 reads the outcome law of LLP 0157 B5, with `M`
    the number of items of the handle, so `M + 1 = t`.
-2. **L1.** Server inventory item 7 gives the certified observation of
-   `B` for every completed run of `XH`, with the outcome of each call
-   by field, reader and ordinal (LLP 0157 B5). `EX` of B3, B16 and
-   B17 holds. Its call step reads the site law of LLP 0157 B4 with the
+2. **L1.** The proposed comparison uses the certified observation of `B` from Server inventory item 7 for completed runs of `XH`, with the outcome of each call
+   by field, reader and ordinal (LLP 0157 B5). The proposed transfer uses the `EX` obligations of B3, B16 and B17. Its call step reads the site law of LLP 0157 B4 with the
    wake transient for a call inside a wake. Its shared-array step
    reads a designated cell or a retained surplus cell that holds
    entries of several readers and React entries (item 2 of `EX` in
-   B16). These hold by `ST-X`.
+   B16). Their proposed correspondence depends on `ST-X`.
 3. **L2.** A React registration on a designated cell that several
    readers share gets one call with the one result object of the cell
    (LLP 0160 B3, LLP 0130 B4). A React registration on a fast-path
@@ -5873,8 +5870,7 @@ items of the route of B22 hold, with these readings:
    B22. A loop of `ΠN` over a handle with Blob leaves gets a deferred
    result object at its `await` only after every Blob position of it
    is filled.
-2. **L1.** Server inventory item 7 gives the certified observation of
-   `B` for every completed run of `BBH`. `EX` of B3, B16 and B17 holds
+2. **L1.** The proposed comparison uses the certified observation of `B` from Server inventory item 7 for completed runs of `BBH`. The proposed transfer uses the `EX` obligations of B3, B16 and B17
    with the parse forms of LLP 0158 B6, as `EX` for `SB` in B14 reads
    them: each Blob position gets the Blob of its own `b`, made once,
    in the parse when the row at `b` came first, and by the reference
@@ -6479,7 +6475,7 @@ and in the client run of the re-split under the same paired sequence.
 They can differ between two runs of `BH`. B25 compares two runs of
 `BH` only through `≈` of B5.
 
-**Each base.** `ST-F` holds over each base of `MRF`. No base fails
+**Each base.** The proposed `ST-F` transfer considers each base of `MRF`. No base fails
 the transfer, so no base is set apart:
 
 - `M`: `ST-M` with the additions above. The additions of `ST-X` and
@@ -6557,8 +6553,7 @@ with these readings:
    call on a
    handle only after the root grant, and a late root grant only
    removes schedules (LLP 0159 B6).
-3. **L1.** Server inventory item 7 gives the certified observation of
-   `B` for every completed run of `BH`. `EX` of B3, B16 and B17 holds
+3. **L1.** The proposed comparison uses the certified observation of `B` from Server inventory item 7 for completed runs of `BH`. The proposed transfer uses the `EX` obligations of B3, B16 and B17
    with the parse forms of LLP 0159 B6 and B15 for each holder and the
    grant kinds of LLP 0161 B7. React registers only on the cells in
    `C` and on the chunks that a `$@` names, which include each `q` of a
@@ -6814,8 +6809,7 @@ each chunk `t` that exists, with its status `INITIALIZED`, its value
 `ℓ` and its reason `null`; and each long text in a slot of a decoded
 tree or as the value of a `q`. A string is compared by its code units.
 
-**Claim `ST-F` for `MRLH`.** `ST-F` of B25 holds for every completed
-run of an input `BH` of `MRLH`, with the program state above. Each
+**Proposed `ST-F` transfer for `MRLH`.** The proposed transfer of `ST-F` from B25 concerns completed runs of an input `BH` of `MRLH`, with the program state above. Each
 slice also causes the same installations at each `t`.
 
 *Explanation.* The argument of `ST-F` in B25, with these additions.
@@ -7133,8 +7127,7 @@ decoded tree without its deleted fields, and each chunk `q` with the
 value `undefined`. `undefined` is compared by SameValue, and a record
 by its own fields.
 
-**Claim `ST-F` for `MRUH`.** `ST-F` of B25 holds for every completed
-run of an input `BH` of `MRUH`, with the program state above. Each
+**Proposed `ST-F` transfer for `MRUH`.** The proposed transfer of `ST-F` from B25 concerns completed runs of an input `BH` of `MRUH`, with the program state above. Each
 slice also causes the same deletions and the same `undefined` writes.
 
 *Explanation.* The argument of `ST-F` in B26, with these additions.
@@ -7423,8 +7416,7 @@ row that it completes.
 each special-number slot of a decoded tree and each chunk `q` whose
 value is a special number. A special number is compared by SameValue.
 
-**Claim `ST-F` for `MRSH`.** `ST-F` of B25 holds for every completed
-run of an input `BH` of `MRSH`, with the program state above. Each
+**Proposed `ST-F` transfer for `MRSH`.** The proposed transfer of `ST-F` from B25 concerns completed runs of an input `BH` of `MRSH`, with the program state above. Each
 slice also causes the same special-number writes.
 
 *Explanation.* The argument of `ST-F` in B27, with these additions.
@@ -7650,8 +7642,7 @@ that it completes.
 **Program state.** The program state of B28, with each special-number
 key and member of a decoded collection added, compared by SameValue.
 
-**Claim `ST-F` for `MRKH`.** `ST-F` of B25 holds for every completed
-run of an input `BH` of `MRKH`, with the program state above. Each
+**Proposed `ST-F` transfer for `MRKH`.** The proposed transfer of `ST-F` from B25 concerns completed runs of an input `BH` of `MRKH`, with the program state above. Each
 slice also causes the same key and member writes and the same
 constructions.
 
@@ -7953,8 +7944,7 @@ the same position of the code in both runs.
   the same step.
 - A list element is the same `Literal`, because the list is fixed code
   and the step is the same.
-- A read scalar is the result of a declared read. B5 gives
-  corresponding results, and for a `get` the induction gives them.
+- A read scalar is the result of a declared read. The proposed correspondence uses the B5 cases for declared reads and the induction cases for a `get`.
   Corresponding scalars are SameValue (the scalar row of B5).
 - A kind test gives the same string or boolean, because the decoded
   kind is part of `≈` and A3 keeps `Symbol.hasInstance` and the
@@ -8087,7 +8077,7 @@ does not claim:
   the literals, the traversals of B6, the rows of B5 and the
   operations of B2 items 6 and 7, which B21–B29 give for the container
   with `≈` of `B`. So the SameValue closure holds there in the same
-  way. So the claim holds for `MH`, `MXH`, `MBH`, the classes of B24,
+  way. The proposed extension concerns `MH`, `MXH`, `MBH`, the classes of B24,
   `MRFH`, `MRLH`, `MRUH`, `MRSH` and `MRKH`, for the container only,
   under the premises of B21–B29. B30 does not claim that these inputs
   are in `D`, a replay of the erased run, or any host effect of a
@@ -8313,8 +8303,7 @@ that it completes.
 each BigInt slot of a decoded tree and each chunk `q` whose value is a
 BigInt, compared by SameValue.
 
-**Claim `ST-F` for `MRIH`.** `ST-F` of B25 holds for every completed
-run of an input `BH` of `MRIH`, with the program state above. Each
+**Proposed `ST-F` transfer for `MRIH`.** The proposed transfer of `ST-F` from B25 concerns completed runs of an input `BH` of `MRIH`, with the program state above. Each
 slice also causes the same BigInt writes.
 
 *Prose derivation.* The argument of `ST-F` in B29, with facts 21–23 in
@@ -8545,8 +8534,7 @@ that it completes.
 **Program state.** The program state of B31, with each BigInt key and
 member of a decoded collection added, compared by SameValue.
 
-**Claim `ST-F` for `MRGH`.** `ST-F` of B25 holds for every completed
-run of an input `BH` of `MRGH`, with the program state above. Each
+**Proposed `ST-F` transfer for `MRGH`.** The proposed transfer of `ST-F` from B25 concerns completed runs of an input `BH` of `MRGH`, with the program state above. Each
 slice also causes the same key and member writes and the same
 constructions.
 
@@ -9093,7 +9081,7 @@ does not claim:
   actual run. No string of a hint model begins with `$` (KH3 of
   LLP 0156 B13), so the hint path writes no decoded slot. The
   comparisons read only read scalars, which those parts give for the
-  container. So the claim holds for `MH`, `MXH`, `MBH`, the classes of
+  container. The proposed extension concerns `MH`, `MXH`, `MBH`, the classes of
   B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, for
   the container only, under the premises of those parts. B34 does not
   claim that these inputs are in `D`, a replay of the erased run, or
@@ -9401,7 +9389,7 @@ does not claim:
   begins with `$` (KH3 of LLP 0156 B13), so the hint path makes no
   Date and writes no decoded slot. Each Date of the container is made
   from the same holder row in the actual and the virtual run, and
-  `≈` of `B` gives its kind and time value. So the claim holds for
+  `≈` of `B` gives its kind and time value. The proposed extension concerns
   `MH`, `MXH`, `MBH`, the classes of B24, `MRFH`, `MRLH`, `MRUH`,
   `MRSH`, `MRKH`, `MRIH` and `MRGH`, for the container only, under
   the premises of those parts, SG, `DW` and `DI`. B35 does not claim
@@ -9823,7 +9811,7 @@ does not claim:
   is not a binary row, so the hint path makes no typed array and writes
   none. So each typed array of the container has the same kind, length
   and bytes at each read in the actual and the virtual run, and `≈` of
-  `B` gives them. So the claim holds for `MH`, `MXH`, `MBH`, the
+  `B` gives them. The proposed extension concerns `MH`, `MXH`, `MBH`, the
   classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and
   `MRGH`, for the container only, under the premises of those parts,
   SG, `TS` and `LE`. The comparisons, the text of B33 and the lookups
@@ -10512,7 +10500,7 @@ the extent of B36, and item 2 the extent of B37:
   operand is a read scalar, which those parts give as SameValue for
   the container, as in B34. The key, the index and the offset are
   functions of the operand (facts 1–4), and `T` compares them with the
-  same length or byte length. So the claim holds for `MH`, `MXH`,
+  same length or byte length. The proposed extension concerns `MH`, `MXH`,
   `MBH`, the classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`,
   `MRIH` and `MRGH`, for the container only, under the premises of
   those parts, SG, IN, `TS`, and `LE` for item 1. B38 does not claim
@@ -10911,7 +10899,7 @@ the extent of B37, and item 2 the extent of B36:
   operands are read scalars, which those parts give as SameValue for
   the container, as in B34. The flag, the key and its Number are
   functions of the operands (facts 1–5), and `T` compares the Number
-  with the same length. So the claim holds for `MH`, `MXH`, `MBH`, the
+  with the same length. The proposed extension concerns `MH`, `MXH`, `MBH`, the
   classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and
   `MRGH`, for the container only, under the premises of those parts,
   SG, IN and `TS`. B39 does not claim that these inputs are in `D`, a
@@ -12258,7 +12246,7 @@ does not claim:
   actual run. The client run of the re-split parses its rows with the
   same client, so B41 client facts 1–3 hold for it. No string of a
   hint model begins with `$` (KH3 of LLP 0156 B13), so the hint path
-  writes no decoded slot. So the claim holds for the records of the
+  writes no decoded slot. The proposed extension concerns the records of the
   trees of `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`,
   whose order LLP 0156 B16–B22 carry from LLP 0159 B19–B25, for the
   container only, under the premises of those parts and SG with
@@ -12587,7 +12575,7 @@ does not claim:
   actual run. The client run of the re-split parses its rows with the
   same client, so B41 client facts 1–3 hold for it, and `NC` covers it
   (B40). No string of a hint model begins with `$` (KH3 of LLP 0156
-  B13), so the hint path writes no decoded slot. So the claim holds for
+  B13), so the hint path writes no decoded slot. The proposed extension concerns
   the records of the trees of `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`,
   `MRIH` and `MRGH`, whose order LLP 0156 B16–B22 carry from LLP 0159
   B19–B25, for the container only, under the premises of those parts
@@ -12883,7 +12871,7 @@ does not claim:
   keys in the same order, B41 client facts 1–3 and the client record
   above for the client of each run, and SG with `Object` and `Reflect`
   and IN. The lifts give the order only for the root `v` of B11 and
-  the record `o` of B13 step 7. So the claim holds for these records
+  the record `o` of B13 step 7. The proposed extension concerns these records
   only, under the premises of these inputs and SG with `Object` and
   `Reflect`, with `NC` for a Number literal index that the language
   does not fix. For `SRH`, `SUH`, `SWH` and `SJH` the claim is for the
@@ -12895,7 +12883,7 @@ does not claim:
   same client, so B41 client facts 1–3 and the client record hold for
   it, and `NC` covers it (B40). No string of a hint model begins with
   `$` (KH3 of LLP 0156 B13), so the hint path writes no decoded slot.
-  So the claim holds for the records of the trees of `MRFH`, `MRLH`,
+  The proposed extension concerns the records of the trees of `MRFH`, `MRLH`,
   `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, whose order LLP 0156
   B16–B22 carry from LLP 0159 B19–B25, for the container only, under
   the premises of those parts and SG with `Object` and `Reflect`, with
@@ -14460,8 +14448,7 @@ outcomes, no settled decoded slot changes before the sample, no
 decoded Map or Set changes after its construction, and under `TS` no
 decoded typed array, `ArrayBuffer` or `DataView` changes its length or
 its bytes after its row, and no decoded plain record changes its own
-keys, their order or its prototype after its parse. Two completed and
-render-serviced runs commit the same derived tree.
+keys, their order or its prototype after its parse. The proposed invariant compares the derived trees committed by two completed and render-serviced runs. The checked tree comparisons are limited to the profiles in Model below.
 
 ## Model
 

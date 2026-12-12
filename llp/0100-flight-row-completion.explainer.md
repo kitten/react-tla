@@ -144,7 +144,7 @@ $p_0=0$, $p_{i+1}=16p_i+d_i$, with $0\le d_i\le15$. Prefixes are
 nondecreasing, so if the final field value is at most $2^{31}-1$,
 every prefix and every shifted term $16p_i$ is in range. At each digit
 the four-bit shift is then exact, and combining the low digit bits adds
-$d_i$ without overlap. Induction gives the exact saved value even when
+$d_i$ without overlap. The proposed induction tracks the exact saved value even when
 a slice ends between digits. Explicit zero and the empty ID spelling
 used for time origin both leave the accumulator at zero. Remaining
 length decreases only by consumed bytes of that payload. No such

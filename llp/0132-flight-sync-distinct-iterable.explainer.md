@@ -164,7 +164,7 @@ and the reuse test are by object identity, not contents. Each new
 inline shell is allocated separately, each binary identity has its
 own definition value, and the iterable's field has its own array
 even if its elements equal those of an ordinary authored array.
-The walk and patch induction gives the corresponding home at
+The proposed walk and patch correspondence tracks the home at
 every observed object position, including yielded occurrences
 and the later iterable alias. Equality of reference observations
 holds iff their authored identities agree.

@@ -731,7 +731,7 @@ the base input or of another new field meets them, and no walk of `T`
 meets a key of another owner. The only hits of the new work are the
 own root of `T` in the second walk of `q` and the own roots of the
 Blob retries. So no path entry of `T` is ever read, and no path
-reference is written. B4 holds as stated, with these keys added.
+reference is written. The proposed key extension uses the cases of B4 with these keys added.
 
 **Tokens, IDs and debt.** A container reserves no token and no ID, and
 it adds no pending unit. So B5 holds with its sums over every new

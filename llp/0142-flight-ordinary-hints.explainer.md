@@ -387,7 +387,7 @@ entry, and a later `drain` resumes on the same writable (LLP 0135
 B6). The LLP 0107 premises give service of the ordinary work. So the
 request closes, and the reader receives every accepted byte and then
 EOF. The client dispatches every row of `Hcert` before EOF. With B5,
-every completed run dispatches exactly `Hcert`, once each, in order.
+the proposed comparison requires exactly `Hcert` in completed runs, once per entry and in order.
 
 ### B8: Host effects and the designated observations
 
@@ -623,7 +623,7 @@ normally, does not throw and runs no code of this response.
 
 ## Invariants
 
-Every completed run queues and dispatches exactly `Hcert`, once each
+The proposed correspondence requires completed runs to queue and dispatch exactly `Hcert`, once each
 and in order. Hint rows reserve no ID, own no slot and write no
 response chunk. Regular rows keep their push order, and the decoded
 observation is the LLP 0107 observation of `R0`. With the accepting

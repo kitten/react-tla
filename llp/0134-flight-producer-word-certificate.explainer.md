@@ -140,11 +140,8 @@ no grant, no settlement and no observation.
 
 TLA tree/l4/flight-wire/FlightWordCertificate.tla#CompletedAgrees
 
-For a covered input every completed run gives the certified
-observation, including the alias partition and every serviced call
-of the call program under Q63. The comparison target comes from B1,
-not from another run. Thus any two completing schedules of a covered
-input agree. B5 makes no claim for the Q64 input or for an open
+The proposed certificate correspondence compares completed runs against the certified observation, including the alias partition and every serviced call under Q63. The comparison target comes from B1,
+not from another run. Agreement of two completing schedules would follow from that correspondence for both runs. B5 makes no claim for the Q64 input or for an open
 input.
 
 ### B6: Completion needs separate service

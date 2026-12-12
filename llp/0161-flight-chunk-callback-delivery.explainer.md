@@ -556,8 +556,7 @@ each such call returns.
   once, or `BLOCKED`, and the grant is deferred.
 - A `next()` gets the site of its ordinal (LLP 0160 B6).
 
-So B5 and B6 hold for each registration and each reference made inside
-a callback, with the same arguments. Each dispatch loop ends, because each
+The callback cases explain the proposed B5 and B6 correspondence for registrations and references made inside a returning callback. Each dispatch loop ends, because each
 array is fixed and each entry returns. This covers only callbacks that
 return. It does not cover a callback that throws or reentrant input.
 
@@ -831,7 +830,7 @@ A4 and A6 do not read a value of the class.
   to the string, not to the chunk. So the program never holds chunk
   `t` and never calls `then` on it. The chunks at `q`, `L` and `b` are
   exposed or internal-only as in B2.
-- **B3.** M1–M6 hold for every chunk of the domain. A `"$t"` adds no
+- **B3.** The proposed transfer compares each chunk against the M1–M6 obligations. A `"$t"` adds no
   entry (above). A parse of a row at `q` with a long-text result
   makes no handler and ends `INITIALIZED` in its own completion
   (`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`).
@@ -839,7 +838,7 @@ A4 and A6 do not read a value of the class.
   adds no link to a chain. So the chains of B4, and the release chains
   of the new work, are those of the same input with each long text
   read as a value that is present at the parse.
-- **B5.** The claim holds as stated. For a `q` of the new work, `vH`
+- **B5.** The proposed delivery correspondence uses the cases of B5. For a `q` of the new work, `vH`
   can also be a long text, the decoded result of LLP 0159 B20. For
   chunk 0, `vH` is the decoded root record with its long-text slots.
 - **B6.** No reference targets a chunk `t`. Chunk `t` calls no
@@ -947,14 +946,14 @@ A4 and A6 do not read a value of the class.
   `undefined` is named by one `$@`, so it is exposed. The chunks at
   `q`, `L` and `b` are exposed or internal-only as in B2. The deletion
   removes no `$@` slot, so it hides no exposed chunk.
-- **B3.** M1–M6 hold for every chunk of the domain. The marker adds no
+- **B3.** The proposed transfer compares each chunk against the M1–M6 obligations. The marker adds no
   entry. A parse of a row at `q` with an `undefined` result makes no
   handler and ends `INITIALIZED` in its own completion (1232).
 - **B4.** The marker adds no link to a chain, and the deletion and the
   write back call nothing. So the chains of B4, and the release chains
   of the new work, are those of the same input with each `undefined`
   slot read as a value that is present at the parse.
-- **B5.** The claim holds as stated. For a `q` whose whole result is
+- **B5.** The proposed delivery correspondence uses the cases of B5. For a `q` whose whole result is
   `undefined`, `vH` is `undefined`, so each path-D registration with a
   resolve function gets one call with the argument `undefined`
   (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
@@ -1075,14 +1074,14 @@ A4 and A6 do not read a value of the class.
 - **B2.** The marker names no chunk. A `q` whose whole result is a
   special number is named by one `$@`, so it is exposed. The chunks at
   `q`, `L` and `b` are exposed or internal-only as in B2.
-- **B3.** M1–M6 hold for every chunk of the domain. The marker adds no
+- **B3.** The proposed transfer compares each chunk against the M1–M6 obligations. The marker adds no
   entry. A parse of a row at `q` with a special-number result makes no
   handler and ends `INITIALIZED` in its own completion (1232).
 - **B4.** The marker adds no link to a chain, and the write back calls
   nothing. So the chains of B4, and the release chains of the new
   work, are those of the same input with each special number read as
   a value that is present at the parse.
-- **B5.** The claim holds as stated. For a `q` whose whole result is a
+- **B5.** The proposed delivery correspondence uses the cases of B5. For a `q` whose whole result is a
   special number `z`, `vH` is `z`, so each path-D registration with a
   resolve function gets one call with the argument `z`
   (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
@@ -1282,12 +1281,11 @@ place of the special number:
 
 - **B2.** The marker names no chunk. A `q` whose whole result is a
   BigInt is named by one `$@`, so it is exposed.
-- **B3 and B4.** M1–M6 hold for every chunk of the domain. The marker
+- **B3 and B4.** The proposed transfer compares each chunk against the M1–M6 obligations. The marker
   adds no entry and no link to a chain, and the write back calls
   nothing. A parse of a row at `q` with a BigInt result makes no
   handler and ends `INITIALIZED` in its own completion (1232).
-- **B5.** For a `q` whose whole result is a BigInt `n`, `vH` is `n`, so
-  each path-D registration with a resolve function gets one call with
+- **B5.** For a `q` whose whole result is a BigInt `n`, the proposed correspondence takes `vH` to be `n`, under which each path-D registration with a resolve function gets one call with
   the argument `n`
   (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
   For a holder with BigInt slots, `vH` is the decoded value of
@@ -2371,17 +2369,20 @@ registration. Only the order facts of B9 hold.
 
 ## Invariants
 
-Prose-only. In the domain of B1, each resolve array of a model chunk is
-detached once, is put back as the same array at most once, and is
-dispatched at most once, in array order, with the value of its chunk.
-Program functions are entries only of exposed chunks, and references
-only of targets of readiness edges. A self reference is an entry only
-during the parse of its own chunk, and is fulfilled in its completion.
-Each path-D registration with a resolve function on an exposed chunk
-is called exactly once, each reference is fulfilled exactly once, and
-no reject entry is called. Eager and deferred grants
-are inside row dispatches, at step boundaries of every controller, and
-before EOF.
+Prose-only. The proposed B1 invariant would require one detachment
+per resolve array, at most one reinsertion of the same array, and at
+most one dispatch in array order with the chunk value. The source
+cases track program functions only on exposed chunks and references
+only on targets of readiness edges. They explain the proposed
+self-reference lifetime, from the parse of its chunk to fulfillment
+at completion.
+
+The service obligation is one resolve call per path-D registration
+with a resolve function on an exposed chunk, one fulfillment per
+reference, no reject call, and eager or deferred grants inside row
+dispatch at controller step boundaries before EOF. The general
+correspondence remains open.
+
 
 ## Model
 

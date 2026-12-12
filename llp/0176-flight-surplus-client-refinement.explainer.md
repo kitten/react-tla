@@ -354,9 +354,7 @@ a `Y` row only to test that they are nonempty.
   assumptions.
 - `FlightSurplusPlainRowProof` checks the live `FlightReturnDemand`
   row correspondence under `Ret <- "plain"` and `RetP <- 0`, using
-  pinned layout, `CRow`, `CRows` and `Chunks` text. `PlainWord`
-  certifies every authored prefix with no dispatched rows, under the
-  live job assumptions and `K \in Nat`. It does not cover live
+  pinned layout, `CRow`, `CRows` and `Chunks` text. The archived `PlainWord` theorem targeted authored prefixes with no dispatched rows under the live job assumptions and `K \in Nat`. It does not cover live
   submission, transport or dispatch by itself. B12 supplies the
   live composition certificate.
 - `FlightSurplusNoWriterRowProof` checks the `FlightPublicationBlocks`
@@ -1061,18 +1059,14 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     dispatched `CRows(dec)` under the ref-writer layout assumptions
     with positive natural `RetP` and `RetText = FALSE`. The focused
     tla-ts 0.0.20 audit proved 22 obligations and caught three controls.
-    The shared text join still proves 99 obligations and catches its
-    seven controls. `FlightSurplusRecordClientProof` uses the ref
+    The archived shared text join discharged 99 obligations and detected seven controls. `FlightSurplusRecordClientProof` uses the ref
     certificate to derive `WordNext` on lengthening dispatch and the
-    read gate to derive `Idle`. Under the live ref assumptions it
-    proves the image safety spec and all ten B13 laws. The focused
+    read gate to derive `Idle`. The historical client run targeted the image safety spec and all ten B13 laws under the live ref assumptions. The focused
     audit proved 142 obligations and caught seven client controls.
     The unchanged 50,337-state profile and all ten model controls
     passed. Zero return width stays outside these two positive-width
     proofs.
-20. **Scalar-only ref client.** `FlightSurplusScalarRecordProof` uses
-    the scalar prefix certificate and the live read gate to prove the
-    image spec and ten B13 safety laws with `Ret = "ref"` and
+20. **Scalar-only ref client.** The historical `FlightSurplusScalarRecordProof` run used the scalar prefix certificate and live read gate to target the image spec and ten B13 safety laws with `Ret = "ref"` and
     `RefHasDefs = FALSE`. First terminal parse reads only `U` and
     allocates a writer object distinct from the result. The focused
     tla-ts 0.0.20 audit proved 134 obligations and caught four controls.

@@ -242,15 +242,12 @@ The site cases explain why the proposed law treats `Obs(r, i)` as fixed after se
 **Complete receipt.** Suppose `prod = N + 1`, `reg` and `err` are
 empty and `rx = Len(W)`. B3 clause 5 gives E in `W`, so the client is
 closed, `itemsIn = N` and `Len(buf) = F + owed`. No cell is pending.
-So every bound site has a settled value from the list above. This
-holds for every bound or done site: calls after the first rejection
+The proposed complete-receipt correspondence would assign a settled result from the list above to each bound or done site, including calls after the first rejection
 of a reader, calls past the frontier and a late read after a done
 site. Nothing is dropped from the Q63 observation.
 
-The law holds for every dispatched prefix, not only for complete
-receipt. A final empty item with `owed ≥ 1` can have no concrete
-dispatch (LLP 0136 B5). Then the law still holds for the prefix that
-is dispatched.
+The proposed observation law also concerns incomplete dispatched prefixes. A final empty item with `owed ≥ 1` can have no concrete
+dispatch (LLP 0136 B5). In that case the candidate comparison uses the prefix that is dispatched.
 
 **Service.** The source explanation fixes what a serviced site observes. It does
 not prove that each site is serviced. For the pinned client, a model

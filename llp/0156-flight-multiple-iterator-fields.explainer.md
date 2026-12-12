@@ -1138,12 +1138,10 @@ debug destination and no authored ledger use.
    sees exactly the projected rows of step 3, and call `m` of reader
    `i` gets item `m` of `gi` for `m ≤ ni`, the return `ri` at `ti` and
    done with `undefined` after it, also for cross-handle calls. B7
-   holds with step 5 for close. So every completed run of `RH` has the
-   observation of `R`: the root with its `k` handles and, for each
+   holds with step 5 for close. The proposed comparison assigns completed runs of `RH` the observation of `R`: the root with its `k` handles and, for each
    reader, its calls and their outcomes. Step 7 gives the same fact
    slice by slice, for arguments that need it.
-9. **The dispatch list.** In every completed run the client dispatches
-   exactly `Hcert` of step 2, once each and in order (step 5 and
+9. **The dispatch list.** The proposed dispatch correspondence requires exactly the `Hcert` of step 2, once per entry and in order (step 5 and
    LLP 0143 B7). Its position against the regular rows is fixed only
    under a premise of step 5.
 
@@ -1425,8 +1423,7 @@ this for host read code.
    rows of `w0` in order, with hint dispatches between them. By step 4
    a dispatch changes no chunk, controller or cursor, and by KH5 it
    runs no code of this response. So no call of the program runs
-   inside a dispatch, and by KH5 no call depends on one. So the
-   observation of the base holds for `BH`: B10 and B12 with LLP 0134
+   inside a dispatch, and by KH5 no call depends on one. The proposed comparison of `BH` with its base uses B10 and B12 with LLP 0134
    B5 for `M`, LLP 0157 B5 and B7 for `MX`, and LLP 0158 B7 for `MB`.
    The proposed comparison assigns completed runs of `BH` the certified observation of `B`:
    the root, the ordinary part with its aliases, Promise results,
@@ -1434,8 +1431,7 @@ this for host read code.
    and their outcomes, and each Blob with its bytes and type. Service
    is that of the base (B7, LLP 0157 B6 or LLP 0158 B8), with step 5
    for close. Step 6 gives the same fact slice by slice.
-8. **The dispatch list.** In every completed run the client
-   dispatches exactly `Hcert`, once each and in order (step 5 and
+8. **The dispatch list.** The proposed dispatch correspondence requires exactly `Hcert` in completed runs, once each and in order (step 5 and
    LLP 0143 B7). Its position against the other rows is fixed only
    under a premise of step 5.
 
@@ -1650,7 +1646,7 @@ among all fields of `R`, the tree fields included. Add this premise:
 - **KR. Hint arguments.** No argument of a call `d(i,j)` is a node of
   a tree or reaches one (LLP 0159 B19 item 6).
 
-**EH for `MRFH`.** EH of B14 holds as stated, read for `B`. So the
+**EH for `MRFH`.** The candidate transfer uses B14’s EH premises for `B`. So the
 only hint calls under this request are the calls `d(i,j)`. In
 particular these make no hint: the root walk at a tree field, each
 list outline and its nested frame, each retry of a Promise task `q`,
@@ -1904,7 +1900,7 @@ there. A long text is a leaf, not a node (LLP 0159 B20 item 1), so KR
 is not changed by it: a hint argument can be a string equal to a long
 text of a tree, because strings have no identity in the walk.
 
-**EH for `MRLH`.** EH of B14 holds as stated, read for `B`. The
+**EH for `MRLH`.** The candidate transfer uses B14’s EH premises for `B`. The
 long-text step of LLP 0159 B20 runs no authored code: the taint test
 finds no entry, the Date test reads an own data field that holds a
 string with `Date` unmodified, and `serializeLargeTextString` reads
@@ -2060,7 +2056,7 @@ there. `undefined` is a leaf, not a node (LLP 0159 B21 item 1). KR
 restricts only the nodes of the trees, so `undefined` does not change
 it.
 
-**EH for `MRUH`.** EH of B14 holds as stated, read for `B`. The
+**EH for `MRUH`.** The candidate transfer uses B14’s EH premises for `B`. The
 `undefined` step of LLP 0159 B21 runs no authored code. The value is
 not an object, so the `toJSON` test of `resolveModel` stops at its
 `typeof` conjunct, before it reads `value.toJSON`. The test runs, but
@@ -2209,7 +2205,7 @@ there. A special number is a leaf, not a node (LLP 0159 B22 item 1).
 KR restricts only the nodes of the trees, so the special numbers do
 not change it.
 
-**EH for `MRSH`.** EH of B14 holds as stated, read for `B`. The
+**EH for `MRSH`.** The candidate transfer uses B14’s EH premises for `B`. The
 special-number step of LLP 0159 B22 runs no authored code. The value
 is not an object, so the `toJSON` test of `resolveModel` stops at its
 `typeof` conjunct, before it reads `value.toJSON`. The test runs, but
@@ -2642,7 +2638,7 @@ boundaries, so apply B22's queue and erasure argument to the actual
 rows, including the empty-successor condition. This is an inventory
 and re-split argument, not execution of an erased server schedule.
 
-Every completed run carries the observation of LLP 0159 B26.
+The proposed observation compares completed runs with LLP 0159 B26.
 Hint models cannot enter the Date decoder (KH3), create a chunk, or
 write a Date slot. The re-split keeps the same Date kind and epoch at
 each corresponding position. The dispatch list is B16 step 8. LLP
@@ -2671,7 +2667,7 @@ actual rows, including the empty-successor condition. This is an
 inventory and re-split argument, not execution of an erased server
 schedule.
 
-Every completed run carries the observation of LLP 0159 B27 under
+The proposed observation compares completed runs with LLP 0159 B27 under
 DN. Hint models cannot enter the Date decoder (KH3), create a chunk,
 or write a slot. LLP 0162 B48 carries only the container and does
 not equate hint host effects. The limits of LLP 0159 B27 and B16
@@ -2697,7 +2693,7 @@ argument to the actual rows, including the empty-successor condition.
 This is an inventory and re-split argument, not execution of an
 erased server schedule.
 
-Every completed run carries the observation of LLP 0159 B28: Date
+The proposed observation compares completed runs with LLP 0159 B28: Date
 kind and epoch at each slot, with no identity observation. Hint
 models cannot enter the Date decoder (KH3), create a chunk, or write
 a Date slot. LLP 0162 B49 carries only the container and does not

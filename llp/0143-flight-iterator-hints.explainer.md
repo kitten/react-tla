@@ -616,7 +616,7 @@ this response.
 ## Invariants
 
 The base input is an LLP 0126 certificate with one extra `null` field.
-Every completed run queues and dispatches exactly `Hcert`, once each
+The proposed correspondence requires completed runs to queue and dispatch exactly `Hcert`, once each
 and in order. No hint byte falls inside a text pair. With the hint
 rows erased, the accepted word is the base word. The re-split of the
 client slices is a partition of that word with the same regular

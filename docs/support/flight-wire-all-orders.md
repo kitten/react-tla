@@ -312,9 +312,9 @@ synchronous server component at the first root field of the LLP 0107
 main-only production DAG. It makes public `react-dom` hint calls whose
 strings do not begin with `$`. From pinned source, each new key queues
 one hint row with no ID and no length, and the client dispatches it
-without reading or writing a chunk. The decoded observation is the
-LLP 0107 observation with that field `null`, and every completed run
-dispatches the certified hint list in order before EOF. All hints are
+without reading or writing a chunk. The proposed correspondence combines the LLP 0107 observation with
+that field `null` and dispatch of the certified hint list in order
+before EOF. All hints are
 dispatched before the first model row only with an accepting writable
 or a hint byte bound (LLP 0135 B5, LLP 0137 B3). Hint strings that
 begin with `$`, other hint sites and late hints stay open. Its B10
