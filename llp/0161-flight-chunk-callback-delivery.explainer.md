@@ -307,8 +307,8 @@ The array is detached, so its length does not change during the loop.
 and `rejectReference` do not run, because no chunk errors and no
 `fulfillReference` throws (A2). Each step of M2 overwrites `c.reason`,
 so the reject array is dropped with no call. A reference on it is the
-same object as on the resolve list, so it is fulfilled once and never
-rejected.
+same object as on the resolve list. The proposed service condition
+would check one fulfillment and no rejection for that object.
 
 **M6, one initialization.** `resolveModelChunk` fills only a `PENDING`
 chunk (1014), and each ID has one model row (LLP 0159 B5). A recipe is
@@ -333,12 +333,11 @@ state reads or waits and wakes nothing. The completion of a parse,
 outer or nested, can run `fulfillReference` for its own self
 references and, at the last of them, `initializeBlockedChunk` on its
 own chunk. That chunk then holds no array (B11 S3), so this wakes
-nothing either. So no `wakeChunk` runs inside a parse. W is refined in
-its argument, not in its statement: a `fulfillReference` can run inside a
-parse, but only for a self reference. A wake runs in a row dispatch after the parse of the fill has
+nothing either. The proposed W condition excludes `wakeChunk` inside a parse and
+allows `fulfillReference` there only for a self reference. A wake runs in a row dispatch after the parse of the fill has
 returned, or inside another wake. A program function runs inside a
 wake or inside its `then`, after the parse of that `then` has returned.
-So no parse is active at any wake.
+Those cases motivate the proposed condition that a wake has no active parse.
 
 **The step.** Take `fulfillReference(r, v, t)` in the wake of `t`. Let
 `h` be the handler of `r`, made by the parse of a chunk `H ≠ t`.
@@ -361,10 +360,9 @@ So the dispatch of one row can initialize a tree of chunks. Call it
 the **chain** of that row. The chain runs depth first. In each wake the
 entries run in array order, and all the work of a reference entry, with
 its slot, its decrement and the wake of its holder, ends before the
-next entry of the same array. The chain ends: each chunk is initialized
-once (M6), each array is dispatched once, each reference is fulfilled
-once (B6), A1 excludes a cycle, and each program function returns
-(A4).
+next entry of the same array. The proposed termination check would combine the M6 initialization,
+M4 dispatch and B6 fulfillment obligations with acyclicity (A1) and
+returning program functions (A4).
 
 **State at a call.** When the wake of `H` calls `f(v)`:
 
@@ -1307,8 +1305,8 @@ place of the special number:
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
 of this LLP are the proposed obligations for inputs of `MRI` of LLP 0159 B24 under B1,
 with A1–A7 read as above. The marker adds no chunk, edge, entry or
-reference, and no field is deleted. A registration on a `q` whose whole
-result is a BigInt gets that BigInt as its argument.
+reference, and no field is deleted. The proposed delivery check for a registration on a `q` with a
+BigInt result expects that BigInt as its argument.
 
 The limits of B12 hold for `MRI`, with the cases beyond B24 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt Map key or Set
@@ -1365,7 +1363,7 @@ key or member.
   has the unmodified `BigInt.prototype`, which has no `then`. So no
   callable `then` is reachable from them.
 
-**B2–B11 for `MRG`.** The readings of B17 hold, with these additions.
+**B2–B11 for `MRG`.** The proposed transfer uses the readings of B17, with these additions.
 
 - **B3 and B4.** The marker adds no entry and no link to a chain. The
   parse of the row at `L` and the release of `L` are those of the same
@@ -1410,7 +1408,7 @@ unmodified prototype chain has none. In particular a native
 resolution with the Date itself does not assimilate it. A4 and A6
 are unchanged.
 
-B2–B11 follow by the cases of B17–B18 with these slot facts. The
+The proposed transfer of B2–B11 would use the cases of B17–B18 with these slot facts. The
 marker exposes no new chunk and never waits. A record field or
 index, including the Map pair's value index, is ready after its
 parse step and no reference writes it. A containing holder still
@@ -1418,12 +1416,10 @@ waits for its other slots when required. The whole-result row at
 `q` is exposed by the existing `$@`; the empty-key revival
 completes initialization with its Date and reason `null`, with no
 handler (B17). A grant there is eager or late, never deferred;
-a parse after EOF performs no Date-marker lookup. Each registration
-receives the retained value of that one initialized chunk, and
-path N takes its usual resolution job. Across runs the certified
-comparison at a Date position is kind and epoch, not object
-identity; within a run grants reuse the allocation rather than
-reviving it again. The close and reference arguments of B7–B11
+a parse after EOF performs no Date-marker lookup. The proposed delivery check expects each registration to receive the
+retained value of that initialized chunk, and
+path N takes its usual resolution job. The proposed comparison uses kind and epoch across runs and reuse of
+the existing allocation within a run. The close and reference arguments of B7–B11
 are unchanged. The limits of B12 apply with the cases outside
 LLP 0159 B26. This does not add a Date-valued iterator outcome.
 
@@ -1439,14 +1435,12 @@ which makes `Date.parse("null")` return normally. `new Date` of a
 Number does not throw. For A7, the Date has no own `then` and its
 unmodified prototype chain has none. A1 and A3–A6 are as in B19.
 
-B2–B11 follow by the whole-result case of B19. The existing `$@`
+The proposed transfer of B2–B11 would use the whole-result case of B19. The existing `$@`
 exposes the row at `q`. The empty-key revival completes
 initialization with its Date and reason `null`, with no handler. A
-grant there is eager or late, never deferred. Each registration
-receives the retained value of that one initialized chunk. Across
-runs the certified comparison at `q` is Date kind and the time value
-`TimeClip(P)` of LLP 0159 B27, not object identity and not the
-authored time value. Within a run grants reuse the allocation. The
+grant there is eager or late, never deferred. The proposed delivery check expects each registration to receive the
+retained value of that initialized chunk. The proposed comparison at `q` uses Date kind and `TimeClip(P)` from
+LLP 0159 B27 across runs and allocation reuse within a run. The
 close and reference arguments of B7–B11 are unchanged. The limits of
 B12 apply with the cases outside LLP 0159 B27. This does not add a
 Date-valued iterator outcome.
@@ -1460,17 +1454,15 @@ with no edge, handler, entry or listener, so A1 has the readiness
 graph of `null` at those positions, and no alias uses a Date. A2–A7
 are as in B19, read at each slot.
 
-B2–B11 follow by the cases of B19 at each slot. A nested slot is
+The proposed transfer of B2–B11 would apply the cases of B19 at each slot. A nested slot is
 ready after its parse step, and no reference writes it. Each
 whole-result slot is the result of its own Promise, so its row is at
 its own `q` and its own `$@` exposes it. The empty-key revival
 completes the initialization of that chunk with its Date and reason
 `null`, with no handler. A grant there is eager or late, never
-deferred. Each registration on one chunk receives the retained value
-of that chunk. Registrations on different chunks receive the values
-of those chunks, and B21 makes no claim on how these values compare
-as objects. Across runs the certified comparison at each slot is
-Date kind and epoch, not object identity. The close and reference
+deferred. The proposed delivery check expects the retained value for each
+registration on a chunk, paired by slot across runs. The comparison
+is Date kind and epoch. The close and reference
 arguments of B7–B11 are unchanged. The limits of B12 apply with the
 cases outside LLP 0159 B28. This does not add a Date-valued iterator
 outcome.
@@ -1514,8 +1506,8 @@ on `H`, and the nested handler is saved and restored (1337). U2 of LLP 0159 B19 
 with one change: the row of `H` names `H` only by these aliases, and
 each list ID is still named once, in the row of its holder.
 
-**S2–S5 of B11.** These hold with `s ≥ 1` aliases and `e ≥ 0` waits
-on other chunks. A wait is a Blob use whose model at `b` is missing or
+**S2–S5 of B11.** The proposed transfer considers `s ≥ 1` aliases and
+`e ≥ 0` waits on other chunks. A wait is a Blob use whose model at `b` is missing or
 a collection use whose list chunk ends its parse with a dependency
 (LLP 0159 B19, group lemma).
 The completion writes the shell of the shared node into each alias
@@ -1531,17 +1523,15 @@ node. It is filled once, in the one shell, so each position of the
 shared node sees the filled slot. The release chain of LLP 0159 B19
 is unchanged.
 
-**B2–B11.** These follow with the self references of B11. The root
+**B2–B11.** The proposed transfer uses the self references of B11. The root
 and the `$@` chunks are exposed, the list chunks and Blob chunks are
-internal-only. Each registration with a resolve function on an
-exposed chunk gets one call with the value of that chunk, after all
-self patches of the chunk. Each reference on a chunk of the domain is
-fulfilled once. The proposed correspondence uses only the order cases of B9. A model row is
+internal-only. The proposed delivery obligations are one call per resolve
+registration on an exposed chunk with its value after self patches,
+and one fulfillment per reference. The proposed correspondence uses only the order cases of B9. A model row is
 parsed only when it is complete
-([LLP 0100](0100-flight-row-completion.explainer.md)), so a byte
-partition is a schedule fact of B10: it changes the step in which a
-parse runs, not its value. Across runs the certified comparison is
-the observation of LLP 0159 B29, with the alias partition. The limits of B12 apply with the cases outside LLP 0159
+([LLP 0100](0100-flight-row-completion.explainer.md)), so the proposed B10 comparison would allow different parse steps
+across byte partitions. It would compare the LLP 0159 B29 observation
+and alias partition. The limits of B12 apply with the cases outside LLP 0159
 B29.
 
 ### B23: Cross-holder references of `MRAX`
@@ -1562,10 +1552,11 @@ each path names own data fields of first-home shells. A3–A7 are
 unchanged, because the decoded values are those of B22 with more
 references to the same records and arrays.
 
-**Root-first lemma.** At each parse of a row at a chunk `q` of the new
-work, chunk 0 is `INITIALIZED`.
+**Proposed root-first condition.** At each parse of a row at a chunk
+`q` of the new work, the check would require chunk 0 to be
+`INITIALIZED`.
 
-argument. A row at `q` is parsed in its fill only when `q` has a resolve
+Source cases. A row at `q` is parsed in its fill only when `q` has a resolve
 list (M3), or at the first `then` on the recipe (M1). The other parse
 paths of the client do not reach `q`:
 
@@ -1619,9 +1610,8 @@ of the new work (B2). A chunk `q′` of the new work passes a value only
 after the program holds it. So the first value that the program gets
 from which a chunk `q` of the new work is reachable is the value of
 chunk 0, and chunk 0 is
-`INITIALIZED` at that call. No step leaves `INITIALIZED` (M6). So
-chunk 0 is `INITIALIZED` at each later step, and in particular at each
-parse of a row at `q`.
+`INITIALIZED` at that call. No step leaves `INITIALIZED` (M6). The proposed root-first condition would carry that state forward to
+each parse at `q`.
 
 **The read.** At a cross-holder reference, `parseModelString` takes the
 reference case
@@ -1660,18 +1650,16 @@ row with a short scalar result. A record or array result of `q` keeps
 the Blob and list waits of its own row, and the release chain of
 LLP 0159 B19 is unchanged.
 
-**B2–B11.** These follow as in B22. The resolve list of chunk 0 gets
+**B2–B11.** The proposed transfer uses B22. The resolve list of chunk 0 gets
 no reference from the new work, so its entries are those of B2. The
-resolve list of each `q` holds only program functions. Each
-registration with a resolve function on `q` gets one call with the
-value of `q`, which holds the allocation of `X` at each cross-holder
-position, or is that allocation when it is the whole result. A model
+resolve list of each `q` holds only program functions. The proposed delivery check expects one call per resolve
+registration on `q` with its value, using the allocation of `X` at
+cross-holder positions or as the whole result. A model
 row is parsed only when it is complete
 ([LLP 0100](0100-flight-row-completion.explainer.md)), and the parse
-of `q` waits for a call of the program, so a byte partition changes the
-step in which a parse runs, not its value (B10). Across runs the
-certified comparison is the observation of LLP 0159 B30, with the
-alias partition and the Promise results included.
+of `q` waits for a call of the program, so the proposed comparison in B10 would allow different parse steps
+and require the same value across byte partitions. The proposed comparison uses the observation of LLP 0159 B30,
+including its alias partition and Promise results.
 
 **Reachability and liveness.** The lemma and the read are source
 steps for the admitted class. They do not show that a given input or
@@ -1746,24 +1734,21 @@ has no `$$typeof` field. The mapper of the alias returns `Y′` unchanged
 2221). The key is not empty and not `__proto__`, and no parent is an
 element tuple, as in B11 S3. Each patch reads only shells, binary
 slots and the first-home slots of ready collections, never an alias
-slot and never a slot that waits. So S3 holds, and the order of the
-patches does not change the value. S4 and S5 hold with `s ≥ 1` aliases
-and `e ≥ 0` waits of `H` on other chunks. Each such wait is a Blob or
+slot and never a slot that waits. Those cases motivate an S3 check of patch-order independence and
+S4–S5 checks with `s ≥ 1` aliases and `e ≥ 0` waits of `H` on other
+chunks. Each such wait is a Blob or
 list wait outside every shared collection.
 
 If `H` is a list chunk, the mapper of `H` reads the patched list
 `E` of `H` (B22). So a Map value or a Set member at an alias slot is
 `Y′` itself.
 
-**B2–B11.** These follow as in B22. The list chunk of each shared
-collection gets no reference and has no resolve list. Each
-registration with a resolve function on an exposed chunk gets one
-call with the value of that chunk, after all self patches of the
-chunk. Each reference on a chunk of the domain is fulfilled once. A
-byte partition is a schedule fact of B10: it changes the step in which
-a parse runs, not its value, and the row at `L` is complete at each
-parse of `H`. Across runs the certified comparison is the observation
-of LLP 0159 B31, with the alias partition.
+**B2–B11.** The proposed transfer uses B22. The list chunk of each shared
+collection gets no reference and has no resolve list. The proposed delivery obligations are one call per resolve
+registration on an exposed chunk with its value after self patches,
+and one fulfillment per reference. The proposed B10 comparison would allow different parse steps under
+byte splits and require the row at `L` to be complete at each parse of
+`H`. It would compare the LLP 0159 B31 observation and alias partition.
 
 **Outside.** A list of a shared collection that can be `BLOCKED` at
 its marker is not in this section. Its first-home slot waits at the
@@ -1827,8 +1812,8 @@ when chunk 0 is `INITIALIZED` it still holds `Y′`.
 **Root-first lemma.** The proposed root-first correspondence uses B23 for rows at `q` of
 `MRMX`. Its argument uses only that each `q` is named by one `$@` (B2),
 the parse paths of the client and the exposure of the chunks, and
-`MRMX` keeps all three. So chunk 0 is `INITIALIZED` at each parse of
-a row at `q`.
+`MRMX` keeps all three premises. The proposed transfer would require
+the same initialization of chunk 0 at each parse at `q`.
 
 **The read.** At a cross-holder reference, `parseModelString` takes
 the reference case (3367), as in B23. `getOutlinedModel` (2664) finds
@@ -1860,24 +1845,19 @@ chunk 0 or of `L`. It does not reach chunk `L`.
 
 The release chain of LLP 0159 B19 is unchanged.
 
-**B2–B11.** These follow as in B23 and B24. The resolve list of
+**B2–B11.** The proposed transfer uses B23 and B24. The resolve list of
 chunk 0 gets no reference from the new work, so its entries are those
 of B2. The list chunk of each cross-holder collection gets no
 reference and has no resolve list. The resolve list of each `q` holds
-only program functions. Each path-D registration with a resolve
-function on `q` gets one call with the value of `q`, with no receiver.
-That value holds `Y′` at the slot of the reference, or is `Y′` when
-the reference is the whole result. Its reject function is never
-called. A registration with no resolve function gets no call. A path-N
-registration gets one resolve call and one J2, because `Y′` has no
-callable `then`. Each reference on a chunk of the domain is fulfilled
-once. The proposed correspondence uses only the order cases of B9. A model row is parsed only
-when it is complete, and the parse of `q` waits for a call of the
-program, so a byte partition changes the step in which a parse runs,
-not its value (B10). The row at `L` is complete at each parse of row
-0. Across runs the certified comparison is the observation of
-LLP 0159 B32, with the alias partition and the Promise results
-included.
+only program functions. The proposed delivery check expects one callback with the value of
+`q` and no receiver for each path-D resolve registration. Its expected
+value holds `Y′` in the slot or as the whole result. The check also
+requires no reject callback, no call without a resolve function, one
+resolve call and one J2 for path N, and one fulfillment per reference.
+The proposed B10 comparison would allow parse timing to vary with
+the byte partition and require equal values, with the row at `L`
+complete at each parse of row 0. It would compare the LLP 0159 B32
+observation, alias partition and Promise results.
 
 **Outside.** These cases are not in this section, and it makes no
 claim on them:
@@ -1918,16 +1898,15 @@ Prose-only. Take LLP 0159 B33 with A1–A7 of B1 as follows.
 - **A3–A7.** These are as in B13–B19 at each leaf slot and as in B22
   for the aliases.
 
-B2–B11 follow by B22, with `e` the wait count of `ρ(I)`, and by
-B13–B19 at each leaf slot. Each leaf is revived once, in the parse of
+The proposed transfer of B2–B11 uses B22 with `e` the wait count of
+`ρ(I)` and B13–B19 at each leaf slot. Each leaf is revived once, in the parse of
 the row of its own holder: in the one first-home shell for a leaf of
 the row of `H`, or in the row at `L` or at `q` for a leaf below a list
 or a Promise under the shared node. It adds no wait, so the completion
 of the parse of `H` writes the shell of the shared node, with its
 leaves in place, into each alias slot before `H` is `INITIALIZED`. A
 Date at the whole result of a Promise below the shared node is as in
-B19. Across runs the certified comparison is the observation of
-LLP 0159 B33. The limits of B12 apply with the cases outside
+B19. The proposed comparison uses the observation of LLP 0159 B33. The limits of B12 apply with the cases outside
 LLP 0159 B33.
 
 ### B27: References of `MRAMX`
@@ -1974,16 +1953,16 @@ patch reads, and B11 S4 puts all self patches before chunk 0 is
 `INITIALIZED`. The same holds in each row at `q` and at `L` for the
 aliases of the nodes and collections with that holder.
 
-**Root-first lemma.** At each parse of a row at `q`, chunk 0 is
-`INITIALIZED`. The argument in B23 uses only that each `q` is named by
+**Proposed root-first condition.** At each parse of a row at `q`, the
+check would require chunk 0 to be `INITIALIZED`. The argument in B23 uses only that each `q` is named by
 one `$@`, the parse paths of the client and the exposure of the
 chunks. `MRAMX` keeps all three. For a nested Promise, the program
 holds `q2` only after it receives the value of its holder, so the
 induction describes the proposed extension. General coverage remains open.
 
-**The reads.** At each cross-holder reference in a row at `q`,
-`getOutlinedModel` finds chunk 0 `INITIALIZED` (2705) and walks the
-path. Each step reads an own field of a plain record or array at a
+**The reads.** Under the proposed root-first condition,
+`getOutlinedModel` would take its `INITIALIZED` branch (2705) and walk
+the path. Each step reads an own field of a plain record or array at a
 first home (2783), and the end slot holds `Z′`. No step reads a field
 of a Map or a Set. If `Z′` is a Map or a Set, it has no `$$typeof`
 field, so the loop for a lazy target does not run (2796), and the
@@ -1992,9 +1971,8 @@ reference or resolve-list entry, and it does not reach a list chunk.
 
 **Several references in one row at `q`.** Each read is synchronous and
 independent: it reads only chunk 0, which does not change, and writes
-only its own slot. So `k ≥ 2` reads in one row, to one node or to
-several nodes, give `Z′` at each slot, in any order, and add no
-dependency. The same-row aliases in the row at `q`, of nodes with the
+only its own slot. The proposed multi-read check expects each of the `k ≥ 2` slots to
+receive its `Z′` independently of read order and add no dependency. The same-row aliases in the row at `q`, of nodes with the
 holder `q`, read only first-home slots of that row, never a slot that
 a cross-holder read wrote (path lemma). So the group of `q` keeps only
 the Blob and list waits of its own row and its self patches (B22). A
@@ -2002,19 +1980,16 @@ row at `q` that is a whole cross-holder result is the reference alone
 (LLP 0159 B34, whole-result lemma) and completes in its parse with
 `Z′`.
 
-**Alias partition and delivery over all admitted cuts.** A model row
-is parsed only when it is complete
-([LLP 0100](0100-flight-row-completion.explainer.md)). Each list row
-precedes the row of its holder, and row 0 precedes each row at `q`.
-The parse of `q` waits for a call of the program, after chunk 0 is
-`INITIALIZED`. So under every byte partition, batch composition, read
-completion order and flush cut, a cut changes the step in which a
-parse runs, not its value (B10). Each path-D registration with a
-resolve function on `q` gets one call with the value of `q`, and its
-reject function is never called. A path-N registration gets one resolve
-call and one J2, because no `Z′` has a callable `then`. Only the order
-facts of B9 hold. The decoded partition is the authored partition at
-every position (LLP 0159 B34).
+**Proposed alias and delivery comparison over admitted cuts.**
+Complete-row parsing ([LLP 0100](0100-flight-row-completion.explainer.md)),
+list-before-holder order and root-first initialization supply the
+cases for the comparison. It would allow the parse step to vary with
+byte partitions, batches, read completion order and flush cuts, and
+would require equal decoded values (B10). For path D it would check
+one resolve call per registration on `q` with the value of `q` and no
+reject call. For path N it would check one resolve call and one J2
+using the non-callable `then` premise. The candidate comparison uses
+the order cases of B9 and the authored partition of LLP 0159 B34.
 
 **Outside.** No claim is made on a list that can be `BLOCKED` at a
 first-home marker, a path into a list `E` or through `Y′`, a reference
@@ -2045,13 +2020,13 @@ Prose-only. Take LLP 0159 B35 with A1–A7 of B1 as follows.
 - **A3–A7.** As in B13–B19 at each leaf slot, and as in B27 for the
   shared nodes.
 
-B2–B11 follow by B27 and by B13–B19 at each leaf slot. Each leaf is
+The proposed transfer of B2–B11 uses B27 and B13–B19 at each leaf
+slot. Each leaf is
 revived once, in the parse of the row of its holder. It adds no wait.
 So each list of a shared collection is still ready, each self patch
 writes the shell with its leaves in place before its holder is
 `INITIALIZED`, and each cross-holder read sees chunk 0 with its leaves
-and deletions done. A leaf at a whole result is as in B13–B19. Across
-runs the certified comparison is the observation of LLP 0159 B35. The
+and deletions done. A leaf at a whole result is as in B13–B19. The proposed comparison uses the observation of LLP 0159 B35. The
 limits of B12 apply with the cases outside LLP 0159 B35.
 
 ### B29: Shared Promises in `MRAMQXD`
@@ -2085,17 +2060,17 @@ the value of a chunk. A4–A6 are as in B28.
 chunk in the map or makes it (3738). The map has no step that removes
 it, and for the chunks of the domain the normal close changes only a
 `PENDING` chunk (1539, B7 item 5). The row at `q` arrives before the
-end (LLP 0159 B36, debt), so no `getChunk` for `q` takes the closed
-branch. So in every order of the parses and the receipt there is one
-chunk object for `q`. A
+end (LLP 0159 B36, debt), so the proposed correspondence uses the branches where `getChunk`
+reuses an existing entry or creates one before close. The check would
+require one chunk object for `q` across parse and receipt orders. A
 cross-holder read returns `Z′` from the value of chunk 0. It makes no
 chunk, and each `$@q` slot inside `Z′` holds the chunk that the parse
-of row 0 put there. So each position of a shared Promise, also one read
-through a cross-holder node, holds the one chunk for `q`.
+of row 0 put there. The proposed identity check would require each position of a shared
+Promise, including a cross-holder read, to hold the same chunk for `q`.
 
-**Root-first lemma with repeated `$@`.** At each parse of a row at a
-Promise chunk `q` of the new work, of either kind or unshared, chunk 0
-is `INITIALIZED`. Here `q ≠ 0`: chunk 0 is the root chunk, not a
+**Proposed root-first condition for repeated `$@`.** The check would
+require chunk 0 to be `INITIALIZED` at each parse of a row at a new
+Promise chunk `q`, for both shared kinds and for unshared Promises. Here `q ≠ 0`: chunk 0 is the root chunk, not a
 Promise chunk of the new work.
 
 B23 describes this when each `q` is named by one `$@`. The argument below
@@ -2157,15 +2132,13 @@ a Promise chunk of the new work is reachable. Before that call the
 program holds no such chunk, so it has made no `then` on one, and no
 such chunk has passed a value. So that call passes the value of
 chunk 0, which is `INITIALIZED` at that call. No step leaves
-`INITIALIZED` (M6). So chunk 0 is `INITIALIZED` at each later step,
-and in particular at each parse of a row at `q`. The number of `$@q`
-and of rows that hold one changes none of these steps.
+`INITIALIZED` (M6). The proposed argument carries that state forward
+to each later parse at `q` without using the number of `$@q` markers or
+rows. A check of that safety condition would leave service and
+reachability separate.
 
-This lemma is a safety fact. It does not say that a parse of `q` runs.
-A row at `q` that the program never subscribes to is never parsed.
-
-**Ready lists and first-home slots.** B27 holds with the Promise slots
-added. A `$@q` in a list row is not a use, so the parse of each list of
+**Ready lists and first-home slots.** The proposed transfer applies
+the B27 conditions with the Promise slots added. A `$@q` in a list row is not a use, so the parse of each list of
 a shared Map or Set still ends `INITIALIZED` at its one marker, and the
 mapper runs once (2821). A `$@q` slot gets its chunk at the revival. It
 is not a slot that waits, not an alias slot and not on a path. So each
@@ -2174,9 +2147,9 @@ self patch reads only first-home slots, and B11 S4 puts all self
 patches of a row before that row is `INITIALIZED`. A Map value or a Set
 member that is a chunk is in the list before the mapper runs.
 
-**The reads.** At each cross-holder reference in a row at `q`,
-`getOutlinedModel` finds chunk 0 `INITIALIZED` by the lemma above, and
-walks the path from its value (2705). Each step reads an own field of a
+**The reads.** Under the proposed root-first condition,
+`getOutlinedModel` would find chunk 0 `INITIALIZED` and walk the path
+from its value (2705). Each step reads an own field of a
 plain record or array at a first home (2783), and the end slot holds
 `Z′`. No step reads a `$@` slot. The read adds no handler, dependency,
 reference or resolve-list entry, and it parses no chunk. A late parse
@@ -2194,38 +2167,33 @@ no key of a path, no alias slot and no Promise slot (LLP 0159 B36). The
 members of each decoded Set are distinct: primitives as authored,
 chunks by Promise identity, and nodes by allocation (LLP 0159 B36).
 
-**Delivery.** B2 holds with its `MRQXD` exception: the chunk of a kind
+**Proposed delivery.** The transfer uses B2 with its `MRQXD` exception: the chunk of a kind
 S Promise is named by `$@` in the row of its holder only, and the chunk
 of a kind X Promise by `$@` in row 0 and in the rows at its `q′` only.
 A cross-holder read returns a node that holds the chunk, so a value of
 a Promise chunk can make the chunk of a Promise of row 0 reachable, but
 the read names no chunk and adds no entry. The resolve list of each
-`q` holds only program functions outside its own parse. Each path-D
-registration with a resolve function on an exposed chunk, chunk 0 or
-any `q`, through any position in any row, gets exactly one call with
-the value of that chunk and no receiver, and its reject function is
-never called. A registration with no resolve function gets no call. A
-path-N registration gets one resolve call and one J2. The count is per
-registration, not per position or per row. Each reference on a chunk
-of the domain is fulfilled once. The proposed correspondence uses only the order cases of B9.
+`q` holds only program functions outside its own parse. The proposed check expects
+one call with the chunk value and no receiver per exposed path-D
+resolve registration, including on chunk 0 and each `q` position. It
+requires no reject call, no call without a resolve function, one
+resolve call and one J2 per path-N registration, and one fulfillment
+per reference. The count is per registration, with the order
+conditions of B9.
 
-**Admitted cuts.** A model row is parsed only when it is complete
-([LLP 0100](0100-flight-row-completion.explainer.md)). Each list row
-precedes the row of its holder, and row 0 precedes each row at `q`.
-The parse of `q` follows a `then` of the program, after chunk 0 is
-`INITIALIZED`. So under every byte partition, batch composition, read
-completion order and flush cut, a cut changes the step in which a
-parse runs, not its value (B10).
+**Proposed correspondence over cuts.** A model row is parsed only
+when complete ([LLP 0100](0100-flight-row-completion.explainer.md)).
+List-before-holder order and a `then` after chunk 0 initializes
+supply the readiness cases. The comparison would require byte
+partitions, batches, read completion order and flush cuts to
+preserve the parsed value while allowing the parse step to vary.
 
-**Reachability, liveness and agreement.** These are separate results.
-The steps above are source steps for the admitted class. They do not
-show that a given input or schedule occurs, and this section runs no
-probe. Liveness is that of B4 and B23 under A2 and A5: `$@`, the
-references and the leaves add no wait, so each chunk that the program
-subscribes to completes when its row has arrived and its own Blob and
-list waits are released. Across completed runs the certified
-comparison is the observation of LLP 0159 B36. Agreement does not give
-liveness, and liveness does not give reachability.
+**Reachability, liveness and agreement.** The source cases propose a
+service check under A2 and A5 using B4 and B23. Once a subscribed
+chunk's row arrives and its own Blob and list waits release, the
+check would require the chunk to complete. The proposed agreement
+check would compare the LLP 0159 B36 observation across completed
+runs. Reachability of those runs remains a separate obligation.
 
 **Outside.** No claim is made on a list that can be `BLOCKED` at a
 first-home marker, a cross-holder position with a list holder, a first
@@ -2255,27 +2223,21 @@ B27: an input of `MRAMX` of LLP 0159 B34 with A1–A7 read for it.
 B28: an input of `MRAMXD` of LLP 0159 B35 with A1–A7 read for it.
 B29: an input of `MRAMQXD` of LLP 0159 B36 with A1–A7 read for it.
 
-**Guarantee.** Each path-D registration with a resolve function on an
-exposed chunk gets exactly one call, with the value of the chunk and no
-receiver. Its reject function is never called. A registration with no
-resolve function gets no call. A path-N registration gets one resolve
-call and one J2. Each reference on a chunk of the domain is fulfilled
-once and never rejected. Each self reference of an admitted same-row
-alias is fulfilled once, in the completion of the parse of its chunk,
-before that chunk is `INITIALIZED`. Each cross-holder reference of
-B23 reads an `INITIALIZED` chunk 0 and adds no reference. Each alias
-of a shared collection of B24 gets the collection that the mapper made
-at its first home. Each cross-holder reference of B25 reads an
-`INITIALIZED` chunk 0, gets the collection that the mapper made at its
-first home in row 0 and adds no reference. Each alias of B26 gets the
-shell of its shared node with its leaves in place. Each alias and each
-cross-holder reference of B27 gets the one decoded shared node, by a
-self patch or by a read of an `INITIALIZED` chunk 0. Each alias and
-each cross-holder reference of B28 gets that node with its leaves in
-place. In B29 each `$@` of a shared Promise, in any row, holds the one
-chunk for its ID, chunk 0 is `INITIALIZED` at each parse of a row at a
-Promise chunk, and each registration on that chunk is called once per
-registration. The proposed correspondence uses only the order cases of B9.
+**Proposed boundary obligations.** The general delivery check would
+require one call per exposed path-D resolve registration with the
+chunk value and no receiver, no reject call, no call for a
+registration without a resolve function, one resolve call and one J2
+per path-N registration, and one fulfillment without rejection per
+reference. The alias checks would require each admitted self reference
+to be fulfilled once in parse completion before initialization.
+The B23 and B25 cross-holder checks would require reading initialized
+chunk 0 without adding a reference. The B24 and B25 collection checks
+would compare the collection identity with its allocation at the
+first home. The B26, B27 and B28 comparisons would use the shared
+node reached by patch or root read and check its leaf content where
+applicable. The B29 check would require a single chunk per shared
+Promise ID, initialized chunk 0 at each Promise parse and one call per
+registration. These proposed checks use the order cases of B9.
 
 ## Sources
 

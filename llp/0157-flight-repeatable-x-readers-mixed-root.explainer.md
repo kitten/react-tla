@@ -17,7 +17,7 @@ and symbol parts of the
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) joint
 root, and B12 bridges the pinned ledger flag for that mixed input. Both
 leave a repeatable `X` open. [LLP 0130](0130-flight-repeatable-iterator.explainer.md)
-proves one successful `X` with exactly two readers as the only root
+describes one successful `X` with exactly two readers as the only root
 field, with ledgers off.
 
 This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
@@ -54,8 +54,7 @@ Blob fields of LLP 0159 B1, over `MX` beside a nonempty ordinary part
 `MX1RT0`), each with `r ≥ 1` and with `r = 0` readers.
 
 This is a source explanation of a proposed extension to arbitrary finite number of fields,
-readers, items and calls under the premises of B1. It advances Q62
-coverage for this class only. The Q62 coverage requirement is still
+readers, items and calls under the premises of B1. Its finite coverage is the three profiles in B9. The Q62 coverage requirement is still
 unmet. This LLP gives no qualified pass and no Q60 cutoff.
 
 ## Behaviour
@@ -129,8 +128,8 @@ and the first `next()` call of `gi` runs in the root walk
 (`Source packages/react-server/src/ReactFlightServer.js:2134@f732f2ad70f3`).
 
 The generator `gi` is never a dedupe key, because no walk visits it.
-Only its outcomes are walked. So LLP 0156 B2 holds for `MX` with `Ii`
-in place of `gi`: the keys of the map are `R`, the iterables, the
+Only its outcomes are walked. The proposed LLP 0156 B2 transfer to
+`MX` substitutes `Ii` for `gi` and expects these keys: `R`, the iterables, the
 generators of single-shot fields, the objects of the ordinary part and
 the objects of the return trees of each handle. Each walk hits only
 keys of its own part, and the only hit of a handle is its return
@@ -143,8 +142,8 @@ no Flight state.
 
 ### B3: IDs, the word and the debt on the server
 
-Prose-only. The `X` tag costs the same as `x` (LLP 0130 B2). So
-LLP 0156 B3–B5 hold for the handles of `MX` as they are: the stream of
+Prose-only. The `X` tag costs the same as `x` (LLP 0130 B2). The proposed transfer of LLP 0156 B3–B5 to the handles of `MX` uses
+the following correspondence: the stream of
 field `fi` has ID `si = i`, the maximum ID of the handles is
 `k + Σi (Ri + Di)`, the start rows precede the root, each job pushes one
 block of its own handle, the rows at `si` are the items of `gi` and
@@ -223,7 +222,7 @@ not claim it during a wake. If the eager initialization leaves the
 cell blocked, the wake attaches the listeners again and calls no
 function of the program before the increment.
 
-These facts hold during the wake:
+The candidate reentrant extension uses these wake conditions:
 
 1. **Equations.** The write changed no cursor and no length. Cell `w`
    exists because a call reserved it, so `L = maxρ dρ > w`. A nested
@@ -239,8 +238,8 @@ These facts hold during the wake:
    starts no fill. No nested call changes `w`, fills a cell or removes
    one.
 
-When the wake returns, the fill increments `w`, and the open lemma
-holds again at the next step boundary.
+The fill increments `w` on return from the wake. That increment is
+the candidate restoration step for the open lemma.
 
 **Latch lemma.** By LLP 0156 B4 the `n` items of the handle precede
 its `C`, so `w = n` when `C` dispatches. `close` sets the latch, fills
@@ -285,9 +284,9 @@ already advanced `w` past that cell, and `L` is fixed. So a nested call
 by another reader can select the written cell, a surplus cell that the
 loop has not reached, or, after the latch, a fast-path chunk. The loop
 still resolves each reserved surplus cell with done (LLP 0130 B3).
-Inside callbacks, the length and cursor equations, the latch and
-closed lemmas and the site law hold. The pending clause of the open
-lemma holds only at step boundaries.
+The proposed callback extension would preserve the length and cursor
+equations, the latch and closed lemmas and the site law during a wake.
+It requires the pending clause only at step boundaries. B9 omits wakes.
 
 **Bounds.** Require `t ≤ 2^32 - 1` and `L + 1 ≤ 2^32 - 1` at every
 append before the latch, for the combined demand of all readers of the
@@ -371,10 +370,9 @@ Prose-only. Take an input of `MX` and two completed schedules with any
 job order, flush cut, byte partition, interleaving of rows with
 factory calls, `next()` calls and attachments, any reentrant demand of
 B4 and EOF at any time after complete receipt. By B1 item 5 the
-program makes the same calls in both schedules. The proposed comparison requires the B5 outcomes and designated identities to agree across the two runs. For a
-single-shot handle, LLP 0156 B6 gives the same result. For the
-ordinary part, LLP 0156 B10 and LLP 0134 B8 give the same root,
-results and alias partition. The proposed comparison would align the two schedules on the certified observation of B5 if those correspondences are discharged. They can differ in relation 3 of B5 and
+program makes the same calls in both schedules. The proposed comparison requires the B5 outcomes and designated identities to agree across the two runs. It also requires the proposed LLP 0156 B6 transfer for single-shot
+handles and the LLP 0156 B10 and LLP 0134 B8 transfers for the ordinary
+root, results and alias partition. The proposed comparison would align the two schedules on the certified observation of B5 if those correspondences are discharged. They can differ in relation 3 of B5 and
 in wrapper shape, which are outside that observation.
 
 ### B8: The ledger flag bridge extends to MX
@@ -531,9 +529,9 @@ Prose-only. Let `MX1` be `MX` with B1 item 2 replaced by this: the root
 of B1 are unchanged. So the field has any finite number `r ≥ 0` of
 readers with fixed call counts, and its outcomes have no Blob leaf.
 
-**Claim.** B2–B8 hold for `MX1`, in the ledger-off profile of
-LLP 0134 and in the pinned build with the flag on and no authored
-ledger use. The certified observation is that of B5.
+**Proposed transfer.** The extension would apply B2–B8 and the B5
+observation to `MX1` both with ledgers off under LLP 0134 and with the
+pinned flag on and no authored ledger use.
 
 *Check that no step uses B1 item 2.* No step of B2–B8 cites B1
 item 2. Each step that mentions other fields becomes vacuous or keeps
@@ -558,11 +556,12 @@ its argument with `k = 1`:
 5. **B8.** The three added steps are steps of the one field. The
    LLP 0156 B12 induction is stated for `M` with `k ≥ 1`. Its alias
    arms run only in the ordinary part, which is empty here, so they do
-   not run. `J1`–`J6` and the consequences hold.
+   not run. The transfer would need `J1`–`J6` and their consequences
+   for this profile.
 
-So `MX1` is covered in both profiles. With `r = 2` and ledgers off,
-`MX1` is inside the class of LLP 0130 B1. The corollary widens it to
-any finite `r` and to the pinned flag-on build. It does not cover
+With `r = 2` and ledgers off, `MX1` is inside the class defined by
+LLP 0130 B1. The proposed corollary targets any finite `r` and the
+pinned flag-on build. It does not cover
 Blob leaves (LLP 0130 B1 admits them, B1 item 1 here does not),
 Ordinary Rejecting `X` or the Q64 input, which stay as LLP 0130 and
 LLP 0134 B7 state them. The `FlightRepeatableReaders` profiles all
@@ -770,20 +769,20 @@ build with the repository patch is neither profile.
    `Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`).
    These writes touch chunks and the response, not decoded values, and
    the timer only extends retention.
-8. **Agreement and liveness.** Call `k` of either reader of the `X`
-   field settles with the outcome of B5 at `k`, and the single-shot
-   reader with that of LLP 0156 B6. B7 gives the completed agreement on
-   the certified observation of B5, and B6 gives completion under the
-   service of LLP 0156 B27 client item 7. The `_debugInfo` of each
+8. **Agreement and liveness.** The proposed client transfer would
+   assign each `X` reader the B5 outcome at call `k` and the single-shot
+   reader the LLP 0156 B6 outcome. It targets B7 agreement on the B5
+   observation and B6 completion under LLP 0156 B27 client item 7. The `_debugInfo` of each
    handle, the debug fields of chunks, the wrappers, `_children`,
    `_timeOrigin`, `_pendingInitialRender` and the timers are outside
    that observation. B13 makes no ruling on whether a comparison
    includes them.
 
-**Result.** Under these premises B2–B7 hold for `MXD` and B2–B8 for
-`MXD-P`, with the merged main word of server item 5 (`N` first in
-`MXD-P`), the bounds of server item 4, the debt of server item 8, and
-the retention, callbacks and late service of the client items. No ID,
+**Proposed transfer.** The open correspondence would apply B2–B7 to
+`MXD` and B2–B8 to `MXD-P`, with the merged main word of server item 5
+(`N` first in `MXD-P`), the bounds of server item 4, the debt of server
+item 8, and the retention, callbacks and late service of the client
+items. No ID,
 debt unit or row depends on the readers. No new observation and no
 ruling.
 
@@ -838,15 +837,15 @@ The production base is `MX` of B1, whose item 5 admits any finite
 not arguments for the default bundle of the pin. `MXR-P` and `MXR1-P` are.
 With `r = 2`, `MXR` is `MXD` and `MXR-P` is `MXD-P`.
 
-**Server.** Server items 1–8 of B13 hold as they are. No step reads a
-reader. The readers and their calls reach no server state (B3). So the
+**Server.** The proposed transfer uses server items 1–8 of B13
+without changing the server state. No step reads a reader. The readers and their calls reach no server state (B3). So the
 word, the IDs and `AM'`, the debt, `N` in `MXR-P` and the close are
 those of B13. The diagnostic bounds `P`, `S`,
 `Δ = 2P × (4S + 7)` and the debug units come only from the server
 walk, so they do not change with `r`.
 
-**Client.** Client items 1, 3 and 7 of B13 hold as they are. Client
-item 2 holds with each of the `r` readers in place of the two readers:
+**Client.** The candidate transfer reuses client items 1, 3 and 7 of
+B13. It extends the item 2 argument from two readers to `r` readers:
 each reader gets its iterator from its own factory call, which is not a
 chunk value. Items 4–6 and 8 of B13 are derived again for `r` readers,
 as items 2–7 below. Items 1–6 of the client part of LLP 0130 B14 are
@@ -865,9 +864,9 @@ facts about one `X` controller and its readers, so they apply to the
    It adds one to the pending count once
    (`Source packages/react-client/src/ReactFlightClient.js:552@f732f2ad70f3`),
    whichever of the `r` readers reserves it. A reader below the buffer
-   length takes the cell that is there and adds none. So retention of
-   B13 client item 4 holds: the count is at least one from `getRoot` to
-   the last `C` of both handles.
+   length takes the cell that is there and adds none. This accounting is
+   the basis for proposing the B13 client item 4 retention condition:
+   a positive count from `getRoot` through the last `C` of both handles.
 3. **Native wrapper closures.** Each `then` call of any reader of
    either handle makes its own wrapper. The chunk keeps only the
    closure, and the passed callback runs in a later job (lines 351–363
@@ -954,9 +953,9 @@ and `x = 1`, `MXF` is `MXR` or `MXR1` and `MXF-P` is `MXR-P` or
 `MXR1-P` (B14). `MXF` does not establish coverage for the default bundle of the pin.
 `MXF-P` is. A build with the repository patch is neither profile.
 
-**Server.** Server items 1–8 of B13 hold with `k` fields in place of
-two. Each step below is stated for every `k` in LLP 0156 B27, or is a
-step of one `X` field in B13:
+**Server.** The open `k`-field transfer would extend server items 1–8
+of B13. The cases draw on the `k`-field explanation in LLP 0156 B27
+and the one-field analysis of B13:
 
 1. **Jobs and root order.** Server item 1 of LLP 0156 B27 holds for `k`
    handles. The root walk visits the fields in order. For each `X`
@@ -1049,15 +1048,15 @@ come only from the server walk.
    only. No cell, fast-path chunk or result object is shared across
    handles. With no alias (input item 3), no decoded authored object is
    shared across handles either.
-3. **Debug writes on values.** B13 client item 2 holds for each handle:
+3. **Debug writes on values.** The proposed transfer applies the B13
+   client item 2 argument separately to each handle:
    each start row value has an async-iterator method, so the entries of
    that handle go to its own `_debugInfo`. Each reader gets its
    iterator from its own factory call, which is not a chunk value, so
    no debug call writes to it. No decoded authored value differs from
    production.
-4. **Eager root.** Client item 3 of LLP 0156 B27 holds. The parse of
-   chunk 0 reads the `k` installed handles and the definitions
-   installed before it.
+4. **Eager root.** The proposed LLP 0156 B27 item 3 transfer requires
+   chunk 0 to read the `k` handles and definitions already installed.
 5. **Retains and the shared count.** The pending count is one count
    for the response, shared by all handles. Each start row adds one
    (`Source packages/react-client/src/ReactFlightClient.js:969@f732f2ad70f3`).
@@ -1077,13 +1076,12 @@ come only from the server walk.
    until the root row releases it (line 1027 of
    `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`).
    The root row follows the `k` start rows (B3). After it the count is
-   at least the number of handles whose `C` has not yet arrived. So
-   client item 4 of LLP 0156 B27 holds: the count is at least one from
-   `getRoot` to the last `C` of all handles, and every regular row of
-   every handle is processed with a strong reference to the response. A `C` of one handle before
+   at least the number of handles whose `C` has not yet arrived in the
+   proposed accounting. That is the candidate rationale for retaining
+   the response through each regular row until the last `C`. A `C` of one handle before
    the others does not release it.
-6. **Cross-handle deferred callbacks.** B14 client items 3 and 4 hold
-   for every reader of every handle. Each `then` call makes its own
+6. **Cross-handle deferred callbacks.** The proposed transfer of B14
+   client items 3 and 4 concerns the readers of each handle. Each `then` call makes its own
    native wrapper, the chunk keeps only the wrapper closure, and the
    passed callback runs in a later job (lines 351–363 and 369–379 of
    `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`).
@@ -1105,12 +1103,11 @@ come only from the server walk.
 9. **`MXF-P` bookkeeping.** B13 client item 7 holds: `N` only sets the
    time origin, each chunk gets an own `_children` array, and the
    100 ms timer only extends retention.
-10. **Agreement and liveness.** Call `m` of each reader of each `X`
-    field settles with the outcome of B5 at ordinal `m` for its own
-    handle, and each single-shot reader with that of LLP 0156 B6. B7,
-    which is stated for `MX` with any number of `X` fields, gives the
-    completed agreement on the certified observation of B5. B6 gives
-    completion under the service of LLP 0156 B27 client item 7. The
+10. **Agreement and liveness.** The proposed extension would settle
+    call `m` of an `X` reader with the B5 outcome of its own handle
+    and a single-shot call with the LLP 0156 B6 outcome. It targets
+    B7 agreement on the B5 observation and B6 completion with the
+    service of LLP 0156 B27 client item 7. The
     client metadata of B13 client item 8 is outside that observation.
     B15 makes no ruling on whether a comparison includes it.
 
@@ -1158,16 +1155,16 @@ as the only root field with no reader is `SXR0` and `SXR0-P` of
 LLP 0130 B15. `MXZ` does not establish coverage for the default bundle of the pin.
 `MXZ-P` is. A build with the repository patch is neither profile.
 
-**Server.** Server items 1–8 of B15 hold as they are. No step reads a
-reader count. Each `X` field with no reader still has its method call
+**Server.** The proposed zero-reader correspondence reuses B15 server
+items 1–8 because the source steps do not read a reader count. Each `X` field with no reader still has its method call
 in the root walk, its stream task and exactly `ni + 1` calls of `gi`
 (B2–B3). Its stream task still reads `_debugInfo` of `Ii`, so DX is
 still necessary for it. No ID, debt unit, row, capture or debug entry
 depends on a reader count.
 
-**Client.** Client items 1–4, 7 and 9 of B15 hold as they are. Each
-handle has its own controller (B15 client item 1), so the facts below
-for a handle with no reader are facts about that controller alone.
+**Client.** The proposed comparison reuses B15 client items 1–4, 7
+and 9. The controller construction in B15 item 1 is the basis for
+analyzing the zero-reader cases one handle at a time.
 
 1. **Zero-reader handles.** Client items 1–4 of LLP 0130 B15 hold for
    each `X` handle with `ri = 0`. The client calls a factory only for
@@ -1186,8 +1183,8 @@ for a handle with no reader are facts about that controller alone.
    (`Source packages/react-client/src/ReactFlightClient.js:969@f732f2ad70f3`) and removes one in `stopStream` at
    its `C` (lines 4245–4252 of
    `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`). It changes the count at no other
-   step. So B15 client item 5 holds: the count is at least one from
-   `getRoot` to the last `C` of all handles. A handle with no reader
+   step. The proposed transfer of B15 client item 5 uses this accounting
+   for a positive count from `getRoot` to the last `C` of all handles. A handle with no reader
    calls `releasePendingChunk` for no cell.
 3. **Independence.** The rows, fills and `close` of a handle with no
    reader touch only its own controller and the shared count, and
@@ -1202,10 +1199,9 @@ for a handle with no reader are facts about that controller alone.
 5. **Late service.** The proposed late-service transfer for handles with readers uses B15 client item 8. For a handle with no reader, root observation and handle
    observation after the last `C` or EOF read the initialized chunk 0
    and the handle. They read no weak reference and no cell.
-6. **Liveness, agreement and reachability.** These are separate
-   claims. Liveness: each call of each reader of a handle with readers
-   settles as in B15 client item 10, under the service of LLP 0156 B27
-   client item 7, and root observation settles. A handle with no reader
+6. **Liveness, agreement and reachability.** The proposed liveness
+   extension would settle root observation and each reader call as in
+   B15 client item 10, under the service of LLP 0156 B27 client item 7. A handle with no reader
    has no open call. Agreement: The proposed completed comparison uses the observation of B5 and the correspondence cases of B7. For a handle with no reader that
    observation is the root and the handle, with the alias partition of
    the named allocations, and relations 1–3 of B5 are vacuous for it.
