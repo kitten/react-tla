@@ -2190,8 +2190,7 @@ is read in the composition only, as in B14.
 
 With `Calls ≤ NItems` the image never has `ri = NItems + 1`, and
 `SplitTerminates` fails on every behaviour, as in B14. The explanation gives
-no claim about surplus calls or a `then` on a surplus site. B16 gives
-their completion on the composition when they are owed.
+no claim about surplus calls or a `then` on a surplus site. B16 describes the proposed composition-level completion when those calls or registrations are owed.
 
 **No fairness of the image and no callback claim.** The explanation does not
 show that the image satisfies `STransport`, `SCalls` or `SHandlers` of

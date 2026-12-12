@@ -110,8 +110,7 @@ Each step of `Next` is one of four kinds:
   variable in `Work` changes.
 
 So every step lowers `Work + Demand` by at least 1. At Init the sum is
-`3N + 7 + DA + DB`. So every behaviour has at most that many steps
-that are not stuttering steps. This is the permanent-progress
+`3N + 7 + DA + DB`. The proposed progress bound counts at most that many nonstuttering steps if the decrease is preserved throughout the run. This is the permanent-progress
 argument: no step can undo service.
 
 ### B4: Complete receipt

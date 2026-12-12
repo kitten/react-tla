@@ -202,13 +202,10 @@ is not a proof that all of those premises hold.
 
 Assign each site the maximum length of a dependency path starting there.
 At rank zero, framing and the local leaf rule determine its value and
-allocation class. At higher rank, the induction hypothesis gives the same
-ordered arguments and the same incoming alias relation in every completing
-schedule. The local operation preserves those arguments at their specified
+allocation class. At higher rank, the proposed induction would use matching ordered arguments and incoming alias relations at lower ranks. The local operation preserves those arguments at their specified
 destinations and either reuses an identity or creates the site's fresh
 identity. Define normal form by this recursion, before any execution.
-Consequently every reachable commit agrees with it, and two completing
-schedules agree on the decoded projection. A duplicated commit, a read
+The proposed schedule comparison would relate each reachable commit to that normal form and use it to compare the decoded projections of two completing schedules. A duplicated commit, a read
 through an unwritten destination or a constructor that fails its local
 contract invalidates the argument. This is not a scheduling theorem
 about reordering producer bytes.

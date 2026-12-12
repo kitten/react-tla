@@ -52,9 +52,7 @@ TLA tree/l4/flight-wire/FlightMixedCollections.tla#Payload
 TLA tree/l4/flight-wire/FlightMixedCollections.tla#AliasPartition
 TLA tree/l4/flight-wire/FlightMixedCollections.tla#Completes
 
-Every completing schedule for an admitted author supplies the same
-ordered values, presence, result owners and alias partition, modulo
-reference renaming. Separately, that common observation corresponds to
+The proposed source correspondence compares ordered values, presence, result owners and alias partition across completing schedules, modulo reference renaming. Separately, that common observation corresponds to
 the authored graph with the ordinary projections of LLP 0112. The
 constructor keeps each Map key and value and Set member in its authored
 iteration position. No identity exception is added.

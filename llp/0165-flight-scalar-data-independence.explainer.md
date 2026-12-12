@@ -140,8 +140,7 @@ transfer the renaming must still keep each kind and width profile
 
 TLA tree/l4/flight-wire/FlightScalarIndependence.tla#CompletedAgrees
 
-In the abstract model every completed run decodes each slot to its
-authored content. A Date decodes to a fresh allocation per slot. A
+At the checked abstract sizes, `CompletedAgrees` requires each completed run to decode each slot to its authored content. A Date decodes to a fresh allocation per slot. A
 symbol decodes to its key, also after a placeholder. This is a finite
 check of the abstract rules. The source correspondence remains open.
 

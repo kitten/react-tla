@@ -1106,9 +1106,7 @@ by identity, and B13 admits a Blob member only because it is a fresh
 allocation on each side. Each collection and each Blob is one
 allocation, in its own class of the alias partition. The list, the
 pairs, the windows and the placeholder are not observed (LLP 0117,
-observation). The completed agreement of B7 holds with these
-additions: every completing schedule gives the same collections with
-the same order, keys, bytes and types.
+observation). The proposed B7 extension compares collection order, keys, bytes and types across completing schedules.
 
 **Rank.** Add a slot edge from each collection field of `R` to its
 collection, a list edge from the collection to each position of its

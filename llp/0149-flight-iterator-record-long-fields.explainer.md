@@ -321,10 +321,7 @@ needs the hint stop cause: the entry is the first regular entry of a
 flush that began with a hint entry queued. As in LLP 0148 B6, these
 are conditions on one flush. This LLP does not claim that a run of an
 admitted producer reaches a given `s`, or a given queue of hint
-entries, at a given boundary. The one exception is that of LLP 0148
-B6: if `|r[kfj]| ≥ 1366`, every completed run has a flush that writes
-`r[kfj]` directly, and a `false` result of that write gives the cut
-after pair `j`. The model witnesses (B9) show cuts after the first,
+entries, at a given boundary. The proposed extension uses the LLP 0148 B6 direct-write case at `|r[kfj]| ≥ 1366`, where a `false` result gives the cut after pair `j`. The model witnesses (B9) show cuts after the first,
 second and third entry of a block of four in finite byte profiles,
 not in admitted runs.
 
@@ -334,9 +331,7 @@ Prose-only. **Empty predecessor.** If the last yield is an empty text
 row `E`, the next regular entry is pair 1. Its first byte is the hex
 digit `3`, and its header has at least seven bytes, so that byte is
 never its last. It is a length row with a nonempty body, so it
-completes at its last body byte in every split. So pair 1 is the
-successor of `E` that LLP 0143 B6 item 1 needs, in every completed run
-(LLP 0146 B5).
+completes at its last body byte in every split. Pair 1 is the candidate successor of `E` for the LLP 0143 B6 item 1 transfer (LLP 0146 B5).
 
 **Erasure.** LLP 0146 B6 applies with this block. The hint paths do
 not read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,

@@ -515,7 +515,7 @@ admitted states (B6). H1–H3 from the host, for path N only.
 at most one call, only of its present matching function, with the
 outcome of that chunk. A path-N registration, and a path-D
 registration with its matching function present, gets exactly one
-notification. Only the order facts of B9 hold.
+notification. The proposed correspondence uses only the order cases of B9.
 
 ## Sources
 

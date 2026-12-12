@@ -491,8 +491,7 @@ not the pinned behavior and is not evidence here.
 ## Invariants
 
 Reservations are conserved across the joint walk. Every grant has
-its prerequisites. EOF grants nothing. For a covered input, every
-completed run equals the certificate fixed before scheduling.
+its prerequisites. EOF grants nothing. The proposed source correspondence compares a completed run with the certificate fixed before scheduling. The general comparison remains open.
 
 ## Model
 

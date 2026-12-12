@@ -395,9 +395,7 @@ next reaction schedules
 **What this does not claim.** These are conditions on one flush. This
 LLP does not claim that a run of an admitted producer reaches a given
 staged count, hint queue or order of the next push and the scheduled
-flush at a given boundary. The one exception is that of LLP 0148 B6: a
-long value of 1366 or more units is written directly in every completed
-run, and a `false` result of that write gives the cut after its pair.
+flush at a given boundary. The proposed extension uses the LLP 0148 B6 direct-write case for values of at least 1366 units, where a `false` result gives the cut after the pair.
 The witnesses of B9 are states of finite models, not reachability in
 admitted runs.
 
@@ -409,8 +407,7 @@ of a block, or `s:C`. Pair 1 of block `i` is at a hex ID with at least
 one digit, and its header has at least seven bytes, so its first byte
 is never its last byte. It is a length row with a nonempty body. So,
 for an empty text item before any record, between two records or after
-the last record, the next entry is the successor that LLP 0143 B6
-item 1 needs, in every completed run (LLP 0146 B5).
+the last record, the next entry is the candidate successor for the LLP 0143 B6 item 1 transfer (LLP 0146 B5).
 
 **Erasure.** LLP 0146 B6 applies with every block. The hint paths do
 not read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,

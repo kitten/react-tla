@@ -399,9 +399,7 @@ stopped the loop before the writer row.
 Whether a run of an admitted producer reaches a flush with a given `s`,
 or with a hint entry still queued when an entry of the block heads the
 regular queue, depends on the bytes of every earlier row and on the
-host results. This LLP does not claim either for whole runs, with one
-exception. If `|r| ≥ 1366`, every completed run has a flush that
-submits the pair (Erasure, B8), and that flush writes `r` directly. If
+host results. Whole-run correspondence remains open. The case `|r| ≥ 1366` explains how a flush submitting the pair would write `r` directly (Erasure, B8). If
 the host returns `false` on that write, the cut after the pair occurs.
 The witnesses of LLP 0146 show cuts at both boundaries in finite byte
 profiles of the model, not in admitted runs. The boundary before the
@@ -473,9 +471,7 @@ Prose-only. **Empty predecessor.** If the last yield is an empty text
 row `E`, the next regular entry is the pair. Its first byte is the hex
 digit `3`, and its header has at least seven bytes, so that byte is never
 its last. The pair is a length row with a nonempty body, so it
-completes at its last body byte in every split. So the pair is the
-successor of `E` that LLP 0143 B6 item 1 needs, in every completed run
-(LLP 0146 B5). The pair itself is never empty, because `L ≥ 1024`.
+completes at its last body byte in every split. The pair is the candidate successor of `E` for the transfer described in LLP 0143 B6 item 1 (LLP 0146 B5). The pair itself is never empty, because `L ≥ 1024`.
 
 **Erasure.** LLP 0146 B6 applies with this block. The hint paths do not
 read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,

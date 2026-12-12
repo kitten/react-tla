@@ -715,8 +715,7 @@ alone does not serve root or result demand.
 
 The canonical ordinary result is `[h, h, T]`. `h` is the one retained
 strong handle at chunk 1, fulfilled with `'$🍐'`. `T` is the decoded
-total handle, which fulfills with `false` only after normal EOF. This
-holds for every completing schedule and byte partition of this author.
+total handle, which fulfills with `false` only after normal EOF. This is the B9 observation targeted by the finite B15 ruling for the exact author and its admitted schedules and byte partitions.
 
 ### B10: One write in the reused Promise task reaches the capture
 

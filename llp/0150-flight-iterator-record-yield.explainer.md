@@ -371,10 +371,7 @@ claim at this boundary.
 **What this does not claim.** These are conditions on one flush. This
 LLP does not claim that a run of an admitted producer reaches a given
 `s`, a given queue of hint entries or a given order of the next push
-and the scheduled flush at a given boundary. The one exception is that
-of LLP 0148 B6: if `|y[kfj]| ≥ 1366`, every completed run has a flush
-that writes `y[kfj]` directly, and a `false` result of that write gives
-the cut after pair `j`. The model witnesses of B9 show cuts after the
+and the scheduled flush at a given boundary. The proposed extension uses the direct-write case of LLP 0148 B6 when `|y[kfj]| ≥ 1366`, where a `false` result gives the cut after pair `j`. The model witnesses of B9 show cuts after the
 first and second pair, both cuts after the owner, and the next entry
 pushed while the whole block is still queued, in finite byte profiles,
 not in admitted runs.
@@ -384,9 +381,7 @@ not in admitted runs.
 Prose-only. **Empty predecessor.** If `t[n]` is empty, its row `E` is
 directly before pair 1 in `W0`. Pair 1 starts with the hex digit `2`.
 Its header has at least seven bytes, so that byte is never its last.
-It is a length row with a nonempty body. So pair 1 is the successor of
-`E` that LLP 0143 B6 item 1 needs, in every completed run (LLP 0146
-B5). An empty `u[i]` is followed in `W0` by `u[i + 1]` or `s:C`, as
+It is a length row with a nonempty body. Pair 1 is the candidate successor of `E` for the LLP 0143 B6 item 1 transfer (LLP 0146 B5). An empty `u[i]` is followed in `W0` by `u[i + 1]` or `s:C`, as
 in LLP 0143 B6.
 
 **Erasure.** LLP 0146 B6 applies with this block. The hint paths do

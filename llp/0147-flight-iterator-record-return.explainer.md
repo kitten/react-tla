@@ -216,8 +216,7 @@ LLP 0145 B5 holds without change.
 Prose-only. LLP 0145 B6 holds with this writer row, by LLP 0146 B6.
 The writer row starts with the hex digit `2` and a colon, so its first
 byte is never its last byte. It is a newline row with a nonempty body,
-because its body is at least `{}`. So it is the successor of the last
-empty text row in every completed run (LLP 0146 B5).
+because its body is at least `{}`. The writer row is the candidate successor of the last empty text row for the proposed transfer (LLP 0146 B5).
 
 ### B7: Fixed demand, service and the observation
 

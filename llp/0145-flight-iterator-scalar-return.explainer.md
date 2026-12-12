@@ -289,8 +289,7 @@ So with the hint rows erased the accepted word is `W0`.
 
 **Empty text successor.** In LLP 0143 B6 item 1 the successor of an
 empty text row `E` was the next yield or the done row. Now the regular
-row after the last yield is the writer row `2:…`. It exists for every
-`E`, because B3 queues it in every completed run, after every yield.
+row after the last yield is the writer row `2:…`. The proposed correspondence uses the B3 writer row queued after the yields as the candidate successor of the final `E`.
 Its first byte `b` is the hex digit `2`, followed by `:`, so `b` is
 never its last byte. The writer row is a newline row with a nonempty
 body, so it completes at its LF in both splits. So items 1–4 of

@@ -179,8 +179,7 @@ LLP 0148 B7).
 comes directly before `e1` in the regular word, the client completes
 `E` at the first byte after its header (LLP 0143 B6). In the
 re-split of LLP 0143 B6 that byte is the first byte of `e1`, and it is
-never the last byte of `e1`. So `e1` is the successor that LLP 0143 B6
-item 1 needs, and `B` gives it in every completed run. If `ek` is the
+never the last byte of `e1`. In this prefix case, `e1` supplies the successor required by the proposed LLP 0143 B6 item 1 transfer. If `ek` is the
 last regular entry of the request, nothing follows `B` in the regular
 word. A flush that submits `ek` with no `false` sample finds every
 queue empty. It closes once no debt remains (LLP 0126 B3, LLP 0135 B3),

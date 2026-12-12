@@ -2571,12 +2571,8 @@ gives:
 - LLP 0147 B6 for LLP 0147, through LLP 0145 B6 and LLP 0146 B6;
 - LLP 0148 B8 and LLP 0149 B7, through LLP 0146 B6.
 
-Each of these gives items 1–4 of LLP 0143 B6 for `F`. The row after
-the last empty text row exists in every completed run: it is the
-writer row for LLPs 0145 and 0147 and the first definition pair for
-LLPs 0148 and 0149. Its first byte is never its last byte. The
-re-split is a partition of `W0`. In each slice the client completes
-the same regular rows in the same order in both splits.
+The proposed slice transfer uses items 1–4 of LLP 0143 B6 for `F`. It requires a successor to the last empty text row: the writer row for LLPs 0145 and 0147 or the first definition pair for LLPs 0148 and 0149. General successor correspondence remains open. Its first byte is never its last byte. The
+re-split is a partition of `W0`. Matching regular-row completions in order within each slice is part of the proposed correspondence.
 
 *Claim.* Let the consumer and React steps between slices be the same
 in the run of `R` and in the client run of the re-split. Then after
@@ -4043,8 +4039,7 @@ after J2, the call of the second segment has ordinal 3. Both are
 completed schedules of B8. Neither call is in `C`, and the renderer
 reads no chunk outside `C`. So B18 claims no equality at a node other
 than `f0`, and it does not decide whether the ordinals of path-D
-nodes on one handle depend on the schedule. Lemma S fixes the
-ordinals of the loop calls in every completed run. Those calls are
+nodes on one handle depend on the schedule. The proposed correspondence uses the loop-call ordinals described in Lemma S. Those calls are
 also outside `C`.
 
 **Limits.** Each names its first missing obligation.
@@ -4123,8 +4118,7 @@ B17 hold for `SJ` with these readings of their arguments: the root grant
 of `f0` is Claim B below, in place of LLP 0161 B5; LLP 0160 B3, B5
 and B6 hold for each handle, because LLP 0160 B1 item 2 names each
 single-shot handle of the root of LLP 0156 B1; and the outcome law is
-LLP 0155 B5 for each handle (LLP 0156 B6 and B9). So the number `Ni`
-of calls on `it_i` is the same in every completed run. `≈J` is the
+LLP 0155 B5 for each handle (LLP 0156 B6 and B9). The proposed comparison requires the same count `Ni` of calls on `it_i` in completed runs. `≈J` is the
 observation of LLP 0156 B6: the root with its `k` handles, and the
 outcome of each call `(i, m)` with `m ≤ Ni`.
 
@@ -13646,28 +13640,28 @@ and the React registrations change neither `Π` nor the completed
 observation (`EX`). For the hint-free standalone roots `SR` of
 LLPs 0150–0154 under `ΠS`, B11 explains the corresponding open source transfer, with root acquisition and root delivery described
 from the pinned client and no model result as a premise. For the
-inputs `SRH` with admitted hints it gives the same guarantee for the
+inputs `SRH` with admitted hints it describes the proposed transfer of  for the
 container: the hint path does no React work, touches no chunk and
 writes outside the container (`RJ-H`), and the later React listeners
-of the new elements are inert (`RL`). B12 gives the same guarantees
+of the new elements are inert (`RL`). B12 describes the proposed transfer
 for the standalone roots `SU` of LLP 0126 and, for the container, for
-the inputs `SUH` of LLPs 0143–0144. B13 gives them for the hint-free
+the inputs `SUH` of LLPs 0143–0144. B13 describes the proposed transfer for the hint-free
 roots `SW` of LLPs 0145 and 0147–0149 and, for the container, for
-their inputs `SWH` with admitted hints. B14 gives the guarantee of B8
+their inputs `SWH` with admitted hints. B14 describes the proposed transfer of B8
 for the standalone Blob roots `SB` of LLPs 0127–0128, with eager, late
-and deferred grants. B15 gives it for the successful standalone
+and deferred grants. B15 describes the proposed transfer for the successful standalone
 roots `SX` of LLP 0130 under `ΠX`, with two readers and calls past the
-terminal. B16 gives it for `D` under a program of `ΠL`, with
+terminal. B16 describes the proposed transfer for `D` under a program of `ΠL`, with
 staggered calls and demand from returning listeners, and one render
-input captured in `f0`. B17 gives it under a program of `ΠN`, with
+input captured in `f0`. B17 describes the proposed transfer under a program of `ΠN`, with
 `await` and `for await` nodes that run only in promise jobs. B18
-gives the guarantees of B11–B13 under a direct program of `ΠL` or
+describes the proposed transfer of B11–B13 under a direct program of `ΠL` or
 `ΠN`, for the container with admitted hints, with no equality at a
-node other than `f0`. B19 gives the guarantee of B8 for the joint
+node other than `f0`. B19 describes the proposed transfer of B8 for the joint
 single-shot roots of LLP 0156 B1 under a direct program, under the
-premises of that LLP. B20 gives it for the container for the inputs
+premises of that LLP. B20 describes the proposed transfer for the container for the inputs
 `SJH` with admitted hints before the first suspension, with no claim
-on host effects. B21 gives it for the container for the mixed inputs
+on host effects. B21 describes the proposed transfer for the container for the mixed inputs
 `MH` with such hints, under `Π`, `ΠL` and `ΠN`, with no claim on host
 effects and no claim of membership in `D`. B22 gives the same for the
 mixed inputs `MXH` with `X` readers, with relation 3 of LLP 0157 B5
@@ -13678,7 +13672,7 @@ for the classes of LLP 0156 B15, with one field or several Blob leaves
 in one return. B25 gives the same for `MRFH` of LLP 0156 B16, with
 Blobs, Maps, Sets and Promises at any depth of fresh trees, the root
 grant eager or deferred to a Blob row, and each grant on a Promise of a
-tree eager, late or deferred. B26 gives the guarantee of B8, B16 and
+tree eager, late or deferred. B26 describes the proposed transfer of B8, B16 and
 B17 for the inputs of `MRL` in `D`, and the guarantee of B25 for the
 container for `MRLH` of LLP 0156 B17, with each long text compared by
 its code units. B27 gives the same for the inputs of `MRU` in `D` and
@@ -13692,17 +13686,17 @@ the same in both runs. B29 gives the same for the inputs of `MRK` in
 `D` and for `MRKH` of LLP 0156 B20, with each decoded Map and Set of
 the same size, with the same keys and members in the same order, each
 special-number key and member compared by SameValue, and no lookup
-declared. B30 gives the guarantee of B8, B16 and B17 for `D`, and of
+declared. B30 describes the proposed transfer of B8, B16 and B17 for `D`, and of
 B21–B29 for the container, with code that also calls `m.get(k)`,
 `m.has(k)` or `s.has(k)` on a decoded collection with an argument of
 B30 item 2: each `has` gives the same boolean and each
 `get` corresponding values, with no claim that `get` tells a missing
-key from an `undefined` value. B31 gives the guarantee of B8, B16,
+key from an `undefined` value. B31 describes the proposed transfer of B8, B16,
 B17 and B30 for the inputs of `MRI` in `D`, and of B29 and B30 for the
 container for `MRIH` of LLP 0156 B21, with each BigInt compared by
 SameValue, read only by the kind tests, `===` and `!==` with a literal
 and as a lookup argument that matches no key or member, and never
-text. B32 gives the guarantee of B8, B16, B17 and B30 for the inputs
+text. B32 describes the proposed transfer of B8, B16, B17 and B30 for the inputs
 of `MRG` in `D`, and of B30 and B31 for the container for `MRGH` of
 LLP 0156 B22, with each decoded Map and Set of the same size, with the
 same keys and members in the same order, each BigInt key and member
@@ -13710,7 +13704,7 @@ compared by SameValue, each lookup with a BigInt argument giving the
 same result in both runs, and no BigInt key as text or as the key of
 an element. With B32 Part 3 each comparison of a scalar with a literal
 by any of the eight operators gives the same result in both runs, a
-BigInt scalar included. B33 gives the guarantee of B8, B16, B17 and
+BigInt scalar included. B33 describes the proposed transfer of B8, B16, B17 and
 B30 for the inputs of `MRI` and `MRG` in `D`, and of B31 and B32 for
 the container for `MRIH` and `MRGH`, with code that also shows a
 BigInt from a declared read as its decimal text by `String(x)`, a
@@ -13718,19 +13712,19 @@ substitution of an untagged template or `+` with a text operand, a
 BigInt key or member included: each such text is the same string in
 both runs, with no claim that the texts of values of different types
 are distinct. This widens the reads of B31 and B32, which declare no
-text. B34 gives the guarantee of B8, B16 and B17 for `D`, of the
+text. B34 describes the proposed transfer of B8, B16 and B17 for `D`, of the
 direct carries, and, for the container, of the virtual carries, with
 code that also
 compares two read scalars by any of the eight operators: each such
 comparison gives the same boolean in both runs, with no claim that it
 tells negative zero from `+0` or `NaN` from itself, and no symbol or
-object operand. B35 gives the guarantee of B8, B16 and B17 for `D`,
+object operand. B35 describes the proposed transfer of B8, B16 and B17 for `D`,
 of the direct carries, and, for the container, of the virtual
 carries, with code that also tests `x instanceof Date` and reads `getTime`, `valueOf`,
 `toISOString` or a UTC getter of a decoded Date: each such read gives
 the same number or string in both runs, with no claim on Date
 identity, invalid Dates, setters, conversions or local-time and locale
-reads. B36 gives the guarantee of B8, B16 and B17 for `D`, of `SU`
+reads. B36 describes the proposed transfer of B8, B16 and B17 for `D`, of `SU`
 and `SJ`, and, for the container, of `SJH` and the virtual carries,
 with code that also reads `t.length`, `t.byteLength` or an element
 `t[i]` in bounds of a decoded typed array: each such read gives the
@@ -13745,11 +13739,11 @@ omitted byte order: each such read gives the same Number or BigInt in
 both runs, independent of the byte order of either client, with no
 claim on the buffer, the offset, identity, setters, `getFloat16`, an
 operand that is not a literal or the value that the producer meant.
-B38 gives the guarantee in the same extents, with code that also
+B38 describes the proposed transfer of  in the same extents, with code that also
 reads `t[x]` or a getter `v.g(x)` with a read scalar `x`, under the
 `T` of B38 for each operator: each such read gives the same Number or
 BigInt in both runs, with no claim on a key or an offset that fails
-that `T` or on a BigInt offset. B39 gives the guarantee in the same
+that `T` or on a BigInt offset. B39 describes the proposed transfer of  in the same
 extents, with code that also passes a read scalar byte order to one
 of the eight getters with more than one byte, or reads `t[x]` with a
 canonical key that passes the gate of B39 item 2 and is not a valid
@@ -13758,7 +13752,7 @@ gives the same Number or BigInt, and such an element read gives
 `undefined`, in both runs, with no claim on a key that is not
 canonical, or not fixed without `NC`, or on the prototype chain. B40
 gives these guarantees for code with a numeric conversion that the
-language does not fix only under `NC`. B41 gives the guarantee of B8,
+language does not fix only under `NC`. B41 describes the proposed transfer of B8,
 B16 and B17 for `D`, and in the extents that it states for the direct
 and the virtual carries, with code that also reads `k in x` or
 `Object.hasOwn(x, k)` of a decoded plain record with a literal or read
@@ -13768,19 +13762,19 @@ boolean, and each list has the same strings in the same order, in both
 runs, with no claim on the own keys of `%Object.prototype%`, on an
 authored `undefined` field (R-087) or on a value read with a computed
 key, and with `OP` of B42 for `in` at a key that is not own. B42
-gives the guarantee of B8, B16 and B17 for `D`, and in the extents
+describes the proposed transfer of B8, B16 and B17 for `D`, and in the extents
 that it states for the direct and the virtual carries, with code that
 also reads `x[k]` of a decoded plain record with a key operand of B41
 that is own or missing: each read gives corresponding values for an
 own key and `undefined` for a missing key, in both runs, under `OP`,
 with no claim on an inherited value, on a shared realm or on SameValue
-intrinsics of two runs. B43 gives the guarantee of B8, B16 and B17 for
+intrinsics of two runs. B43 describes the proposed transfer of B8, B16 and B17 for
 `D`, and in the extents that it states for the direct and the virtual
 carries, with code that also reads `Object.values(x)` of an ordered
 record with the length and the elements of its list: each list has
 the same length and corresponding decoded values in the same order,
 in both runs, with no claim on the identity of a list, on its methods
-or on an authored `undefined` field (R-087). B44 gives the guarantee
+or on an authored `undefined` field (R-087). B44 describes the proposed transfer
 of B8, B16 and B17 for `D`, and in the extents that it states for the
 direct and the virtual carries, with code that also reads
 `Object.entries(x)` of an ordered record with the length of its list
@@ -13788,7 +13782,7 @@ and the key and the value of its pairs: each list has the same length,
 and the pairs at one place have the same key and corresponding decoded
 values, in the same order, in both runs, with no claim on the identity
 of a list or a pair, on their methods, on a destructuring or on an
-authored `undefined` field (R-087). B45 gives the guarantee of B8,
+authored `undefined` field (R-087). B45 describes the proposed transfer of B8,
 B16 and B17 for `D`, and in the extents that it states for the direct
 and the virtual carries, with code that also reads
 `Object.getOwnPropertyNames(x)` or `Reflect.ownKeys(x)` of an ordered
