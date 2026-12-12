@@ -51,12 +51,14 @@ TLA tree/l0/class-queue/ClassQueue.tla#CallbackDelivery
 An object payload merges its own fields. A function payload consumes
 the accumulating state and next props, with the same merge rule. A
 nullish partial result preserves state. An internal replacement payload
-supplies the whole next state. The example alphabet checks an object
+supplies the whole next state. An internal replacement function receives
+the same accumulating state and props as a merge function. The example alphabet checks an object
 field, a functional append with stable props, replacement, a nullish
 result and a force request. Publication retains the common queue
 contract's ordered result. Prepare and discard leave it intact.
 
 TLA tree/l0/class-queue/ClassQueue.tla#PublicationMatches
+TLA tree/l0/class-queue/ClassQueue.tla#PayloadSemantics
 
 ### B5: Import the class actions with a caller-owned word
 
@@ -68,6 +70,17 @@ state and callback order with the explorer budget at zero.
 TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerProgress
 TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerObservesRebase
 
+### B6: A submission during queue processing can join the current scan
+
+The pinned unsafe updater fixture schedules one update from the first
+updater on the lane being processed. The scan reads that pending entry
+before publishing. This differs from scheduling from the component's
+render method after its queue processing. Development warns about the
+side effect. The model covers this one guarded same-instance submission
+under its pinned schedule.
+
+TLA tree/l0/class-queue/ClassQueue.tla#JoinedScan
+
 ## Sources
 
 - COMMENTED B1 and B3, Source ReactFiberClassUpdateQueue.js:12@f732f2ad70f3
@@ -76,6 +89,7 @@ TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerObservesRebase
 - TESTED B3, Test ReactClassSetStateCallback-test.js "regression: setState callback (2nd arg) should only fire once, even after a rebase".
 - COMMENTED B2 and B4, Source ReactBaseClasses.js:54@f732f2ad70f3
   and Source ReactFiberClassUpdateQueue.js:386@f732f2ad70f3.
+- TESTED B6, Test ReactIncrementalUpdates-test.js "updates triggered from inside a class setState updater".
 - The [pinned reading](../docs/support/plan-13-class-components.md) indexes the implementation and test paths.
 
 ## Invariants

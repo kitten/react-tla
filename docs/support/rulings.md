@@ -1693,20 +1693,76 @@ schedules or other inputs.
 
 Plan 13, Q69. The class queue and updater run with a three-request
 primary alphabet (merge, functional append and force) and a two-request
-alternate (also internal replacement and a nullish result). Both cover
+alternate (also object and functional replacement and a nullish result). Both cover
 two eligibility classes, an optional callback on each request, and
-discard or publication. Everystate exhausted 312,937 primary states,
-17,161 alternate states and 11 fixed-caller states. The fixed caller
+discard or publication. Everystate exhausted 313,237 primary states,
+24,685 alternate states and 11 fixed-caller states. The fixed caller
 uses a zero explorer budget and checks the intermediate synchronous
-result before rebase. Eight isolated model mutants were rejected.
+result before rebase. Eleven isolated model mutants were rejected.
 
 Pinned and release class traces check the merge, functional append,
 nullish result, internal replacement, force and interruption programs
 with mutation and persistence hosts in development and production.
-The callback replay rejects a duplicated callback history. An initial
+The callback replay rejects a duplicated callback history. The pinned
+one-updater recursive submission fixture joins a same-lane append to
+the current scan and development reports the update-function warning.
+An initial
 fixture used the mock scheduler's paint boundary and allowed both
 commits to drain in one observation. The harness now drains synchronous
 work separately from the scheduled deferred task. This was a fixture
 boundary error. The exhaustive profiles use stable props, one visible
 instance and simple field payloads. They give no cutoff for longer
 histories, hidden callbacks or changing props across a pending rebase.
+
+## R-131
+
+Plan 13, Q69. FINITE CLASS PREPARATION, LIFECYCLE AND FOLLOW-UP.
+The main lifecycle profile admits three attempts and the alternate
+two. The configs fix the command alphabet and cover one class
+lifetime, including mount, update and removal. Everystate exhausted
+276 primary, 66 alternate and 13 zero-budget caller states. Nine
+isolated mutants were rejected. Six lifecycle words replay on each
+of the eight build, mode and host variants. The snapshot control
+changes the observed snapshot and fails replay.
+
+The initial model emitted a host publication event even for a
+vetoed update whose callback ran without a host mutation. The
+pinned report shows just the callback on that step, with the
+updated instance state and previous host value. The model now
+distinguishes logical instance publication from the host event.
+The finite lifecycle check uses one admitted payload per attempt
+and models a single guarded render- or callback-created request.
+StrictMode replay, hidden callback deferral, and lifecycle errors
+are outside these profiles. LLP 0023 retains the error-boundary seam.
+
+## R-132
+
+Plan 13, Q69. FINITE PURE COMPARISON. The primary checks eight
+enumerable-property pairs over two comparisons; the alternate
+checks four pairs over one comparison. Everystate exhausted 17
+primary, five alternate and three zero-budget caller states. Four
+isolated mutants were rejected. The runtime fixtures replay eight
+props comparisons and eight state comparisons on every build,
+mode and host variant. Treating a distinct object copy as a match
+fails replay. The checked object pairs use symbolic Object.is
+identity classes, including signed zero and NaN. Object enumeration
+and arbitrary JS object shapes have no checked cutoff here.
+
+## R-133
+
+Plan 13, Q69. FINITE JOINED QUEUE AND RECONCILER PUBLICATION.
+Everystate exhausted 739 primary, 97 alternate and 13 zero-budget
+caller states. The primary admits two requests of either priority,
+the alternate one request with a different payload alphabet. The
+caller supplies an explicit deferred/synchronous word and one
+discard. All eight isolated controls were rejected. The queue
+runner replays the same six projected class histories against both
+the queue and joined contracts in all eight variants.
+
+During development the composition allowed a recursive submission
+after its host ticket sealed. Everystate reported RepreparedFrame
+on a two-request counterexample. The submission now requires the
+render window before sealing. The isolated reintroduced late-write
+mutant reproduces the failure. The profiles check one class lifetime,
+one logical root, and the publication and layout projections used
+here. They supply no cutoff for larger trees or arbitrary interleavings.

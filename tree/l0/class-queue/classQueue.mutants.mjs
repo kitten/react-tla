@@ -1,6 +1,13 @@
 const file = 'ClassQueue.tla';
 const caller = 'ClassQueueCaller.tla';
 export default [
+  {name: 'class-queue-merge-loses-untouched-fields', file: 'ClassPayload.tla', module: file,
+    property: 'PayloadSemantics', find: 'partial @@ state', replace: 'partial'},
+  {name: 'class-queue-replacement-function-merges', file: 'ClassPayload.tla', config: 'ClassQueue.alt.cfg',
+    property: 'PayloadSemantics', find: '-> ("x" :> AppendValue(state, props))',
+    replace: '-> Merge(state, ("x" :> AppendValue(state, props)))'},
+  {name: 'class-queue-defers-recursive-submission', file, property: 'JoinedScan',
+    find: '!.cutoff = 3, !.joined = 2', replace: '!.cutoff = 2, !.joined = 2'},
   {name: 'class-queue-loses-replay', file, property: 'CandidateMatches',
     find: 'IF kept = <<>> THEN kept ELSE Append(kept, [item EXCEPT !.replay = TRUE])',
     replace: 'kept'},
@@ -11,8 +18,8 @@ export default [
   {name: 'class-queue-drops-committed-callback', file, property: 'CallbackDelivery',
     find: "layout' = candidate.result.callbacks", replace: "layout' = <<>>"},
   {name: 'class-queue-publishes-in-prepare', file, property: 'PublicationMatches',
-    find: '/\\ UNCHANGED <<qvars, base, retained, drained, layout, delivered>>\n\nDiscard',
-    replace: "/\\ value' = candidate'.result.state\n  /\\ UNCHANGED <<requests, acknowledged, calculations, base, retained, drained, layout, delivered>>\n\nDiscard"},
+    find: '/\\ UNCHANGED <<qvars, base, retained, drained, layout, delivered>>\n\n\\* One same-lane',
+    replace: "/\\ value' = candidate'.result.state\n  /\\ UNCHANGED <<requests, acknowledged, calculations, base, retained, drained, layout, delivered>>\n\n\\* One same-lane"},
   {name: 'class-queue-alt-loses-replay', file, config: 'ClassQueue.alt.cfg', property: 'CandidateMatches',
     find: 'IF kept = <<>> THEN kept ELSE Append(kept, [item EXCEPT !.replay = TRUE])',
     replace: 'kept'},

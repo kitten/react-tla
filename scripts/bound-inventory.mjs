@@ -73,12 +73,13 @@ const gateReports = filesUnder(join(root, 'conformance/reports'))
 const sections = { profiles, properties: [...properties.values()], rules, extra, gateReports };
 
 function printBoundTable() {
-  const ledger = join(root, 'docs/support/plan-12-bound-evidence.ndjson');
+  const ledgers = ['plan-12-bound-evidence.ndjson', 'plan-13-bound-evidence.ndjson'];
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
   known.add(identityProfile);
   known.add(registeredProfile);
   const evidence = new Map();
-  for (const line of read(ledger).trim().split('\n')) {
+  const records = ledgers.flatMap((name) => read(join(root, 'docs/support', name)).trim().split('\n'));
+  for (const line of records) {
     const record = JSON.parse(line);
     if (!known.has(record.cfg) || evidence.has(record.cfg)) throw Error(`Unknown or duplicate evidence: ${record.cfg}`);
     if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {
@@ -117,8 +118,13 @@ function printBoundTable() {
       evidence.get(cfg)?.property === property.id.split('#')[1]);
     const cutoff = property.id === 'tree/l4/flight-wire/FlightScalarIndependence.tla#DistinguishPreserved';
     const flight = /^tree\/l4\/(flight|form-progressive-enhancement\/|ordered-sequence\/|schedule-reduction\/)/.test(property.id);
+    const family = /^tree\/l[012]\/class-/.test(property.id)
+      ? (property.id.includes('/ClassShallow') ? 'R-132'
+        : property.id.includes('/class-lifecycle/') ? 'R-131'
+        : property.id.includes('/class-reconciler/') ? 'R-133' : 'R-130')
+      : (flight ? 'R-128' : 'R-127');
     const disposition = property.id.startsWith(boundaryModel + '#') ? 'R-093' : cutoff ? 'Q60: kind-wise injective renaming' :
-      checked.length ? (flight ? 'R-128' : 'R-127') :
+      checked.length ? family :
         fixture.length ? 'R-129' : controls.length ? 'R-128: expected violation' : 'OPEN';
     if (disposition === 'OPEN') throw Error(`Unresolved property: ${property.id}`);
     console.log([property.id, property.llps.join(', '), all.join(', '),

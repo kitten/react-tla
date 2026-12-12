@@ -15,7 +15,7 @@ a runtime trace and a cutoff argument as distinct evidence.
 
 ## Audit artifacts
 
-- [Property table](plan-12-bound-table.tsv) indexes 1,294 distinct configured
+- [Property table](plan-12-bound-table.tsv) at the Plan 12 landing SHA indexed 1,294 distinct configured
   operators (1,285 in the tree and nine stand-alone additions) by exact module and operator, paired LLP rules, all
   configurations and the configurations that supply evidence. A
   configuration path points to its complete constants, overrides,
@@ -37,7 +37,7 @@ a runtime trace and a cutoff argument as distinct evidence.
   invariant references, LLP rules (including prose-only rules),
   stand-alone profiles and the four committed strict report indexes.
   `node scripts/bound-inventory.mjs --table` regenerates the checked-in
-  Plan 14 handoff. The standard focused model runner also accepts an
+  Plan 14 handoff, including later landed evidence in its own ledgers. The standard focused model runner also accepts an
   exact tree-relative configuration via `--only`.
 
 R-127 covers 382 configured properties, R-128 covers 877, and R-129

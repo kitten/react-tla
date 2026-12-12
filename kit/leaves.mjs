@@ -1,3 +1,4 @@
+import { gradeClassComponents } from '../tree/l2/class-reconciler/conformance.mjs';
 import { gradePairing } from '../tree/l4/fizz-hydration/conformance.mjs';
 import { gradeFizz } from '../tree/l4/fizz/conformance.mjs';
 import { gradeHydration } from '../tree/l3/dom/hydration-conformance.mjs';
@@ -156,6 +157,8 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));
   if (want('external-store')) checks.push(...await gradeExternalStores(variant));
   if (want('external-stores')) checks.push(...await gradeStoreWork(variant));
+
+  if (want('class-components')) checks.push(...await gradeClassComponents(variant));
 
   if (want('refs')) {
     for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));

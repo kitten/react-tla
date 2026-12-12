@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadReact } from '../../../harness/load-react.mjs';
-import { makeHost } from '../../../harness/host.mjs';
+import { classHost } from '../../../harness/class-host.mjs';
 import { check } from '../../../scripts/model-check.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -9,6 +8,9 @@ const modules = {
   ClassQueue: read('ClassQueue.tla'),
   ClassPayload: read('ClassPayload.tla'),
   UpdateQueueContract: read('../update-queue/UpdateQueueContract.tla'),
+  ClassReconciler: read('../../l2/class-reconciler/ClassReconciler.tla'),
+  RenderCommitContract: read('../../l1/render-commit/RenderCommitContract.tla'),
+  ReconcilerContract: read('../../l2/reconciler/ReconcilerContract.tla'),
 };
 const config = read('ClassQueue.alt.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION ReplaySpec')
   .replace(/^INVARIANTS .+$/m, 'INVARIANT NeverAccepted')
@@ -17,18 +19,39 @@ const config = read('ClassQueue.alt.cfg').replace('SPECIFICATION Spec', 'SPECIFI
 const sequence = items => `<<${items.join(', ')}>>`;
 const toState = state => `(${Object.entries(state).map(([key, val]) => `(${JSON.stringify(key)} :> ${val})`).join(' @@ ')})`;
 
-async function replay(actions) {
+const composedActions = {
+  Submit: 'OfferClass',
+  SubmitDuringScan: 'OfferDuringScan',
+  Prepare: 'PrepareClass',
+  Discard: 'DiscardClass',
+  Publish: 'SealClass @@ MutateClass',
+  Layout: 'FinishClass',
+};
+function forComposition(actions) {
+  return actions.flatMap(action => {
+    if (action.startsWith('UNCHANGED')) {
+      return [action.replace('UNCHANGED vars', 'UNCHANGED classVars').replace(
+        /delivered = <<(.*)>>$/, (_, ids) =>
+          `delivered = <<${ids}>> /\\ visible.applied = {${ids}} /\\ screen.values = ToHost(value)`,
+      )];
+    }
+    const name = action.match(/^\w+/)[0];
+    return action.replace(name, composedActions[name]).split(' @@ ');
+  });
+}
+
+async function replay(actions, composed = false) {
   const cases = actions.map((action, index) => `     ${index ? '[]' : '  '} pos = ${index} -> (${action})`).join('\n');
   const source = `---- MODULE ClassQueueReplay ----
-EXTENDS ClassQueue
+EXTENDS ${composed ? 'ClassReconciler' : 'ClassQueue'}
 VARIABLE pos
-ReplayInit == Init /\\ pos = 0
+ReplayInit == ${composed ? 'ComposeInit' : 'Init'} /\\ pos = 0
 ReplayNext ==
   /\\ pos < ${actions.length}
   /\\ CASE
 ${cases}
   /\\ pos' = pos + 1
-ReplaySpec == ReplayInit /\\ [][ReplayNext]_<<vars, pos>>
+ReplaySpec == ReplayInit /\\ [][ReplayNext]_<<${composed ? 'classVars' : 'vars'}, pos>>
 NeverAccepted == pos < ${actions.length}
 ====`;
   const result = await check({source, config, loadModule: name => modules[name]});
@@ -38,16 +61,9 @@ NeverAccepted == pos < ${actions.length}
 }
 
 function fixture(variant) {
-  const {source, mode, hostMode} = variant;
-  let host;
-  const {react, scheduler, constants, reconciler} = loadReact(source, mode, (r, c) => {
-    host = makeHost(r, c, () => {}, hostMode);
-    return host.config;
-  });
+  const {source} = variant;
+  const {react, scheduler, constants, reconciler, host, root, sync, flush} = classHost(variant);
   const {createElement: h, Component} = react;
-  const raise = error => {throw error;};
-  const root = reconciler.createContainer(host.container, constants.ConcurrentRoot,
-    null, false, null, '', raise, raise, raise, () => {}, null);
   const actions = [];
   const callbacks = [];
   const publications = [];
@@ -64,17 +80,6 @@ function fixture(variant) {
       return h('class-value', {value: this.state}, h('tail'));
     }
   }
-  const sync = run => {
-    host.config.setCurrentUpdatePriority(constants.DiscreteEventPriority);
-    try {run();}
-    finally {host.config.setCurrentUpdatePriority(constants.NoEventPriority);}
-  };
-  const flush = () => {
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
-    scheduler.unstable_clearLog();
-  };
   reconciler.updateContainer(h(Subject, {step: 1, ref: ref => {instance = ref;}}), root, null, null);
   flush();
   lanes.length = 0;
@@ -82,7 +87,7 @@ function fixture(variant) {
   assert.equal(typeof instance.forceUpdate, 'function');
   assert.throws(() => instance.setState(17), /takes an object/);
   assert.notEqual(typeof Object.getOwnPropertyDescriptor(Component.prototype, 'replaceState')?.value, 'function');
-  const submit = (kind, key, arg, priority) => {
+  const submit = (kind, key, arg, priority, enqueueInUpdater = false) => {
     const request = ++id;
     const cb = function () {
       assert.equal(this, instance);
@@ -92,9 +97,20 @@ function fixture(variant) {
       switch (kind) {
         case 'force': instance.forceUpdate(cb); break;
         case 'noop': instance.setState(() => null, cb); break;
-        case 'append': instance.setState((state, props) => ({x: 10 * (state.x ?? 0) + props.step}), cb); break;
+        case 'append':
+          instance.setState((state, props) => {
+            if (enqueueInUpdater && id === request) {
+              const nested = ++id;
+              instance.setState({y: 1}, () => callbacks.push(nested));
+            }
+            return {x: 10 * (state.x ?? 0) + props.step};
+          }, cb);
+          break;
         case 'merge': instance.setState({[key]: arg}, cb); break;
         case 'replace': instance.updater.enqueueReplaceState(instance, {x: arg}, cb); break;
+        case 'replace-fn':
+          instance.updater.enqueueReplaceState(instance, (state, props) => ({x: 10 * state.x + props.step}), cb);
+          break;
         default: throw Error(kind);
       }
     };
@@ -114,7 +130,7 @@ function fixture(variant) {
     assert.deepEqual(callbacks, []);
     actions.push('Prepare({"sync", "defer"})', 'Discard');
   };
-  const commit = (classes, drainAll) => {
+  const commit = (classes, drainAll, recursive = false) => {
     const before = publications.length;
     if (drainAll) flush();
     else {
@@ -130,7 +146,12 @@ function fixture(variant) {
     }
     const observed = publications.at(-1);
     assert.deepEqual(instance.state, observed);
-    actions.push(`Prepare({${classes.map(item => JSON.stringify(item)).join(', ')}})`, 'Publish');
+    actions.push(`Prepare({${classes.map(item => JSON.stringify(item)).join(', ')}})`);
+    if (recursive) {
+      assert.equal(id, 2);
+      actions.push('SubmitDuringScan(1, "sync", TRUE)');
+    }
+    actions.push('Publish');
     actions.push('Layout');
     actions.push(`UNCHANGED vars /\\ value = ${toState(observed)} /\\ delivered = ${sequence(callbacks)}`);
   };
@@ -158,6 +179,26 @@ export async function observeQueue(variant) {
       unit.submit('replace', 'x', 2, 'sync');
       unit.commit(all, true);
     }],
+    ['replace-function', unit => {
+      unit.submit('merge', 'x', 2, 'sync');
+      unit.submit('replace-fn', 'x', 0, 'sync');
+      unit.commit(all, true);
+    }],
+    ['same-scan-submission', unit => {
+      const oldError = console.error;
+      const diagnostics = [];
+      try {
+        console.error = message => diagnostics.push(String(message));
+        unit.submit('append', 'x', 0, 'sync', true);
+        unit.commit(all, true, true);
+      } finally {
+        console.error = oldError;
+      }
+      if (variant.mode === 'development') {
+        assert.equal(diagnostics.length, 1);
+        assert.match(diagnostics[0], /from inside an update function/);
+      } else assert.deepEqual(diagnostics, []);
+    }],
     ['nullish', unit => {
       unit.submit('append', 'x', 0, 'sync');
       unit.submit('noop', 'x', 0, 'sync');
@@ -170,10 +211,12 @@ export async function observeQueue(variant) {
     try {run(unit);}
     finally {delete globalThis.__rtlaProbe;}
     assert.ok(await replay(unit.actions), `${name}: class trace rejected`);
+    assert.ok(await replay(forComposition(unit.actions), true), `${name}: reconciler trace rejected`);
     if (name === 'rebase') {
       const wrong = [...unit.actions];
       wrong[wrong.length - 1] = wrong.at(-1).replace(/delivered = <<.*>>$/, 'delivered = <<2, 1, 2>>');
       assert.equal(await replay(wrong), false, 'duplicate callback trace accepted');
+      assert.equal(await replay(forComposition(wrong), true), false, 'duplicate composed callback trace accepted');
     }
     observed.push({name, publications: unit.publications, callbacks: unit.callbacks, lanes: unit.lanes});
   }

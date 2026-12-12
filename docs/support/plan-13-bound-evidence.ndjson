@@ -1,0 +1,12 @@
+{"cfg":"tree/l0/class-queue/ClassQueue.alt.cfg","verdict":"pass","status":0,"generated":49429,"distinct":24685}
+{"cfg":"tree/l0/class-queue/ClassQueue.cfg","verdict":"pass","status":0,"generated":718345,"distinct":313237}
+{"cfg":"tree/l0/class-queue/ClassQueueCaller.cfg","verdict":"pass","status":0,"generated":11,"distinct":11}
+{"cfg":"tree/l1/class-lifecycle/ClassLifecycle.alt.cfg","verdict":"pass","status":0,"generated":72,"distinct":66}
+{"cfg":"tree/l1/class-lifecycle/ClassLifecycle.cfg","verdict":"pass","status":0,"generated":348,"distinct":276}
+{"cfg":"tree/l1/class-lifecycle/ClassLifecycleCaller.cfg","verdict":"pass","status":0,"generated":13,"distinct":13}
+{"cfg":"tree/l1/class-lifecycle/ClassShallow.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5}
+{"cfg":"tree/l1/class-lifecycle/ClassShallow.cfg","verdict":"pass","status":0,"generated":73,"distinct":17}
+{"cfg":"tree/l1/class-lifecycle/ClassShallowCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3}
+{"cfg":"tree/l2/class-reconciler/ClassReconciler.alt.cfg","verdict":"pass","status":0,"generated":129,"distinct":97}
+{"cfg":"tree/l2/class-reconciler/ClassReconciler.cfg","verdict":"pass","status":0,"generated":1176,"distinct":739}
+{"cfg":"tree/l2/class-reconciler/ClassReconcilerCaller.cfg","verdict":"pass","status":0,"generated":13,"distinct":13}

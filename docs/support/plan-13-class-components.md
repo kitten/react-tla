@@ -3,10 +3,11 @@
 React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 - [x] Read the pinned implementation, tests and existing contracts.
-- [ ] Class queue and updater parity, including commit-only callbacks.
-- [ ] Lifecycle, state and PureComponent comparison.
-- [ ] Compose with the reconciler contracts and replay pin and releases.
-- [ ] Record Q69 bounds, update API coverage and verify final review and gate.
+- [x] Class queue and updater parity, including commit-only callbacks.
+- [x] Lifecycle, state and PureComponent comparison.
+- [x] Compose with the reconciler contracts and replay pin and releases.
+- [x] Record Q69 bounds and update API coverage.
+- [ ] Verify final exact-commit review and strict gate, then land both refs.
 
 ## Pinned implementation and test anchors
 
@@ -35,3 +36,19 @@ application is a supplied operator. Then compose queue publication with
 layout and host visibility. This split permits state/callback replay
 at commit boundaries before adding lifecycle observations. LLP 0023
 remains the error-boundary seam.
+
+## Checked profiles
+
+[LLPs 0311–0314](../../llp/0311-class-update-queue.explainer.md) pair
+the class models with the published queue, render/commit and reconciler
+contracts. R-130 through R-133 describe the checked profiles. The
+[search ledger](plan-13-bound-evidence.ndjson) records the main,
+alternate and zero-budget caller for each of the four executable
+model groups. Thirty-two named model mutants exercised the checks.
+
+The strict gate grades queue and composition replay, lifecycle replay
+and shallow comparison separately, with 24 rows spanning both builds,
+modes and host modes. The queue and composition runner uses six shared
+fixture words. The lifecycle runner uses six words, and the shallow
+runner checks eight pairs for props and the same eight for state.
+The queue's pinned traces also observe the reconciler commit lanes.

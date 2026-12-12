@@ -32,6 +32,7 @@ export const leafParents = {
   'child-reconcile': [],
   'strict-mode': ['render-phase', 'effects'],
   'error-boundaries': [],
+  'class-components': ['update-queue', 'reconciler'],
   'update-queue': ['concurrent-updates'],
 };
 
@@ -43,6 +44,8 @@ export function selectLeaves(paths) {
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
+    if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||
+        /^llp\/031[1-4]-/.test(path)) found.add('class-components');
     if (path.startsWith('tree/l3/dom/') || path === 'scripts/build-dom.sh') {
       found.add('dom-host');
       found.add('dom-resources');
@@ -60,5 +63,6 @@ export function selectLeaves(paths) {
     for (const parent of leafParents[leaf] ?? []) found.add(parent);
   }
   if (leafParents.reconciler.some(leaf => found.has(leaf))) found.add('reconciler');
+  if (found.has('update-queue') || found.has('reconciler')) found.add('class-components');
   return [...found];
 }

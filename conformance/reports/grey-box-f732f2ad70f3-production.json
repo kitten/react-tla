@@ -162371,6 +162371,712 @@
       }
     },
     {
+      "id": "class-components/queue-and-composition/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "rebase",
+          "publications": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "callbacks": [
+            2,
+            1
+          ],
+          "lanes": [
+            2,
+            256
+          ]
+        },
+        {
+          "name": "interrupt",
+          "publications": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "callbacks": [
+            2,
+            1
+          ],
+          "lanes": [
+            2,
+            256
+          ]
+        },
+        {
+          "name": "replace",
+          "publications": [
+            {
+              "x": 2
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        },
+        {
+          "name": "replace-function",
+          "publications": [
+            {
+              "x": 21
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        },
+        {
+          "name": "same-scan-submission",
+          "publications": [
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        },
+        {
+          "name": "nullish",
+          "publications": [
+            {
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class-components/lifecycle/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "derived-bailout-force-snapshot",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  2,
+                  2
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  2,
+                  2
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  2,
+                  2
+                ]
+              ],
+              [
+                "callback",
+                [
+                  2,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                "callback",
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  2,
+                  1,
+                  2,
+                  2,
+                  2
+                ]
+              ],
+              [
+                "publish",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  2,
+                  1,
+                  2,
+                  2,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                "callback",
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                "will-unmount",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "publish",
+                []
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "legacy-order",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "will-mount",
+                []
+              ],
+              [
+                "render",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                "will-receive",
+                [
+                  2
+                ]
+              ],
+              [
+                "will-update",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "new-lifecycles-suppress-legacy",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "context-despite-veto",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "callback-queues-later-publication",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              [
+                "callback",
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  4,
+                  1
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  4,
+                  1
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  4,
+                  1
+                ]
+              ],
+              [
+                "callback",
+                [
+                  4,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "render-queues-later-publication",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  4,
+                  0
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  4,
+                  0
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  4,
+                  0
+                ]
+              ],
+              [
+                "callback",
+                [
+                  4,
+                  0
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class-components/pure-comparison/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "profile": "equal",
+          "propsRendered": false,
+          "stateRendered": false
+        },
+        {
+          "profile": "nan",
+          "propsRendered": false,
+          "stateRendered": false
+        },
+        {
+          "profile": "zeros",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "shared",
+          "propsRendered": false,
+          "stateRendered": false
+        },
+        {
+          "profile": "copied",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "missing",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "extra",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "changed",
+          "propsRendered": true,
+          "stateRendered": true
+        }
+      ]
+    },
+    {
       "id": "flight-wire/rejecting-repeatable-surplus-next/main/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -314478,6 +315184,712 @@
         "constant": "Limit",
         "value": 3
       }
+    },
+    {
+      "id": "class-components/queue-and-composition/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "rebase",
+          "publications": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "callbacks": [
+            2,
+            1
+          ],
+          "lanes": [
+            2,
+            256
+          ]
+        },
+        {
+          "name": "interrupt",
+          "publications": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "callbacks": [
+            2,
+            1
+          ],
+          "lanes": [
+            2,
+            256
+          ]
+        },
+        {
+          "name": "replace",
+          "publications": [
+            {
+              "x": 2
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        },
+        {
+          "name": "replace-function",
+          "publications": [
+            {
+              "x": 21
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        },
+        {
+          "name": "same-scan-submission",
+          "publications": [
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        },
+        {
+          "name": "nullish",
+          "publications": [
+            {
+              "x": 1,
+              "y": 0
+            }
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class-components/lifecycle/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "derived-bailout-force-snapshot",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  2,
+                  2
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  2,
+                  2
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  2,
+                  2
+                ]
+              ],
+              [
+                "callback",
+                [
+                  2,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                "callback",
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  2,
+                  1,
+                  2,
+                  2,
+                  2
+                ]
+              ],
+              [
+                "publish",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  2,
+                  1,
+                  2,
+                  2,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                "callback",
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                "will-unmount",
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                "publish",
+                []
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "legacy-order",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "will-mount",
+                []
+              ],
+              [
+                "render",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                "will-receive",
+                [
+                  2
+                ]
+              ],
+              [
+                "will-update",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "new-lifecycles-suppress-legacy",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "context-despite-veto",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "callback-queues-later-publication",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              [
+                "callback",
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  4,
+                  1
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              ],
+              [
+                "publish",
+                [
+                  4,
+                  1
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  4,
+                  1
+                ]
+              ],
+              [
+                "callback",
+                [
+                  4,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "render-queues-later-publication",
+          "observations": [
+            [
+              [
+                "constructor",
+                [
+                  1
+                ]
+              ],
+              [
+                "render",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                "did-mount",
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                "render",
+                [
+                  4,
+                  0
+                ]
+              ],
+              [
+                "snapshot",
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              [
+                "publish",
+                [
+                  4,
+                  0
+                ]
+              ],
+              [
+                "did-update",
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  4,
+                  0
+                ]
+              ],
+              [
+                "callback",
+                [
+                  4,
+                  0
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class-components/pure-comparison/main/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "profile": "equal",
+          "propsRendered": false,
+          "stateRendered": false
+        },
+        {
+          "profile": "nan",
+          "propsRendered": false,
+          "stateRendered": false
+        },
+        {
+          "profile": "zeros",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "shared",
+          "propsRendered": false,
+          "stateRendered": false
+        },
+        {
+          "profile": "copied",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "missing",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "extra",
+          "propsRendered": true,
+          "stateRendered": true
+        },
+        {
+          "profile": "changed",
+          "propsRendered": true,
+          "stateRendered": true
+        }
+      ]
     },
     {
       "id": "update-queue/generated/main/production/persistence",
