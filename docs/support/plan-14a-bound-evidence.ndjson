@@ -1,0 +1,12 @@
+{"cfg":"tree/l0/children-traversal/ChildrenTraversal.alt.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
+{"cfg":"tree/l0/children-traversal/ChildrenTraversal.cfg","verdict":"pass","status":0,"generated":21,"distinct":9,"ruling":"R-134"}
+{"cfg":"tree/l0/children-traversal/ChildrenTraversalCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
+{"cfg":"tree/l0/fragment/FragmentNormalization.alt.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-135"}
+{"cfg":"tree/l0/fragment/FragmentNormalization.cfg","verdict":"pass","status":0,"generated":31,"distinct":11,"ruling":"R-135"}
+{"cfg":"tree/l0/fragment/FragmentNormalizationCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-135"}
+{"cfg":"tree/l0/memoization/Memoization.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-136"}
+{"cfg":"tree/l0/memoization/Memoization.cfg","verdict":"pass","status":0,"generated":57,"distinct":15,"ruling":"R-136"}
+{"cfg":"tree/l0/memoization/MemoizationCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-136"}
+{"cfg":"tree/l1/effect-event/EffectEvent.alt.cfg","verdict":"pass","status":0,"generated":359,"distinct":142,"ruling":"R-137"}
+{"cfg":"tree/l1/effect-event/EffectEvent.cfg","verdict":"pass","status":0,"generated":881,"distinct":319,"ruling":"R-137"}
+{"cfg":"tree/l1/effect-event/EffectEventCaller.cfg","verdict":"pass","status":0,"generated":10,"distinct":9,"ruling":"R-137"}

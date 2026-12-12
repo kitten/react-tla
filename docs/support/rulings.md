@@ -1824,3 +1824,54 @@ A scheduler yield could drain the update before the observation, so
 the fixture now holds a descendant on a controlled promise. Production
 throws minified error 440 where development provides the full message,
 and the replay normalizes both to the same rejection.
+
+## R-138
+
+Plan 14a, Q56/Q72. LEGACY DOM ROOT ENTRY POINTS. The pinned
+`react-dom` and `react-dom/client` entries and published React DOM
+19.3.1 lack `render`, `hydrate`, `unmountComponentAtNode` and
+`findDOMNode` in both development and production. At the pin
+`packages/react-dom/src/client/ReactDOMRootFB.js:172–194`
+retains the FB `render` and `unmountComponentAtNode` names as
+throwing stubs. Its `findDOMNode` is still an FB lookup utility.
+The source flag `enableLegacyFBSupport` is event compatibility
+and does not restore the old root API. At the pin the persisted
+reconciler root tag is always `ConcurrentRoot` in
+`ReactFiberRoot.js:59`. Passing the exported legacy tag 0 to
+the pinned reconciler factory's `createContainer` returned tag 1
+in both modes. Concurrent scheduling is covered by LLP 0013 and
+DOM publication by LLP 0073. There is no enabled legacy DOM
+root lifecycle at this pin to model. Earlier React releases
+with a working legacy root fall outside the pinned scope.
+
+## R-139
+
+Plan 14a, Q56/Q72. RENDERER EXPORT CORRESPONDENCE. The four
+[export tables](renderer-api-coverage.md) make claims only for the
+specified contract projections. Build markers, factory interop
+markers and private internals carry no library contract. Client and
+SSR entry modules reject the react-server condition at the pin.
+The source and NPM wrapper names agree for each Node, browser,
+edge and Bun server entry. The installed pin fixture builds the
+modern Node SSR bundle. Other transports, legacy serialization
+and the public SSR option surface are outside Fizz's checked stream
+and hydration profiles.
+
+DOM resource ownership does not specify each resource hint's
+normalization, deduplication, or environment dispatch. Existing event
+and host models cover portal routing, hydration and priorities at their
+recorded bounds. The public root/container validators, portal record
+construction, DOM wrapper error behavior, and imperative reset and
+status APIs have additional unchecked inputs. See
+`ReactDOMFloat.js`, `ReactDOMFlushSync.js`, `ReactDOMRoot.js`,
+`ReactDOMFormActions.js` and `ReactDOMClientFB.js`.
+
+The returned reconciler interface is host-config dependent.
+LLPs 0013, 0040, 0060, 0073 and 0076 capture the stated
+schedule, publication and hydration projections. Explicitly
+open are host lookup and selector semantics, build/debug hooks,
+error logger callbacks, host transition admission beyond the action
+contract, and the root factory and scheduling wrapper details
+listed in the table. Inspect `ReactFiberReconciler.js`,
+`ReactTestSelectors.js` and `ReactFiberErrorLogger.js` at the pin.
+No new cutoff or positive correspondence is claimed for those gaps.
