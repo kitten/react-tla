@@ -1072,3 +1072,5 @@
 - `Source packages/react/src/ReactChildren.js:455@f732f2ad70f3` — [ReactChildren.js:455](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactChildren.js#L455)
 
 - `Source packages/react-reconciler/src/ReactChildFiber.js:1851@f732f2ad70f3` — [Top-level Fragment handling](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactChildFiber.js#L1851)
+
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:470@f732f2ad70f3` — [Memo component comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberBeginWork.js#L470)

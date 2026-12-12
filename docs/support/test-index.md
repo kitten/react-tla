@@ -37,3 +37,7 @@
 - `Test packages/react/src/__tests__/ReactChildren-test.js "should be called for each child in nested structure"` — [ReactChildren-test.js:225](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/__tests__/ReactChildren-test.js#L225)
 
 - `Test packages/react-reconciler/src/__tests__/ReactFragment-test.js "should not preserve state between unkeyed and keyed fragment"` — [ReactFragment-test.js:600](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactFragment-test.js#L600)
+
+- `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes callback by comparing inputs"` — [Hook dependency comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js#L3321)
+
+- `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes value by comparing to previous inputs"` — [Hook dependency comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js#L3395)
