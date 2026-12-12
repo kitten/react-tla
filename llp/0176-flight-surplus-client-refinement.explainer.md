@@ -367,10 +367,8 @@ a `Y` row only to test that they are nonempty.
   layout assumptions, `LiveRows` certifies `YWire` as the submitted
   authored prefix and `DecRows` as its dispatched prefix. The entry
   units agree with the live chunk counts, and the terminal row is `C`
-  with no writer. The separate `FlightSurplusYieldClientProof` applies
-  that publication certificate and `LiveBinding` to the client. Under
-  the live layout assumptions and `Want \in Nat`, `YieldClientLaws`
-  proves `SC!SN!Spec` and the ten B13 laws on `CSpec`. It derives
+  with no writer. The historical `FlightSurplusYieldClientProof` run applied that publication certificate and `LiveBinding` to the client. Under
+  the live layout assumptions and `Want \in Nat`, the historical `YieldClientLaws` run targeted `SC!SN!Spec` and the ten B13 laws on `CSpec`. It derives
   `WordNext` from the certified prefixes and `Idle` from the live read
   gate. It does not prove symbolic reachability, liveness or source
   correspondence.
@@ -848,12 +846,9 @@ word premise is assumed on the live action.
 the corresponding client action, and the other producer or transport
 actions and stutters to stutter on the client projection. `TextClientSpec`
 uses `TextJoined` and `TextBinding` to supply the certificate hypotheses
-on the behavior. `TextClientLaws` then applies the checked client
-refinement and B5, proving `SC!SN!Spec` and the ten laws in the live
-`MappedLaws` for the text product under these hypotheses.
+on the behavior. The historical `TextClientLaws` run used the client refinement and B5 to target `SC!SN!Spec` and the ten live `MappedLaws` under those hypotheses.
 
-This is symbolic safety at arbitrary modeled sizes, with no finite
-reduction or cutoff under Q60. The two finite text configurations and
+The symbolic run is historical. No Q60 cutoff establishes the arbitrary-size text transfer. The two finite text configurations and
 their controls are regressions. This proof does not show that any
 schedule or witness is reachable, that React supplies the model
 behaviors, or that they complete fairly. It gives no Q62 qualified pass.
@@ -890,9 +885,7 @@ submitted word is `CRows(RIds(wire \o sub))`.
 **Plain client safety.** `FlightSurplusPlainClientProof` uses that
 certificate and its post-state prefix to derive `WordNext` when a
 live read appends a decoded row. The pinned read gate supplies
-`Idle`. `PlainClientLaws` then applies B5 to prove `SC!SN!Spec`
-and the ten B13 mapped safety laws under the live plain hypotheses,
-including `Want = 0`. This does not include `ExcludeWitness` or prove
+`Idle`. The archived `PlainClientLaws` run applied B5 to target `SC!SN!Spec` and the ten B13 mapped safety laws, with the live plain hypotheses including `Want = 0`. This does not include `ExcludeWitness` or prove
 symbolic reachability, source transfer, completion, liveness, a Q60
 cutoff or a Q62 qualified pass.
 
@@ -1019,7 +1012,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
     each, on each side. The quick record and text sections took 55 and
     33 seconds, against 61 and 34 seconds at the base commit. The
     unverified runs are listed in B10.
-11. **Text client transfer.** tla-ts 0.0.20 proved all 140 obligations
+11. **Text client transfer.** The historical tla-ts 0.0.20 run discharged all 140 obligations
     and rejected the five proof controls in 55 seconds with `--jobs 3`.
     The controls remove the certificate use, the post-prefix, the idle
     gate, the audited join and B5, respectively. The two existing text
@@ -1028,48 +1021,43 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 12. **Open.** The corresponding links from `FlightReturnDemand` and
     `FlightPublicationBlocks` to the client premise are outside B11.
     The other live row hypotheses and source transfer remain open.
-13. **Plain authored word.** The focused tla-ts 0.0.20 audit proved all
+13. **Plain authored word.** The historical tla-ts 0.0.20 audit discharged all
     94 obligations in `FlightSurplusPlainRowProof` and rejected all five
     controls in about 100 seconds. It does not replace a full dependency
     proof run.
-14. **No-writer authored word.** The focused tla-ts 0.0.20 audit proved
+14. **No-writer authored word.** The historical tla-ts 0.0.20 audit discharged
     all 130 obligations in `FlightSurplusNoWriterRowProof` and rejected
     all eight controls in about 135 seconds. The unchanged publication
     model passed on everystate 0.4.7 with 4,248 distinct states.
-15. **Plain composition.** The focused tla-ts 0.0.20 audit proved all
+15. **Plain composition.** The historical tla-ts 0.0.20 audit discharged all
     254 obligations in `FlightSurplusPlainCompositionProof`, with no
     missing or omitted proof. All six controls broke their intended
     theorem. It does not replace a full dependency run.
-16. **No-writer live prefix.** The focused tla-ts 0.0.20 audit proved
+16. **No-writer live prefix.** The historical tla-ts 0.0.20 audit discharged
     all 239 obligations in `FlightSurplusNoWriterBlocksProof` and
     rejected all four controls. It checked the exact live step frame,
     submitted order, dispatched prefix, and units.
-17. **Plain client transfer.** The focused tla-ts 0.0.20 audit proved
+17. **Plain client transfer.** The historical tla-ts 0.0.20 audit discharged
     all 151 obligations and rejected all five proof controls. The
     unchanged everystate 0.4.7 profile passed with 40,589 distinct
     states, and all eight controls, including five witness controls,
     were caught.
-18. **No-writer client transfer.** The focused tla-ts 0.0.20 audit
-    proved 166 obligations and caught all six controls in about 102
+18. **No-writer client transfer.** The historical tla-ts 0.0.20 audit discharged 166 obligations and caught all six controls in about 102
     seconds. The unchanged everystate 0.4.7 profiles passed with 27,806
     and 70,078 distinct states. The independent audit did not rerun
     the existing model mutants.
-19. **Positive-width record prefix.** `FlightSurplusRecordJoinProof`
-    certifies the live submitted `CRows(RIds(wire \o sub))` and
+19. **Positive-width record prefix.** The archived `FlightSurplusRecordJoinProof` run targeted the live submitted `CRows(RIds(wire \o sub))` and
     dispatched `CRows(dec)` under the ref-writer layout assumptions
-    with positive natural `RetP` and `RetText = FALSE`. The focused
-    tla-ts 0.0.20 audit proved 22 obligations and caught three controls.
+    with positive natural `RetP` and `RetText = FALSE`. The historical tla-ts 0.0.20 audit discharged 22 obligations and caught three controls.
     The archived shared text join discharged 99 obligations and detected seven controls. `FlightSurplusRecordClientProof` uses the ref
     certificate to derive `WordNext` on lengthening dispatch and the
-    read gate to derive `Idle`. The historical client run targeted the image safety spec and all ten B13 laws under the live ref assumptions. The focused
-    audit proved 142 obligations and caught seven client controls.
+    read gate to derive `Idle`. The historical client run targeted the image safety spec and all ten B13 laws under the live ref assumptions. The historical audit discharged 142 obligations and caught seven client controls.
     The unchanged 50,337-state profile and all ten model controls
     passed. Zero return width stays outside these two positive-width
     proofs.
 20. **Scalar-only ref client.** The historical `FlightSurplusScalarRecordProof` run used the scalar prefix certificate and live read gate to target the image spec and ten B13 safety laws with `Ret = "ref"` and
     `RefHasDefs = FALSE`. First terminal parse reads only `U` and
-    allocates a writer object distinct from the result. The focused
-    tla-ts 0.0.20 audit proved 134 obligations and caught four controls.
+    allocates a writer object distinct from the result. The historical tla-ts 0.0.20 audit discharged 134 obligations and caught four controls.
     The 38,006-state profile and writer-object witness matched on
     tla-ts 0.0.20 and everystate 0.4.7. This model result does not
     establish source transfer, symbolic reachability or liveness.

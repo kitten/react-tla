@@ -4238,8 +4238,7 @@ are unaffected. For a holder that waits on another slot, the Date
 is already in place and the fill only changes its own destination
 (B15). Completed observation extends B7 by native Date kind and
 finite epoch at each new slot, including each corresponding Map
-value, with the same key order, presence and sizes. The epoch equals
-the authored one in every completed run. No identity observation
+value, with the same key order, presence and sizes. The proposed observation compares each decoded epoch with the authored epoch in completed runs. No identity observation
 is added, and equal epochs are not an alias test. DS fixes the marker
 for a given slot, not the entire wire word across different schedules.
 

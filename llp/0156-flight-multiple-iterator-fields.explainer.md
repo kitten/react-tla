@@ -1134,11 +1134,10 @@ debug destination and no authored ledger use.
    step 4 a hint dispatch changes no state of any controller or cursor,
    and by KH5 it runs no code of this response. So no call of the
    program runs inside a hint dispatch, and by KH5 no call depends on
-   one. B6 then holds for `RH` as it is: the controller of handle `i`
+   one. The proposed B6 transfer for `RH` uses this controller correspondence: the controller of handle `i`
    sees exactly the projected rows of step 3, and call `m` of reader
    `i` gets item `m` of `gi` for `m ≤ ni`, the return `ri` at `ti` and
-   done with `undefined` after it, also for cross-handle calls. B7
-   holds with step 5 for close. The proposed comparison assigns completed runs of `RH` the observation of `R`: the root with its `k` handles and, for each
+   done with `undefined` after it, also for cross-handle calls. The proposed service transfer uses B7 and the close case in step 5. The proposed comparison assigns completed runs of `RH` the observation of `R`: the root with its `k` handles and, for each
    reader, its calls and their outcomes. Step 7 gives the same fact
    slice by slice, for arguments that need it.
 9. **The dispatch list.** The proposed dispatch correspondence requires exactly the `Hcert` of step 2, once per entry and in order (step 5 and
@@ -1592,7 +1591,7 @@ and LLP 0158 B1–B9.
    B5 by its B12 item 4 and B14 item 3, and with W13 each of the `p`
    tasks of the return, LLP 0158 B13). So the abort reaches no
    listener of a pending task, and EOF follows every row.
-6. **Erasure with an empty successor.** Step 6 of B14 holds. The
+6. **Erasure with an empty successor.** The proposed transfer uses B14 step 6. The
    certificate of `B` uses only the order facts O1–O4 of LLP 0158 B3,
    which LLP 0158 B12 item 2 keeps with one chain of iterator jobs,
    with LLP 0157 B3 for an `X` field and LLP 0134 B8 for the ordinary
@@ -1602,7 +1601,7 @@ and LLP 0158 B1–B9.
    B2 for the ordinary part. That next row of `w0` is a row of the
    same handle, another empty row, an import row, or for `MB1+` a row
    of the ordinary part.
-7. **The observation.** The observation of the base holds for `BH`:
+7. **The observation.** The proposed comparison for `BH` uses the base observation:
    LLP 0157 B5 by its B12 item 3 for `MX1`, and LLP 0158 B7 by its
    B12 item 6, B13 and B14 item 5. Service is that of the base
    (LLP 0157 B6 or LLP 0158 B8), with step 5 for close.
@@ -1809,7 +1808,7 @@ facts of B14 and B15 for `B0`.
    read or a Promise is pending, the blocks and their projections, and
    the empty successors. The hints add no ID, no pending unit, no
    import row and no regular row.
-4. **Framing.** Step 4 of B14 holds. The new rows are model rows at
+4. **Framing.** The proposed transfer uses B14 step 4. The new rows are model rows at
    `b`, `q` and `L`, `o` part pairs and `T` pairs of long types, each
    with a hex ID and a colon (LLP 0159 B5). A hint row reads, writes
    and registers on no chunk. So it changes no Blob chunk, type or part
@@ -1832,7 +1831,7 @@ facts of B14 and B15 for `B0`.
    and the debt of B19). The done step of each Blob removes its abort
    listener before its ping (step 3). So the abort reaches no listener
    of a pending task, and EOF follows every row, as in B14 step 5.
-6. **Erasure with an empty successor.** Step 6 of B14 holds. The
+6. **Erasure with an empty successor.** The proposed transfer uses B14 step 6. The
    certificate of `B` uses O1–O4 of LLP 0158 B3, the publication facts
    P1–P3 of LLP 0159 B19 and the token inductions of LLP 0134 B8, all
    facts of push order in the regular queue, which every flush cut
@@ -1972,7 +1971,7 @@ slots.
    with `2 nT` added, and the other base facts of LLP 0159 B20 hold for
    `BH` with the same results. The hints add no ID, no pending unit, no
    import row, no regular row and no pair.
-4. **Framing.** Step 4 of B16 holds. A text pair is a regular entry
+4. **Framing.** The proposed transfer uses B16 step 4. A text pair is a regular entry
    with the hex ID `t`, a colon, the length tag `T`, the hex length
    `Lℓ`, a comma and then exactly `Lℓ` bytes (LLP 0159 B20). A hint
    row registers on no chunk, so it changes no chunk `t` and no group.
@@ -2002,7 +2001,7 @@ slots.
      which counts the two units of each pair (step 3). So when it is 0
      at a flush end, every pair is written, in addition to the facts of
      B16 step 5, and EOF follows every row and every pair.
-6. **Erasure with an empty successor.** Step 6 of B16 holds. Remove
+6. **Erasure with an empty successor.** The proposed transfer uses B16 step 6. Remove
    the hint rows from the accepted bytes. No hint row is inside a pair
    (step 5), so each pair stays adjacent in `w0`, and `w0` has the
    regular entries in push order. The certificate of `B` uses P1–P4
@@ -2010,7 +2009,7 @@ slots.
    facts of push order that every flush cut keeps (LLP 0135 B5).
    `Lℓ ≥ 1024`, so a pair is never an empty length row, and the empty
    length rows of `w0` are those of B16 step 6.
-7. **The observation.** Step 7 of B16 holds, with the leaf rule of
+7. **The observation.** The proposed transfer uses B16 step 7, with the leaf rule of
    LLP 0159 B20: the proposed comparison uses the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17, B19 and B20.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
@@ -2139,7 +2138,7 @@ slots.
    the lifetime pending count of LLP 0159 B20 hold for `BH` with the
    same results. The hints add no ID, no pending unit, no import row,
    no regular row and no pair.
-4. **Framing.** Step 4 of B17 holds. The marker is a JSON string in
+4. **Framing.** The proposed transfer uses B17 step 4. The marker is a JSON string in
    the row of its holder, so it adds no row kind and no length tag. The
    row `q:"$undefined"` is an untagged model row with a hex ID and a
    colon (LLP 0159 B21). A hint row registers on no chunk, so it
@@ -2148,20 +2147,19 @@ slots.
    of B17 holds. The `undefined` step adds no entry to a queue and no
    pending unit. So the pressure facts, the priority facts and the
    close facts are those of B17.
-6. **Erasure with an empty successor.** Step 6 of B17 holds. The
+6. **Erasure with an empty successor.** The proposed transfer uses B17 step 6. The
    `undefined` step adds no row, so `w0` has the regular entries of
    B17 step 6 in push order, with the same pairs and the same empty
    length rows. The certificate of `B` uses the facts of B17 step 6
    with the publication facts of LLP 0159 B21, which are facts of push
    order that every flush cut keeps (LLP 0135 B5).
-7. **The observation.** Step 7 of B17 holds, with the leaf rule of
+7. **The observation.** The proposed transfer uses B17 step 7, with the leaf rule of
    LLP 0159 B21: the proposed comparison uses the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B21. R-087 applies only to own enumerable string-keyed
    `undefined` fields of plain records. The client deletes such a
    field in the parse of its holder row
    (`Source packages/react-client/src/ReactFlightClient.js:6551@f732f2ad70f3`),
-   and a hint row reads, writes and registers on no chunk. So the run
-   of `BH` and the client run of its re-split delete the same fields.
+   and a hint row reads, writes and registers on no chunk. These parse cases explain the proposed correspondence of field deletions between `BH` and its re-split.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B17 holds. In addition, the
@@ -2289,7 +2287,7 @@ numbers.
    `AT` and the lifetime pending count of LLP 0159 B20 hold for `BH`
    with the same results. The hints add no ID, no pending unit, no
    import row, no regular row and no pair.
-4. **Framing.** Step 4 of B18 holds. The marker is a JSON string in
+4. **Framing.** The proposed transfer uses B18 step 4. The marker is a JSON string in
    the row of its holder, so it adds no row kind and no length tag. The
    row at a `q` whose whole result is a special number is an untagged
    model row with a hex ID and a colon (LLP 0159 B22). A hint row
@@ -2298,21 +2296,19 @@ numbers.
    of B18 holds. The special-number step adds no entry to a queue and
    no pending unit. So the pressure facts, the priority facts and the
    close facts are those of B18.
-6. **Erasure with an empty successor.** Step 6 of B18 holds. The
+6. **Erasure with an empty successor.** The proposed transfer uses B18 step 6. The
    special-number step adds no row, so `w0` has the regular entries of
    B18 step 6 in push order, with the same pairs and the same empty
    length rows. The certificate of `B` uses the facts of B18 step 6
    with the publication facts of LLP 0159 B22, which are facts of push
    order that every flush cut keeps (LLP 0135 B5).
-7. **The observation.** Step 7 of B18 holds, with the leaf rule of
+7. **The observation.** The proposed transfer uses B18 step 7, with the leaf rule of
    LLP 0159 B22: the proposed comparison uses the certified observation of `B`, LLP 0159 B7 with the additions of its B12–B14,
    B17 and B19–B22, with SameValue for each special number. The client
    decodes each marker by its case in the parse of its holder row and
    writes the number back
    (`Source packages/react-client/src/ReactFlightClient.js:3227@f732f2ad70f3`),
-   and a hint row reads, writes and registers on no chunk. So the run
-   of `BH` and the client run of its re-split decode the same special
-   numbers at the same slots.
+   and a hint row reads, writes and registers on no chunk. These parse cases explain the proposed correspondence of decoded special numbers at each slot in `BH` and its re-split.
 8. **The dispatch list.** The proposed correspondence uses B16 step 8 to match one dispatch per entry in certificate order.
 
 **Disjointness.** The disjointness of B18 holds. In addition, the
@@ -2488,7 +2484,7 @@ base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
    is in none of the sets `P`, `B` and `L` of the LLP 0107 charge table
    and adds no term to the debt (LLP 0159 B24). So P1–P4 of LLP 0159
    B19 and B20, the bound `AT` and the lifetime pending count of
-   LLP 0159 B20 hold for `BH` with the same results.
+   LLP 0159 B20 are preservation obligations for `BH`.
 4. **Framing.** The marker is a JSON string with no escape in the row
    of its holder, so it adds no row kind, no length tag and no line
    feed (LLP 0159 B24 fact 4). The row at a `q` whose whole result is a

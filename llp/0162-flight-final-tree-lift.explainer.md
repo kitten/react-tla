@@ -1137,8 +1137,7 @@ not fix, and two schedules that complete and
 satisfy `RS`. The schedules can differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
-any time after complete receipt. Then the two sampled host
-observations are equal.
+any time after complete receipt. The proposed comparison requires equality of the two sampled host observations.
 
 *Explanation.* The family arguments give `≈` for runs of `Π` alone, and `EX`
 of B3 carries it to the two runs with their React registrations (B5).
@@ -1676,10 +1675,9 @@ makes a reference, and each decoded slot is written in the parse that
 makes its object, before the status of its chunk is set. `WS` stays a
 premise for client writes that the cited arguments do not trace.
 
-**Claim.** B5–B8 hold for `SR` with `ΠS` in place of `Π` and `≈S` in
+**Proposed claim.** The B5–B8 transfer to establish concerns `SR` with `ΠS` in place of `Π` and `≈S` in
 place of `≈`. Take an input of `SR`, `ΠS`, code of `PB` with `T`, and
-two schedules that complete and satisfy `RS`. Then the two sampled
-host observations are equal. *Explanation.* L1 and Claims A and B above,
+two schedules that complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations. *Explanation.* L1 and Claims A and B above,
 `EX` for `SR`, then B5, B6 and B7 as in the argument in B8.
 
 **Inputs with hints `SRH`.** Let `SRH` be the inputs `R` of the
@@ -2061,11 +2059,10 @@ commit runs in a job after `f0` returns.
 **`EX` and L3 for `SRH`.** The hint path acts on no chunk (`RJ-H`
 item 2). So `EX` and L3 for `SR` hold for `SRH` with the same arguments.
 
-**Claim for `SRH`.** B5–B8 hold for `SRH` with `ΠS` and `≈S`, under
+**Proposed claim for `SRH`.** The B5–B8 transfer to establish concerns `SRH` with `ΠS` and `≈S`, under
 HD, HN, CD, HL, HE and SIR in addition to the premises of `SR`. Take an
 input of `SRH`, `ΠS`, code of `PB` with `T`, and two schedules that
-complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Explanation.* L1, Claims A and B, site delivery, `RJ` and `EX` for
+complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations. *Explanation.* L1, Claims A and B, site delivery, `RJ` and `EX` for
 `SRH` above, then B5, B6 and B7 as in the argument in B8. The hint
 writes are outside the container (`RJ-H` item 3), so they are not in
 the sample. The mutation tracking of the hint path changes no read of
@@ -2074,7 +2071,7 @@ inert (`RL`), and HE covers the later host code.
 
 The claim compares the container only. The head of the document and
 the time of each hint dispatch relative to the rows can differ between
-the two runs. The dispatch list is `Hcert` in every completed run
+the two runs. The proposed dispatch correspondence requires `Hcert` for completed runs
 (LLP 0143 B7 and B9). This LLP does not decide whether Q61 or INV-WIRE
 includes host hint effects.
 
@@ -2311,15 +2308,14 @@ Each decoded slot is written in the parse that makes its object,
 before the status of its chunk is set. `WS` stays a premise for
 client writes that the cited arguments do not trace.
 
-**Claim for `SU`.** B5–B8 hold for `SU` with `ΠS` and `≈S`. The reads
+**Proposed claim for `SU`.** The B5–B8 transfer to establish concerns `SU` with `ΠS` and `≈S`. The reads
 of B5 are the declared reads only. `PB` reads a binary leaf or another
 LLP 0107 leaf only by those reads. They include the typed-array reads
 of B36, under SG, `TS` and `LE` (B36, carries), the reads of B37,
 under SG, IN and `TS` (B37, carries), and the reads of B38 and B39,
 under the premises of B36 and B37 (B38 and B39, carries). Take an
 input of `SU`, `ΠS`, code of `PB` with `T`, and two schedules that
-complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Explanation.* L1, Claims A and B, site delivery, `RJ` and `EX` for
+complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations. *Explanation.* L1, Claims A and B, site delivery, `RJ` and `EX` for
 `SU`, then B5, B6 and B7 as in the argument in B8.
 
 **Inputs with hints of LLPs 0143–0144 (`SUH`).** Let `SUH` be the
@@ -2412,11 +2408,10 @@ for `R`. The hint rows touch no chunk (`RJ-H` item 2), so they add
 no slot write and no step of a parse. `RJ` for `SUH` is `RJ` of B3
 with `RJ-H` for the hint rows, as for `SRH` in B11.
 
-**Claim for `SUH`.** B5–B8 hold for `SUH` with `ΠS` and `≈S`, for
+**Proposed claim for `SUH`.** The B5–B8 transfer to establish concerns `SUH` with `ΠS` and `≈S`, for
 the container only, under HD, HN, CD, HL, HE and SIR in addition to the
 premises above. Take an input of `SUH`, `ΠS`, code of `PB` with `T`,
-and two schedules that complete and satisfy `RS`. Then the two
-sampled host observations are equal. *Explanation.* Steps 1–7, then L1,
+and two schedules that complete and satisfy `RS`. The proposed comparison requires equality of the sampled host observations. *Explanation.* Steps 1–7, then L1,
 Claims A and B, site delivery, `RJ` and `EX` as above, and B5, B6 and
 B7 as in the argument in B8. The hint writes are outside the container
 (`RJ-H` item 3), the mutation tracking of the hint path changes no
@@ -2424,8 +2419,7 @@ read of a render or a commit, the later React listeners are inert
 (`RL`), and HE covers the later host code.
 
 As for `SRH`, the claim compares the container only. The head and the
-time of each hint dispatch can differ between runs. The dispatch list
-is `Hcert` in every completed run (LLP 0143 B7, LLP 0144 B5). This LLP
+time of each hint dispatch can differ between runs. The proposed dispatch correspondence requires `Hcert` for completed runs (LLP 0143 B7, LLP 0144 B5). This LLP
 does not decide whether Q61 or INV-WIRE includes host hint effects.
 
 **Remaining obligations.** Each names its first missing obligation in
@@ -2564,10 +2558,9 @@ regular word (LLP 0146 B7):
    definition, because no `$@` names them and they are not in `C`.
    No parse makes a reference (step 5), so L3 is as in B12.
 
-**Claim for `SW`.** B5–B8 hold for `SW` with `ΠS` and `≈S`. Take an
+**Proposed claim for `SW`.** The B5–B8 transfer to establish concerns `SW` with `ΠS` and `≈S`. Take an
 input of `SW`, `ΠS`, code of `PB` with `T`, and two schedules that
-complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Explanation.* Steps 1–8, then B5, B6 and B7 as in the argument of
+complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations. *Explanation.* Steps 1–8, then B5, B6 and B7 as in the argument of
 B8.
 
 **Slice transfer (`ST`).** Take a completed run of an input `R` of
@@ -2646,11 +2639,10 @@ So L1–L3, Claims A and B, the site delivery, the writer readiness and
 `EX` for `R0` hold for `R`. `RJ` for `SWH` is `RJ` of B3 with `RJ-H`
 for the hint rows.
 
-**Claim for `SWH`.** B5–B8 hold for `SWH` with `ΠS` and `≈S`, for the
+**Proposed claim for `SWH`.** The B5–B8 transfer to establish concerns `SWH` with `ΠS` and `≈S`, for the
 container only, under HD, HN, CD, HL, HE and SIR in addition to the
 premises above. Take an input of `SWH`, `ΠS`, code of `PB` with `T`,
-and two schedules that complete and satisfy `RS`. Then the two
-sampled host observations are equal. *Explanation.* Steps 1–7 for `SWH`,
+and two schedules that complete and satisfy `RS`. The proposed comparison requires equality of the sampled host observations. *Explanation.* Steps 1–7 for `SWH`,
 then the claim for `SW`, and B5, B6 and B7 as in the argument in B8. The
 hint writes are outside the container (`RJ-H` item 3), the mutation
 tracking of the hint path changes no read of a render or a commit,
@@ -2658,8 +2650,7 @@ the later React listeners are inert (`RL`), and HE covers the later
 host code.
 
 As for `SUH`, the claim compares the container only. The head and the
-time of each hint dispatch can differ between runs. The dispatch list
-is `Hcert` in every completed run (LLP 0145 B7, LLP 0147 B7,
+time of each hint dispatch can differ between runs. The proposed dispatch correspondence requires `Hcert` for completed runs (LLP 0145 B7, LLP 0147 B7,
 LLP 0148 B9, LLP 0149 B8). Host write results, slice boundaries and
 the parser row state between slices are not preserved (LLP 0143 B6,
 LLP 0146 B6).
@@ -2918,12 +2909,11 @@ rows arrived before EOF. So `getChunk` returns the existing entry, and
 does not make the error chunk that it makes for a missing ID after
 close (line 1966 of the same file).
 
-**Claim for `SB`.** B5–B8 hold for `SB` with `ΠS` and `≈`, the
+**Proposed claim for `SB`.** The B5–B8 transfer to establish concerns `SB` with `ΠS` and `≈`, the
 certified observation of LLP 0158 B7 for `MB1`, under items 1–6
 above, the premises of B1 and `T`, `WS`, `RS`, `RW` and `EL`. Take an
 input of `SB`, `ΠS`, code of `PB` with `T`, and two schedules that
-complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Explanation.* The membership above and B8. The steps above are the
+complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations. *Explanation.* The membership above and B8. The steps above are the
 Blob cases of the steps that B8 uses.
 
 **What does not transfer.** Each names its first missing premise or
@@ -3167,13 +3157,13 @@ routing to the controller of chunk `s` is inert after its `C` latch
 (LLP 0130 B5). So a call of `ΠX` or a React `then` after EOF reads
 the retained cells, as LLP 0130 B5 states.
 
-**Claim for `SX`.** B5–B8 hold for `SX` with `ΠX` and `≈`, the
+**Proposed claim for `SX`.** The B5–B8 transfer to establish concerns `SX` with `ΠX` and `≈`, the
 certified observation of LLP 0157 B5 and B7 for the `X` handle, with
 LLP 0158 B7 for Blob leaves, under the premises of LLP 0130, for
 `SXB` also those of LLPs 0127–0128, items 1–4 above, the premises of
 B1 and `T`, `WS`, `RS`, `RW` and `EL`. Take an input of `SX`, `ΠX`,
 code of `PB` with `T`, and two schedules that complete and satisfy
-`RS`. Then the two sampled host observations are equal. *Explanation.* The
+`RS`. The proposed comparison requires equality of the two sampled host observations. *Explanation.* The
 membership above and B8. The steps above are the cases of two readers
 of one `X` handle of the steps that B8 uses.
 
@@ -3274,9 +3264,7 @@ call, with LLP 0160 B6 when it is made inside a callback. When React
 entries are on the same resolve array, each entry before it returns
 (consequence 2 of B3), so the loop reaches it.
 
-So each reader makes its fixed number of calls in every completed
-run. Two completed runs make the same named calls, by (field, reader,
-ordinal). The certified observation `≈` of B5 is over these names.
+The proposed call correspondence requires the fixed count for each reader and matching calls by field, reader and ordinal in both completed runs. The certified observation `≈` of B5 is over these names.
 
 **Lemma O: the ordinals of `C`.** The `m`-th call of `f0` on a reader
 has ordinal `m` in every run.
@@ -3393,8 +3381,7 @@ registers on them.
 
 **Claim.** B4–B8 hold for `D` with `ΠL` in place of `Π`. Take an
 input of `D`, a program of `ΠL`, code of `PB` with `T`, and two
-schedules that complete and satisfy `RS`. Then the two sampled host
-observations are equal.
+schedules that complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations.
 
 *Explanation.* The rules of `ΠL` make it a program of the families
 (LLP 0156 B1 item 4, LLP 0157 B1 item 5). Lemma N gives the named
@@ -3556,9 +3543,7 @@ only after J2 of the previous call.
 an input of `D`. Let `M` be the number of items of the field of its
 reader (LLP 0155 B5, LLP 0157 B5), and let `m0` be the number of calls
 of `f0` on the loop reader. `m0` is 0 when the loop makes the reader.
-Let `n = M + 1 − m0` if `m0 ≤ M`, and `n = 1` if not. In every
-completed run, the loop makes exactly `n` calls, with the ordinals
-`m0 + 1, …, m0 + n`, and the body runs `n − 1` times.
+Let `n = M + 1 − m0` if `m0 ≤ M`, and `n = 1` if not. The proposed loop correspondence requires exactly `n` calls at ordinals `m0 + 1, …, m0 + n` and `n − 1` executions of the body.
 
 *Explanation.* The loop starts in a node other than `f0`, so after the last
 call of `f0` (Lemma O). Only the loop and `f0` call the loop reader
@@ -3572,11 +3557,7 @@ The `await` of each step gets that result object (Lemma NN below,
 joint induction). So the loop reads `done` false at each `j < n` and
 `done` true at `j = n`.
 
-So for a fixed input the loop makes the same calls in every completed
-run, as a fixed chain of `n` calls does, each after J2 of the one
-before it, with one run of the body after each of the first `n − 1`
-J2. By induction on `j`, each run of the loop program is a run of that
-fixed chain.
+The proposed schedule correspondence matches the loop to a fixed chain of `n` calls, each after the preceding J2, with one body execution after each of the first `n − 1` J2. The induction on `j` explains that matching obligation.
 
 **Fixed-chain reduction.** LLP 0156 B1 item 4 and LLP 0157 B1 item 5
 ask for counts that do not depend on outcomes. The count of the loop
@@ -3720,8 +3701,7 @@ adds no chunk to the reads.
 **Claim.** B4–B8 hold for `D` with `ΠN` in place of `Π`. Take an
 input of `D`, a program of `ΠN`, code of `PB` with `T`, and two
 schedules that complete and satisfy `RS`, with H1–H3 for each path-N
-registration and `FA` for each loop. Then the two sampled host
-observations are equal.
+registration and `FA` for each loop. The proposed comparison requires equality of the two sampled host observations.
 
 *Explanation.* As in B16, with Lemma NN for Lemma N, Lemma S for the counts
 of the loops, and `RJ` and `EX` for `ΠN`. B4 holds because no node
@@ -3808,10 +3788,7 @@ of B11 with P1–P7 and these lists in place of P1–P8. For `SU`, `SUH`,
 P1–P5, NS and H1–H3, with the same lists.
 
 **Names and the count.** A call is named by its ordinal `k` on `it`.
-Lemma N of B16, or Lemmas NN and S of B17, give each node once and
-each loop its `n` calls in every completed run. So the number `N` of
-calls is the same in every completed run of the input: the sum of the
-counts of the lists of the nodes, and `n` for the loop. `≈S` of B11
+The proposed fixed-count correspondence uses Lemma N of B16 or Lemmas NN and S of B17 to match one execution per node and `n` calls per loop. The target count `N` sums the counts of the node lists and the loop. `≈S` of B11
 is the observation of the root contents and of the outcome of each
 call `k ≤ N`.
 
@@ -4022,15 +3999,14 @@ and a direct program.
    partition. So the run of `R` has the root, the sites, the
    outcomes, the callback calls and the EOF sweep of that client run.
 
-**Claim.** B5–B8 hold for each `Σ` with a direct program of `ΠL` or
+**Proposed claim.** The B5–B8 transfer to establish concerns each `Σ` with a direct program of `ΠL` or
 `ΠN` in place of `ΠS`, and `≈S` over the `N` calls. For `SRH`, `SUH`
 and `SWH` the claim is for the container only, under HD, HN, CD, HL,
 HE and SIR of B21 for the run of `R`. It takes P1–P7 of LLP 0155 B1 and the fixed lists of B16 in
 place of P8. For `ΠN` it also takes H1–H3 for each path-N
 registration and `FA` for each loop. Take an input of `Σ`, a direct
 program, code of
-`PB` with `T`, and two schedules that complete and satisfy `RS`. Then
-the two sampled host observations are equal.
+`PB` with `T`, and two schedules that complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations.
 
 *Explanation.* Steps 1–9, and for hints items 1–8, give L1–L3, Claims A
 and B, site delivery, `RJ` and `EX` for the direct program. B5 holds
@@ -4274,12 +4250,11 @@ premises of its B1. It does not prove them again.
     projected rows (server fact 4). A call adds only a cell, which is
     not in `response._chunks`, or a fast-path chunk (step 3 of B18).
 
-**Claim.** B5–B8 hold for `SJ` with a direct program of `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `SJ` with a direct program of `ΠL` or `ΠN`
 in place of `Π`, and `≈J` in place of `≈`. Take an input of `SJ`
 with the premises above, a direct program, code of `PB` with `T`, and
 two schedules that complete and satisfy `RS`, with H1–H3 for each
-path-N registration and `FA` for each loop. Then the two sampled host
-observations are equal.
+path-N registration and `FA` for each loop. The proposed comparison requires equality of the two sampled host observations.
 
 *Explanation.* Steps 1–10 give Claims A and B, L1–L3, site delivery, `RJ`
 and `EX` for the direct program. B4 holds, because no node writes and
@@ -4568,12 +4543,11 @@ B19. The hint rows add no entry to the chunk table, so the EOF sweep
 finds the table of B19 step 10, and its ledger step does nothing (hint
 row item 4).
 
-**Claim.** B5–B8 hold for `SJH` with a direct program of `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `SJH` with a direct program of `ΠL` or `ΠN`
 and `≈J` of B19, for the container only, under HD, HN, CD, HL, HE and
 SIR in addition to the premises above. Take an input of `SJH`, a direct
 program, code of `PB` with `T`, and two schedules that complete and
-satisfy `RS`. Then the two sampled host observations of the container
-are equal.
+satisfy `RS`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Explanation.* `ST-J`, the erasure and the steps of B19 give Claims A and
 B, L1–L3, site delivery, `RJ` and `EX` for the direct program. B5
@@ -4586,8 +4560,7 @@ HE covers the later host code.
 **What B20 does not claim.** The claim compares the container only.
 The head of the document, the hint elements, the time of each
 dispatch against the rows and the other host effects of the hints can
-differ between two runs. The dispatch list is `Hcert` in every
-completed run (LLP 0156 B13 step 9), and its position against the
+differ between two runs. The proposed dispatch correspondence requires `Hcert` for completed runs (LLP 0156 B13 step 9), and its position against the
 regular rows is fixed only under a premise of LLP 0156 B13 step 5.
 B20 does not claim that the runs of `RH` and of `R` reach the same
 states or schedules, that a writable produces the re-split, or that a
@@ -5064,16 +5037,15 @@ client run of the re-split under the same paired sequence. So:
    sweep finds the table of the client run of the re-split, and its
    ledger step does nothing (hint row item 4).
 
-**Claim.** B5–B8 hold for `MH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under HD,
 HN, CD, HL and HE in addition to the premises above. Take an input
 `BH` of `MH`, a program, code of `PB` with `T`, and two schedules that
-complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two
-sampled host observations of the container are equal.
+complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. The proposed comparison requires equality of the sampled host observations of the container.
 
 *Explanation.* `ST-M`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
-delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`:
+delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈` of `B`:
 the declared reads read the root, the ordinary part with its aliases,
 the Promise results and collections (LLP 0134 B5, LLP 0156 B10 and
 B12 as LLP 0156 B14 step 7 carries them to `BH`), the outcomes of the
@@ -5086,8 +5058,7 @@ covers the later host code.
 **What B21 does not claim.** The claim compares the container only.
 The head of the document, the hint elements, the time of each
 dispatch against the rows and the other host effects of the hints can
-differ between two runs. The dispatch list is `Hcert` in every
-completed run, and its position against the other rows is fixed only
+differ between two runs. The proposed dispatch correspondence requires `Hcert` for completed runs, and its position against the other rows is fixed only
 under a premise of LLP 0156 B14 step 5. B21 does not claim that `BH`
 is in `D`, that the runs of `BH` and of `B` reach the same states or
 schedules, that a writable produces the re-split, or that a run of `B`
@@ -5453,16 +5424,15 @@ of the route of B21 hold, with these readings:
 6. **EOF.** Step 5 of `ST-X` and item 6 of the route of B21. The
    ledger step does nothing (hint row item 4 of B21).
 
-**Claim.** B5–B8 hold for `MXH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MXH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under HD,
 HN, CD, HL and HE in addition to the premises above. Take an input
 `XH` of `MXH`, a program, code of `PB` with `T`, and two schedules
-that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then
-the two sampled host observations of the container are equal.
+that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Explanation.* `ST-X`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
-delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`:
+delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈` of `B`:
 the declared reads of B21, with the outcome of each call of an `X`
 reader by its ordinal (LLP 0157 B5), as LLP 0156 B14 step 7 carries
 them to `XH`. The paragraph on sharing and surplus wrappers of B15
@@ -5901,16 +5871,15 @@ items of the route of B22 hold, with these readings:
    the result object of a cell in `C`.
 6. **EOF.** Step 5 of `ST-B` and item 6 of the route of B21.
 
-**Claim.** B5–B8 hold for `MBH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MBH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under HD,
 HN, CD, HL, HE and SI in addition to the premises above. Take an input
 `BBH` of `MBH`, a program, code of `PB` with `T`, and two schedules
-that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then
-the two sampled host observations of the container are equal.
+that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Explanation.* `ST-B`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
-delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`: the
+delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈` of `B`: the
 declared reads of B22, with each Blob leaf by its bytes and normalized
 type (LLP 0158 B7), as LLP 0156 B14 step 7 carries them to `BBH`. So
 `b.size`, `b.type` and `instanceof Blob` give the same results in the
@@ -6109,14 +6078,13 @@ classes, with Lemma N through LLP 0160 B1 item 4 and B4. With W13, L3
 reads item 4 of the count above: each Blob position of `u` is written
 before its terminal grant.
 
-**Claim.** B5–B8 hold for `MX1H`, `MB1H` and `MB1+H`, and for `MBH`,
+**Proposed claim.** The B5–B8 transfer to establish concerns `MX1H`, `MB1H` and `MB1+H`, and for `MBH`,
 `MB1H` and `MB1+H` with W13, with a program of `Π`, `ΠL` or `ΠN` and
 `≈` of B5 for the base input, for the container only, under HD, HN,
 CD, HL, HE and SIR, with SI when the base has a Blob leaf, in addition
 to the premises above. Take an input `BH` of one of these classes, a
 program, code of `PB` with `T`, and two schedules that complete and
-satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
-observations of the container are equal.
+satisfy `RS`, with H1–H3 and `FA` for `ΠN`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Explanation.* As the arguments of the claims of B22 for `MX1H` and of B23 for
 the other classes, with `ST-X` or `ST-B` from the paragraphs above,
@@ -6586,17 +6554,16 @@ with these readings:
    only through `v` and through the value of a `q` that `use` reads.
 7. **EOF.** Step 5 of `ST-F` and item 6 of the route of B21.
 
-**Claim.** B5–B8 hold for `MRFH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRFH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under HD,
 HN, CD, HL, HE and SIR, with SI when the base input has a Blob, in
 addition to the premises above. Take an input `BH` of `MRFH`, a
 program, code of `PB` with `T`, and two schedules that complete and
-satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
-observations of the container are equal.
+satisfy `RS`, with H1–H3 and `FA` for `ΠN`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Explanation.* `ST-F`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
-delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`: the
+delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈` of `B`: the
 declared reads of B23, B22 or B21, by the base `B0` as in the route
 above,
 with the tree fields of the root, the records and arrays by key and
@@ -6884,7 +6851,7 @@ of B25 hold, with these readings:
    only as a string of `v` or of the value of a `q`.
 7. **EOF.** Step 5 above and B25 item 7.
 
-**Claim.** B5–B8 hold for `MRLH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRLH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under the
 premises of Part 2. Take an input `BH` of `MRLH`, a program, code of
 `PB` with `T`, and two schedules that complete and satisfy `RS`, with
@@ -6893,10 +6860,9 @@ container are equal.
 
 *Explanation.* `ST-F` for `MRLH`, the client run of the re-split and the
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
-and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
+and chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈`
 of `B` as in B25, with each long text compared by its code units, as
-LLP 0156 B17 step 7 carries the observation of `B` to `BH`. B6–B8
-then give equal sampled host observations, with the hint writes
+LLP 0156 B17 step 7 carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes
 outside the container as in B25.
 
 **What B26 does not claim.** The paragraphs of B25 hold with `BH` in
@@ -7191,7 +7157,7 @@ of B26 hold, with these readings:
    value are in the reads only through the declared reads of Part 1.
 7. **EOF.** Step 5 above and B25 item 7.
 
-**Claim.** B5–B8 hold for `MRUH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRUH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under the
 premises of Part 2. Take an input `BH` of `MRUH`, a program, code of
 `PB` with `T`, and two schedules that complete and satisfy `RS`, with
@@ -7200,12 +7166,12 @@ container are equal.
 
 *Explanation.* `ST-F` for `MRUH`, the client run of the re-split and the
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
-and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
+and chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈`
 of `B` as in B25, with the readings of Part 1: `undefined` compared by
 SameValue, and each deleted field absent in both runs, where a read
 at its key reads the unmodified `%Object.prototype%` of each run,
 under `OP` of B42. LLP 0156 B18 step 7 carries the observation of `B`
-to `BH`. B6–B8 then give equal sampled host observations, with the
+to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the
 hint writes outside the container as in B25.
 
 **What B27 does not claim.** The paragraphs of B26 hold with `BH` in
@@ -7481,7 +7447,7 @@ of B27 hold, with these readings:
    reads only through the declared reads of Part 1.
 7. **EOF.** Step 5 above and B25 item 7.
 
-**Claim.** B5–B8 hold for `MRSH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRSH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under the
 premises of Part 2. Take an input `BH` of `MRSH`, a program, code of
 `PB` with `T`, and two schedules that complete and satisfy `RS`, with
@@ -7490,12 +7456,11 @@ container are equal.
 
 *Explanation.* `ST-F` for `MRSH`, the client run of the re-split and the
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
-and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
+and chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈`
 of `B` as in B25, with the readings of Part 1: each special number
 compared by SameValue, each comparison with a literal and each
 `String(n)` the same in both runs. LLP 0156 B19 step 7 carries the
-observation of `B` to `BH`. B6–B8 then give equal sampled host
-observations, with the hint writes outside the container as in B25.
+observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in B25.
 
 **What B28 does not claim.** The paragraphs of B27 hold with `BH` in
 place of its input. In addition, B28 does not claim that strict
@@ -7656,7 +7621,7 @@ B28, with LLP 0159 B23 and LLP 0161 B16 added to the client lemmas.
 They read the pinned client and the rows of `w0`, and no host write
 result, server schedule or server state other than the rows.
 
-**Claim.** B5–B8 hold for `MRKH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRKH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under the
 premises of Part 2. Take an input `BH` of `MRKH`, a program, code of
 `PB` with `T`, and two schedules that complete and satisfy `RS`, with
@@ -7665,10 +7630,9 @@ container are equal.
 
 *Explanation.* `ST-F` for `MRKH`, the client run of the re-split and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
-chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈` of
+chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈` of
 `B` as in B25, with the readings of Part 1. LLP 0156 B20 step 7
-carries the observation of `B` to `BH`. B6–B8 then give equal sampled
-host observations, with the hint writes outside the container as in
+carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
 B25.
 
 **What B29 does not claim.** The paragraphs of B28 hold with `BH` in
@@ -8053,7 +8017,7 @@ does not claim:
   read decoded values only through the declared reads. The proposed B8, B16 and B17 transfer includes inputs of `D` using the B30 lookups. Code with
   no lookup is code of B29, so B30 changes no earlier result.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B30
@@ -8331,21 +8295,19 @@ of a hint model begins with `$` (KH3 of LLP 0156 B13), so the hint path
 calls no writer on a decoded collection, and the readings of Part 1
 for B30 hold for the container with `≈` of `B`.
 
-**Claim.** B5–B8 hold for `MRIH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRIH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under the
 premises of Part 2, with code of `PB` that can make the lookups of B30.
 Take an input `BH` of `MRIH`, a program, code of `PB` with `T`, and two
 schedules that complete and satisfy `RS`, with H1–H3 and `FA` for
-`ΠN`. Then the two sampled host observations of the container are
-equal.
+`ΠN`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Prose derivation.* `ST-F` for `MRIH`, the client run of the re-split
 and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
 `≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B21 step 7
-carries the observation of `B` to `BH`. B6–B8 then give equal sampled
-host observations, with the hint writes outside the container as in
+carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
 B25.
 
 **What B31 does not claim.** The paragraphs of B29 hold with `BH` in
@@ -8554,21 +8516,19 @@ of a hint model begins with `$` (KH3 of LLP 0156 B13), so the hint path
 calls no writer on a decoded collection, and the readings of Part 1
 for B30 hold for the container with `≈` of `B`.
 
-**Claim.** B5–B8 hold for `MRGH` with a program of `Π`, `ΠL` or `ΠN`
+**Proposed claim.** The B5–B8 transfer to establish concerns `MRGH` with a program of `Π`, `ΠL` or `ΠN`
 and `≈` of B5 for the base input, for the container only, under the
 premises of Part 2, with code of `PB` that can make the lookups of B30
 and the comparisons of Part 3. Take an input `BH` of `MRGH`, a
 program, code of `PB` with `T`, and two schedules that complete and
-satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
-observations of the container are equal.
+satisfy `RS`, with H1–H3 and `FA` for `ΠN`. The proposed comparison requires equality of the two sampled host observations of the container.
 
 *Prose derivation.* `ST-F` for `MRGH`, the client run of the re-split
 and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
 `≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B22 step 7
-carries the observation of `B` to `BH`. B6–B8 then give equal sampled
-host observations, with the hint writes outside the container as in
+carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
 B25.
 
 **Part 3: loose and relational comparisons of a BigInt.** B31 reads a
@@ -8838,7 +8798,7 @@ does not claim:
   by declared reads. So B8, B16 and B17 hold with the forms for every
   input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   inputs of `MRI` and `MRG` have admitted BigInts, and so has an input
@@ -9063,7 +9023,7 @@ does not claim:
   `ΠN` read `v` only by declared reads. So B8, B16 and B17 hold with
   the comparisons for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B34
@@ -9368,7 +9328,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the Date reads for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   roots `SB` and `SX` have no Date, so items 2–4 do not run on them
@@ -9777,7 +9737,7 @@ does not claim:
   declared reads. So B8, B16 and B17 hold with the typed-array reads
   for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B36
@@ -10163,7 +10123,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B37 for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B37
@@ -10478,7 +10438,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B38 for every input of `D`.
 
-**Carries.** Each names the extent that is established. Item 1 has
+**Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of B36, and item 2 the extent of B37:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
@@ -10876,7 +10836,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B39 for every input of `D`.
 
-**Carries.** Each names the extent that is established. Item 1 has
+**Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of B37, and item 2 the extent of B36:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
@@ -11558,7 +11518,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B41 for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B41
@@ -11569,7 +11529,7 @@ does not claim:
   own keys, which the record row of B5 states for each lift that reads
   B5, and the unmodified `%Object.prototype%` of each run, which IN
   keeps, with `OP` of B42 for `in` at a key that is not own. The key
-  operands are SameValue as in B34. So items 1 and 2 hold for these
+  operands are SameValue as in B34. The proposed transfer of items 1 and 2 concerns these
   inputs, under their premises and SG with `Object`. Items 3 and 4
   hold only for the ordered records of the direct carries: the root
   `v` of B11 and the record `o` of B13 step 7. For `SRH`, `SUH`, `SWH`
@@ -11579,9 +11539,9 @@ does not claim:
   for the container with `≈` of the base input `B`, through the slice
   transfers and the client run of the re-split, and L1–L3 for the
   actual run. The client run of the re-split parses its rows with the
-  same client, so client facts 1–3 hold for it. No string of a hint
+  same client, so the proposed comparison uses client facts 1–3 for it. No string of a hint
   model begins with `$` (KH3 of LLP 0156 B13), so the hint path writes
-  no decoded slot. So items 1 and 2 hold for `MH`, `MXH`, `MBH`, the
+  no decoded slot. The proposed transfer of items 1 and 2 concerns `MH`, `MXH`, `MBH`, the
   classes of B24, `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and
   `MRGH`, and items 3 and 4 hold for the records of the trees of
   `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`, whose
@@ -11935,7 +11895,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B42 for every input of `D`, under `OP`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B42
@@ -12224,7 +12184,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B43 for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B43
@@ -12244,7 +12204,7 @@ does not claim:
   for the container with `≈` of the base input `B`, through the slice
   transfers and the client run of the re-split, and L1–L3 for the
   actual run. The client run of the re-split parses its rows with the
-  same client, so B41 client facts 1–3 hold for it. No string of a
+  same client, so B41 the proposed comparison uses client facts 1–3 for it. No string of a
   hint model begins with `$` (KH3 of LLP 0156 B13), so the hint path
   writes no decoded slot. The proposed extension concerns the records of the
   trees of `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH`,
@@ -12553,7 +12513,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B44 for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B44
@@ -12573,7 +12533,7 @@ does not claim:
   for the container with `≈` of the base input `B`, through the slice
   transfers and the client run of the re-split, and L1–L3 for the
   actual run. The client run of the re-split parses its rows with the
-  same client, so B41 client facts 1–3 hold for it, and `NC` covers it
+  same client, so B41 the proposed comparison uses client facts 1–3 for it, and `NC` covers it
   (B40). No string of a hint model begins with `$` (KH3 of LLP 0156
   B13), so the hint path writes no decoded slot. The proposed extension concerns
   the records of the trees of `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`,
@@ -12860,7 +12820,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B45 for every input of `D`.
 
-**Carries.** Each names the extent that is established:
+**Carries.** Each identifies the scope of a proposed transfer:
 
 - **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
   standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B45
@@ -13235,7 +13195,7 @@ does not claim:
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
   hold with the reads of B46 for every input of `D`.
 
-**Carries.** Each names the extent that is established. Item 1 has
+**Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of the row of B5 for a dense array, and item 2 the extent
 of the list that it reads:
 
@@ -13361,8 +13321,7 @@ deleting a hint slice preserves this state and the applicable
 and S, L1–L3, delivery, `RJ` and `EX` route of B32 applies.
 
 For two completing runs satisfying those premises, `RS`, and
-H1–H3 and `FA` for `ΠN`, B5–B8 give equal sampled container
-observations with the B35 reads above and `≈` of `B`. This uses
+H1–H3 and `FA` for `ΠN`, the proposed B5–B8 transfer targets equality of sampled container observations with the B35 reads above and `≈` of `B`. This uses
 the client run of the re-split. It does not put `BH` in `D`,
 run or assert an actual erased replay, or prove equality of host
 hint effects. The limits of B35 and LLP 0159 B26 remain in force.
@@ -13405,8 +13364,7 @@ marker `"$Dnull"` of the retained recipe and, under DN, constructs
 a Date with the same kind and time value in both states, with no new
 handler or reference. KH3 excludes the Date marker from the hint
 path. Thus the same route of B32 applies as in B47. For two
-completing runs satisfying those premises, B5–B8 give equal sampled
-container observations with the reads above and `≈` of `B`. This
+completing runs satisfying those premises, the proposed B5–B8 transfer targets equality of sampled container observations with the reads above and `≈` of `B`. This
 does not put `BH` in `D`, run or assert an actual erased replay, or
 prove equality of host hint effects. No model checks the lift.
 
@@ -13457,8 +13415,7 @@ result. Case `D` constructs each Date from the marker of its own
 recipe, so the two states make the same write at each slot under the
 slot correspondence. KH3 excludes the Date marker from the hint path.
 Thus the same route of B32 applies as in B47. For two completing runs
-satisfying those premises, B5–B8 give equal sampled container
-observations with the reads above and `≈` of `B`. This uses the
+satisfying those premises, the proposed B5–B8 transfer targets equality of sampled container observations with the reads above and `≈` of `B`. This uses the
 client run of the re-split, a virtual run. It does not put `BH` in
 `D`, run or assert an actual erased replay, or prove equality of host
 hint effects. No model checks the lift.
@@ -13682,14 +13639,12 @@ allocation premise of LLP 0126 B3 for the string of a key, and no
 `OP`. For the row `x.k` of B5 and for B27, `OP` for each key at which
 a read reaches `%Object.prototype%`.
 
-**Guarantee.** Two completed schedules give equal sampled host
-observations, as LLP 0111 B5 defines them. The Flight half of the
+**Open tree comparison.** The proposed transfer targets equality of sampled host observations, as LLP 0111 B5 defines them, between two completed schedules. The Flight half of the
 render service premise of LLP 0111 B5 is an obligation for the admitted
 chunks (B3). No React work runs inside a Flight client step (`RJ`),
 and the React registrations change neither `Π` nor the completed
 observation (`EX`). For the hint-free standalone roots `SR` of
-LLPs 0150–0154 under `ΠS`, B11 gives the same guarantee from the
-family source explanations, with root acquisition and root delivery described
+LLPs 0150–0154 under `ΠS`, B11 explains the corresponding open source transfer, with root acquisition and root delivery described
 from the pinned client and no model result as a premise. For the
 inputs `SRH` with admitted hints it gives the same guarantee for the
 container: the hint path does no React work, touches no chunk and
@@ -14419,7 +14374,7 @@ exclusions. The list is not complete.
 
 ## Invariants
 
-Prose-only. For an input of `D` under `Π`, `ΠL` or `ΠN`, an input
+Prose-only. The following obligations describe the open extension. For an input of `D` under `Π`, `ΠL` or `ΠN`, an input
 of B11–B13 under a direct program of B18, an input of `SJ` under a
 direct program of B19, an input of `SJH` under a direct program of
 B20, or an input of `MH`, `MXH` or `MBH` under a program of B21, B22
@@ -14438,11 +14393,11 @@ indices of B46,
 with `NC` of B40 for a
 numeric conversion that the language does not fix and `OP` of B42 for
 a read that reaches `%Object.prototype%`,
-each `use` returns only the settled value of an admitted chunk, each
+the proposed service invariant requires each `use` to return only the settled value of an admitted chunk, each
 React registration on an admitted chunk gets one call with that value,
 no React work runs inside a Flight client step, no program callback
 runs inside React work, a path-N node runs only in a promise job,
-each loop of `ΠN` makes its fixed number of calls, the React
+the proposed loop invariant requires the fixed number of calls for each loop of `ΠN`, the React
 registrations change neither the calls of the program nor their
 outcomes, no settled decoded slot changes before the sample, no
 decoded Map or Set changes after its construction, and under `TS` no

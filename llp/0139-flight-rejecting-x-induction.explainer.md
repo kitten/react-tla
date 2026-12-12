@@ -131,7 +131,7 @@ These cases explain the proposed every-size extension of
 [R-108](../docs/support/rulings.md#r-108).
 
 **`OwedMatchesClient`.** If `wAtE ≥ 0`, then `closed` holds by B4
-clause 5. So `V`, and hence `W`, holds E. Clause 6 gives
+clause 5. The proposed correspondence uses B4 clause 5 to locate E in `V` and hence in `W`. Clause 6 gives
 `owed = N − Items(B)`. B4 gives `wAtE = Items(B)`. Since
 `Items(B) ≤ N`, `owed ≥ 0` and `wAtE = N − owed`.
 
@@ -203,8 +203,7 @@ This source explanation is for the two readers A and B of the model. Open
 readers, but this LLP states no theorem and runs no check for another
 number.
 
-The cases explain the candidate preservation of `Storage` and `ObservationLaw` beyond the R-108 profiles. After E, cell `i` holds `yi` for `i ≤ w`, the reason for
-`w < i ≤ F`, and `y(w + i − F)` for `F < i ≤ F + itemsIn − w`.
+The cases explain the candidate preservation of `Storage` and `ObservationLaw` beyond the R-108 profiles. The proposed post-E cell law would assign `yi` for `i ≤ w`, the reason for `w < i ≤ F`, and `y(w + i − F)` for `F < i ≤ F + itemsIn − w`.
 
 ### B5: Settled cells and the value at each site
 

@@ -413,7 +413,7 @@ Prose-only. Keep three things separate:
    (`Source packages/react-dom/src/ReactDOMSharedInternals.js:34@f732f2ad70f3`).
 
 This LLP keeps the hint dispatch list as a certified observation and
-does not discard it. In every completed run it equals `Hcert` (B5,
+does not discard it. The proposed correspondence compares it with `Hcert` in completed runs (B5,
 B7). Its order relative to regular rows is fixed only under a B5
 premise. This LLP makes no claim about what a host does with a
 dispatch, for example where a Fizz render puts a preload tag in its
@@ -625,8 +625,7 @@ normally, does not throw and runs no code of this response.
 
 The proposed correspondence requires completed runs to queue and dispatch exactly `Hcert`, once each
 and in order. Hint rows reserve no ID, own no slot and write no
-response chunk. Regular rows keep their push order, and the decoded
-observation is the LLP 0107 observation of `R0`. With the accepting
+response chunk. Regular rows keep their push order, and the proposed decoded observation is the LLP 0107 observation of `R0`. With the accepting
 writable or the byte bound, every hint is dispatched before the first
 regular row. Close follows every hint row. At the loop level, under
 the byte bound no hint entry samples `false`, every submitted byte is

@@ -28,7 +28,7 @@ bounded sizes.
 The result has two parts. The decoded observation, including the
 iterator observation of LLP 0126 B4, is the observation of the base
 input in the proposed correspondence. The configured checks are in R-109. The client hint dispatches are a
-second, certified observation: in every completed run they are the
+second, certified observation: the proposed dispatch correspondence compares them with the
 certified hint list of LLP 0142 B2, each once, in order. With an
 accepting writable or the LLP 0142 byte bound, every hint is
 dispatched before the stream start row. This LLP advances Q62
@@ -422,8 +422,7 @@ LLP 0135 B6, every flush with a nonempty queue submits at least one
 entry, and a later `drain` resumes on the same writable. LLP 0126 B3
 gives service of the stream. So the request closes, and the reader
 receives every accepted byte and then EOF. The client dispatches every
-row of `Hcert` before EOF. With B5, every completed run dispatches
-exactly `Hcert`, once each, in order.
+row of `Hcert` before EOF. With B5, the proposed correspondence requires dispatch of exactly `Hcert`, once each, in order.
 
 ### B8: Loop-level refinement with regular pairs
 
@@ -493,7 +492,7 @@ Also:
 
 Prose-only. LLP 0142 B8 applies. The decoded observation, the
 iterator included, is the proposed observation to preserve (B6). The hint dispatch list is
-a certified observation, equal to `Hcert` in every completed run.
+a certified observation, compared with `Hcert` in the proposed correspondence.
 Its order relative to the start row is fixed only under a B5 premise.
 The consumer program must not depend on host hint effects. A program
 that reads a host effect of a hint, for example a DOM node, to decide
@@ -620,8 +619,7 @@ The proposed correspondence requires completed runs to queue and dispatch exactl
 and in order. No hint byte falls inside a text pair. With the hint
 rows erased, the accepted word is the base word. The re-split of the
 client slices is a partition of that word with the same regular
-completions in each slice, so the decoded observation, the iterator
-included, is that of the base input. With
+completions in each slice, so the target is the base input’s decoded observation, including the iterator. With
 the accepting writable or the byte bound, every hint is dispatched
 before the start row. Close follows every row. At the loop level a
 pair is never cut, every submitted byte is handed over or staged, and

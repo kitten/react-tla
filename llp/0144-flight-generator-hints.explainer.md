@@ -175,8 +175,7 @@ the consumer. The consumer program is fixed before any schedule and
 does not depend on host hint effects (LLP 0143 B1 and B9). So its
 demand is the demand of the run of `R0`.
 
-The dispatch list and its timing are separate. In every completed run
-the client dispatches exactly `Hcert` of B3, once each, in order
+The dispatch list and its timing are separate. The proposed correspondence requires the client to dispatch exactly `Hcert` of B3, once each, in order
 (LLP 0143 B7). Its order relative to the start row is fixed only
 under the accepting writable or the byte bound, now computed for the
 joined certificate (LLP 0143 B5). Without both, a hint row can follow
@@ -289,8 +288,7 @@ accepting writable or the byte bound for the joined certificate.
 
 Every call of the generator before its first suspension resolves the
 request and passes the pending-task test. The proposed correspondence requires completed runs to queue and dispatch exactly the certificate of the joined program, once each and in order. At the end of the root render the queues are those
-of the same program run at field `h`. With the hint rows erased, the
-decoded observation is that of the base input. With the accepting
+of the same program run at field `h`. With the hint rows erased, the proposed decoded observation is that of the base input. With the accepting
 writable or the byte bound, every hint is dispatched before the start
 row.
 

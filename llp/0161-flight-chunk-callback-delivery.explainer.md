@@ -843,7 +843,7 @@ A4 and A6 do not read a value of the class.
   chunk 0, `vH` is the decoded root record with its long-text slots.
 - **B6.** No reference targets a chunk `t`. Chunk `t` calls no
   function.
-- **B7.** The grant kinds and boundaries hold. A grant on a `q` with a
+- **B7.** The proposed grant correspondence uses the B7 kinds and boundaries. A grant on a `q` with a
   long-text result is eager or late, never deferred, because its parse
   ends `INITIALIZED`. For item 5, each chunk `t` is `INITIALIZED` with
   the reason `null`, so the close step does not change it
@@ -851,12 +851,12 @@ A4 and A6 do not read a value of the class.
   A parse after EOF finds chunk `t`, because its pair precedes the row
   that names it.
 - **B8 and B9.** A `then` on a recipe at a `q` with a long-text result
-  parses it and grants at once. The order facts of B9 hold, and the
+  parses it and grants at once. The candidate order correspondence uses the B9 cases, and the
   text rows add no grant. A long text is a value, not an allocation,
   so fact 4 is unchanged.
 - **B10.** Registrations are named by position, not by ID, so the IDs
   `t`, which can depend on the order of the retries, do not enter the
-  pairing. Each position decodes to the same value in both schedules
+  pairing. The proposed comparison requires equal decoded values at each position in the two schedules
   (LLP 0159 B20, observation).
 - **B11.** The same-row aliases of the base input are unchanged. An
   alias path ends at a shell or a binary slot, never at a string slot.
@@ -934,8 +934,7 @@ and no reference writes a key that the revival deleted.
   LLP 0159 B21. The `undefined` step adds no row and no pair, so every
   row of the domain is written before close, and complete FIFO
   delivery gives each row to the client.
-- **A7.** `undefined` is not a function and has no property. So H2
-  holds for a value with `undefined` slots and for a chunk `q` whose
+- **A7.** `undefined` is not a function and has no property. The proposed H2 argument concerns a value with `undefined` slots and for a chunk `q` whose
   value is `undefined`: no callable `then` is reachable from it.
 
 A4 and A6 do not read a value of the class.
@@ -963,7 +962,7 @@ A4 and A6 do not read a value of the class.
   is kept.
 - **B6.** No reference targets a chunk through the marker, and no
   reference writes a deleted key (above).
-- **B7.** The grant kinds and boundaries hold. A grant on a `q` whose
+- **B7.** The proposed grant correspondence uses the B7 kinds and boundaries. A grant on a `q` whose
   whole result is `undefined` is eager or late, never deferred,
   because its parse ends `INITIALIZED`. A holder with `undefined`
   slots keeps its Blob and list uses, so a grant on it takes the forms
@@ -973,7 +972,7 @@ A4 and A6 do not read a value of the class.
   The marker makes no chunk, so a parse after EOF looks up no ID for
   it.
 - **B8 and B9.** A `then` on a recipe at a `q` with an `undefined`
-  result parses it and grants at once. The order facts of B9 hold, and
+  result parses it and grants at once. The candidate order correspondence uses the B9 cases, and
   the marker adds no grant. `undefined` is a value, not an allocation,
   so fact 4 is unchanged.
 - **B10.** Registrations are named by position. Each position decodes
@@ -1063,7 +1062,7 @@ special-number slot.
   delivery gives each row to the client.
 - **A7.** A special number is a primitive, not a function and not an
   object. Under A3 its prototype is the unmodified `Number.prototype`,
-  which has no `then`. So H2 holds for a value with special-number
+  which has no `then`. The proposed H2 argument concerns a value with special-number
   slots and for a chunk `q` whose value is a special number: no
   callable `then` is reachable from it.
 
@@ -1090,7 +1089,7 @@ A4 and A6 do not read a value of the class.
   with a value that is SameValue to the authored value.
 - **B6.** No reference targets a chunk through the marker, and no
   reference writes a special-number slot (above).
-- **B7.** The grant kinds and boundaries hold. A grant on a `q` whose
+- **B7.** The proposed grant correspondence uses the B7 kinds and boundaries. A grant on a `q` whose
   whole result is a special number is eager or late, never deferred,
   because its parse ends `INITIALIZED`. A holder with special-number
   slots keeps its Blob and list uses, so a grant on it takes the forms
@@ -1100,12 +1099,11 @@ A4 and A6 do not read a value of the class.
   The marker makes no chunk, so a parse after EOF looks up no ID for
   it.
 - **B8 and B9.** A `then` on a recipe at a `q` with a special-number
-  result parses it and grants at once. The order facts of B9 hold, and
+  result parses it and grants at once. The candidate order correspondence uses the B9 cases, and
   the marker adds no grant. A special number is a value, not an
   allocation, so fact 4 is unchanged.
 - **B10.** Registrations are named by position. Both schedules revive
-  the same rows by the same client cases, so each position decodes to
-  a SameValue value in both schedules (LLP 0159 B22, observation).
+  the same rows by the same client cases, so the proposed comparison requires SameValue at each decoded position in both schedules (LLP 0159 B22, observation).
 - **B11.** The same-row aliases of the base input are unchanged. An
   alias path ends at a shell or a binary slot, never at a
   special-number slot (A2 above). The trees of the new work have no
@@ -1159,8 +1157,7 @@ holds its number from the parse and never waits. A fill writes only
 its own slot, which holds the placeholder `null` (LLP 0159 B15). So no
 reference writes a special-number key or member.
 
-**The premises for `MRK`.** A1, A2, A3, A5 and A7 hold as B15 reads
-them, with the key and member slots added. In addition:
+**The premises for `MRK`.** The proposed transfer uses A1, A2, A3, A5 and A7 as read in B15, with the key and member slots added. In addition:
 
 - **A1.** The marker at a key or a member adds no edge. The collection
   is one allocation with no same-row alias (LLP 0159 B13).
@@ -1172,7 +1169,7 @@ them, with the key and member slots added. In addition:
   is a special number has the unmodified `Number.prototype`. So no
   callable `then` is reachable from them.
 
-**B2–B11 for `MRK`.** The readings of B15 hold, with these additions.
+**B2–B11 for `MRK`.** The proposed transfer uses the readings of B15, with these additions.
 
 - **B3 and B4.** The marker adds no entry and no link to a chain. The
   parse of the row at `L` and the release of `L` are those of the same
@@ -1186,8 +1183,7 @@ them, with the key and member slots added. In addition:
 - **B7.** A grant on a holder of a collection takes the forms of B7,
   because the holder keeps its list use. The marker makes no chunk.
 - **B10.** Both schedules revive the row at `L` by the same client
-  cases and construct the collection once from the same list. So each
-  key and member decodes to a SameValue value in both schedules.
+  cases and construct the collection once from the same list. So the proposed comparison requires SameValue for each decoded key and member in the two schedules.
 - **B11.** An alias path ends at a shell or a binary slot, never at a
   key or member slot (A2 above).
 
@@ -1270,13 +1266,13 @@ BigInt, and no reference writes a BigInt slot.
   gives each row to the client.
 - **A7.** A BigInt is a primitive, not a function and not an object.
   Under A3 its prototype is the unmodified `BigInt.prototype`, which
-  has no `then`. So H2 holds for a value with BigInt slots and for a
+  has no `then`. The proposed H2 argument concerns a value with BigInt slots and for a
   chunk `q` whose value is a BigInt: no callable `then` is reachable
   from it.
 
 A4 and A6 do not read a value of the class.
 
-**B2–B11 for `MRI`.** The readings of B15 hold, with the BigInt in
+**B2–B11 for `MRI`.** The proposed transfer uses the readings of B15, with the BigInt in
 place of the special number:
 
 - **B2.** The marker names no chunk. A `q` whose whole result is a
@@ -1302,12 +1298,11 @@ place of the special number:
   The marker makes no chunk, so a parse after EOF looks up no ID for
   it.
 - **B8 and B9.** A `then` on a recipe at a `q` with a BigInt result
-  parses it and grants at once. The order facts of B9 hold, and the
+  parses it and grants at once. The candidate order correspondence uses the B9 cases, and the
   marker adds no grant. A BigInt is a value, not an allocation of the
   walk, so fact 4 is unchanged.
 - **B10.** Registrations are named by position. Both schedules revive
-  the same rows by the same client cases, so each position decodes to
-  a SameValue value in both schedules (LLP 0159 B24, observation).
+  the same rows by the same client cases, so the proposed comparison requires SameValue at each decoded position in both schedules (LLP 0159 B24, observation).
 - **B11.** The same-row aliases of the base input are unchanged. An
   alias path ends at a shell or a binary slot, never at a BigInt slot
   (A2 above). The trees of the new work have no alias.
@@ -1361,8 +1356,7 @@ parse and never waits. A fill writes only its own slot, which holds
 the placeholder `null` (LLP 0159 B15). So no reference writes a BigInt
 key or member.
 
-**The premises for `MRG`.** A1, A2, A3, A5 and A7 hold as B17 reads
-them, with the key and member slots added. In addition:
+**The premises for `MRG`.** The proposed transfer uses A1, A2, A3, A5 and A7 as read in B17, with the key and member slots added. In addition:
 
 - **A1.** The marker at a key or a member adds no edge. The collection
   is one allocation with no same-row alias (LLP 0159 B13).
@@ -1388,8 +1382,7 @@ them, with the key and member slots added. In addition:
 - **B7.** A grant on a holder of a collection takes the forms of B7,
   because the holder keeps its list use. The marker makes no chunk.
 - **B10.** Both schedules revive the row at `L` by the same client
-  cases and construct the collection once from the same list. So each
-  key and member decodes to a SameValue value in both schedules.
+  cases and construct the collection once from the same list. So the proposed comparison requires SameValue for each decoded key and member in the two schedules.
 - **B11.** An alias path ends at a shell or a binary slot, never at a
   key or member slot (A2 above).
 
@@ -1545,7 +1538,7 @@ and the `$@` chunks are exposed, the list chunks and Blob chunks are
 internal-only. Each registration with a resolve function on an
 exposed chunk gets one call with the value of that chunk, after all
 self patches of the chunk. Each reference on a chunk of the domain is
-fulfilled once. Only the order facts of B9 hold. A model row is
+fulfilled once. The proposed correspondence uses only the order cases of B9. A model row is
 parsed only when it is complete
 ([LLP 0100](0100-flight-row-completion.explainer.md)), so a byte
 partition is a schedule fact of B10: it changes the step in which a
@@ -1880,7 +1873,7 @@ the reference is the whole result. Its reject function is never
 called. A registration with no resolve function gets no call. A path-N
 registration gets one resolve call and one J2, because `Y′` has no
 callable `then`. Each reference on a chunk of the domain is fulfilled
-once. Only the order facts of B9 hold. A model row is parsed only
+once. The proposed correspondence uses only the order cases of B9. A model row is parsed only
 when it is complete, and the parse of `q` waits for a call of the
 program, so a byte partition changes the step in which a parse runs,
 not its value (B10). The row at `L` is complete at each parse of row
@@ -2216,7 +2209,7 @@ the value of that chunk and no receiver, and its reject function is
 never called. A registration with no resolve function gets no call. A
 path-N registration gets one resolve call and one J2. The count is per
 registration, not per position or per row. Each reference on a chunk
-of the domain is fulfilled once. Only the order facts of B9 hold.
+of the domain is fulfilled once. The proposed correspondence uses only the order cases of B9.
 
 **Admitted cuts.** A model row is parsed only when it is complete
 ([LLP 0100](0100-flight-row-completion.explainer.md)). Each list row
@@ -2284,7 +2277,7 @@ each cross-holder reference of B28 gets that node with its leaves in
 place. In B29 each `$@` of a shared Promise, in any row, holds the one
 chunk for its ID, chunk 0 is `INITIALIZED` at each parse of a row at a
 Promise chunk, and each registration on that chunk is called once per
-registration. Only the order facts of B9 hold.
+registration. The proposed correspondence uses only the order cases of B9.
 
 ## Sources
 
