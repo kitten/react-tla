@@ -169,9 +169,7 @@ remaining input, so they are exhaustive.
    calls and reader B two. The existing Q64 allowance applies
    unchanged. This LLP adds no gate row and no evidence for it.
 2. **Covered.** The input is in the joint covered domain of the
-   boundary contract, and its call program is admitted there. Then
-   B5 holds for all legal completing schedules of the stated
-   schedule class, provided the assumed premises of B9 hold. The
+   boundary contract, and its call program is admitted there. B5 describes the proposed comparison across legal completing schedules of that class, subject to the B9 premises. The
    classification reads only the input, configuration and program.
    It does not check the host and service premises. They restrict
    the claim, and B9 assumes them rather than proving them. The

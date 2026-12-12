@@ -1654,7 +1654,7 @@ no entry to a resolve list of chunk 0. Chunk 0 is `INITIALIZED`, so
 every slot of `X` and of the nodes below it holds its final value
 (B4, state at a call).
 
-**Groups.** The group lemma of LLP 0159 B19 holds for each row at `q`
+**Groups.** The proposed group correspondence uses LLP 0159 B19 for rows at `q`
 with a cross-holder reference adding no dependency. A row at `q` that
 is the reference alone revives at the empty key of its wrapper to `X`,
 creates no handler and completes in its parse with the value `X`, as a
@@ -1826,7 +1826,7 @@ a slot that waits (B22). The first-home slot of `Y` is neither. So
 from the revival of row 0 on, the first-home slot holds `Y′`, and
 when chunk 0 is `INITIALIZED` it still holds `Y′`.
 
-**Root-first lemma.** The lemma of B23 holds for each row at `q` of
+**Root-first lemma.** The proposed root-first correspondence uses B23 for rows at `q` of
 `MRMX`. Its argument uses only that each `q` is named by one `$@` (B2),
 the parse paths of the client and the exposure of the chunks, and
 `MRMX` keeps all three. So chunk 0 is `INITIALIZED` at each parse of

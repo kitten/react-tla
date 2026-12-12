@@ -430,8 +430,7 @@ so the notification carries the reason.
 
 LLP 0140 B5 (`IssuedSettle`) gives, under `FairSpec`, a later state
 where every issued site is settled. It gives the same under
-`ExceptionSpec`, where a final empty owed row is not dispatched. So S1
-holds for every issued site. S2 holds because the domain has no halt
+`ExceptionSpec`, where a final empty owed row is not dispatched. The proposed service correspondence uses these cases for S1 at issued sites. For S2 it uses the no-halt premise
 (LLP 0136 B7). Then B8 gives: in the domain of B6, and with H1–H3 for
 path N, every registration on every issued site gets at most one
 call. A path-N registration, and a path-D registration with its

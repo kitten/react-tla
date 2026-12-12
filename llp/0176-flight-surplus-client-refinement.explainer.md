@@ -567,10 +567,7 @@ the edited text.
 
 **What remains.**
 
-- `Joined` holds for each `n` with `TOK(sub, n)`. B9 shows that each
-  state of `Spec` in the text-pinned core meets `TOK(sub, NSub)`, and
-  that `NSub` is
-  the only such `n`.
+- The archived `Joined` statement used `TOK(sub, n)` as a premise. The historical B9 derivation targeted `TOK(sub, NSub)` and uniqueness of that index in the text-pinned core. R-110 limits current transport credit to its two finite profiles.
 - `LiveRowConsts` under the live substitution is by hand, as in B6.
 - `NReg = ER!Done` is by hand. In `FlightRecordReturnDemand` it is the
   assumption `NReg = QNReg`, with `QNReg == Done` and

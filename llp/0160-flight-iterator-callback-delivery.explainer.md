@@ -327,8 +327,7 @@ such call returns.
   LLP 0156 B6 for a call on another handle, which is at a step
   boundary of that handle.
 
-So B3 holds for each registration made inside a callback, with the
-same argument. Each dispatch loop ends, because each entry returns and the
+These cases explain the proposed B3 extension to registrations made inside a callback, using the same argument correspondence. Each dispatch loop ends, because each entry returns and the
 array is fixed (L5). This covers only callbacks that return. It does
 not cover a callback that throws or reentrant input (P4).
 
@@ -498,10 +497,8 @@ number `r ≥ 0` of readers with fixed call counts, and its outcomes have
 no Blob leaf. The `MB1` of LLP 0158 B12 with an `X` field and no Blob
 leaf is `MX1` (LLP 0158 B12 item 4).
 
-**Claim.** B2–B7 and B9 hold for each site of the one handle of
-`MX1`, under the premises of B1. So in the production profile each
-path-D registration with a resolve function on such a site gets
-exactly one call, with the result object of its site and no receiver.
+**Proposed transfer.** The B2–B7 and B9 obligations concern sites of the one handle of
+`MX1`, under the premises of B1. The proposed production delivery requires one call to the resolve function of each such path-D registration, with its site’s result object and no receiver.
 Its reject function is never called. A path-N registration gets one
 resolve call and one J2. Each grant is eager or late.
 

@@ -613,9 +613,7 @@ its descendants that satisfies items 1–8.
 
 Prose-only. **Claim.** In the production build, `use(c)` on an
 admitted chunk `c` acts on `c` only in the ways of items 1–3. Items
-2–4 are the registrations on `c` that this LLP traces. Consequence 2
-holds for every path-D registration that React makes on `c`, traced
-or not.
+2–4 are the registrations on `c` that this LLP traces. The traced registrations explain the proposed extension of consequence 2 to other React path-D registrations on `c`; the general delivery correspondence remains open.
 
 1. `trackUsedThenable` reads `c.status`. On `'fulfilled'` it returns
    `c.value`
@@ -2241,7 +2239,7 @@ items 1–3:
 3. **No halt and no error path.** The admitted runs are successful
    (LLP 0126 B1).
 
-So S1–S3 of LLP 0141 B8 hold for each site. Each registration with a
+The proposed site correspondence requires S1–S3 of LLP 0141 B8 at each site. Each registration with a
 resolve function on a site gets exactly one call with its result
 object, by an eager or a late grant (LLP 0160 B3–B4). The premises are
 NS, SV, IN and H1–H3 of LLP 0160 B1, and P1–P5 of LLP 0155 B1 read for
@@ -2655,7 +2653,7 @@ LLP 0146 B6).
 LLP 0143 B8, the re-split model of LLP 0143 B6, the models of
 LLPs 0145 and 0146, or the profiles of LLP 0148 B10 and LLP 0149 B9.
 The cut reachability of LLP 0148 B6 and LLP 0149 B6 is not used, and
-the claims hold for every cut. B13 does not use LLPs 0134, 0159 or
+the proposed transfer concerns all cuts admitted by those premises. B13 does not use LLPs 0134, 0159 or
 0161.
 
 **Remaining obligations.** Each names its first missing obligation in
@@ -3797,7 +3795,7 @@ wait and no halt or error path (B12 items 1–3, B13 steps 4–5). The
 argument in LLP 0160 B5 and B6 add only these facts: a parse inside a
 callback reads the same definitions, chunk `U` or chunk `u`, and a
 call inside a wake gets the site of its ordinal (LLP 0155 B7). B12
-item 1 includes LLP 0155 B7. So the lemmas hold for each `Σ` with
+item 1 includes LLP 0155 B7. The proposed transfer uses those lemmas for each `Σ` with
 that reading. For the root, Claim B of B11 replaces LLP 0161 B5
 (step 1 below).
 
@@ -4224,7 +4222,7 @@ premises of its B1. It does not prove them again.
    one resolve array with React entries only on a chunk of a call of
    `f0`, which is in `C`. Those entries can be on chunks of several
    handles. Each React entry returns and acts on no Flight state, so
-   item 2 of `EX` in B16 holds for each array. A React `then` on a
+   the proposed array correspondence uses item 2 of `EX` in B16. A React `then` on a
    cell of handle `i` can parse it at any step boundary. That parse
    reads only definitions and the writer of handle `i`, which precede
    the row of the cell in the same block (server fact 4) and are
@@ -4339,9 +4337,7 @@ and does not prove them again.
    `Hcert` of the joined program in field order (steps 1 and 2).
 2. The hints add no ID, pending unit, task, dedupe entry or regular
    row. The regular word `w0` of a completed run is a word of the base
-   input `R` with the facts of LLP 0156 B3–B5 (steps 3 and 7). So
-   server facts 1, 2, 4, 5 and 6 of B19 hold for `w0`, and server
-   fact 3 holds for every regular row of the run.
+   input `R` with the facts of LLP 0156 B3–B5 (steps 3 and 7). The proposed slice transfer uses B19 server facts 1, 2, 4, 5 and 6 as obligations for `w0`, and fact 3 as an obligation for its regular rows. The general row correspondence remains open.
 3. Each hint row is a whole row with an empty ID field and the tag
    `H`, outside every text or binary pair, and it starts and ends in
    the empty row state of the client (step 4).
@@ -5014,9 +5010,9 @@ client run of the re-split under the same paired sequence. So:
    an entry only of chunk 0 and of iterator sites (B1, B16), and
    React registers only on admitted chunks (B2 item 5), never on
    chunk 0. A list of a `$@` chunk can hold React entries and
-   references, and LLP 0161 B3–B5 hold for every such list
+   references, and the proposed list correspondence uses LLP 0161 B3–B5
    (LLP 0161 B2). Each React entry returns and acts on no Flight
-   state, so item 2 of `EX` in B16 holds for each array.
+   state, so the proposed array correspondence uses item 2 of `EX` in B16.
 4. **L2.** Each React registration on a `$@` chunk gets one call with
    the value of the chunk (LLP 0161 B5), and on an iterator site one
    call with its result object (LLP 0160 B3, with B6 inside a
@@ -9320,7 +9316,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the Date reads for every input of `D`.
+  are proposed for inputs of `D` using the Date reads.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -10115,7 +10111,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B37 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B37.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -10430,7 +10426,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B38 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B38.
 
 **Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of B36, and item 2 the extent of B37:
@@ -10828,7 +10824,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B39 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B39.
 
 **Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of B37, and item 2 the extent of B36:
@@ -11510,7 +11506,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B41 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B41.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -11594,7 +11590,7 @@ This section adds the read `x[k]` on a decoded plain record `x` of
 B41, with a key operand `k` of B41. It admits the read only when the
 key is an own key of `x`, or when the client realm has no property
 with that key on the prototype of `x`. It reads no inherited property.
-The prose argument derives the congruence of the read for every input of
+The prose argument explains the proposed extension of the congruence of the read to every input of
 `D`, with the
 premises of B1–B4, and states where the earlier lifts carry it. It
 adds the premise `OP` on the `%Object.prototype%` of the two client
@@ -11887,7 +11883,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B42 for every input of `D`, under `OP`.
+  are proposed for inputs of `D` using the reads of B42, under `OP`.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -12176,7 +12172,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B43 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B43.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -12505,7 +12501,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B44 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B44.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -12620,7 +12616,7 @@ Prose-only. B41 gives the own keys of an ordered record by
 `Object.getOwnPropertyNames` and `Reflect.ownKeys`. This section adds
 the reads `Object.getOwnPropertyNames(x)` and `Reflect.ownKeys(x)` on
 an ordered record `x` of B41, with the reads of the list that each
-returns. The prose argument derives their congruence for every input of
+returns. The prose argument explains the proposed extension of their congruence to every input of
 `D`, with the
 premises of B1–B4, and states where the earlier lifts carry them. It
 adds the global `Reflect` to SG of B2 item 3. It corrects the row of
@@ -12812,7 +12808,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B45 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B45.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
@@ -12949,7 +12945,7 @@ a Number literal. This section widens these element reads to an index
 operand that is a read scalar of B30 item 2 or a list element of B30
 item 2, with the own-index check of B45 correction 1 in `T`. As B38
 does for a typed array, it states the check for each kind of operand.
-The prose argument derives the congruence of the reads for every input
+The prose argument explains the proposed extension of the congruence of the reads to every input
 of `D`, with the
 premises of B1–B4, and states where the earlier lifts carry them. It
 folds the audit of B45. For the language facts it reads the ECMAScript
@@ -13187,7 +13183,7 @@ does not claim:
   declared reads and as branch tests of B5, each congruent by the
   claim. The commit argument of B7 does not read them. The nodes of
   `ΠL` and `ΠN` read `v` only by declared reads. So B8, B16 and B17
-  hold with the reads of B46 for every input of `D`.
+  are proposed for inputs of `D` using the reads of B46.
 
 **Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of the row of B5 for a dense array, and item 2 the extent

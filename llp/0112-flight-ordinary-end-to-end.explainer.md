@@ -1119,9 +1119,7 @@ canonical result is the dense array whose position `q` is `h_j` for
 on receipt of `R_k_j` and independent of EOF. Positions alias exactly
 when they name the same Promise or the same total. Each `T_i` fulfills
 with `w_σ(i)` only after normal EOF, which is a premise as in B9. The
-wrapper is not observed. This holds for every legal completing schedule
-of every admitted author: any settlement order and time, ping batching,
-pipe time, byte partition and serviced demand.
+wrapper is not observed. The proposed comparison covers settlement order and time, ping batching, pipe time, byte partition and serviced demand.
 
 For example, `s = [d_1, d_2, p_1, p_2, d_3, t_1, t_2, t_3]` with
 `σ = (1, 1, 2)` gives `K = 1`, `y = (2, 5, 8)`, `c_1 = 3`, `k = (4, 7)`
@@ -1198,9 +1196,7 @@ absent. A fatal error is outside the success scope. The row-size
 deferral at `MAX_ROW_SIZE` applies only to element and lazy values. The
 root walk has neither. Each retry restores the size counter when it
 exits, so each element of `W` is rendered at the top of its own Promise
-task with the counter at zero. Thus B12's IDs, writers, units, row set,
-row contents and queue order hold for every write outcome and drain
-time. Only the times at which rows reach the writable change.
+task with the counter at zero. These cases explain the proposed preservation of B12’s IDs, writers, units, row set, contents and queue order across write outcomes and drain times. The proposed correspondence allows row delivery times to vary.
 
 **Row lengths and write paths.** With IDs of at most eight digits, every
 row except the root row and `F0` has at most 29 bytes. The result row,

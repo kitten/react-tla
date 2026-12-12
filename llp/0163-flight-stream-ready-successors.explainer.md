@@ -146,8 +146,7 @@ Prose-only. Each enqueue appends the next item, so the enqueued values
 are `v1, ..., ve` in order. When the head wakes, the controller runs
 the whole chain in ordinal order before control returns. Close runs
 after the enqueue of `vn`. A full reader drain observes `v1, ..., vn`
-and then done (LLP 0094 B1). This holds for every dispatch order that
-obeys B1 and B2. If in such an order the wake comes before the first
+and then done (LLP 0094 B1). This is the proposed drain observation for dispatch orders obeying B1 and B2. If in such an order the wake comes before the first
 successor, between two successors or after `C`, the same argument
 applies. This is not a claim that each of these orders is reachable
 (B1).
@@ -436,9 +435,7 @@ LLP 0094 restricts its stream correspondence to schedules where a last
 queued model that clears the tail before it initializes either
 completes without another wait or finishes before the next dispatch on
 the handle. In `OSR` the only such model is a ready successor. B3 makes
-it complete without a wait inside the clearing step. So the proviso
-holds for every dispatch order that obeys B1 and B2, and LLP 0094 B1
-and the LLP 0093 B11 dependency-rank induction apply to this class.
+it complete without a wait inside the clearing step. This is the clearing case used to argue for the proviso under B1 and B2. The general transfer would use LLP 0094 B1 and the dependency-rank argument of LLP 0093 B11.
 
 With two items that can wait, the second could clear the tail and then
 stay BLOCKED. A later item or `C` would then take the fast path before
