@@ -3046,3 +3046,10 @@ The closure counts are unchanged.
 [R-104](rulings.md#r-104) records the checked bounds and named
 obstructions on rows 65, 66, 69 and 70. R-100, R-101 and R-102
 remain in force. The closure counts are unchanged.
+
+### Sequence and rejecting iterator dispositions
+
+[R-105](rulings.md#r-105) records the checked bounds and named
+obstructions for rows 67 and 68 and the four Ordinary Rejecting X
+cells. It preserves all Q63 observations and the two exact FAILs.
+Both closure counts stay unchanged.
