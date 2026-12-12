@@ -6749,20 +6749,15 @@ whose list waits at the parse. It is one group for all fields of `R`,
 and it counts no Promise result. The proposed Promise-group relation counts only the
 missing Blob uses and the waiting list uses of its own row, or the one
 waiting use of its whole result. The proposed list-group relation counts the missing Blob
-uses and the waiting inner list uses of its own row. A list waits
-exactly when a Blob of its subtree is missing at the parse of the
+uses and the waiting inner list uses of its own row. The intended list wait is exactly when a Blob of its subtree is missing at the parse of the
 list, where the subtree does not pass through a Promise. Short
-scalars and empty containers add no dependency. With a zero count a group completes in its
+scalars and empty containers add no dependency. The proposed release condition completes a zero-count group in its
 parse, in the fill of its row or in the call of the program at a
-subscription. Otherwise it completes in the dispatch of the row that
+subscription. For a nonzero count, the proposed release is in the dispatch of the row that
 removes its last dependency, a row at some `b` or, for the root, a late
-writer of the base input. Each holder row and each list is one
-dependency group, at every depth. A nested slot waits in the group of
+writer of the base input. The proposed grouping assigns one dependency group to each holder row and list at arbitrary depth. A nested slot waits in the group of
 its holder, and a list or a Promise is an independent chunk with its
-own group. Each new Blob, container, collection and Promise chunk is
-made once, in its own alias class. At the empty key a release sets the
-value of the handler before the chunk is initialized, so no listener
-receives a placeholder. The proposed long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
+own group. The proposed allocation invariant requires one chunk in its own alias class for each new Blob, container, collection and Promise. At the empty key the proposed release order requires setting the handler value before initializing its chunk, so listeners receive the final value. The proposed long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
 Its chunk is `INITIALIZED` before the parse of its holder, so a long
 text adds no dependency, and each long-text slot reserves one ID and
 two pending units. An `undefined` slot reserves nothing and adds no
@@ -6777,8 +6772,7 @@ reserves nothing and adds no dependency. It is kept at its field,
 array index, Map value or Promise result, with a SameValue value. A
 BigInt Map key or Set member also reserves nothing and adds no
 dependency, and each decoded Map and Set keeps the authored keys and
-members in the same order. A later position of a shared record or
-array reserves nothing and adds no dependency. In `MRAX` the first
+members in the same order. The proposed alias transfer for a later position of a shared record or array requires no new reservation or dependency. In `MRAX` the first
 home of a cross-holder node is in the root row, which precedes each
 Promise row that refers to it, and chunk 0 is `INITIALIZED` at each
 parse of such a Promise row. A later position of a shared Map or Set
@@ -6797,9 +6791,7 @@ of a shared Map or Set is reserved once and is `INITIALIZED` at its
 one marker, and the unit of each Promise has at most one dirty
 reference, to row 0. In `MRAMXD` each leaf is at one slot with the
 holder of its parent, is visited once and adds no dependency, and each
-long-text slot reserves one ID and two pending units. In `MRAMQXD`
-each shared Promise has one task, one ID and one pending unit, made at
-its first home, which is fixed by the input. The dirty references of
+long-text slot reserves one ID and two pending units. The proposed `MRAMQXD` invariant requires one task, one ID and one pending unit per shared Promise at its input-defined first home. The dirty references of
 the unit of each row are the IDs of the shared Promises that it
 records, with the ID 0 for a Promise row with a cross-holder position,
 as one ID or a Set, and they are never sent.

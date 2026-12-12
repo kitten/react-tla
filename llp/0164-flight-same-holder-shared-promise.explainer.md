@@ -31,9 +31,9 @@ of `MRF` at several nested slots of one holder. B1 fixes the class. B2
 gives the server walk: one task and one value reaction at the first
 visit, and the same `$@` reference at each later visit. B3 gives the
 ledger flag: a buffered dirty-reference set on the unit of the holder.
-B4 gives tokens, IDs, debt, order and framing. B5 gives the client
-decode under every admitted cut. B6 gives delivery per registration.
-B7 gives the observation and completed agreement. B8 keeps
+B4 gives tokens, IDs, debt, order and framing. B5 describes the proposed decode correspondence across admitted cuts.
+B6 outlines the delivery obligation per registration. B7 specifies
+the comparison of completed observations. B8 keeps
 reachability and liveness apart. B9 gives the limits. B10 adds the
 leaves of LLP 0159 B20–B26 (`MRQD`). B11 admits a shared Promise with
 its first home in the root row and other positions in the rows of
