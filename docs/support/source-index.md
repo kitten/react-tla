@@ -1090,3 +1090,11 @@
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:933@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitEffects.js#L933)
 
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:995@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitEffects.js#L995)
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1169@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L1169)
+
+- `Source packages/react/src/ReactTransitionType.js:19@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactTransitionType.js#L19)
+
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:2181@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L2181)
+
+- `Source packages/react/src/ReactStartTransition.js:120@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactStartTransition.js#L120)

@@ -32,14 +32,14 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `PureComponent` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 0311#b1 0311#b2 0311#b3 0311#b4 0311#b5 0311#b6 0312#b1 0312#b2 0312#b3 0312#b4 0312#b5 0312#b6 0312#b7 0314#b1 0314#b2 0314#b3 0314#b4 0314#b5 0313#b1 0313#b2 | Class boundary behavior and the bounded class queue, lifecycle and commit profiles. Pure shallow comparison is checked for props and state. R-131 through R-133 record the related profile limits. | [R-130](rulings.md#r-130) |
 | `StrictMode` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0024#b1 0024#b2 0024#b3 | Development replay and effect ordering. Production has ordinary lifecycle. | — |
 | `Suspense` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b2 0020#b4 0020#b5 0076#b4 | Fallback, retained primary, retries and selected hydration. | — |
-| `ViewTransition` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
+| `ViewTransition` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0323#b1 0323#b2 0323#b3 | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | [R-144](rulings.md#r-144) |
 | `__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | I, C, F, D, P, TD, TP, FB | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
-| `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
+| `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](rulings.md#r-143) |
 | `__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | SD, SP, S, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
 | `act` | C, F, D, TD, FB | 0320#b1 0320#b2 | Nested, properly awaited queue draining in the checked dev fixture. | [R-141](rulings.md#r-141) |
 | `addToLedger` | SD, SP | 0112#b11 0112#b15 | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | [R-123](rulings.md#r-123) |
-| `addTransitionType` | I, C, F, D, P, TD, TP, FB | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
-| `c` | FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
+| `addTransitionType` | I, C, F, D, P, TD, TP, FB | 0323#b1 | Duplicate type suppression in a checked transition with DOM publication. | [R-144](rulings.md#r-144) |
+| `c` | FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](rulings.md#r-143) |
 | `cache` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Function result and error caching by argument identity in the request remain open. | [R-122](rulings.md#r-122) |
 | `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache lifetime and cancellation signal behavior remain open. | [R-122](rulings.md#r-122) |
 | `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 | Modeled Promise captures declare the owner edge and deliver the captured total. Other ledger kinds and inputs remain open. | [R-123](rulings.md#r-123) |
@@ -71,12 +71,12 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-122](rulings.md#r-122) |
 | `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | SuspenseList reveal order and tail handling remain open. | [R-122](rulings.md#r-122) |
 | `unstable_TracingMarker` | I, C, F, FB | — | Transition tracing and markers remain open. | [R-122](rulings.md#r-122) |
-| `unstable_ViewTransition` | FB, FS | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
-| `unstable_addTransitionType` | FB | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
+| `unstable_ViewTransition` | FB, FS | 0323#b1 0323#b2 0323#b3 | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | [R-144](rulings.md#r-144) |
+| `unstable_addTransitionType` | FB | 0323#b1 | Duplicate type suppression in a checked transition with DOM publication. | [R-144](rulings.md#r-144) |
 | `unstable_getCacheForType` | I, C, F, D, P, SD, SP, FB | — | Dispatcher-scoped cache lookup by resource factory remains open. | [R-122](rulings.md#r-122) |
-| `unstable_startGestureTransition` | C, D, P | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
+| `unstable_startGestureTransition` | C, D, P | 0013#b7 0323#b4 | No-work admission, invalid timeline rejection and the separate gesture-lane scheduling profile. Animated gesture commits remain open. | [R-144](rulings.md#r-144) |
 | `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | — | Cache refresh and invalidation behavior remain open. | [R-122](rulings.md#r-122) |
-| `unstable_useMemoCache` | FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
+| `unstable_useMemoCache` | FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](rulings.md#r-143) |
 | `use` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0018#b1 0018#b2 0020#b1 0020#b3 0020#b5 | Nearest context read and suspension/resume seams. Usable discrimination, conditional reads and server dispatcher remain open. | [R-123](rulings.md#r-123) |
 | `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 | Serial client Actions and failures, plus server form invocation, permalink, postback, state reuse, form isolation and progress under weak fairness for two forms with one successful submission each. Public Node form correspondence remains open. | [R-107](rulings.md#r-107) |
 | `useCallback` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b1 | Callback identity reuse or replacement in selected dependency pairs. | [R-136](rulings.md#r-136) |

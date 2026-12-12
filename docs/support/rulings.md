@@ -1919,3 +1919,37 @@ variant. Development reports render, commit, passive work and
 post-commit order. Ordinary production only observes the passive
 work. The finite model does not establish timer attribution across
 nested profilers, interrupted work, or nested-update phase labels.
+
+## R-143
+
+Plan 14a, Q69. COMPILER CACHE. Everystate exhausted 151 primary,
+41 alternate and 8 zero-budget caller states. The primary permits
+two attempts with two rows of width two and two input values under
+the copy-on-write policy. The alternate uses three rows and one
+input value under the source's shared-cache flag. Six mutants were
+rejected. The observable copy-on-write word replays in all eight
+pin/release, mode and host variants through the actual
+`react/compiler-runtime` dispatcher. It checks that replacing a
+suspended attempt starts from committed rows. The shared flag is
+source/model evidence only. The ABI assumes a constant size per
+call position and compiler-provided paired writes. Dynamic sizes
+and hot reload are outside these profiles.
+
+## R-144
+
+Plan 14a, Q69. VIEW TRANSITION CAPTURE AND GESTURE ENTRY. Everystate
+exhausted 417 primary, 26 alternate and 10 zero-budget caller states.
+The primary permits two commits, two types and two host contents with
+gesture support. The alternate permits one commit with a different
+host content and gesture support off. Six mutants were rejected.
+A mock DOM host observes no capture on sync mount and two transitions
+with old/new host content, type deduplication and enter/exit delivery
+at the pin and release in both modes. A valid no-work gesture and
+null rejection replay in both pinned modes. React 19.3.1 lacks the
+gesture entry. A missing jsdom style adapter originally let the host
+error path settle the update without the captured callbacks. The
+fixture installs the window's computed-style implementation to
+exercise the intended host path. The regular gesture-lane wait and
+flush profile is still LLP 0013. Native/browser animation behavior,
+nested capture, and gesture timelines with animation-driven commits
+are outside these bounds.

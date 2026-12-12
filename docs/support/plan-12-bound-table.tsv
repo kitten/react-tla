@@ -42,6 +42,11 @@ tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract	0015#b6	tre
 tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped	0015#b7	tree/l0/commit-phase/TraceCommitPhase.cfg	tree/l0/commit-phase/TraceCommitPhase.cfg		R-127
 tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted	0015#b7	tree/l0/commit-phase/TraceCommitPhase.cfg	tree/l0/commit-phase/TraceCommitPhase.cfg		R-127
 tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted	0015#b7	tree/l0/commit-phase/TraceCommitPhase.cfg	tree/l0/commit-phase/TraceCommitPhase.cfg		R-127
+tree/l0/compiler-cache/CompilerCache.tla#RowsByCallPosition	0322#b1	tree/l0/compiler-cache/CompilerCache.alt.cfg, tree/l0/compiler-cache/CompilerCache.cfg	tree/l0/compiler-cache/CompilerCache.alt.cfg, tree/l0/compiler-cache/CompilerCache.cfg		R-143
+tree/l0/compiler-cache/CompilerCache.tla#CachePolicy	0322#b2	tree/l0/compiler-cache/CompilerCache.alt.cfg, tree/l0/compiler-cache/CompilerCache.cfg	tree/l0/compiler-cache/CompilerCache.alt.cfg, tree/l0/compiler-cache/CompilerCache.cfg		R-143
+tree/l0/compiler-cache/CompilerCache.tla#PairedWrites	0322#b3	tree/l0/compiler-cache/CompilerCache.alt.cfg, tree/l0/compiler-cache/CompilerCache.cfg	tree/l0/compiler-cache/CompilerCache.alt.cfg, tree/l0/compiler-cache/CompilerCache.cfg		R-143
+tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerProgress	0322#b4	tree/l0/compiler-cache/CompilerCacheCaller.cfg	tree/l0/compiler-cache/CompilerCacheCaller.cfg		R-143
+tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerCache	0322#b4	tree/l0/compiler-cache/CompilerCacheCaller.cfg	tree/l0/compiler-cache/CompilerCacheCaller.cfg		R-143
 tree/l0/context/Context.tla#readsNearest	0018#b1	tree/l0/context/Context.cfg	tree/l0/context/Context.cfg		R-127
 tree/l0/context/Context.tla#unchangedKeepsReading	0018#b2	tree/l0/context/Context.cfg	tree/l0/context/Context.cfg		R-127
 tree/l0/context/Context.tla#changedValueReachesConsumers	0018#b2	tree/l0/context/Context.cfg	tree/l0/context/Context.cfg		R-127
@@ -421,6 +426,12 @@ tree/l3/test/TestHostContract.tla#Settled	0072#b7	tree/l3/test/TestHostContract.
 tree/l3/test/TestHostContract.tla#Lifetime	0072#b2	tree/l3/test/TestHostContract.alt.cfg, tree/l3/test/TestHostContract.cfg	tree/l3/test/TestHostContract.alt.cfg, tree/l3/test/TestHostContract.cfg		R-127
 tree/l3/test/TestHostContract.tla#Window	0072#b6	tree/l3/test/TestHostContract.alt.cfg, tree/l3/test/TestHostContract.cfg	tree/l3/test/TestHostContract.alt.cfg, tree/l3/test/TestHostContract.cfg		R-127
 tree/l3/test/TraceTestHost.tla#NeverAccepted	0072#b5	tree/l3/test/TraceTestHost.trace.cfg	tree/l3/test/TraceTestHost.trace.cfg		R-129
+tree/l3/view-transition/ViewTransitionCommit.tla#TypeOrder	0323#b1	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg		R-144
+tree/l3/view-transition/ViewTransitionCommit.tla#PublishedCapture	0323#b2	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg		R-144
+tree/l3/view-transition/ViewTransitionCommit.tla#CallbackPhase	0323#b3	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg		R-144
+tree/l3/view-transition/ViewTransitionCommit.tla#GestureAdmission	0323#b4	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg	tree/l3/view-transition/ViewTransitionCommit.alt.cfg, tree/l3/view-transition/ViewTransitionCommit.cfg		R-144
+tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerProgress	0323#b5	tree/l3/view-transition/ViewTransitionCommitCaller.cfg	tree/l3/view-transition/ViewTransitionCommitCaller.cfg		R-144
+tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerOutcome	0323#b5	tree/l3/view-transition/ViewTransitionCommitCaller.cfg	tree/l3/view-transition/ViewTransitionCommitCaller.cfg		R-144
 tree/l4/fabric/FabricEventLaneCaller.tla#RequestAdmission	0304#b3	tree/l4/fabric/FabricEventLaneCaller.cfg	tree/l4/fabric/FabricEventLaneCaller.cfg		R-127
 tree/l4/fabric/FabricEventLaneCaller.tla#ServiceAvailable	0304#b3	tree/l4/fabric/FabricEventLaneCaller.cfg	tree/l4/fabric/FabricEventLaneCaller.cfg		R-127
 tree/l4/fabric/FabricEventQueue.tla#CoalesceAtNewestTarget	0305#b3	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg	tree/l4/fabric/FabricEventQueue.alt.cfg, tree/l4/fabric/FabricEventQueue.cfg		R-127

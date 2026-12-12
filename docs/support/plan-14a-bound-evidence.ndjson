@@ -1,6 +1,9 @@
 {"cfg":"tree/l0/children-traversal/ChildrenTraversal.alt.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversal.cfg","verdict":"pass","status":0,"generated":21,"distinct":9,"ruling":"R-134"}
 {"cfg":"tree/l0/children-traversal/ChildrenTraversalCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-134"}
+{"cfg":"tree/l0/compiler-cache/CompilerCache.alt.cfg","verdict":"pass","status":0,"generated":61,"distinct":41,"ruling":"R-143"}
+{"cfg":"tree/l0/compiler-cache/CompilerCache.cfg","verdict":"pass","status":0,"generated":175,"distinct":151,"ruling":"R-143"}
+{"cfg":"tree/l0/compiler-cache/CompilerCacheCaller.cfg","verdict":"pass","status":0,"generated":8,"distinct":8,"ruling":"R-143"}
 {"cfg":"tree/l0/fragment/FragmentNormalization.alt.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-135"}
 {"cfg":"tree/l0/fragment/FragmentNormalization.cfg","verdict":"pass","status":0,"generated":31,"distinct":11,"ruling":"R-135"}
 {"cfg":"tree/l0/fragment/FragmentNormalizationCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-135"}
@@ -16,6 +19,9 @@
 {"cfg":"tree/l1/profiler/ProfilerCommit.alt.cfg","verdict":"pass","status":0,"generated":13,"distinct":13,"ruling":"R-142"}
 {"cfg":"tree/l1/profiler/ProfilerCommit.cfg","verdict":"pass","status":0,"generated":57,"distinct":49,"ruling":"R-142"}
 {"cfg":"tree/l1/profiler/ProfilerCommitCaller.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-142"}
+{"cfg":"tree/l3/view-transition/ViewTransitionCommit.alt.cfg","verdict":"pass","status":0,"generated":79,"distinct":26,"ruling":"R-144"}
+{"cfg":"tree/l3/view-transition/ViewTransitionCommit.cfg","verdict":"pass","status":0,"generated":1477,"distinct":417,"ruling":"R-144"}
+{"cfg":"tree/l3/view-transition/ViewTransitionCommitCaller.cfg","verdict":"pass","status":0,"generated":10,"distinct":10,"ruling":"R-144"}
 {"cfg":"tree/l4/use-id/UseId.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-140"}
 {"cfg":"tree/l4/use-id/UseId.cfg","verdict":"pass","status":0,"generated":343,"distinct":37,"ruling":"R-140"}
 {"cfg":"tree/l4/use-id/UseIdCaller.cfg","verdict":"pass","status":0,"generated":2,"distinct":2,"ruling":"R-140"}
