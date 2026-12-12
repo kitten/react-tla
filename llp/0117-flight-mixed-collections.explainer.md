@@ -16,7 +16,7 @@ with native Maps and Sets, including direct strong native Promise keys
 and members. An ordinary allocation may first be defined in a result or
 in a private collection outline. A Promise can first be discovered at
 either kind of position without giving its fulfillment an ordinary home.
-The constructor result is different from that outline. This is a scoped theorem at the React pin
+The constructor result is different from that outline. These cases describe a proposed correspondence at the React pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, not release parity.
 
 ## Behaviour
@@ -246,8 +246,8 @@ are not thenables. In particular neither repeated insertion roles nor
 settlement allocate a second result ID. The B and L charging proof
 likewise applies inside ordinary and private tasks.
 No other reservations or length header roles are reached in this profile.
-Thus each prefix's post-root reservations plus unused tokens equal the
-input inventory. This argument counts even IDs not observed by callers.
+The candidate accounting compares each prefix's post-root
+reservations plus unused tokens with the input inventory. This argument counts even IDs not observed by callers.
 
 The synchronous nested retry queues the private model before its
 constructor's containing model. Completion of each walk, not reservation
@@ -256,9 +256,8 @@ therefore follows one enumerated abstract walk, and the field/path tests
 apply before client service. Leaf definitions are fresh, queued before the
 first referring model even when that model is private, and not named by
 any earlier reader or handle. That model supplies a later nonempty byte
-for every zero-width binary definition. LLP 0100 now applies to the
-whole FIFO word under every partition, including empty callbacks and
-normal close. Neither admission nor the bound is based on a trial decode.
+for every zero-width binary definition. The proposed framing correspondence uses the LLP 0100 cases for the
+FIFO word, including empty callbacks and normal close. Neither admission nor the bound is based on a trial decode.
 
 ### Joint writer and retention certificate
 
@@ -321,10 +320,9 @@ recipe. A physical collection, ordinary shell, binary value or canonical strong
 handle extends an injective allocation map on authored keys only at
 its first construction, materialization or canonical chunk creation.
 A path retains that exact reference. Private list identity and first
-address are not observations. Matching by key between completing runs
-gives a bijection on visible references and preserves *destinations*,
-so both alias equality and inequality are preserved, including distinct
-equal-content keys, repeated occurrences of one handle, and distinct
+address are not observations. The proposed correspondence matches visible references by key and
+requires matching destinations. Its alias comparison includes distinct
+equal-content keys, repeated occurrences of one handle and distinct
 handles with equal outcomes. In scope are ordered collection positions
 (both Map components), ordinary slot presence and payload, and the
 successful results indexed by owner in the designated demand closure.
@@ -372,8 +370,9 @@ write. It can still complete and preserve the final observation, but
 fails the readiness check when the outlines and containing row are
 ready and the handle results are not. The finite model checks these
 cuts, not concrete framing, source reachability, all graphs or all
-demand patterns. The source induction supplies those bridges only
-within the stated scope.
+demand patterns. The source cases explain the proposed bridges beyond the finite
+profiles. R-093 records an admitted case where the completed comparison
+fails.
 
 ## Rulings
 

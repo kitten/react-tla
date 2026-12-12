@@ -1,5 +1,8 @@
 # Live derivation of the RootAccount ID-domain premise
 
+This records historical prover evidence. Its theorem statements and
+commands do not supply current Plan 9 coverage under Q69.
+
 Follow-up to [tla-ts 0.0.20 proof evaluation](runner-evaluation-tla-ts-proofs.md),
 "Follow-up: root accounting over a live H run". Base `52a40d0`. That
 record says that `RASpec` holds under `[]IDP`, and that `IDP` was

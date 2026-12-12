@@ -14,8 +14,8 @@ It has two parts:
 
 - **React part (B1–B4).** From the pinned Node stream config only. It
   says which entries make a host write at all, and so which entries can
-  sample `false`. It holds for every writable that meets the LLP 0135
-  host premises.
+  sample `false`. The proposed transfer applies the branch accounting under the
+LLP 0135 host premises.
 - **Node part (B5).** From the sealed Node v24.12.0 `writable.js`. For
   one flush with a given byte state, it shows that a plain Node writable
   that meets the host premises can put the first `false` on any entry
@@ -115,7 +115,8 @@ the chunks of entries `1..i`: the UTF-16 length of each string chunk,
 the UTF-8 length of each chunk and their order. It does not depend on
 any host result.
 
-**Lemma.** In one main flush, entry `j` samples `false` if and only if
+**Candidate characterization.** For one main flush, the proposed
+relation equates a `false` sample at entry `j` with the case where
 an in-loop write of some entry `i ≤ j` returned `false`. So the first
 `false` sample, if there is one, is on a write-bearing entry, and every
 entry before the first write-bearing entry samples `true` for every
@@ -237,8 +238,8 @@ sample.
 ## Model
 
 No TLA model. LLP 0135 `FlightFlushCut` lets the host take the view
-after any entry and return any result. That over-approximates B3. Its
-traces are not checked against this lemma.
+after any entry and return any result. That over-approximates the candidate in B3. Concrete realization of
+its traces remains open.
 
 ## Rulings
 

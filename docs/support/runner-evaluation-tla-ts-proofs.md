@@ -1,5 +1,8 @@
 # tla-ts 0.0.20 proof evaluation
 
+This records historical prover evidence. Its theorem statements and
+commands do not supply current Plan 9 coverage under Q69.
+
 Separate evaluation of the `tla-ts tlapm` prover in `tla-ts@0.0.20`,
 authorized by Phil. The baseline is the pinned `tla-ts@0.0.10` at
 `8a1611d`. The root-wake blocker is recorded at `cf7c71f` and `ea92764`

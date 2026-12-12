@@ -316,7 +316,7 @@ The runner pins everystate 0.4.7, tla-ts 0.0.20, and the exact
 tla-ts 0.0.10 legacy alias. The native everystate CLI is the default
 for configured model checks and the tla-ts 0.0.10 CLI is the
 `REACT_TLA_ENGINE=legacy` path. `TLA_CHECKER` can override the CLI.
-Proof mode defaults to tla-ts 0.0.20. The generated TypeScript models
+In this pre-Q69 evaluation, proof mode defaulted to tla-ts 0.0.20. The generated TypeScript models
 still use the 0.0.10 compiler: 0.0.20 rejects three of nine and emits
 different modules for the other six. This is a compiler compatibility
 finding, separate from model checker and proof verdicts.
