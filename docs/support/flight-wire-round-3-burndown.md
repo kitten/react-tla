@@ -2934,3 +2934,15 @@ distinct states, and caught all five named faults. A missing-slot
 callback completes the program while leaving the authored result
 unpaid. The omitted-E case remains source-derived. Mixed and
 stream correspondence remain open. No tally change.
+
+### Q69 B12 passive application and renderer service
+
+[LLP 0289](../../llp/0289-flight-single-shot-render-callbacks.explainer.md#rulings)
+checks each B12 ordinal separately with a passive observer and the
+production renderer in the same run. The audit reproduced 36 replays,
+9,336 zero-yield and 22,194 mixed distinct states, and four faults.
+Every run issues the full call list, preserves the reserved and fresh
+surplus shapes, and commits the frozen capture. React coverage is
+aggregate. The individual registration correspondence uses LLP 0254.
+Row 67 remains open for broader writers, delivery and demand programs,
+and rejecting or stopped obligations. No tally change.
