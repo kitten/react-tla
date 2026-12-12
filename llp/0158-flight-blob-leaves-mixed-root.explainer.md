@@ -1134,8 +1134,7 @@ B15 adds no other premise.
    different `new Date` steps, so different objects. Each client Date
    is different from each client Blob, from the authored Date and from
    every other decoded node. The authored Dates are singly held (input
-   item 2). So the decoded partition of the Dates is the authored one,
-   in every completed schedule. Equal epochs are not an alias test. A
+   item 2). The proposed comparison would preserve the authored Date partition across completed schedules. Equal epochs are not an alias test. A
    surplus outcome and the terminal hold no Date (input item 1,
    LLP 0155 B5).
 7. **Normal close and late EOF.** The server closes only after every
@@ -1553,9 +1552,7 @@ B16 adds no other premise.
    `u`, so one client Date. Different sites give different `new Date`
    steps, so different objects. Each client Date is different from
    each client Blob, from the authored Date and from every other
-   decoded node. The authored Dates are singly held (input item 2). So
-   the decoded partition of the Dates is the authored one, in every
-   completed schedule. Equal epochs are not an alias test.
+   decoded node. The authored Dates are singly held (input item 2). The proposed comparison would preserve the authored Date partition across completed schedules. Equal epochs are not an alias test.
 8. **Observation, agreement and liveness.** The observation of B7 for
    `MB1U` is extended at each Date site by a native Date of the client
    realm with the authored time value, at the same own key or index.
@@ -1943,9 +1940,7 @@ disjoint from `MB1YUT`. B17 does not replace B15 or B16.
    `new Date` steps, in different parses or at different slots of one
    parse, so different objects. Each client Date is different from
    each client Blob, from the authored Date and from every other
-   decoded node. The authored Dates are singly held (input item 2). So
-   the decoded partition of the Dates is the authored one, in every
-   completed schedule. Equal epochs are not an alias test. A surplus
+   decoded node. The authored Dates are singly held (input item 2). The proposed comparison would preserve the authored Date partition across completed schedules. Equal epochs are not an alias test. A surplus
    result holds no Date (B16 client item 7).
 7. **Observation, agreement and liveness.** The observation of B7 for
    `MB1YU` is extended at each Date site by a native Date of the

@@ -4307,8 +4307,7 @@ and the walk of the list makes this visit and its charge, as for any
 pair value (B13, B16). Apart from the one `toJSON` call, which uses
 only unmodified built-ins and changes no state that the walk reads,
 this is the walk, charge and JSON value of an authored `null` at the
-same slot (B19). Thus a nested invalid Date gives the same word as
-`null` at that slot, under every schedule and cut.
+same slot (B19). These local walk cases explain the proposed word correspondence between a nested invalid Date and `null` at that slot across schedules and cuts.
 
 **Whole Promise result (W4).** As in W4 of B26, the Promise task has
 the Promise as its model, and the native reaction replaces the model
