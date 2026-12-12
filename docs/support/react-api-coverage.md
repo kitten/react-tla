@@ -37,64 +37,64 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](rulings.md#r-143) |
 | `__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | SD, SP, S, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
 | `act` | C, F, D, TD, FB | 0320#b1 0320#b2 | Nested, properly awaited queue draining in the checked dev fixture. | [R-141](rulings.md#r-141) |
-| `addToLedger` | SD, SP | 0112#b11 0112#b15 | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | [R-123](rulings.md#r-123) |
+| `addToLedger` | SD, SP | 0112#b11 0112#b15 | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | [R-154](rulings.md#r-154) |
 | `addTransitionType` | I, C, F, D, P, TD, TP, FB | 0323#b1 | Duplicate type suppression in a checked transition with DOM publication. | [R-144](rulings.md#r-144) |
 | `c` | FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](rulings.md#r-143) |
-| `cache` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Function result and error caching by argument identity in the request remain open. | [R-122](rulings.md#r-122) |
-| `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache lifetime and cancellation signal behavior remain open. | [R-122](rulings.md#r-122) |
-| `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 | Modeled Promise captures declare the owner edge and deliver the captured total. Other ledger kinds and inputs remain open. | [R-123](rulings.md#r-123) |
-| `captureOwnerStack` | C, F, D, SD, TD, S, FB, FS | — | Development owner-stack capture belongs to Plan 14. | [R-124](rulings.md#r-124) |
+| `cache` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Function result and error caching by argument identity in the request remain open. | [R-154](rulings.md#r-154) |
+| `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache lifetime and cancellation signal behavior remain open. | [R-154](rulings.md#r-154) |
+| `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 | Modeled Promise captures declare the owner edge and deliver the captured total. Other ledger kinds and inputs remain open. | [R-154](rulings.md#r-154) |
+| `captureOwnerStack` | C, F, D, SD, TD, S, FB, FS | — | Development owner-stack capture remains uncovered. | [R-154](rulings.md#r-154) |
 | `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b2 | Ordinary prop, key, children and ref overrides on a single element. | [R-147](rulings.md#r-147) |
-| `createBitLedger` | SD, SP | 0112#b15 | One-bit-ledger capture across the modeled task reuse. General construction and aggregation remain open. | [R-123](rulings.md#r-123) |
-| `createContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-123](rulings.md#r-123) |
+| `createBitLedger` | SD, SP | 0112#b15 | One-bit-ledger capture across the modeled task reuse. General construction and aggregation remain open. | [R-154](rulings.md#r-154) |
+| `createContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-154](rulings.md#r-154) |
 | `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b1 | Key and child precedence in ordinary element records. Default props and other input shapes remain open. | [R-147](rulings.md#r-147) |
-| `createMaskLedger` | SD, SP | — | Mask aggregation remains open. | [R-122](rulings.md#r-122) |
-| `createMaxLedger` | SD, SP | — | Maximum aggregation remains open. | [R-122](rulings.md#r-122) |
-| `createMinLedger` | SD, SP | — | Minimum aggregation remains open. | [R-122](rulings.md#r-122) |
-| `createRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-123](rulings.md#r-123) |
-| `createSetLedger` | SD, SP | — | Set aggregation remains open. | [R-122](rulings.md#r-122) |
-| `experimental_taintObjectReference` | SD, SP | — | Object-identity taint lifetime and serialization rejection remain open. | [R-122](rulings.md#r-122) |
-| `experimental_taintUniqueValue` | SD, SP | — | Value taint lifetime and serialization rejection remain open. | [R-122](rulings.md#r-122) |
+| `createMaskLedger` | SD, SP | — | Mask aggregation remains open. | [R-154](rulings.md#r-154) |
+| `createMaxLedger` | SD, SP | — | Maximum aggregation remains open. | [R-154](rulings.md#r-154) |
+| `createMinLedger` | SD, SP | — | Minimum aggregation remains open. | [R-154](rulings.md#r-154) |
+| `createRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-154](rulings.md#r-154) |
+| `createSetLedger` | SD, SP | — | Set aggregation remains open. | [R-154](rulings.md#r-154) |
+| `experimental_taintObjectReference` | SD, SP | — | Object-identity taint lifetime and serialization rejection remain open. | [R-154](rulings.md#r-154) |
+| `experimental_taintUniqueValue` | SD, SP | — | Value taint lifetime and serialization rejection remain open. | [R-154](rulings.md#r-154) |
 | `experimental_useEffectEvent` | FB | 0318#b1 0318#b2 0318#b3 | FB alias of the checked client Effect Event entry. Runtime evidence is from the OSS build. | [R-137](rulings.md#r-137) |
-| `experimental_useOptimistic` | D, P | 0021#b3 | Alias shares optimistic rebase. Development warning remains open. | [R-123](rulings.md#r-123) |
-| `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 | Ref attachment seam. Ref forwarding invocation and wrapper semantics remain open. | [R-123](rulings.md#r-123) |
+| `experimental_useOptimistic` | D, P | 0021#b3 | Alias shares optimistic rebase. Development warning remains open. | [R-154](rulings.md#r-154) |
+| `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 | Ref attachment seam. Ref forwarding invocation and wrapper semantics remain open. | [R-154](rulings.md#r-154) |
 | `isValidElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b3 | Constructor brand versus a plain lookalike. | [R-147](rulings.md#r-147) |
 | `jsx` | FB | 0326#b1 | Client runtime key precedence replay. FB alias inventory is source-only. | [R-147](rulings.md#r-147) |
 | `jsxDEV` | FB | 0326#b1 | Client development entry replay. FB alias inventory is source-only. | [R-147](rulings.md#r-147) |
 | `jsxs` | FB | 0326#b1 | Client static child is observed through the runtime. FB alias inventory is source-only. | [R-147](rulings.md#r-147) |
-| `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 | Suspense wait/reveal seam. Loader caching, resolution, rejection and wrapper shape remain open. | [R-123](rulings.md#r-123) |
+| `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 | Suspense wait/reveal seam. Loader caching, resolution, rejection and wrapper shape remain open. | [R-154](rulings.md#r-154) |
 | `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b2 | Shallow/custom comparator, ref and selected state work in ordinary render pairs. | [R-136](rulings.md#r-136) |
-| `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics belong to Plan 14. | [R-122](rulings.md#r-122) |
-| `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 | Client transition scope and overlapping async Actions. Server dispatch semantics remain open. | [R-123](rulings.md#r-123) |
+| `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics remain uncovered. | [R-154](rulings.md#r-154) |
+| `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 | Client transition scope and overlapping async Actions. Server dispatch semantics remain open. | [R-154](rulings.md#r-154) |
 | `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. Coordinated reveal is checked in the pair fixture. | — |
-| `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-122](rulings.md#r-122) |
-| `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-122](rulings.md#r-122) |
-| `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | SuspenseList reveal order and tail handling remain open. | [R-122](rulings.md#r-122) |
-| `unstable_TracingMarker` | I, C, F, FB | — | Transition tracing and markers remain open. | [R-122](rulings.md#r-122) |
+| `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-154](rulings.md#r-154) |
+| `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-154](rulings.md#r-154) |
+| `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | SuspenseList reveal order and tail handling remain open. | [R-154](rulings.md#r-154) |
+| `unstable_TracingMarker` | I, C, F, FB | — | Transition tracing and markers remain open. | [R-154](rulings.md#r-154) |
 | `unstable_ViewTransition` | FB, FS | 0323#b1 0323#b2 0323#b3 | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | [R-144](rulings.md#r-144) |
 | `unstable_addTransitionType` | FB | 0323#b1 | Duplicate type suppression in a checked transition with DOM publication. | [R-144](rulings.md#r-144) |
-| `unstable_getCacheForType` | I, C, F, D, P, SD, SP, FB | — | Dispatcher-scoped cache lookup by resource factory remains open. | [R-122](rulings.md#r-122) |
+| `unstable_getCacheForType` | I, C, F, D, P, SD, SP, FB | — | Dispatcher-scoped cache lookup by resource factory remains open. | [R-154](rulings.md#r-154) |
 | `unstable_startGestureTransition` | C, D, P | 0013#b7 0323#b4 | No-work admission, invalid timeline rejection and the separate gesture-lane scheduling profile. Animated gesture commits remain open. | [R-144](rulings.md#r-144) |
-| `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | — | Cache refresh and invalidation behavior remain open. | [R-122](rulings.md#r-122) |
+| `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | — | Cache refresh and invalidation behavior remain open. | [R-154](rulings.md#r-154) |
 | `unstable_useMemoCache` | FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](rulings.md#r-143) |
-| `use` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0018#b1 0018#b2 0020#b1 0020#b3 0020#b5 | Nearest context read and suspension/resume seams. Usable discrimination, conditional reads and server dispatcher remain open. | [R-123](rulings.md#r-123) |
+| `use` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0018#b1 0018#b2 0020#b1 0020#b3 0020#b5 | Nearest context read and suspension/resume seams. Usable discrimination, conditional reads and server dispatcher remain open. | [R-154](rulings.md#r-154) |
 | `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 | Serial client Actions and failures, plus server form invocation, permalink, postback, state reuse, form isolation and progress under weak fairness for two forms with one successful submission each. Public Node form correspondence remains open. | [R-107](rulings.md#r-107) |
 | `useCallback` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b1 | Callback identity reuse or replacement in selected dependency pairs. | [R-136](rulings.md#r-136) |
-| `useContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-123](rulings.md#r-123) |
-| `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Hook debug labels and deferred formatting belong to Plan 14. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
+| `useContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-154](rulings.md#r-154) |
+| `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Hook debug labels and deferred formatting remain uncovered. DevTools integration belongs to Plan 15. | [R-154](rulings.md#r-154) |
 | `useDeferredValue` | I, C, F, D, P, TD, TP, FB | 0021#b4 | Urgent publication with a stale deferred value. | — |
 | `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useEffectEvent` | I, C, F, D, P, TD, TP, FB | 0318#b1 0318#b2 0318#b3 | Mounted binding, render rejection and publication of the new body. | [R-137](rulings.md#r-137) |
 | `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 | Fizz Node hydration agreement, retention and separate client IDs in two-position profiles. Other dispatchers remain open. | [R-140](rulings.md#r-140) |
 | `useImperativeHandle` | I, C, F, D, P, TD, TP, FB | 0017#b5 | Handle replacement while attached. | — |
-| `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 | Optional insertion callback marker in mutation before layout setup. Hook dependencies, cleanup and ref timing remain open. | [R-123](rulings.md#r-123) |
+| `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 | Optional insertion callback marker in mutation before layout setup. Hook dependencies, cleanup and ref timing remain open. | [R-154](rulings.md#r-154) |
 | `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useMemo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b1 | Computed value reuse or replacement in selected dependency pairs. | [R-136](rulings.md#r-136) |
 | `useOptimistic` | I, C, F, D, P, TD, TP, FB | 0021#b3 | Optimistic folding and rebase over updated base. | — |
-| `useReducer` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-123](rulings.md#r-123) |
-| `useRef` | I, C, F, D, P, TD, TP, FB | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-123](rulings.md#r-123) |
-| `useState` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-123](rulings.md#r-123) |
-| `useSyncExternalStore` | I, C, F, D, P, TD, TP, FB | 0019#b1 0019#b2 0019#b3 0019#b4 0019#b5 | Snapshot subscription and commit review. Server snapshot semantics remain open. | [R-123](rulings.md#r-123) |
+| `useReducer` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](rulings.md#r-154) |
+| `useRef` | I, C, F, D, P, TD, TP, FB | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-154](rulings.md#r-154) |
+| `useState` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](rulings.md#r-154) |
+| `useSyncExternalStore` | I, C, F, D, P, TD, TP, FB | 0019#b1 0019#b2 0019#b3 0019#b4 0019#b5 | Snapshot subscription and commit review. Server snapshot semantics remain open. | [R-154](rulings.md#r-154) |
 | `useTransition` | I, C, F, D, P, TD, TP, FB | 0021#b1 0021#b2 | Scoped update marking and pending completion. | — |
 | `version` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
 

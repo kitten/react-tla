@@ -60,15 +60,15 @@ export async function observeElementRecord({source, mode}) {
   ];
   const staticChild = jsxs('span', {...props, children: ['config']}, 'arg');
   assert.deepEqual(staticChild.props.children, ['config']);
-  shapes.push(['jsxArgument', {...staticChild, props: {...staticChild.props, children: staticChild.props.children[0]}}]);
+  shapes.push(['jsxArgument', staticChild, true]);
   if (mode === 'development') shapes.push(['jsxArgument', jsxDEV('span', {...props}, 'arg', false)]);
   else assert.equal(jsxDEV, undefined);
   const observations = [];
-  for (const [name, element] of shapes) {
+  for (const [name, element, staticChildren] of shapes) {
     const valid = isValidElement(element);
     assert.ok(!Object.keys(element.props).includes('key'));
     const {type, key, props: {label, ref: observedRef, children}} = element;
-    const fields = [type, key, label, observedRef === ref ? 'first' : observedRef === null ? 'null' : 'absent', children];
+    const fields = [type, key, label, observedRef === ref ? 'first' : observedRef === null ? 'null' : 'absent', staticChildren ? children[0] : children];
     assert.ok(await accepts(name, fields, valid), `Element record trace rejected: ${JSON.stringify({name, fields, valid})}`);
     assert.equal(await accepts(name, fields, !valid), false);
     observations.push({name, fields, valid});

@@ -93537,6 +93537,94 @@
       ]
     },
     {
+      "id": "core-api/element-record/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "create",
+          "fields": [
+            "span",
+            "7",
+            "keep",
+            "first",
+            "argument"
+          ],
+          "valid": true
+        },
+        {
+          "name": "jsxKey",
+          "fields": [
+            "span",
+            "spread",
+            "keep",
+            "first",
+            "config"
+          ],
+          "valid": true
+        },
+        {
+          "name": "jsxArgument",
+          "fields": [
+            "span",
+            "arg",
+            "keep",
+            "first",
+            "config"
+          ],
+          "valid": true
+        },
+        {
+          "name": "clone",
+          "fields": [
+            "span",
+            "new",
+            "changed",
+            "first",
+            "replacement"
+          ],
+          "valid": true
+        },
+        {
+          "name": "cloneNullRef",
+          "fields": [
+            "span",
+            "old",
+            "keep",
+            "null",
+            "original"
+          ],
+          "valid": true
+        },
+        {
+          "name": "ordinary",
+          "fields": [
+            "span",
+            "old",
+            "keep",
+            "first",
+            "original"
+          ],
+          "valid": false
+        },
+        {
+          "name": "jsxArgument",
+          "fields": [
+            "span",
+            "arg",
+            "keep",
+            "first",
+            "config"
+          ],
+          "valid": true
+        }
+      ]
+    },
+    {
       "id": "core-api/children/release/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -184754,6 +184842,94 @@
           "profile": "changed",
           "propsRendered": true,
           "stateRendered": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/element-record/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "create",
+          "fields": [
+            "span",
+            "7",
+            "keep",
+            "first",
+            "argument"
+          ],
+          "valid": true
+        },
+        {
+          "name": "jsxKey",
+          "fields": [
+            "span",
+            "spread",
+            "keep",
+            "first",
+            "config"
+          ],
+          "valid": true
+        },
+        {
+          "name": "jsxArgument",
+          "fields": [
+            "span",
+            "arg",
+            "keep",
+            "first",
+            "config"
+          ],
+          "valid": true
+        },
+        {
+          "name": "clone",
+          "fields": [
+            "span",
+            "new",
+            "changed",
+            "first",
+            "replacement"
+          ],
+          "valid": true
+        },
+        {
+          "name": "cloneNullRef",
+          "fields": [
+            "span",
+            "old",
+            "keep",
+            "null",
+            "original"
+          ],
+          "valid": true
+        },
+        {
+          "name": "ordinary",
+          "fields": [
+            "span",
+            "old",
+            "keep",
+            "first",
+            "original"
+          ],
+          "valid": false
+        },
+        {
+          "name": "jsxArgument",
+          "fields": [
+            "span",
+            "arg",
+            "keep",
+            "first",
+            "config"
+          ],
+          "valid": true
         }
       ]
     },

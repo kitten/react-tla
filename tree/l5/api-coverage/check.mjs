@@ -3,6 +3,7 @@ import {existsSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {loadLLPs, tlaRef} from '../../../scripts/llps.mjs';
 import {inventory} from './inventory.mjs';
+import {packageInventory} from './package-inventory.mjs';
 import {rendererInventory} from './renderer-inventory.mjs';
 
 const root = new URL('../../../', import.meta.url);
@@ -99,6 +100,32 @@ function checkRendererTables(llps, rulings) {
   return counts;
 }
 
+function checkPackageTable(llps, rulings) {
+  const pinned = packageInventory();
+  assert.deepEqual(pinned, JSON.parse(read('docs/support/react-package-inventory.json')),
+    'Pinned React package inventory drifted');
+  const pending = new Set(pinned.packages.map(pkg => pkg.name));
+  for (const line of read('docs/support/react-package-coverage.md').split('\n')) {
+    if (!line.startsWith('| `')) continue;
+    const [label, source, disposition, ...extra] = line.split('|').slice(1, -1).map(field => field.trim());
+    const name = /^`([^`]+)`$/.exec(label)?.[1];
+    assert.ok(pending.delete(name), `Unknown or duplicate package: ${label}`);
+    assert.ok(source && disposition && !extra.length, `Malformed package row: ${name}`);
+    const refs = [...disposition.matchAll(/\b(R-\d{3}|Q\d{2})\b/g)].map(match => match[1]);
+    for (const ref of refs) {
+      assert.ok(rulings.has(ref) || ['Q17', 'Q18', 'Q57', 'Q73'].includes(ref),
+        `Unknown package disposition: ${name} ${ref}`);
+    }
+    for (const [, rule] of disposition.matchAll(/\b(0\d{3})\b/g)) {
+      assert.ok(llps.has(rule), `Unknown LLP in package disposition: ${name} ${rule}`);
+    }
+    assert.ok(refs.length, `Missing ruling or decision for package: ${name}`);
+  }
+  assert.deepEqual([...pending], [], 'Missing package coverage rows');
+  return {packages: pinned.packages.length,
+    rollupEntries: pinned.packages.reduce((sum, pkg) => sum + pkg.rollupEntries.length, 0)};
+}
+
 export function checkApiCoverage() {
   const observed = inventory();
   for (const [build, fork] of Object.entries(buildForks)) {
@@ -141,7 +168,7 @@ export function checkApiCoverage() {
   assert.equal(expected.size, 0, `Missing API coverage rows: ${[...expected.keys()].join(', ')}`);
   return {runtime, indexRuntime: observed.index.length, flowTypes: observed.flowTypes.length,
     renderers: Object.keys(rendererRules).length, withRules, withRulings,
-    rendererApiRows: checkRendererTables(llps, rulings)};
+    rendererApiRows: checkRendererTables(llps, rulings), packageRows: checkPackageTable(llps, rulings)};
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

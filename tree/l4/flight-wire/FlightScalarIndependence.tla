@@ -36,10 +36,9 @@ Vals == {NullV} \cup {[k |-> k, c |-> c] : k \in CK, c \in Cont}
 Key0 == CHOOSE c \in Cont : TRUE
 
 \* Generators of the group of per-kind content permutations: one swap and
-\* one cycle per kind. The identity is also checked. A property kept by every
-\* generator is kept by every composition, so by every permutation.
-\* A renaming carries one content map per kind. LLP 0165 B6 checks every
-\* per-kind permutation in one step instead.
+\* one cycle per kind, together with the identity. A renaming carries one
+\* content map per kind. LLP 0165 B6 checks one separate finite permutation
+\* step. Extending that result across composed steps is an open obligation.
 Id == [c \in Cont |-> c]
 Swap == [c \in Cont |-> CASE c = 1 -> 2 [] c = 2 -> 1 [] OTHER -> c]
 Cycle == [c \in Cont |-> (c % NC) + 1]

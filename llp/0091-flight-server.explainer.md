@@ -22,9 +22,9 @@ this leaf. Debug rows are projected away.
 A render starts an open response with a root slot. Serialising a result
 can reserve a fresh result slot for an asynchronously available value.
 The fresh-slot step preserves every existing slot. Its reference can be
-sent before the value is available. Slots identify results. The
-interpretation of slots and their correspondence to references in payloads
-are prose-only in this model. The transition interface is described in B4.
+sent before the value is available. The check covers slot reservation and preservation. Correspondence
+between slots and the references in payloads remains open. B4 describes
+the transition interface.
 
 TLA tree/l4/flight-server/FlightServerContract.tla#RootedReservation
 

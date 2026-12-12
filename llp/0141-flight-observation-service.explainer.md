@@ -260,8 +260,9 @@ about list service, state stability, the write index or the latch.
 TLA tree/l4/flight-wire/FlightObservationService.tla#NativeContinuation
 
 The check covers J2 notification at the head of the queue in the fixed
-one-cell model. The host premises and their source correspondence are
-prose-only. A chunk is not a native promise. It is made by a plain
+one-cell model. The host premises below are assumptions. ECMAScript
+assimilation and its correspondence to those assumptions remain open.
+A chunk is not a native promise. It is made by a plain
 constructor, and its prototype is an object whose prototype is
 `Promise.prototype`
 (`Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`).

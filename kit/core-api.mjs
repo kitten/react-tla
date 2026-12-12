@@ -4,6 +4,7 @@ import {promisify} from 'node:util';
 
 const run = promisify(execFile);
 const cases = {
+  'element-record': ['l0/element-record', 'observeElementRecord'],
   children: ['l0/children-traversal', 'observeChildren'],
   fragment: ['l0/fragment', 'observeFragment'],
   'fragment-listeners': ['l3/fragment-refs', 'observeFragmentListeners', 'dom'],

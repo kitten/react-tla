@@ -74,6 +74,8 @@ const sections = { profiles, properties: [...properties.values()], rules, extra,
 
 function printBoundTable() {
   const ledgers = ['plan-12-bound-evidence.ndjson', 'plan-13-bound-evidence.ndjson', 'plan-14a-bound-evidence.ndjson', 'plan-14b-bound-evidence.ndjson'];
+  const rulings = new Set([...read(join(root, 'docs/support/rulings.md')).matchAll(/^## (R-\d+)\b/gm)]
+    .map(match => match[1]));
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
   known.add(identityProfile);
   known.add(registeredProfile);
@@ -85,10 +87,12 @@ function printBoundTable() {
     if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {
       throw Error(`Incomplete passing evidence: ${record.cfg}`);
     }
+    if (record.ruling && !rulings.has(record.ruling)) throw Error(`Unknown ruling: ${record.cfg} ${record.ruling}`);
     evidence.set(record.cfg, record);
   }
   for (const { cfg, traceTemplate } of profiles) {
     if (!traceTemplate && evidence.get(cfg)?.verdict !== 'pass') throw Error(`Missing exhaustion: ${cfg}`);
+    if (traceTemplate && evidence.get(cfg)?.verdict === 'pass') throw Error(`Trace template credited as exhaustion: ${cfg}`);
   }
   function addStandalone(cfg, module, configured, llps = []) {
     if (!evidence.has(cfg)) throw Error(`Missing standalone evidence: ${cfg}`);
@@ -130,6 +134,8 @@ function printBoundTable() {
       checked.length ? family :
         fixture.length ? 'R-129' : controls.length ? 'R-128: expected violation' : 'OPEN';
     if (disposition === 'OPEN') throw Error(`Unresolved property: ${property.id}`);
+    const ruling = /^R-\d+/.exec(disposition)?.[0];
+    if (ruling && !rulings.has(ruling)) throw Error(`Unknown disposition ruling: ${property.id} ${ruling}`);
     console.log([property.id, property.llps.join(', '), all.join(', '),
       [...checked, ...fixture].join(', '), controls.join(', '), disposition].join('\t'));
   }

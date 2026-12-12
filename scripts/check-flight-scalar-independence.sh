@@ -15,6 +15,7 @@ cp "$model.tla" "$model"Step.tla "$model"Step.cfg "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
 cp "$root/scripts/FlightScalarIndependence.wide.cfg" "$reports/wide.cfg"
+cp "$root/scripts/FlightScalarIndependence.collapse.cfg" "$reports/fault-collapse.cfg"
 cd "$reports"
 
 run() {
@@ -55,7 +56,8 @@ only witness-NoRepeatHit main none NoRepeatHit; run witness-NoRepeatHit NoRepeat
 only witness-NoMovingRename main none NoMovingRename; run witness-NoMovingRename NoMovingRename
 
 # Fault controls: each benign model fault is caught by its property.
-for spec in collapse:main:DistinguishPreserved keyorder:alt:Lockstep \
+run fault-collapse DistinguishPreserved
+for spec in keyorder:alt:Lockstep \
   peek:main:GuardsAgree epochalias:main:CompletedAgrees \
   lateplaceholder:main:CompletedAgrees dropone:main:ViolationPreserved; do
   IFS=: read -r fault base property <<EOS

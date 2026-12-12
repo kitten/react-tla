@@ -1993,3 +1993,95 @@ development, `jsxDEV` entries. The replay projects only ordinary
 key and ref inputs and a single host element. Arbitrary prop descriptors,
 special keys, multiple children, invalid element diagnostics and the
 server JSX dispatcher have no checked bound here.
+
+## R-148
+
+Plan 14b coordinator. Uncovered static-tool and compatibility surfaces
+under Q56. The compiler workspace package manifests separate the plugin,
+diagnostics adapter, runtime compatibility package, healthcheck CLI,
+editor integration, tool server, and fixture and development utilities.
+The React hook lint package has a separate Rollup entry. The compiler
+fixtures exercise the transform, including skipped memo cache work.
+LLP 0322 and R-143 exercise cache calls issued against the React runtime.
+They provide no oracle for transformed program equivalence, diagnostic
+output, or the compatibility runtime's pre-native helper behavior.
+The package coverage rows record the exact affected entries.
+
+## R-149
+
+Plan 14b coordinator. Uncovered test and inspection helpers under Q56.
+The pinned `JestReact.js` checks pending scheduler yields before matching
+the renderer's visible result. `ReactSuspenseTestUtils.js` swaps a dispatcher
+and retries on a thenable. The noop and test renderer implementation files
+also expose standalone inspection and driver operations. LLPs 0071 and
+0072 check host protocols and LLP 0320 checks its configured act scopes.
+These do not exercise the helper error, lookup, projection, serialization
+or mocked event behavior in the package coverage rows.
+
+## R-150
+
+Plan 14b coordinator. Uncovered alternate hosts and platform adapters
+under Q56. The pinned ART host config issues vector drawing operations
+covered by its own tests. The markup server links Flight decode to Fizz
+and has explicit HTML-only rejection paths. The Facebook DOM server
+provides its own stream pull and finish interface. The native and
+postTask Scheduler entry points delegate to different host schedulers.
+The shared helpers and environment adapters have consumer-side evidence
+only. The package map records the admitted common projections and the
+uncovered platform-specific behavior. React Native Paper remains excluded
+under Q17 and bundler resolution remains excluded under Q18/Q73.
+
+## R-151
+
+Plan 14b coordinator. Uncovered element inspection, refresh and resource
+cache behavior under Q56. At the pin, `ReactIs.js` branches separately
+on an outer element or portal brand, a reserved symbol type, and wrapper
+type markers. The package tests cover these branches. LLP 0326 checks the
+public React brand projection over its fixture records. `ReactFreshRuntime.js`
+compares family and hook signatures before updating or remounting a type,
+with integration cases in `ReactFreshIntegration-test.js`.
+`ReactCacheOld.js` uses a package-wide LRU with resource read and preload,
+with eviction tests in `ReactCacheOld-test.internal.js`. These are uncovered
+runtime surfaces and receive no credit through the element, reconciliation,
+Suspense or server cache profiles.
+
+## R-152
+
+Plan 14b coordinator. Uncovered selector and compatibility shim behavior
+under Q56. At the pin, `useSubscription.js` calls the shim with the provided
+subscription pair. The fallback client uses its own effect checks and the
+fallback server reads a snapshot directly. The selector package tracks the
+last input and selection inside the memoized getter closure. It may retain
+selection identity across a changed input and the first call after a
+selector change. The native, shared and server tests exercise distinct
+branches. LLPs 0019 and 0043 check the core hook and its render composition.
+The fallback and selector branches remain uncovered.
+
+## R-153
+
+Plan 14b coordinator. Final Q69 disposition of the finite profiles in
+R-103–R-107. The [Flight recheck](plan-14b-flight-review.md) names each
+landed profile, its premise and the separate correspondence left for end
+review. No claimed cutoff extends those profiles. R-104 Row 70 stays open
+under R-100. The pinned public Node reader can transfer a buffer that
+still has retained views, and no admitted check establishes the exclusive
+storage premise and both actual default drains. Archive evidence earns
+no landed Row 70 credit. Existing enrolled failures retain their rulings.
+
+## R-154
+
+Plan 14b coordinator. Residual core runtime coverage at the pin under
+Q56. The [API table](react-api-coverage.md) distinguishes the checked
+projections from the uncovered facets. `ReactCacheClient.js` and
+`ReactCacheServer.js` select different dispatch behavior. The request
+cache in `ReactCacheImpl.js` follows argument identities and stores
+returned values or exceptions. `ReactLedgers.js` implements the distinct
+aggregate domains. `ReactTaint.js` and the taint registry track references
+or unique values outside the checked Flight grammar. The development
+debug path uses `ReactOwnerStack.js` and the hook dispatcher. The ref and
+lazy wrapper files own allocation, invocation and loader status beyond
+the attachment and suspension contracts. The corresponding reconciler
+Scope, SuspenseList, LegacyHidden, cache and transition-tracing paths use
+forks and lifecycle state outside the configured tree. Their uncovered
+facets receive no additional model credit. Code using debug labels for
+inspection stays under Q57.
