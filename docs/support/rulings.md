@@ -1688,3 +1688,25 @@ runner establishes a witness, not an invariant. Expected negative
 controls and the existing strict report allowances retain their
 respective verdicts. No cutoff is claimed for longer words, unseen host
 schedules or other inputs.
+
+## R-130
+
+Plan 13, Q69. The class queue and updater run with a three-request
+primary alphabet (merge, functional append and force) and a two-request
+alternate (also internal replacement and a nullish result). Both cover
+two eligibility classes, an optional callback on each request, and
+discard or publication. Everystate exhausted 312,937 primary states,
+17,161 alternate states and 11 fixed-caller states. The fixed caller
+uses a zero explorer budget and checks the intermediate synchronous
+result before rebase. Eight isolated model mutants were rejected.
+
+Pinned and release class traces check the merge, functional append,
+nullish result, internal replacement, force and interruption programs
+with mutation and persistence hosts in development and production.
+The callback replay rejects a duplicated callback history. An initial
+fixture used the mock scheduler's paint boundary and allowed both
+commits to drain in one observation. The harness now drains synchronous
+work separately from the scheduled deferred task. This was a fixture
+boundary error. The exhaustive profiles use stable props, one visible
+instance and simple field payloads. They give no cutoff for longer
+histories, hidden callbacks or changing props across a pending rebase.

@@ -1,0 +1,106 @@
+# Class update queue and callbacks
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React class components at the pinned reconciler build
+**Date:** 2026-12-12
+
+## Intent and status
+
+Class updates reuse the publication contract from LLP 0010. The
+payload operator and callback obligations are the class-specific
+parts. The model covers a visible mounted instance with stable
+props during the priority-rebase word. The class lifecycle branch
+checks how a render supplies new props and consumes the force flag.
+
+## Behaviour
+
+### B1: Rebase the selected requests in insertion order
+
+A render saves the state before its first skipped request. Later
+processed requests stay in the replay suffix and run again when the
+earlier request becomes eligible. A discarded attempt leaves the
+published state and all outstanding requests available. The candidate
+state equals the state produced by the existing queue contract's
+ordered fold of acknowledged and newly eligible requests.
+
+TLA tree/l0/class-queue/ClassQueue.tla#CandidateMatches
+
+### B2: Carry force requests without a state write
+
+An applied force request sets the force flag for that attempt and
+leaves state intact. An already processed force request in a replay
+suffix still sets the flag when it is read again. A skipped force
+request has no effect on the current attempt.
+
+TLA tree/l0/class-queue/ClassQueue.tla#ForceMatches
+
+### B3: Retire callbacks at the commit that selects their requests
+
+A selected request with a callback carries that obligation into
+layout, in queue visitation order. A replay clone cannot add the
+callback again. Discard leaves the obligation associated with its
+original request. A layout flush accounts for the pending callbacks
+once, even if the render decision is a bailout.
+
+TLA tree/l0/class-queue/ClassQueue.tla#CallbackPlan
+TLA tree/l0/class-queue/ClassQueue.tla#CallbackDelivery
+
+### B4: Publish the merged or replaced state at commit
+
+An object payload merges its own fields. A function payload consumes
+the accumulating state and next props, with the same merge rule. A
+nullish partial result preserves state. An internal replacement payload
+supplies the whole next state. The example alphabet checks an object
+field, a functional append with stable props, replacement, a nullish
+result and a force request. Publication retains the common queue
+contract's ordered result. Prepare and discard leave it intact.
+
+TLA tree/l0/class-queue/ClassQueue.tla#PublicationMatches
+
+### B5: Import the class actions with a caller-owned word
+
+The fixed caller submits a deferred functional update and a
+synchronous merge, discards an attempt, publishes the synchronous
+selection, and replays both through completion. It checks intermediate
+state and callback order with the explorer budget at zero.
+
+TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerProgress
+TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerObservesRebase
+
+## Sources
+
+- COMMENTED B1 and B3, Source ReactFiberClassUpdateQueue.js:12@f732f2ad70f3
+  and Source ReactFiberClassUpdateQueue.js:593@f732f2ad70f3.
+- TESTED B1 and B5, Test ReactIncrementalUpdates-test.js "when rebasing, does not exclude updates that were already committed, regardless of priority (classes)".
+- TESTED B3, Test ReactClassSetStateCallback-test.js "regression: setState callback (2nd arg) should only fire once, even after a rebase".
+- COMMENTED B2 and B4, Source ReactBaseClasses.js:54@f732f2ad70f3
+  and Source ReactFiberClassUpdateQueue.js:386@f732f2ad70f3.
+- The [pinned reading](../docs/support/plan-13-class-components.md) indexes the implementation and test paths.
+
+## Invariants
+
+- INV-UPDATES and INV-RESUME are checked at candidate construction with unchanged outstanding requests across discard. TLA tree/l0/class-queue/ClassQueue.tla#CandidateMatches
+- INV-ATOMIC applies to the publication of the class state. TLA tree/l0/class-queue/ClassQueue.tla#PublicationMatches
+- INV-EFFECTS applies to the partition of owed and delivered callbacks. TLA tree/l0/class-queue/ClassQueue.tla#CallbackDelivery
+
+## Model
+
+`ClassPayload` defines the payload operation. `ClassQueue` instantiates
+`UpdateQueueContract` and scans its own saved state and replay suffix.
+The class scanner separately computes the candidate state, deferred
+suffix, force flag and callback batch. The contract and class scan must
+agree at publication. The model separates layout from accepting later
+submissions so earlier callbacks stay tied to the commit that owes them.
+
+## Rulings
+
+The finite profiles and limitations are recorded in R-130.
+
+## Verification and completion
+
+The primary has a three-request budget. The alternate has two requests
+and a wider payload-kind alphabet with replacement and nullish cases.
+The caller checks one explicit word at zero budget. The properties cover
+external submissions and discard/reprepare. Updates scheduled from
+render and lifecycle callbacks have their own composition and traces.
