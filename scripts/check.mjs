@@ -13,6 +13,7 @@ import { annotation, configuredSpecs, filesUnder, legacyPackage, moduleIndex, mo
 // a partial check and says so. See scripts/check-iteration.md.
 const { values: options } = parseArgs({
   options: {
+    addon: { type: 'string' },
     quick: { type: 'boolean', default: false },
     only: { type: 'string', multiple: true, default: [] },
     list: { type: 'boolean', default: false },
@@ -32,14 +33,20 @@ const workers = count('workers');
 const partial = options.quick || options.only.length > 0;
 
 const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile.js')).href);
-const tree = fileURLToPath(new URL('../tree/', import.meta.url));
-const specs = configuredSpecs(tree).filter(({ trace }) => !trace);
+const coreTree = fileURLToPath(new URL('../tree/', import.meta.url));
+const addons = join(coreTree, 'addons');
+const addon = options.addon;
+if (addon !== undefined && !/^[a-z][a-z0-9-]*$/.test(addon)) throw new Error('Invalid add-on name');
+const tree = addon ? join(addons, addon) : coreTree;
+const exclude = addon ? undefined : addons;
+const files = filesUnder(tree, exclude);
+const specs = configuredSpecs(tree, files).filter(({ trace }) => !trace);
 const primary = specs.filter(({ alternate }) => !alternate);
 const configured = new Map(primary.map((spec) => [spec.tla, spec]));
 const configs = new Map(specs.map((spec) => [spec.cfg, spec]));
 const inCopy = (file, copy) => join(copy, relative(tree, file));
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
-const modules = moduleIndex(tree);
+const modules = moduleIndex(tree, files);
 const modelKey = (spec) => relative(tree, spec.cfg);
 
 function compileModel(sourcePath, output, cfg, verify = false) {
@@ -82,8 +89,8 @@ function selected(names) {
   }
   return hit;
 }
-const deepModels = new Map(deep.models.map((entry) => [entry.key, { ...entry, used: false }]));
-const deepMutants = new Map(deep.mutants.map((entry) => [entry.key, { ...entry, used: false }]));
+const deepModels = new Map((addon ? [] : deep.models).map((entry) => [entry.key, { ...entry, used: false }]));
+const deepMutants = new Map((addon ? [] : deep.mutants).map((entry) => [entry.key, { ...entry, used: false }]));
 // --quick skips a deep item unless --only names it.
 function runs(names, deepEntry) {
   if (deepEntry) deepEntry.used = true;
@@ -94,9 +101,9 @@ function runs(names, deepEntry) {
 
 try {
   const baseline = join(scratch, 'baseline');
-  cpSync(tree, baseline, { recursive: true, verbatimSymlinks: true });
+  cpSync(tree, baseline, { recursive: true, verbatimSymlinks: true, filter: (file) => file !== exclude });
   const targets = new Set(specs.map(({ source }) => source));
-  for (const file of filesUnder(tree).filter((path) => /(?<!\.d)\.ts$/.test(path))) {
+  for (const file of files.filter((path) => /(?<!\.d)\.ts$/.test(path))) {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);
   }
   const prepared = specs.map((spec) => {
@@ -115,7 +122,7 @@ try {
   const declaredAlt = new Set();
   const declared = new Map(specs.map(({ tla }) => [tla, new Set()]));
   const mutants = [];
-  for (const list of filesUnder(tree).filter((file) => file.endsWith('.mutants.mjs'))) {
+  for (const list of files.filter((file) => file.endsWith('.mutants.mjs'))) {
     const { default: entries } = await import(pathToFileURL(list).href);
     for (const { name, file, module, config: configName, find, replace, property } of entries) {
       const folder = dirname(list);
