@@ -443,8 +443,8 @@ TLA tree/l4/flight-wire/FlightScalarRunWake.tla#RunAgrees
 
 **The family.** An input of the H family is a root object with
 `NF ≥ 1` registry symbol fields and no Promise. Keys can repeat. The
-run is the B9 join under B2, B3 and the Node latch. Every write can
-report backpressure first, so the result covers every Writable result.
+run is the B9 join under B2, B3 and the Node latch. Within the configured profile, the model explores which write first
+reports backpressure.
 
 **The new property.** `ReleaseExact` states value release. When the
 committed root chunk is initialized, which is when the consumer's
@@ -575,9 +575,9 @@ The reduction keeps the order of whole rows only.
 
 ## Boundary contract
 
-For inputs of F and G, a later result can use B4 to replace a run of
-the pinned source, under B2, B3 and B10, by a run of the LLP 0165
-response. B6 gives `CompletedAgrees` for those runs. B8 gives
+For F and G, B4 explains a proposed transfer from pinned source runs
+under B2, B3 and B10 to the LLP 0165 response. B6 checks
+`CompletedAgrees` in its configured model profiles. B8 gives
 `WaitCovered` and `WakeExact` for the runs of G. B9 gives the B4–B6
 results, `WaitCovered` and `WakeExact` for the runs of H, with the Node
 latch. B11 checks `WaitCovered`, `WakeExact`, `ReleaseExact` and

@@ -97,14 +97,14 @@ new definition of the row. The shell check is a local source adapter
 with controls, not a Q60 model check or a Q62 result.
 
 B7 checks `CellObservation` with the live abstract run operators.
-The reduction keeps the offending completed cell, its call and row,
+The candidate reduction keeps the offending completed cell, its call and row,
 the disagreeing site, and if needed a second site for a wake. Erasing
 other rows leaves a FIFO projection. Counting just the retained
 dependencies may finish the reduced cell earlier, but keeps its
 leaf value and parse count at the observation. Each retained Blob
 writer keeps its ready-versus-pending relation to parse even with
-one representative definition. This preserves a violating abstract
-observation, not byte or identity equivalence of the concrete wire.
+one representative definition. The proposed map must retain the violating abstract observation.
+Its wider correspondence remains open.
 A counted-twice fill retains its two count increments in the
 subscribed path, the bad ready value retains its writer-before-parse
 case, and the wake-overwrite control retains both its writer and

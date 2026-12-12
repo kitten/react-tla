@@ -112,8 +112,8 @@ both after discovery can reverse it.
 The checked delivery state is the **dispatched row prefix** of the
 offered word. Every admitted write stages complete newline-framed rows.
 An incomplete UTF-8 sequence or incomplete row cannot install a graph
-or expose a new model. LLP 0100 yields the same complete rows at LF
-for every byte partition. Erase partial-row steps and split coalesced
+or expose a new model. The proposed parser transfer uses the LLP 0100 cases to compare
+complete rows at LF across partitions. Erase partial-row steps and split coalesced
 receipts at each dispatch in order. This maps every receipt to
 successive `Dispatch` actions without moving EOF ahead of any dispatch.
 The projection lets demand and reactions interleave at more points
@@ -149,10 +149,10 @@ The safety run imposes no fairness.
 Q69 finite ruling for the B12 producer and observed roles at **these two
 authors and four write vectors each**. In `00,01,10,11` order, A emits
 171, 194, 209, 232 bytes and B emits 187, 210, 225, 248 bytes.
-The root rows are 51 and 63 ASCII units including LF. Under the stated
-host and observation premises, the row projection covers all successful
-settlement and service schedules and all admissible byte partitions for
-this bound. This is eligibility for one bounded producer/observed-role
+The root rows are 51 and 63 ASCII units including LF. The row-prefix graph checks the abstract settlement and service
+schedules for these profiles. Native coverage consists of the sampled
+whole and bytewise delivery runs described above. The general transfer
+for concrete partitions remains open. This is eligibility for one bounded producer/observed-role
 row, not two rows for two layouts and not a cutoff for all B12 authors.
 
 Other author shapes, capture counts, ID widths, environments, write

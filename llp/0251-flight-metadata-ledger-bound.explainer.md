@@ -87,9 +87,10 @@ and actual cross-endpoint model and attachment dependencies.
 ### B3: Serve finite FIFO delivery, ends and demand
 
 Prose-only for repository pairing. The standalone model checks
-`Completes`. Admit all finite nonempty Buffer partitions of each offered
-FIFO word, all legal interleavings of the two reader prefixes and ends,
-and one eventual demand for the root and its specified children.
+`Completes`. The row quotient admits interleavings of the two reader prefixes and
+ends with eventual demand for the root and specified children. The
+proposed concrete transfer starts with nonempty Buffer partitions of
+the offered FIFO words. Runtime checks sample partitions.
 Subscriptions may be established early or after both ends. Demand and
 service observe only the designated roles, with synchronous metadata
 and replay callbacks that leave the response alone.
