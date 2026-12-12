@@ -10,6 +10,7 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { passiveObserver } from '../../../scripts/flight-iterator-passive-observer.mjs';
 import { recordProfiles } from '../../../scripts/flight-record-yield-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
 import { longFieldsRows, profiles } from '../../../scripts/flight-long-fields-fixture.mjs';
@@ -19,7 +20,8 @@ const recordYields = mode === '--record-yields';
 const longFields = mode === "--long-fields";
 const recordReturns = mode === '--record-yield-returns';
 const returns = mode === '--text-yield-returns' || recordReturns;
-const composition = mode === '--composition' || recordYields || longFields || returns;
+const joint = mode === '--b12-callbacks';
+const composition = joint || mode === '--composition' || recordYields || longFields || returns;
 assert(artifactArg && reportArg, 'usage: replay.mjs <offline worktree> <new report directory>');
 const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
@@ -59,7 +61,7 @@ const inputs = longFields ? Object.entries(profiles).map(([name, terminal]) => (
   ...(returns ? [] : [
     ['zero', []], ['mixed', [[1], '', 'é']],
     ['hint-0', ['']], ['hint-1', ['']], ['hint-2', ['']],
-  ].map(([name, yields]) => ({ name, yields, terminal: undefined,
+  ].filter(([name]) => !joint || !name.startsWith('hint-')).map(([name, yields]) => ({ name, yields, terminal: undefined,
     surplus: name.startsWith('hint-') ? 1 : 2,
     bytes: capture('check-flight-iterator-callbacks-source.mjs', [artifacts, report, name]) }))),
   ...(composition && !returns ? [] : [['scalar', 42], ['record-inline', { leaf: 42 }], ['text', longReturn],
@@ -232,18 +234,29 @@ async function checkComposition() {
       .filter(({ functionName }) => ['trackUsedThenable', 'attachContextPreservingListener',
         'pingSuspendedRoot', 'resolveRetryWakeable'].includes(functionName))
       .map(({ functionName, ranges }) => [functionName, ranges[0].count]));
-    if (recordYields || returns) paths.settle = 0;
-    if ((recordYields || returns) && renderer) {
+    if (recordYields || returns || joint) paths.settle = 0;
+    if ((recordYields || returns || joint) && renderer) {
       const source = readFileSync(new URL(renderer.url), 'utf8');
       const settle = renderer.functions.find(({ ranges: [range] }) =>
         source.slice(range.startOffset, range.endOffset) ===
           'function () {\n      return resolve();\n    }');
       paths.settle = settle?.ranges[0].count ?? 0;
     }
+    if (joint) {
+      const flight = result.find(({ url }) => url.endsWith('/react-server-dom-webpack-client.node.production.js'));
+      if (flight) {
+        const source = readFileSync(new URL(flight.url), 'utf8');
+        const marker = source.indexOf('Object.defineProperty(ReactPromise.prototype, "then", {');
+        assert(marker >= 0);
+        const start = source.indexOf('function (resolve, reject)', marker);
+        paths.flightThen = flight.functions.find(({ ranges: [range] }) =>
+          range.startOffset === start)?.ranges[0].count ?? 0;
+      }
+    }
     return paths;
   }
 
-  async function render(input, slices, dispatches, policy) {
+  async function render(input, slices, dispatches, policy, application) {
     const { yields, surplus, terminal, profile } = input;
     const count = yields.length + 1 + surplus;
     const capture = policy === 'root-prefix' ? count - 1 : count;
@@ -271,12 +284,40 @@ async function checkComposition() {
     const pending = ['root', 'root-prefix', 'intermediate', 'definition', 'writer'].includes(policy);
     const wakes = [];
     const reserved = count - 1;
+    const callbackEvents = [];
+    let reaction, appResult, atSubmission, inWrite = false;
+    const focus = application?.focus;
+    const beforeFill = application?.timing.endsWith('-first');
+    const fillRow = focus <= yields.length ? focus + 2 : closeRow;
+    function observeApplication() {
+      assert(!reaction);
+      const chunk = cells[focus - 1];
+      const observer = passiveObserver(chunk, (id, receiver, args) => {
+        assert.equal(receiver, undefined);
+        assert.equal(args.length, 1);
+        const [result] = args;
+        appResult ??= result;
+        assert.equal(result, appResult);
+        assert.equal(result, chunk.value);
+        assert.equal(result.done, focus > yields.length);
+        assert.deepEqual(result.value, values[focus - 1]);
+        assert.equal(inWrite, beforeFill && id !== 5);
+        assert(regular >= fillRow);
+        if (beforeFill && id !== 5) assert.equal(regular, fillRow);
+        callbackEvents.push({ id, inWrite, regular, eof });
+      }, error => { throw error; });
+      assert.equal(chunk.status === 'pending', beforeFill);
+      for (const action of ['First', 'Marker', 'Second']) observer.attach(action);
+      assert.deepEqual(callbackEvents.map(({ id }) => id), beforeFill ? [] : [1, 3, 0, 6, 2]);
+      reaction = observer.subscribe();
+    }
+
     function request(n) {
       while (cells.length < n) {
         const chunk = root.sequence.next();
         cells.push(chunk);
         const ordinal = cells.length;
-        if (returns && ordinal > yields.length + 1) {
+        if ((returns || joint) && ordinal > yields.length + 1) {
           assert.equal(chunk.status, regular < closeRow ? 'pending' : 'fulfilled');
         }
         demand.push({ ordinal, frame, regular, eof, status: chunk.status });
@@ -288,6 +329,7 @@ async function checkComposition() {
       assert(!submission);
       const C = Object.freeze(cells.slice());
       submission = { C, frame, regular, eof };
+      if (joint) atSubmission = C.map(chunk => chunk.status);
       react.render(h(App, { C, kinds }));
     }
     globalThis.__rtlaFlightClient = (event, ...args) => {
@@ -310,26 +352,33 @@ async function checkComposition() {
         if (rootCapture) {
           request(capture);
           submit();
+        } else if (joint && policy === 'mixed-surplus') {
+          request(reserved);
         }
       });
       for (const [index, bytes] of slices.entries()) {
         frame = index;
-        const observe = Boolean(suspended) && (returns || (profile && regular < writer));
+        const observe = Boolean(suspended) && (returns || joint || (profile && regular < writer));
         if (observe) await rendererPaths();
         const previous = regular;
         const before = rows.length;
-        if (bytes.length) stream.write(bytes);
+        inWrite = true;
+        try {
+          if (bytes.length) stream.write(bytes);
+        } finally {
+          inWrite = false;
+        }
         assert.equal(mutations.takeRecords().length, 0);
         if (observe) {
           const paths = await rendererPaths();
-          if (returns) {
+          if (returns || joint) {
             assert.equal(paths.trackUsedThenable ?? 0, 0, 'React rendered during the Flight write');
             assert.equal((paths.pingSuspendedRoot ?? 0) + (paths.resolveRetryWakeable ?? 0), 0,
               'native wake reaction ran during the Flight write');
-            if (previous < closeRow && regular === closeRow) {
-              assert(paths.settle > 0, 'C did not deliver a registered renderer wake');
+            if (previous < regular && (joint || regular === closeRow)) {
+              assert(paths.settle > 0, 'result dispatch did not deliver a registered renderer wake');
             }
-            if (previous === regular || regular === closeRow - 1) {
+            if (previous === regular || (!joint && regular === closeRow - 1)) {
               assert.equal(paths.settle ?? 0, 0, 'wake delivered without a result row');
             }
             wakes.push({ frame, regular, ...paths });
@@ -367,17 +416,25 @@ async function checkComposition() {
           submit();
         }
         if (pending && submission && !suspended) {
+          if (application?.timing === 'application-first') {
+            observeApplication();
+            await Promise.resolve();
+          }
           await until(() => profile
             ? container.firstElementChild?.children[profile.focus - 1]?.localName === 'i'
             : container.querySelector('main > i'), 'owed fallback did not commit');
           suspended = await rendererPaths();
           assert(suspended.trackUsedThenable > 0);
           assert(suspended.attachContextPreservingListener > 0);
-          if (returns && ['root', 'root-prefix'].includes(policy)) {
+          if ((returns || joint) && ['root', 'root-prefix'].includes(policy)) {
             assert.equal(container.querySelectorAll('main > i').length, capture);
             assert(suspended.attachContextPreservingListener >= capture);
           }
           assert.equal(suspended.pingSuspendedRoot ?? 0, 0);
+          if (application?.timing === 'renderer-first') {
+            observeApplication();
+            await Promise.resolve();
+          }
         }
         if (longFields && pending && submission && regular === closeRow - 1) {
           const positions = container.querySelector('main')?.children;
@@ -394,11 +451,13 @@ async function checkComposition() {
         assert.equal(cells.length, policy === 'split-EOF' ? (longFields ? 2 : 1) : policy === 'mixed-surplus' ? reserved : 0);
         assert.equal(container.childNodes.length, 0);
         request(count);
+        if (application?.timing === 'before-submit') observeApplication();
+        if (application?.timing === 'after-primary') await rendererPaths();
         submit();
       }
       assert.equal(cells.length, count);
       assert.equal(new Set(cells).size, count);
-      if (returns) {
+      if (returns || joint) {
         assert.deepEqual(demand.map(({ regular, eof }) => [regular, eof]), {
           root: Array(count).fill([2, false]),
           'root-prefix': [...Array(reserved).fill([2, false]), [closeRow, true]],
@@ -418,6 +477,11 @@ async function checkComposition() {
       if (pending) assert([paths, ...wakes].some(sample =>
         sample.pingSuspendedRoot > 0 || sample.resolveRetryWakeable > 0));
       assert(paths.trackUsedThenable > 0);
+      if (application?.timing === 'after-primary') {
+        const recipes = atSubmission.filter(status => status === 'resolved_model').length;
+        assert(recipes > 0);
+        assert.equal(paths.flightThen, recipes);
+      }
       assert.deepEqual(rows, dispatches);
       assert.equal(container.children.length, 1);
       assert.equal(container.firstElementChild.localName, 'main');
@@ -426,7 +490,7 @@ async function checkComposition() {
       assert.deepEqual(tree, expected);
       const { C, ...submissionCut } = submission;
       const outcomes = [];
-      if (returns) {
+      if (returns || joint) {
         assert(Object.isFrozen(C));
         assert.equal(C.length, capture);
         C.forEach((chunk, i) => assert.equal(chunk, cells[i]));
@@ -442,19 +506,25 @@ async function checkComposition() {
           assert.equal(result.done, i >= yields.length);
           assert.deepEqual(result.value, values[i]);
           const ownValue = Object.hasOwn(result, 'value');
-          assert.equal(ownValue, i <= yields.length || demand[i].regular >= closeRow);
+          assert.equal(ownValue, i < yields.length || (i === yields.length ? !joint : demand[i].regular >= closeRow));
           outcomes.push({ ordinal: i + 1, done: result.done, ownValue });
           return result;
         });
         assert.equal(new Set(ready).size, count);
         const nodes = [...container.firstElementChild.children];
         mutations.takeRecords();
+        if (application) {
+          if (application.timing === 'after-primary') observeApplication();
+          await reaction;
+          assert.deepEqual(callbackEvents.map(({ id }) => id), [1, 3, 0, 6, 2, 5]);
+          assert.equal(appResult, ready[focus - 1]);
+        }
         await setTimeout(0);
         assert.equal(mutations.takeRecords().length, 0);
         nodes.forEach((node, i) => assert.equal(container.firstElementChild.children[i], node));
         ready.forEach((result, i) => assert.equal(cells[i].value, result));
       }
-      return { demand, rows, submission: submissionCut, suspended, wakes, paths, outcomes, tree };
+      return { demand, rows, submission: submissionCut, suspended, wakes, paths, outcomes, tree, ...(application && { application, atSubmission, callbackEvents }) };
     } finally {
       delete globalThis.__rtlaFlightClient;
       mutations.disconnect();
@@ -481,6 +551,26 @@ async function checkComposition() {
       if (longFields) assert.deepEqual(recipe.map(({ row }) => row), longFieldsRows(input.terminal));
       const cuts = [...new Set(recipe.flatMap(({ end, dispatch }) => [end, dispatch]))].sort((a, b) => a - b);
       const original = split(input.bytes, cuts);
+      if (joint) {
+        const count = input.yields.length + 1 + input.surplus;
+        const expectedRows = [[1, 120, ''], [0, 0, '{"sequence":"$1"}'],
+          ...(input.name === 'mixed' ? [[1, 0, '[1]'], [1, 84, ''], [1, 84, 'é']] : []),
+          [1, 67, '']];
+        assert.deepEqual(recipe.map(({ row }) => row), expectedRows);
+        for (const [policy, timing] of [
+          ['root', 'application-first'], ['root', 'renderer-first'],
+          ['mixed-surplus', 'after-primary'], ['EOF', 'before-submit'],
+        ]) {
+          const results = [];
+          for (let focus = 1; focus <= count; focus++) {
+            results.push(await render(input, original, dispatches(recipe, original), policy, { focus, timing }));
+            runs++;
+          }
+          writeFileSync(join(report, input.name + '-' + timing + '.json'),
+            JSON.stringify(results, null, 2) + '\n');
+        }
+        continue;
+      }
       const variants = [['authored', original]];
       if (returns) {
         const hintCount = recordReturns ? 1 : 2;

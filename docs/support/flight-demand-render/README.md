@@ -150,6 +150,11 @@ NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
 
 Expect three exhausted graphs and 69 positive composition replays.
 
+[LLP 0289](../../../llp/0289-flight-single-shot-render-callbacks.explainer.md)
+adds the single-ordinal application observation to the two successful B12
+words in the same production renderer. Use `--b12-callbacks` for its 36
+positive replays.
+
 ## Record-yield composition replay
 
 [LLP 0267](../../../llp/0267-flight-record-yield-render.explainer.md)

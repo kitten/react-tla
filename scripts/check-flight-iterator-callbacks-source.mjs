@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { profiles, fieldSlots, longFieldsRows } from './flight-long-fields-fixture.mjs';
 
 import { loadProductionFlight } from './flight-production-replay.mjs';
+import { passiveObserver } from './flight-iterator-passive-observer.mjs';
 import { recordProfiles } from './flight-record-yield-fixture.mjs';
 import { produceOutcomeBlobs } from './flight-outcome-blob-fixture.mjs';
 
@@ -106,7 +107,7 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield, blob) {
   const want = recordYield || blob ? 4 : terminal ? terminal.want ?? focus + 2 : rows.filter(([id]) => id === 1).length + (rows[0][1] === 72 ? 0 : 1);
   const requested = [];
   let offset = 0, rowIndex = 0, deliveredBlob;
-  let front = -1, issued = 0, closes = 0, eof = false, seen = 0, sequence, cell, result, reaction;
+  let front = -1, issued = 0, closes = 0, eof = false, sequence, cell, result, reaction, observer;
   function snap(action) {
     const phase = cell ? ({
       pending: 'pending', resolved_model: 'recipe', fulfilled: 'ready', blocked: 'blocked',
@@ -157,25 +158,12 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield, blob) {
     }
     calls.push([id, token]);
   }
-  function same(...args) {
-    const id = ++seen;
-    record(id, this, args);
-    if (id === 1) {
-      assert.equal(cell.then(function (...nested) { record(3, this, nested); }, reject), undefined);
-      record(0, this, args);
-    }
-    return 'ignored';
-  }
   function attach(action) {
-    const callback = action === 'Marker' ? function (...args) { record(6, this, args); } : same;
-    assert.equal(cell.then(callback, reject), undefined);
+    observer.attach(action);
     snap(action);
   }
   function subscribe() {
-    reaction = Promise.resolve(cell).then(function (...args) {
-      record(5, this, args);
-      snap('Reaction');
-    }, reject);
+    reaction = observer.subscribe();
     snap('Subscribe');
   }
   async function attachProgram(mode) {
@@ -192,7 +180,13 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield, blob) {
     while (issued < n) {
       const next = sequence.next();
       if (blob) requested.push(next);
-      if (++issued === focus) cell = next;
+      if (++issued === focus) {
+        cell = next;
+        observer = passiveObserver(cell, (id, receiver, args) => {
+          record(id, receiver, args);
+          if (id === 5) snap('Reaction');
+        }, reject);
+      }
       snap('Issue');
     }
   }
@@ -250,7 +244,7 @@ async function replay(bytes, rows, focus, mode, terminal, recordYield, blob) {
           assert.equal(cell.status, 'resolved_model');
           await attachProgram(mode);
         }
-        if (mode === 'split' && cell.status === 'fulfilled' && seen === 1) {
+        if (mode === 'split' && cell.status === 'fulfilled' && observer.seen === 1) {
           await reaction;
           attach('Marker');
           attach('Second');
