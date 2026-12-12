@@ -339,8 +339,8 @@ a `Y` row only to test that they are nonempty.
   word, free for the instance. `K` is free. The other parts need these
   facts:
   - `P(a)` is natural and `P(a) >= 1` for each record, and
-    `U = 2 + PTotal` is natural. the archived B10 derivation targeted these two facts for symbolic
-    `NItems` and `Recs`;
+    `U = 2 + PTotal` is natural. The archived B10 derivation targeted both facts
+    for symbolic `NItems` and `Recs`;
   - `Len(Chunks(k))` is natural;
   - `RetP >= 1`, because `Ret` is `"ref"` or `"text"`. With `RetText`,
     `RetP = 1` by assumption. The live module also admits a record
@@ -503,7 +503,8 @@ remains open under Q62.
 Prose-only. No checker configuration names this rule.
 The archived proof run is historical evidence.
 
-The archived B6 theorem targeted the producer invariant on prefixes of the live entry word.
+The archived B6 theorem targeted the producer invariant on prefixes
+of the live entry word.
 The historical B7–B8 checks concerned decoded IDs as a prefix of
 submitted entries, including the bound `n ≤ NReg`. Their every-size
 transfer is outside the current Plan 9 checked credit.
@@ -883,15 +884,14 @@ actions and product stutters leave all core variables unchanged.
 the live submitted count `NSub`. The slice pins the layout, rows,
 initialization, job restriction, and exact product actions by text.
 
-**Joined certificate.** `PlainJoined` uses the live job assumptions
+**Historical join.** `PlainJoined` used the live job assumptions
 `JobCount`, `JobRecs` and `JobOnce`, the product's natural `Calls`,
 and the demand assumptions `NRoot = 2` and
 `NReg = RetNReg /\ RPair = RetRPair`. The historical B8 bound on `NSub` by `Done` enabled the archived
-application of `PlainWord` at that count. The transport's
-`Dispatched` theorem makes the actual `CRows(dec)` a prefix of the
-submitted rows. `PlainSubmittedIds` shows that the IDs selected from
-`wire \o sub` are exactly `1 .. NSub` in order, so the certificate's
-submitted word is `CRows(RIds(wire \o sub))`.
+application of `PlainWord` at that count. In the archived join, `Dispatched` related `CRows(dec)` to the
+submitted prefix, and `PlainSubmittedIds` targeted IDs `1 .. NSub` in
+order. The proposed live comparison uses `CRows(RIds(wire \o sub))`
+as the submitted word.
 
 **Plain client safety.** `FlightSurplusPlainClientProof` uses that
 certificate and its post-state prefix to derive `WordNext` when a
