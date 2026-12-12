@@ -779,13 +779,10 @@ and `RetP ≥ 1` without `RetText`, or `RetText` with `RetP = 1`. Let
    state that satisfies `Z` maps to a `Next` step of that module or to
    a step that changes none of its variables.
 
-By induction on the length of a behaviour, every behaviour of `CSpec`
-maps to a behaviour of `Spec` of `FlightSurplusNext`. This is
-`SurplusRefines` for every admitted profile. `DispatchReady` is clause
-C5 of `Z`. The following case analysis explains the candidate extension. The general claim remains open. It uses the
-definitions, the `ASSUME` clauses, the layout lemmas L1, L2 and L5 of
-LLP 0153 B13, and the preservation of R1 and R2 that LLP 0153 B13
-proves.
+The case analysis explains the proposed extension of `SurplusRefines`
+and `DispatchReady` (C5 of `Z`) beyond the fixed profiles listed below.
+It uses the layout and the proposed preservation of R1 and R2 described
+in LLP 0153 B13. The every-size refinement remains open.
 
 **Projection direction.** The mapping goes from the composition to
 `FlightSurplusNext` only. `SN` reads `drows = CRows(dec)` and the
@@ -901,7 +898,7 @@ These steps change no clause of C1–C6, except that `qwst` can go from
 or the done row of the loop. So `Z` holds after each step, and both
 parts of the claim follow. ∎
 
-**The text clauses for every admitted profile.** For
+**Text-writer cases of the proposed extension.** For
 `FlightSurplusTextReturn`, `qwobj` stays 0: only the record kind sets
 it. A cell reads an ID of `RetIdSet` only when its row is the C row: a
 `Y` row reads item definition IDs, which are below `U` (L2), and the
@@ -911,18 +908,14 @@ C row set `qwst` to `"init"`, and no step resets it. The clause of
 `TextTerminalOnly` that the cell is at index `M` is not part of this
 claim. B13 gives it.
 
-**What the induction gives and does not give.** Every invariant of
-`FlightSurplusNext` at given constants holds on the image of the
-composition at the same constants. This section describes no law of B10.
-B13 describes the safety laws of B10 for every `M` and `K` and carries
-them to the compositions through this refinement. For the pinned
-source, B2–B7 give these laws in prose. The induction covers only the
-compositions over `FlightRecordReturnDemand`, where R1 and R2 of
-LLP 0153 B13 are described. B16 gives the same induction for
-`FlightSurplusYield` and `FlightSurplusReturn`. A record return with `p = 0` (LLP 0153 B1)
-is excluded by the `ASSUME` `RetP ≥ 1`. Its terminal would read only
-`U`, and the record kind of B10 reads `{U, rdef}`. B2–B7 still cover
-it in source prose. The induction is safety only.
+**Scope of the proposed safety transfer.** Transferring an invariant of
+`FlightSurplusNext` requires both the invariant at the mapped constants
+and the refinement. Their every-size transfer remains open. B12
+concerns the compositions over `FlightRecordReturnDemand`, and B16
+explains the distinct yield and plain-writer cases. Record returns
+with `p = 0` are outside the composition's `RetP ≥ 1` assumption:
+their terminal would read only `U`, while the record kind of B10 reads
+`{U, rdef}`. B2–B7 explain that source case.
 
 **Substitution, not refinement of the older clients.** The compositions
 of B11 and B12 replace the client and consumer of
@@ -992,22 +985,18 @@ order, EOF, a Q60 cutoff or a Q62 qualified pass.
 TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SurplusInd
 TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SafetyLaws
 
-This section gives an induction on `FlightSurplusNext`, a checked
-TLAPS version of its abstract safety result, and a separate bounded
-step check. The transfer to the B12 compositions remains a prose argument.
-The step check is not a premise of the induction.
+This section records the historical TLAPS argument on
+`FlightSurplusNext` and the separate model check of `SurplusInd`
+and `SafetyLaws` at the two finite profiles in
+[R-109](../docs/support/rulings.md#r-109).
 
-**Claim.** Fix constants that meet the `ASSUME` of `FlightSurplusNext`:
-any `M ∈ Nat`, any `Recs ⊆ 1 .. M`, any writer kind and any `K ∈ Nat`.
-Let `J` be `SurplusInd` of `FlightSurplusNextInduction`. Then `Init`
-satisfies `J`, each `Next` step from a state that satisfies `J` goes to
-a state that satisfies `J`, and `J` implies each of the ten safety laws
-of B10: `CursorLaw`, `SharpCursor`, `SurplusSplit`, `OutcomeLaw`,
-`OnlyTerminalReadsWriter`, `DistinctSites`, `WriterObject`,
-`WriteOnce`, `WakeReady` and `CloseMicrostep` (`SafetyLaws`). So the
-ten laws hold in every reachable state of `Spec`. `ExcludeWitness` is
-not a law. It is a device to reach a witness, and B13 says nothing
-about it.
+**Historical theorem scope.** The archived argument took any
+`M ∈ Nat`, `Recs ⊆ 1 .. M`, writer kind and `K ∈ Nat` admitted by
+`FlightSurplusNext`. It targeted preservation of `J` and the ten
+B10 safety laws: `CursorLaw`, `SharpCursor`, `SurplusSplit`,
+`OutcomeLaw`, `OnlyTerminalReadsWriter`, `DistinctSites`,
+`WriterObject`, `WriteOnce`, `WakeReady` and `CloseMicrostep`.
+`ExcludeWitness` is a witness search outside those laws.
 
 **Notation.** `L = Len(buf)`, `n = Len(sites)`, and `w` is the
 effective write index `EffW`: `wi + 1` while a row or terminal wake
@@ -1177,15 +1166,10 @@ The writer kind enters only through `Reads(Term)`, `MakesObj` and J5,
 so the plain and text kinds make no object for `U`, and the record kind
 makes exactly one.
 
-**What B12 carries.** Fix an admitted profile of
-`FlightSurplusRecordReturn` (`RetText` false, `RetP ≥ 1`) or of
-`FlightSurplusTextReturn` (LLP 0154: `RetText`, `RetP = 1`). B12 maps
-every behaviour of `CSpec` under `SC!SN` to a behaviour of `Spec` of
-`FlightSurplusNext` with `M = NItems`, `Recs` the record items, `Ret`
-the writer kind and `K = Calls`. These constants meet the `ASSUME` of
-`FlightSurplusNext`. So the image of every reachable state of the
-composition is a reachable state of `Spec`. The ten laws hold there.
-This carries, for every such profile and safety only:
+**Proposed transfer from B12.** If the open refinement from B12 and the
+ten abstract safety laws extend to arbitrary record and text profiles,
+the image of each reachable composition state would satisfy the
+following properties:
 
 - `MappedLaws`, which is the ten laws on the image;
 - `WriterObjectMade` of the record composition: `SN` maps `qwst` to
@@ -1198,9 +1182,8 @@ This carries, for every such profile and safety only:
   `qbuf`.
 
 **What it does not carry.** `ExcludeWitness` is not a law, and the
-witnesses stay finite checks. B16 describes the refinement of
-`FlightSurplusYield` and `FlightSurplusReturn` and carries the laws to
-them in the same way. A record return with `p = 0` is not an
+witnesses stay finite checks. B16 explains the proposed transfer of the laws to
+`FlightSurplusYield` and `FlightSurplusReturn`. A record return with `p = 0` is not an
 admitted profile of the record composition. The bounded clients of
 `FlightYieldDemand` and of the demand and split models of LLPs 0151
 and 0153 are not linked to `FlightSurplusNext`. The results are about
@@ -1236,12 +1219,11 @@ alternate profile).
 Deleting cells can change cursor position, the close latch boundary
 and whether a wake is current or already advanced. No projection was
 established that retains those relations and preserves both object and
-ordinal witnesses. The source explanation below instead checks the invariant at
-arbitrary size using the pinned tla-ts TLAPS checker.
+ordinal witnesses. [R-109](../docs/support/rulings.md#r-109) records
+the two finite `SurplusInd` and `SafetyLaws` checks.
 
-**Checked proof.** `FlightSurplusNextProof` states the induction as a
-TLAPS proof over the live module `FlightSurplusNext`, for every
-constant that meets its named assumption `SurplusConsts`: any
+**Historical TLAPS run.** The archived `FlightSurplusNextProof`
+encoded the induction with assumption `SurplusConsts`: any
 `M ∈ Nat`, any `Recs ⊆ 1 .. M`, each of the four writer kinds and any
 `K ∈ Nat`. Its invariant `SurplusIndP` is `J` without the count clause
 of J6. The objects stay distinct and at most `objs`, and no law reads
@@ -1253,8 +1235,8 @@ the ten laws, and `SafetyAlways` proves `Spec ⇒ □ProvedLaws` by PTL.
 `pnpm check:proofs` runs the prover of the pinned tla-ts on a copy of
 the folder. It needs every obligation proved and a summary with no
 missing or omitted proof, since tlapm accepts a theorem with no proof.
-The proof module adds no assumption. All
-1236 obligations are proved on tla-ts 0.0.10, the former pin.
+The archived run on tla-ts 0.0.10, the former pin, reported all 1236
+obligations discharged.
 
 **Proof mutants.** `surplus-next.proofs.mjs` applies each of the ten
 fault edits of B10 to the live module and names the step theorem that
@@ -1293,9 +1275,8 @@ TLA tree/l4/flight-wire/FlightSurplusTextSplit.tla#SplitTerminates
 
 This section links the surplus compositions of B11 and B12 to the
 split certificate `FlightRecordReturnSplitCertificate` of LLP 0153 B11,
-which has no call past `M + 1`. It has a safety part and a liveness
-part. Each is a prose argument for every admitted profile, and the
-liveness part needs `Calls ≥ NItems + 1`.
+which has no call past `M + 1`. It explains the proposed safety transfer and the liveness obligation
+for `Calls ≥ NItems + 1`.
 
 **The projection `PS`.** `FlightSurplusSplitProjection` maps a state
 of a composition over `FlightRecordReturnDemand` to a state of the
@@ -1334,17 +1315,10 @@ check has the distinct-state count of its composition at the same
 constants. It only lets the checker compute the mapping once a state.
 The following explanation concerns `CSpec`, with `pv` replaced by `PVal`.
 
-**Open every-size safety claim.** Fix an admitted profile of
-`FlightSurplusRecordReturn` (`RetText` false, `RetP ≥ 1`) or of
-`FlightSurplusTextReturn` (`RetText`, `RetP = 1`), with any `Calls`.
-Under `PS`, `CInit` maps to a state of `QInit` of the certificate, and
-each `CNext` step from a reachable state maps to an `SNext` step or to
-a step that changes no certificate variable. By induction on the
-length of a behaviour, every behaviour of `CSpec` maps to a behaviour
-of `SSpec`. This is `SplitRefines` for every admitted profile. LLP 0153
-B12 describes the five split invariants and `SListenerLaw` of `SSpec` for
-every admitted profile, so `SplitLaws` and `SplitListener` hold on
-every behaviour of the composition.
+**Open every-size safety claim.** The case analysis explains how the
+projection `PS` could extend `SplitRefines`, `SplitLaws` and
+`SplitListener` to arbitrary admitted record and text compositions.
+Checked credit is limited to the record and text profiles listed below.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses these facts
 about reachable states of the composition, each described earlier for
@@ -1454,9 +1428,8 @@ Without it a wake can last forever, and no later row is read: the
 control drops it and `SplitTerminates` fails with a behaviour that
 stays in the wake of a record cell.
 
-**Open every-size liveness claim.** Fix an admitted profile, as in the
-safety claim, with `Calls ≥ NItems + 1`. Then every behaviour of
-`PFairSpec` satisfies `SplitTerminates`.
+**Open every-size liveness claim.** The explanation describes how
+`PFairSpec` could imply `SplitTerminates` when `Calls ≥ NItems + 1`.
 
 The prose explanation uses the method of
 LLP 0153 B14: a measure in `Nat` that no step increases and that each
@@ -1689,13 +1662,11 @@ makes an initialized chunk at the call (B4). A text item cell settles
 at its row, and another cell at its write with a listener or at a
 `then` after its write (B10).
 
-**Open every-size owed-completion claim.** Fix an admitted profile, as in B14, and
-an owed program. Every behaviour of `OFairSpec` satisfies `OwedCalls`:
-eventually `Len(qsites) ≥ NeedCalls`. It satisfies `OwedThens`: for
-each `k` in `NeedThens`, eventually call `k` is made and its site is
-settled. Both are stable. Stability comes only from the hand argument
-(K4 and K5 below). The checked properties are `◇` forms and do not
-check it.
+**Open every-size owed-completion claim.** The proposed extension would
+carry `OwedCalls` and `OwedThens` to arbitrary admitted profiles and
+owed programs. K4 and K5 also explain a candidate stability argument.
+The configured eventuality properties check completion at the finite
+profiles listed below.
 
 The prose explanation uses the method of B14
 and these steps of B14 as they stand.
@@ -1908,17 +1879,12 @@ these client clauses:
 `SurplusRelation` of `FlightSurplusYieldOwed` and of
 `FlightSurplusReturnOwed` states Z′.
 
-**Claim (row dispatch safety).** Fix an admitted profile of either
-composition. Then `CInit` satisfies Z′, and each `CNext` step from a
-state that satisfies Z′ goes to a state that satisfies Z′. Under
-`SC!SN`, `CInit` maps to `Init` of `FlightSurplusNext` with
-`M = NItems`, `Recs` the record items, `Ret = "none"` or `"plain"` and
-`K` the call bound. Each `CNext` step from a state that satisfies Z′
-maps to a `Next` step or to a step that changes none of its variables.
-So every behaviour of `CSpec` maps to a behaviour of `Spec`. This is
-`SurplusRefines` of B11 for every admitted profile, and `DispatchReady`
-is C5. B13 gives the ten laws of B10 at these constants, so
-`MappedLaws` of B11 holds for every admitted profile.
+**Open row-dispatch safety claim.** The case analysis explains how
+preserving Z′ and mapping each `CNext` step to `Next` or stuttering
+could extend `SurplusRefines` and `DispatchReady` to arbitrary admitted
+yield and plain-writer compositions. Extending `MappedLaws` also
+requires the B10 safety laws at those constants. Checked credit is
+limited to the one-item, three-call profiles listed below.
 
 *Explanation.* The case analysis of B12, with Z′ for Z and the layout above.
 These cases change.
@@ -1954,7 +1920,8 @@ These cases change.
   eager case above: the `C` row is in a cell only when `m = Done` (C6),
   and then C3 gives `qwst ≠ "none"` for the plain writer.
 
-So Z′ holds after each step, and both parts follow. ∎
+These cases illustrate the proposed preservation of Z′ and the step
+mapping.
 
 **Step 2: transport progress.** The transport obligation of the yield
 composition is weak fairness of each fair step of `BlocksFairSpec`,
@@ -1966,11 +1933,9 @@ transport obligation of the plain composition is `Service` of
 check module states it. The controller obligation is `PClient` of B14
 (`OClient`).
 
-**Claim (transport progress).** Fix an admitted profile of either
-composition. Under the transport and controller obligations, every
-behaviour reaches `GC`, `closed ∧ rd = Len(wire)`, and `GC` is stable.
-In every state of `GC`, `Len(dec) = Done`. No call or attachment
-obligation is used.
+**Open transport progress claim.** The case analysis explains the proposed
+progress to stable `GC` with `Len(dec) = Done` under transport and
+controller obligations alone.
 
 *Explanation.* K0 and K1 of B14 hold word for word. They use only the client
 steps, the wait of a read for `SC!Idle`, and that `C` is the last row
@@ -1997,7 +1962,7 @@ R2:
 In `GC`, `closed` holds. `End` set it together with `fl = "idle"`,
 and `Begin` needs `¬closed`, so `fl = "idle"` and `sub = ⟨⟩` (R1⁻).
 `closed` gives `N = NReg` (R1⁻), and `rd = Len(wire)` gives
-`dec = RIds(wire) = ⟨1, …, NReg⟩` (R2). So `m = Done`. ∎
+`dec = RIds(wire) = ⟨1, …, NReg⟩` (R2). This explains why the proposed argument targets `m = Done` at `GC`.
 
 The image of `GC` under a certificate mapping, and T3 and T4 of
 LLP 0153 B14, are not used.
@@ -2008,10 +1973,9 @@ call bound `K`: `NeedCalls ≤ K` and `NeedThens ⊆ 1 … NeedCalls`.
 is `CSpec` with the transport obligation, the controller obligation
 and the call and attachment obligations of B15.
 
-**Open every-size owed-completion claim.** Fix an admitted profile of either
-composition and an owed program. Every behaviour of `OFairSpec`
-satisfies `OwedCalls` and `OwedThens`, with **settled** as in B15. Both
-are stable. As in B15, stability comes only from the hand argument.
+**Open every-size owed-completion claim.** The proposed extension
+would carry `OwedCalls`, `OwedThens` and their stability to arbitrary
+admitted yield and plain-writer profiles with the B15 premises.
 
 *Explanation.* K3, K4 and K5 of B15 hold word for word. K3 uses `GC` and
 `Len(dec) = Done` (step 2), C1 and C4 of Z′, K0 and K1, and
@@ -2098,8 +2062,7 @@ TLA tree/l4/flight-wire/FlightSurplusReturnSplit.tla#SplitTerminates
 This section is the analogue of B14 for `FlightSurplusReturn` of B11
 (LLP 0152, the plain writer). The target is the split certificate
 `FlightReturnSplitCertificate` of LLP 0152 B11, which has no call past
-`M + 1`. It has a safety part and a liveness part. Each is a prose argument
-for every admitted profile, and the liveness part needs
+`M + 1`. It explains the proposed safety transfer and liveness obligation for
 `Calls ≥ NItems + 1`. The section adds no step, variable or obligation
 to `FlightSurplusReturn`. The bounded clients of `FlightReturnDemand`
 and `FlightReturnSplitDemand` and the claims, modules, checks and
@@ -2132,15 +2095,12 @@ composition to a state of the split certificate.
 each check has the distinct-state count of `FlightSurplusReturn` at the
 same constants.
 
-**Open every-size safety claim.** Fix an admitted profile. Under `PR`,
-`CInit` maps to a state of `RInit` of the certificate, and each `CNext`
-step from a reachable state maps to an `SNext` step or to a step that
-changes no certificate variable. So every behaviour of `CSpec` maps to a
-behaviour of `SSpec`. This is `SplitRefines` for every admitted profile.
-LLP 0152 B12 describes the five split invariants and `SListenerLaw` of
-`SSpec` for every admitted profile, so `SplitLaws` and `SplitListener`
-hold on every behaviour of the composition. A step that changes no
-certificate variable keeps `cells` and `tc`, so it meets `ListenerStep`.
+**Open every-size safety claim.** The case analysis explains how the
+projection `PR` could extend `SplitRefines`, `SplitLaws` and
+`SplitListener` to arbitrary admitted plain-writer compositions.
+Checked credit is limited to the plain-writer profiles listed below.
+A stuttering certificate step keeps `cells` and `tc`, which is the
+stuttering case of `ListenerStep`.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses these facts about
 reachable states of the composition, each proposed for every admitted
@@ -2226,9 +2186,8 @@ call through the terminal ordinal. No surplus call and no `then` on a
 surplus site is owed. `SplitTerminates` is `STerminates` of LLP 0152
 B11 on the image.
 
-**Open every-size liveness claim.** Fix an admitted profile with
-`Calls ≥ NItems + 1`. Then every behaviour of `PFairSpec` satisfies
-`SplitTerminates`.
+**Open every-size liveness claim.** The explanation describes how
+`PFairSpec` could imply `SplitTerminates` when `Calls ≥ NItems + 1`.
 
 The prose explanation uses the safety claim
 above, `Z′` of B16, the B10 laws on the mapped state, and B16 steps 2

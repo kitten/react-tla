@@ -68,7 +68,7 @@ which is `N \in Nat` and `Width(a) \in Nat /\ Width(a) >= 1` for each
 - each entry `k` of `3 .. EStart(N + 1) - 1` has `ItemOf(k)` in
   `1 .. N`, and lies in the block of `ItemOf(k)`.
 
-The proof is on the live definitions:
+The historical run used the live definitions:
 
 1. `SolExists`: for every `n <= N` some function `g` on `1 .. n + 1`
    solves the recursion. The step extends `g` by one entry. Induction
@@ -163,11 +163,10 @@ is not the identity on any of these values:
 
 So a violation at size `n` maps to a smaller size only under a renaming
 of indices, ordinals and IDs. No property is shown to be invariant under
-that renaming, and no such projection is claimed. B2 replaces the cutoff
-for the layout facts. It does not give one for `DefId` or for the row
-of each entry.
+that renaming, and no such projection is claimed. B2 records historical layout evidence. The Q60 cutoff for layout,
+`DefId`, and individual entry rows remains open.
 
-### B6: What the proof carries and its limits
+### B6: Open transfers from the historical layout check
 
 Prose-only.
 

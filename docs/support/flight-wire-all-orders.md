@@ -101,14 +101,10 @@ publish, first ask whether a next ordinal exists. If not, no append is
 permitted. If it exists but is not ready, no append is permitted either.
 Otherwise the appended entry is the fixed next certificate entry. The
 next owner is either an item, which extends the proper prefix, or the
-terminal, which produces the full log. This is
-exhaustive for k = 0, k = n+1 and arbitrary n because the transition reads
-no other index positions, the grant contract holds for every ordinal,
-and the invariant already summarizes the old prefix. Induction lifts
-these cases to every length. This is a reduction for one abstract safety
-obligation, not a cutoff for the concrete refinement or for drain.
-Likewise, fixed-graph normal form uses induction at every rank, not a
-bound on graph depth.
+terminal, which produces the full log. The case analysis illustrates the empty-prefix, item-append and
+terminal-append shapes. Its extension to arbitrary prefix lengths,
+the concrete refinement and drain remains open. The fixed-graph
+normal-form explanation likewise leaves arbitrary graph depth open.
 
 Another possible reduction would connect legal orders by adjacent swaps.
 For the linear extensions of one fixed finite partial order, one can

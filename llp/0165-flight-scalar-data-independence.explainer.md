@@ -128,17 +128,17 @@ from its expectation exactly when the other copy has one.
 
 *Q60 argument for the content dimension.* Take any legal completing
 pair (σ, τ) of an input I whose observations differ. Take an admitted
-renaming h. In the abstract model, B6 gives the same labels enabled in
-both copies and renamed decoded values after each step, for every size.
-So σ and τ complete for h(I) and their observations are renamed by h.
+renaming h. The reduction in B6 relates enabled labels and decoded values after
+each step. Under that relation, σ and τ complete for h(I) and their
+observations are renamed by h.
 h is injective, so they still differ. The shared input constraints are
 the same. Conversely h is invertible on its image, so a pass for h(I) is
 a pass for I. For the source, the legality premise is B2, in particular
 item 2, and the correspondence of source and model is open (B7).
 
 *Equality patterns.* In the model, contents are opaque and the root walk
-visits one field per step. So B6 covers every equality pattern of the
-input at every m, not only the patterns of a fixed pool. For a source
+visits one field per step. B6 explains the proposed reduction of equality patterns to the
+checked two-value pool. For a source
 transfer the renaming must still keep each kind and width profile
 (B2), which the model does not represent.
 

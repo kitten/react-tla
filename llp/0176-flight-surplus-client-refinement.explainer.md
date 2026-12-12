@@ -208,13 +208,10 @@ and the stronger goal `[](SNP!ProvedLaws /\ qwi = 0)`.
 
 ### B6: The layout entry word satisfies the producer certificate
 
-Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
-
-LLP 0178 B5 maps the producer compositions onto its abstract producer
-by hand, with a layout fact that it does not check. B6 checks the row
-part of that map for every size, over the live layout core of
-[LLP 0179](0179-flight-surplus-item-layout.explainer.md).
+Prose-only. This section describes the historical TLAPS layout-word
+run for the row part of the producer map over the core of
+[LLP 0179](0179-flight-surplus-item-layout.explainer.md). The every-size
+row correspondence remains open.
 
 **The entry word.** `FlightSurplusLayoutWordProof` extends
 `FlightSurplusWordProof` and instances `FlightItemLayoutProof` as `LP`,
@@ -240,7 +237,8 @@ kinds; a record is `a \in Recs`, not the encoding `x \div 100 = a`;
 and the IDs `DefId(k)`, the units `Units(k)` and `U` are constants
 with natural values.
 
-**Claim.** `LayoutWord`: assume `LayoutWordConsts`:
+**Historical theorem statement.** The archived `LayoutWord` run
+used these `LayoutWordConsts` premises:
 
 - `ClientConsts`;
 - `PW(a) \in Nat` and `PW(a) >= 1` for each record item;
@@ -257,7 +255,7 @@ meets `WordNext` of B1. The exported theorem does not assert that
 each adjacent prefix is a producer transition. In particular, the
 invariant does not pin C-row references to `CR`.
 
-The proof is an induction over `n`. `EntryStep` applies one step lemma
+The historical TLAPS run used induction over `n`. `EntryStep` applies one step lemma
 of LLP 0178 to each entry: `FreeStep` for start, root model and
 definition rows, `ItemStep` for item rows, `WriterStep` and
 `CloseStep`. `ItBefore` gives the job ordinal before an item entry
@@ -643,10 +641,9 @@ and that the rest holds `NSub + 2 .. reg`.
   `Chunks(NSub + 1)` submitted, and `NSub' = NSub + 1`. `End` hands
   `sub` to `wire`. `Read` is `DRead`. `Begin` keeps the empty `sub`.
   Each other step keeps `wire`, `rd`, `dec` and `sub`.
-- `LiveBinding`: `Spec` implies `[]TOK(sub, NSub)` and
-  `[][TStep(sub, sub', NSub, NSub')]_vars`. These are `Transport` and
-  `TransportSteps` of B7, for every size. `TransportStep` of B7 gives
-  `TOK` after each step.
+- The historical `LiveBinding` theorem related `Spec` to `TOK` and
+  `TStep`. [R-110](../docs/support/rulings.md#r-110) records the current
+  `Transport` and `TransportSteps` checks at the two finite live profiles.
 - `SubmittedIndex`: under `BInv`, each `n` with `TOK(sub, n)` is
   `NSub`. So the submitted index of B8 is the live count.
 
@@ -668,7 +665,7 @@ of B8 and the premises of B7. It pins the statements of `LiveBinding`,
 `surplus-live-join.proofs.mjs` pins the statement of `LiveJoined` and
 the premises and live texts of B8 and of the binding. `Bridge` and
 `LiveBinding` must be the goals of their own checked entries. The
-binding module proves 516 obligations and the join module proves 14.
+archived run discharged 516 binding obligations and 14 join obligations.
 Neither has a `PICK` step.
 
 **Mutants.** Seventeen one-edit mutants must each make their named
@@ -888,7 +885,7 @@ Prose-only. No checker configuration names this rule.
 positions, definition IDs, or the writer ID. A smaller flush can also
 change which chunks fall on either side of a pressure cut. There is no
 known violation-preserving reduction for these concrete rows and steps.
-The proof is symbolic, using the installed tla-ts 0.0.20.
+The symbolic run on tla-ts 0.0.20 is historical evidence for this open transfer.
 
 **Core projection.** `PlainCore` of `FlightSurplusPlainCompositionProof`
 projects `CSpec` of `FlightSurplusReturn` onto the pinned flush core

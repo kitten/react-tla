@@ -3951,9 +3951,8 @@ registration service, retention and agreement of the client. With
 ### B30: Development mixed roots with valid Date leaves, `MDD` and `MDD-P`
 
 Prose-only. B30 adds valid Dates at the ordinary record fields and
-array indices of the roots `MD` and `MD-P` of B27. It is a source explanation
-in prose at the pin for every finite number of handles, Dates, items,
-calls and ordinary nodes. It reads committed source only. It uses no
+array indices of the roots `MD` and `MD-P` of B27. It explains the proposed extension to arbitrary finite counts of handles,
+Dates, items, calls and ordinary nodes. That extension remains open. It reads committed source only. It uses no
 build, probe, model or gate, and it adds no runtime evidence. No model
 checks it. B30 is separate from B28 and B29. It makes no claim about
 an input with both Dates and Blob fields. B31 makes that claim.

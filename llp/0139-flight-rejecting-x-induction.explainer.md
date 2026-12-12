@@ -128,7 +128,9 @@ Induct over the steps.
   `B'`.
 - **Receipt and call steps** do not change producer variables.
 
-So `ProducerFrame` holds in every reachable state, for every size.
+These cases explain the proposed every-size extension of
+`ProducerFrame`. The configured checks are the two fixed profiles in
+[R-108](../docs/support/rulings.md#r-108).
 
 **`OwedMatchesClient`.** If `wAtE ≥ 0`, then `closed` holds by B4
 clause 5. So `V`, and hence `W`, holds E. Clause 6 gives
@@ -267,11 +269,9 @@ that premise by its normal service domain (returning callbacks, a
 finite program and admitted states), successful initialization of
 model items and, for native promise assimilation, host job service.
 
-With `owed = 0` the law is the LLP 0130 B9 law, and
-[`PreservedWithoutOwed`](0136-flight-rejecting-x-flush.explainer.md#b5-classify-by-the-owed-count)
-follows for every size. With `owed ≥ 1` it gives the LLP 0136 B5
-earlier rejection and late items for every size. It compares no two
-runs and claims no new disagreement.
+The cases explain the proposed correspondence to LLP 0130 B9 for
+`owed = 0` and to LLP 0136 B5 for `owed ≥ 1`. The every-size
+correspondence and comparison of two runs remain open.
 
 ### B6: The pinned client indexing
 

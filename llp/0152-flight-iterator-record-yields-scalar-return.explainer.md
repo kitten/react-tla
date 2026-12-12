@@ -613,19 +613,11 @@ TLA tree/l4/flight-wire/FlightReturnSplitInduction.tla#SIndListenerLaw
 The general B12–B14 arguments are prose evidence under Q67–Q69.
 The checks cover the profiles each section lists.
 
-**Open every-size claim.** Fix an admitted profile: any `NItems ≥ 1` and `Recs` that
-meet the `ASSUME` clauses of `FlightYieldJobs`. The consumer calls
-`next()` through ordinal `M + 1` only. Then `RInit` satisfies `SInd`,
-and each `SNext` step from a state that satisfies `SInd` goes to a
-state that satisfies `SInd`. By induction on the length of a
-behaviour, every state of every behaviour of `SSpec` satisfies `SInd`.
-`SInd` contains the five split invariants, so they hold on `SSpec` for
-every admitted profile. Each `SNext` step from a state that satisfies
-`SInd` meets `ListenerStep`, so `SListenerLaw` holds on `SSpec`.
-
-The kinds of evidence are those of LLP 0153 B12: source correspondence
-(B4 and B11, prose), this hand induction over the certificate model,
-and bounded checks. Only the listed model configurations carry checked credit.
+**Open every-size claim.** The case analysis explains how preservation of
+`SInd` and `ListenerStep` could extend the five split invariants and
+`SListenerLaw` to arbitrary admitted scalar-return profiles with demand
+through `M + 1`. The checked credit is the fixed scalar certificate and
+relation configurations in [R-108](../docs/support/rulings.md#r-108).
 
 **The invariant.** `SInd` is the type of the client state, six
 auxiliary invariants and the five split invariants. `Word(a)` is the
@@ -731,16 +723,10 @@ model callback delivery. It gives no Q60 cutoff.
 
 TLA tree/l4/flight-wire/FlightReturnSplitRelation.tla#SRel
 
-**Open every-size claim.** Fix an admitted profile: constants that meet every `ASSUME`
-clause of `FlightReturnSplitDemand` and of the modules it extends. Then
-`DInit` satisfies `SRel`, and each `SplitNext` step from a state that
-satisfies `SRel` goes to a state that satisfies `SRel`. Under `RS`,
-`DInit` maps to a state of `RInit`, and each such step maps to an
-`SNext` step or to a step that changes no variable of `rvars`. So every
-behaviour of `SplitSpec` maps to a behaviour of `SSpec`. This is
-`RSRefines`, for every admitted profile. With B12, every state of
-`SplitSpec` satisfies the five `RSM` invariants, and every step meets
-`ListenerStep` under `RS`.
+**Open every-size claim.** The case analysis explains the proposed
+`RSRefines` mapping and the transport of the five `RSM` invariants and
+`ListenerStep` through `RS`. [R-108](../docs/support/rulings.md#r-108)
+records `RSRefines` for the fixed scalar split-demand profile.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses only the
 definitions, the `ASSUME` clauses and Lemma W of LLP 0155 B16. It uses

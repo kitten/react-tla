@@ -741,31 +741,15 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla#SIndListenerLaw
 The general B12–B14 arguments are prose evidence under Q67–Q69.
 The checks cover the profiles each section lists.
 
-**Open every-size claim.** Fix an admitted profile: any `NItems ≥ 1`, `Recs`, `RetP`
-and `RetText` that meet the `ASSUME` clauses of `FlightYieldJobs` and
-`FlightRecordReturnCertificate`. The consumer calls `next()` through
-ordinal `M + 1` only. Then `QInit` satisfies `SInd`, and each `SNext`
-step from a state that satisfies `SInd` goes to a state that satisfies
-`SInd`. By induction on the length of a behaviour, every state of every
-behaviour of `SSpec` satisfies `SInd`. `SInd` contains `SReservation`,
-`SDoneCell`, `SWriterReady`, `SDefsReady` and `SCellIdentity`, so these
-five hold on `SSpec` for every admitted profile. Each `SNext` step from
-a state that satisfies `SInd` meets `ListenerStep`, so `SListenerLaw`
-holds on `SSpec`.
-
-**Three kinds of evidence.** They are kept apart.
-
-1. *Source correspondence.* B4 and B11 relate each certificate action
-   to cited lines of the pinned production client. This is prose with
-   citations. The induction and the checks do not add to it.
-2. *Mathematical induction.* This section. It is a prose argument over the
-   certificate model, for every admitted profile. It is not TLAPS.
-3. *Bounded checks.* `FlightRecordReturnSplitInduction` checks one step
-   from arbitrary states: its initial states are `QInit` and every
-   state of a finite domain that satisfies `SInd`, reachable or not,
-   and it takes one `SNext` step. Separate runs check `SInd` on the
-   reachable states of `SSpec`. Both are fixed profiles. Neither is the
-   proof.
+**Open every-size claim.** The case analysis explains how preservation of
+`SInd` and `ListenerStep` could extend `SReservation`, `SDoneCell`,
+`SWriterReady`, `SDefsReady`, `SCellIdentity` and `SListenerLaw` to
+arbitrary admitted record and text profiles with demand through `M + 1`.
+B4 and B11 explain the source correspondence. The fixed certificate
+profiles check the split invariants and `SListenerLaw`, and the fixed
+one-step profiles check `SInd` and `SIndListenerLaw` over their finite
+domains, including unreachable states, under
+[R-109](../docs/support/rulings.md#r-109).
 
 **The invariant.** `SInd` is the conjunction of the type of the client
 state, six auxiliary invariants and the five split invariants. Here
@@ -921,17 +905,11 @@ does not claim that a check at one size represents another size.
 
 TLA tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla#SRel
 
-**Open every-size claim.** Fix an admitted profile: constants that meet every `ASSUME`
-clause of `FlightRecordReturnSplitDemand` and of the modules it
-extends. Then `DInit` satisfies `SRel`, and each `SplitNext` step from
-a state that satisfies `SRel` goes to a state that satisfies `SRel`.
-Under the mapping `QS` of B11, `DInit` maps to a state of `QInit`, and
-each such step maps to an `SNext` step or to a step that changes no
-variable of `qvars`. By induction on the length of a behaviour, every
-behaviour of `SplitSpec` maps to a behaviour of `SSpec`. This is
-`QSRefines`, for every admitted profile. With B12, every state of
-`SplitSpec` satisfies the five `QSM` invariants, and every step meets
-`ListenerStep` under `QS`.
+**Open every-size claim.** The case analysis explains the proposed
+`QSRefines` mapping and the transport of the five `QSM` invariants and
+`ListenerStep` through `QS`. [R-108](../docs/support/rulings.md#r-108)
+records the configured split-demand checks, and
+[R-109](../docs/support/rulings.md#r-109) records the fixed `SRel` check.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses only the
 definitions and the `ASSUME` clauses. It uses no checked property of
@@ -1247,7 +1225,7 @@ cell is initialized and `tc` is initialized. There `SWriterReady` gives
 `wch = "init"`, and T4 gives the return definitions. With `GT` this is
 the body of `STerminates`.
 
-**Each obligation is needed, for every admitted profile.** Without
+**Schedules illustrated by the finite fairness controls.** Without
 `STransport`: make every call, then a `then` on every called cell, then
 stutter. No action of `SCalls` or `SHandlers` is enabled at the end,
 because each cell is pending with a listener, and `closed` stays false.

@@ -125,8 +125,9 @@ service, not Node scheduler fairness.
 
 **Reduction and limit.** The ordered snapshot reduces locally to an
 append step or the first done, and the native reader to a present index
-or exhaustion. Induction lifts those subarguments across any finite
-length without identifying two authored objects or dropping a read.
+or exhaustion. The corresponding induction explains a candidate extension to other
+lengths that would keep authored objects distinct and retain every
+read. The checked composition remains at the fixed bound below.
 For the admitted ordinary graph, LLPs 0131/0132 separately lift the
 writer and patch arguments using registered paths and row rank. The
 dispatch-frontier reduction above removes byte-split detail at each

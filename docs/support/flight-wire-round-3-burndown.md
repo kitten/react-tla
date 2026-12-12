@@ -614,12 +614,13 @@ establishment, follower flush enabledness and the removed-import
 backpressure path with kept imports remaining are open. No
 run-level convergence or coverage closure is claimed.
 
-The audited transport binding is integrated in `1fb3e8b`. The
-516-obligation proof derives TOK and the exact live submitted index
-for every size of the text-pinned flush core. The 14-obligation
-join carries that result into the producer prefix certificate
-under the three B9 hypotheses. All 17 controls reproduced. The
-earlier two transport profiles are not a cutoff. Transferring
+Commit `1fb3e8b` records the historical 516-obligation transport
+binding run for `TOK` and the submitted index in the text-pinned
+flush core. The historical 14-obligation run addressed the join to
+the producer prefix certificate under the three B9 hypotheses. All
+17 historical controls reproduced. Current credit is `Transport`
+and `TransportSteps` in the two live profiles recorded in
+[R-110](rulings.md#r-110). Transferring
 the core steps and constants to a live composition, including the
 entry-count identity and the excluded zero-definition record
 writer, remains separate. No fairness, source transfer or Q62

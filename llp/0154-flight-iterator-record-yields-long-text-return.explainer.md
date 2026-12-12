@@ -517,15 +517,12 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla#SRel
 The split consumer and its certificate are those of LLP 0153 B11, with
 `RetText`. The listener rules are those of the production client only.
 An attachment step is the first `then` that changes the cell, so it is
-not necessarily the first `then` call on that cell. In every order of
-calls, rows and attachments, chunk `U` is initialized exactly when the
-terminal cell is, after the text definition, and no object is made for
-`r`. The induction of LLP 0153 B12 covers `RetText`, so these safety
-invariants and `SListenerLaw` hold on the split certificate for every
-admitted profile. The induction of LLP 0153 B13 covers `RetText` too:
-the `Settle` case has no object, and the done job writes no dedupe
-entry. So `QSRefines` and the five `QSM` invariants hold on the
-concrete split model for every admitted profile with `RetText`.
+not necessarily the first `then` call on that cell. The proposed
+extension in LLP 0153 B12 and B13 concerns initialization of the
+terminal cell and chunk `U` after the text definition, without an
+object for `r`. Checked coverage of the split invariants, `SListenerLaw`,
+`QSRefines` and the five `QSM` invariants is limited to the text
+configurations listed here and in [R-109](../docs/support/rulings.md#r-109).
 
 The finite completion checks for the text return are certificate-only.
 On the split certificate, under the transport, call and attachment obligations
