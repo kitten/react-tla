@@ -4,11 +4,12 @@ Baseline: react-tla `5c11a6012fcf315f133db41a51b08f261598e2cb`.
 React source: `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 - [x] Read the pinned entry points, implementation paths and upstream tests.
-- [ ] Check Children traversal and the Fragment normalization seam.
-- [ ] Check memo and hook identity, publication, and hydration IDs.
-- [ ] Check act, Profiler, Compiler cache, view transitions and gestures.
-- [ ] Cover legacy roots and finish the four export tables.
-- [ ] Validate conformance, mutants, bounds and the exact landing commit.
+- [x] Check Children traversal, mapped keys, and Fragment normalization and listeners.
+- [x] Check memo and hook identity, publication, and hydration IDs.
+- [x] Check act, Profiler, Compiler cache, view transitions and gestures.
+- [x] Cover legacy roots and finish the four export tables.
+- [x] Record the checked profiles and add pin and release conformance to the strict gate.
+- [ ] Verify the exact landing commit and both remote refs.
 
 ## Pinned source reading
 
@@ -35,3 +36,13 @@ shallow comparison for plain prop records.
 Start with the Children traversal and Fragment normalization boundary.
 Use the same source and built-entry inventories for later coverage
 updates so the export discovery is independent of model completion.
+
+## Checked coverage
+
+LLPs 0315–0325 cover the named core backlog. The [checked profile
+ledger](plan-14a-bound-evidence.ndjson) records 33 primary, alternate
+and caller searches. R-134–R-146 describe the bounded evidence,
+legacy entry disposition and renderer coverage limits. The four
+[renderer tables](renderer-api-coverage.md) are checked together
+with the [core export table](react-api-coverage.md). The strict gate
+includes 68 core API rows across the pinned and release builds.

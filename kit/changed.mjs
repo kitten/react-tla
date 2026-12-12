@@ -1,3 +1,5 @@
+import { coreApiDirectories } from './core-api.mjs';
+
 export const leafParents = {
   noop: [],
   hydration: ['fizz-hydration'],
@@ -33,6 +35,7 @@ export const leafParents = {
   'strict-mode': ['render-phase', 'effects'],
   'error-boundaries': [],
   'class-components': ['update-queue', 'reconciler'],
+  'core-api': ['child-reconcile', 'fizz-hydration', 'render-commit', 'root-schedule'],
   'update-queue': ['concurrent-updates'],
 };
 
@@ -44,6 +47,8 @@ export function selectLeaves(paths) {
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
+    if (coreApiDirectories.some(prefix => path.startsWith(prefix)) ||
+        /^llp\/(?:031[5-9]|032[0-5])-/.test(path) || path === 'kit/core-api.mjs') found.add('core-api');
     if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||
         /^llp\/031[1-4]-/.test(path)) found.add('class-components');
     if (path.startsWith('tree/l3/dom/') || path === 'scripts/build-dom.sh') {
@@ -64,5 +69,7 @@ export function selectLeaves(paths) {
   }
   if (leafParents.reconciler.some(leaf => found.has(leaf))) found.add('reconciler');
   if (found.has('update-queue') || found.has('reconciler')) found.add('class-components');
+  if (['child-reconcile', 'class-components', 'fizz', 'hydration', 'render-commit', 'root-schedule', 'dom-host']
+    .some(leaf => found.has(leaf))) found.add('core-api');
   return [...found];
 }

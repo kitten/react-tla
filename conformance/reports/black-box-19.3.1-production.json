@@ -93537,6 +93537,408 @@
       ]
     },
     {
+      "id": "core-api/children/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "traversal": [
+          {
+            "name": "nested",
+            "visits": [
+              [
+                "fragment",
+                "group"
+              ],
+              [
+                "null",
+                ""
+              ],
+              [
+                "element",
+                "item"
+              ],
+              [
+                "text",
+                "x"
+              ]
+            ],
+            "output": [
+              [
+                "fragment",
+                "group",
+                [
+                  "f"
+                ]
+              ],
+              [
+                "element",
+                "item",
+                [
+                  1,
+                  "k"
+                ]
+              ],
+              [
+                "text",
+                "x",
+                null
+              ]
+            ],
+            "only": false
+          },
+          {
+            "name": "single",
+            "visits": [
+              [
+                "element",
+                "item"
+              ]
+            ],
+            "output": [
+              [
+                "element",
+                "item",
+                [
+                  "k"
+                ]
+              ]
+            ],
+            "only": true
+          },
+          {
+            "name": "empty",
+            "visits": [],
+            "output": [],
+            "only": false
+          },
+          {
+            "name": "wrapped",
+            "visits": [
+              [
+                "element",
+                "item"
+              ]
+            ],
+            "output": [
+              [
+                "element",
+                "item",
+                [
+                  "k"
+                ]
+              ]
+            ],
+            "only": false
+          }
+        ],
+        "mapping": [
+          {
+            "name": "same",
+            "keys": [
+              ".$k"
+            ]
+          },
+          {
+            "name": "changed",
+            "keys": [
+              "new/.$k"
+            ]
+          },
+          {
+            "name": "group",
+            "keys": [
+              ".0:$k/.$left",
+              ".0:$k/.$right"
+            ]
+          },
+          {
+            "name": "omitted",
+            "keys": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "core-api/fragment/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "transparent",
+          "preserved": true
+        },
+        {
+          "name": "nested",
+          "preserved": false
+        },
+        {
+          "name": "keyed",
+          "preserved": false
+        },
+        {
+          "name": "stable",
+          "preserved": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/fragment-listeners/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "added": 1,
+          "deleted": 1,
+          "retained": 2,
+          "once": 3,
+          "afterOnce": 3,
+          "detached": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/memoization/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "same",
+          "callbackReused": true,
+          "valueReused": true,
+          "computations": 1,
+          "bailout": true
+        },
+        {
+          "name": "empty",
+          "callbackReused": true,
+          "valueReused": true,
+          "computations": 1,
+          "bailout": true
+        },
+        {
+          "name": "missing",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": false
+        },
+        {
+          "name": "changed",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": false
+        },
+        {
+          "name": "ref",
+          "callbackReused": true,
+          "valueReused": true,
+          "computations": 1,
+          "bailout": false
+        },
+        {
+          "name": "custom",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": true
+        },
+        {
+          "name": "customDifferent",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": false
+        }
+      ]
+    },
+    {
+      "id": "core-api/effect-event/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "duringRender": "throw",
+          "beforeCommit": 1,
+          "insertion": 2,
+          "afterCommit": 2,
+          "freshWrapper": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/use-id/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "hook-positions",
+          "match": true,
+          "stable": true,
+          "unique": true,
+          "prefix": true,
+          "separate": true
+        },
+        {
+          "name": "sibling-paths",
+          "match": true,
+          "stable": true,
+          "unique": true,
+          "prefix": true,
+          "separate": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/act/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "supported": false
+        }
+      ]
+    },
+    {
+      "id": "core-api/profiler/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "order": [
+            "effect"
+          ],
+          "phases": [],
+          "positiveDuration": false
+        },
+        {
+          "order": [
+            "effect"
+          ],
+          "phases": [],
+          "positiveDuration": false
+        }
+      ]
+    },
+    {
+      "id": "core-api/compiler-cache/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "a": 1,
+          "b": 2,
+          "first": [
+            0,
+            0
+          ],
+          "second": [
+            0,
+            0
+          ],
+          "published": true
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "first": [
+            1,
+            10
+          ],
+          "second": [
+            2,
+            20
+          ],
+          "published": false
+        },
+        {
+          "a": 2,
+          "b": 2,
+          "first": [
+            1,
+            10
+          ],
+          "second": [
+            2,
+            20
+          ],
+          "published": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/view-transition/release/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": [
+        {
+          "syncInvoked": 0,
+          "captured": [
+            {
+              "before": "",
+              "types": [
+                "forward",
+                "selected"
+              ],
+              "after": "next"
+            },
+            {
+              "before": "next",
+              "types": [],
+              "after": ""
+            }
+          ],
+          "phases": [
+            "enter",
+            "exit"
+          ],
+          "gesture": {
+            "supported": false
+          }
+        }
+      ]
+    },
+    {
       "id": "refs/happy-path/release/production/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -184352,6 +184754,326 @@
           "profile": "changed",
           "propsRendered": true,
           "stateRendered": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/children/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "traversal": [
+          {
+            "name": "nested",
+            "visits": [
+              [
+                "fragment",
+                "group"
+              ],
+              [
+                "null",
+                ""
+              ],
+              [
+                "element",
+                "item"
+              ],
+              [
+                "text",
+                "x"
+              ]
+            ],
+            "output": [
+              [
+                "fragment",
+                "group",
+                [
+                  "f"
+                ]
+              ],
+              [
+                "element",
+                "item",
+                [
+                  1,
+                  "k"
+                ]
+              ],
+              [
+                "text",
+                "x",
+                null
+              ]
+            ],
+            "only": false
+          },
+          {
+            "name": "single",
+            "visits": [
+              [
+                "element",
+                "item"
+              ]
+            ],
+            "output": [
+              [
+                "element",
+                "item",
+                [
+                  "k"
+                ]
+              ]
+            ],
+            "only": true
+          },
+          {
+            "name": "empty",
+            "visits": [],
+            "output": [],
+            "only": false
+          },
+          {
+            "name": "wrapped",
+            "visits": [
+              [
+                "element",
+                "item"
+              ]
+            ],
+            "output": [
+              [
+                "element",
+                "item",
+                [
+                  "k"
+                ]
+              ]
+            ],
+            "only": false
+          }
+        ],
+        "mapping": [
+          {
+            "name": "same",
+            "keys": [
+              ".$k"
+            ]
+          },
+          {
+            "name": "changed",
+            "keys": [
+              "new/.$k"
+            ]
+          },
+          {
+            "name": "group",
+            "keys": [
+              ".0:$k/.$left",
+              ".0:$k/.$right"
+            ]
+          },
+          {
+            "name": "omitted",
+            "keys": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "core-api/fragment/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "transparent",
+          "preserved": true
+        },
+        {
+          "name": "nested",
+          "preserved": false
+        },
+        {
+          "name": "keyed",
+          "preserved": false
+        },
+        {
+          "name": "stable",
+          "preserved": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/memoization/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "name": "same",
+          "callbackReused": true,
+          "valueReused": true,
+          "computations": 1,
+          "bailout": true
+        },
+        {
+          "name": "empty",
+          "callbackReused": true,
+          "valueReused": true,
+          "computations": 1,
+          "bailout": true
+        },
+        {
+          "name": "missing",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": false
+        },
+        {
+          "name": "changed",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": false
+        },
+        {
+          "name": "ref",
+          "callbackReused": true,
+          "valueReused": true,
+          "computations": 1,
+          "bailout": false
+        },
+        {
+          "name": "custom",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": true
+        },
+        {
+          "name": "customDifferent",
+          "callbackReused": false,
+          "valueReused": false,
+          "computations": 2,
+          "bailout": false
+        }
+      ]
+    },
+    {
+      "id": "core-api/effect-event/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "duringRender": "throw",
+          "beforeCommit": 1,
+          "insertion": 2,
+          "afterCommit": 2,
+          "freshWrapper": true
+        }
+      ]
+    },
+    {
+      "id": "core-api/act/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "supported": false
+        }
+      ]
+    },
+    {
+      "id": "core-api/profiler/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "order": [
+            "effect"
+          ],
+          "phases": [],
+          "positiveDuration": false
+        },
+        {
+          "order": [
+            "effect"
+          ],
+          "phases": [],
+          "positiveDuration": false
+        }
+      ]
+    },
+    {
+      "id": "core-api/compiler-cache/release/production/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "production",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": [
+        {
+          "a": 1,
+          "b": 2,
+          "first": [
+            0,
+            0
+          ],
+          "second": [
+            0,
+            0
+          ],
+          "published": true
+        },
+        {
+          "a": 2,
+          "b": 1,
+          "first": [
+            1,
+            10
+          ],
+          "second": [
+            2,
+            20
+          ],
+          "published": false
+        },
+        {
+          "a": 2,
+          "b": 2,
+          "first": [
+            1,
+            10
+          ],
+          "second": [
+            2,
+            20
+          ],
+          "published": true
         }
       ]
     },
