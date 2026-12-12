@@ -1200,6 +1200,8 @@ Q70 disposition (Phil, 2026-12-12): R-103–R-107 are accepted for
 landing at their recorded scopes and will be revisited in Plans 12
 and 14. This includes the blocked runtime verification for Row 70
 under R-104. R-108–R-110 are accepted as final Q69 bounds.
+[R-153](#r-153) records the Plan 14b disposition and remaining
+correspondence items.
 
 Plan 9 round 3 coordinator, Q69. RESERVATION AND LIFECYCLE BOUNDS.
 Credit the exact checks below. The named obstructions leave all

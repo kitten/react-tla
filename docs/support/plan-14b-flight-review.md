@@ -5,7 +5,9 @@ temporary dispositions. This recheck compared the landed configurations,
 finite search records, adapter boundary and pinned decoder implementation.
 State counts below are distinct Everystate 0.4.7 states from the checked
 [ledger](plan-12-bound-evidence.ndjson). Each finite search earns final Q69
-credit within its stated premises. The remaining correspondence items are
+credit within its stated premises. Plan 14b reran 18 of the named profiles
+and their 128 targeted mutants. All profile counts matched and each mutant
+failed at its designated property. The remaining correspondence items are
 listed for Q4 end review.
 
 | Ruling | Final checked scope | End-review items |
