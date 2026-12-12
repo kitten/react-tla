@@ -1484,3 +1484,21 @@ the earlier queue position. The finite model also permits arrival
 while a batch is draining. That interleaving is model evidence.
 No cutoff is recorded for longer queues, overlapping beats,
 retention of native targets or composition with all listener routes.
+
+## R-115
+
+Plan 10a, Q69. FINITE DOM LISTENER INSTALLATION. Everystate 0.4.7
+exhausted 32 primary states, 8 alternate states and 4 fixed caller
+states for LLP 0306. The primary includes three element containers
+over two documents, one distinct direct target, two delegated and
+two non-delegated event kinds and five installation operations. The
+alternate uses two containers sharing a document, one kind in each
+class and three operations. The fixed caller performs three explicit
+installations at zero explorer budget. Six isolated mutants were rejected.
+
+The pinned development and production and packaged release
+development and production replay each accepted 21 observed
+registrations across a root, a portal, a root in a second document
+and the portal's direct scroll target. Adding a duplicate document
+registration was rejected. This bound does not establish a cutoff
+for all container types, listener options or event kinds.

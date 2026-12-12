@@ -1,7 +1,8 @@
 # Plan 10a DOM event checklist
 
 - [x] Read and index the pinned event sources.
-- [ ] Pair root listeners, delegation and plugin extraction with checks.
+- [x] Pair root and direct listener installation with checks.
+- [ ] Pair delegated dispatch and plugin extraction with checks.
 - [ ] Pair event objects, propagation, portals and root routing with checks.
 - [ ] Pair update priority and flushing with the lanes boundary.
 - [ ] Pair blocked dispatch and replay with the hydration boundary.
