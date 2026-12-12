@@ -1,3 +1,6 @@
+{"cfg":"docs/support/flight-collection-row-boundary/actual.cfg","verdict":"pass","status":0,"generated":1990,"distinct":688}
+{"cfg":"docs/support/flight-collection-row-boundary/actual.cfg#identity","verdict":"expected-violation","status":12,"generated":1988,"distinct":688,"property":"Identity"}
+{"cfg":"docs/support/flight-collection-row-boundary/actual.cfg#registered","verdict":"pass","status":0,"generated":1154,"distinct":440}
 {"cfg":"scripts/FlightAsyncDiagnostic.zero.cfg","verdict":"pass","status":0,"generated":22,"distinct":10}
 {"cfg":"scripts/FlightCapturePressure.zero.cfg","verdict":"pass","status":0,"generated":42,"distinct":41}
 {"cfg":"scripts/FlightDebugSideband.zero.cfg","verdict":"pass","status":0,"generated":119,"distinct":52}

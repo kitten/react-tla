@@ -603,6 +603,14 @@ TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#MappedLaws
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#WriterObjectMade
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#ExcludeWitness
 
+The stand-alone zero-field scalar record profile in
+`scripts/FlightSurplusScalarRecordReturn.cfg` checks `ZRel`,
+`DispatchReady`, `MappedLaws`, `ScalarTerminal` and `SurplusRefines`
+with one record item and four simulated calls. In this profile the
+terminal reads only the writer, and its returned record identity is
+distinct from the writer identity. [R-128](../docs/support/rulings.md#r-128)
+records the exact passing profile.
+
 **Boundary.** The reusable boundary is the sequence of **dispatched
 rows**: the certificate rows of `FlightYieldJobs` that the client has
 dispatched, in order. `FlightSurplusClient` is the client of B10 over

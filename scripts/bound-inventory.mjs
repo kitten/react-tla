@@ -57,6 +57,13 @@ const extra = ['scripts', 'docs/support', 'spike']
       properties: Object.fromEntries(properties) };
   });
 
+const rowBoundary = 'docs/support/flight-collection-row-boundary/';
+const boundaryConfig = rowBoundary + 'actual.cfg';
+const boundaryModel = rowBoundary + 'FlightCollectionRowBoundary.tla';
+const identityProfile = boundaryConfig + '#identity';
+const registeredProfile = boundaryConfig + '#registered';
+const scalarFixture = 'scripts/FlightSurplusScalarRecordReturn.cfg';
+
 const gateReports = filesUnder(join(root, 'conformance/reports'))
   .filter((path) => path.endsWith('.json')).map((path) => {
     const { build, checks } = JSON.parse(read(path));
@@ -68,6 +75,8 @@ const sections = { profiles, properties: [...properties.values()], rules, extra,
 function printBoundTable() {
   const ledger = join(root, 'docs/support/plan-12-bound-evidence.ndjson');
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
+  known.add(identityProfile);
+  known.add(registeredProfile);
   const evidence = new Map();
   for (const line of read(ledger).trim().split('\n')) {
     const record = JSON.parse(line);
@@ -80,29 +89,40 @@ function printBoundTable() {
   for (const { cfg, traceTemplate } of profiles) {
     if (!traceTemplate && evidence.get(cfg)?.verdict !== 'pass') throw Error(`Missing exhaustion: ${cfg}`);
   }
-  for (const { cfg, candidates, properties: configured } of extra) {
-    if (!cfg.startsWith('scripts/')) continue;
-    if (candidates.length !== 1 || !evidence.has(cfg)) throw Error(`Unresolved standalone check: ${cfg}`);
+  function addStandalone(cfg, module, configured, llps = []) {
+    if (!evidence.has(cfg)) throw Error(`Missing standalone evidence: ${cfg}`);
     for (const [name, kind] of Object.entries(configured)) {
-      const id = `${candidates[0]}#${name}`;
-      if (!properties.has(id)) properties.set(id, { id, llps: [], profiles: [] });
+      const id = `${module}#${name}`;
+      if (!properties.has(id)) properties.set(id, { id, llps, profiles: [] });
       properties.get(id).profiles.push({ cfg, kind });
     }
   }
+  for (const { cfg, candidates, properties: configured } of extra) {
+    if (!cfg.startsWith('scripts/')) continue;
+    if (candidates.length !== 1) throw Error(`Unresolved standalone module: ${cfg}`);
+    addStandalone(cfg, candidates[0], configured, cfg === scalarFixture ? ['0155#b11'] : []);
+  }
+  const boundary = extra.find(({ cfg }) => cfg === boundaryConfig);
+  addStandalone(boundaryConfig, boundaryModel, boundary.properties);
+  const withIdentity = { ...boundary.properties, Identity: 'INVARIANT' };
+  addStandalone(identityProfile, boundaryModel, withIdentity);
+  addStandalone(registeredProfile, boundaryModel, withIdentity);
   const trace = new Set(profiles.filter((profile) => profile.traceTemplate).map(({ cfg }) => cfg));
-  console.log('Property\tLLP rules\tConfigured profiles\tExhausted finite profiles or fixture evidence\tDisposition');
+  console.log('Property\tLLP rules\tConfigured profiles\tPassing profiles or fixture evidence\tControls and counterexamples\tDisposition');
   for (const property of properties.values()) {
     const all = property.profiles.map(({ cfg }) => cfg);
-    const checked = all.filter((cfg) => evidence.get(cfg)?.verdict === 'pass');
+    const checked = all.filter((cfg) => evidence.get(cfg)?.verdict === 'pass' && cfg !== registeredProfile);
     const fixture = all.filter((cfg) => trace.has(cfg));
-    const controls = all.filter((cfg) => evidence.get(cfg)?.property === property.id.split('#')[1]);
+    const controls = all.filter((cfg) => cfg === registeredProfile ||
+      evidence.get(cfg)?.property === property.id.split('#')[1]);
     const cutoff = property.id === 'tree/l4/flight-wire/FlightScalarIndependence.tla#DistinguishPreserved';
-    const disposition = cutoff ? 'Q60: kind-wise injective renaming' :
-      checked.length ? (property.id.startsWith('tree/l4/flight') ? 'R-128' : 'R-127') :
+    const flight = /^tree\/l4\/(flight|form-progressive-enhancement\/|ordered-sequence\/|schedule-reduction\/)/.test(property.id);
+    const disposition = property.id.startsWith(boundaryModel + '#') ? 'R-093' : cutoff ? 'Q60: kind-wise injective renaming' :
+      checked.length ? (flight ? 'R-128' : 'R-127') :
         fixture.length ? 'R-129' : controls.length ? 'R-128: expected violation' : 'OPEN';
     if (disposition === 'OPEN') throw Error(`Unresolved property: ${property.id}`);
     console.log([property.id, property.llps.join(', '), all.join(', '),
-      [...checked, ...fixture, ...controls].join(', '), disposition].join('\t'));
+      [...checked, ...fixture].join(', '), controls.join(', '), disposition].join('\t'));
   }
 }
 

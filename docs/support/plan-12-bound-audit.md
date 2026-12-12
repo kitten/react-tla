@@ -15,14 +15,15 @@ a runtime trace and a cutoff argument as distinct evidence.
 
 ## Audit artifacts
 
-- [Property table](plan-12-bound-table.tsv) indexes 1,291 distinct configured
-  operators (1,285 in the tree and six stand-alone additions) by exact module and operator, paired LLP rules, all
+- [Property table](plan-12-bound-table.tsv) indexes 1,294 distinct configured
+  operators (1,285 in the tree and nine stand-alone additions) by exact module and operator, paired LLP rules, all
   configurations and the configurations that supply evidence. A
   configuration path points to its complete constants, overrides,
   transition system and constraints.
 - [Search record](plan-12-bound-evidence.ndjson) records the positive
   runs of 446 tree profiles and 35 stand-alone script profiles, plus
-  two intentional violations. One JSON record per configuration
+  two intentional violations, and the three live Map/Set audit runs
+  described below. One JSON record per configuration
   preserves the distinct and generated state counts. Everystate 0.4.7
   ran on an archive of the baseline. The audit changed no model or
   configuration. Selected reruns used four workers after the longer
@@ -39,15 +40,28 @@ a runtime trace and a cutoff argument as distinct evidence.
   Plan 14 handoff. The standard focused model runner also accepts an
   exact tree-relative configuration via `--only`.
 
-R-127 covers 401 configured properties, R-128 covers 858, and R-129
+R-127 covers 382 configured properties, R-128 covers 877, and R-129
 covers 30 trace-only operators. One property has a Q60 justification,
-and the final operator is a stand-alone expected-violation witness.
-The inventory also lists seven older configurations outside the model
-and stand-alone script runners. They are historical spike and runner
-evaluation fixtures with no current guarantee. The remaining two
-stand-alone records are controls. The R-110 pressure-handoff probe
+one operator is a stand-alone expected-violation witness, and R-093
+accounts for three Map/Set audit operators. Six other configurations
+outside the model and stand-alone script runners are historical spike
+and runner evaluation fixtures. The table separates controls from
+passing evidence. The R-110 pressure-handoff probe
 violates `NoPressureHandoffWithUnreadPrefix` to demonstrate reachability,
 and the R-088 swapped-role control violates `Roles`.
+
+## Live Map/Set boundary audit
+
+The [stand-alone checker](flight-collection-row-boundary/check.sh)
+reruns the two-word R-093 boundary. The checked-in
+[actual configuration](flight-collection-row-boundary/actual.cfg)
+uses `RegisterBare = FALSE`. Publication and fair completion exhaust
+688 distinct states. The derived `#identity` profile enables the
+identity invariant under the same producer and reproduces its
+violation. The `#registered` profile retains that invariant and sets
+`RegisterBare = TRUE`, a counterfactual control that exhausts 440 states.
+The registered profile supplies sensitivity evidence. The actual
+producer retains the R-093 identity failure.
 
 ## Q60 argument for one observation predicate
 
