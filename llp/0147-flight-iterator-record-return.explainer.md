@@ -25,8 +25,8 @@ publication block lemma of
 [LLP 0146](0146-flight-publication-block.explainer.md) with `k = 2`.
 B6 and B7 reuse LLP 0145 B6 and B7.
 
-This LLP advances Q62 coverage for this family only. It does not close
-Q62, give a qualified pass or supply a Q60 cutoff.
+Checked credit is limited to the profiles recorded in B9–B10. The general
+family correspondence remains open under Q62.
 
 ## Behaviour
 
@@ -68,7 +68,7 @@ fits in one JavaScript string (the allocation premise of LLP 0126 B3).
 
 ### B2: The base certificate and its composition with field h
 
-Prose-only. **LLP 0126 certifies `R1`.** `r` is a fresh record with
+Prose-only. **Proposed transfer from LLP 0126 to `R1`.** `r` is a fresh record with
 scalar leaves in the domain of LLP 0126 B1. LLP 0126 B2 gives the
 return block "the return definitions, outline model and `C`". The
 fields are scalars and every string is shorter than 1024 units, so the
@@ -175,21 +175,21 @@ kept unchanged and none is `undefined`
 `Source packages/react-client/src/ReactFlightClient.js:6515@f732f2ad70f3`,
 lines 6542–6556). `o` holds no reference, so no handler is created and
 chunk 2 becomes initialized with `o`. The done cell becomes
-initialized with `{done: true, value: o}`. So premise S3 of
-[LLP 0141](0141-flight-observation-service.explainer.md) for the done
-cell is derived for this family, not assumed.
+initialized with `{done: true, value: o}`. These initialization cases explain the proposed transfer of
+[LLP 0141](0141-flight-observation-service.explainer.md) S3 to the
+done cell.
 
 **Observation.** `o` is not `r`. It has the same own fields with the
 same values, in the same order, and the prototype `Object.prototype`.
 The observation of LLP 0107 is the ordinary data graph, not object
 identity across the wire or property descriptors (LLP 0107 Boundary
 contract), and LLP 0126 B1 compares equal-content objects as distinct
-references. So `o` is the observation of `r`. The done row and the
+references. The proposed correspondence compares `o` with `r` using that
+ordinary-data observation. The done row and the
 surplus cells are as in LLP 0145 B4: only ordinal `n + 1` refers to
 ID 2, and a surplus call observes done with value `undefined`. The
 iterator-result wrappers are not named allocations (LLP 0126 B1), so
-their shapes are not part of the observation. The EOF argument of
-LLP 0145 B4 holds without change.
+their shapes are not part of the observation. The proposed EOF transfer uses the cases from LLP 0145 B4.
 
 ### B5: The return block
 
@@ -205,22 +205,22 @@ of LLP 0146 with `k = 2`. The premises of LLP 0146 B1 hold:
    fresh ID 2, no earlier row reads ID 2, and the done row refers to
    it.
 
-So LLP 0146 B2–B5 give: the whole block is queued before any flush
-submits the writer row, a cut between the two rows is a pressure cut,
-no close falls between them, and the client completes the writer row
-before the done row in every byte partition. The service argument of
-LLP 0145 B5 holds without change.
+The proposed LLP 0146 B2–B5 transfer requires whole-block publication,
+a pressure cut between the rows, no interior close and writer completion
+before the done row. LLP 0145 B5 describes the corresponding service
+conditions.
 
 ### B6: Erasure and the empty text successor
 
-Prose-only. LLP 0145 B6 holds with this writer row, by LLP 0146 B6.
+Prose-only. The proposed erasure transfer uses LLP 0145 B6 and LLP 0146 B6
+with this writer row.
 The writer row starts with the hex digit `2` and a colon, so its first
 byte is never its last byte. It is a newline row with a nonempty body,
 because its body is at least `{}`. The writer row is the candidate successor of the last empty text row for the proposed transfer (LLP 0146 B5).
 
 ### B7: Fixed demand, service and the observation
 
-Prose-only. LLP 0145 B7 holds with `o` in place of `r`. With demand
+Prose-only. The proposed LLP 0145 B7 transfer uses `o` in place of `r`. With demand
 through ordinal `n + 1` and the service premises of LLP 0126 B4 and
 LLP 0141 B11, the observed iterator gives `t[1], …, t[n]` and then
 `{done: true, value: o}`, and the root record has field `h` equal to

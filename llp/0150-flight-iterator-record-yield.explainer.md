@@ -33,8 +33,8 @@ conditions for a cut at each boundary. B7 gives the empty predecessor,
 erasure, delay and service. B8 gives demand. B9 separates the model
 profiles from the admitted producers. B10 lists the gaps.
 
-This LLP advances Q62 coverage for this family only. It does not close
-Q62, give a qualified pass or supply a Q60 cutoff.
+Checked credit is limited to the profiles recorded in B9. The general
+family correspondence remains open under Q62.
 
 ## Behaviour
 
@@ -86,7 +86,7 @@ LLP 0144 B1, with these yields.
 
 ### B2: The base certificate and its composition with field h
 
-Prose-only. **LLP 0126 certifies `R1`.** `y` is a fresh record whose
+Prose-only. **Proposed transfer from LLP 0126 to `R1`.** `y` is a fresh record whose
 leaves are scalars and strings, in the domain of LLP 0126 B1. Raw text
 is Unicode scalar strings. LLP 0126 B2 gives the block of a model item:
 "its definitions in traversal order followed by its model" at the
@@ -331,10 +331,10 @@ with `k = p + 1`. The premises of LLP 0146 B1 hold:
    refers to it. The owner is at the stream ID `s`, which is not fresh.
    Premise 5 asks freshness only of the definitions.
 
-So LLP 0146 B2–B5 give: the whole block is queued before any flush
-submits pair 1, a cut after any pair is a pressure cut, no close falls
-inside the block, and the client completes the pairs in order and then
-the yield row, in every byte partition.
+The proposed LLP 0146 transfer requires whole-block publication
+before submission, pressure at interior cuts, no interior close and
+client completion of the pairs before the yield row. B9 checks the
+listed abstract publication profiles.
 
 **Nonterminal.** The block is not the last block of `W0`: `q` text
 pairs and `s:C` follow it, each pushed by its own later progress
@@ -388,9 +388,8 @@ in LLP 0143 B6.
 not read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,
 LLP 0144 B4), and they write no entry of the dedupe map that the walk
 of `y` reads (B2). So the IDs, the lengths `Lj` and the payloads are
-those of the run of `R0`. With the hint rows erased the accepted word
-is `W0`, and the re-split of LLP 0143 B6 holds with pair 1 as the row
-after `E` when `t[n]` is empty.
+those of the run of `R0`. The proposed erasure compares the accepted word with `W0` and uses
+pair 1 as the successor of `E` in the LLP 0143 B6 re-split.
 
 **Delay.** After a hint stop a hint row can fall between two entries
 of the block on the wire, and the yield row can be submitted while a
@@ -400,8 +399,8 @@ results and the timing of hint dispatches, not the regular word.
 **Service.** As in LLP 0148 B8: every flush with a nonempty queue
 submits at least one entry, a later `drain` resumes after each
 pressure cut, and each later reaction schedules a flush after its
-push. So the request closes after `s:C`, and the reader receives every
-accepted byte and then EOF.
+push. The proposed service correspondence requires close after `s:C` and
+delivery of the accepted bytes before EOF.
 
 ### B8: Fixed demand and the observation
 
