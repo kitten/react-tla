@@ -662,21 +662,20 @@ evaluation and all its value predecessors have committed. The
 stream-prefix invariant says that enqueues are an initial segment of
 the normal items, and that a committed close implies the full segment.
 
-Both invariants hold initially. Receive, demand and private work cannot
-publish a value or extend a prefix. At a commit, take rank zero for an
+The candidate base case starts before any commitment or prefix publication.
+Receive, demand and private work would preserve it by leaving both
+observations unchanged. At a commit, take rank zero for an
 occurrence without predecessors and one plus the maximum predecessor
-rank otherwise. All input values have committed and have their normal
-observations by induction. Local token, container and path evaluation is
+rank otherwise. The proposed induction assumes that committed inputs already have
+their normal observations. Local token, container and path evaluation is
 deterministic on these inputs, so the commitment satisfies the path
 invariant. In the concrete stream step, listener order handles a
 represented predecessor, and the tail-clearing premise prevents a
-dispatch from bypassing an unrepresented predecessor. At an enqueue,
-the preceding effect has therefore committed and no successor can
-have enqueued without this occurrence. The append extends
-the prefix by exactly one normal item. Close needs the last effect,
-including start for an empty stream. The same listener order and
-tail-clearing premise justify this dependency for concrete close,
-so close preserves the full prefix.
+dispatch from bypassing an unrepresented predecessor. The enqueue case requires the preceding effect to have committed and
+any successor to wait. This would extend the prefix by exactly one
+normal item. Close needs the last effect,
+including start for an empty stream. The proposed transfer uses the same listener order and tail-clearing
+premise to require the full prefix at concrete close.
 The proposed source correspondence requires transport end to leave
 both invariants unchanged and compares completed fixed-graph
 schedules, including retained aliases. The two models below check
@@ -1209,9 +1208,9 @@ argument for each entry in the graph: identity, exact own path and
 mapper read footprint, including enumeration and identity used by a
 constructor. At any immediate return, cut or wake, those reads must
 already denote the authored inputs and cannot thereafter change.
-Deterministic selection and mapping then make every committed write
-correct by induction on writes, even in an execution with unpaid
-references. This explains each edge of the observation once it is
+The proposed induction on writes uses deterministic selection and
+mapping to account for each commitment, including in states with
+unpaid references. This explains each edge of the observation once it is
 written. It does not infer that a write is correct from the absence
 of waits. The proposed completion comparison would recover the rooted authored graph from the allocated vertices and edges under the existing projections.
 
