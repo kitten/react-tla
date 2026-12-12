@@ -336,9 +336,8 @@ program functions. B3–B11 of LLP 0161 do not depend on the number of markers.
 **Per registration.** LLP 0161 B5 gives the count for each
 registration `then(f, g)` on `q`. Every position of `P` holds the same
 chunk (B5), so a registration through any position is a registration
-on `q`. So each registration with a resolve function `f` calls `f`
-exactly once, with the value of `q` and no receiver, and never calls
-`g`. The count is per registration, not per position: a function
+on `q`. The proposed delivery rule calls a present `f` once with the value of
+`q` and no receiver, leaving `g` unused. The count is per registration, not per position: a function
 registered once through each of two positions is called twice. Under
 path N each `await` at any position is one registration with one J2
 (LLP 0161 B5). The proposed reference transfer uses the unchanged premises of LLP 0161 B6 because `MRQ` adds no
@@ -746,10 +745,9 @@ Date slot.
 Agreement is a claim on completed runs only. It does not give
 liveness, and liveness does not give reachability.
 
-**Claim.** B2–B9 and the observation of `MRD` hold for `MRQD`, in the
-pinned build with the ledger flag on and no authored ledger use, and in
-the ledger-off profile of LLP 0134. This advances Q62 coverage for
-`MRQD` only. It adds no ruling and no observation.
+**Open obligations.** The proposed B2–B9 transfer to `MRQD` uses the
+`MRD` observation, the pinned flag-on build without authored ledger
+use and the ledger-off profile of LLP 0134. Q62 coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQD`.
 
@@ -925,7 +923,8 @@ number of distinct Promise nodes (B4). Only the text of row 0 and of
 the rows at the `q′` changes. Each such row holds the JSON string
 `"$@q"` at each later position of `P`. It stays a model row with a
 newline end and no length header, and the string has no raw newline.
-So LLP 0100 frames the word under every byte partition (B4).
+The proposed framing correspondence applies LLP 0100 at the completed-row
+boundary (B4). General byte-partition transfer remains open.
 
 The order facts are these:
 
@@ -985,9 +984,9 @@ LLP 0161 B2 holds with its `MRQX` exception: the chunk for `q` is named
 by one or more `$@` in row 0 and in the row of each `q′` of item 2,
 and by no other row. The proposed per-registration transfer uses LLP 0161 B5. Each
 registration `then(f, g)` through any position of `P`, in any row, is
-a registration on the one chunk for `q`. So each such registration
-with a resolve function `f` calls `f` exactly once, with the value of
-`q` and no receiver, and never calls `g`. The count is per
+a registration on the one chunk for `q`. The proposed per-registration rule calls `f` once with the value of
+`q` and no receiver when a resolve function is present, leaving `g`
+unused. The count is per
 registration, not per position or per row. A registration made
 through a row at `q′` before or after the row at `q` arrives gets the
 same value. B3–B11 of LLP 0161 do not depend on the number of
@@ -1003,10 +1002,9 @@ with no new observation.
 **Completed agreement.** Take two completed schedules of an input of
 `MRQX` with any job order, batch composition, read completion order,
 flush cut, byte partition, order of the retries of the Promises and
-interleaving of calls. Each decodes the tree of B19, with the same
-values, presence, order, Promise outcomes and Promise alias partition,
-modulo renaming of IDs. So LLP 0159 B7 holds for `MRQX`. Agreement is
-a claim on completed runs only.
+interleaving of calls. The open LLP 0159 B7 transfer for `MRQX` compares the B19 tree,
+values, presence, order, Promise outcomes and Promise alias partition
+modulo renaming of IDs.
 
 **Reachability.** This section gives, at the pin, the arm that each
 admitted visit takes and the client step that each admitted marker
@@ -1022,10 +1020,9 @@ buffered ledger edge is never flushed or waited on, so each group
 completes as for `ρ(I)`. Liveness does not give reachability, and
 agreement does not give liveness.
 
-**Claim.** B2–B8 hold for `MRQX` with the changes above, in the pinned
-build with the ledger flag on and no authored ledger use, and in the
-ledger-off profile of LLP 0134. This advances Q62 coverage for `MRQX`
-only. It adds no ruling and no observation.
+**Open obligations.** The proposed B2–B8 transfer to `MRQX` concerns
+the pinned flag-on build without authored ledger use and the
+ledger-off profile of LLP 0134. Q62 coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQX`.
 
@@ -1194,8 +1191,8 @@ pair is written before the close.
 **Order.** The rows, their IDs, their creators and P1–P4 are those of
 `ρ(I)`. Only the text of the rows that hold a later position changes:
 each such position holds the JSON string `"$@q"`, and each row stays a
-model row with a newline end and no length header. So LLP 0100 frames
-the word under every byte partition. The order facts are these:
+model row with a newline end and no length header. The proposed framing correspondence uses LLP 0100 at the completed-row
+boundary. Its transfer across general byte partitions remains open. The order facts are these:
 
 - **Kind S.** P2: the row of `H` precedes the row at `q`.
 - **Kind X.** P2 for row 0 only: row 0 precedes the row at `q`. A row
@@ -1298,12 +1295,10 @@ at each slot, and the Promise alias partition of B7 holds at each
 Promise position of either kind, in every row. Take two completed
 schedules of an input of `MRQXD` with any job order, batch composition,
 read completion order, flush cut, byte partition, order of the retries
-of the Promises and interleaving of calls. Each decodes the tree of
-`MRD`, with the same values, presence, order, R-087 projection at
-plain-record fields only, SameValue special numbers and BigInts, Date
-kind and epoch at each Date slot, Promise outcomes and Promise alias
-partition, modulo renaming of IDs. So LLP 0159 B7 holds for `MRQXD`.
-Agreement is a claim on completed runs only.
+of the Promises and interleaving of calls. The open LLP 0159 B7 transfer for `MRQXD` compares the `MRD` tree,
+values, presence, order, R-087 projection at plain-record fields,
+SameValue special numbers and BigInts, Date kind and epoch, Promise
+outcomes and Promise alias partition modulo renaming of IDs.
 
 **Reachability.** This section gives, at the pin, the arm that each
 admitted visit takes and the client step that each admitted marker
@@ -1320,11 +1315,10 @@ ledger edge add no wait, so each group completes as for `ρ(I)`.
 Liveness does not give reachability, and agreement does not give
 liveness.
 
-**Claim.** B2–B9, the observation of `MRD` and the results of B10 and
-B11 hold for `MRQXD`, in the pinned build with the ledger flag on and
-no authored ledger use, and in the ledger-off profile of LLP 0134. This
-advances Q62 coverage for `MRQXD` only. It adds no ruling and no
-observation.
+**Open obligations.** The proposed B2–B11 transfer to `MRQXD` uses
+the `MRD` observation and concerns the pinned flag-on build without
+authored ledger use and the ledger-off profile of LLP 0134. Q62
+coverage remains open.
 
 **First missing obligations.** Each case is outside `MRQXD`.
 
@@ -1537,8 +1531,7 @@ of B10 and P1–P4 are those of `ρ(I)`. The leaf steps, owner slots, text
 pairs, R-087 and Dates are as in B12, because each leaf is at the same
 slot and a later position walks no owner. Only the text of the rows
 that hold a later position changes. Each such row holds the JSON
-string `"$@q"` at each later position, and LLP 0100 frames it under
-every byte partition (B4).
+string `"$@q"` at each later position, and LLP 0100 supplies the proposed framing interpretation (B4).
 
 - **Root-job list.** The row at `L` is queued in the root job, before
   row 0 (P1). The row at `q` is queued in the retry of `q`, after the
@@ -1589,26 +1582,23 @@ LLP 0161 B2 holds with its `MRQXDE` exception: the chunk of a kind XE
 Promise is named by one or more `$@` in row 0, in rows at `q′` and in
 rows at lists, and by no other row. Each registration `then(f, g)`
 through any position of `P`, also through `Map.get` or a Set
-iteration, is a registration on the one chunk for `q`. So each
-registration with a resolve function `f` calls `f` exactly once, with
-the value of `q` and no receiver, and never calls `g`. The count is per
+iteration, is a registration on the one chunk for `q`. The proposed delivery rule calls a present `f` once with the value of
+`q` and no receiver, leaving `g` unused. The count is per
 registration, not per position or per row.
 
 **Observation and agreement.** The observation of `MRD` holds with the
 Promise alias partition of B7, with the list positions included. This
 is the Promise handle identity of LLP 0107 B1, with no new observation.
-Completed schedules of an input of `MRQXDE` agree on it, modulo
-renaming of IDs. Agreement is a claim on completed runs only.
+The open comparison for `MRQXDE` requires agreement on this observation
+across completed schedules, modulo renaming of IDs.
 
 **Reachability and liveness.** As in B12. No probe is run, and no
 input or schedule is shown to occur.
 
-**Claim.** B2–B9, the observation of `MRD` and the results of B10–B12
-hold for `MRQXDE`, in the pinned build with the ledger flag on and no
-authored ledger use, and in the ledger-off profile of LLP 0134. This
-advances Q62 coverage for `MRQXDE` only. Q62 coverage stays unmet. It
-gives no qualified pass, no Q60 cutoff and no Q66. It adds no ruling
-and no observation.
+**Open obligations.** The proposed transfer of B2–B9, B10–B12 and the
+`MRD` observation to `MRQXDE` concerns the pinned flag-on build without
+authored ledger use and the ledger-off profile of LLP 0134. The Q62
+obligation remains open for these profiles.
 
 **First missing obligations.** Each case is outside `MRQXDE`.
 
@@ -1641,41 +1631,39 @@ B12–B15, B17 and B19, in the pinned build with the ledger flag on or in
 the ledger-off profile of LLP 0134, and the production client with
 A1–A7 of LLP 0161 B1 read for `MRQ` (B6) or for `MRQX` (B11).
 
-**Guarantee.** Each shared Promise makes one task, one ID, one pending
-unit, one status reaction and one value reaction, at its first visit.
+**Proposed correspondence.** The first-visit rule assigns one task,
+ID, pending unit, status reaction and value reaction to each shared
+Promise.
 Each later visit returns the same `$@q`. With the flag on, it records
 `q` once in the buffered dirty references of the unit of its holder,
 and no ledger row is sent. Each position decodes to the same chunk, and
-each registration on that chunk with a resolve function is called once
-with its value. Completed schedules agree on the observation of
-LLP 0159 B19 with the Promise handle alias partition of LLP 0107 B1.
+the delivery obligation calls each registration with a resolve
+function once, with that chunk's value. The proposed completed-pair
+comparison uses the LLP 0159 B19 observation and the Promise handle
+alias partition of LLP 0107 B1.
 For an input of `MRQD` (B10), with the premises of LLP 0159 B20–B26,
 each leaf slot is visited once, each long-text pair precedes the one
-row that names it, the leaves add no wait and no ledger reference, and
-completed schedules agree on the observation of `MRD` with the same
+row that names it, the leaves add no wait and no ledger reference, and the proposed completed-pair comparison uses `MRD` with the same
 alias partition. For an input of `MRQX` (B11), the first visit of each
 shared Promise is in the root job. Each later visit, in row 0 or in
 the row of another Promise, returns the same `$@q` and, with the flag
 on, records `q` in the buffered dirty references of the unit of its
 own row. Each position decodes to the one chunk for `q`, whatever the
-order of the rows at `q` and at the other Promises. Completed
-schedules agree on the observation of LLP 0159 B19 with the same alias
-partition. For an input of `MRQXD` (B12), each first visit is fixed:
+order of the rows at `q` and at the other Promises. The candidate completed-pair comparison uses the LLP 0159 B19
+observation with the same alias partition. For an input of `MRQXD` (B12), each first visit is fixed:
 in the walk of the holder for a kind S Promise and in the root job for
 a kind X Promise. With the flag on, the buffered dirty references of
 the unit of each row are the union of the IDs of the kind S Promises of
 that row and of the kind X Promises with a later position in it. Each
 leaf slot is visited once, each long-text pair precedes the one row
-that names it, and completed schedules agree on the observation of
-`MRD` with the same alias partition. LLP 0159 B36 states the guarantee
-for `MRQXD` in one input with `MRAMXD` (`MRAMQXD`). For an input of
+that names it, and the proposed completed-pair comparison uses `MRD` with the same
+alias partition. LLP 0159 B36 explains the proposed combination of `MRQXD` in one input with `MRAMXD` (`MRAMQXD`). For an input of
 `MRQXDE` (B13), the first visit of each kind XE Promise is at its root
 first home in the root job, with the creator `u0`. Each later visit in
 a list returns the same `$@q` and, with the flag on, records `q` in
 the buffered dirty references of the unit of that list. Each position
-in a list row decodes to the one chunk for `q`, and completed
-schedules agree on the observation of `MRD` with the same alias
-partition.
+in a list row decodes to the one chunk for `q`, and the proposed completed-pair comparison uses `MRD` with the same
+alias partition.
 
 ## Sources
 

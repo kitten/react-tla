@@ -16,18 +16,15 @@ Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) at React
 by the async generator itself. B2 derives the request context and the
 pending-task test for each place in the generator body from the
 pinned source. Only one place is source-justified: the body before
-the generator first suspends. B3–B5 prove the extension for that
-place. B6 states the missing premise for calls after a later
+the generator first suspends. B3–B5 explain the proposed extension for that place. B6 states the missing premise for calls after a later
 suspension, that is between string yields, and lists the facts that
 do not depend on it. Those calls stay open.
 
-The result has the two parts of LLP 0143. The decoded observation,
-the iterator included, is that of the base input. The client hint
-dispatches are the certified list of the joined program, once each,
-in order. Their position relative to regular rows is fixed only under
-a premise of LLP 0143 B5. This LLP advances Q62 coverage for this
-family only. It does not close Q62, give a qualified pass or supply a
-Q60 cutoff.
+The proposed comparison retains the base decoded observation, including
+the iterator, and adds the joined program’s certified hint list in its
+dispatch order. The priority argument uses the premises of LLP 0143 B5.
+[R-109](../docs/support/rulings.md#r-109) records the finite configuration
+with `Gap = 2`. The broader correspondence and Q62 remain open.
 
 ## Behaviour
 
@@ -281,10 +278,9 @@ accepting writable or the byte bound for the joined certificate.
 ## Invariants
 
 Every call of the generator before its first suspension resolves the
-request and passes the pending-task test. The proposed correspondence requires completed runs to queue and dispatch exactly the certificate of the joined program, once each and in order. At the end of the root render the queues are those
-of the same program run at field `h`. With the hint rows erased, the proposed decoded observation is that of the base input. With the accepting
-writable or the byte bound, every hint is dispatched before the start
-row.
+request and passes the pending-task test. The proposed correspondence requires completed runs to queue and dispatch exactly the certificate of the joined program, once each and in order. The proposed queue projection compares the root render with the joined
+program run at field `h`. With the hint rows erased, the proposed decoded observation is that of the base input. Under the accepting-writable or byte-bound premise, the proposed
+priority condition puts hint dispatch before the start row.
 
 ## Model
 

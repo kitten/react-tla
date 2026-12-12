@@ -11,8 +11,8 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-Lift ordinary root and strong Promise models into one authored result
-instance across differing legal generated words. This is a source explanation
+The proposed correspondence maps ordinary root and strong Promise
+models to one authored result instance across legal generated words. This is a source explanation
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a
 black-box cross-check, not a proof for the release implementation.
 
@@ -28,10 +28,10 @@ result may embed the first copy of an object or refer to its first
 copy in another model. Neither the first task to visit the object nor
 its physical address is its logical identity.
 
-### B2: Definitions install before the first read
+### B2: Installation obligations for ordinary definitions
 
-Prose-only. A fresh text or binary definition precedes its first
-referring ordinary model. A strong handle can instead be obtained
+Prose-only. The proposed installation correspondence requires each
+fresh text or binary definition to precede its first referring model. A strong handle can instead be obtained
 before its result model arrives, since it names a model chunk, not
 the definition. A backward model path reads initialized data, except
 for a narrowly specified same-row patch as described below.
@@ -69,8 +69,8 @@ Node client on the same main response, with no side channel. The certificate req
 successful complete producer output, functioning FIFO delivery and
 service for demanded results. LLP 0100 framing must apply to **each** compared produced word,
 including metadata. The ordinary main-only production resource profile
-below proves this from the authored input. Other modes or inputs not
-certified by that profile still need an independent framing proof.
+below describes the candidate framing premises derived from the author.
+The concrete whole-word correspondence remains open.
 There is no separate cap on abstract graph size or FIFO partition count. These proof hypotheses do not redefine Q62's
 legal schedules or its completed-pair quantifier.
 
@@ -114,7 +114,7 @@ legal schedules or its completed-pair quantifier.
 ## Invariants
 
 The source explanation uses the framing, writer and retention lemmas in LLP 0100
-and the certified acyclic commit reduction in LLP 0105. It adds no checked TLA property. A bounded abstract check exercises the resource
+and the candidate acyclic commit reduction of LLP 0105. It adds no checked TLA property. A bounded abstract check exercises the resource
 charges and queue obligations below, not the producer or decoder.
 
 ## Model
@@ -144,9 +144,8 @@ visit, not any client observation.
    scheduled, not recursively rendered by the ordinary walk. Its model
    changes from the Promise to the fulfillment, without assigning the
    fulfillment a premature address. The Promise job does not interrupt
-   a synchronous walk. Deduping a containing object cannot lose hidden
-   Promise discovery: its first complete materialization walks every
-   field, and the entire authored closure is finite.
+   a synchronous walk. The proposed discovery argument relies on the first complete
+   materialization visiting all fields in the finite authored closure.
 2. A fresh container result registers its own task address before
    walking its fields. The model-root check allows that root to be
    emitted rather than referring to itself. A fresh nested object gets
@@ -170,10 +169,9 @@ visit, not any client observation.
    first registered path. Text definitions need no identity even for
    equal strings at distinct slots. The local leaf rules supply the
    fixed payload for the corresponding materialization.
-4. Consequently each task writes one ordinary model and each
-   materialized outline writes one fresh definition. The physical
-   place of allocation maps to the authored object identity, even if
-   that allocation moves between results. Inlining, copying a
+4. The proposed owner map assigns one ordinary model to each task and
+   one fresh definition to each materialized outline. A moving physical
+   allocation would still map to the same authored identity. Inlining, copying a
    reference into its destination and resolving an outlined leaf are
    parts of one fixed recipe per logical destination, not new logical
    result owners. Every payload occurrence is thus a result, a
@@ -187,9 +185,9 @@ visit, not any client observation.
 The address invariant is an admission boundary, not a general dedupe
 claim. The pin can skip a path reservation at a colon or without a
 registered parent. A later addressable visit is not proof that an
-earlier unregistered copy is an alias. The theorem uses the stated
-field/index domain so **every** possible first visit of an admitted
-identity is addressable. It makes no equivalence for schedules that
+earlier unregistered copy is an alias. The proposed address invariant requires every possible first visit
+of an admitted identity to be addressable under the stated field and
+index conditions. It makes no equivalence for schedules that
 could split such an identity and does not infer admissibility by
 checking decoded objects. This also excludes special own-field
 handling other than the specified undefined projection.
@@ -200,9 +198,9 @@ A complete definition is queued in the same regular output queue
 before the model containing its first reference. It is neither the
 root ID nor a handle ID. No model before that first referring model
 names the fresh definition. Earlier metadata, external demand and
-strong-handle lookup do not create a live reader for it. FIFO flush
-and delivery therefore install it before any data lookup, even if
-the defining model initializes immediately on its newline. For a
+strong-handle lookup do not create a live reader for it. The proposed installation argument uses FIFO flush and delivery to
+place installation before lookup, including initialization on the
+referring model's newline. For a
 zero-byte binary definition the parser may need a further nonempty
 input slice after the comma. The nonempty referring model follows
 the definition, possibly with other bytes intervening, so the next
@@ -210,14 +208,13 @@ byte exists before EOF and triggers dispatch before the model. An
 empty callback or EOF is not used as a dispatch step. The theorem
 does not cover final direct empty length rows.
 
-An ordinary by-value path into a **different** task always points to
-an earlier completed walk: the only early root reservation is the
+The proposed walk correspondence places an ordinary by-value path
+into a **different** task after that task's completed walk: the only early root reservation is the
 root task and ordinary fulfillments do not reserve their object
 addresses while waiting. An earlier completed walk queues its model
-first. Thus the dependency is backward in regular model order, even
-if its ID is numerically larger. Induct in this order: the earlier
-model has arrived and is initialized or can initialize synchronously
-from its own ready prerequisites. All path components are own data
+first. The proposed dependency argument uses regular model order even for
+a numerically larger ID. At each inductive step it requires the earlier
+model to be initialized or able to initialize from ready prerequisites. All path components are own data
 slots. A strong handle is a ready identity even when its result is
 not ready. No by-value model dependency waits on that settlement.
 
@@ -243,8 +240,8 @@ nor a general rule for blocked foreign chunks or lazy paths.
 Normal producer EOF drains the queued task and definition output.
 With complete FIFO the model readers already waiting are woken by
 model resolution rather than by EOF. Undemanded models and installed
-definitions are retained for later demand. Nothing needed by late
-demand is absent at close. Full transport delivery alone is not the
+definitions are retained for later demand. The proposed retention correspondence requires late demand to find
+its recipes and definitions after close. Full transport delivery alone is not the
 observation of each Promise outcome: the compared demand must be
 serviced, with normal successful settlements and no hidden external
 dependencies. No arbitrary scheduling fairness before those
@@ -300,7 +297,7 @@ in LLP 0100, not a new policy cap. The root reserves ID zero, so
 the last possible additional reservation is ID $A$, not $A+1$.
 A model can have many slots without reserving a fresh ID.
 
-**Charging proof.** Give each reachable container its DAG height
+**Proposed charging invariant.** Give each reachable container its DAG height
 (maximum edge count to a leaf, including outcome edges). When its
 first materialization descends to a child, height strictly decreases.
 At each walk boundary keep the unused tokens $P$, $B$ and $L$. At a
@@ -316,11 +313,10 @@ outline consumes its own still unused slot token. Every binary outline
 consumes its still unused identity token, whichever walk encounters
 that identity first. Each consuming transition advances the counter
 once. None of the nonconsuming transitions reserves an ID in this
-configuration. By induction, after every allocation prefix the number
-of post-root reservations plus the unused token count is $A$. DAG
-height justifies the local slot traversal and the token invariant
-bounds reservations across any legal interleaving of the completed
-walks. This counts reservations before output, not just IDs seen on
+configuration. The proposed invariant equates the number of post-root reservations
+plus unused tokens with $A$ at each allocation prefix. The walk cases
+explain the candidate use of DAG height and token conservation across
+legal interleavings. This counts reservations before output, not just IDs seen on
 the main channel or in the final observation. Pending output units and
 the number of transport callbacks are not reservation counts.
 
@@ -332,9 +328,9 @@ In every complete delivery at least one byte follows the empty
 definition's comma. If the comma ends its slice, the first later
 nonempty slice triggers dispatch without spending its first byte.
 No EOF, empty callback, or absence of demand serves as that successor.
-Together with the ID and length inequalities this supplies LLP 0100
-with its whole-word framing hypotheses, without reading any produced
-word. The installation and writer arguments still apply independently.
+Together with the ID and length inequalities, the candidate successor
+argument specifies the LLP 0100 whole-word framing obligation from the
+author. The bounded resource checker does not validate the parser. The installation and writer arguments still apply independently.
 
 **Limits.** The input-dependent budget is finite even when it does not
 prove LLP 0100's inequalities. The admitted unrestricted finite graph
@@ -397,8 +393,8 @@ pairs to smaller legal completing pairs.
 
 Q1–Q61 remain unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
 and the counted failures.
-This is coverage of an additional producer family, not a ruling
-change, round-trip waiver or completed-pair counterexample. The preceding
+The resource configurations and public fixtures supply bounded evidence.
+The whole-family comparison remains open. The preceding
 public accepted-abort SHA256SUMS digest is
 `32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`.
 That evidence concerns a fixed `request.abort` cut and Promise

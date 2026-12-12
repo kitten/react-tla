@@ -401,8 +401,9 @@ reject function adds no resolve listener. So a cell with only such
 registrations initializes lazily, as LLP 0153 B4 states. Under S3 of
 B5 its dropped reject function was not the matching function.
 
-So, under P1–P6, the outcome law of B5 holds for each call, also for a
-reentrant one. Each cell is written once and settles at most once. This
+The source cases motivate extending the B5 outcome law to reentrant
+calls under P1–P6, with one write and at most one settlement per cell.
+The extension beyond the configured checks remains open. This
 covers synchronous demand from listeners that return. It does not cover
 a listener that throws, reentrant input (P4) or a write to client state
 (P3).
@@ -419,13 +420,12 @@ P7 for path N. The premises of LLP 0141 B8 hold for that site:
 - **S3.** Derived in B5: the done JSON has no dependency.
 - **NT, finite program, admitted states.** P6.
 
-So LLP 0141 B8 gives: the registration gets at most one call, only of
-its present matching function, with the outcome done/`undefined`. A
-path-N registration, and a path-D registration with its resolve
-function present, gets exactly one notification. A registration with
-only a reject function gets none.
+The proposed delivery correspondence uses LLP 0141 B8 to require at
+most one matching notification with done/`undefined`, exactly one
+for path N or a present path-D resolve function, and none for a
+reject-only attachment.
 
-Only the order facts of LLP 0141 B9 hold. In particular, the loop
+The proposed order follows the cases of LLP 0141 B9. In particular, the loop
 handles the extras in increasing index order, and all functions of one
 extra return before the next extra is resolved. No other callback
 order is claimed: not between surplus sites and designated sites, not
@@ -440,10 +440,10 @@ with calls and attachments, any reentrant demand of B7 and EOF at any
 time after `s:C`. Assume P1–P8 in both. By B5 the site and outcome of
 each call depend only on its invocation ordinal. By P8 the program
 then makes the same calls, in the same order, in both schedules, by
-induction on the calls. So the two schedules agree on the outcome of
-every serviced `next()`, the surplus calls included, up to the
-wrapper shape of B5. This is the surplus part of the Q63 observation
-for `F`. It changes no other part of the observation, and it changes
+induction on the calls. The proposed comparison requires equal outcomes of every serviced
+`next()`, including surplus calls, under the wrapper projection of B5.
+The finite checks and separately recorded programs give only their
+stated bounds on this part of the Q63 observation for `F`. It changes no other part of the observation, and it changes
 no Q63, Q64 or Q65 result.
 
 **The models stay bounded.** `FlightYieldDemand` of LLP 0151 B12–B13
@@ -899,7 +899,7 @@ other rows read nothing. So `m = Done` (C6), the latch is set (C4),
 `RetIdSet ⊆ qdefs` (C2) and `qwrefs = RetIdSet` (C3). The parse of the
 C row set `qwst` to `"init"`, and no step resets it. The clause of
 `TextTerminalOnly` that the cell is at index `M` is not part of this
-claim. B13 gives it.
+claim. B13 describes the proposed transfer of that clause.
 
 **Scope of the proposed safety transfer.** Transferring an invariant of
 `FlightSurplusNext` requires both the invariant at the mapped constants
@@ -1120,7 +1120,7 @@ their objects hold, since `objs` does not shrink.
 
 **Stutters.** A step that changes no variable keeps `J`.
 
-**The laws from J.**
+**Historical derivation of the laws from J.**
 
 - `CursorLaw`: J1, and J3 for the pending cells past `w`.
 - `SharpCursor`: from the latch `L = Max(M + 1, cr)` (J1).
@@ -1220,17 +1220,17 @@ of J6. The objects stay distinct and at most `objs`, and no law reads
 the count. The proof has one theorem for `Init` and one for each action
 of `Next`, with a case for each branch: `RowJ`, `URowJ`, `CloseJ`,
 `LoopJ`, `EndWakeJ`, `CallJ` (fast path, reservation and read) and
-`ThenJ` (eager and lazy attachment), and `StutterJ`. `LawsJ` derives
-the ten laws, and `SafetyAlways` proves `Spec ⇒ □ProvedLaws` by PTL.
-`pnpm check:proofs` runs the prover of the pinned tla-ts on a copy of
-the folder. It needs every obligation proved and a summary with no
-missing or omitted proof, since tlapm accepts a theorem with no proof.
+`ThenJ` (eager and lazy attachment), and `StutterJ`. `LawsJ` encoded
+the derivation of the ten laws, and `SafetyAlways` was the PTL theorem
+for `Spec ⇒ □ProvedLaws`. The historical `pnpm check:proofs` procedure
+ran the prover on a copy of the folder and required a summary with all
+obligations discharged since tlapm can also accept an omitted proof.
 The archived run on tla-ts 0.0.10, the former pin, reported all 1236
 obligations discharged.
 
-**Proof mutants.** `surplus-next.proofs.mjs` applies each of the ten
-fault edits of B10 to the live module and names the step theorem that
-must fail. All ten fail there: advance after latch, append after
+**Historical proof mutants.** The archived run used
+`surplus-next.proofs.mjs` to apply each of the ten B10 edits and
+reported failure of its named step theorem: advance after latch, append after
 latch, fast path reuses an object and call between close steps break
 `CallJ`; terminal past reservations and record writer makes no object
 break `CloseJ`; overwrite terminal, payload in extra and loop rewrites
@@ -1246,11 +1246,10 @@ run used tla-ts 0.0.10. The step
 check covers the two small profiles only and is not a Q60 bound. The
 transfer to the record and text compositions (B12) and to the yield
 and plain-writer compositions (B16) is still a prose argument. The finite
-profiles of B10–B12 are regressions, and no finite profile stands in
-for the induction. `FlightSurplusClient` uses no recursive operator
-and no cardinality, so the client refinement of B12 can be checked in
-the same way. The producer models of LLPs 0151–0154 use both, which
-the prover does not support.
+profiles of B10–B12 are finite regressions. The general client
+refinement of B12 remains open under Q69. The archived prover
+procedure could process nonrecursive operators without cardinality.
+The producer models of LLPs 0151–0154 use both.
 
 ### B14: A projection of the record and text compositions onto the split certificate
 
@@ -1310,9 +1309,8 @@ projection `PS` could extend `SplitRefines`, `SplitLaws` and
 `SplitListener` to arbitrary admitted record and text compositions.
 Checked credit is limited to the record and text profiles listed below.
 
-The following case analysis explains the candidate extension. The general claim remains open. It uses these facts
-about reachable states of the composition, each described earlier for
-every admitted profile: `Z` of B12 (R1, R2 and C1–C6); the B10 laws
+The proposed extension assumes these reachable-state relations and
+laws: `Z` of B12 (R1, R2 and C1–C6); the B10 laws
 on the mapped state (B13, through the refinement of B12); and the
 layout lemmas L1, L2 and L5 of LLP 0153 B13.
 
@@ -1396,8 +1394,8 @@ shows the guard of the certificate action true only for a concrete
 step that happened. So this claim gives no fairness of the image. The bounded client of
 `FlightRecordReturnSplitDemand` is unchanged and still makes at most
 `M + 1` calls. It is not refined to `FlightSurplusNext`. The two
-models now refine the same certificate `SSpec`, and the composition
-also refines `FlightSurplusNext` (B11, B12).
+models have the same proposed target `SSpec`. The separate proposed
+composition refinement in B11–B12 targets `FlightSurplusNext`.
 
 **Liveness.** `PFairSpec` of each check module has four separate
 weak fairness obligations on the steps of the composition:
@@ -1446,8 +1444,9 @@ them.
   `QThen` keeps these variables, and every client step keeps `dvars`.
   From the latch `Len(qbuf)` is constant: `C` is the last row of the word,
   `QLoop` writes at `qwi < Len(qbuf)`, and a call with
-  `qcr = Len(qbuf)` takes the fast path. In every reachable state
-  `qwi ≤ Len(qbuf)`. While open this is `CursorLaw`. The dispatch of
+  `qcr = Len(qbuf)` takes the fast path. The candidate measure needs
+  `qwi ≤ Len(qbuf)`, which follows from the `CursorLaw` premise while
+  open. The dispatch of
   `C` writes at `qwi`, and appends a cell when `qwi = Len(qbuf)`. After
   that `qwi` moves only by `QLoop`, whose guard has `qwi < Len(qbuf)`,
   or by `QEndWake` with `qbump`, where `WakeReady` gives
@@ -1466,17 +1465,19 @@ them.
   actions read only `qwake`, `qlatch`, `qwi` and `Len(qbuf)`. While
   `Idle` is false, no other step changes `qwake`, `qlatch` or `qwi`.
   Another step changes `Len(qbuf)` only before the latch, where
-  `QLoop` is disabled and the guard of `QEndWake` does not read it. By the method with `ρ` and the controller obligation,
-  `Idle` comes. By K0, `Idle` then holds until the next dispatch of a
-  `V`, `Y` or `C` row.
+  `QLoop` is disabled and the guard of `QEndWake` does not read it.
+  This is the candidate persistence argument for reaching `Idle`
+  by the controller obligation and then keeping it until another
+  `V`, `Y` or `C` dispatch.
 - K2, **the transport.** C0 of LLP 0153 B14 holds in this form. Each
   conjunct of the transport obligation other than `CLift(Read)` needs
   no `Idle`. Its added conjuncts `UNCHANGED cvars` and
   `SC!DispatchStep`, which is `UNCHANGED qvars` there, can always be
   met. So its enablement depends only on `vars`, and no client step
   changes `vars`. C2–C5 of LLP 0153 B14 use only these conjuncts, the
-  frames of the transport steps, and R1 and R2, which hold by `Z` of
-  B12. In the proposed C1 transfer, `CLift(Read)` also needs `Idle`.
+  frames of the transport steps, and assume R1 and R2 from the
+  proposed `Z` relation of B12. In the proposed C1 transfer,
+  `CLift(Read)` also needs `Idle`.
   The C2–C5 cases describe the proposed milestones: ending render, reaching `reg = NReg`, and closing. C6 changes as
   follows. After `closed`, `wire` is constant. By C1 and K0,
   `CLift(Read)` is enabled exactly when `rd < Len(wire)` and `Idle`.
@@ -1590,8 +1591,8 @@ The liveness claim covers the same compositions, for every admitted
 profile with `Calls ≥ NItems + 1`, under the four obligations. Both
 are prose arguments, not TLAPS. Neither is a Q60 bound. The liveness argument targets `STerminates` on the image only. It does not give the fairness of
 the certificate on the image, and it does not give completion of
-surplus calls or of a `then` on a surplus site; B15 gives that on the
-composition, and leaves this claim unchanged. That the server, the
+surplus calls or of a `then` on a surplus site. B15 proposes that
+separate extension on the composition. That the server, the
 host and the program supply the four obligations is a premise, as
 source liveness in LLP 0153 B14. The yield and plain-writer
 compositions of B11, `FlightYieldDemand` and the demand model of
@@ -1764,8 +1765,8 @@ program with the two premises, under the four obligations of
 `OFairSpec`. It is a prose argument, not TLAPS, and not a Q60 bound. That
 the server, the host and the program supply the obligations is a
 premise. It gives no callback, no fairness of the image and no claim
-about a call or `then` that is not owed. B16 carries the claim to the
-yield and plain-writer compositions of B11. The link to the pinned
+about a call or `then` that is not owed. B16 describes a proposed
+transfer to the yield and plain-writer compositions of B11. The link to the pinned
 client is the prose of B2–B7.
 
 ### B16: Transfer of owed completion to the yield and plain-writer compositions
@@ -1963,8 +1964,8 @@ not. Steps 1–3 use no certificate. LLP 0151 has only its demand model,
 with no split certificate. So this section gives no analogue of
 `SplitTerminates` and no fairness of an image. B17 projects
 `FlightSurplusReturn` onto the split certificate of LLP 0152 B11 and
-gives the analogue of `SplitTerminates` for it, with steps 1 and 2 of
-this section as premises. B17 does not change this section.
+describes the proposed analogue of `SplitTerminates`, with steps 1
+and 2 of this section as premises. B17 does not change this section.
 With `NeedCalls ≥ NItems + 1` and
 `1 … NItems + 1 ⊆ NeedThens`, the proposed K5 argument targets initialization of each cell in `1 … NItems + 1`. For the plain writer the
 parse of the terminal cell then has set `qwst` to `"init"`.
@@ -2080,8 +2081,9 @@ lemmas of B16 for the plain word.
 
 **The job clauses.** `RD` reads `InBlock` and `JobStart`, so the
 producer steps need R1 of LLP 0152 B13, which is R1⁻ and the two job
-clauses `SRelJobs`. The argument of LLP 0152 B13 holds here: a step of
-the composition is a `Next` step of the loop model with more conjuncts,
+clauses `SRelJobs`. The candidate transfer of LLP 0152 B13 uses the
+restriction that a step of the composition is a `Next` step of the
+loop model with more conjuncts,
 or a client step that keeps every producer variable. The first push of
 a record job takes `reg` to `JobStart[1]` and the push of the writer row
 takes `reg` to `Writer`, with `N ≤ reg` before (R1⁻). Inside a job only
@@ -2358,8 +2360,8 @@ Delivery and order only as in B8.
 
 ## Invariants
 
-Prose-only. While open, the buffer length is the larger of the write
-and read indexes, and every cell past the write index is a `PENDING`
+Prose-only. The proposed cursor invariant while open sets the buffer
+length to the larger of the write and read indexes, and every cell past the write index is a `PENDING`
 reservation. From the latch on, no cell is appended. The terminal is
 the cell at index `M`, and only it reads the return writer. Each cell
 past `M` was reserved by a call before the latch and is resolved once
@@ -2438,8 +2440,8 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
    the projection of B17 and its mutants
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
-   and `pnpm check:quick`. Run `pnpm check:proofs` for the checked
-   argument in B13 and its ten proof mutants. B18 adds the scoped pinned
+   and `pnpm check:quick`. B13 records the historical proof command
+   and ten proof mutants. B18 adds the scoped pinned
    production source replay and Q69 checks in its runbook. B19 adds the
    normalized word and bounded byte checks, with the pinned slicing
    replay in its evidence note. Neither adds a callback-delivery claim.

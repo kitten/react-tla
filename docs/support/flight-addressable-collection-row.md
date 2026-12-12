@@ -77,16 +77,17 @@ root and all three outcomes. The bijection tests sharing and separation
 even when payloads coincide and when the same constructors are reached
 through R.
 
-On any FIFO cut of these exact complete words, LLP 0100 B1 and LLP 0097 B2
-give the same complete-occurrence order. Every binary row carries 16
+The proposed byte-to-row correspondence for FIFO cuts of these exact
+words uses the framing explanations of LLP 0100 B1 and LLP 0097 B2. Every binary row carries 16
 payload bytes and completes when its last payload byte arrives. A transport callback can span several modeled
 receipts. Partial bytes with no complete occurrence project to stuttering.
 The ordered-window and allocation relation of LLP 0097 applies at each
 binary definition. With these leaves installed, induction on the
 backward row dependencies uses LLP 0096 B2 for retained initialization and
-destination writes, then the B1 ordered constructor step. This yields the
-same authored observation up to allocation renaming when demand or FIFO
-partition changes.
+destination writes, then the B1 ordered constructor step. This explains the proposed transfer to other FIFO partitions of the fixed
+words. The row model checks service at whole-row milestones, and the public
+replay checks authored observations up to allocation renaming on the
+listed schedules.
 
 ## Completion check
 
@@ -141,9 +142,10 @@ against the existing [pin manifest](flight-date-roundtrip/pin.json).
 > identities, and the thirteen binary kinds at the single 16-byte window size
 > in the specified key, member and value roles. Every shared identity has
 > an actual retained registration in each compared walk. Each of the
-> corresponding FIFO words permits arbitrary transport cuts with normal
-> EOF and fair completion of demand for root and the three designated
-> results, including retained or alias-first demand. This extends the
+> corresponding words has checked FIFO receipt at whole-row boundaries
+> with normal EOF and fair completion of the four grants. The replay
+> covers the concrete byte cuts and demand schedules listed above.
+> The transfer to arbitrary byte cuts remains proposed. This extends the
 > finite evidence for the LLP 0096/0097 addressable acyclic row. Retain the
 > LLP 0096 B3 and LLP 0117 B4 rulings, the bare-result admission boundary,
 > and existing Q62 outcomes.

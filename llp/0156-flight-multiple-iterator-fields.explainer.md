@@ -530,10 +530,10 @@ this class only when its jobs touch that state in the same way.
 
   By item 3 the keys of the dedupe map are `R`, the generators, the
   objects of the ordinary part and the objects of the return trees of
-  each handle (B2 item 2). Each walk hits only keys of its own part. So B2 holds for the handles,
-  the LLP 0134 B8 token induction holds with one private key set per
-  handle, the joint DAG has outcome edges per handle, and the root
-  waits for all `k` handles, whose start rows precede it (B4).
+  each handle (B2 item 2). Each walk hits only keys of its own part. The proposed composition uses B2 and the LLP 0134 B8 token argument
+  with one private key set per handle. Its joint DAG has outcome edges
+  per handle, and the root’s readiness target requires all `k` start
+  rows before the root (B4).
   Symbols are import rows, which have no order edge with regular rows
   in LLP 0134. There is no E.
 

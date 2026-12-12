@@ -159,9 +159,9 @@ dispatched and decoded. The head gets its grant when its LLP 0100
 writer closure commits, including its Blob input. `C` gets its grant at
 dispatch. Each value comes from the LLP 0100 normal form, not from a
 drained run. Fresh allocations stay distinct, and the class has no
-aliases between items. With LLP 0103 B2 for the mapping, each actual
-enqueue appends the next owner and close appends `n + 1`. The LLP 0102
-prefix proof then gives a certified prefix and completed agreement.
+aliases between items. The proposed correspondence would use LLP 0103 B2 to map each
+enqueue to the next owner and close to `n + 1`, then apply the LLP
+0102 certificate to compare prefixes and completed observations.
 
 Drain needs the LLP 0103 B4 service premises: successful producer and
 Blob reads, Writable drain service, full in-order delivery of the word,
@@ -198,9 +198,10 @@ uses only the order rule and the reader with console replay off. It
 does not use the LLP 0113 B4 statement that no `D` entry targets an
 ordinary task. In `OSR-D`, a timing `D` row targets the Blob task.
 
-Then B1, B2 and B3 hold as in production, and the client enqueues
-`v1, ..., vn` in ordinal order, then closes. A full drain observes
-these values and then done. The Model section lists the bounded properties.
+The proposed development extension would transfer B1, B2 and B3 and
+show the client enqueuing `v1, ..., vn` in ordinal order before close,
+with a full drain observing those values followed by done. The Model
+section lists the bounded properties.
 
 This is a source explanation for the whole class. LLP 0101 B2 and its
 development harness runs are a separate instance: the head first, one
@@ -426,8 +427,8 @@ INITIALIZED head if `k = 0` and not closed, and null otherwise.
 
 These cases motivate the B4 invariant. The every-word extension
 remains open beyond the finite evidence in B8.
-Every enqueue appends `v(e+1)`, so B5 holds. Close runs only with
-`e = d = n`.
+For the proposed B5 extension, the preservation obligations are that
+each enqueue appends `v(e+1)` and close runs only with `e = d = n`.
 
 ### Relation to the committed provisos
 
@@ -443,12 +444,11 @@ it. Premise 1 excludes that case.
 
 ### Reachability and completed decode
 
-The induction quantifies over every dispatch order that obeys B1 and
-B2. This set can be larger than the set of orders that the producer
-reaches, because the time of the Blob ping relative to later stream
-reads depends on the host. The claim does not need to know which orders
-are reachable. The completed decode is the same in each order: the
-values `v1, ..., vn` in ordinal order, then done.
+The proposed extension targets every dispatch order satisfying B1 and
+B2, with the same decoded observation of `v1, ..., vn` in ordinal order
+followed by done. The candidate reasoning allows more orders than the
+producer may reach because the host controls the Blob ping relative to
+later stream reads. B8 checks only its three fixed authors.
 
 ### Development source explanation for `OSR-D`
 
@@ -473,7 +473,8 @@ Its retry then queues one regular `D` row at the Blob ID, with a
 scalar time, before it emits the Blob input. So the `D` row follows the
 head row and precedes the Blob part pairs and the Blob input row. It
 is not a handle occurrence, and neither is the time origin row of
-LLP 0114 B2. So B1 and B2 hold, with these rows as unrelated rows.
+LLP 0114 B2. The proposed development transfer treats these as
+unrelated rows when applying B1 and B2.
 This is the unpatched pinned source. The repository's local feature
 patch turns the performance track off. With that patch,
 `emitTimingChunk` returns early and the `D` row is absent. The source explanation

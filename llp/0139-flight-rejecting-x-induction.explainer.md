@@ -61,7 +61,7 @@ Prose-only. The parts of the result have different status:
 | Producer frame, `OwedMatchesClient` (B3) | Prose induction for finite sizes | Induction over the abstract steps |
 | Receipt frame, `Storage`, `ObservationLaw` (B4) | Prose induction for finite sizes | Induction over the abstract steps |
 | Settled cells and the value at each site (B5) | Prose induction for finite sizes | Induction, then B4 |
-| Pinned client indexing (B6) | Holds for the pinned domain of B1 | Source, with the LLP 0130 B9 reentrancy premise |
+| Pinned client indexing (B6) | Proposed source correspondence for B1 | Source, with the LLP 0130 B9 reentrancy premise |
 | Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 describes that each issued site settles under fairness premises. LLP 0141 B10 describes that each registration on it with a matching function is then notified once, in its normal service domain and under host premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
@@ -315,8 +315,7 @@ Inside `error`, `closed` is already set and the length is already
 `F`. So the call is an abstract `Call` after `ErrorLatch`. It can
 select a cell that the loop has not reached. That cell is pending in
 the source and the reason in the model until the loop rejects it with
-the same reason. The mapping holds at every point outside a controller
-method.
+the same reason. The candidate mapping compares states outside controller methods.
 
 These cases describe how B3–B5 could transfer to the pinned controller on accepted B1 words. The general source correspondence remains open. The word itself comes from LLP 0136 B3 and depends on
 the concrete run (B2).

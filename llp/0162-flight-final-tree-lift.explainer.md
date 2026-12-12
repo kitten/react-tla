@@ -1449,8 +1449,8 @@ member in the root row (LLP 0150 B2, LLP 0151 B2). Neither word has a
 hint row. The client dispatches the rows in order, each once (P1 of
 LLP 0155 B1).
 
-**Root acquisition.** **Claim A.** In every run of an input of `SR`
-under `ΠS`, chunk 0 becomes `INITIALIZED` in its first parse, with a
+**Root acquisition.** **Proposed claim A.** For `SR` under `ΠS`, the
+proposed correspondence requires chunk 0 to become `INITIALIZED` in its first parse, with a
 new record `v` that has the own fields of the root in order: `h` with
 `null` for `R0`, and `sequence` with the iterator `it` of the handle.
 The parse waits on no chunk and makes no reference.
@@ -1496,11 +1496,12 @@ The parse waits on no chunk and makes no reference.
    It makes no handler and no reference, and it adds no listener. So
    the parse ends `INITIALIZED`, and chunk 0 is never `BLOCKED`.
 
-So `v.sequence` is `it` in every run, and `it` is the one iterator of
-the handle (P2 of LLP 0155 B1).
+These steps explain the proposed `v.sequence` read: `it`, the one
+iterator of the handle (P2 of LLP 0155 B1).
 
-**Delivery of the root.** **Claim B.** `f0` gets exactly one call,
-with `v`, and no reject function of chunk 0 is called.
+**Delivery of the root.** **Proposed claim B.** The root delivery
+obligation is one call of `f0` with `v` and no rejection callback on
+chunk 0.
 
 *Explanation.* By cases on the state of chunk 0 at `then(f0)`
 (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
@@ -1594,9 +1595,9 @@ handle of `F`. With `R0` or `R1` the handle has the same rows at `s`
 and the same definition rows as with `R`: the hint rows are not
 regular rows, and the erasure of LLP 0151 B7 and LLP 0143 B6 leaves
 the regular word `W0`. LLP 0160 B2–B7 read only those rows, the
-controller and `then`. So each registration with a resolve function on
-a site gets exactly one call with its result object (LLP 0160 B3), by
-an eager or late grant (LLP 0160 B4). There is no Blob, so there is no
+controller and `then`. These cases explain the proposed delivery of
+one call with its result object per registration with a resolve function,
+by the eager or late grant paths of LLP 0160 B3–B4. There is no Blob, so there is no
 deferred grant. The premises are NS, SV, IN and H1–H3 of LLP 0160 B1
 and P1–P8 of LLP 0155 B1.
 
@@ -1604,8 +1605,8 @@ and P1–P8 of LLP 0155 B1.
 schedules of one input of `SR` under `ΠS`, with any byte partition,
 flush cut, interleaving of rows with calls and `then` calls, and EOF
 after complete receipt. Let `≈S` be the observation of the root
-contents and of the outcome of every serviced call, by ordinal. Both
-runs agree on it:
+contents and of the outcome of every serviced call, by ordinal. The
+proposed comparison requires agreement on these components:
 
 - **Root.** Claim A gives the same own fields in the same order.
   `v.sequence` is the handle, and its wrapper identity is outside
@@ -1624,9 +1625,9 @@ runs agree on it:
   order (LLP 0155 B9).
 
 These are source explanations, the S cells of the matrix. Completion is a
-premise, as in B8: both schedules complete and SV holds. That each
-site settles after complete receipt is the source fact of LLP 0151 B8,
-LLP 0152–0154 B7 and LLP 0155 B3–B5 under SV. No model result is a
+premise, as in B8: both schedules complete and SV holds. Settlement
+of each site after complete receipt is the proposed transfer from LLP
+0151 B8, LLP 0152–0154 B7 and LLP 0155 B3–B5 under SV. No model result is a
 premise: not LLP 0151 B11–B13, LLP 0152 B6 and B11–B14, LLP 0153
 B11–B14, LLP 0154 B11 or LLP 0155 B10–B17. Those prove completion of
 model states under the fairness of the models, and they give no
@@ -1740,11 +1741,10 @@ time.
 word of a run of `R` is `W0`, each row once and in order (LLP 0143 B6
 with its re-split, LLP 0144 B5, LLP 0151 B7). LLP 0155 B1 and
 LLP 0160 B1 item 1 take `F` with all the inputs that it admits, `R`
-included. So the site delivery, the outcome law and L1 above hold for
-`R` with the same arguments. Claims A and B read only the regular rows
-and chunk 0, and the hint case ignores the row ID, so they hold for
-`R`. The root row of `R` is the root row of `R0`, so Claim A gives
-`h` equal to `null`. The ledger step of the EOF sweep also changes
+included. The proposed transfer for `R` uses the delivery, outcome and
+L1 conditions above. Proposed claims A and B depend only on the regular
+rows and chunk 0, and the hint case ignores the row ID. The common root
+row explains the expected `h` value of `null`. The ledger step of the EOF sweep also changes
 nothing for `R`: a hint row has the tag `H`, and by admission D no
 hint string begins with `$`, so no hint row reaches
 `getResponseLedgers`.

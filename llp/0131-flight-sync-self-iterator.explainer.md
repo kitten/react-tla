@@ -10,8 +10,8 @@ The source correspondence explains the proposed behavior. Checked
 credit is limited to the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
-At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, certify a
-complete synchronous self-iterator drain from the authored values through
+At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, the proposed
+correspondence maps an authored synchronous self-iterator through
 production, framing and retained decoding. The mixed replay in
 [LLP 0100](0100-flight-row-completion.explainer.md) observes an ordered
 synchronous drain. The source explanation describes the proposed certificate for finite
@@ -78,9 +78,9 @@ slots once. Binary first visits are addressable, so each spends one B
 token. Long text spends one L token per actually materialized slot
 (at least 1024 UTF-16 units). Two indices with equal long text are
 two slots, but an alias to a record does not walk its fields again.
-Inducting on the finite ordered walk gives exactly one outline
-reservation, one root reservation and one reservation per emitted
-definition, with no other reachable reservation in the stated profile.
+The proposed ordered-walk invariant counts one outline reservation,
+one root reservation and one reservation per emitted definition.
+The selected paths motivate the absence of other reservation sources.
 If A = 1 + |B| + |L|, then every ID is at most A. The total main
 `pendingChunks` charge over production is 2 + 2(|B| + |L|). The two
 model tasks each cost one and each leaf definition costs its reserved
@@ -101,10 +101,9 @@ outline precedes the root even though the root reserved its ID first. JSON model
 model supplies later nonempty bytes for each zero-byte binary body,
 so the parser can dispatch it even with a cut immediately after
 its comma. An empty yield list itself produces the nonempty model
-`1:[]` with newline. Apply LLP 0100's framing induction to this
-inventory for each complete word. Transport may partition bytes in the Node client's byte-input branch,
-but cannot advance root dispatch past a definition or use EOF to
-dispatch a zero-length body. This does not cover arbitrary splits
+`1:[]` with newline. The proposed transfer would use LLP 0100's framing argument to keep
+root dispatch after the definitions and to require successor input
+for an empty body on the byte-input path. This does not cover arbitrary splits
 through the client's string parser.
 
 ### B4: Install inputs and publish one retained destination
@@ -143,10 +142,9 @@ At completion the ready own slot is already the native cursor,
 not its marker, and ordinary by-value mapping assigns that exact
 reference without calling the factory. No alias path traverses the
 cursor. Root paths into the outline instead read its already
-initialized own slots. Thus the two rows initialize without foreign
-debt. There is one factory call for the defining marker, and the
-published root retains that cursor. Neither re-observing the root
-nor reading an alias runs the marker again.
+initialized own slots. The proposed initialization correspondence requires no foreign debt
+for these two rows, one factory call for the defining marker and
+retention of that cursor for later observations and alias reads.
 
 The close sweep neither discards resolved model recipes nor overwrites
 initialized ordinary values with null controller reason. There is
@@ -176,10 +174,11 @@ objects, even at equal contents; aliases copy those references.
 For alias reflection, no first materialization of a distinct
 authored identity can take the reuse branch, which tests the actual
 server object key. No admitted allocation mapper interns by contents.
-Induct on the slot walk and then on the drain prefix. Each visible
-reference read is the corresponding home object, including repeats
-between yields, nested positions and ordinary root fields. Equality
-of such reads holds iff their authored identities agree. Scalar
+The proposed reduction follows the slot walk and then the drain
+prefix. Its reference comparison would associate each visible read
+with its authored home, including repeated yields, nested positions
+and ordinary root fields. The target alias partition is equality
+of authored identities. Scalar
 data, field presence and binary windows follow the ordinary
 projection in LLP 0107. The private snapshot, next-result wrappers
 and native backing placement are not authored value sites.
@@ -188,15 +187,14 @@ For example, let a and b be distinct equal-content records. Yield
 a, b, a and then return a separate value. Put the same iterator and
 a in later root fields. The first outline slots allocate distinct
 shells, the third refers to the first, and the outer fields refer
-to the cursor home and the first outline slot respectively. The
-actual drain therefore observes first and third sharing with the
-outer a, first and second distinct, then done/undefined. This
-example is a source consequence, not a replay.
+to the cursor home and the first outline slot respectively. The comparison target has the first and third results sharing with
+the outer a, the first and second results distinct, and then
+done/undefined. B6 supplies the exact replay profile for this shape.
 
 For the same author, pair the home objects by authored identity,
-not cross-response JS equality. Any complete early or late drain
-under the premises has the same ordered projection, including the
-same alias partition. Early means root can be subscribed before
+not cross-response JS equality. The proposed comparison requires
+complete early and late drains to agree in order and alias partition.
+Current checked credit is the exact B6 profile set. Early means root can be subscribed before
 receipt and the drain can run on publication before EOF. Late
 includes first root subscription and first drain after normal EOF.
 This does not equate elapsed time, read counts of unrelated consumers
@@ -299,10 +297,10 @@ arbitrary consumer program termination is used.
 
 ## Invariants
 
-One synchronous enumeration, one outline for its dense snapshot and
-one retained constructor destination. Every visible ordinary reference
-has one home. Complete drain order and the visible alias partition
-are preserved and reflected under the stated projection.
+In the fixed B6 self-iterator profiles the checker tracks one
+snapshot outline, one retained constructor destination, and the
+visible reference homes and drain order. Wider source correspondence
+remains open.
 
 - INV-SYNC-ITERABLE-WIRE TLA tree/l4/flight-wire/FlightSyncIterable.tla#Wire
 - INV-SYNC-ITERABLE-PUBLICATION TLA tree/l4/flight-wire/FlightSyncIterable.tla#Publication

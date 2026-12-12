@@ -1529,8 +1529,7 @@ first missing premise.
   in another collection or in a handle outcome.** The order and
   creator facts of that frame. This section derives them only for a
   list task made by the root job or by the retry of a Promise held
-  directly by a root field, at sites S1–S3 of B16. B19 discharges the
-  obligations of B18 for a fresh tree. A handle outcome stays open
+  directly by a root field, at sites S1–S3 of B16. B19 explains the proposed extension of the B18 obligations to fresh trees. A handle outcome stays open
   (B19).
 - **A tree with other leaves, a collection with other entries, a Blob
   key, a shared node or a second path, other keys, and other

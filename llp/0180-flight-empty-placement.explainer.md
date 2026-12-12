@@ -28,10 +28,10 @@ does not use EOF. Keep these results apart:
 - **Checked step (B2, B3).** An inductive invariant over the server
   push order. It holds for one step from every state of a local
   universe. Nine direct mutants of the live operators fail it.
-- **Q60 lift (B4).** A projection argument that maps a step violation
-  at any size into the universe.
-- **Client composition (B5).** The later row supplies the byte that
-  completes the empty row, before the owner row completes.
+- **Candidate Q60 lift (B4).** A proposed projection of wider step
+  violations into the checked universe.
+- **Client composition (B5).** The proposed framing correspondence uses
+  a later byte to complete the empty row before the owner row completes.
 - **Open (B6).** General source correspondence, other profiles, the
   success and transport premises, and the byte-stream role.
 - **Bounded delivery (B8).** A separate end-to-end observation for
@@ -153,9 +153,9 @@ model row of the owner task, or the C row of the owner stream.
 `NoEofEmpty` is the drained corollary: with no open walk and no open
 stream, every empty row has a later nonempty row.
 
-A successful run ends drained (B1). So in every successful run, each
-empty binary row has a later nonempty row of its own owner. That row
-is the later nonempty input. EOF is not used.
+The proposed lift uses a drained successful run (B1) and requires a
+nonempty owner row after each empty binary row. That row would provide
+the later nonempty input without relying on EOF.
 
 The initial states are every state with at most three IDs and at most
 one item for each stream that satisfies both invariants. The check
@@ -236,18 +236,18 @@ The parser completes an empty length row at the first byte after its
 comma and does not consume that byte
 (`Source packages/react-client/src/ReactFlightClient.js:6274@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:6312@f732f2ad70f3`,
-LLP 0175 B2 and B4, LLP 0143 B6). By B3, the owner row is later in the
-word and is not empty. So the empty row completes no later than the
-first byte of the owner row, in every byte partition, and before the
-owner row completes. That byte can be a hint or import byte (LLP 0143
-B6). It is never after the owner row.
+LLP 0175 B2 and B4, LLP 0143 B6). With B3's proposed later nonempty owner
+row, the framing lift would complete the empty row by the first byte
+of its owner, before completing the owner row. An intervening hint
+or import byte can provide the lookahead (LLP 0143 B6). This explains
+the intended ordering. B8 records the separate finite delivery checks.
 
-For a stream item, this completion is before the C row of the stream,
-so the controller receives the empty item before it closes. For a
-definition, a row that names it is later in the word (LLP 0177 B2), so
-it is installed before that row is parsed. An empty definition that a
-suspended walk leaves without a name still completes, at the latest
-when the retry row of the same task arrives.
+For a stream item, the proposed completion before the C row would let
+the controller receive the empty item before closing. For a
+definition, the proposed ordering would install it before parsing a
+later row that names it (LLP 0177 B2). If a suspended walk leaves the
+empty definition without a name, the candidate bound on completion is
+the arrival of the same task's retry row.
 
 ### B6: What stays open
 
@@ -315,16 +315,18 @@ The source harness executes selected pinned statement bodies after
 removing Flow syntax, with the runtime outside the slice supplied as
 explicit boundary operations. Its checks are executable correspondence
 controls under the preceding reduction, not a verified JS-to-TLA
-translator. The source explanation checks arbitrary append inputs, a later close
-witness, and zero cursor advance. It uses shared nonrecursive
+translator. The statement cases motivate the proposed append and next-byte
+correspondence. The source harness tests its concrete append inputs,
+a later-close witness and zero cursor advance. It uses shared nonrecursive
 operators called by BinaryItem, Close, PlacementRole and Iter.
 The direct proof import of the full modules is blocked by tla-ts 0.0.20
 (`Expr.Anon: Recursive`). A later close witness is nonempty by the
 close-row typing clause of PlacementRole and by the pinned C append.
 
 
-`FlightEmptyItemProof.tla` checks `BinaryAppend`, `CloseAppend`,
-`LaterClose` and `NextByte`.
+The archived `FlightEmptyItemProof.tla` states `BinaryAppend`,
+`CloseAppend`, `LaterClose` and `NextByte`. Under Q69 it is historical
+evidence and supplies no every-size credit.
 
 The mixed-word framing before the comma, installation of the stream
 controller, FIFO, and progress to done are separate premises. This
@@ -535,7 +537,8 @@ matrix premise needs a checked link from the JavaScript to the
 operators, the other configurations of B6, and the success and
 transport premises.
 
-For the scoped B7 binding, using a local React object store:
+The scoped B7 record used these commands and a local React object store.
+The proof command is historical under Q69:
 
 ```sh
 node scripts/check-flight-empty-item-source.mjs <local-react-checkout>

@@ -22,8 +22,8 @@ This is a source-only and abstract classification. No build, run,
 wire probe, malformed input, stress or boundary case is part of it.
 It has two cases:
 
-- **No owed item at E.** The LLP 0130 B6–B9 result holds without the
-  accepting premise.
+- **No owed item at E.** The proposed transfer of LLP 0130 B6–B9
+  replaces the accepting premise with a zero owed count.
 - **An owed item at E.** The source gives a different client
   observation when the flush that submits E samples its first `false`
   before its last item. [LLP 0137](0137-flight-sampled-capacity.explainer.md)
@@ -125,8 +125,9 @@ them. By [LLP 0137 B4](0137-flight-sampled-capacity.explainer.md#b4-short-head-e
 both sample `true` for every write result. So a residue never starts
 with the root, and `S` never holds it.
 
-LLP 0100 complete FIFO framing dispatches the rows in this order. So
-when the client dispatches E, it has dispatched exactly `w` item rows.
+With an established LLP 0100 FIFO correspondence for the word, the
+projected dispatch of E follows exactly `w` item rows. The broader
+byte-to-word transfer is open.
 
 ### B4: The client storage and call law
 
@@ -182,8 +183,9 @@ TLA tree/l4/flight-wire/FlightRejectingXFlush.tla#NoItemAfterRejection
 **Case `r = 0`.** Then `w = n`. B4's cell law is the LLP 0130 B7 law:
 `n` items, the frontier `F = max(t, dA, dB)` with `t = n + 1`, then
 done/undefined. Every empty direct item has E as a later nonempty
-successor, as in LLP 0130 B6. So LLP 0130 B6–B9 hold, including the
-B8 extra-call disagreement and the Q64 status. The LLP 0130 B6 premise
+successor, as in LLP 0130 B6. This is the proposed transfer of the general
+cell law. The exact B8 extra-call disagreement and Q64 status retain
+their existing scope. The LLP 0130 B6 premise
 "no capacity stop during regular submission in the flush that sees E"
 weakens to `r = 0`. Each of these is sufficient for `r = 0`:
 
@@ -203,9 +205,9 @@ order, and the last one is `yn`. So the entries before `yn` are a
 contiguous part of X, the root and `y1..y(n-1)`. Suppose X, the root
 and the rows of `y1..y(n-1)`, text headers included, hold at most 4095
 UTF-8 bytes together, and no
-string among `y1..y(n-1)` has 1366 or more UTF-16 units. Then `r = 0`
-for every write result, and LLP 0130 B6–B9 hold over every writable
-that meets the host premises. This includes every author with `n ≤ 1`,
+string among `y1..y(n-1)` has 1366 or more UTF-16 units. The proposed
+pressure classification gives `r = 0` under those premises, allowing
+the zero-owed transfer to be tested there. This includes the case `n ≤ 1`,
 because X and the root are short.
 
 The successful terminal C is a regular row, so it stays in FIFO order
@@ -237,8 +239,8 @@ Prose-only. Healthy write results are already within the admitted
 schedules. [LLP 0112 B13](0112-flight-ordinary-end-to-end.explainer.md#b13-the-capture-family-over-full-words-and-node-backpressure)
 and its row in the
 [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
-compare observations for every write outcome, drain time and pipe
-time of a healthy writable. LLP 0130 B6 states that its accepting
+describe the proposed comparison across write outcomes, drain times
+and pipe times of a healthy writable. LLP 0130 B6 states that its accepting
 writable is a certificate premise, not a restriction on schedule
 legality. This LLP applies that existing scope. It makes no new scope
 ruling.
@@ -249,16 +251,16 @@ empty, so the staged count is zero at `e1`.
 
 | Conclusion | Status | Basis |
 |---|---|---|
-| Queue contents and order (B2) | Holds | Source |
-| Accepted word for a given sequence of write results (B3) | Holds | LLP 0135 B2–B4 under its host premises |
-| No flush stops on X or the root, so `S` holds only items (B3) | Holds for every write result | LLP 0137 B4 and the row bounds |
-| Cell law and call law for a given word and call timing (B4) | Holds | Source |
-| `r` is 0 or `m − k` for some `k` in `H` with `k < m` | Holds for every write result | LLP 0137 B3 and LLP 0135 B2 |
-| `r = 0` when no entry before `em` is write-bearing, and for short authors (B5) | Holds for every write result | LLP 0137 B3 |
-| Case `r = 0` gives LLP 0130 B6–B9 (B5) | Holds | Source, as in LLP 0130 |
-| Case `r ≥ 1` gives the earlier rejection and late items (B5) | Holds when the flush and its first `false` are given | Source |
-| For a given flush and outstanding length, a Node writable can put the first `false` on any entry of `H` | Holds for one flush | LLP 0137 B5, sealed Node v24.12.0 source |
-| One writable and one admitted producer schedule reach a flush that submits E with an entry of `H` before `em` and the outstanding length that LLP 0137 B5 needs | Holds for one author with `n = 2` and every fixed high-water mark of at most 4094, with a late pipe | LLP 0138 B1–B4 |
+| Queue contents and order (B2) | Proposed correspondence | Source explanation |
+| Accepted word for a given sequence of write results (B3) | Proposed correspondence | LLP 0135 B2–B4 under its host premises |
+| No flush stops on X or the root, so `S` holds only items (B3) | Proposed for arbitrary write results | LLP 0137 B4 and the row bounds |
+| Cell law and call law for a given word and call timing (B4) | Proposed beyond the recorded model profiles | Source explanation |
+| `r` is 0 or `m − k` for some `k` in `H` with `k < m` | Proposed for arbitrary write results | LLP 0137 B3 and LLP 0135 B2 |
+| `r = 0` when no entry before `em` is write-bearing, and for short authors (B5) | Proposed for arbitrary write results | LLP 0137 B3 |
+| Case `r = 0` gives LLP 0130 B6–B9 (B5) | Proposed beyond the recorded profiles | LLP 0130 source explanation |
+| Case `r ≥ 1` gives the earlier rejection and late items (B5) | Conditional on the flush and first `false` | Source explanation beyond the recorded profiles |
+| For a given flush and outstanding length, a Node writable can put the first `false` on any entry of `H` | Source explanation for one flush | LLP 0137 B5, sealed Node v24.12.0 source |
+| One writable and one admitted producer schedule reach a flush that submits E with an entry of `H` before `em` and the outstanding length that LLP 0137 B5 needs | Source-derived for one `n = 2` author, late pipe, and fixed high-water mark at most 4094 | LLP 0138 B1–B4 |
 | The same for other authors, or for a fixed high-water mark above the first written view | Lacks correspondence | Not shown |
 
 The rows can share a snapshot. The yield and rejection reactions are
@@ -339,11 +341,12 @@ accepting word. The interface is the word `P · E · S` and the count
 
 ## Invariants
 
-The accepted word keeps regular FIFO order and places E once, after X.
-The owed suffix holds only items. The client's write index at E equals `n - r`. Every cell holds the
-item, reason or late item that B4 gives. The non-fast calls of each
-reader bind to consecutive cells. With `r = 0`, every bound call has
-its LLP 0130 B9 outcome.
+The configured checks require regular FIFO order and one E after X,
+the projected owed item count and the cell and call observations of
+B4. They compare each bound call with its LLP 0130 B9 outcome when
+`r = 0`. The abstract model can stop on X or root, so excluding
+non-item suffix entries in the concrete source requires a separate
+correspondence.
 
 ## Model
 
@@ -403,8 +406,8 @@ conditional conclusions and one proof obligation, not a ruling.
    controls. `pnpm check` runs the repository mutants. A pass shows only
    that the finite profiles satisfy the rules.
    [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) describes
-   `OwedMatchesClient`, `Storage` and `ObservationLaw` for every finite
-   size. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes
+   `OwedMatchesClient`, `Storage` and `ObservationLaw` as proposed
+   extensions to larger finite sizes. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes
    complete receipt under fairness premises.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
    No model run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the

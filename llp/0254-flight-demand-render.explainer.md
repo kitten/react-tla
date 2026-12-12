@@ -8,9 +8,9 @@
 ## Intent and status
 
 The two LLP 0126 B12 words and the three LLP 0143–0144 hint-site
-profiles compose with the positional renderer of LLP 0162 B2. The
-ruling uses the actual per-site registrations described in B3 of
-that LLP. It covers submission after the entire owed list has been
+profiles compose with the positional renderer of LLP 0162 B2. The ruling checks one selected registration at an arbitrary ordinal in
+the finite model. LLP 0162 B3 describes the proposed correspondence to
+actual registrations, and the pinned replay checks sampled renderer paths. It covers submission after the entire owed list has been
 captured, including a submission in the root grant and one after EOF.
 
 ## Behaviour
@@ -67,10 +67,9 @@ in a single continuation. Submission uses the complete, stable
 array of these chunks. It may run immediately after the last call
 or in a later continuation. Those cases project to consecutive
 steps or steps with intervening work. React render attempts and commits run outside synchronous Flight row
-dispatches and calls. The argument of
-LLP 0162 B3 RJ applies to a default root submission in a host
-continuation as well as to the root-grant submission. Both enqueue
-an update and render in a later job.
+dispatches and calls. The proposed RJ correspondence of LLP 0162 B3 uses the same job
+boundary for default root submission from a host continuation and
+from the root grant. The replay checks this boundary at the sampled cuts.
 
 A supplied result becomes readable at its item or close dispatch.
 This includes reserved extras filled by the close loop and new
@@ -85,21 +84,19 @@ abstracts those forms, retaining the grant at the fill for a pending
 registration and inside `then` for a readable recipe. An already
 fulfilled `use` need only read status and value.
 
-For any actual registration, choose its ordinal and follow that
-one entry. LLP 0162 B3 and LLP 0160 B3–B4 identify the resolve
-callback and give single delivery with the chunk's result.
+The model selects one registration and follows its ordinal. LLP 0162 B3
+and LLP 0160 B3–B4 describe the source cases for giving a selected resolve
+callback the chunk's result once.
 The production `noop` and `onResolution` do not change Flight,
 and the latter only schedules work. The ping and retry `settle`
 callbacks resolve native promises whose listeners run in later jobs.
 The model separates that later reaction from the synchronous grant.
-Other entries can be erased from this observation because every
-callback returns, a later fill still traverses the selected entry
-once, and registrations can only change when the same recipe is
-parsed. This pointwise projection permits any finite multiplicity at
-the same position and does not identify registration IDs across runs.
-Settlement is stable by B12's write inventory and LLP 0162 B4.
-The completed ordinal projection, speculative reads, and actual
-grants therefore satisfy L1–L3 of LLP 0162 B9 for this program.
+The proposed source transfer would erase other returning entries only
+if their registration and service preserve the selected entry and its
+result. The write inventory motivates the stability premise. The finite
+model checks the selected grant and the completed ordinal projection.
+Transferring L1–L3 of LLP 0162 B9 to arbitrary registration lists remains
+open.
 
 ### B3: Transfer final primary reads to the container sample
 
@@ -186,5 +183,5 @@ passed 69 positive runs. V8 coverage observes production `use` and
 the actual renderer wake registration paths before fill, and ping
 or retry afterward. The container tests check intermediate fallback,
 the final declared reads, and no container mutation during a Flight
-write. Per-registration argument, exact delivery and job boundary
-claims use the source correspondence in B2.
+write. B2 explains the candidate transfer of per-registration arguments,
+delivery and job boundaries beyond those sampled renderer paths.

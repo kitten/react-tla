@@ -1204,15 +1204,18 @@ depend on host hint effects.
 
 ## Invariants
 
-Before each reaction, `nextChunkId` is 2 plus the long fields of the
-earlier records, the dedupe map holds only root task entries, and the
-debt is the stop unit plus the queued units. Each record job pushes its
-pairs at the next IDs in field order and then its yield row at the
-stream ID, which refers to exactly those IDs. The definition ID sets of
-the blocks are disjoint and increasing. Each block is a block of
-LLP 0146, and the client completes the blocks in push order. Each
-record cell initializes once, after all of its definitions, to a new
-object that is the observation of its record.
+The source explanation proposes the following invariants for the
+general profile. Before a reaction, the expected `nextChunkId` is 2
+plus the long fields of the earlier records. The dedupe map would hold
+only root task entries, and the debt would equal the stop unit plus
+the queued units. A record job would push its pairs at the next IDs
+in field order, then its yield row at the stream ID referring to
+those IDs. The proposed transfer to LLP 0146 requires disjoint,
+increasing definition ID sets and block completion in push order.
+The candidate client observation requires each record cell to
+initialize once, after all its definitions, to a fresh record
+observation. R-109 records the finite checks, and the general extension
+remains open.
 
 ## Model
 

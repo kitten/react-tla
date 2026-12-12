@@ -26,7 +26,7 @@ Keep four results apart:
   flush write, the model meets the LLP 0169 C3 conditions and the
   LLP 0165 guard of the step. The guards are the imported LLP 0165
   operators.
-- **Checked induction with a hand bound (B8–B9).** The invariant is
+- **Checked one-step induction and proposed reduction (B8–B9).** The invariant is
   inductive from every state of a universe. B9 records a candidate hand reduction with an open embedding
   obligation. The checks remain finite evidence. No TLAPS proof is
   given.
@@ -165,8 +165,8 @@ reachable state of the size checked.
 ### B9: Candidate step reduction and open embedding
 
 Prose-only. This is a candidate bound for B8. Take a state `s` of any size
-that meets `Inv` and a step to `s'` that breaks a conjunct `c`. These
-maps give a universe state with the same failure.
+that meets `Inv` and a step to `s'` that breaks a conjunct `c`. The
+proposed reduction would map that failure into the checked universe.
 
 1. **Acting task.** A step acts on at most one Promise task `i`:
    `WalkField` on field `i`, `RunRes(i)`, `Resolve(i)`,
@@ -195,15 +195,15 @@ maps give a universe state with the same failure.
    are zero.
 5. **Enabledness.** The step reads the acting task, globals and the
    tests `pinged = {}`, `MicroEmpty`, `batch = {}` and `pend = 0`.
-   Removal can only make these tests true, so the same step with the
-   same choices is enabled.
-6. **Effects.** The restricted successor equals the restriction of `s'`
-   except in two places. `Ping` can schedule an extra performWork; only
+   The proposed restriction needs these tests to preserve enabledness
+   of the selected step and choices.
+6. **Effects.** The proposed successor correspondence has two exceptional
+   cases to account for. `Ping` can schedule an extra performWork; only
    `rs = "pending" => wMic = 0 /\ wMac = 0` reads these counts, and a
    ping needs a created task, so `rs # "pending"`. `FlushEnd` can close
    the request; without a close in `s`, the conjuncts that read `st`
-   or `dest` read unchanged fields and held in `s`. So `c` also fails
-   in the restricted successor.
+   or `dest` read unchanged fields and held in `s`. These cases motivate
+   the proposed preservation of `c`'s failure.
 
 The exact `NF = 1, NP = 2` embedding remains open. The check does
 not establish B8 at arbitrary size.

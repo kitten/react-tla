@@ -26,8 +26,8 @@ scope. Q62 remains unmet and the Row 70 runtime check stays blocked.
 
 ## Layers review follow-up
 
-The review corrections mark every-size arguments as open wherever the
-evidence is prose induction or finite fixtures. The optional read-syntax
+The review corrections mark the identified every-size arguments as open
+where the evidence is prose induction or finite fixtures. The optional read-syntax
 lifts in LLP 0162 B30–B46 remain frozen. Q66–Q68 are restored from the
 decision record, and Plan 12 follows the later Q69 model-checking rule.
 
@@ -42,7 +42,7 @@ retain their nine named negative replay variants.
 - [Wire R–Z](flight-plan-9-r-z-mutant-evidence.md), 27 additions
 - [Lifecycle and replay](flight-lifecycle-mutant-and-replay-coverage.md), three lifecycle additions
 
-## Final prose and TLA comment sweep
+## Earlier prose and TLA comment sweep
 
 R-109 records the finite publication, re-split, return and surplus
 configurations. Everystate 0.4.7 passed all 23 selected configurations,
@@ -142,8 +142,8 @@ proofs concern historical checker results or open obligations.
 
 ## Every-size credit follow-up
 
-The support narratives and LLP bodies now identify the remaining
-general refinement, transport and liveness claims as open. Historical
+The revised support narratives and LLP bodies identify general
+refinement, transport and liveness obligations that remain open. Historical
 TLAPS results remain recorded separately. R-110 rules the two
 `FlightEntryTransportLive` checks. Both configurations and all four
 named controls passed on Everystate 0.4.7. Reference and pairing checks

@@ -67,9 +67,9 @@ valid Date as the whole result. B32 gives the separate narrow class
 `MB1+TPWS`: `MB1+T` with Promise fields of the form of B22 that each
 fulfill directly with a registry symbol other than the element sentinel
 as the whole result, with repeated keys allowed. B33 gives a footprint
-table of Date, symbol and Blob leaves across the proved positions, with
+table of Date, symbol and Blob leaves across the proposed positions, with
 the meet rules of shared locations and B25–B32 as grouped examples. It
-proves no new class. B34 gives the separate narrow class `MBTPWD`:
+proposes no new class. B34 gives the separate narrow class `MBTPWD`:
 `MBT` with Promise fields of the form of B22 that each fulfill directly
 with a distinct valid Date as the whole result.
 B2 traces the Blob work in the source. B3 separates the
@@ -251,15 +251,15 @@ The explanation uses only these order facts:
   made the Blob task of `β`. The read steps start after that job, and
   the retry needs the done ping.
 - **O3.** The blocks of one handle follow its chain of iterator jobs.
-- **O4.** The regular queue is FIFO under every flush cut
+- **O4.** The proposed transport correspondence requires regular FIFO across flush cuts
   ([LLP 0135](0135-flight-flush-cut.explainer.md) B5).
 
 There is no other order fact. The input block of `β` can come before or
 after any block of another handle, any Promise retry block, any other
 input block and any later block of its own handle, also its `C`. This
 LLP does not claim that every order that satisfies O1–O4 is
-realizable. The source argument considers every completing trace, because it
-uses only O1–O4.
+realizable. The proposed extension would use only O1–O4 to compare completing
+traces.
 
 ### B4: Isolation of the Blob work
 
@@ -311,12 +311,11 @@ otherwise. The maximum ID is
 
 `AB = AX + Σβ (1 + mβ + hβ)`.
 
-Each reservation takes the current value of the one counter, so the
-induction of LLP 0156 B3 gives fresh IDs in every order of jobs and
-retries. The order changes which ID a role gets, not the roles or
-their count. Require `AB ≤ 2^31 - 1` and the length bounds of LLP 0128
+Each reservation takes the current value of the shared counter. The
+proposed extension of LLP 0156 B3 would preserve ID freshness, role
+identity and role counts across job and retry orders. Require `AB ≤ 2^31 - 1` and the length bounds of LLP 0128
 B3, so every row ID is a lowercase hex number of at most eight digits,
-and LLP 0100 frames every row.
+and apply the framing obligations of LLP 0100.
 
 The lifetime pending count adds `Σβ (1 + 2(mβ + hβ))` to that of `MX`:
 one unit for each Blob task and two for each definition (LLP 0128 B3).
@@ -398,8 +397,8 @@ of each of its Blob leaves, and from that model to its part and type
 definitions. The definitions have rank zero and the model at `b` has
 rank one. The new edges stay inside the outcome subgraph of one handle.
 The root, the ordinary part and the other handles have no edge to any
-`b`. So the graph stays acyclic, the rank induction of LLP 0134 B8
-holds, and a Blob changes only the readiness of the cells of its own
+`b`. These edges motivate the proposed extension of LLP 0134 B8: keep
+the graph acyclic and restrict a Blob's readiness effects to its own
 handle. As in LLP 0128 B5, the ready prefix of a handle stops at its
 first cell that is not granted, and a later cell or `C` can be ready
 first.
@@ -433,9 +432,8 @@ that parse:
    parse completes the cell. With a parse in the fill, the cell wakes
    its listeners inside the fill. That is the wake transient of
    LLP 0157 B4: cell `w` is written and `w` is not yet incremented, or
-   for the terminal the latch is set and `w = n`. The equations, the
-   latch and closed lemmas and the site law hold, and the pending
-   clause is not claimed. With a parse at a later subscription, no
+   for the terminal the latch is set and `w = n`. The proposed inline-wake transfer uses the equations, latch and
+   closed clauses and site law without assuming the pending clause. With a parse at a later subscription, no
    fill is active, and the Blob is made inside the call of the program.
 2. **`b` after the parse.** `getOutlinedModel` calls
    `waitForReference`, which adds one dependency to the handler of the
@@ -451,10 +449,9 @@ that parse:
    the listeners of the program. This wake runs in the dispatch of the
    row at `b`. Row dispatch is not reentrant, so no fill or `close` of
    any controller is active. The wake is at a step boundary of every
-   controller. For the handle of the cell, the open lemma of LLP 0157
-   B4 with its pending clause holds if `C` of that handle has not yet
-   dispatched. Otherwise the latch is set, `LC` is fixed, and the
-   closed lemma and the site law hold.
+   controller. For the handle of the cell, the proposed transfer uses LLP 0157 B4's
+   open and pending clauses before `C`, and its closed and site clauses
+   after the latch sets and fixes `LC`.
 
 **Deferred return.** A return outline is pushed before `C` in the done
 job, so its row precedes `C`. Its models at `b` can follow `C`. The
@@ -463,12 +460,11 @@ the latch. If that parse finds the model at some `b` missing, the cell
 is blocked. In `close`, the write of the blocked terminal calls no
 function of the program, and the loop resolves every reserved surplus
 cell with done before the Blob exists. The wake of the terminal cell is
-then in the dispatch of a row at `b`, after the latch. So a listener of a deferred
-return runs under the closed lemma of LLP 0157 B4, which a single-shot
-handle satisfies with its one reader: a call with
+then in the dispatch of a row at `b`, after the latch. The proposed transfer for that listener uses the closed case of
+LLP 0157 B4 with one reader: a call with
 `dρ < LC` takes the retained cell `dρ`, and a call with `dρ = LC` takes
-a fast-path chunk. Its outcome follows the site law, not the time of
-the wake.
+a fast-path chunk. The proposed site comparison keys the outcome by that route,
+independently of the wake time.
 
 ### B7: Outcomes, identity and completed agreement
 
@@ -546,12 +542,11 @@ LLP 0157 B8:
    (`Source packages/react-client/src/ReactFlightClient.js:6088@f732f2ad70f3`,
    `Source packages/react-client/src/ReactFlightClient.js:3117@f732f2ad70f3`).
 
-Each step keeps `J1`–`J6` of LLP 0156 B12. The new unit is clean (J3).
-The dedupe entries, counters, queues, task sets and the pinged list are
-the same in both builds (J5). The retry frame keeps J6. So the
-consequences of LLP 0156 B12 hold for `MB`: the flag adds no ID,
-pending unit, row, wait or service dependency, and the client gets the
-word of the ledger-off build. LLP 0156 B12 item 3 says that an item job
+The proposed `MB` bridge would preserve `J1`–`J6` of LLP 0156 B12.
+The case analysis tracks a clean new unit, equal dedupe entries, counters,
+queues, task sets and pinged lists, and a preserved retry frame. Its open
+comparison requires the same word and no added ID, pending unit, row,
+wait or service dependency. LLP 0156 B12 item 3 says that an item job
 makes no task. With Blob leaves an item job makes Blob tasks, and
 item 1 above treats them.
 
@@ -654,9 +649,9 @@ number `r ≥ 0` of readers with fixed call counts. `R` has no other
 iterator field and no ordinary part. Items 2–7 of B1 are unchanged, so
 the outcomes of the field can hold Blob leaves.
 
-**Claim.** B2–B9 hold for `MB1`, in the pinned build with the flag on
-and no authored ledger use, and in the ledger-off profile of LLP 0134.
-The certified observation is that of B7.
+**Proposed transfer.** The B2–B9 obligations for `MB1` concern the
+pinned flag-on build without authored ledger use and the ledger-off
+profile of LLP 0134, with the observation of B7.
 
 *Check that no step uses a second field.* No step of B2–B9 cites
 B1 item 1 for a second field. Each step that mentions other handles or
@@ -675,28 +670,28 @@ the ordinary part becomes vacuous or keeps its argument with `k = 1`:
    walks of its own handle uses only B1 items 4 and 5.
 4. **B5.** `MB1` without Blob leaves is `MX1` of LLP 0157 B12, or for a
    single-shot field the input `M` of LLP 0156 B10 with `k = 1` and an
-   empty ordinary part. The induction of LLP 0156 B3 has one handle and
-   gives `AX`, and `AB` adds the Blob terms. The debt terms have one
-   handle and no Promise task. The projection removes no row, so the
-   edges of LLP 0128 B2 hold for the word itself.
+   empty ordinary part. The proposed transfer uses the one-handle case of LLP 0156 B3
+   for `AX` and adds the Blob terms for `AB`. The debt terms have one
+   handle and no Promise task. With no row to project away, the LLP 0128 B2 edges are the proposed
+   order obligations on the word itself.
 5. **B6.** Routing is by ID. The new rank edges stay inside the one
    handle. The wake cases are facts about one controller and the rows
    at `b`.
 6. **B7–B8.** The outcomes are those of LLP 0128 B4–B5 for a
    single-shot field and of LLP 0157 B4–B5 for an `X`. Service is per
    handle and per read. The clauses for the ordinary part are vacuous.
-7. **B9.** LLP 0157 B12 item 5 states that the LLP 0156 B12 induction
-   holds for `k ≥ 1`. Its alias arms run only in the ordinary part,
+7. **B9.** LLP 0157 B12 item 5 describes the proposed transfer of the LLP 0156
+   B12 induction to `k ≥ 1`. Its alias arms run only in the ordinary part,
    which is empty. The hits of the one handle are its return outline
    root and the roots of its Blob retries, which take the branch of the
    current root with no call. For an `X`, the three steps of LLP 0157 B8
    are steps of the one field. The steps of B9 are per leaf.
 
-So `MB1` is covered in both profiles. A single-shot `MB1` with ledgers
-off and at most one Blob leaf in the return is inside the class of
-LLPs 0127–0128. The corollary adds the pinned flag-on build, an `X`
-with any finite number of readers and Blob leaves, and, with B13,
-several Blob leaves in one return. No model run checks `MB1`.
+The proposed transfer includes the source class of LLPs 0127–0128
+and considers the pinned flag-on build, an `X` with any finite number
+of readers and Blob leaves, and, with B13, several Blob leaves in one
+return. No model checks the whole `MB1` family. B35–B37 cover only their
+fixed single-shot slice.
 
 ### B13: Several Blob leaves in one return
 
@@ -724,10 +719,9 @@ Each done step pings its own task. The pings of several leaves, and of
 other tasks, can share one batch. The retries then run in ping order,
 and each pushes its whole input block (O1). By O2 each input block
 follows the block of the done job. No order among the `p` input blocks
-follows from the source, and none is assumed. The counts of B5 sum over
-the leaves, so `AB` and the pending sum hold. By the debt terms of B5,
-the response stays open until each of the `p` tasks is retried, also
-after `C` has flushed.
+follows from the source, and none is assumed. The proposed accounting sums the terms of B5 over the leaves. Its
+close obligation keeps the response open until each of the `p` tasks
+is retried, including those still owed after `C` flushes.
 
 **Client.** The terminal cell holds `$` and the ID `u`. The row at `u`
 precedes `C`, so the parse of the terminal finds the chunk at `u`
@@ -749,18 +743,18 @@ markers with `getOutlinedModel` (B6):
    through the outline to the `C` recipe of LLP 0128 B4, with `p`
    dependencies on one handler.
 
-Each position gets the Blob of its own marker. Each marker is read once,
-so each Blob is made once. The order of the rows at the `bj` changes
-which row completes `u`, not the value. The wake is the deferred return
+The proposed result associates each position with its own marker
+and one construction. It compares the values independently of which
+`bj` row completes `u`. The wake is the deferred return
 of B6 when the last missing row follows `C`, and otherwise one of the
 wake cases of B6. Rank: `u` has an edge to each `bj`, and each `bj` to
 its own definitions, so the graph stays acyclic and local to the
 handle.
 
-**Claim.** With this widening, B2–B9 hold for `MB` and, by the check of
-B12, for `MB1`, in both profiles, with the certified observation of B7.
-In B5 and B7, LLP 0128 B3–B5 apply with the return outline of this
-section in place of the single Blob return of LLP 0127. Their counts
+**Proposed transfer.** The B2–B9 obligations extend to this widening
+of `MB` and `MB1` in both profiles with the B7 observation. The proposed
+LLP 0128 B3–B5 transfer uses this outline in place of the single Blob
+return of LLP 0127. Their counts
 are by role, and the dependency argument of LLP 0128 B4 already admits
 several missing inputs of one model. The certified observation of each
 leaf is that of LLP 0128 B1.
@@ -773,16 +767,16 @@ B1 with its one reader or an `X` field of LLP 0157 B1 with any finite
 number `r ≥ 0` of readers, and a nonempty ordinary part of LLP 0156
 B10 item 3. Items 2–7 of B1 and the widening of B13 are unchanged.
 
-**The base without Blob leaves is covered.** For a single-shot field
+**Base input without Blob leaves.** For a single-shot field
 it is the mixed input `M` of LLP 0156 B10 with `k = 1`, which that
 item admits, with the bridge of LLP 0156 B12, which is stated for
 `k ≥ 1`. For an `X` field it is `MX` of LLP 0157 B1, whose item 2
 admits one `X` beside a field of the ordinary part, with the bridge of
 LLP 0157 B8.
 
-**Claim.** B2–B9 and B13 hold for `MB1+`, in the pinned build with the
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134. The certified observation is that of B7.
+**Proposed transfer.** The B2–B9 and B13 obligations for `MB1+` use
+B7's observation in the pinned flag-on build without authored ledger
+use and the ledger-off profile of LLP 0134.
 
 *Check.* B12 shows that no step of B2–B9 uses a second iterator
 field. The steps that name the ordinary part keep their argument as
@@ -807,14 +801,15 @@ in `MB`, because none of them uses `k ≥ 2`:
 5. **B7–B8.** The handle has the outcomes of LLP 0128 B4–B5 or
    LLP 0157 B4–B5, and the ordinary part the observation of LLP 0156
    B10. Service is per handle, per Promise and per read.
-6. **B9.** The induction of LLP 0156 B12 holds for `M` with `k = 1`.
+6. **B9.** The proposed bridge uses the `k = 1` case of LLP 0156 B12 for `M`.
    Its alias arms run only in the ordinary part, whose keys are
    disjoint from the Blob keys. For an `X` the three steps of
    LLP 0157 B8 are steps of the one field. The steps of B9 are per
    leaf.
 
-So, with B12 and B14, the class covers every `k ≥ 1` iterator fields,
-with or without an ordinary part. No model run checks `MB1+`.
+The proposed B12 and B14 transfers would include `k ≥ 1` iterator
+fields with or without an ordinary part. Their wider correspondence
+remains open, including `MB1+`.
 
 ### B15: Outcome Dates beside Blob leaves in the yields of one single-shot field, `MB1YT`
 
@@ -9187,7 +9182,7 @@ IDs are not claimed. No new outcome shape and no ruling.
   schedules, equal IDs against a projection, equal row bytes, equal
   flush cuts and the absolute IDs are not claimed.
 
-### B33: Footprint table of Date, symbol and Blob leaves across the proved positions
+### B33: Footprint table of Date, symbol and Blob leaves across the proposed positions
 
 Prose-only. B33 is an index lemma for source correspondence under the
 Q62 coverage requirement. It proves no new class and adds no step to

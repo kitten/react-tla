@@ -116,8 +116,8 @@ so that lazy initialization remains observable by React itself.
 - `Source packages/react-reconciler/src/ReactFiberThenable.js:122@f732f2ad70f3`
   supplies the `use` path and
   `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`
-  initializes the resolved model. LLP 0162 B2–B7 gives the read and
-  commit correspondence. LLP 0254 B2–B3 gives the host continuation
+  initializes the resolved model. LLP 0162 B2–B7 explains the proposed read and
+  commit correspondence. This check uses the four fixed programs in B1. LLP 0254 B2–B3 gives the host continuation
   and stable primary sampling precedent.
 
 ## Invariants

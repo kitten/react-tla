@@ -24,8 +24,8 @@ Keep three results apart:
 
 - **Checked step refinement (B3).** From every state of a local
   universe, each caller step ends in the abstract step of the mapped
-  start state, with the LLP 0165 operators. B4 gives a hand Q60 argument
-  that the universe keeps every violation of any size.
+  start state, with the LLP 0165 operators. B4 describes a candidate Q60
+  reduction beyond that local universe.
 - **Modelled projection (B1–B2).** Each action names one source
   statement or one call. The binding is a hand reading of the pinned
   text. Premises C1–C6 are not checked.
@@ -150,11 +150,11 @@ copies. A start state that cannot reach the return is a deadlock, which
 the check reports. Under C3 no other step sees the intermediate states,
 so only the end state is compared.
 
-### B4: The universe keeps every step violation
+### B4: Candidate reduction to the local step universe
 
-Prose-only. This is the hand bound for the check of B3. Take a start
-state of any size where B3 fails. These maps give a universe state
-where B3 fails. They are hand readings of the module text.
+Prose-only. The following cases explain proposed maps from a larger
+violating start state into the checked B3 universe. They are hand
+readings of the module text.
 
 1. **Fields.** `AbsC` is a record. Each of its fields reads a fixed set
    of concrete fields: `cur` reads `rcur`, `next` reads `nci`, `pid`
@@ -196,12 +196,12 @@ where B3 fails. They are hand readings of the module text.
    is shifted to `0`.
 7. **Enabledness.** Each test reads the slot kind, the value kind, the
    end of the cursor, the task status, or an LLP 0168 test. The maps
-   above keep each of these. So a premature deadlock survives.
+   above keep each of these. The proposed map would need to preserve a premature deadlock as well.
 
-So a violation at any size maps into the universe, which the check
-covers. B3 quantifies over all start states, not only reachable ones,
-so no induction is needed. This is a hand Q60 bound for B3 only. No
-TLAPS proof is given.
+The checked B3 universe includes all its admitted initial states,
+including unreachable ones. The proposed extension needs the maps
+above to preserve violations from larger inputs. That Q60 transfer
+remains open.
 
 ### B5: Limits and the open transfer
 
@@ -224,10 +224,9 @@ Prose-only. B3 does not give these results:
 
 ## Boundary contract
 
-A later composition can use B3 for each `create`, `walk` and `settle`
-step of a run. The run then maps to an LLP 0165 run with the same
-labels, if it discharges C1–C6 for each step and relates the `imp` and
-`reg` labels separately. B3 does not give the transfer of
+A candidate composition would map each `create`, `walk` and `settle`
+step to an LLP 0165 step with the same label. It must discharge C1–C6,
+justify the applicable bound and relate the `imp` and `reg` labels. B3 does not give the transfer of
 `CompletedAgrees` to the source.
 
 ## Sources
@@ -268,7 +267,7 @@ with the same variable names, and `SymStep` runs its nine statement
 actions. History variables `a0` and `p0` hold the mapped start state and
 the start pending count.
 
-The universe is B4. `Pool = {c1, c2}` gives two symbol keys and two text
+The local checker universe is the target of the candidate reduction in B4. `Pool = {c1, c2}` gives two symbol keys and two text
 values. IDs are `0 .. 4`, `nci ∈ 0 .. 3` and `pend = 0`. The `walk` label
 covers the scalar field, the Promise field and the end. The `settle`
 label covers a pending and a completed task. The model does not assume
@@ -305,6 +304,6 @@ pnpm check:llp-refs
 pnpm check:pairing
 ```
 
-The first command runs the module and its 12 mutants. B3 with B4 is
-checked for the projection. B1 and C1–C6 are hand readings and
+The first command runs the module and its 12 mutants. B3 is checked
+in the configured local universe. B4 describes the open extension. B1 and C1–C6 are hand readings and
 premises. B5 stays open. No coverage unit closes.

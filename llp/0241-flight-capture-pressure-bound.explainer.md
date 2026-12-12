@@ -99,10 +99,10 @@ empties the tail even on a ledger early return. A false never rolls
 back accepted bytes or splits the *handed* row. At exit the remaining
 queues are their prior suffixes, ledger never pays debt, and only paid
 models leave debt. The next flush starts with an empty view and drains
-the new ledger head before any model. These source steps establish the
-prefix abstraction independently of the number of views crossed.
-The source oracle checks it with the actual view at the six schedules
-below. This is not a homomorphism from actual byte lengths to Q48's
+the new ledger head before any model. These source steps explain a proposed projection from actual view
+writes to the abstract row-prefix model. The source oracle checks the
+projection with the actual view at the six schedules below. The
+correspondence for all view crossings remains open. This is not a homomorphism from actual byte lengths to Q48's
 3- and 4-byte view sizes.
 
 **Role projection.** Select the group containing the observed slot.
@@ -130,12 +130,11 @@ row. An attached no-op drain after an ignored tail also erases. A
 nonempty stop projects to `Offer` followed later by `Drain`, with no
 restriction on how many such episodes occur. A successful complete
 offer may be followed later by `BoundClose`. Local zero debt does not
-force an early EOF while other groups are still running. The transport
-contract and finite global author ensure that foreign work and drains
-can delay a local event only finitely under healthy service. There
-are finitely many batches and each sampled stop hands over at least
-one new global row. Partial byte receipts erase until LF. No projected
-close or EOF moves ahead of any local debt or dispatched row.
+force an early EOF while other groups are still running. The proposed service transfer would preserve this model's finite
+progress premises under healthy host service: each sampled stop hands
+over a new global row, partial byte receipts erase until LF, and close
+and EOF do not move ahead of local debt or dispatch. The native schedules
+below test selected cuts of that transfer.
 
 The model checks all local schedules of that projection from 104
 initial states, including both root-edge positions for layout A, the

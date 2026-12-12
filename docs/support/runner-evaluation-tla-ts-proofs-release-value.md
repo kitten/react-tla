@@ -1,5 +1,9 @@
 # Released values at the joint commit of the deletion product
 
+Historical proof-checking evaluation. The theorem statements, commands and
+results below describe archived experiments. They carry no current Plan 9
+coverage under Q69.
+
 Follow-up to [tla-ts 0.0.20 proof evaluation](runner-evaluation-tla-ts-proofs.md),
 "Follow-up: retained-list projection in a conditional deletion product",
 and [the live IDP derivation](runner-evaluation-tla-ts-proofs-idp.md).
@@ -7,7 +11,7 @@ Base `27d9fda`. RootListProj relates counts and statuses of the two runs,
 not values. This follow-up relates the retained field values. It closes no
 coverage unit and changes no decided question.
 
-## Result
+## Archived results
 
 Three proof modules in
 [runner-evaluation-tla-ts-proofs](runner-evaluation-tla-ts-proofs/). They
@@ -73,7 +77,7 @@ lemma is not a checked case of that product.
 identity and equal fields, `KP`, `AL`, `VR`, `VA` and `PVA` all hold.
 This does not witness all hypotheses of any live step theorem.
 
-## Check
+## Historical check
 
 ```sh
 TLA_TS=<tla-ts 0.0.20 package dir> \
@@ -262,7 +266,7 @@ are not proved. Paired `P2821` writes still need their own key relation.
 The per-run `RvVI` facts, full value invariant, follower totality,
 completion and Q62 remain open in the product.
 
-## Product wake value steps
+## Archived product wake value steps
 
 Q60 gives no reduction here. Equal list counts can hide a write to a
 different kept slot, and paired chunk IDs alone do not determine the key

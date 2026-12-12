@@ -109,9 +109,10 @@ Publication and receipt extend the site's projection by its unique
 certified outcome. Grant preserves its cause and makes its answer
 available. If demand is already pending, that grant makes Serve owed.
 If demand arrives later, the retained grant makes Serve owed at demand.
-If late demand precedes grant, it waits by the first case. Serve gives
-the same answer in all cases, preserving a prepared value and rejecting
-an aborted site. Progress requires delivery, readiness and service as
+If late demand precedes grant, it waits by the first case. These cases
+explain the proposed adapter property that Serve preserves a prepared
+value and rejects an aborted site at each admitted demand cut. Progress
+requires delivery, readiness and service as
 in B4. In particular, complete close may precede service and cannot
 change the delivered outcome. A successful result already observed is
 also unchanged. Projection to any one site erases work at other sites,
@@ -165,8 +166,9 @@ never rewrites an earlier item, even one still blocked when the terminal
 arrives. A call selects exactly one new ordinal and cannot move a
 recorded frontier. Service returns only that ordinal's assigned outcome
 once its own dependencies are ready. End after complete input changes
-none of the assignments. Thus a demanded slot can be serviced before or
-after end under the same readiness and progress premises. A first call
+none of the assignments. This explains the proposed correspondence
+between service before and after end under the same readiness and
+progress premises. A first call
 at `t` after error still rejects, a reserved extra at or below `f`
 rejects, and a new extra beyond `f` returns done. This source explanation preserves
 earlier item results without applying object-stream discard, and makes
@@ -377,8 +379,9 @@ if one flush writes the definition and another writes the references.
 No global regular-before-error order is needed or inferred across
 flushes. Pending output accounting includes the cancelled slots as
 well as the extra definition, so draining the definition alone cannot
-end the main output. Complete progress writes the retained regular
-models, cancelled models and their dependencies exactly once.
+end the main output. The proposed publication correspondence requires
+complete progress to write the retained regular models, cancelled models
+and their dependencies exactly once.
 
 **Grant, demand and EOF.** A complete successful model grants its
 scalar at receipt under the admitted success recipe. A complete
@@ -405,8 +408,9 @@ at the cut, their scalar outcomes, and the opaque abort outcome
 schedules with that certificate, writing can move successes between
 queued and written, the FIFO word can vary with producer scheduling,
 and byte arrival boundaries, demand and service times can vary. The
-completed per-field observations still agree, not the wire words,
-cross-request Error identity or intermediate observations. Moving abort
+proposed comparison requires completed per-field agreement and excludes
+wire words, cross-request Error identity and intermediate observations.
+Moving abort
 across settlement or a ping alone need not change the certificate.
 Moving it across a successful retry changes membership and can turn a
 cancellation into a value even with the same eventual Promise
@@ -720,24 +724,20 @@ chosen terminal.
 - **Discharged in the abstraction.** Ownership, FIFO prefix
   preservation, silent complete close, success drain, error and cancel
   discard, retained late demand and conditional owed service.
-  B5 adds conditional abort service for pending and late demand with
-  prepared-result retention. B6 composes indexed iterator service
-  with receipt and complete close. These arguments have no
-  channel-count or item-count cutoff.
+  B5 and B6 explain the proposed abort and indexed-iterator service
+  transfers. The general channel-count and item-count extensions remain
+  open beyond the configured checks.
 - **Discharged at specific concrete cuts.** Certified successful
   ordinary model results with the previously proved framing/writer
   applicability. Explicit ordinary task rejection with retained error
   receipt. Object-stream success, ordinary producer error, and
   post-success reader cancellation under the audited controller and
   complete-input premises. Producer-side request abort accounting,
-  including shared-error ownership. B7 extends it to concrete receipt,
-  grant and service for the simple authored abort family. B8 adds the
-  pre-pipe cut with a prepared ordinary scalar and outstanding sibling.
-  B9 closes the partition argument for independent scalar siblings
-  after root preparation, across pre-pipe and normal attached cuts,
-  conditional on complete FIFO framing and service. B10 extends it to
-  independent ordinary production results with fresh definitions, with
-  joint framing and resource accounts for the regular and error queues.
+  including shared-error ownership. The B7 cases sample the simple
+  authored abort and the B8 cases sample a pre-pipe cut with a prepared
+  ordinary scalar and outstanding sibling. B9 and B10 explain the open
+  extensions for independent siblings under framing and service premises,
+  including the additional definition and queue obligations in B10.
 - **Retained.** Per-word producer classification and framing
   representability (including metadata), definition installation and
   any writer grants behind complete receipt. Complete close needs

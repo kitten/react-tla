@@ -6,8 +6,8 @@
 
 ## Intent and status
 
-Close the branch classification for plain nonempty authored text at the
-root and in a single native Promise field. At
+Describe the branch classification checked by the focused replays of
+plain nonempty authored text at the root and in one native Promise field. At
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` neither placement uses a
 direct ordinary text result. The one-item object stream is a positive
 control for a direct text occurrence, not another ordinary result.
@@ -65,8 +65,8 @@ The separate terminal supplies the done observation.
 ## Invariants
 
 Use the framing, acyclic readiness and retention properties of
-[LLP 0100](0100-flight-row-completion.explainer.md). No new TLA property or
-Q48 bound is needed for the source branch argument.
+[LLP 0100](0100-flight-row-completion.explainer.md). The branch cases explain source routing. Checked credit stays within
+LLP 0100’s modeled inputs and the focused runtime replays below.
 
 ## Model
 
@@ -102,9 +102,9 @@ For the stream, `R` installs the handle and controller, and the root
 model refers to that handle. The item path passes the authored string
 straight to `emitChunk`, which emits a positive-length `T` at the
 stream ID. The owner of the item is that occurrence (stream ID and item
-ordinal zero), not the root model or the handle. The framing argument
-in LLP 0100 delivers that occurrence once, on the final payload byte
-independent of FIFO partition. The installed controller takes the
+ordinal zero), not the root model or the handle. The proposed framing correspondence uses the final payload byte as the
+dispatch point under FIFO delivery, as in LLP 0100. The replays below
+exercise selected partitions. The installed controller takes the
 direct enqueue branch, with no previous blocked model in this fixture.
 A pending read receives the value, or the value is queued for a later
 read. The distinct `C` closes the controller and a reader can drain the

@@ -20,7 +20,7 @@ program functions and initialization references of the client in one
 array, and the wake of one chunk can initialize other chunks in the
 same synchronous step.
 
-This LLP describes benign normal-success delivery for these chunks, at
+This LLP proposes a benign normal-success delivery correspondence for these chunks, at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile,
 for every finite input of `MRF` of LLP 0159 B19 under the premises of
 B1. B1 fixes the domain. B2 separates the chunks that the program can
@@ -54,8 +54,8 @@ reads B22 for the leaves of `MRD` in the shared records and arrays of
 cross-holder references of `MRAMX` of LLP 0159 B34 together. B28
 reads B27 for the leaves of `MRD` in `MRAMXD` of LLP 0159 B35. B29
 reads B27 and B28 with the shared Promises of LLP 0164 B12 for
-`MRAMQXD` of LLP 0159 B36, with a root-first lemma that holds for any
-number of `$@`.
+`MRAMQXD` of LLP 0159 B36, with a proposed root-first lemma for arbitrary
+numbers of `$@` references.
 
 This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
 Q62 qualified pass.
@@ -202,8 +202,8 @@ if all of these hold: the base input exposes a chunk `c` and has a
 readiness edge to `c` from the row of another chunk `H`, the program
 registers on `c`, and the parse of `H` runs while `c` is `PENDING` or
 `BLOCKED`. This LLP does not show that an input and a schedule of the
-domain reach such a list, and it does not exclude one. B3–B5 do not
-depend on which entries a list holds, so they hold in both cases.
+domain reach such a list, and it does not exclude one. The proposed
+B3–B5 transfer needs to cover both mixed and homogeneous lists.
 
 ### B3: The list lemma for a model chunk
 
@@ -316,8 +316,9 @@ parsed by its first `then` or first `getOutlinedModel`, which moves it
 to `BLOCKED`. `initializeChunkIfUnblocked` acts only on a `BLOCKED`
 chunk, and no step leaves `INITIALIZED`. When the last self patch
 initializes `c` inside the completion, the completion returns at once,
-because `c` is no longer `BLOCKED` (1232). So `c` is parsed once and
-initialized once, and each of its arrays is dispatched at most once.
+because `c` is no longer `BLOCKED` (1232). This gives the cases for
+the proposed single parse, initialization and at-most-once dispatch
+conditions.
 
 ### B4: Transitive synchronous fulfillment
 
@@ -394,7 +395,7 @@ Prose-only. Let `H` be an exposed chunk of the domain: chunk 0, or a
 chunk that a `$@` names. Let `vH` be its value. Let `ρ = then(f, g)` be
 a path-D registration on `H`, made at any time.
 
-**Claim.** Under B1:
+**Proposed delivery obligation.** Under B1:
 
 1. if `f` is a function, `f` is called exactly once by `ρ`, as
    `f(vH)`, with no receiver;
@@ -405,16 +406,16 @@ a path-D registration on `H`, made at any time.
 The count is per registration. A function that is registered twice on
 `H` is called twice.
 
-*Explanation.* First, every chunk of the domain that is parsed reaches
-`INITIALIZED`. By induction on the rank of A1: a parse waits on its
+*Explanation.* The proposed readiness argument uses the rank of A1.
+A parse waits on its
 own chunk only for its self references, which its completion
 discharges (B11 S4). Otherwise it waits only on the target of a
 readiness edge of its row. That chunk is `PENDING`, and its row arrives
 by A5 and is parsed at the fill, because the wait is on its list; or it
 is `BLOCKED` after its own parse. In both cases it has a lower rank, so
-it reaches `INITIALIZED`, and M4 dispatches the array that holds the
-reference, so the wait is fulfilled. So the last
-dependency of the parse is removed, and B4 initializes the chunk
+it is a candidate for earlier initialization in the rank argument. M4
+describes dispatch of its array, which would fulfill the wait. Removing
+the last dependency leads to the B4 initialization path for the holder
 (LLP 0159 B8 and B19, LLP 0134 B8). Now `H` is parsed: a recipe by its
 first `then`, and a `PENDING` chunk with a resolve list at its fill
 (1014).
@@ -431,9 +432,9 @@ loop reaches `f`. After the dispatch the array is in no field, so `f`
 is not called again through `ρ`. No other step calls `f` through `ρ`
 (M1, M4). By M5 `g` is never called.
 
-**The argument.** `H.value` is written once (M6). It is the value of
-the parse, or `h.value` at the last release (2041). So every
-registration on `H` gets the same `vH`. For chunk 0 it is the decoded
+**The argument.** M6 describes the proposed single write of `H.value`.
+It uses the parse result or `h.value` at the last release (2041).
+This is the candidate common `vH` for registrations on `H`. For chunk 0 it is the decoded
 root record. For a `q` it is the decoded result: for the new work a
 record or array, a Blob, a Map or Set, or a short scalar (LLP 0159
 B19), and for the base input a value of LLP 0134. No slot of `vH`
@@ -449,8 +450,9 @@ the `await` or the reaction. J2 never runs inside a client step.
 ### B6: One fulfillment per reference, and internal-only chunks
 
 Prose-only. Let `t` be a chunk of the domain and `r` a reference on its
-list, other than a self reference. B11 S3 and S4 give the same result
-for a self reference. Then `r` is fulfilled exactly once:
+list, other than a self reference. The proposed result is exactly one
+fulfillment of `r`. B11 S3 and S4 explain the corresponding case for
+a self reference. The non-self-reference cases are:
 
 - `waitForReference` puts `r` in exactly one resolve array of `t`, the
   live one (M1). That array is detached once and is put back as the
@@ -552,17 +554,17 @@ each such call returns.
   wakes nothing. It can add references to the lists of `PENDING` or
   `BLOCKED` chunks, along the readiness edges of A1. It adds to its
   own list only its self references, and its completion removes and
-  fulfills them (B11). It ends `INITIALIZED`, and the `then` grants at
-  once, or `BLOCKED`, and the grant is deferred.
+  fulfills them (B11). It would end `INITIALIZED` for an immediate grant or `BLOCKED` for a
+  deferred grant.
 - A `next()` gets the site of its ordinal (LLP 0160 B6).
 
 The callback cases explain the proposed B5 and B6 correspondence for registrations and references made inside a returning callback. Each dispatch loop ends, because each
 array is fixed and each entry returns. This covers only callbacks that
 return. It does not cover a callback that throws or reentrant input.
 
-### B9: The order facts that hold
+### B9: Proposed order conditions
 
-Prose-only. Under B1 only these order facts hold:
+Prose-only. Under B1 the proposed comparison uses these order conditions:
 
 1. **One array.** The entries of one resolve array of `H` run in array
    order, in one loop. The functions of the array run in registration
@@ -615,19 +617,18 @@ one Promise of the tree or of the base input), and by its index in the
 sequence of registrations of the program. It is not named by the ID of
 the chunk, because the IDs that a Promise retry reserves can depend on
 the order of the retries (LLP 0159 B3, B5). It is not named by its
-position in the trace, because the interleaving differs. By induction
-on the program, both schedules make the same named registrations, and
-B5 gives each the same number of calls. Each call gets the value of the
-same position, which decodes to the same observation in both schedules
-(LLP 0159 B7 and B19), with the same alias partition. Each same-row
-alias slot holds the same target in both schedules (B11 S6).
+position in the trace, because the interleaving differs. The proposed
+induction must pair the named registrations and carry the B5 call counts
+across the paired schedules. The value comparison asks whether each call
+gets the value at the same position with the same decoded observation and
+alias partition (LLP 0159 B7 and B19). Same-row aliases would need to name
+the same targets in both schedules (B11 S6).
 
 The schedules need not agree on the grant kind (B7), the step of a
 grant, the step that makes `vH`, the ID of a chunk, which row ends a
 chain, or the order of grants across chunks (B9). These are schedule
-facts. This LLP claims no order equality between schedules. It adds a
-delivery statement to the observation of LLP 0159 B7, and it changes no
-Q63, Q64 or Q65 result.
+facts. The proposed delivery comparison extends the observation of LLP
+0159 B7 and leaves Q63, Q64 and Q65 unchanged.
 
 ### B11: Parser-local self references of same-row aliases
 
@@ -728,14 +729,12 @@ So `L0` goes back as the same array (M3). A first `then` and a nested
 parse start with no array, and after the completion `H` still has
 none, so the next entry makes a new array.
 
-**S6, consequences.** B3–B10 hold for inputs with these aliases, with
-the self references handled by S2–S5. The program and the other rows
-read `vH` only after all self patches, so every alias slot holds its
-target, the same identity as at the first home. This is the alias
-partition of LLP 0107 B3, so the observation of LLP 0159 B7 is
-unchanged. B11 is a argument for the admitted class. It does not show
-that a given input or schedule of the class occurs, and it adds no
-probe.
+**S6, proposed transfer.** S2–S5 explain the self-reference cases for
+extending the B3–B10 obligations to these aliases. The transfer requires
+the program and other rows to read `vH` after all self patches. Each
+alias slot could then be compared to its first home using the partition
+of LLP 0107 B3 and the observation of LLP 0159 B7. Reachability of
+particular inputs and schedules remains open.
 
 ### B12: Limits
 
@@ -818,7 +817,7 @@ is not the ID of `H`.
   and complete FIFO delivery gives each pair to the client before the
   row of its holder.
 - **A7.** A long text is a primitive string, as a short string of
-  `MRF` is. H2 holds for it in the same way.
+  `MRF` is. The H2 proposal uses the same primitive-string case.
 
 A4 and A6 do not read a value of the class.
 
@@ -929,10 +928,10 @@ and no reference writes a key that the revival deleted.
   `JSON.parse` made, so it calls no setter and no function of the
   program. A3 keeps `Object.prototype` and `Array.prototype` of the
   client unmodified.
-- **A5.** The service of LLP 0159 B8 and B19, read for `MRU` by
-  LLP 0159 B21. The `undefined` step adds no row and no pair, so every
-  row of the domain is written before close, and complete FIFO
-  delivery gives each row to the client.
+- **A5.** The proposed service transfer uses LLP 0159 B8 and B19, with
+  LLP 0159 B21 supplying the `MRU` case. The `undefined` step adds no row
+  or pair. The comparison still requires every row to be written before
+  close and delivered in FIFO order.
 - **A7.** `undefined` is not a function and has no property. The proposed H2 argument concerns a value with `undefined` slots and for a chunk `q` whose
   value is `undefined`: no callable `then` is reachable from it.
 
@@ -952,8 +951,8 @@ A4 and A6 do not read a value of the class.
   of the new work, are those of the same input with each `undefined`
   slot read as a value that is present at the parse.
 - **B5.** The proposed delivery correspondence uses the cases of B5. For a `q` whose whole result is
-  `undefined`, `vH` is `undefined`, so each path-D registration with a
-  resolve function gets one call with the argument `undefined`
+  `undefined`, the proposed check would require one call with argument
+  `undefined` for each path-D resolve registration
   (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
   For a holder with `undefined` slots, `vH` is the decoded value of
   LLP 0159 B21: each `undefined` field of a plain record is absent,
@@ -985,8 +984,8 @@ A4 and A6 do not read a value of the class.
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
 of this LLP are the proposed obligations for inputs of `MRU` of LLP 0159 B21 under B1,
 with A1–A7 read as above. The marker adds no chunk, edge, entry or
-reference. A registration on a `q` whose whole result is `undefined`
-gets the argument `undefined`.
+reference. The proposed delivery check for a registration on a `q`
+with an `undefined` result expects `undefined` as the argument.
 
 The limits of B12 hold for `MRU`, with the cases beyond B21 of
 LLP 0159 in place of the cases outside `MRF`. An array hole is among
@@ -1053,10 +1052,10 @@ special-number slot.
   of the program. A3 keeps `Object.prototype` and `Array.prototype` of
   the client unmodified. The language fixes the globals `Infinity` and
   `NaN` that the cases read (LLP 0159 B22 item 4).
-- **A5.** The service of LLP 0159 B8 and B19, read for `MRS` by
-  LLP 0159 B22. The special-number step adds no row and no pair, so
-  every row of the domain is written before close, and complete FIFO
-  delivery gives each row to the client.
+- **A5.** The proposed service transfer uses LLP 0159 B8 and B19, with
+  LLP 0159 B22 supplying the `MRS` case. The special-number step adds no
+  row or pair. The comparison still requires every row to be written
+  before close and delivered in FIFO order.
 - **A7.** A special number is a primitive, not a function and not an
   object. Under A3 its prototype is the unmodified `Number.prototype`,
   which has no `then`. The proposed H2 argument concerns a value with special-number
@@ -1078,8 +1077,8 @@ A4 and A6 do not read a value of the class.
   work, are those of the same input with each special number read as
   a value that is present at the parse.
 - **B5.** The proposed delivery correspondence uses the cases of B5. For a `q` whose whole result is a
-  special number `z`, `vH` is `z`, so each path-D registration with a
-  resolve function gets one call with the argument `z`
+  special number `z`, the proposed check would require one call with
+  argument `z` for each path-D resolve registration
   (`Source packages/react-client/src/ReactFlightClient.js:368@f732f2ad70f3`).
   For a holder with special-number slots, `vH` is the decoded value of
   LLP 0159 B22: each special-number field, index and Map value is kept,
@@ -1099,8 +1098,8 @@ A4 and A6 do not read a value of the class.
   result parses it and grants at once. The candidate order correspondence uses the B9 cases, and
   the marker adds no grant. A special number is a value, not an
   allocation, so fact 4 is unchanged.
-- **B10.** Registrations are named by position. Both schedules revive
-  the same rows by the same client cases, so the proposed comparison requires SameValue at each decoded position in both schedules (LLP 0159 B22, observation).
+- **B10.** Registrations are named by position. The proposed comparison pairs rows entering the same revival cases
+  and requires SameValue at each paired decoded position (LLP 0159 B22, observation).
 - **B11.** The same-row aliases of the base input are unchanged. An
   alias path ends at a shell or a binary slot, never at a
   special-number slot (A2 above). The trees of the new work have no
@@ -1109,8 +1108,8 @@ A4 and A6 do not read a value of the class.
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
 of this LLP are the proposed obligations for inputs of `MRS` of LLP 0159 B22 under B1,
 with A1–A7 read as above. The marker adds no chunk, edge, entry or
-reference, and no field is deleted. A registration on a `q` whose whole
-result is a special number gets that number as its argument.
+reference, and no field is deleted. The proposed delivery check for a registration on a `q` with a
+special-number result expects that number as the argument.
 
 The limits of B12 hold for `MRS`, with the cases beyond B22 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt and an array
@@ -1179,16 +1178,17 @@ reference writes a special-number key or member.
   reference writes a key or a member (above).
 - **B7.** A grant on a holder of a collection takes the forms of B7,
   because the holder keeps its list use. The marker makes no chunk.
-- **B10.** Both schedules revive the row at `L` by the same client
-  cases and construct the collection once from the same list. So the proposed comparison requires SameValue for each decoded key and member in the two schedules.
+- **B10.** The proposed comparison pairs the revival of `L` and construction
+  from its list. It requires SameValue for each decoded key and member
+  in the two schedules.
 - **B11.** An alias path ends at a shell or a binary slot, never at a
   key or member slot (A2 above).
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
 of this LLP are the proposed obligations for inputs of `MRK` of LLP 0159 B23 under B1,
 with A1–A7 read as above. The marker at a key or a member adds no
-chunk, edge, entry or reference, and the construction adds each key
-and member once.
+chunk, edge, entry or reference, and the proposed construction obligation is one addition per key or
+member.
 
 The limits of B12 hold for `MRK`, with the cases beyond B23 of
 LLP 0159 in place of the cases outside `MRF`. A BigInt, an array hole
@@ -1257,10 +1257,10 @@ BigInt, and no reference writes a BigInt slot.
   of the program. A3 keeps `Object.prototype` and `Array.prototype` of
   the client unmodified, and LLP 0159 B24 item 4 keeps the global
   `BigInt`.
-- **A5.** The service of LLP 0159 B8 and B19, read for `MRI` by
-  LLP 0159 B24. The BigInt step adds no row and no pair, so every row
-  of the domain is written before close, and complete FIFO delivery
-  gives each row to the client.
+- **A5.** The proposed service transfer uses LLP 0159 B8 and B19, with
+  LLP 0159 B24 supplying the `MRI` case. The BigInt step adds no row or
+  pair. The comparison still requires every row to be written before
+  close and delivered in FIFO order.
 - **A7.** A BigInt is a primitive, not a function and not an object.
   Under A3 its prototype is the unmodified `BigInt.prototype`, which
   has no `then`. The proposed H2 argument concerns a value with BigInt slots and for a
@@ -1298,8 +1298,8 @@ place of the special number:
   parses it and grants at once. The candidate order correspondence uses the B9 cases, and the
   marker adds no grant. A BigInt is a value, not an allocation of the
   walk, so fact 4 is unchanged.
-- **B10.** Registrations are named by position. Both schedules revive
-  the same rows by the same client cases, so the proposed comparison requires SameValue at each decoded position in both schedules (LLP 0159 B24, observation).
+- **B10.** Registrations are named by position. The proposed comparison pairs rows entering the same revival cases
+  and requires SameValue at each paired decoded position (LLP 0159 B24, observation).
 - **B11.** The same-row aliases of the base input are unchanged. An
   alias path ends at a shell or a binary slot, never at a BigInt slot
   (A2 above). The trees of the new work have no alias.
@@ -1378,16 +1378,17 @@ key or member.
   reference writes a key or a member (above).
 - **B7.** A grant on a holder of a collection takes the forms of B7,
   because the holder keeps its list use. The marker makes no chunk.
-- **B10.** Both schedules revive the row at `L` by the same client
-  cases and construct the collection once from the same list. So the proposed comparison requires SameValue for each decoded key and member in the two schedules.
+- **B10.** The proposed comparison pairs the revival of `L` and construction
+  from its list. It requires SameValue for each decoded key and member
+  in the two schedules.
 - **B11.** An alias path ends at a shell or a binary slot, never at a
   key or member slot (A2 above).
 
 **Claim.** B2–B11, the Boundary contract guarantee and the invariants
 of this LLP are the proposed obligations for inputs of `MRG` of LLP 0159 B25 under B1,
 with A1–A7 read as above. The marker at a key or a member adds no
-chunk, edge, entry or reference, and the construction adds each key
-and member once.
+chunk, edge, entry or reference, and the proposed construction obligation is one addition per key or
+member.
 
 The limits of B12 hold for `MRG`, with the cases beyond B25 of
 LLP 0159 in place of the cases outside `MRF`. An array hole and a

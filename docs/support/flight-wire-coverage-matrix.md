@@ -522,8 +522,8 @@ hint rows.
 This plan describes the remaining obligations and points to the checked profiles.
 
 1. **Successful surplus and late calls for LLPs 0149–0154.** The
-   source part is done: LLP 0149 inherits LLP 0145 B4 through
-   LLP 0147 B7, and LLP 0155 explains the proposed law for LLPs 0150–0154.
+   source argument in LLP 0149 draws on LLP 0145 B4 through LLP 0147
+   B7. LLP 0155 explains the proposed law for LLPs 0150–0154.
    Its every-size claim remains open. LLP 0155 B10 checks an abstract client model with surplus
    calls, wakes and independent `then` calls at fixed profiles.
    LLP 0155 B11 and B12 compose that client with the producer models
@@ -536,53 +536,52 @@ This plan describes the remaining obligations and points to the checked profiles
    What is left: LLP 0151 B12–B13 past `NItems + 1`, and the bounded
    clients of the demand and split models, which stay bounded through
    `NItems + 1`.
-2. **Callback delivery.** Done for successful iterator sites in
-   LLP 0160: the designated and surplus sites of LLPs 0150–0155, per
+2. **Callback delivery.** LLP 0160 explains the proposed delivery
+   correspondence for successful iterator sites: the designated and surplus sites of LLPs 0150–0155, per
    handle in LLP 0156, the readers of LLP 0157, with one `X` as the
    only root field (`MX1`, LLP 0160 B11), and the Blob leaves of
-   LLP 0158, in the LLP 0141 normal service domain. Each registration
-   with a resolve function gets one call with the result object of
-   its site, by an eager, late or deferred grant. Only the order facts
-   of LLP 0160 B7 hold, and the models read the flag as the eager
-   grant (B8). Done for the root, Promise-result and collection chunks
+   LLP 0158, in the LLP 0141 normal service domain. Its proposed observation is one call per resolve registration with
+   the result object of its site, by an eager, late or deferred grant.
+   The proposed order is that of LLP 0160 B7. The models read the flag
+   as the eager grant (B8). Source cases describe the root, Promise-result and collection chunks
    of LLP 0159 in LLP 0161, for `MRF` with the admitted base same-row
    aliases of LLPs 0107 and 0117 (B11), and for the long texts of
    `MRL` of LLP 0159 B20 (B13): conditional mixed lists of
    program functions and references, transitive synchronous
    fulfillment, parser-local self patches before publication, and only
-   the order facts of LLP 0161 B9. Done for the same-row aliases of
+   the order facts of LLP 0161 B9. Source cases describe the same-row aliases of
    the shared records and arrays of `MRA` of LLP 0159 B29 in
    LLP 0161 B22, with all positions of a shared node in one holder.
-   Done for the cross-holder references of `MRAX` of LLP 0159 B30 in
+   Source cases describe the cross-holder references of `MRAX` of LLP 0159 B30 in
    LLP 0161 B23, from Promise rows into an `INITIALIZED` root chunk.
-   Done for the same-row aliases of the shared Maps and Sets of `MRM`
+   Source cases describe the same-row aliases of the shared Maps and Sets of `MRM`
    of LLP 0159 B31 in LLP 0161 B24, with a list that is ready at its
-   marker. Done for the cross-holder references to the shared Maps and
+   marker. Source cases describe the cross-holder references to the shared Maps and
    Sets of `MRMX` of LLP 0159 B32 in LLP 0161 B25, from rows of
    distinct Promises into an `INITIALIZED` root chunk, with a list that
-   is ready at its marker in row 0. Done for the leaves of `MRD` in the
-   same-row aliases of `MRAD` of LLP 0159 B33 in LLP 0161 B26. Done
-   for the mixed same-row aliases and cross-holder references of
+   is ready at its marker in row 0. Source cases describe the leaves of `MRD` in the
+   same-row aliases of `MRAD` of LLP 0159 B33 in LLP 0161 B26. Source cases describe the mixed same-row aliases and cross-holder references of
    `MRAMX` of LLP 0159 B34 in LLP 0161 B27, with ready lists and several
-   references in one row at `q`. Done for the leaves of `MRD` in
-   `MRAMXD` of LLP 0159 B35 in LLP 0161 B28. Done for the same-holder
+   references in one row at `q`. Source cases describe the leaves of `MRD` in
+   `MRAMXD` of LLP 0159 B35 in LLP 0161 B28. Source cases describe the same-holder
    shared Promises of `MRQ` of
    [LLP 0164](../../llp/0164-flight-same-holder-shared-promise.explainer.md)
    by LLP 0161 B2 and B5, with one or more `$@` in the row of the
-   holder and delivery per registration. Done for the leaves of `MRD`
+   holder and delivery per registration. Source cases describe the leaves of `MRD`
    with `MRQ` (`MRQD`) by LLP 0164 B10, with LLP 0161 B13–B19 at each
-   leaf slot and a leaf as the value of a shared chunk. Done for the
+   leaf slot and a leaf as the value of a shared chunk. Source cases describe the
    root-first shared Promises of `MRQX` by LLP 0164 B11, with `$@` in
    row 0 and in the rows of other Promises, in any order of those rows
-   and the row at `q`. Done for both kinds of shared Promise with the
-   leaves of `MRD` (`MRQXD`) by LLP 0164 B12. Done for root-first
+   and the row at `q`. Source cases describe both kinds of shared Promise with the
+   leaves of `MRD` (`MRQXD`) by LLP 0164 B12. Source cases describe root-first
    shared Promises with later positions in Map values, Set members and
    nested slots of lists, under the first-home guard (`MRQXDE`), by
    LLP 0164 B13, with `$@` in list rows parsed nested in their holders
-   and delivery per registration. Done for `MRQXD` with
+   and delivery per registration. Source cases describe `MRQXD` with
    `MRAMXD` (`MRAMQXD` of LLP 0159 B36) in LLP 0161 B29, with chunk 0
    `INITIALIZED` at each parse of a Promise row for any number of `$@`.
-   What is left: throwing callbacks,
+   These source cases leave the general delivery correspondence open.
+   Other obligations include throwing callbacks,
    rejection, same-row paths through constructor slots or to Blob,
    `$@`, handle or alias slots, paths to constructor slots other than
    those of B24 and B25, other aliases across holders, and cycles.
@@ -645,8 +644,8 @@ This plan describes the remaining obligations and points to the checked profiles
    admission D that each generator makes before it first suspends
    (`KH`): all run in the root task, share one key set in field order,
    add no ID, pending unit or regular row, come first under the
-   premises of LLP 0143 B5, and erase to the outcome of each call of
-   the base input, with the re-split of LLP 0143 B6 and an empty
+   premises of LLP 0143 B5, and target the outcome of each base-input call after hint erasure,
+   using the proposed re-split of LLP 0143 B6 and an empty
    successor of any handle. LLP 0156 B14 adds the same calls in the
    mixed roots `M`, `MX` and `MB` (`MH`, `MXH` and `MBH`), with a
    relaxed execution premise that admits only these calls, a new

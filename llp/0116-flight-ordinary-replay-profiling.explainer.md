@@ -12,7 +12,7 @@ Broader claims remain open under Q67–Q69.
 
 Compose [LLP 0114](0114-flight-ordinary-profiling.explainer.md)'s inline
 task timing with [LLP 0115](0115-flight-ordinary-warning-replay.explainer.md)'s
-scalar-warning replay. This is a conditional source-level result at
+scalar-warning replay. This is a proposed source correspondence at
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Neither branch by itself
 establishes the effects of enabling replay and profiling together.
 
@@ -52,9 +52,9 @@ private prerequisites can therefore record diagnostic children, but
 initialization saves and restores the previous chunk and handler.
 Those private roots are not reached from the ordinary profiling root.
 The ordinary performance graph tracks ordinary references and handles
-without using its child lists to decide whether to publish. Erase the
-warning work and timing/performance state to recover the same ordinary
-installation and readiness at matching ordinary prefixes. This does
+without using its child lists to decide whether to publish. The proposed erasure compares ordinary installation and readiness at
+matching ordinary prefixes after dropping warning work and
+timing/performance state. This does
 not equate callback times, pending-count history or debug metadata.
 
 ### B3: Account for the replay-gated effects and service

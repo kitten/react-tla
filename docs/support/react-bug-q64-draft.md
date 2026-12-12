@@ -85,8 +85,8 @@ commit `611ff304f94876e3c34baeb3b531fc3b7190278b`. Source seal SHA256
 `1df6ea54d1ab5b06657cb6bc516488307b2f5ba35622b6ef7dcc7b38e1cd9d9b`.
 
 [LLP 0130 B9–B10](../../llp/0130-flight-repeatable-iterator.explainer.md#b9-the-pinned-state-machine-preserves-the-receipt-frontier)
-proves the reservation law for finite service and preserves the two
-witnesses in the abstract model at corpus commit
+checks the reservation law and retains the two witnesses at the
+configured abstract profiles at corpus commit
 `f28675e96114023d748021dcf30030021528bdb9`. The early and late
 reachability controls distinguish A3's rejection and fulfillment.
 Model seal SHA256

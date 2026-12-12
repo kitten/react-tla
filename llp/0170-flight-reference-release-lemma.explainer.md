@@ -18,8 +18,8 @@ Keep three results apart:
 - **Checked lemma (B3).** A statement-level projection of
   `resolveModelChunk`, `wakeChunk`, `fulfillReference` and
   `initializeChunkIfUnblocked`, from every admitted start state of a
-  local universe, satisfies `RefReleaseLemma`. B4 gives a hand Q60
-  argument that the universe keeps every violation of any size.
+  local universe, satisfies `RefReleaseLemma`. B4 describes a candidate
+  Q60 reduction beyond that universe.
 - **Modelled projection (B1–B2).** Each model action names one source
   statement. The binding is a hand reading of the pinned text. Premises
   P1–P5 are not checked.
@@ -147,12 +147,10 @@ The control path within an iteration is acyclic. Each iteration
 advances the list index until it returns. Any path that gets stuck
 earlier is a deadlock, which the check reports.
 
-### B4: The universe keeps every violation
+### B4: Candidate reduction to the local wake universe
 
-Prose-only. This is the hand Q60 bound for the check of B3. Take an
-admitted start state of any size where B3 fails. These maps give an
-admitted universe state where B3 fails. They are hand readings of the
-module text.
+Prose-only. The map below explains how a violation from a larger
+initial list might project into the universe checked by B3.
 
 1. **Owners.** Each action reads and writes only the owner
    `h = L[i].h` and the slot `i`. Each conjunct of B3 names one owner,
@@ -160,7 +158,7 @@ module text.
    Delete every reference of another owner from `L`. The deleted
    iterations do not read or write the state of `g`. The renumbering of
    positions keeps order, so `relAt = Last(L, g)` and the slot
-   conjuncts keep their values. The violation stays, with one owner.
+   conjuncts would preserve a witness involving that owner.
 2. **References of one owner.** A root owner has one reference. For an
    ordinary owner, `hv` is never null, so the `:2226` test is false
    and the key flags are not read. Let `g` have `c ≥ 3` references.
@@ -175,11 +173,10 @@ module text.
    `ext0` and the remaining listed count. Each `ext0 ≥ 1` behaves as
    `ext0 = 1`.
 
-So one owner with at most three references and `ext0 ≤ 1` keeps the
-violation. The universe has three owners, lists of length at most four
-and `ext0 ∈ 0 .. 1`, so it covers this. It also shows interleavings of
-up to three owners. B3 quantifies over all admitted start states, not
-only reachable ones. This is a Q60 bound for B3 only.
+The proposed reduction would preserve a violation with one owner, at
+most three references and `ext0 ≤ 1`. The checked universe has three
+owners, lists of length at most four and `ext0 ∈ 0 .. 1`. It covers all
+its admitted initial states. Transfer from larger lists remains open.
 
 ### B5: Exact residual
 
@@ -218,11 +215,9 @@ through `beginRow` and `endRow`.
 
 ## Boundary contract
 
-A later client step can use B3 for the wake of a registry symbol chunk
-with a reference-only list. It must discharge P1–P5. Where P5 fails, it
-must model the nested wake. A later LLP can cite B3 for the per-slot
-decrement and the release at zero instead of a new prose argument for
-each family.
+A later client transfer can cite B3 within the checked reference-list
+bound. It must discharge P1–P5. A nested wake that violates P5 needs
+its own model, and a larger list needs a checked reduction or bound.
 
 ## Sources
 
@@ -252,7 +247,7 @@ value. The history variables `relAt`, `relOK` and `nrel` record the
 release position, whether every listed slot was filled at the release,
 and the release count. `Item` is the index of `listeners[i]`.
 
-The universe is B4: `Owners = {o1, o2, o3}`, lists of length `0 .. 4`
+The checked universe is: `Owners = {o1, o2, o3}`, lists of length `0 .. 4`
 over references `[h, e]`, where `e` is a key of `''`, and `ext0 ∈ 0 ..
 1`. `Admitted` restricts root owners as in P2. TLC finds 16,574 admitted
 start states and 436,412 distinct states, at depth 29.
@@ -285,5 +280,5 @@ pnpm check:llp-refs
 pnpm check:pairing
 ```
 
-B3 with B4 is checked for the projection. B1 and P1–P5 are hand
-readings and premises. B5 stays open. No coverage unit closes.
+B3 is checked for the configured projection. B1 and P1–P5 supply
+source explanations and premises. B4 remains a proposed reduction. B5 stays open. No coverage unit closes.

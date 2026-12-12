@@ -808,7 +808,8 @@ steps, using the cases of LLP 0153 B13.
 `SDemandDone`, and `SThen(c)` is `SAttach(c)` or `SAttachDone`. On a
 resolved terminal cell both run `Settle` and change no object and no
 `cbad`. A resolved terminal cell exists only after `Done` is read, so
-`wst ≠ "none"`, and `Settle` does not give `"missing"`. R3 holds.
+`wst ≠ "none"`, and the candidate R3 preservation case uses the
+`Settle` result that avoids `"missing"`.
 
 **Enablement.** As in LLP 0153 B13: each case shows the guard of the
 certificate action on the image before the step. The converse does not
@@ -873,10 +874,10 @@ conjunct `SClientStep` can always be met, because each case of
 
 At `GC`, `fl = "idle"` gives `sub = ⟨⟩`, `closed` gives `N = Done`
 (R1⁻) and R2 gives `m = N`. So the image has `YClosed`, every row read,
-`YReg = Done` and `YIt = NItems + 2`: it satisfies `GT`. It satisfies
-`SInd` (B12 and `RSRefines`). T4 gives the body of `SDrained` on the
-image, and T3 makes the guards of the four transport actions false on
-the image in every later state.
+`YReg = Done` and `YIt = NItems + 2`, the intended `GT` goal. The
+proposed transfer needs the B12 and `RSRefines` obligations to use
+`SInd`. It would use T4 for `SDrained` and T3 for continued
+disablement of the four image transport actions.
 
 Item 3 would use progress to `GC` for `RSMDrained`, and `RSRefines` plus disabled image guards after `GC` for `RSMTransport`. This proposed argument does not use `Want`.
 Item 4: as in LLP 0153 B14 with `ν'`, under `SCallsC ∧ SHandlersC`. If the measure reaches the goal of all cells initialized and `cr = NItems + 1`, `RSMWriterReady` supplies `wch = "init"` for the intended `STerminates` image. The disabled call and attachment guards at that goal are the proposed basis for transferring `RSMFair`. Item 5: as in LLP 0153
