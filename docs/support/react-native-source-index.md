@@ -19,6 +19,7 @@ React paths are relative to the
 | `src/private/webapis/dom/nodes/ReactNativeElement.js:264–277` | Public imperative write builds an attribute payload and calls NativeDOM |
 | `ReactCommon/react/nativemodule/dom/NativeDOM.cpp:523–529` | NativeDOM delegates the imperative prop write to UIManager |
 | `ReactCommon/react/renderer/uimanager/UIManager.cpp:124–179,462–511` | Family override map, pending React clone merges and imperative revision |
+| `ReactCommon/react/renderer/core/DynamicPropsUtilities.cpp:12–37` | Patch only enrolled keys in the React-to-holder merge and retain explicit nulls |
 | `ReactCommon/react/renderer/core/EventEmitter.cpp:134–161`, `EventDispatcher.cpp:26–54`, `EventQueue.cpp:25–105` | Raw event routing, unique enqueue and beat |
 | `ReactCommon/react/renderer/core/EventQueueProcessor.cpp:29–125` | Target retention, both category policies, event pipe dispatch and release |
 | `ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp:127–182,790–817` | Payload cancellation, target lookup, JS priority scope and exported priorities |

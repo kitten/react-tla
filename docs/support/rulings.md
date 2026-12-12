@@ -1390,3 +1390,64 @@ profiles. The general layout instance, read-order transfer to other
 profiles and source correspondence remain open. LLPs 0176, 0178 and
 0179 preserve historical TLAPS evidence without extending this bound.
 Q62 remains unmet.
+
+## R-111
+
+Plan 10, Q69. FINITE FABRIC PUBLICATION AND MOUNTING. Credit the
+distinct-child, whole-publication, offer, mount-order and mounted-snapshot
+properties in [FabricSurface.cfg](../../tree/l4/fabric/FabricSurface.cfg)
+and its [alternate](../../tree/l4/fabric/FabricSurface.alt.cfg). Everystate
+0.4.7 exhausted 9,126 distinct states with two child identities and
+three revisions, and 87 states with one identity and two revisions.
+The [zero-probe caller](../../tree/l4/fabric/FabricSurfaceCaller.cfg)
+exhausted 11 states with one identity and one revision. The isolated
+controls reject duplicate or partial publication, stale offers,
+out-of-order appends and stale mount observations.
+
+The checked profiles assume one ordinary surface with ordered
+transaction application and permit delayed offers and pre-pull
+coalescing. The pin trace covers separate completed mounts for two
+ordered children, their reversal and an empty root. Coalesced or
+out-of-order offers are model coverage. No cutoff covers larger or
+nested trees, independent surfaces, revision-branch overrides or
+observations between individual platform mutations.
+
+## R-112
+
+Plan 10, Q69. FINITE FABRIC IMPERATIVE PROPS. Credit `Ownership`,
+`CandidateValues` and `PublishOrDiscard` in
+[FabricProp.cfg](../../tree/l4/fabric/FabricProp.cfg) and its
+[alternate](../../tree/l4/fabric/FabricProp.alt.cfg). Everystate 0.4.7
+exhausted 533 and 48 distinct states. Both profiles use one retained
+family, one projected scalar key and one candidate. The primary checks
+four writes or preparations with two ordinary values plus reset. The
+alternate checks two with one ordinary value plus reset. Controls
+omit ownership, ignore reset and publish on discard.
+
+The pin trace distinguishes an imperative write, a React commit
+that omits the tracked key, and a React commit with an explicit reset.
+The successful-write and scalar-merge projection has no recorded
+cutoff for pending multi-key clones, detached targets, native commit
+retries or concurrent changes to other families.
+
+## R-113
+
+Plan 10, Q69. FINITE FABRIC EVENT DELIVERY AND PRIORITY. Credit
+`PriorityUpdate`, `GestureScope`, `DispatchOrder` and `DispatchWindow`
+in [FabricEvents.cfg](../../tree/l4/fabric/FabricEvents.cfg) and
+its [alternate](../../tree/l4/fabric/FabricEvents.alt.cfg).
+Everystate 0.4.7 exhausted 10,633 states for the fixed mapping with all
+six categories and 4,782 for the legacy mapping with start, end,
+continuous and unspecified. Both check up to two accepted events, three
+payload states, a target-presence choice and either no override or an
+idle override. The [lane caller](../../tree/l4/fabric/FabricEventLaneCaller.cfg)
+exhausted 81 states. It checks admission and enabled service at zero
+probe budget, with at most one event and three distinct deferred classes.
+
+The pin trace covers two queued targeted events and the actual
+ordinary React request lanes in both policies. Controls reject
+reversal, invalid gesture retention, dispatch after cancellation, a
+binding priority escaping the callback, and missed or blocked lane
+admission. No cutoff is recorded for arbitrary event sequences,
+coalescing, reentrant or throwing callbacks, or multiple listeners
+and plugins.

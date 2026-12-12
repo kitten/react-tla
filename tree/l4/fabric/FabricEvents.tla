@@ -1,0 +1,69 @@
+---- MODULE FabricEvents ----
+\* See react-native.sha and react.sha for the source pins.
+\* Native EventQueueProcessor.cpp and UIManagerBinding.cpp, ReactFiberConfigFabric.js.
+EXTENDS FabricEventContract, Sequences, Naturals
+
+CONSTANTS Fixed, MaxEvents, Categories, Payloads, Overrides
+VARIABLES queue, accepted, active, last, binding, update
+vars == <<queue, accepted, active, last, binding, update>>
+Requests == [category : Categories, payload : Payloads, target : BOOLEAN, override : Overrides]
+Empty == [category |-> "none", payload |-> "missing", target |-> FALSE, override |-> "none"]
+
+Init ==
+  /\ queue = <<>>
+  /\ accepted = 0
+  /\ active = FALSE
+  /\ last = Empty
+  /\ binding = "default"
+  /\ update = "none"
+
+Enqueue(event) ==
+  /\ accepted < MaxEvents
+  /\ accepted' = accepted + 1
+  /\ queue' = Append(queue, event)
+  /\ UNCHANGED <<active, last, binding, update>>
+
+Service ==
+  /\ Len(queue) > 0
+  /\ last' = Head(queue)
+  /\ queue' = Tail(queue)
+  /\ active' = Continues(Fixed, active, last'.category, last'.payload # "missing")
+  /\ LET native == NativePriority(Fixed, active, last'.category)
+     IN /\ update' = IF last'.payload = "value" /\ last'.target
+                        THEN ResolvePriority(native, last'.override)
+                        ELSE "none"
+        /\ binding' = "default"
+  /\ UNCHANGED accepted
+
+Next == Service \/ \E event \in Requests : Enqueue(event)
+Spec == Init /\ [][Next]_vars
+
+IsService == Len(queue') < Len(queue)
+
+\* @ref LLP 0304#b1
+PriorityUpdate == [][(IsService /\ last'.payload = "value" /\ last'.target) =>
+    update' = IF last'.override # "none" THEN last'.override
+      ELSE CASE last'.category \in {"discrete", "end"} -> "sync"
+             [] last'.category = "start" -> IF ~Fixed /\ active THEN "default" ELSE "sync"
+             [] last'.category = "continuous" -> IF Fixed THEN "continuous" ELSE "default"
+             [] Fixed /\ last'.category = "idle" -> "idle"
+             [] Fixed -> IF active THEN "continuous" ELSE "default"
+             [] OTHER -> IF active THEN "default" ELSE "sync"
+]_vars
+
+\* @ref LLP 0304#b2
+GestureScope == [][IsService => active' =
+  IF last'.category = "end" THEN FALSE
+  ELSE active \/ (last'.category = "start" /\ (Fixed \/ last'.payload # "missing"))
+]_vars
+
+\* @ref LLP 0305#b1
+DispatchOrder == [][IsService => last' = queue[1] /\ queue' = Tail(queue)]_vars
+
+\* @ref LLP 0305#b2
+DispatchWindow == [][IsService =>
+  /\ binding' = "default"
+  /\ (update' # "none") = (last'.payload = "value" /\ last'.target)
+]_vars
+
+====

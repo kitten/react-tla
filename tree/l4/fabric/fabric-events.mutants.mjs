@@ -1,0 +1,27 @@
+const file = 'FabricEvents.tla';
+
+export default [
+  {name: 'fabric-event-priority-shadowed', file, property: 'PriorityUpdate',
+    find: "ResolvePriority(native, last'.override)", replace: 'native'},
+  {name: 'fabric-event-start-discarded', file, property: 'GestureScope',
+    find: "active' = Continues(Fixed, active, last'.category, last'.payload # \"missing\")",
+    replace: "active' = IF last'.category = \"start\" THEN active ELSE Continues(Fixed, active, last'.category, TRUE)"},
+  {name: 'fabric-event-lifo', file, property: 'DispatchOrder',
+    find: "last' = Head(queue)\n  /\\ queue' = Tail(queue)",
+    replace: "last' = queue[Len(queue)]\n  /\\ queue' = SubSeq(queue, 1, Len(queue) - 1)"},
+  {name: 'fabric-event-canceled-reaches-handler', file, property: 'DispatchWindow',
+    find: "last'.payload = \"value\" /\\ last'.target\n                        THEN",
+    replace: "last'.payload # \"missing\" /\\ last'.target\n                        THEN"},
+  {name: 'fabric-event-leaks-binding-priority', file, property: 'DispatchWindow',
+    find: "        /\\ binding' = \"default\"", replace: "        /\\ binding' = native"},
+  {name: 'fabric-event-drops-lane-request', file: 'FabricEventLaneCaller.tla',
+    property: 'RequestAdmission', find: "ELSE Lane!Request(update')",
+    replace: "ELSE UNCHANGED <<pending, selected>>"},
+  {name: 'fabric-event-blocks-idle-request', file: 'FabricEventLaneCaller.tla',
+    property: 'ServiceAvailable', find: "ELSE Lane!Request(update')",
+    replace: "ELSE (update' # \"idle\" /\\ Lane!Request(update'))"},
+  {name: 'fabric-event-legacy-start-missing', file, config: 'FabricEvents.alt.cfg',
+    property: 'GestureScope',
+    find: "active' = Continues(Fixed, active, last'.category, last'.payload # \"missing\")",
+    replace: "active' = Continues(TRUE, active, last'.category, last'.payload # \"missing\")"},
+];

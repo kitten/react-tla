@@ -1,0 +1,84 @@
+---- MODULE FabricProp ----
+\* See react-native.sha and react.sha for the source pins.
+\* Native UIManager.cpp and DynamicPropsUtilities.cpp.
+EXTENDS FabricPropContract, Naturals
+CONSTANT Values, Initial, Reset, MaxWrites
+VARIABLES holder, committed, candidate, remaining, resolution
+vars == <<holder, committed, candidate, remaining, resolution>>
+
+NoCandidate == [ready |-> FALSE, value |-> Initial,
+                patch |-> [present |-> FALSE, value |-> Initial]]
+Patches == [present : BOOLEAN, value : Values \cup {Reset}]
+Init ==
+  /\ holder = [owned |-> FALSE, value |-> Initial]
+  /\ committed = Initial
+  /\ candidate = NoCandidate
+  /\ remaining = MaxWrites
+  /\ resolution = "none"
+
+Imperative(value) ==
+  /\ remaining > 0
+  /\ holder' = Own(value)
+  /\ committed' = value
+  /\ remaining' = remaining - 1
+  /\ UNCHANGED <<candidate, resolution>>
+
+Prepare(patch) ==
+  /\ remaining > 0
+  /\ ~candidate.ready
+  /\ holder' = ReactSlot(holder, patch)
+  /\ candidate' = [ready |-> TRUE, value |-> ReactValue(holder', committed, patch),
+                 patch |-> patch]
+  /\ remaining' = remaining - 1
+  /\ UNCHANGED <<committed, resolution>>
+
+Publish ==
+  /\ candidate.ready
+  /\ committed' = candidate.value
+  /\ resolution' = "publish"
+  /\ candidate' = NoCandidate
+  /\ UNCHANGED <<holder, remaining>>
+
+Discard ==
+  /\ candidate.ready
+  /\ resolution' = "discard"
+  /\ candidate' = NoCandidate
+  /\ UNCHANGED <<holder, committed, remaining>>
+
+Next ==
+  \/ \E value \in Values \cup {Reset}: Imperative(value)
+  \/ \E patch \in Patches: Prepare(patch)
+  \/ Publish
+  \/ Discard
+
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0303#b1
+Ownership == [][
+  /\ (holder.owned => holder'.owned)
+  /\ ((remaining' < remaining /\ UNCHANGED candidate) =>
+        holder'.owned /\ holder'.value = committed')
+]_vars
+
+\* @ref LLP 0303#b2
+CandidateValues == [][
+  (~candidate.ready /\ candidate'.ready) =>
+    /\ UNCHANGED committed
+    /\ holder'.owned = holder.owned
+    /\ IF candidate'.patch.present
+          THEN /\ candidate'.value = candidate'.patch.value
+               /\ holder'.value = (IF holder.owned THEN candidate'.patch.value ELSE holder.value)
+          ELSE /\ UNCHANGED holder
+               /\ candidate'.value = committed
+]_vars
+
+\* @ref LLP 0303#b3 @invariant INV-ATOMIC
+PublishOrDiscard == [][
+  (candidate.ready /\ ~candidate'.ready) =>
+    /\ UNCHANGED holder
+    /\ CASE resolution' = "publish" -> committed' = candidate.value
+         [] resolution' = "discard" -> committed' = committed
+         [] OTHER -> FALSE
+]_vars
+
+====
