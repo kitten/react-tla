@@ -1,0 +1,103 @@
+---- MODULE DOMDispatch ----
+\* React f732f2ad70f3334c7631b4cf7da413b0471521ea
+\* DOMPluginEventSystem.js:252-324,577-703,717-815; SyntheticEvent.js:31-140.
+EXTENDS DOMDispatchContract
+CONSTANTS Cases
+VARIABLES topology, stop, index, queue, log, live, currentTarget, retained, nativeStop, syntheticStop
+vars == <<topology, stop, index, queue, log, live, currentTarget, retained, nativeStop, syntheticStop>>
+Wrapper(phase, path, direct) == [phase |-> phase, path |-> path, direct |-> direct]
+Capture(path) == Wrapper("capture", path, FALSE)
+Bubble(path) == Wrapper("bubble", path, FALSE)
+Plain == <<Capture(<<"target", "parent">>), Bubble(<<"target", "parent">>)>>
+Portal == <<Capture(<<>>), Capture(<<"target", "parent">>),
+            Bubble(<<"target", "parent">>), Bubble(<<>>)>>
+Nested == <<Capture(<<"outer">>), Capture(<<"target", "parent">>),
+            Bubble(<<"target", "parent">>), Bubble(<<"outer">>)>>
+Sibling == <<Capture(<<"target">>), Bubble(<<"target">>)>>
+Scroll == <<Capture(<<"target", "parent">>), Wrapper("bubble", <<"target", "parent">>, TRUE)>>
+Wrappers ==
+  CASE topology = "plain" -> Plain
+    [] topology = "portal" -> Portal
+    [] topology = "nested" -> Nested
+    [] topology = "sibling" -> Sibling
+    [] topology = "scroll" -> Scroll
+
+Start ==
+  /\ index = 0
+  /\ queue = <<>>
+  /\ log = <<>>
+  /\ live = FALSE
+  /\ currentTarget = ""
+  /\ retained = <<>>
+  /\ nativeStop = 0
+  /\ syntheticStop = FALSE
+
+Init == topology \in Cases /\ stop \in {"none", "native", "synthetic"} /\ Start
+
+Enter ==
+  /\ ~live /\ index < Len(Wrappers)
+  /\ nativeStop = 0
+  /\ index' = index + 1
+  /\ queue' = Handlers(Wrappers[index'])
+  /\ live' = (queue' # <<>>)
+  /\ UNCHANGED <<log, currentTarget, retained, nativeStop, syntheticStop>>
+
+Invoke ==
+  /\ live /\ currentTarget = "" /\ queue # <<>>
+  /\ AllowedAfterStop(index, nativeStop, syntheticStop)
+  /\ currentTarget' = Head(queue)
+  /\ log' = Append(log, [phase |-> Wrappers[index].phase, target |-> currentTarget', wrapper |-> index])
+  /\ queue' = Tail(queue)
+  /\ UNCHANGED <<index, live, retained, nativeStop, syntheticStop>>
+
+Return ==
+  /\ currentTarget # ""
+  /\ currentTarget' = ""
+  /\ IF Len(log) = 1 /\ stop # "none"
+      THEN /\ nativeStop' = index
+           /\ syntheticStop' = (stop = "synthetic")
+      ELSE UNCHANGED <<nativeStop, syntheticStop>>
+  /\ UNCHANGED <<index, queue, log, live, retained>>
+
+Leave ==
+  /\ live /\ currentTarget = "" /\ (queue = <<>> \/ syntheticStop)
+  /\ retained' = Append(retained, [identity |-> index, target |-> "target", current |-> currentTarget])
+  /\ live' = FALSE
+  /\ queue' = <<>>
+  /\ UNCHANGED <<index, currentTarget, log, nativeStop, syntheticStop>>
+
+Next == UNCHANGED <<topology, stop>> /\ (Enter \/ Invoke \/ Return \/ Leave)
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0308#b1
+PhaseOrder ==
+  \A i \in 1..Len(Wrappers):
+    LET actual == SelectSeq(log, LAMBDA item : item.wrapper = i)
+        wrapper == Wrappers[i]
+        path == wrapper.path
+        expected == IF wrapper.phase = "capture"
+                    THEN [j \in 1..Len(path) |-> path[Len(path) + 1 - j]]
+                    ELSE IF wrapper.direct THEN <<path[1]>> ELSE path
+    IN /\ Len(actual) <= Len(expected)
+       /\ \A j \in 1..Len(actual): actual[j].target = expected[j] /\ actual[j].phase = wrapper.phase
+
+\* @ref LLP 0308#b2
+Stops ==
+  /\ (nativeStop > 0 => \A i \in DOMAIN log : log[i].wrapper <= nativeStop)
+  /\ (syntheticStop => Len(log) = 1)
+  /\ (nativeStop > 0 /\ ~syntheticStop /\ ~live =>
+        Len(log) = Len(Handlers(Wrappers[nativeStop])))
+
+\* @ref LLP 0308#b3
+EventLifetime ==
+  /\ \A i \in DOMAIN retained:
+        /\ retained[i].target = "target" /\ retained[i].current = ""
+        /\ \A j \in 1..i-1: retained[j].identity < retained[i].identity
+  /\ (currentTarget # "" => log[Len(log)].target = currentTarget)
+
+\* @ref LLP 0308#b1
+RootIsolation ==
+  /\ (topology = "portal" => \A i \in DOMAIN log : log[i].wrapper \in {2, 3})
+  /\ (topology = "sibling" => \A i \in DOMAIN log : log[i].target = "target")
+
+====
