@@ -2449,6 +2449,14 @@ that composition bound. Each ruling uses the existing final-tree
 projection and conditional React service. The iterator tally is 13 open,
 63 bounded closed, and two counted FAILs.
 
+### Q69 long-field return composition
+
+The audited [LLP 0149 B14 ruling](../../llp/0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer)
+closes the composition cell for the three exact complete-row programs.
+The audit reproduced 1,038, 1,302 and 1,302 distinct states and 36 pinned
+replays with the existing renderer reads. The iterator tally moves
+to 12 open, 64 bounded closed, and two counted FAILs.
+
 ### Round 3 observation and capture rulings
 
 - [R-093](rulings.md#r-093) rules the pinned mixed closed-outline Map/Set

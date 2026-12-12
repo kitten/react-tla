@@ -5,7 +5,7 @@ whole-row boundary**, **calls through the terminal ordinal**, **one surplus
 call**, and **completion of the fixed three-call program**. The slicing
 part of the first cell does not extend to arbitrary byte partitions.
 The [separate callback ruling](flight-long-fields-callback-evidence.md)
-covers terminal ordinal two only. **Composition and Q61** stay open.
+covers terminal ordinal two only. [LLP 0149 B14](../../llp/0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer) closes **Composition and Q61** for the three exact complete-row programs and their positional renderer.
 No Q60 cutoff, full LLP 0149 coverage or producer row closure follows.
 
 ## Exact profile and seam
