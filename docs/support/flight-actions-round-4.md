@@ -41,6 +41,13 @@ webpack bundles. The audit reproduced four distinct Everystate 0.4.7
 states and detected all three named controls. Credit applies to the
 direct FormData API.
 
+[LLP 0298](../../llp/0298-flight-reply-values.explainer.md) adds
+independent Date, Map, Set, ordered FormData and fulfilled Promise
+profiles. The audit reproduced 20 direct round trips across the four
+builds, preserving both argument positions, the epoch, iteration and
+entry order, and the settled Promise value. Everystate 0.4.7 exhausted
+21 states and detected all three named controls.
+
 ## Successful invocation
 
 [LLP 0295](../../llp/0295-flight-server-actions.explainer.md) checks three
@@ -93,3 +100,5 @@ conformance matrix distinguishes the pinned main build and the unmodified
 release, each in development and production. Record the runs actually
 performed and which checks entered the strict report gate. See the
 [project verification plan](../../plan.md#4-implementation-approach).
+The checked Round 4 bounds and public form correspondence gap are
+recorded in [R-107](rulings.md#r-107).

@@ -1262,6 +1262,12 @@ INVOCATION AND FORM STATE. Credit the following finite scopes.
   the original encoder-produced FormData for one record on React 19.3.1
   production, preserving the label, Blob type and five bytes. The
   direct API projection has four states and three caught controls.
+- [LLP 0298](../../llp/0298-flight-reply-values.explainer.md) covers
+  one stock direct reply each for Date, Map, Set, ordered FormData and
+  a fulfilled Promise, on four build variants. Each of the 20 round
+  trips preserves both argument positions and its declared value
+  projection. The finite model exhausted 21 states and caught all
+  three named controls.
 - [LLP 0295](../../llp/0295-flight-server-actions.explainer.md) covers
   three successful invocation slots with trusted pre-resolved ordinary
   handlers. One effect per issued invocation, reply correlation, stable
