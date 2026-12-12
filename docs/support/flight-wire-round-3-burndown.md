@@ -2907,3 +2907,13 @@ bound. Closure needs an admitted public delivery path enforcing
 isolation and a completed trace of both actual default-reader drains
 under the same designated consumer program. This obstruction is
 listed for end review. No tally change.
+
+### Q69 unpatched B7 timing-D verification
+
+The independently audited unpatched build at the React pin supplies
+the previously missing runtime evidence for the four nonempty B7
+Blob placements. [LLP 0263](../../llp/0263-flight-object-stream-development-bound.explainer.md#verification-and-completion)
+records build provenance and bundle digests. The audit reproduced
+eight captures with D at the pending Blob ID, including after C,
+and 48 conforming row, byte and burst replays. Row 65 remains open
+for empty direct items and zero-length owned view definitions.
