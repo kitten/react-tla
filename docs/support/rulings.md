@@ -1780,3 +1780,17 @@ a dropped nested path segment. This ruling credits the recorded
 identity-map profiles. Arbitrary child trees, callback-supplied
 replacements, lazy and iterable resolution, and string key escaping
 are outside these profiles.
+
+## R-135
+
+Plan 14a, Q69. FRAGMENT NORMALIZATION. Everystate exhausted 11 primary,
+4 alternate and 3 zero-budget caller states. The primary allows two
+observations over five fixed pairs, and the alternate one observation
+over three pairs. The caller supplies the transparent and nested
+profiles. Five isolated mutants were rejected. Four unrefed pairs
+replay at the pin and on React 19.3.1 in development and production.
+The replay rejects the opposite continuity observation for each pair.
+The model checks one layer of top-level normalization and feeds one
+outer sibling to the existing reconciliation contract. The refed case
+covers the normalization guard in the model. DOM Fragment instance
+behavior and larger group topologies need separate evidence.
