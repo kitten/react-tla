@@ -8,10 +8,10 @@ const root = new URL('../../../', import.meta.url);
 const modes = ['development', 'production'];
 const sorted = items => [...new Set(items)].sort();
 
-function inspectBuilt(built, id, entry, mode, {server = false, allowMissing = false} = {}) {
+function inspectBuilt(built, id, entry, mode, {server = false, allowMissing = false, rejection = ''} = {}) {
   return JSON.parse(execFileSync(process.execPath, [
     ...(server ? ['--conditions=react-server'] : []), '-e', `
-const [directory, id, entry, allowMissing] = process.argv.slice(1);
+const [directory, id, entry, allowMissing, rejection] = process.argv.slice(1);
 const path = require('node:path');
 const req = require('node:module').createRequire(path.join(directory, 'probe.cjs'));
 const absolute = path.join(directory, entry);
@@ -21,16 +21,21 @@ try {
   if (req.resolve(target) !== absolute) throw Error(id + ' resolved at unexpected path');
   value = req(target);
 } catch (error) {
+  if (rejection && error.message === rejection) {
+    console.log(JSON.stringify({rejected: rejection}));
+    process.exit(0);
+  }
   if (allowMissing !== 'true' || error.code !== 'MODULE_NOT_FOUND') throw error;
   const dependency = /^Cannot find module '([^']+)'/.exec(error.message)?.[1];
   console.log(JSON.stringify({unavailable: dependency?.startsWith('.') ? dependency : entry}));
   process.exit(0);
 }
+if (rejection) throw Error(id + ' loaded despite the react-server guard');
 const names = target => Object.getOwnPropertyNames(target).sort();
 console.log(JSON.stringify(typeof value === 'function'
   ? {entry: names(value).filter(name => !['length', 'name', 'prototype'].includes(name)), factory: names(value({}))}
   : names(value)));`,
-    built, id, entry, String(allowMissing),
+    built, id, entry, String(allowMissing), rejection,
   ], {env: {...process.env, NODE_OPTIONS: '', NODE_ENV: mode}, encoding: 'utf8'}));
 }
 
@@ -65,6 +70,12 @@ export function rendererInventory() {
       source: sourceNames(file, pkg), built: modes[entry],
     }]));
   }
+  const rejectsServerImport = subpath => {
+    const file = conditions['./' + subpath]['react-server'].slice(2);
+    const rejection = packageSource('react-dom', 'npm/' + file).match(/throw new Error\(\s*'([^']+)'/)[1];
+    return forModes(mode => inspectBuilt(built, 'react-dom/' + subpath, 'react-dom/' + file, mode,
+      {server: true, rejection}));
+  };
   const serverWrappers = Object.fromEntries(domFiles.map(target => {
     const path = `server.${target}.js`;
     const names = sorted([...packageSource('react-dom', 'npm/' + path).matchAll(/^exports\.(\w+)\s*=/gm)]
@@ -87,14 +98,14 @@ export function rendererInventory() {
       conditions: conditions['./client'],
       source: domSource('client.js'),
       commonJS: forModes(mode => inspectBuilt(built, 'react-dom/client', 'react-dom/client.js', mode)),
-      serverRejection: packageSource('react-dom', 'npm/client.react-server.js').match(/throw new Error\(\s*'([^']+)'/)[1],
+      serverRejection: rejectsServerImport('client'),
     },
     'react-dom/server': {
       conditions: conditions['./server'],
       source: domSource('server.js'),
       wrappers: serverWrappers,
       commonJS: advertised('react-dom', {'/server': 'server.node.js', ...serverEntries}),
-      serverRejection: packageSource('react-dom', 'npm/server.react-server.js').match(/throw new Error\(\s*'([^']+)'/)[1],
+      serverRejection: rejectsServerImport('server'),
     },
     'react-reconciler': {
       source: sourceNames('index.js', 'react-reconciler'),

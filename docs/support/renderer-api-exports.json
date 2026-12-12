@@ -158,7 +158,14 @@
         "version"
       ]
     },
-    "serverRejection": "react-dom/client is not supported in React Server Components."
+    "serverRejection": {
+      "development": {
+        "rejected": "react-dom/client is not supported in React Server Components."
+      },
+      "production": {
+        "rejected": "react-dom/client is not supported in React Server Components."
+      }
+    }
   },
   "react-dom/server": {
     "conditions": {
@@ -257,7 +264,14 @@
         }
       }
     },
-    "serverRejection": "react-dom/server is not supported in React Server Components."
+    "serverRejection": {
+      "development": {
+        "rejected": "react-dom/server is not supported in React Server Components."
+      },
+      "production": {
+        "rejected": "react-dom/server is not supported in React Server Components."
+      }
+    }
   },
   "react-reconciler": {
     "source": [
