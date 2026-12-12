@@ -27,14 +27,12 @@ fails this requirement. This is separate from
 proving completion when owed service is provided and from comparing to the
 authored input under the existing round-trip projections.
 
-The committed lemmas give the following universal, conditional result for
-every finite instance, with no bound on the number of occurrences, sites
-or ordinals at the abstract boundary:
+The following conditions describe the proposed extension beyond the
+recorded finite profiles. The unrestricted composition remains open:
 
-1. **Framing.** For every complete word in the benign framing domain of
-   [LLP 0100](../../llp/0100-flight-row-completion.explainer.md) and every
-   admissible in-order partition of that word, the ordinary completion
-   interface supplies the same word of occurrence keys and payloads.
+1. **Framing.** For a complete benign word, the proposed transfer of
+   [LLP 0100](../../llp/0100-flight-row-completion.explainer.md) would
+   preserve its occurrence keys and payloads across in-order partitions.
    At corresponding consumed-byte offsets, compare the **normalized pair**
    of completed occurrences and framing residue. If one parser is poised
    just past an empty length row's comma, normalize by appending that
@@ -95,8 +93,7 @@ progress claim the reduction must separately preserve a fair failure to
 complete. A finite alphabet or a check that removes an explorer budget is
 not such an argument.
 
-There is an exact finite **local** reduction for the abstract certified
-prefix step above. Given the inductive invariant, stutter and grants leave
+The abstract certified prefix step motivates this candidate local reduction. Given the inductive invariant, stutter and grants leave
 the prefix intact, regardless of the grant batch size. At a proposed
 publish, first ask whether a next ordinal exists. If not, no append is
 permitted. If it exists but is not ready, no append is permitted either.
@@ -200,8 +197,7 @@ certificate names authored identities and result slots instead. Fresh
 definitions install before lookup, and same-row aliases are local
 patches from materialized slots, not a general chunk-cycle rule.
 The digit-fold and local writer arguments separate framing range from
-abstract shape size. They supply no Q60 reduction for legal completing
-pairs outside the proved refinement. Coverage of such pairs remains an
+abstract shape size. They supply no Q60 reduction for legal completing pairs outside the recorded checks. Coverage of such pairs remains an
 obligation under the unchanged Q62 quantifier. This audit establishes
 no completed-pair discrepancy. The remaining producer, service and
 observation obligations above are unchanged.
@@ -209,11 +205,11 @@ observation obligations above are unchanged.
 ### Joint producer-word certificate
 
 [LLP 0134](../../llp/0134-flight-producer-word-certificate.explainer.md)
-composes the audited family certificates in one main-only production
-response. A token induction bounds reservations across interleaved
-walks. A rank induction grants every destination from retained
-answers, including a registry symbol definition that arrives after
-its reader. It classifies each input once, in order: the exact
+explains the proposed composition in one main-only production response.
+The token cases motivate a reservation bound across walks, and the
+rank cases motivate service from retained answers, including a symbol
+definition received after its reader. Current credit is limited to
+the configured word-certificate checks. It classifies each input once, in order: the exact
 audited Q64 input, then the covered domain, else open. Other
 rejecting X inputs with surplus calls are open, not Q64. It gives no
 claim for open inputs and no Q60 cutoff. Its finite model checks are
