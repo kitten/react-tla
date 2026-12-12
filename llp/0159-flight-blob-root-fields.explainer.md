@@ -461,12 +461,12 @@ allocation, in its own class of the alias partition: it is not equal
 to any other value of the observation. The window partition, the
 window views and the input array are not observed.
 
-**Completed agreement.** Take two completed schedules of an input of
-`MR` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. The program makes
-the same calls. Each call has the outcome of its ordinal, each Blob has
-its fixed bytes and type, and the alias partition is the same. So the
-schedules agree on the certified observation.
+**Proposed completed agreement.** For two completed schedules of an
+input of `MR`, the proposed comparison needs the same set of calls
+and ordinal outcomes, the fixed bytes and type of each Blob, and the
+same alias partition across job orders, batch compositions, read
+orders, flush cuts, byte partitions and call interleavings. This
+comparison remains open beyond the recorded finite profiles.
 
 ### B8: Service and completion
 
@@ -511,9 +511,10 @@ bridge of the base class (LLP 0156 B12, LLP 0157 B8, LLP 0158 B9):
    `$B` and `$@` take their own cases. None is a ledger tag or `$y`
    (LLP 0158 B9 item 6).
 
-Each step keeps `J1`–`J6` of LLP 0156 B12. So the flag adds no ID,
-pending unit, row, wait or service dependency, and the client gets the
-word of the ledger-off build.
+The candidate flag bridge needs preservation of `J1`–`J6` of
+LLP 0156 B12. Its intended observable is the word of the ledger-off
+build, with no additional ID, pending unit, row, wait or service
+dependency from the flag.
 
 ### B10: Open cases
 
@@ -731,16 +732,16 @@ Blob retries. So no path entry of `T` is ever read, and no path
 reference is written. The proposed key extension uses the cases of B4 with these keys added.
 
 **Tokens, IDs and debt.** A container reserves no token and no ID, and
-it adds no pending unit. So B5 holds with its sums over every new
-Blob, also the Blobs of trees, and with `nP` counting every Promise
-field, also the nested Promise results. Each Blob task holds one unit
+it adds no pending unit. The proposed B5 accounting adds every
+new Blob of a tree to its sums and counts nested Promise results in
+`nP`. Each Blob task holds one unit
 until its retry, so the response does not close while a Blob of a tree
 is read.
 
 **Order.** The prescheduled dependency of a Blob of `T` is fixed when
 the job of its holder row walks it. Its input block follows that job
-by O2. So B3 holds with the holder row of `T` in place of the holder
-row of a single Blob, and the writers of B3 are unchanged.
+by O2. The proposed B3 order uses the holder row of `T` in place of
+the holder row of a single Blob and keeps the same writer roles.
 
 **Client parse and dependency groups.** A model row is parsed as one
 unit. `parseModel` parses the JSON, and `reviveModel` walks the parsed
@@ -757,9 +758,9 @@ it, and each later wait adds one dependency to it
 At the end of the parse, the chunk completes if the handler has no
 dependency, and otherwise it stays blocked
 (`Source packages/react-client/src/ReactFlightClient.js:1232@f732f2ad70f3`).
-So each holder row is one **dependency group**. Depth makes no new
-group, because the containers are inline and have no chunk of their
-own.
+The proposed grouping treats each holder row as one **dependency
+group** at all depths, using that each inline container has no
+chunk of its own.
 
 A model at `b` that the parse finds as a recipe is initialized inside
 the parse, with its own handler. `initializeModelChunk` saves the
@@ -809,16 +810,15 @@ after its chunk completes, so it never reads a placeholder.
 from each container to each of its children, and from each Promise
 `p` to the top of its tree. Each Blob has the owner node and the edges
 of B6. Each tree is finite and has no cycle, and no new node has an
-edge to a handle, to another tree, to the base input or to `R`. So the
-joint graph stays a finite DAG, and the rank induction of LLP 0134 B8
-holds.
+edge to a handle, to another tree, to the base input or to `R`. The candidate application of LLP 0134 B8 uses those edges to give
+the joint graph a finite DAG rank.
 
 **Effect on the handles.** The root group can now complete later. A
 group completes in a row dispatch or in a call of the program. As in
 B6, a later grant only removes the schedules in which a call comes
 before it. It adds no row to a controller and no call between the
-steps of a controller. So the lemmas of LLP 0156 B6, LLP 0157 B4 and
-LLP 0158 B6 hold.
+steps of a controller. The proposed transfer uses those restrictions
+to apply LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
 
 **Observation.** For a nested field `f`, the decoded root has `f` as an
 own field. Its value is a fresh client container of the same kind as
@@ -831,21 +831,21 @@ class of the alias partition. The containers are ordinary data of
 LLP 0107, each Blob has the observation of LLP 0128 B1, and each
 Promise the observation of LLP 0134 B1 item 5. The proposed extension of B7 uses these additions to compare completed runs.
 
-**Service.** B8 holds for each Blob of each tree. After every missing
-`b` arrives, the root group is granted, and each Promise group of a
-subscribed Promise is granted.
+**Service.** The proposed B8 extension targets a root grant and a
+grant to each subscribed Promise group after arrival of all of its
+missing `b` rows.
 
-**Ledger flag.** B9 holds with these additions. The root unit is the
+**Ledger flag.** The proposed B9 extension uses these additions. The root unit is the
 creator of each Blob task of a nested field. The unit of `q` is the
 creator of each Blob task of its nested Promise result. A path entry
 makes no ledger call (4004). The own-root hit of `T` in the second walk
 of `q` takes the branch of the current root, with no call of
 `recordUnitReference` (5038). No other hit occurs.
 
-**Claim.** B2–B9 hold for `MRN`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7 and the additions
-above.
+**Proposed transfer.** The open B2–B9 extension targets the
+observation of B7 with the additions above for `MRN`, both in the
+pinned build with the ledger flag on and no authored ledger use and
+in the ledger-off profile of LLP 0134.
 
 **Beyond the grammar.** Each case is outside `MRN`. The second part
 names its first missing premise.
@@ -982,8 +982,8 @@ below its pair or below `E`, the task arrays and the windows. By items
 4 and 6 they are fresh, and each belongs to one collection. Each
 collection, pair and Blob is visited once. The only hits of the new
 work are the two own-root hits of `E` in the retry of `L` and the own
-roots of the Blob retries. So no path entry of a collection is read,
-no path reference is written, and B4 holds with these keys added.
+roots of the Blob retries. The proposed B4 isolation argument uses
+those cases to exclude a collection path read or path reference.
 
 **Tokens, IDs and debt.** Each collection spends one collection token
 of LLP 0134 B8, once, because it is visited once. The list and the
@@ -1083,11 +1083,11 @@ and the root row is parsed once. So `getOutlinedModel` runs once for
 otherwise it adds one reference and does not call the mapper. Chunk
 `L` leaves the blocked state once, because `initializeChunkIfUnblocked`
 first tests that the chunk is blocked (2041). So the one reference is
-woken once, and each collection is constructed exactly once. The row
-at `L` is parsed once, so each marker of a Blob of the list is read
-once, and each Blob is made once. The mapper reads the list only after
-the list group has no dependency, so the collection never holds a
-placeholder.
+woken once in the candidate construction argument. The proposed
+general result is one construction per collection and per Blob,
+using one parse of the row at `L` and one read per Blob marker.
+The mapper requires a dependency-free list so that a placeholder
+never enters the constructed collection.
 
 **Observation.** For a Map field `f`, the decoded root has `f` as an
 own field. Its value is a fresh client Map with `n` entries in the
@@ -1109,20 +1109,20 @@ collection, a list edge from the collection to each position of its
 list, and from each position to its Blob, with the owner node and edges
 of B6 for each Blob. The constructor reads only the list, and the list
 reads only the models at `b` (LLP 0117, writer certificate). No new
-node has an edge to a handle, a tree of B12, the base input or `R`. So
-the joint graph stays a finite DAG, and the rank induction of LLP 0134
-B8 holds.
+node has an edge to a handle, a tree of B12, the base input or `R`.
+Those restrictions motivate the proposed application of the rank
+induction of LLP 0134 B8 to the joint graph.
 
 **Effect on the handles.** As in B6 and B12. The root group can
 complete later. A later grant only removes the schedules in which a
-call comes before it, so the lemmas of LLP 0156 B6, LLP 0157 B4 and
-LLP 0158 B6 hold.
+call comes before it. The proposed comparison uses that condition
+to transfer LLP 0156 B6, LLP 0157 B4 and LLP 0158 B6.
 
-**Service.** B8 holds for each Blob of each list, under the host read
-service of B1 item 4. After every missing `b` arrives, each list group
-completes, and then the root group is granted.
+**Service.** With the host read service of B1 item 4, the proposed
+B8 extension targets completion of each list group after arrival
+of its missing `b` rows, followed by a root grant.
 
-**Ledger flag.** B9 holds with these additions. The root unit is the
+**Ledger flag.** The proposed B9 extension uses these additions. The root unit is the
 creator of each list task, because the root walk runs with the root
 unit as `currentUnit` (B9 item 1). The unit of `L` is the creator of
 each Blob task of its list, because the retry of `L` sets
@@ -1135,18 +1135,18 @@ current root, with no call of `recordUnitReference` (5038). No other
 hit occurs. On the client, `$Q`, `$W` and `$B` take their own cases,
 and none is a ledger tag or `$y`.
 
-**Joint root.** The claim holds beside the iterator fields of each base
-class of B1, for this reason only: by item 6 each collection and each
+**Joint root.** The proposed transfer beside the iterator fields of
+each B1 base class uses their disjointness: by item 6 each collection and each
 of its Blobs is reached only by the root walk and the retry of its own
 list. So they are part of the ordinary part of LLP 0156 B10 item 3,
 with no key that another walk meets, and the outline is a frame of the
 root job, as for every collection of LLP 0156 B10. No step of the argument
 reads a row, key or controller of a handle.
 
-**Claim.** B2–B9 hold for `MRC`, in the pinned build with the ledger
-flag on and no authored ledger use, and in the ledger-off profile of
-LLP 0134, with the certified observation of B7 and the additions of
-B12 and of this section.
+**Proposed transfer.** The open B2–B9 extension targets the B7
+observation with the additions of B12 and this section for `MRC`,
+both in the pinned build with the ledger flag on and no authored
+ledger use and in the ledger-off profile of LLP 0134.
 
 **Beyond B13.** Each case is outside `MRC`. The second part names its
 first missing premise.

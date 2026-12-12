@@ -1749,7 +1749,8 @@ nothing for `R`: a hint row has the tag `H`, and by admission D no
 hint string begins with `$`, so no hint row reaches
 `getResponseLedgers`.
 
-**Claim `RJ-H`.** Under HD, HN and CD, the code that a hint row runs
+**Proposed `RJ-H` condition.** Under HD, HN and CD, the proposed check
+would constrain the code that a hint row runs as follows. The code
 inside a client step does these things only:
 
 1. It renders nothing, commits nothing and schedules no React work.
@@ -1835,7 +1836,7 @@ inside a client step does these things only:
    child of a node of `Sub` is in `Sub`, so `P` is not in `Sub`. A
    node becomes a descendant of `CN` only when it is inserted under a
    node of `Sub`. So the insertion leaves `Sub` unchanged, `n` is not
-   in `Sub`, and the invariant holds after the hint. After that only
+   in `Sub` in this case. The proposed invariant would carry that result across hints. After that only
    the root writes the container, and it inserts only the nodes of
    its fibers, so `n` stays outside `Sub` until the sample. This gives
    item 3.
@@ -1857,8 +1858,8 @@ line 6653 of the same file). The reconciler calls these only for a
 lines 2090–2164 of the same file). `PB` has no such fiber (B2 item 1).
 The new elements have no fiber and are outside the container, and B7
 takes each host parent and anchor from the fibers of the root. No
-component of `PB` reads the document (B2 item 3). So the hint writes
-change no read of a render or a commit of `PB`. The search is a text
+component of `PB` reads the document (B2 item 3). Those source cases motivate checking that hint writes leave the
+reads of renders and commits of `PB` unchanged. The search is a text
 search, as the one for `RW` in B3.
 
 **Mutation tracking.** `trackHostMutation`
@@ -1893,9 +1894,8 @@ item 3, `RS` item 1). A hint runs
 only inside a client step. No client step runs inside a commit: a
 commit runs in a job (`RJ`), it calls no code of the program (B2
 item 3), and its DOM calls run no code of the program or of the
-client (HN). So `pushRootMutationContext` replaces each hint write
-before a commit reads the variable, and the write changes no read of
-a render or a commit.
+client (HN). The proposed interference check uses the reset by
+`pushRootMutationContext` before the commit reads the variable.
 
 **Later effects.** A `load` or `error` event of a new element runs its
 React listeners and, for `L` and `S`, the handlers of item 3 of the
@@ -1909,11 +1909,11 @@ the host part does not change the sample. A stylesheet that a hint
 loads can change the computed style of the container, which B8 does
 not compare.
 
-**Claim `RL`.** Under HL, the React code that a `load` or `error`
-event of an element `n` that a hint inserted runs writes no node,
-calls no code of the program or of the client, calls no function of
-the reconciler other than `batchedUpdates`, schedules no React work,
-and changes no read of a render or a commit of `PB`.
+**Proposed `RL` condition.** Under HL, check that the React code run
+by a `load` or `error` event of an element `n` inserted by a hint leaves
+nodes and the reads of render and commit unchanged, omits program and
+client calls, invokes only `batchedUpdates` in the reconciler and
+schedules no React work.
 
 *Explanation.*
 
@@ -2037,17 +2037,15 @@ and changes no read of a render or a commit of `PB`.
    so its settlement queues no job. The host handling of a rejection
    of `_p` with no handler is in HE.
 
-So the React code of the event writes only `return_targetInst`,
-`isInsideEventHandler`, the bits of `state.loading`, the mark, the
-state of `_p` and a new empty queue. No render or commit of `PB`
-reads them.
+The proposed listener check uses the writes to `return_targetInst`,
+`isInsideEventHandler`, `state.loading`, the mark, `_p` and the empty
+queue as the candidate write set, with no reader in PB render or commit.
 
-**`RJ` for `SRH`.** The argument of `RJ` in B3 holds with one change. Its
-one input-dependent step, that the client calls no React DOM
-dispatcher, is replaced by `RJ-H`. So the only React code that runs
-inside a client step is `noop`, `settle`, `onResolution`, the `render`
-call of `f0` and the hint path of `RJ-H`, and every React render and
-commit runs in a job after `f0` returns.
+**`RJ` for `SRH`.** The proposed transfer replaces the B3 premise
+about dispatcher calls with `RJ-H`. It would allow `noop`, `settle`,
+`onResolution`, the `render` call of `f0` and the hint path as the
+React code inside a client step. It would require React renders and
+commits to run in jobs after `f0` returns.
 
 **`EX` and L3 for `SRH`.** The hint path acts on no chunk (`RJ-H`
 item 2). That supplies the proposed route for transferring `EX` and L3 from `SR` to `SRH`.
@@ -2071,11 +2069,11 @@ includes host hint effects.
 **Hint rows of LLPs 0143–0145 and 0147–0149.** LLP 0146 is the
 publication block lemma. It is not a family with hint rows, so it is
 not in this list. `RJ-H` uses only admission D, the hint codes and
-the client path. So it holds for the admitted hint rows of those
-families under HD, HN and CD. B12 lifts Q61 to LLPs 0143–0144
-through the erasure of LLP 0143 B6. B13 lifts it to LLPs 0145 and
-0147–0149 through their own erasure arguments and the outcome law of B12
-for `SU`.
+the client path. The proposed check uses those same cases for the admitted hint rows
+of these families under HD, HN and CD. B12 explains the candidate Q61
+transfer for LLPs 0143–0144 through LLP 0143 B6 erasure. B13 explains
+the corresponding candidate for LLPs 0145 and 0147–0149 using their
+erasure arguments and the B12 outcome condition for `SU`.
 
 **Exclusions.** Each names its first missing obligation.
 
@@ -2144,10 +2142,8 @@ restricted (LLP 0156 B12); and, as in LLP 0112 B7, Node request
 storage is supported, `run` and context capture are synchronous and
 schedule no job, and no external async hook acts on the request or its
 units. The lexical premise of LLP 0148 B2 is not part of it. The
-carries to `SUH` and `SW` take that premise on its own. By
-its invariant `J` the pinned run of `U` reserves the
-same IDs, has the same pending units and queues the same rows as the
-ledger-off run. The word has no row with the tag `K`, `Y`, `Q`, `Z` or
+carries to `SUH` and `SW` take that premise on its own. The proposed flag transfer uses invariant `J` to compare IDs, pending
+units and queued rows between the pinned and ledger-off runs of `U`. The word has no row with the tag `K`, `Y`, `Q`, `Z` or
 `F` and no model string `$y`, because only ledger work makes them
 (LLP 0156 B12, Consequences). By the six call sites of B11, the EOF
 ledger step of the client then finds `_ledgers` `null` and does
@@ -2160,17 +2156,16 @@ item is one row `s:T`, and a direct binary item is one length row at
 `s`. A model item is its definitions and then one model row at `s`.
 The return block is `s:C` with an empty payload for `r = undefined`,
 or the return definitions, the outline model at `u` and `s:C` with the
-by-value reference to `u`. LLP 0126 B3 gives this occurrence sequence
-for every byte partition, each row once and in order, under full
-stable in-order delivery. The word has no hint row (LLP 0126 B3).
+by-value reference to `u`. The proposed transfer of LLP 0126 B3 would check this occurrence
+sequence, with each row once and in order, across byte partitions
+under complete stable FIFO delivery. The word has no hint row (LLP 0126 B3).
 
-**Root acquisition and delivery.** Claim A of B11 holds for `U` with
-`v = {sequence: it}`. Its argument reads only these facts: the start row
+**Root acquisition and delivery.** The proposed transfer applies
+Claim A of B11 to `U` with `v = {sequence: it}`. It uses these premises: the start row
 is the first regular row, the root row follows it and holds the
 marker of `s`, and the program holds only chunk 0 before the start
 row. LLP 0126 B2 gives the order, and LLP 0126 B4 gives that the
-start row installs the handle before the only lookup of `s`. Claim B
-of B11 holds for `U`. No regular row other than the root row names
+start row installs the handle before the only lookup of `s`. A corresponding check would apply Claim B of B11 to `U`. No regular row other than the root row names
 ID 0: each definition ID of LLP 0126 is distinct from 0, `s` and `u`
 (LLP 0126 B4), and the payload of `s:C` names only `u`. So no parse
 puts a reference on chunk 0.
@@ -2200,12 +2195,11 @@ puts a reference on chunk 0.
   `INITIALIZED` with `reason` `null`, as chunk 0 in B11. A recipe and
   such a chunk are left by the sweep.
 
-So the sweep changes no entry. It calls only `error` of the closed
-controller, which returns at once.
+The proposed EOF check expects no change to the entries and only the
+returning `error` call on the closed controller.
 
-**Site delivery (L2 for the sites).** The facts that the argument of
-LLP 0160 B3 reads hold for the handle of `U` directly, as items 1–3
-below show. This step does not use the membership of `U` in `M`. With
+**Site delivery (L2 for the sites).** Items 1–3 explain the proposed
+transfer of the LLP 0160 B3 site obligations to the handle of `U`. This step does not use the membership of `U` in `M`. With
 the premises of `M`, LLP 0160 B1 item 2 also names this handle, but
 the carry to `SUH` and B13 does not have those premises and uses only
 items 1–3:
@@ -2235,22 +2229,21 @@ items 1–3:
 3. **No halt and no error path.** The admitted runs are successful
    (LLP 0126 B1).
 
-The proposed site correspondence requires S1–S3 of LLP 0141 B8 at each site. Each registration with a
-resolve function on a site gets exactly one call with its result
-object, by an eager or a late grant (LLP 0160 B3–B4). The premises are
+The proposed site correspondence requires S1–S3 of LLP 0141 B8 at each site. The proposed delivery check requires one call
+per resolve registration with its result object, in the eager or late
+grant case (LLP 0160 B3–B4). The premises are
 NS, SV, IN and H1–H3 of LLP 0160 B1, and P1–P5 of LLP 0155 B1 read for
 this handle as above. The list of SV in LLP 0160 B1 names no LLP 0126
 service, so `SU` reads SV as the service premises of LLP 0126 B3
 (write, drain and resume, and end) and B4 (initialization, settlement
 and observation), with LLP 0141 B11 for the writer and initialization
-service S3 of the cells. These give the dispatch of each item row and
-of `s:C` that SV asks for.
+service S3 of the cells. The proposed SV check would require dispatch of each item row and
+`s:C`.
 
-**L1: completed equality for `ΠS` alone.** Take two completed
+**L1: proposed completed comparison for `ΠS` alone.** Take two completed
 schedules of one input of `SU` under `ΠS`, with any byte partition,
 flush cut, interleaving of rows with calls and `then` calls, and EOF
-after complete receipt. `≈S` is the observation of B11. Both runs
-agree on it:
+after complete receipt. `≈S` is the proposed comparison, using these observations from B11:
 
 - **Root.** Claim A gives the same own field `sequence`, which is the
   handle. Its identity is outside `≈S`.
@@ -2269,7 +2262,7 @@ agree on it:
 Completion is a premise, as in B11. No model result is a premise:
 LLP 0126 has no model.
 
-**Callbacks and completed outcomes.** L1 and L2 are separate facts.
+**Callbacks and completed outcomes.** L1 and L2 are separate obligations.
 L1 compares the settled value of each site across the two runs. It
 uses no callback order and no grant kind. L2 counts the calls of each
 registration in one run, and their argument. It uses no comparison
@@ -2292,14 +2285,14 @@ parse forms:
   not named by `$@` and is not in `C`.
 
 The proposed parse correspondence compares the rows and settled chunks
-read after receipt and requires the same value at each parse boundary. React changes
-only the step of a parse, and it makes no call.
+read after receipt and requires the same value at each parse boundary. The comparison would allow React to change the parse step and require
+it to make no call.
 
 **L3 for `SU`.** The proposed B4 transfer covers chunk 0 and the admitted
-chunks of this input. Each parse finds every chunk that it names `INITIALIZED`, or
-initializes it at once (`u`), so no parse of `U` makes a reference.
-Each decoded slot is written in the parse that makes its object,
-before the status of its chunk is set. `WS` stays a premise for
+chunks of this input. The proposed check expects each parse to find named chunks
+`INITIALIZED` or initialize `u` at once, leaving no new reference. It
+would require each decoded slot to be written before its chunk status
+is set, in the parse that creates the object. `WS` stays a premise for
 client writes that the cited arguments do not trace.
 
 **Proposed claim for `SU`.** The B5–B8 transfer to establish concerns `SU` with `ΠS` and `≈S`. The reads
@@ -2349,37 +2342,32 @@ The steps of the carry are these:
    LLPs 0143–0144, with no authored ledger use. A hint row has the
    tag `H`. By admission D it reaches no model string `$y`. So the
    EOF ledger step does nothing for `R`.
-3. **Reduction to LLP 0143.** For an input of LLP 0144, LLP 0144 B4
-   shows that every step of its run after the root render is a step
-   of the run of `R' = {h: E', sequence: g0}`, an input of LLP 0143.
+3. **Reduction to LLP 0143.** For an input of LLP 0144, the proposed transfer in LLP 0144 B4 compares each step after the
+   root render with a step of `R' = {h: E', sequence: g0}`, an input of LLP 0143.
    The client sees only the word. So the rest of the carry is for an
    input of LLP 0143.
 4. **The dispatcher premise.** The client part of the Boundary
    contract of LLP 0143 asks that each dispatcher method returns
-   normally, does not throw and runs no code of the response. `RJ-H`
-   items 2 and 4 of B11 derive this for the React DOM dispatcher
-   under HD and HN.
+   normally, does not throw and runs no code of the response. The proposed `RJ-H`
+   conditions of B11 items 2 and 4 would supply this for the React DOM
+   dispatcher under HD and HN.
 5. **The consumer premise.** LLP 0143 B6 and B9 need a fixed consumer
    that does not depend on host hint effects. Here the consumer is
-   `ΠS` with React. The counts of `ΠS` are fixed. React reads no host
-   effect of a hint: the hint writes change no read of a render or a
-   commit of `PB` (`What render and commit read` and `Mutation
-   tracking` in B11), and `PB` reads no document (B2 item 3). The later
-   React listeners are inert (`RL`), and HE covers the later host
-   code. These later tasks change no client state and call no code of
-   the program or of the client, so they change no consumer step.
+   `ΠS` with React. The counts of `ΠS` are fixed. The proposed check would require hint
+   writes to leave the reads of renders and commits of `PB` unchanged (`What render and commit read` and `Mutation
+   tracking` in B11), and `PB` reads no document (B2 item 3). The listener cases of `RL` and the host premise HE motivate checking
+   that later tasks neither change client state nor invoke program or
+   client code, leaving each consumer step unchanged.
 6. **Erasure.** LLP 0143 B6 with its re-split, and LLP 0144 B5 for
-   LLP 0144, then give: after each slice the chunk table, every chunk
-   and slot state, and every listener and settlement that the slice
-   causes, with their order, are the same in the run of `R` and in the
-   re-split. The re-split is a partition of the word of `R0`, and the
+   LLP 0144, supply the cases for the proposed comparison after each slice. It
+   would require the run of `R` and the re-split to agree on chunk
+   table, chunk and slot state and each listener or settlement in
+   order. The re-split is a partition of the word of `R0`, and the
    consumer steps between slices are the same. No writable is claimed
-   to produce that partition (LLP 0143 B6). But the steps above for
-   `SU` are client arguments for every byte partition of the word
-   (LLP 0126 B3), so they hold for the client run of the word of `R0`
-   on that partition, under `ΠS` with the same React steps. So the run
-   of `R` has the root, the sites, the outcomes and the callback calls
-   of that client run. The preserved state needs the same bytes for
+   to produce that partition (LLP 0143 B6). The proposed client transfer would use the `SU` cases for the
+   `R0` partition under `ΠS` with the same React steps (LLP 0126 B3).
+   It would compare the root, sites, outcomes and callback calls in
+   `R` and that client run. The preserved state needs the same bytes for
    each regular row in both runs. Under SIR each regular completion in
    the run of `R` reads the bytes of its row of the word of `R0`, and
    the slices of the re-split are fresh arrays that no code writes,
@@ -2394,8 +2382,8 @@ The steps of the carry are these:
    time depends on the clock, for example a Scheduler deadline or a
    retry timer, is in the schedules that B8 quantifies over: B8 takes
    any job order and any React renders, retries, reveals and commits.
-   So the React steps of the run of `R`, at their slice boundaries,
-   are one such schedule of the client run of the re-split.
+   The proposed correspondence would pair the React steps of `R` at its
+   slice boundaries with one schedule of the client re-split.
 
 The proposed transfer uses L1–L3, Claims A and B, site delivery and `EX` from `R0`
 for `R`. The hint rows touch no chunk (`RJ-H` item 2), so they add
@@ -2419,8 +2407,8 @@ does not decide whether Q61 or INV-WIRE includes host hint effects.
 **Remaining obligations.** Each names its first missing obligation in
 the order of B9.
 
-- **`SU` and `SUH`.** The preceding prose outlines L1–L3. L4–L6 hold for `PB`
-  through B5–B7, with the premises `T`, `WS`, `RS`, `RW` and `EL`.
+- **`SU` and `SUH`.** The preceding prose outlines L1–L3. The proposed L4–L6 transfer for `PB` uses B5–B7 under the premises
+  `T`, `WS`, `RS`, `RW` and `EL`.
   Other reads and renderers need L4, L5 or L6, as in B10.
 - **LLPs 0145 and 0147–0149.** B13.
 - **Other standalone roots of LLP 0126.** A root with other fields, a

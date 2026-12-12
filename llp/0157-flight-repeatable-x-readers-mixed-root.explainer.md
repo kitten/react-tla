@@ -1283,18 +1283,19 @@ The production base is `MX` of B1. For `MXSB` and `MXSBQ` it has the
 root Blob fields of `MR` of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 over the base
 `MX`. `MXSB`, `MXSBQ` and `MXSD` do not establish coverage for the default bundle
-of the pin. Their `-P` classes are. A build with the repository patch
+of the pin. Their `-P` classes describe the default-build correspondence under the listed premises. A build with the repository patch
 is neither profile. Hints, aliases and shared identities, outcome
 extras, Blobs, Promises, Dates and symbols in outcomes, nested or in
 collections, other Promises, shared and invalid Dates, the element
 sentinel key, failure, abort and malformed input are not in B17.
 
-**Server.** Server items 1–8 of B15 hold for the handles, also for an
-`X` field with no reader (B16), with two changes. `N` first on main of
+**Server.** The proposed transfer uses B15 server items 1–8 for
+the handles, including an `X` field with no reader (B16), with two
+changes. `N` first on main of
 B15 server item 6 becomes the lemma of server item 7 below. The last
 regular row of B15 server item 8 can also be the model at a `q` or a
-`b` (server item 6 below). The server items of LLP 0156 B33 or B34
-hold for the new slots. These are the joins:
+`b` (server item 6 below). The proposed joins for the new slots use the server analysis of
+LLP 0156 B33 or B34:
 
 1. **Walk.** Only the root walk visits a Blob, Promise, Date or symbol
    slot. The retry of a task `q` walks only its Blob (LLP 0156 B29
@@ -1414,12 +1415,11 @@ hold for the new slots. These are the joins:
 No ID, debt unit, row, capture or debug entry depends on a reader
 count.
 
-**Client.** Client items 1–3 and 5–10 of B15 hold for each handle
-with readers, and client items 1–4 of B16 for each `X` handle with no
-reader. Client item 2 below replaces the eager root of B15 client
-item 4, and client item 7 below extends B16 client item 5. The client
-items of LLP 0156 B33 or B34 hold for the new slots. These are the
-joins:
+**Client.** The proposed client transfer uses B15 items 1–3 and
+5–10 for a handle with readers and B16 items 1–4 for a handle
+without readers. Client item 2 below replaces the eager root of B15 client
+item 4, and client item 7 below extends B16 client item 5. The new slots would use the following joins with the client
+analysis of LLP 0156 B33 or B34:
 
 1. **Routing.** Each row `si:X` calls `startAsyncIterable` with `false`
    (`Source packages/react-client/src/ReactFlightClient.js:6074@f732f2ad70f3`),
@@ -1463,8 +1463,8 @@ joins:
    the root value. A handle with no reader never gets a reader
    (B16 input item 2). The item rows and the `C` of a handle that
    arrive before the grant take the append branch of its controller.
-   The lemmas of B4 and LLP 0156 B6 hold at every step boundary, also
-   when all rows and the `C` of a handle precede its first factory or
+   The proposed transfer of B4 and LLP 0156 B6 includes the case
+   where all rows and the `C` of a handle precede its first factory or
    `next()` call (LLP 0159 B6, "Effect on the handles").
 4. **Callbacks.** The development `then`
    (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`)
@@ -1532,8 +1532,8 @@ joins:
    After the last regular row and the last import row, main carries
    only diagnostic rows and EOF. So a row that the client drops changes
    no observation.
-7. **Late service.** B15 client item 8 and B16 client item 5 hold for
-   each handle after the grant. Every symbol, Blob and `q` row precedes
+7. **Late service.** The proposed transfer uses B15 client item 8
+   and B16 client item 5 for each handle after the grant. Every symbol, Blob and `q` row precedes
    EOF (server item 9), and it is processed while the program holds
    chunk 0 (item 6). So a root parse after EOF, from a first `then`
    on a held recipe chunk 0, finds each such chunk resolved or
@@ -1596,16 +1596,15 @@ joins:
     slot a fresh client Date with the time value `t` of its Date, which
     needs no DS (LLP 0156 B30 client item 4), and each symbol slot
     `Symbol.for` of its key, so a repeated key gives the same symbol.
-    Agreement: B7 gives the completed agreement on the observation of
-    B5, with LLP 0156 B33 client item 6 or B34 client item 6 for the
-    new slots. For a handle with no reader the observation is that of
+    The proposed B7 comparison uses the B5 observation and the
+    LLP 0156 B33 or B34 client item 6 analysis for the new slots. For a handle with no reader the observation is that of
     B16 client item 6. Liveness: B15 client item 10 and B16 client
     item 6, under the service of LLP 0156 B27 client item 7, SB, the
     service of each `p` (LLP 0156 B29 input item 6) and the drain
     service. B17 claims no concrete run beyond the cited source steps.
 
-**Result.** Under these premises B2–B7 hold for `MXSB`, `MXSBQ` and
-`MXSD`, and B2–B8 for `MXSB-P`, `MXSBQ-P` and `MXSD-P`: distinct IDs
+**Proposed transfer.** The open obligations are B2–B7 for `MXSB`,
+`MXSBQ` and `MXSD`, and B2–B8 for `MXSB-P`, `MXSBQ-P` and `MXSD-P`: distinct IDs
 from one counter, the bound `AMBQ + |S| + Δ`, the regular units of B15
 with the Blob, Promise and symbol units, the debug units of LLP 0156
 B27, one `D` row at each `q` and `b` and none elsewhere in the `-P`
@@ -1663,8 +1662,8 @@ with one reader each. Each `X` field `fi` has a fixed finite number
 part satisfies items 1–3 of the inputs of LLP 0156 B27: LLP 0107
 records, dense arrays, scalars, text and native binary leaves only, no
 alias and no array return. The outcomes have no Blob leaf (B1 item 1).
-`MXO` is a subclass of `MX`, so B2–B8 cover it in both ledger
-profiles. With DX and the profile of B15 input item 5 or 6, the union
+`MXO` is a subclass of `MX` within the proposed B2–B8
+correspondence in both ledger profiles. With DX and the profile of B15 input item 5 or 6, the union
 of `MXF` and `MXZ` is `MXO` (B16).
 
 **Inputs.** An input of `MXT` is an input of `MXO` with valid native
@@ -1681,9 +1680,8 @@ that of `MXO` (no root enrichment).
 the root job, and passes `Ii` and `gi` to the serializer, which
 compares them only to choose the start tag (B2). The method call is
 authored code that changes no Flight state and reaches no outcome of
-another handle (B1 item 4). So the restated item 3 and the isolation
-of LLP 0156 B35 hold for `MXT`, with `Ii` in place of `gi` as the
-handle key of an `X` field:
+another handle (B1 item 4). The proposed isolation transfer from LLP 0156 B35 to `MXT`
+uses `Ii` in place of `gi` as the handle key of an `X` field:
 
 1. **Reach.** No walk of the ordinary part reaches an iterable, a
    generator, an outcome object or a Date of a handle. An item or done
@@ -1726,15 +1724,15 @@ development branch.
    `i` is referenced only by `C_i`, because the only dedupe hit of a
    handle is its own outline root (B2) and no row refers to a row of
    another handle (LLP 0156 B4 item 1).
-2. **`X` handles with readers.** For an `X` handle with `ri ≥ 1`, the
-   client facts of LLP 0130 B16 hold: one parse per chunk, one client
+2. **`X` handles with readers.** For `ri ≥ 1`, the proposed
+   transfer from LLP 0130 B16 uses one parse per chunk, one client
    Date per Date slot of a parsed outcome, and items 1–4 of its Date
    identity partition. These facts are about one controller, its
    readers, its cells and its outline. They read no other field, as B12
    item 3 states for the lemmas of B4–B5. A call from a listener of
    another handle is an ordinary call of its reader (B4, LLP 0156 B6),
-   and the parse count depends only on the status of the chunk. So
-   these facts hold with any reentrant demand.
+   and the parse count depends only on the status of the chunk. This
+   is the case used to motivate transfer under reentrant demand.
 3. **Single-shot handles.** Client items 1–6 of LLP 0156 B35 hold for
    each single-shot handle.
 4. **`X` handles with no reader.** For an `X` handle with `ri = 0`,
@@ -1767,9 +1765,9 @@ development branch.
    Dates are as in LLP 0130 B16.
    - **Same designated cell across readers.** For an `X` handle, the
      sites `(i, ρ, k, p)` and `(i, ρ', k, p)` have the same authored
-     Date and the same client Date (LLP 0130 B16 item 1). This holds
-     for a reader that is made or served after `C` or EOF, and at
-     `k = ti`.
+     Date. The proposed client identity transfer from LLP 0130 B16
+     item 1 would identify their client Dates, including for a reader
+     made or served after `C` or EOF and at `k = ti`.
    - **Single-shot.** A single-shot site has one call and one client
      Date (LLP 0156 B35 client item 5).
    - **Distinct ordinals or slots of one handle.** Different client
@@ -1804,7 +1802,7 @@ or `MXF-P` (B15), and an input of `MXZT` or `MXZT-P` is an input of
 `MXZ` or `MXZ-P` (B16), with the Dates of `MXT`. So each is an input
 of `MXT` with DX and the profile of B15 input item 5 or 6. The
 classes without `-P` are conditional and do not establish coverage for the
-default bundle of the pin. The `-P` classes are. B18 adds no
+default bundle of the pin. The `-P` classes describe the default-build correspondence under the listed premises. B18 adds no
 development premise.
 
 1. **Server, per job.** The development steps that a Date meets are
@@ -1890,7 +1888,7 @@ its `-P` class. The class `FT` is `F` with the outcome Dates of B18:
 `MXSBT`, `MXSBQT`, `MXSDT`, `MXSBT-P`, `MXSBQT-P` and `MXSDT-P`. Only
 these six classes are in B19. The classes without `-P` are
 conditional and do not establish coverage for the default bundle of the pin. The
-`-P` classes are. No class of B19 is a production class.
+`-P` classes describe the default-build correspondence under the listed premises. No class of B19 is a production class.
 
 **Inputs.** An input of `FT` is an input of `F` with valid native
 Dates added to the outcomes of every generator `gi`, of an `X` field
@@ -1915,7 +1913,8 @@ or of a single-shot field, under these terms:
 
 B19 adds no premise.
 
-**Server.** Server items 1–9 of B17 hold. These are the joins:
+**Server.** The proposed transfer uses B17 server items 1–9 in the
+following joins:
 
 1. **Disjoint steps.** The root walk at an `X` field calls the method
    of `Ii` once and makes the first `next()` call of `gi`, and it
@@ -1949,14 +1948,15 @@ B19 adds no premise.
    claim that the flush cuts, `m` or the merge on main are the same as
    for the input with each outcome Date replaced by `null`, and no
    claim on the timing values.
-5. **Outcome rows before `C`.** Every row that holds an outcome Date
-   precedes the `C` of its handle on main (LLP 0156 B36 server
-   item 7). This holds also for an `X` field with no reader, because
-   the server does not read a reader count (B3).
+5. **Outcome rows before `C`.** The proposed LLP 0156 B36 server
+   item 7 transfer would place each outcome Date row before its
+   handle’s `C` on main. The candidate argument is independent of
+   reader count because the server does not read it (B3).
 6. **Ledgers, debt and close.** B17 server items 8 and 9 hold. An
    outcome Date is not a dedupe key and its marker is not `$y`.
 
-**Client.** Client items 1–10 of B17 hold. These are the joins:
+**Client.** The proposed transfer uses B17 client items 1–10 in
+the following joins:
 
 1. **Routing.** The rows of each handle reach only its controller
    (B18 client item 1, B17 client item 1). No cell parse reads a Blob,
@@ -2034,8 +2034,8 @@ B19 adds no premise.
     outcome Date adds no entry, push or transfer to them, and that no
     decoded Date gets `_debugInfo` or another own property. No ruling
     on metadata.
-11. **Agreement and liveness.** B17 client item 10 holds with the
-    observation of item 9. An outcome Date adds no step that needs
+11. **Agreement and liveness.** The proposed transfer uses B17
+    client item 10 with the observation of item 9. An outcome Date adds no step that needs
     service.
 
 **Proposed transfer.** Under these premises the B17 correspondence is the target for `MXSBT`,
@@ -2085,8 +2085,8 @@ capture, timing row, DX or NL.
   fields, each with a fixed finite number `ri ≥ 0` of readers and the
   call program of B1 item 5, and at least one other admitted field
   (B1 item 2). Its ordinary part is any ordinary part of `M` of
-  LLP 0156 B10, as for `ME` of LLP 0156 B37. B2–B8 cover `MXE` in both
-  ledger profiles. `MXO` of B18 is a subclass of `MXE`.
+  LLP 0156 B10, as for `ME` of LLP 0156 B37. The proposed B2–B8 correspondence includes `MXE` in both ledger
+  profiles. `MXO` of B18 is a subclass of `MXE`.
 - **`MXRE`.** An input of `MR` of LLP 0159 B1 whose base input is an
   input of `MXE`. LLP 0159 B2–B8 cover it with ledgers off, and
   LLP 0159 B9 with the flag on.
@@ -2144,10 +2144,10 @@ B20 adds no other premise.
    LLP 0159 B5 in `MXRE`. An outcome Date adds no ID, pending unit,
    import row or length field. No reader and no call reaches the
    server (B3), so no fact depends on any `ri`, also for `ri = 0`.
-5. **Order.** Server items 2–4 of LLP 0156 B37 hold. Every row that
-   holds an outcome Date precedes the `C` of its handle on main. This
-   holds also for an `X` field with no reader, because the server
-   does not read a reader count (B3). B20 makes no claim that the
+5. **Order.** The proposed transfer of LLP 0156 B37 server items
+   2–4 would place each outcome Date row before its handle’s `C` on
+   main. The source explanation uses the absence of a server read of
+   the reader count to include a handle with no reader (B3). B20 makes no claim that the
    flush cuts are those of the input with each outcome Date replaced
    by `null`.
 6. **Ledgers.** With the flag on, B8 holds for `MXE` and LLP 0159 B9
@@ -2167,9 +2167,8 @@ B20 adds no other premise.
    them: one parse per chunk, one client Date per Date slot of a
    parsed outcome, and items 1–4 of its Date identity partition. The
    parse count depends only on the status of the chunk, and no step of
-   the ordinary part, `q` or `b` changes the status of a cell. So these
-   facts hold with any reentrant demand, from a listener of any reader,
-   of chunk 0, of a Promise chunk or of `q`.
+   the ordinary part, `q` or `b` changes the status of a cell. The proposed comparison uses this independence for reentrant demand
+   from a reader, chunk 0, a Promise chunk or `q`.
 3. **Single-shot handles.** Client items 1–6 of LLP 0156 B37 hold for
    each single-shot handle.
 4. **`X` handles with no reader.** B18 client item 4 holds. The client
@@ -2305,7 +2304,8 @@ these terms:
    field of [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1
    is the other admitted field.
 
-`MXE1` is in `MX`, so B2–B8 cover it in both ledger profiles. B1
+`MXE1` is in `MX`, within the proposed B2–B8 correspondence in
+both ledger profiles. B1
 item 2 admits one `X` beside a field of the ordinary part, and
 LLP 0158 B14 uses the same base. `MXE1` and `MXE` of B20 have no
 common input, because `MXE` has `k ≥ 2`. With an empty ordinary part
@@ -2327,7 +2327,8 @@ an input of `MX1T` (`r ≥ 1`) or `MX1T0` (`r = 0`) of LLP 0130 B16. DS
 of LLP 0159 B26 is needed only for a claim that compares the bytes of
 a Date text. B21 adds no other premise.
 
-**Server.** These facts hold for `MXE1T` and `MXE1T0` alike.
+**Server.** The proposed correspondence uses these cases for both
+`MXE1T` and `MXE1T0`.
 
 1. **Reach.** The walk of `f1` calls the method of `I1` once, in the
    root job, and passes `I1` and `g1` to the serializer, which compares
@@ -2350,9 +2351,9 @@ a Date text. B21 adds no other premise.
    `k = 1` and the `X` cost of B3. An outcome Date adds no ID, pending
    unit, import row or length field. No reader and no call reaches the
    server (B3), so no fact depends on `r`, also for `r = 0`.
-5. **Order.** Server item 4 of LLP 0156 B38 holds: every row that
-   holds an outcome Date precedes `C` on main, also with no reader,
-   because the server does not read the reader count (B3). B21 makes
+5. **Order.** The proposed transfer of LLP 0156 B38 server item 4
+   would place each outcome Date row before `C` on main, including
+   with no reader because the server does not read the count (B3). B21 makes
    no claim that the flush cuts are those of the input with each
    outcome Date replaced by `null`.
 6. **Ledgers.** With the flag on, B8 holds for `MXE1`. The three steps
@@ -2379,8 +2380,8 @@ a Date text. B21 adds no other premise.
    are about one controller, its readers, its cells and `u`, as B18
    client item 2 states. The parse count depends only on the status of
    the chunk, and no step of the ordinary part changes the status of a
-   cell. So these facts hold with any demand, from a listener of any
-   reader, of chunk 0 or of a Promise chunk.
+   cell. The proposed transfer includes demand from a reader, chunk 0 or a
+   Promise chunk.
 4. **No reader, in `MXE1T0`.** B18 client item 4 holds. The client
    calls a factory only for `x` (line 4228 of
    `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`),
@@ -2416,9 +2417,9 @@ a Date text. B21 adds no other premise.
    the path of a Date slot in the outcome of ordinal `m`.
    - **Same designated cell across readers.** The sites `(ρ, m, p)`
      and `(ρ', m, p)` have the same authored Date and the same client
-     Date (LLP 0130 B16 item 1). This holds for a reader that is made
-     or served after `C` or EOF, and at `m = t1`, where all readers
-     share the terminal cell and its one read of `u`.
+     Date under the proposed LLP 0130 B16 item 1 comparison, including
+     a reader made or served after `C` or EOF and the shared terminal
+     read of `u` at `m = t1`.
    - **Different cells or slots.** Sites with different `m`, or the
      same `m` and different `p`, have different client Dates
      (LLP 0130 B16 item 2).
@@ -2551,7 +2552,8 @@ and `MX1RT0` no field holds an ordinary Date. DS of LLP 0159 B26 is
 needed only for a claim that compares the bytes of a Date text. B22
 adds no other premise.
 
-**Server.** These facts hold for the four classes alike.
+**Server.** The proposed correspondence uses these cases for all
+four classes.
 
 1. **Reach.** The walk of `f1` calls the method of `I1` once, in the
    root job, and passes `I1` and `g1` to the serializer, which compares
@@ -2580,11 +2582,11 @@ adds no other premise.
    distinct. An outcome Date adds no ID, pending unit, import row or
    length field. No reader and no call reaches the server (B3), so no
    fact depends on `r`, also for `r = 0`.
-4. **Order and close.** Server items 4 and 5 of LLP 0156 B39 hold:
-   every row that holds an outcome Date precedes `C` on main, the rows
-   at `q` and the input blocks follow O1–O4 of LLP 0159 B3, and EOF
-   comes after every row. This holds also with no reader, because the
-   server does not read the reader count (B3). B22 makes no claim that
+4. **Order and close.** The open transfer of LLP 0156 B39 server
+   items 4 and 5 would place each outcome Date row before `C` on
+   main, order the `q` rows and input blocks by LLP 0159 B3 O1–O4,
+   and place EOF after the rows. The explanation assumes no server
+   dependency on the reader count (B3). B22 makes no claim that
    the flush cuts are those of the input with each outcome Date
    replaced by `null`.
 5. **Ledgers.** With the flag on, B8 holds for `MXE1`, B12 item 5 for
@@ -2615,8 +2617,8 @@ adds no other premise.
    facts are about one controller, its readers, its cells and `u`. The
    parse count depends only on the status of a chunk, and no step of
    the ordinary part, of `q`, of `b` or of a definition changes the
-   status of a cell. So these facts hold with any demand, from a
-   listener of any reader, of chunk 0, of a Promise chunk or of `q`.
+   status of a cell. The proposed transfer includes demand from a reader, chunk 0, a
+   Promise chunk or `q`.
 5. **No reader, in `MXRE1T0` and `MX1RT0`.** Client item 4 of B21
    holds: the handle has no iterator and no reserved cell, no cell is
    parsed, the terminal cell does not read `u`, and no client Date is
@@ -2645,9 +2647,9 @@ adds no other premise.
    reads the retained cells, and each cell is still parsed once. In
    `MXRE1T0` and `MX1RT0` the cells stay in the buffer and are never
    parsed, also after EOF.
-8. **The Date identity partition, in `MXRE1T` and `MX1RT`.** Client
-   item 8 of B21 holds, with the additions of client item 6 of
-   LLP 0156 B39: a Blob is not a Date site, the rows at `q` and `b` and
+8. **The Date identity partition, in `MXRE1T` and `MX1RT`.** The
+   proposed transfer extends B21 client item 8 using the explanation
+   of LLP 0156 B39 client item 6: a Blob is not a Date site, the rows at `q` and `b` and
    the definitions hold no `$D`, and each new Blob is one allocation
    that is not equal to another value of the observation. In `MX1RT`
    there is no ordinary allocation. The proposed client Date alias partition groups
@@ -2794,31 +2796,31 @@ per site and an actual stable primary render in the same replay.
 
 ## Boundary contract
 
-The covered classes are `MX` of B1 and `MX1` of B12, each in the
+The source explanation proposes correspondence for `MX` of B1 and `MX1` of B12, each in the
 pinned build with the ledger flag on and no authored ledger use, and in
-the ledger-off profile of LLP 0134. B13 covers `MXD` in the
+the ledger-off profile of LLP 0134. B13 proposes coverage for `MXD` in the
 conditional development profile of LLP 0126 B5 and `MXD-P` in the
 unpatched default `NODE_DEV` bundle, under the premises that B13
-names. B14 covers `MXR`, `MXR-P`, `MXR1` and `MXR1-P`, B15 covers
-`MXF` and `MXF-P`, B16 covers `MXZ` and `MXZ-P`, and B17 covers
+names. B14 proposes coverage for `MXR`, `MXR-P`, `MXR1` and `MXR1-P`, B15 proposes coverage for
+`MXF` and `MXF-P`, B16 proposes coverage for `MXZ` and `MXZ-P`, and B17 proposes coverage for
 `MXSB`, `MXSB-P`, `MXSBQ`, `MXSBQ-P`, `MXSD` and `MXSD-P`, in the same
-two profiles. B18 covers `MXT` in both ledger profiles, and `MXFT`,
+two profiles. B18 proposes coverage for `MXT` in both ledger profiles, and `MXFT`,
 `MXFT-P`, `MXZT` and `MXZT-P` in the two development profiles, with
 the Date identity partition of B18 and no client Date for an `X`
-field with no reader. B19 covers `MXSBT`, `MXSBQT`, `MXSDT` and their
+field with no reader. B19 proposes coverage for `MXSBT`, `MXSBQT`, `MXSDT` and their
 `-P` classes, the roots of B17 with the outcome Dates of B18, in the
 two development profiles, with the Date identity partition of B19 and
-no client Date for an `X` field with no reader. B20 covers `MXET` and
+no client Date for an `X` field with no reader. B20 proposes coverage for `MXET` and
 `MXRET`, the production roots `MX` with `k ≥ 2` and no array return and those
 roots with the root Blob fields of LLP 0159 B1, with the outcome Dates
 of B18, in both ledger profiles, with the Date identity partition of
-B20 and no client Date for an `X` field with no reader. B21 covers
+B20 and no client Date for an `X` field with no reader. B21 proposes coverage for
 `MXE1T` and `MXE1T0`, separate production classes: the roots `MX` with
 one `X` field with `r ≥ 1` or `r = 0` readers, a nonempty ordinary
 part in the families of LLP 0156 B38, no Blob and no array return,
 with the outcome Dates of B18, in both ledger profiles, with the Date
 identity partition of B21 for `MXE1T` and no client Date for
-`MXE1T0`. B22 covers `MXRE1T`, `MXRE1T0`, `MX1RT` and `MX1RT0`,
+`MXE1T0`. B22 proposes coverage for `MXRE1T`, `MXRE1T0`, `MX1RT` and `MX1RT0`,
 separate production classes: one `X` field with `r ≥ 1` or `r = 0`
 readers and one or more direct or Promise-result Blob fields of
 LLP 0159 B1, over `MX` with a nonempty ordinary part in the families
@@ -2826,10 +2828,10 @@ of LLP 0156 B38, or over `MX1` of B12 with no other field, no Blob in
 an outcome and no array return, with the outcome Dates of B18, in both
 ledger profiles, with the Date identity partition of B22 for `r ≥ 1`
 and no client Date for `r = 0`. B22 does not read a Blob field as the
-other admitted field of B1 item 2. LLP 0130 B14 covers
+other admitted field of B1 item 2. LLP 0130 B14 proposes coverage for
 `MX1` in development for `r ≥ 1`, and LLP 0130 B15 for `r = 0`, under DX and with no array return. The
-certified observation is that of B5. Every other input is open, as in
-LLP 0134 B7. B10 names the first missing premise of the known open
+candidate observation is that of B5. These general correspondences
+remain open beyond the B9 and B23–B29 finite profiles. B10 names the first missing premise of the known open
 cases. The list is not complete.
 
 ## Sources
