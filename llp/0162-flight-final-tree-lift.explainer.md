@@ -2485,9 +2485,9 @@ regular word (LLP 0146 B7):
    LLP 0147 B2, LLP 0148 B3 and LLP 0149 B2 gives the same IDs and the
    same regular rows in the runs of `R0` and `R1`. The only difference
    is the first member `"h":null` of the root row. The client revives
-   `null` and reads no chunk (LLP 0143 B2). So Claim A holds with `h`
-   equal to `null`, as in B11. Every other step of B12 for `SU` reads
-   only the regular word and the client, so it holds for `R0`.
+   `null` and reads no chunk (LLP 0143 B2). The proposed transfer applies Claim A with `h` equal to `null`,
+   as in B11, and uses the remaining B12 cases to compare the regular
+   word and client states for `R0`.
 3. **Ledger flag.** B12 uses the bridge of LLP 0156 B12 for three
    facts only: the pinned run has the IDs, pending units and rows of
    the ledger-off run; no row has the tag `K`, `Y`, `Q`, `Z` or `F`
@@ -2503,35 +2503,32 @@ regular word (LLP 0146 B7):
    read the start row, the root row, the item rows and `s:C`. These
    rows are as in B12. `s:C` has the payload `"$2"`, so the terminal
    cell is the done cell of `F`. B12 reads the facts that the argument of
-   LLP 0160 B3 uses for the handle directly. So each registration
-   with a resolve function on a site gets one call with its result
-   object (LLP 0160 B3–B4). This step does not claim that the handle
+   LLP 0160 B3 uses for the handle directly. The proposed delivery check requires one call with the result
+   object per resolve registration on a site (LLP 0160 B3–B4). This step does not claim that the handle
    is in the domain of LLP 0160 B1 under the ledger premise of
    LLP 0148 B2 alone. With the ledger premise of LLP 0156 B12 in
    addition, `R0` and `R1` are `M` with `k = 1`, as in B11 and B12,
    so they are in `D` and in that domain.
-5. **Writer readiness.** LLP 0146 B5 gives, in every byte partition,
-   that the client completes the definitions, then the writer row,
-   then `s:C`. `resolveText` creates each text definition
+5. **Writer readiness.** The proposed transfer of LLP 0146 B5 would require the
+   client to complete definitions, the writer row and then `s:C` in
+   that order across byte partitions. `resolveText` creates each text definition
    `INITIALIZED` with `reason` `null` at its row (LLP 0148 B7,
    LLP 0149 B4). Chunk `u` is new and has no listener at its row. At
    the read of the done cell it is resolved or initialized. Its
    initialization reads only initialized definitions and creates no
-   handler (LLP 0145 B4, LLP 0147 B4, LLP 0148 B7, LLP 0149 B4). So
-   premise S3 of LLP 0141 for the done cell is derived by the family,
-   not assumed.
+   handler (LLP 0145 B4, LLP 0147 B4, LLP 0148 B7, LLP 0149 B4). The proposed service check would use these cases to establish S3
+   of LLP 0141 for the done cell.
 6. **EOF.** Step 5 gives the facts that the EOF bullets of B12 read
-   for the outline chunk `u` and for the text definitions. So the
-   sweep changes no entry. A done cell that is first read after EOF
-   still reads chunk `u` (LLP 0145 B4).
-7. **Authored outcomes.** L1 of B12 holds with the terminal of `F`:
+   for the outline chunk `u` and for the text definitions. The proposed EOF check expects the sweep to change no entry and a
+   first done-cell read after EOF to find chunk `u` (LLP 0145 B4).
+7. **Authored outcomes.** The proposed L1 comparison of B12 uses the terminal of `F`:
    done with `r` for LLPs 0145 and 0148 (LLP 0145 B4, LLP 0148 B7),
    and done with a new record `o` that is the observation of `r` for
    LLPs 0147 and 0149 (LLP 0147 B4, LLP 0149 B4). Only ordinal `n + 1`
    refers to ID 2. A surplus call gets done with `undefined`
    (LLP 0145 B4). The record `o` has the own fields of `r` in creation
-   order and the prototype `Object.prototype`, so the record row of
-   B5 holds with LLP 0147 B4 and LLP 0149 B4 in place of LLP 0159 B19.
+   order and the prototype `Object.prototype`, which gives the candidate record observation for the proposed B5
+   check, using LLP 0147 B4 and LLP 0149 B4.
    Completion is a premise, as in B12.
 8. **`RJ`, `EX` and L3.** The word of `R0` or `R1` has no hint row,
    so `RJ` is as in B12. The parse forms of `EX` are those of B12:
@@ -2556,11 +2553,10 @@ gives:
 The proposed slice transfer uses items 1–4 of LLP 0143 B6 for `F`. It requires a successor to the last empty text row: the writer row for LLPs 0145 and 0147 or the first definition pair for LLPs 0148 and 0149. General successor correspondence remains open. Its first byte is never its last byte. The
 re-split is a partition of `W0`. Matching regular-row completions in order within each slice is part of the proposed correspondence.
 
-*Claim.* Let the consumer and React steps between slices be the same
-in the run of `R` and in the client run of the re-split. Then after
-each slice these are the same in both runs: the chunk table, every
-chunk and slot state, and every listener call and settlement that the
-slice causes, in their order.
+*Proposed slice comparison.* Pair consumer and React steps between
+slices in the run of `R` and the client re-split. The comparison
+would check equal chunk tables, chunk and slot states and identical
+ordered listener calls and settlements after each slice.
 
 *Explanation.* By induction over the slices. Inside a slice the client
 changes no chunk table entry, chunk, slot or listener list except when
@@ -2568,8 +2564,7 @@ a row completes. A
 regular row acts on the state that it finds, by its ID, tag and
 bytes. Under SIR a regular completion in the run of `R` reads the
 bytes of its row of `W0`, and a slice of the re-split is a fresh
-array that no code writes, detaches or transfers (B21). So both runs
-read the same bytes for each row. The listener calls that it causes run in that completion. Item
+array that no code writes, detaches or transfers (B21). The proposed step would pair regular rows with the same bytes. The listener calls that it causes run in that completion. Item
 4 gives the same regular rows in the same order. A hint row reads,
 writes and registers on no chunk, and it calls neither the client nor
 the program (`RJ-H` item 2). So a hint row between two regular
@@ -2578,9 +2573,8 @@ parser row state can differ between slices (LLP 0143 B6). Only the
 parse of the next bytes reads it, and item 4 already covers that
 parse.
 
-This is the statement "Preserved observations" of LLP 0143 B6. `ST`
-derives it for `F` from items 1–4 and `RJ-H`. It does not depend on a
-family LLP that states it for its own writer block.
+The proposed `ST` check would instantiate "Preserved observations"
+of LLP 0143 B6 for `F` using items 1–4 and `RJ-H`.
 
 **Inputs with hints `SWH`.** The steps are those of `SUH` in B12,
 with these changes:
@@ -2589,15 +2583,14 @@ with these changes:
 2. **Ledger flag.** Step 3 for `SW`. A hint row has the tag `H`. By
    admission D, a hint row reaches no model string `$y`.
 3. **Generator calls.** LLP 0144 B4 reads only the root render and
-   the steps of `g` up to its first suspension. So it holds with the
-   return of `F`. The erasure arguments of `F` cite it for the counters
+   the steps of `g` up to its first suspension. The proposed transfer would reuse those cases with the return of
+   `F`. The erasure arguments of `F` cite it for the counters
    (LLP 0145 B6 item 1, LLP 0148 B8, LLP 0149 B7, and LLP 0147 B6
-   through LLP 0145 B6). So the erasure of `F` applies to `R` with
-   the calls `d1..dk`.
+   through LLP 0145 B6). The proposed erasure would compare `R` with the calls `d1..dk`.
 4. **The dispatcher premise.** The client part of the Boundary
    contract of `F` is that of LLP 0143, directly or through LLP 0145
-   or LLP 0147. `RJ-H` items 2 and 4 derive it under HD and HN, as in
-   step 4 of `SUH`.
+   or LLP 0147. Its proposed discharge uses `RJ-H` items 2 and 4 under
+   HD and HN, as in step 4 of `SUH`.
 5. **The consumer premise.** As in step 5 of `SUH`. The return adds
    no demand: the client reads chunk `u` and the text definitions only
    in the initialization of the done cell (LLP 0145 B7, LLP 0147 B7,
