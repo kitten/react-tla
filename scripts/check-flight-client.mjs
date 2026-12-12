@@ -81,6 +81,11 @@ try {
   assert.equal(lazy.word[0].results[0].kind, 'waiting');
   const earlyStage = [{ ...lazy.word[0], stages: ['fulfilled', lazy.word[0].stages[1]] }, ...lazy.word.slice(1)];
   replay('reject-premature-stage', [{ ...lazy, word: earlyStage }], true, true);
+  const lazyPublic = publicWord(lazy.word);
+  replay('reject-row-labeled-read', [{ word: [{ ...lazyPublic[0], kind: 'read' }, ...lazyPublic.slice(1)] }], false, true);
+  const prefixRow = eager.word.find(step => step.kind === 'prefix').row;
+  const rowAsContinuation = eager.word.map(step => step.kind === 'continue' ? { ...step, row: prefixRow } : step);
+  replay('reject-row-labeled-continuation', [{ ...eager, word: rowAsContinuation }], true, true);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

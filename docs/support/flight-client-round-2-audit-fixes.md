@@ -32,3 +32,32 @@ control.
 Raw evidence is in `.react/flight-r2-audit-fixes/`. The repository gate
 results in the round 2 evidence are historical and were not rerun for
 these changes.
+
+## Q68 post-completion sweep
+
+The bounded checks and their controls are paired with
+[LLP 0092](../../llp/0092-flight-client.explainer.md).
+
+| Guarantee | Checked property | Distinguishing controls |
+| --- | --- | --- |
+| Reads yield the decoded value, digest or missing result | `ReadResults` | Missing reads left pending at close, at both configured bounds |
+| Each admissible public offer is enabled, and received rows persist | `OfferAvailability`, `RetainedRows` | Require a root read before accepting rows, drop unread rows at contract end |
+| Binary prefixes leave all complete rows intact and the delimiter resets framing | `FramingSafety` | Leave the completed row buffered, accept a string row for either slot while buffering |
+| Unread models stay raw and initialized models expose their public result | `Lifecycle`, `PublicRefinement` | Initialize without demand, expose the escape marker, drop retained models at work-model end |
+| Each public offer has a corresponding enabled work action subject to framing and explorer budget | `WorkAvailability` | Forbid a read while a row is buffered |
+| The independent two-row caller can progress with a zero explorer budget | `CallerProgress` | Consult the explorer budget in the public offer |
+| Replay checks enabled events, observed results and stages, and end | `Replay` | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
+
+The slot- and row-quantified availability and retention checks cover
+the finite token alphabets without listing separate schedules for each
+payload or arrival order. They add guarantees that forward refinement
+and the caller's existence-of-a-next-action check alone leave open.
+The new replay controls alter only replay records. Both pass if event
+validation is removed. The runtime continues to use the seven
+server-generated fixtures and checks the Node stream's readable end.
+
+Everystate and TLC 1.7.4 passed all four focused model configurations
+and caught all twelve mutants. Both also passed the four public and
+two private replays and rejected all five replay controls.
+LLP references and pairing passed. Raw replay evidence is under
+`.react/flight-r2-q68/`.

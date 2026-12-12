@@ -62,4 +62,16 @@ Spec == Init /\ [][Next]_<<client, events>>
 ReadResults ==
   \A i \in Slots : client.results[i] =
     IF i \in client.reads THEN PendingResult(client,i) ELSE Waiting
+
+Offered(e) == ENABLED Offer(client, e, client')
+
+\* @ref LLP 0092#b1
+OfferAvailability ==
+  /\ Offered(End) = ~client.closed
+  /\ \A i \in Slots : Offered(Read(i)) = (Visible(client,i) /\ i \notin client.reads)
+  /\ \A r \in Rows : Offered(Deliver(r)) = (~client.closed /\ client.rows[r.slot] = Empty)
+
+\* @ref LLP 0092#b1
+RetainedRows ==
+  [][\A i \in Slots : client.rows[i] # Empty => client'.rows[i] = client.rows[i]]_client
 ====

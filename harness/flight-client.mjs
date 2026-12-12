@@ -125,8 +125,7 @@ async function fixture(name, { strings, eager, child, reject, missing }) {
   try {
     const root = createFromNodeStream(stream, manifest);
     compareProbes(0, [['create'], ['root']]);
-    // Debug rows are checked for framing by the production projector and
-    // passed through unchanged. They are outside the model's result alphabet.
+    // Pass through server-generated metadata outside the replay alphabet.
     for (const item of metadata) stream.write(strings ? item.line : Buffer.from(item.line));
     await setImmediate();
     const initialStages = stages();
@@ -144,6 +143,7 @@ async function fixture(name, { strings, eager, child, reject, missing }) {
       if (act) act();
       else stream.write(bytes);
       await setImmediate();
+      if (kind === 'end') assert.equal(stream.readableEnded, true, name);
       compareProbes(from, pinEvents);
       for (const i of read) {
         if (i === 0 && delivered.has(i)) expected[i] = rootOutcome;

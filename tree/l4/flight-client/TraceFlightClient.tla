@@ -13,6 +13,13 @@ Fixture(initialStages, steps) == [initialStages |-> initialStages, steps |-> ste
 
 TraceInit == /\ WorkInit /\ fixture \in 1..Len(Words) /\ cursor = 0
 Word == Words[fixture].steps
+Fragment == Event("fragment", Empty, 0)
+MatchesEvent(s) ==
+  CASE s.kind \in {"prefix", "last", "string", "row"} -> s.event \in {Deliver(r) : r \in Rows}
+    [] s.kind = "continue" -> s.event = Fragment
+    [] s.kind = "read" -> s.event \in {Read(i) : i \in Slots}
+    [] s.kind = "end" -> s.event = End
+    [] OTHER -> FALSE
 WorkStep(s) ==
   CASE s.kind = "prefix" -> Prefix(s.event.row)
     [] s.kind = "continue" -> Continue
@@ -24,9 +31,10 @@ WorkStep(s) ==
 TraceNext ==
   /\ cursor < Len(Word)
   /\ LET s == Word[cursor+1] IN
-     IF Grey THEN WorkStep(s)
-     ELSE /\ Offer(client,s.event,client')
-          /\ UNCHANGED <<events, stages, buffered, pieces, bufferRows>>
+     /\ MatchesEvent(s)
+     /\ IF Grey THEN WorkStep(s)
+        ELSE /\ s.kind \in {"row", "read", "end"} /\ Offer(client,s.event,client')
+             /\ UNCHANGED <<events, stages, buffered, pieces, bufferRows>>
   /\ cursor' = cursor + 1 /\ UNCHANGED fixture
 TraceSpec == TraceInit /\ [][TraceNext]_<<client,events,stages,buffered,pieces,bufferRows,fixture,cursor>>
 

@@ -93,4 +93,14 @@ Lifecycle ==
 
 \* @ref LLP 0092#b4
 PublicRefinement == Spec
+
+\* @ref LLP 0092#b4
+WorkAvailability ==
+  LET room == events < MaxEvents IN
+  /\ (ENABLED Close) = (room /\ Offered(End))
+  /\ \A i \in Slots : (ENABLED Observe(i)) = (room /\ Offered(Read(i)))
+  /\ (ENABLED BinaryLast) =
+       (room /\ buffered # Empty /\ Offered(Deliver(buffered)))
+  /\ \A r \in Rows :
+       (ENABLED StringRow(r)) = (room /\ buffered = Empty /\ Offered(Deliver(r)))
 ====

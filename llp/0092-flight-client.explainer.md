@@ -24,6 +24,8 @@ received rows, including models not yet initialized. Absent strong
 references accessed after end reject too. Missing is not a server error.
 
 TLA tree/l4/flight-client/FlightClientContract.tla#ReadResults
+TLA tree/l4/flight-client/FlightClientContract.tla#OfferAvailability
+TLA tree/l4/flight-client/FlightClientContract.tla#RetainedRows
 
 ### B2: Binary fragments are not rows
 
@@ -52,11 +54,18 @@ TLA tree/l4/flight-client/FlightClient.tla#Lifecycle
 ### B4: Compose at complete-row delivery
 
 The internal model refines the client relation after erasing binary
-prefixes and private chunk stages. The zero-budget example composes
+prefixes and private chunk stages. With explorer budget remaining,
+reads and end are enabled exactly when the public relation accepts
+them, including during binary buffering. Intact string rows require
+an empty buffer. A binary delimiter can deliver the buffered row
+when its complete-row offer is enabled. The zero-budget example composes
 the relation with an independent inbox. It explores both arrival
-orders, and reads before or after the inbox closes.
+orders and reads before or after the inbox closes. Its progress check
+requires some next action until both rows have been read and the inbox
+has closed.
 
 TLA tree/l4/flight-client/FlightClient.tla#PublicRefinement
+TLA tree/l4/flight-client/FlightClient.tla#WorkAvailability
 TLA tree/l4/flight-client/FlightClientCaller.tla#CallerProgress
 
 ### B5: Replay checks outcomes along the way
@@ -65,9 +74,11 @@ The replay checks projected public callbacks after each input checkpoint.
 The pin also checks parser entry, full-row dispatch, model resolution,
 initialization and string revival at the applicable checkpoint. The grey-box
 replay compares observed private chunk statuses to model stages before
-the first modeled input and after every step. It projects only the fixture's
-data chunks, not debug or metadata chunks. Replay requires every next step
-to be enabled and requires an actual end.
+the first modeled input and after every step. It projects the fixture's
+data chunks. The harness observes the Node stream's readable end
+before recording the end checkpoint. Replay requires each checkpoint's
+event to match its label and to be enabled. The final state must be closed,
+and the word can include reads after end.
 
 TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
 
@@ -108,7 +119,8 @@ server's cancellation record is not a client row.
 
 ## Invariants
 
-Read results, framing and lifecycle are bounded safety checks.
+Read results, offer availability, row retention, framing, lifecycle and
+work availability are bounded safety checks.
 The leaf makes no eventual delivery or wire-equivalence claim.
 [LLP 0093](0093-flight-wire.explainer.md) composes the successful slice.
 
