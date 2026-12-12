@@ -1579,7 +1579,7 @@ other replay families or replaced server markup.
 Plan 11, coordinator coverage ruling. Class state and lifecycle parity,
 PureComponent's shallow comparison and the base class's updater behavior
 remain assigned to Plan 13 under Q21. ReactBaseClasses.js defines these
-surfaces. LLP 0023 checks the error-boundary seam only. That seam does
+surfaces. LLP 0023 B1–B5 check the error-boundary seam. That seam does
 not establish general class parity.
 
 ## R-121
@@ -1605,6 +1605,10 @@ ReactClient.js with the reconciler/Flight dispatcher for special
 component tokens, IDs and optimistic keys. The inventory names each
 affected export and its source availability. Generic reconciliation
 or Flight delivery is insufficient to claim these API contracts.
+LLP 0025 explicitly excludes fragments. At the pin,
+ReactChildFiber.js handles Fragment creation, reuse and top-level
+unwrapping, and ReactFiberConfigDOM.js implements Fragment instances.
+Plan 14 owns those paths.
 
 ## R-123
 
@@ -1613,9 +1617,7 @@ nodes listed for partly covered APIs and assign their missing behavior
 to Plan 14. The inventory states each missing facet. ReactHooks.js
 exposes more dispatcher paths than these nodes exercise, including
 server snapshots and request-scoped use. The ref node starts at
-attachment, after allocation and forwarding. The child-reconciliation
-node starts with supplied children, after fragment normalization.
-The suspense node starts at suspension, after a lazy resource is
+attachment, after allocation and forwarding. The suspense node starts at suspension, after a lazy resource is
 selected. The render/commit node checks insertion callback phase, with
 the full insertion lifecycle open. The Flight capture modules check
 selected one-bit-ledger cases and leave general aggregation open. These are correspondence boundaries, not observed failures.

@@ -24,72 +24,72 @@ instance. R-123 records remaining cross-dispatcher coverage.
 
 | API | Entries | LLP rules (with paired TLA) | Checked behavior or gap | Ruling |
 | --- | --- | --- | --- | --- |
-| `Activity` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0022#b1 0022#b2 0022#b3 0022#b6 | Visibility, effect connectivity, state retention and hidden updates. | — |
-| `Children` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
-| `Component` | I, C, F, D, P, TD, TP, FB | 0023#b1 | Component error-boundary capture is checked. Class lifecycle, state, updater and purity parity belong to Plan 13. | [R-120](rulings.md#r-120) |
-| `Fragment` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0025#b1 0025#b2 | Ordered sibling publication and continuity. Fragment-specific normalization and ref instances remain open. | [R-123](rulings.md#r-123) |
-| `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Timing, test scheduler and development diagnostics. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
-| `PureComponent` | I, C, F, D, P, TD, TP, FB | 0023#b1 | Component error-boundary capture is checked. Class lifecycle, state, updater and purity parity belong to Plan 13. | [R-120](rulings.md#r-120) |
+| `Activity` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Visibility, effect connectivity, state retention, coordinated reveal and hidden-work scheduling. | — |
+| `Children` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Opaque child traversal, flattening, mapping and key composition remain open. | [R-122](rulings.md#r-122) |
+| `Component` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 | Class error-boundary capture, recovery, reset, outward propagation and root retry. General class API parity belongs to Plan 13. | [R-120](rulings.md#r-120) |
+| `Fragment` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Fragment grouping, keyed and unkeyed reconciliation, and Fragment refs remain open for Plan 14. | [R-122](rulings.md#r-122) |
+| `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Render timing and commit callbacks belong to Plan 14. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
+| `PureComponent` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 | Class error-boundary behavior applies when the subclass implements a boundary. Shallow comparison and general class API parity belong to Plan 13. | [R-120](rulings.md#r-120) |
 | `StrictMode` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0024#b1 0024#b2 0024#b3 | Development replay and effect ordering. Production has ordinary lifecycle. | — |
 | `Suspense` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b2 0020#b4 0020#b5 0076#b4 | Fallback, retained primary, retries and selected hydration. | — |
 | `ViewTransition` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
 | `__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | I, C, F, D, P, TD, TP, FB | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
 | `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
 | `__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | SD, SP, S, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
-| `act` | C, F, D, TD, FB | — | Timing, test scheduler and development diagnostics. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
+| `act` | C, F, D, TD, FB | — | Test update queues and flushing belong to Plan 14. | [R-124](rulings.md#r-124) |
 | `addToLedger` | SD, SP | 0112#b11 0112#b15 | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | [R-123](rulings.md#r-123) |
 | `addTransitionType` | I, C, F, D, P, TD, TP, FB | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
 | `c` | FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
-| `cache` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache identity, request lifetime, cancellation and refresh. | [R-122](rulings.md#r-122) |
-| `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache identity, request lifetime, cancellation and refresh. | [R-122](rulings.md#r-122) |
+| `cache` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Function result and error caching by argument identity in the request remain open. | [R-122](rulings.md#r-122) |
+| `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache lifetime and cancellation signal behavior remain open. | [R-122](rulings.md#r-122) |
 | `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 | Modeled Promise captures declare the owner edge and deliver the captured total. Other ledger kinds and inputs remain open. | [R-123](rulings.md#r-123) |
-| `captureOwnerStack` | C, F, D, SD, TD, S, FB, FS | — | Timing, test scheduler and development diagnostics. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
-| `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
+| `captureOwnerStack` | C, F, D, SD, TD, S, FB, FS | — | Development owner-stack capture belongs to Plan 14. | [R-124](rulings.md#r-124) |
+| `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cloned element props, key, ref and child replacement remain open. | [R-122](rulings.md#r-122) |
 | `createBitLedger` | SD, SP | 0112#b15 | One-bit-ledger capture across the modeled task reuse. General construction and aggregation remain open. | [R-123](rulings.md#r-123) |
 | `createContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-123](rulings.md#r-123) |
-| `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
-| `createMaskLedger` | SD, SP | — | Experimental server ledger and taint operations. | [R-122](rulings.md#r-122) |
-| `createMaxLedger` | SD, SP | — | Experimental server ledger and taint operations. | [R-122](rulings.md#r-122) |
-| `createMinLedger` | SD, SP | — | Experimental server ledger and taint operations. | [R-122](rulings.md#r-122) |
+| `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element construction from type, config and children remains open. | [R-122](rulings.md#r-122) |
+| `createMaskLedger` | SD, SP | — | Mask aggregation remains open. | [R-122](rulings.md#r-122) |
+| `createMaxLedger` | SD, SP | — | Maximum aggregation remains open. | [R-122](rulings.md#r-122) |
+| `createMinLedger` | SD, SP | — | Minimum aggregation remains open. | [R-122](rulings.md#r-122) |
 | `createRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-123](rulings.md#r-123) |
-| `createSetLedger` | SD, SP | — | Experimental server ledger and taint operations. | [R-122](rulings.md#r-122) |
-| `experimental_taintObjectReference` | SD, SP | — | Experimental server ledger and taint operations. | [R-122](rulings.md#r-122) |
-| `experimental_taintUniqueValue` | SD, SP | — | Experimental server ledger and taint operations. | [R-122](rulings.md#r-122) |
-| `experimental_useEffectEvent` | FB | — | Experimental reconciliation key and FB compat hook alias. | [R-122](rulings.md#r-122) |
+| `createSetLedger` | SD, SP | — | Set aggregation remains open. | [R-122](rulings.md#r-122) |
+| `experimental_taintObjectReference` | SD, SP | — | Object-identity taint lifetime and serialization rejection remain open. | [R-122](rulings.md#r-122) |
+| `experimental_taintUniqueValue` | SD, SP | — | Value taint lifetime and serialization rejection remain open. | [R-122](rulings.md#r-122) |
+| `experimental_useEffectEvent` | FB | — | FB alias of useEffectEvent. Effect-event callback binding belongs to Plan 14. | [R-122](rulings.md#r-122) |
 | `experimental_useOptimistic` | D, P | 0021#b3 | Alias shares optimistic rebase. Development warning remains open. | [R-123](rulings.md#r-123) |
 | `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 | Ref attachment seam. Ref forwarding invocation and wrapper semantics remain open. | [R-123](rulings.md#r-123) |
-| `isValidElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
-| `jsx` | FB | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
-| `jsxDEV` | FB | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
-| `jsxs` | FB | — | Element and child construction, cloning, validity and traversal semantics. | [R-122](rulings.md#r-122) |
+| `isValidElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element identity and validity predicate semantics remain open. | [R-122](rulings.md#r-122) |
+| `jsx` | FB | — | FB JSX element construction remains open. | [R-122](rulings.md#r-122) |
+| `jsxDEV` | FB | — | FB JSX development validation and diagnostics remain open. | [R-122](rulings.md#r-122) |
+| `jsxs` | FB | — | FB JSX element construction for static children remains open. | [R-122](rulings.md#r-122) |
 | `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 | Suspense wait/reveal seam. Loader caching, resolution, rejection and wrapper shape remain open. | [R-123](rulings.md#r-123) |
-| `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Memo and callback caching, effect-event binding, and renderer and hydration ID generation. | [R-122](rulings.md#r-122) |
-| `optimisticKey` | C, D, P, SD, SP | — | Experimental reconciliation key and FB compat hook alias. | [R-122](rulings.md#r-122) |
+| `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Props comparison and component render bailout belong to Plan 14. | [R-122](rulings.md#r-122) |
+| `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 | Client transition scope and overlapping async Actions. Server dispatch semantics remain open. | [R-123](rulings.md#r-123) |
-| `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b6 | Visibility, effect connectivity, state retention and hidden updates. | — |
-| `unstable_LegacyHidden` | I, C, F, FB | — | Special component tokens and their distinct reveal, query or tracing behavior. | [R-122](rulings.md#r-122) |
-| `unstable_Scope` | I, C, F, FB | — | Special component tokens and their distinct reveal, query or tracing behavior. | [R-122](rulings.md#r-122) |
-| `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | Special component tokens and their distinct reveal, query or tracing behavior. | [R-122](rulings.md#r-122) |
-| `unstable_TracingMarker` | I, C, F, FB | — | Special component tokens and their distinct reveal, query or tracing behavior. | [R-122](rulings.md#r-122) |
+| `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. | — |
+| `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-122](rulings.md#r-122) |
+| `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-122](rulings.md#r-122) |
+| `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | SuspenseList reveal order and tail handling remain open. | [R-122](rulings.md#r-122) |
+| `unstable_TracingMarker` | I, C, F, FB | — | Transition tracing and markers remain open. | [R-122](rulings.md#r-122) |
 | `unstable_ViewTransition` | FB, FS | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
 | `unstable_addTransitionType` | FB | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
-| `unstable_getCacheForType` | I, C, F, D, P, SD, SP, FB | — | Cache identity, request lifetime, cancellation and refresh. | [R-122](rulings.md#r-122) |
+| `unstable_getCacheForType` | I, C, F, D, P, SD, SP, FB | — | Dispatcher-scoped cache lookup by resource factory remains open. | [R-122](rulings.md#r-122) |
 | `unstable_startGestureTransition` | C, D, P | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
-| `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | — | Cache identity, request lifetime, cancellation and refresh. | [R-122](rulings.md#r-122) |
+| `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | — | Cache refresh and invalidation behavior remain open. | [R-122](rulings.md#r-122) |
 | `unstable_useMemoCache` | FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
 | `use` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0018#b1 0018#b2 0020#b1 0020#b3 0020#b5 | Nearest context read and suspension/resume seams. Usable discrimination, conditional reads and server dispatcher remain open. | [R-123](rulings.md#r-123) |
-| `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b4 | Serial client Actions, failures and server form-state reuse. | — |
-| `useCallback` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Memo and callback caching, effect-event binding, and renderer and hydration ID generation. | [R-122](rulings.md#r-122) |
+| `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 | Serial client Actions and failures, plus server form invocation, permalink, postback, state reuse, form isolation and progress under weak fairness. | — |
+| `useCallback` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Dependency comparison and reuse of a callback identity belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `useContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-123](rulings.md#r-123) |
-| `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Timing, test scheduler and development diagnostics. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
+| `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Hook debug labels and deferred formatting belong to Plan 14. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
 | `useDeferredValue` | I, C, F, D, P, TD, TP, FB | 0021#b4 | Urgent publication with a stale deferred value. | — |
 | `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
-| `useEffectEvent` | I, C, F, D, P, TD, TP, FB | — | Memo and callback caching, effect-event binding, and renderer and hydration ID generation. | [R-122](rulings.md#r-122) |
-| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Memo and callback caching, effect-event binding, and renderer and hydration ID generation. | [R-122](rulings.md#r-122) |
+| `useEffectEvent` | I, C, F, D, P, TD, TP, FB | — | Effect-event callback binding and invocation constraints belong to Plan 14. | [R-122](rulings.md#r-122) |
+| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | ID generation and consistency across server rendering and hydration belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `useImperativeHandle` | I, C, F, D, P, TD, TP, FB | 0017#b5 | Handle replacement while attached. | — |
 | `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 | Optional insertion callback marker in mutation before layout setup. Hook dependencies, cleanup and ref timing remain open. | [R-123](rulings.md#r-123) |
 | `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
-| `useMemo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Memo and callback caching, effect-event binding, and renderer and hydration ID generation. | [R-122](rulings.md#r-122) |
+| `useMemo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Dependency comparison and reuse of a computed value belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `useOptimistic` | I, C, F, D, P, TD, TP, FB | 0021#b3 | Optimistic folding and rebase over updated base. | — |
 | `useReducer` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-123](rulings.md#r-123) |
 | `useRef` | I, C, F, D, P, TD, TP, FB | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-123](rulings.md#r-123) |
