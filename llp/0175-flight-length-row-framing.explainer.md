@@ -16,11 +16,10 @@ checks fixed dispatch points, not the parser loop.
 This LLP transcribes the length-row path of the client parser loop at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea` into TLA. It checks one
 loop pass from every state of a local universe against a reference
-framer that comes from the row grammar and the pinned dispatch timing (B2). B3 gives the Q60
-argument that maps a step violation at any size into that universe.
-B4 composes the step along a run. The result is a framing lemma for
-every word of benign length rows, every representable row length, all payload
-contents and every partition into nonempty slices.
+framer that comes from the row grammar and the pinned dispatch timing (B2). B3 explains a candidate Q60 projection into the local universe. B4
+explains the proposed composition along a run and records the four
+checked two-row words. Transfer to arbitrary words, lengths, payloads
+and partitions remains open.
 
 Keep these results apart:
 
@@ -84,7 +83,7 @@ at row byte `q + 1`. Then one pass of `Iter`:
 
 TLA tree/l4/flight-wire/FlightLengthFrameStep.tla#StepSquare
 
-### B3: A step violation at any size maps into the universe
+### B3: Proposed projection of a step violation
 
 The universe has three row families. Family I has every hexadecimal ID
 digit and the ID `f1`. Family T has every grammar tag. Family N has the
@@ -93,7 +92,8 @@ takes every state before completion, every split of the pending payload,
 0 to 2 parsed bytes before the row and 1 to 5 available bytes. The
 bytes after the row are the start of a next row.
 
-A violation of B2 at any size maps to a state of this universe:
+The proposed reduction requires a violation outside the universe to
+map to a violation inside it. The cases are:
 
 1. **Locality.** `Iter` reads `c[i + 1]` only in a header state, and
    that byte is in the row. In a payload state it reads only `Len(c)`,
@@ -150,18 +150,18 @@ byte, breaks, or is a flush that a consuming pass follows.
 
 At the end of the word, every row is emitted except a final zero-length
 row. That row stays pending at its comma until later input, as LLP 0100
-B1 states. The emitted ID, tag and payload of each row, and the final
-state up to the buffer split, do not depend on the partition. The run
-model checks this invariant and the end count for four two-row words
-over every partition with slices of 1 to 3 bytes.
+B1 states. The run model checks independence of the emitted ID, tag and payload,
+the final state up to buffer splitting and the end count for four
+two-row words over every partition with slices of 1 to 3 bytes. The
+general partition claim remains open.
 
 TLA tree/l4/flight-wire/FlightLengthFrame.tla#RunFramed
 TLA tree/l4/flight-wire/FlightLengthFrame.tla#RunComplete
 
 ### B5: What stays open for the producer rows
 
-The checked part is the framing of complete benign words of length
-rows. These parts of the native binary and outlined text rows still
+The checked framing results are the local step universe and the four
+two-row runs in B4. These parts of the native binary and outlined text rows still
 depend on source or transport:
 
 - **Source correspondence.** B1 is a hand transcription. The bit fold,

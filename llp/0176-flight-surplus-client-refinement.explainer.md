@@ -360,17 +360,16 @@ a `Y` row only to test that they are nonempty.
 - `FlightSurplusNoWriterRowProof` checks the `FlightPublicationBlocks`
   correspondence under `Ret <- "none"` and `RetP <- 0`, including
   the fallback outside the cached row table. It puts `C` at
-  `EStart(NItems + 1)` with no references. `NoWriterWord` certifies
-  every authored prefix with empty dispatch under the live job
-  assumptions. `FlightSurplusNoWriterBlocksProof` then projects the
-  live `BlocksSpec` to the flush-core `Spec`. Under the live root and
-  layout assumptions, `LiveRows` certifies `YWire` as the submitted
-  authored prefix and `DecRows` as its dispatched prefix. The entry
+  `EStart(NItems + 1)` with no references. The archived `NoWriterWord` theorem targeted authored prefixes
+with empty dispatch under the live job assumptions. `FlightSurplusNoWriterBlocksProof` then projects the
+  live `BlocksSpec` to the flush-core `Spec`. Under the live root and layout assumptions, the historical
+`LiveRows` statement related `YWire` to the submitted authored
+prefix and `DecRows` to its dispatched prefix. The entry
   units agree with the live chunk counts, and the terminal row is `C`
   with no writer. The historical `FlightSurplusYieldClientProof` run applied that publication certificate and `LiveBinding` to the client. Under
-  the live layout assumptions and `Want \in Nat`, the historical `YieldClientLaws` run targeted `SC!SN!Spec` and the ten B13 laws on `CSpec`. It derives
-  `WordNext` from the certified prefixes and `Idle` from the live read
-  gate. It does not prove symbolic reachability, liveness or source
+  the live layout assumptions and `Want \in Nat`, the historical `YieldClientLaws` run targeted `SC!SN!Spec` and the ten B13 laws on `CSpec`. The historical derivation used the prefix statements for
+`WordNext` and the live read gate for `Idle`. The arbitrary-size
+transfer remains open under Q69. It does not prove symbolic reachability, liveness or source
   correspondence.
 - B6 does not cover the read order of LLP 0178 B5. B6 shows only that
   the entry word satisfies the producer invariant. It does not show a

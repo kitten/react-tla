@@ -529,11 +529,10 @@ On the split certificate, under the transport, call and attachment obligations
 every cell, chunk `U` and the text definition initialize
 (`STerminates`), and under transport alone the demand-free completion
 holds (`SDrained`). No concrete completion property (`QSMTerminates`,
-`QSMFair`, `QSMDrained` or `QSMTransport`) is run with `RetText`. The
-prose argument of LLP 0153 B14 covers `RetText`: the steps it uses do not
-depend on the object of `Settle`. So these properties hold under the
-fairness that B14 states, with `Want = NItems + 1` for `QSMTerminates`
-and `QSMFair`. The callbacks are not delivered in the models.
+`QSMFair`, `QSMDrained` or `QSMTransport`) is run with `RetText`. The proposed transfer of LLP 0153 B14 to `RetText` uses the
+same transport and fairness cases, with `Want = NItems + 1` for
+`QSMTerminates` and `QSMFair`. Those cases do not require an object
+from `Settle`. The concrete completion properties remain open. The callbacks are not delivered in the models.
 
 `pnpm check` runs `FlightRecordReturnSplitCertificate.alt.cfg`,
 `FlightRecordReturnSplitDemand.alt.cfg` and
