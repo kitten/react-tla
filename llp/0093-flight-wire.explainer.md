@@ -875,8 +875,7 @@ writes exactly the UTF-8 payload size before the bytes. The parser's
 length phase assembles exactly those bytes before text dispatch, even
 for embedded newlines or a split UTF-8 character. `resolveText` installs
 the string directly rather than parsing it as a JSON or Flight token.
-Thus the scalar destination is independent of fragmentation and its use
-as a defined outline preserves the authored string. This adds no
+These parser cases motivate the proposed fragmentation-independent scalar observation, including preservation of the string when used as a defined outline. This adds no
 identity site or new dependency mechanism. The argument is for fresh
 ordinary text targets, not text items on a reused stream ID or strings
 with unpaired surrogates
@@ -916,9 +915,7 @@ the root and the inline record before walking its fields, so the
 innermost reference names the original own path, not a second copy.
 Each Map converts entries to an outlined array and emits its reference
 in the containing row. The entry pair and its value record are inline
-in the new row. Inducting on the chain length yields exactly the ring,
-with one forward Map edge per enclosing row and one identity edge
-back to the inline record. The relevant server steps are task-root
+in the new row. The proposed chain induction accounts for one forward Map edge per enclosing row and one identity edge back to the inline record. The relevant server steps are task-root
 registration, the existing-entry and parent-path branches, and Map
 outlining at lines 7741–7827, 5035–5092 and 4346–4354 of
 `packages/react-server/src/ReactFlightServer.js` at the pin.
@@ -968,9 +965,7 @@ similarly independent of its unfilled fields. Every fill therefore
 installs the same allocation or shallow Map contents regardless of
 which edge is cut. A fill discharges the row's only wait. It wakes its
 predecessor, or the predecessor immediately uses that initialized row
-when its nested parse returns. Induction along the resulting chain fills
-all remaining slots without another input or event-loop turn. Thus
-quiescence with a ready root implies the full ring is installed.
+when its nested parse returns. The proposed induction would account for the remaining slot fills without another input or event-loop turn and establish the full ring at quiescent root readiness.
 The Promise job can only observe that normal form, even if the root's
 own dependency count reaches zero before all synchronous wakeups finish.
 EOF is neither a backpatch nor a source of successful values. This
@@ -1002,9 +997,7 @@ location. The root now has multiple strong slots, but its SCC has
 only the original ring edges. The root's inline record is still the
 closing anchor. The same server walk and Map outlining as B14 yield
 one new side row per extra Map without duplicating the anchor.
-This covers any finite ring length and any finite positive number
-of such root side slots within runtime limits, not arbitrary internal
-branching in an SCC. Q52–Q54 introduce no new losses in this family.
+The proposed extension concerns finite rings and finite positive numbers of these root side slots within runtime limits. Arbitrary internal branching in an SCC is outside that extension. Q52–Q54 introduce no new losses in this family.
 
 **Allocation and selection.** The top-level shells and inline pair
 and record allocations are independent of deferred writes. In
@@ -1067,9 +1060,7 @@ ring slot could only fill after a cut or through a chain of ready
 targets leading to a cut, so every ring shell was already parsed.
 With no remaining side waits the ring has drained. This also applies
 when the first demand occurs after EOF, since EOF supplies no
-value and all rows are retained. The resulting graph is the same
-rooted isomorphism to the authored locations for each legal
-delivery, not pointer equality between independent clients.
+value and all rows are retained. The comparison would require a rooted isomorphism to the authored locations for each legal delivery. It compares the observed graph in each client.
 
 The pinned client source is
 `Source packages/react-client/src/ReactFlightClient.js:758@f732f2ad70f3`,
@@ -1198,9 +1189,7 @@ counting again. A cut or readiness wake consumes it once, writes the
 bound destination, then decrements that same handler's count before
 checking for a zero-count wake. An immediate parse return writes its
 own destination without acquiring a debt. No parser, sibling fill or
-readiness notification overwrites a paid destination. Thus at each
-bookkeeping boundary the count is the number of live references owned
-by the handler, including temporarily detached ones. This excludes
+readiness notification overwrites a paid destination. The proposed accounting invariant counts each handler's live references at bookkeeping boundaries, including temporarily detached ones. This excludes
 the separate error, debug, asynchronous and element bookkeeping.
 
 **Equality, independently of accounting.** Associate each authored
@@ -1224,9 +1213,7 @@ Deterministic selection and mapping then make every committed write
 correct by induction on writes, even in an execution with unpaid
 references. This explains each edge of the observation once it is
 written. It does not infer that a write is correct from the absence
-of waits. At completion the allocated vertices and their checked
-edges give the rooted authored graph under the existing projections,
-not pointer equality between clients.
+of waits. The proposed completion comparison would recover the rooted authored graph from the allocated vertices and edges under the existing projections.
 
 **Completion.** After all rows arrive and demand runs, every referenced
 retained target is recursively initialized or already parsed. If a parsed
@@ -1240,8 +1227,7 @@ sink with no outgoing wait, contradicting the zero-count initialization
 and wake paths. Equivalently, repeatedly remove sinks and discharge their
 incoming edges. Each parse or fill spends a finite obligation, so this
 argument cannot require another event-loop turn after the last required
-dispatch or initial demand. This gives coverage of all destinations.
-The independent write invariant gives their values. This is conditional on delivery, demand and observation running, not fairness
+dispatch or initial demand. The proposed completion argument uses this measure to account for all destinations and uses the separate write invariant to compare their values. This is conditional on delivery, demand and observation running, not fairness
 under indefinite stuttering.
 
 **Visibility and off-root blockers.** In the closed petal fixture each
