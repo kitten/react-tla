@@ -12,7 +12,7 @@ identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
 [LLP 0145](0145-flight-iterator-scalar-return.explainer.md) B3 and B5
-prove facts about two regular rows that one reaction queues. This LLP
+describe two regular rows that one reaction queues. This LLP
 states those facts once, as a lemma about a finite **publication
 block**, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It
 separates three things that LLP 0145 handles together:
@@ -23,7 +23,7 @@ separates three things that LLP 0145 handles together:
 
 B1 states the premises that each use of the lemma must derive from
 source. B2–B6 give the conclusions. B7 lists the uses that this
-round derives, and B8 states the granularity of the proof. B9 lists
+round derives, and B8 states the granularity of the source explanation. B9 lists
 what the lemma does not give.
 
 The lemma reuses [LLP 0126](0126-flight-iterator-producer.explainer.md),
@@ -249,9 +249,13 @@ block of single rows that a later entry follows, have no admitted
 producer in this round and are regressions of the lemma only
 (LLP 0148 B10).
 
-### B8: Granularity of the proof
+### B8: Granularity of the source explanation
 
-Prose-only. The lemma proves these facts:
+<a id="b8-granularity-of-the-proof"></a>
+
+Prose-only. The following facts describe the intended granularity.
+The broader source claim remains open. [R-109](../docs/support/rulings.md#r-109)
+records the checked block properties and profiles.
 
 - the order of pushes, flushes, pressure cuts and close, at the level
   of whole regular entries (B2–B4);

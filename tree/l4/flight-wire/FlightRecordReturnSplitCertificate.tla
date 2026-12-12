@@ -9,8 +9,9 @@
 \* resolved cell it initializes the cell, as SAttach does. A later then on a
 \* marked or initialized cell is a stutter. A handler is a flag: callback
 \* delivery is not modelled. The
-\* producer and the transport are those of FlightRecordReturnCertificate. A
-\* pass covers only the finite profiles. The proof is LLP 0153 B11.
+\* producer and the transport are those of FlightRecordReturnCertificate.
+\* STerminates and SListenerLaw are checked at the two four-item profiles.
+\* LLP 0153 B11 and LLP 0154 B11 gives source guidance. R-109 records the checked bound.
 EXTENDS FlightRecordReturnCertificate
 
 NoHandler == [st |-> "pending", refs |-> {}, rec |-> 0, val |-> 0, lis |-> FALSE]

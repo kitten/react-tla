@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, combine
 [LLP 0104](0104-flight-byte-object-product.explainer.md)'s byte-side
 contract with the finite single-shot iterator of
@@ -287,7 +291,7 @@ the other controller or to response close.
 Prose-only. No new finite model, cutoff or general producer reachability
 claim. Pending BYOB at close, out-of-range slots, aliasing between
 components, different profiles or channels, abnormal ends, failure and
-cancellation are outside this proof. General INV-WIRE and the renderer
+cancellation are outside this source explanation. General INV-WIRE and the renderer
 boundary remain open.
 
 ## Rulings

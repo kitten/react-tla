@@ -9,7 +9,7 @@
 [LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B11 defines
 `FlightSurplusClient`, the client of `FlightSurplusNext` over the
 dispatched rows `drows`, and its mapping `SN`. LLP 0155 B12 and B16
-prove by hand that each producer composition refines `FlightSurplusNext`
+describe the proposed refinement of each producer composition to `FlightSurplusNext`
 under `SN`. LLP 0155 B13 proves the ten safety laws of `FlightSurplusNext`
 with TLAPS, for every constant that meets `SurplusConsts`.
 
@@ -855,7 +855,7 @@ selection. Their models are checked above, and the agreement of
 
 ### B11: From the audited text prefix to the live surplus client
 
-Prose-only. The proof uses the projected `CSpec` of
+Prose-only. The source explanation uses the projected `CSpec` of
 `FlightSurplusTextProjectionProof`, whose live definitions and transport
 core are pinned by B8–B10. The inherited job assumptions are `JobCount`,
 `JobRecs` and `JobOnce`. `TextClientHyp` requires `RetText`, `RetP = 1`,

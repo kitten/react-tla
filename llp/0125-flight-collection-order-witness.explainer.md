@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Give a fixed-input witness with different first writers, not a
 permutation of one encoded word. Unlike the competing outcomes that
 both list both collections in [LLP 0117](0117-flight-mixed-collections.explainer.md),
@@ -187,7 +191,7 @@ equality is preserved at every repeated occurrence, and reflected:
 distinct authored identity keys have distinct decoded references, even
 where the payload is equal. Matching these keys across the words
 retains payloads, owners, own fields, order and the full visible alias
-partition. This proves correspondence to the author in each word,
+partition. This explains correspondence to the author in each word,
 not just agreement of two decodes.
 
 ## Sources

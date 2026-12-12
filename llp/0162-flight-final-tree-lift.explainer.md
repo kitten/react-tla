@@ -1730,7 +1730,7 @@ premises for the React DOM side:
   insertion reach (for example a `MutationObserver` callback on the
   head, or a `load` listener on the document), and the host handling
   of a rejection of the promise that `S` makes. The React listeners
-  and handlers of the new elements are not in HE: Claim `RL` proves
+  and handlers of the new elements are not in HE: Claim `RL` explains
   them inert under HL.
 
 **Stable receipt for `SRH`.** Take also SIR of B21 for the run of
@@ -1915,7 +1915,7 @@ observers of the program or of the host, can run code. These run in
 host tasks or jobs. This LLP takes as part of `EL` that a host task
 that dispatches an event also starts only when no other code of the
 realm runs. So none of them is inside a client step. Claim `RL`
-proves that the React part is inert under HL. HE is the premise that
+describes the conditions under which the React part is inert under HL. HE is the premise that
 the host part does not change the sample. A stylesheet that a hint
 loads can change the computed style of the container, which B8 does
 not compare.
@@ -3775,7 +3775,7 @@ the premises of `M` (B12). B18 lifts the direct carries of B11–B13.
 
 ### B18: Direct carries under `ΠL` and `ΠN`
 
-Prose-only. B16 and B17 prove B8 under `ΠL` and `ΠN` for the inputs
+Prose-only. B16 and B17 outline the proposed extension of B8 under `ΠL` and `ΠN` for the inputs
 of `D`. The direct carries of B11–B13 do not go through `D`, and they
 state their `RJ`, `RJ-H` and `EX` steps for `ΠS`. This section lifts
 them. It keeps each input set with the premises of its section,
@@ -11235,7 +11235,7 @@ same argument in both runs. Each conversion is a composition of facts
   under `NC`.
 
 **The decode of numbers.** B40 does not change the equality of the
-decoded values (B5). The family LLPs prove it, and this LLP takes it
+decoded values (B5). The family LLPs describe the proposed relation, and this LLP takes it
 as a premise (Boundary contract). For the scope of B40: the pinned
 server keeps a finite Number other than negative zero as it is
 (`Source packages/react-server/src/ReactFlightServer.js:4061@f732f2ad70f3`),

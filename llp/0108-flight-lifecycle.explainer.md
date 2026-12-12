@@ -168,7 +168,7 @@ once its own dependencies are ready. End after complete input changes
 none of the assignments. Thus a demanded slot can be serviced before or
 after end under the same readiness and progress premises. A first call
 at `t` after error still rejects, a reserved extra at or below `f`
-rejects, and a new extra beyond `f` returns done. This proof preserves
+rejects, and a new extra beyond `f` returns done. This source explanation preserves
 earlier item results without applying object-stream discard, and makes
 no claim about settlement order or equal frontiers across call schedules.
 It does not map request abort or incomplete EOF to an iterator terminal.
@@ -551,7 +551,7 @@ production Error and its callback digest. Producer queue
 interleaving, FIFO byte partitions, demand and callback timing, numeric IDs and
 cross-response Error identity are not compared. Moving abort across
 retry completion changes the certificate, even if native Promise
-settlements would ultimately be the same. This proof supplies neither
+settlements would ultimately be the same. This source explanation supplies neither
 a schedule bound nor a comparison of those changed outcomes.
 
 ## Boundary contract

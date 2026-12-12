@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, discharge the
 whole-run obligation of
 [LLP 0136 B6](0136-flight-rejecting-x-flush.explainer.md#b6-what-holds-and-what-still-lacks-correspondence)
@@ -13,7 +17,7 @@ for one author and a range of fixed high-water marks. The family is
 Ordinary Rejecting X with finite scalar yields over the healthy
 writable of LLPs 0136 and 0137.
 
-The proof is source-only. It uses the pinned React source, the sealed
+The source explanation describes the proposed correspondence. General coverage remains open. It uses the pinned React source, the sealed
 Node v24.12.0 `writable.js` of the
 [Node notes](../docs/support/flight-sampled-capacity.md) and the host
 premises of LLP 0137 B5. No build, run, wire probe, reproducer,

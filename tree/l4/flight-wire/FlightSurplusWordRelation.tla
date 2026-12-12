@@ -2,7 +2,8 @@
 \* LLP 0155 B16: the transport and read point clauses R1 and R2 of LLP 0153
 \* B13 without its job clauses, for the loop model of
 \* FlightIteratorHintsFlush with any word, where the done row is entry NReg.
-\* They name no client and no job. A pass is a bounded check, not the proof.
+\* They name no client and no job. The importing checks cover their configured
+\* profiles. The extension to arbitrary words remains open.
 EXTENDS FlightIteratorHintsFlush
 
 \* A block is one hint chunk or the chunks of one regular entry.

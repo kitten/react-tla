@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Compose [LLP 0120](0120-flight-split-writable.explainer.md)'s sampled
 main capacity guard with [LLP 0122](0122-flight-split-debug-halt.explainer.md)'s
 fixed explicit halt. A main drain can submit the halt marker itself.
@@ -67,7 +71,7 @@ without testing the flag, status or main pointer. The main writable's
 installed drain handler instead calls `startFlowing` with the original
 destination. On this live detached request it restores main and flushes
 synchronously. CLOSED or already flowing returns without restoration,
-and the CLOSING fatal-error branch is outside this proof. There is no
+and the CLOSING fatal-error branch is outside this source explanation. There is no
 matching debug drain resume and no second pipe.
 
 If drain runs before reservation discharge, halt has already queued
@@ -185,13 +189,13 @@ described above. No byte-level reachability of a sampled cut for the
 small greeting, arbitrary scheduler realizability, bounded wall time,
 abnormal transport, failed or partial streams, abort races, tees,
 ledgers, GC, deferred or bidirectional debug, other diagnostic graphs,
-runtime or wire probes. The proof does not vary the emitted producer
+runtime or wire probes. The source explanation does not vary the emitted producer
 outcome or establish general decoded convergence.
 
 ## Sources
 
 - [LLP 0119](0119-flight-split-greeting.explainer.md) gives the authored
-  dependency and W proof. LLPs 0120 and 0122 give the capacity and marker
+  dependency and W explanation. LLPs 0120 and 0122 give the capacity and marker
   baselines respectively.
 - `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`,
   `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:218@f732f2ad70f3`
@@ -231,7 +235,7 @@ See B5. No implementation simulation or runtime correspondence probe.
 ## Rulings
 
 Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures. This proof is not a Q60 cutoff or round-wide convergence claim.
+and the counted failures. This source explanation is not a Q60 cutoff or round-wide convergence claim.
 A byte-level witness reaching sampled pressure with the same diagnostic
 construction would need its own source-derived word and capacity
 argument.

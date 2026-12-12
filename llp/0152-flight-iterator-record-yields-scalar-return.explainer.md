@@ -11,7 +11,7 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-[LLP 0151](0151-flight-iterator-record-yields.explainer.md) proves the
+[LLP 0151](0151-flight-iterator-record-yields.explainer.md) describes the
 yields of distinct fresh records with long text fields between text
 items, followed by an `undefined` return. Its B10 leaves record yields
 beside a non-undefined return open. This LLP closes that gap for one
@@ -859,7 +859,7 @@ makes no call past `M + 1`.
 The following reasoning explains the relationship between the two models. The general claim remains open. It uses
 the definitions, the `ASSUME` clauses, `SInd` of B12, `SRel` and
 `RSRefines` of B13, and the method and the `ENABLED` paragraph of
-LLP 0153 B14. It uses no finite check as a premise. The models are the
+LLP 0153 B14. R-108 records the finite evidence. The models are the
 benign successful runs of B1. B14 makes no claim about the production
 server, the host, the production client or callback delivery.
 

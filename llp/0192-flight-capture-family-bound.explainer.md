@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Give Q69 model and pinned-source evidence for a finite slice of the
 multi-capture producer and observed-role row of LLP 0112 B12. This is
 separate from the exact one-capture B15/B16 cases and from B13 pressure.
@@ -176,7 +180,7 @@ focused projections, comprising all eight positions of each A session
 and ten of each B session. It rejects four individually changed
 observations at the changed step: detached alias, extra reuse debt,
 wrong creator and total served before EOF. Finite conformance is
-source correspondence, not the proof of temporal service.
+source correspondence. Temporal service is established at the checked profiles.
 
 Run [the model and mutant check](../scripts/check-flight-capture-family.mjs)
 and [the pinned-source check](../scripts/check-flight-capture-family-source.mjs)

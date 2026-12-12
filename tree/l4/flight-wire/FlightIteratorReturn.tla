@@ -5,8 +5,9 @@
 \* line 2061). Writer is the second to last regular entry and C the last.
 \* RetSpec allows only a push or a client read while the done job is between
 \* its two pushes, so it is FairSpec of FlightIteratorHintsFlush with that
-\* job made atomic. A pass covers only the finite profiles. The proof is
-\* LLP 0145.
+\* job made atomic.
+\* WriterWithDone and WriterBeforeDone are checked in the six-entry profile.
+\* LLP 0145 gives source guidance. R-109 records the checked bound.
 EXTENDS FlightIteratorHintsFlush
 
 Writer == NReg - 1

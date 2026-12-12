@@ -76,7 +76,7 @@ Prose-only. The parts of the result have different status:
 | Settled call sites (B5) | Prose argument for finite sizes | B4 and LLP 0139 B3–B5 |
 | Each fairness premise for the pinned run (B6) | A premise, with the concrete basis named | Source, host premises and LLP 0135, LLP 0100 |
 | Dispatch of a final empty owed item | Open | LLP 0136 B5 |
-| A listener observes a settled cell | Not proved here | [LLP 0141](0141-flight-observation-service.explainer.md) B10 proves it under its callback and host premises |
+| A listener observes a settled cell | Not proved here | [LLP 0141](0141-flight-observation-service.explainer.md) B10 describes it under its callback and host premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
 ### B3: The work measure
@@ -191,16 +191,16 @@ then gets done/undefined, not that item.
 
 ### B6: Demand, service and observation
 
-Prose-only. The model has three kinds of step that the proof treats
+Prose-only. The model has three kinds of step that the source explanation treats
 differently.
 
-| Kind | Model | Role in the proof | Pinned counterpart |
+| Kind | Model | Role in the source explanation | Pinned counterpart |
 |---|---|---|---|
 | Demand | `Call(r)` | No fairness. The result holds for every finite call program, including none | The reader's `next()` calls, which Q63 counts |
 | Producer service | `Produce` | Weak fairness | Each yield reaction and the rejection run as promise jobs (LLP 0136 B6). This needs the authored generator to settle each `next` promise, a premise of LLP 0130 B6 |
 | Flush service | `Flush` | Weak fairness | A flush has three routes. (1) With a destination attached, `enqueueFlush` defers the flush to an immediate (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`, `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`), or pinged work flushes when it ends (`Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`). (2) With no destination yet, `enqueueFlush` schedules nothing. `pipe()` attaches the destination and flushes at once (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`, `Source packages/react-server/src/ReactFlightServer.js:8357@f732f2ad70f3`). (3) A stop detaches the destination and keeps the rows. `drain` attaches it again and flushes (`Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:79@f732f2ad70f3`). So the premise needs a `pipe()` call, late or prompt (Q65), the host to run each scheduled immediate, and the `drain` of host premise 2 of LLP 0135. Server end, receipt and EOF give none of these. LLP 0135 B6 shows that every queued row is then accepted |
 | Dispatch service | `Dispatch` | Weak fairness, or `DispatchServed` | Host premise 4 of LLP 0135 delivers the accepted bytes in order. LLP 0100 B1 dispatches each complete row. The exception is below |
-| Observation service | Not modelled | Not used | A registration on a settled cell with a matching function is notified once. LLP 0141 B10 proves this for every issued site, in its normal service domain, with successful initialization of model items and, for native promise assimilation, host job service |
+| Observation service | Not modelled | Not used | A registration on a settled cell with a matching function is notified once. LLP 0141 B10 describes this for every issued site, in its normal service domain, with successful initialization of model items and, for native promise assimilation, host job service |
 
 **Concrete framing exception.** LLP 0100 B1 dispatches a zero-length
 row whose comma ends a slice on the next nonempty input. Every row of

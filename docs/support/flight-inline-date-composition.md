@@ -131,7 +131,7 @@ then dispatches them through the real client. Call and terminal result
 cuts include a demanded terminal that settles before a still-blocked
 item and demand after actual client EOF. The checked slice
 is LLP 0166 B8's bounded service extension of LLP 0158 B15. The broader
-LLP 0158 proof remains a prose premise.
+LLP 0158 provides a prose premise. The broader correspondence remains open.
 
 | Config | Generated / distinct | Depth | Verdict |
 |---|---:|---:|---|

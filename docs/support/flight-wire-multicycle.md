@@ -27,7 +27,7 @@ graph at complete delivery and demand, including Map type and contents
 and both closing aliases. This observes public values and Promise
 continuations, not private listeners, cut order, or renderer output.
 
-See LLP 0093 B16 for the separate source proof and its premises.
+See LLP 0093 B16 for the separate source explanation and its premises.
 
 The deferred-path control uses two strong thenables. The first defines
 a Map at its own field and the other refers to that exact path. Replay

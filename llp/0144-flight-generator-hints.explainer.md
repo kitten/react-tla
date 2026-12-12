@@ -310,8 +310,8 @@ after the root render, into a later job after a flush, and shows that
 calls are admitted, so it says nothing about P-ALS.
 
 The model omits the generator body, request resolution and the async
-context. The proof is B2–B5. A pass shows only that the finite
-profiles satisfy the rules.
+context. B2–B5 explain the source behavior. Checked credit is limited to
+[R-109](../docs/support/rulings.md#r-109), for the `Gap = 2` configuration. The every-size extension remains open.
 
 ## Rulings
 

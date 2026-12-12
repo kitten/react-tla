@@ -6,8 +6,9 @@
 \* the writer ID. The loop model keeps the actual close of the writable apart
 \* from the C submission: after a false sample on the last entry the flush
 \* clears the destination, and the close waits for drain and a later flush.
-\* RD maps this state to FlightReturnCertificate. A pass covers only the
-\* finite profiles. The proof is LLP 0152.
+\* RD maps this state to FlightReturnCertificate.
+\* RetRefines is checked with two items, one record site and three calls.
+\* LLP 0152 gives source guidance. R-109 records the checked bound.
 EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 
 CONSTANT Want \* next() calls of the consumer program, for ordinals 1 .. Want

@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 This supplements [LLP 0093](0093-flight-wire.explainer.md) and uses
 [LLP 0097](0097-flight-wire-binary.explainer.md) for the Uint8Array
 parts. It proves constructor content at the Q18 pin
@@ -79,7 +83,7 @@ the FormData recipe before granting the root. Each Blob is a fresh
 allocation even when another slot has equal content. The FormData
 constructor creates its own destination and appends the ordered entries.
 The intermediate Blob for the file is not the File inserted by append.
-This proves the allocation distinction between separately authored
+This explains the allocation distinction between separately authored
 direct Blobs, not a shared-constructor identity theorem.
 
 ## Sources
@@ -239,7 +243,7 @@ continues the loop. Its input-length guard prevents dispatch at that
 boundary. Node end does not feed more input to the parser. This source
 obligation is not a runtime witness about naturally terminal empty rows
 or a general claim about reachable final producer states.
-[LLP 0099](0099-flight-wire-value-eof.explainer.md) proves the normal
+[LLP 0099](0099-flight-wire-value-eof.explainer.md) describes the normal
 EOF step for the direct ordinary Uint8Array root and Promise result.
 
 ## Rulings

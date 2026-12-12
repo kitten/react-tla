@@ -6,8 +6,10 @@
 \* The client and the consumer are those of FlightReturnDemand, with the
 \* return definition entries and the object of chunk U. The loop model keeps
 \* the actual close of the writable apart from the C submission. QD maps this
-\* state to FlightRecordReturnCertificate. A pass covers only the finite
-\* profiles. The proof is LLP 0153. With RetText, r is the long text string
+\* state to FlightRecordReturnCertificate. QRefines is checked in the
+\* two two-item profiles with one record site and three calls.
+\* LLP 0153 and LLP 0154 gives source guidance. R-109 records the checked bound.
+\* With RetText, r is the long text string
 \* of LLP 0154: one text pair, the writer row and C, no dedupe entry and no
 \* object. SplitSpec separates each call from its then (LLP 0153 B4, B11).
 EXTENDS FlightIteratorHintsFlush, FlightYieldJobs

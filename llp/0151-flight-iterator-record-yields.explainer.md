@@ -11,7 +11,7 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-[LLP 0150](0150-flight-iterator-record-yield.explainer.md) proves one
+[LLP 0150](0150-flight-iterator-record-yield.explainer.md) describes one
 fresh record yield with long text fields. Its B10 leaves two or more
 record yields open. This LLP closes that gap for distinct fresh flat
 records, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
@@ -19,7 +19,7 @@ single-shot generator yields any finite sequence of admitted text
 strings and `N ≥ 1` distinct fresh records, in any order, and then
 returns `undefined`. Each record `yi` has `pi ≥ 1` long text fields.
 
-The proof is an induction over the items. B3 states the producer state
+The source explanation follows an induction over the items. B3 states the producer state
 before each progress reaction and shows that each reaction keeps it.
 B4 does the same for the decoder. The step for a record is the job of
 LLP 0150 B3 with the IDs moved by the long fields of the earlier
@@ -89,7 +89,7 @@ no user code runs. The Shape conditions of LLP 0150 B1 give this: each
 read that the walk makes on `yi` is an own data property, or it reaches
 `Object.prototype`, which has no such property, so no getter, proxy
 trap, `toJSON` or `then` runs. The clause "nothing mutates `yi` after
-its yield" is stronger than the proof needs. The job copies every
+its yield" is stronger than the source explanation needs. The job copies every
 field into its rows before the first later user code, and no later job
 reads `yi`, because `yi` has no dedupe entry and no later item is `yi`
 or holds it.
@@ -202,7 +202,7 @@ It reserves no ID and reads and writes no dedupe entry. Then it calls
 **Step for a record item.** Let `a = a(i)` and `b = 2 + P(a)`. The
 reaction finds the task `PENDING` (item 4) and the entry not done. It
 runs the steps of LLP 0150 B3 in the same order. Only these facts of
-that proof depend on the state, and I(a) gives each of them:
+that source explanation depend on the state, and I(a) gives each of them:
 
 - the dedupe read misses at `yi`: by item 2 the map holds only root
   task entries, and by B1 no value of the root walk is `yi` or holds
@@ -976,7 +976,7 @@ The script also runs `done-missing-settlement` as a liveness control:
   several calls can be outstanding. The model has no call past the
   terminal ordinal. So it does not cover the loop of `close` over extra
   reservations or the fresh done result of an extra call, and this LLP
-  claims nothing about them. LLP 0155 proves them in source prose,
+  claims nothing about them. LLP 0155 explains the surplus cases,
   under its premises. The model still has no such call.
 - **Listeners.** A reserved cell has the listener flag set, as in B12.
   This stands for a `then` that the caller attached before the cell
@@ -985,7 +985,7 @@ The script also runs `done-missing-settlement` as a liveness control:
   initializes at that `then`. The model does not have that order as a
   separate case. "Settled" means the cell state. No listener delivery,
   wake order or callback is modeled. [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B8 reads the flag as the
-  eager grant and proves delivery in source prose.
+  eager grant and explains the delivery cases. Its general delivery claim remains open.
 - **Values.** The model does not count the terminal result object in
   `objs`, and it does not model the `undefined` value. These come from
   the source facts above.
@@ -1229,6 +1229,9 @@ the certificate model also omits hints and the staged view. B9 lists the
 profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 
 ## Rulings
+
+[R-109](../docs/support/rulings.md#r-109) records the configured
+`FlightPublicationBlocks` checks. The every-size extension remains open.
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. The Q62 coverage requirement is still unmet, with no

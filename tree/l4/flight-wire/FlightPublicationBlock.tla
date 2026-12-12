@@ -6,8 +6,9 @@
 \* job is between its pushes, so it is Next of FlightIteratorHintsFlush with
 \* that job made atomic. BlockStart = BlockEnd is a block of one entry. With
 \* BlockEnd < NReg later entries follow the block, each pushed by its own
-\* job. A pass covers only the finite profiles. It is not a reduction for
-\* every block length. The proof is LLP 0146.
+\* job.
+\* BlockWhole and the other block properties are checked at entries 4..6.
+\* LLP 0146 gives source guidance. R-109 records the checked bound. Arbitrary block lengths remain open.
 EXTENDS FlightIteratorHintsFlush
 
 CONSTANTS BlockStart, BlockEnd

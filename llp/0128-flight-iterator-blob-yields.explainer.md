@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Extend [LLP 0126](0126-flight-iterator-producer.explainer.md) and
 [LLP 0127](0127-flight-iterator-blob-return.explainer.md) at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Certify finite ordinary
@@ -84,7 +88,7 @@ are different events: done before a later yield or C need not put its
 input before that append. These are conditional placements under
 admitted host service, not a claim that every linear extension is
 realizable. Native Promise queues, read completion and the scheduled
-work loop further constrain any actual trace. The proof uses only
+work loop further constrain any actual trace. The source explanation uses only
 the derived edges and holds for every completing trace in scope.
 
 ### B3: Charge the complete word and preserve its framing
@@ -181,7 +185,7 @@ required continuation. For the return the same release propagates
 through the outline to the C recipe. This preserves the one fixed
 value at each owner, regardless of which continuation runs first.
 Without prior subscription the retained recipes use the same
-dependencies on first demand. This proof does not need object-stream
+dependencies on first demand. This source explanation does not need object-stream
 effect ordering.
 
 ### B5: Separate readiness, indexed settlement and normal end
@@ -278,7 +282,7 @@ Prose-only composition. No new finite model or reachability claim.
 Sharing, multiple Blob leaves in the return, other producer shapes,
 out-of-range storage, other profiles or transports, abnormal
 execution, full-grammar convergence and general renderer observations
-remain outside this proof.
+remain outside this source explanation.
 
 ## Rulings
 

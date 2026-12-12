@@ -893,7 +893,7 @@ with unpaired surrogates
 
 #### Closed simple row cycles
 
-**Proof domain.** Fix a successful Q18 response whose value rows form
+**Source explanation domain.** These cases describe the proposed invariant. Checked credit is limited to the cited fixed graphs and rulings. Fix a successful Q18 response whose value rows form
 one finite simple directed cycle (at least two rows), with demand only
 at its root. Rows are distinct model IDs with exactly one strong
 dependency slot per row and no other value or effect dependencies.
@@ -910,7 +910,7 @@ to construct arbitrary rows. Other fields in the proved fixture family
 are plain data with defined short scalar leaves. No getters, custom
 iterator, root forwarding row, thenable or lazy value inside the ring,
 debug dependency, reserved field names, module, stream, error or abort.
-The proof uses ordinary built-ins. The simple ring condition is on **rows**, not the number of revived
+The source explanation uses ordinary built-ins. The simple ring condition is on **rows**, not the number of revived
 objects in the cycle.
 
 **Authored instances.** Start with a root containing an inline record,
@@ -1042,7 +1042,7 @@ the root cannot release its function listener while a side slot is
 missing. If the cut releases a non-root handler, propagation can run
 up to the blocked root. If the cut instead fills the root's own
 internal slot, the root can remain blocked and its predecessor can
-still be waiting for it. The proof needs neither a particular cut
+still be waiting for it. The source explanation assumes neither a particular cut
 direction nor a full synchronous drain during this prefix.
 
 For the two-row ring, deliver the root, demand it, then deliver the
@@ -1228,7 +1228,7 @@ constructor. At any immediate return, cut or wake, those reads must
 already denote the authored inputs and cannot thereafter change.
 Deterministic selection and mapping then make every committed write
 correct by induction on writes, even in an execution with unpaid
-references. This proves each edge of the observation once it is
+references. This explains each edge of the observation once it is
 written. It does not infer that a write is correct from the absence
 of waits. At completion the allocated vertices and their checked
 edges give the rooted authored graph under the existing projections,
@@ -1292,7 +1292,7 @@ either listener scan or at parse activation, in any legal delivery.
 The initialized fast path selects only after the anchor's parse and
 writes. If the reader waits, the anchor's readiness wake also follows
 the writer, since the writer commits before the count can reach zero.
-This proves writer-before-selection for the control, including when
+This explains writer-before-selection for the control, including when
 both waits are created before the entry row arrives. The replay
 checks the actual Map type, contents and shared identity on original
 bytes and every complete logical-row order, not private cuts. No Q53
@@ -1338,7 +1338,7 @@ old rejection route, particularly when a cut is running before the
 old target is initialized. The current model does not simulate either
 of the source's listener batches for migrations.
 
-For a finite conditional progress proof, count unparsed demanded
+For the proposed conditional progress argument, count unparsed demanded
 shells, unpaid destinations (including not-yet-registered ones), and
 remaining steps in their certified cursor itineraries, in that order.
 A parse spends a shell, a write spends a destination, and a migration

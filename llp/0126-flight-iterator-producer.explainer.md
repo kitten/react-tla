@@ -216,7 +216,7 @@ decrease append rank, including the outline before `C`. No item
 reads another result slot, and no wrapper or external callback
 supplies a missing writer. When a model dispatches, its foreign
 inputs are installed or are retained models that can initialize
-recursively at decreasing rank. This proves readiness in the
+recursively at decreasing rank. This explains readiness in the
 LLP 0110 sense (a complete, successfully evaluable recipe), not
 that all public wrappers or deliveries have already settled. In
 particular this family does not exercise a writer delivered after
@@ -310,7 +310,7 @@ Prose-only. B5–B8 are a conditional development source certificate.
 They are not a proof for the default Rollup `NODE_DEV` bundle of the
 pin, which turns on the profiler timer and the experimental Flight
 flags ([LLP 0114](0114-flight-ordinary-profiling.explainer.md)).
-B9 gives a separate proof for that bundle with narrower premises.
+B9 gives a separate source explanation for that bundle with narrower premises.
 
 An input of `SUD` is a root `U = {sequence: g}` of B1, read with
 these changes and additions:
@@ -345,7 +345,7 @@ these changes and additions:
    source,
    `Source packages/react-server/src/ReactFlightServerConfigDebugNode.js:62@f732f2ad70f3`).
    Its callbacks run for each async resource of the process. AH is
-   the host premise that each callback returns normally. The proof
+   the host premise that each callback returns normally. The source explanation
    does not use the state of the hook: see B6 item 3.
 4. **MS: microtask service.** The host runs each queued native
    Promise reaction job. B8 needs this for the development `then`.
@@ -581,7 +581,7 @@ ledgers on, a debug channel, replay on, authored console calls,
 failure, abort and release builds. B5–B8 do not lift LLP 0162 B12 to development.
 They give the Flight facts above. For that lift with `r` not a dense
 array, the first missing fact is `RJ` of LLP 0162 B3 for the
-development reconciler and React DOM. Its proof, and the `RW` and
+development reconciler and React DOM. Its source explanation, and the `RW` and
 `WS` searches, read production source only.
 
 ### B9: `SUD-P`, the default development bundle with profiling on
@@ -1258,11 +1258,11 @@ bounded production profiles above, without changing those premises.
 No producer proof here for sharing across items, late dependencies,
 nested handles, custom serializers, failure, cancellation, release
 parity, or broader renderer observations. Development output has only
-the conditional proofs of B5–B8 and B9, and B11 for the Dates of B10.
+the conditional source arguments of B5–B8 and B9, and B11 for the Dates of B10.
 Schedules not covered by the slot storage premises remain open Q62
 coverage. The premises are not contract changes or a Q60 cutoff,
-and neither proof makes a claim about out-of-range execution.
-Resource bounds do not guarantee allocation success. The proof compares
+and neither source explanation makes a claim about out-of-range execution.
+Resource bounds do not guarantee allocation success. The source explanation compares
 successful completing executions under its stated host, demand and
 service premises. It does not prove arbitrary schedules complete.
 

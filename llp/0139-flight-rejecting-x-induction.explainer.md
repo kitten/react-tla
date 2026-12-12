@@ -64,7 +64,7 @@ Prose-only. The parts of the result have different status:
 | Receipt frame, `Storage`, `ObservationLaw` (B4) | Prose induction for finite sizes | Induction over the abstract steps |
 | Settled cells and the value at each site (B5) | Prose induction for finite sizes | Induction, then B4 |
 | Pinned client indexing (B6) | Holds for the pinned domain of B1 | Source, with the LLP 0130 B9 reentrancy premise |
-| Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 proves that each issued site settles under fairness premises. LLP 0141 B10 proves that each registration on it with a matching function is then notified once, in its normal service domain and under host premises |
+| Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 describes that each issued site settles under fairness premises. LLP 0141 B10 describes that each registration on it with a matching function is then notified once, in its normal service domain and under host premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
 **Abstract cut admissibility.** The model admits a stop on any regular
@@ -73,7 +73,7 @@ in a concrete flush. The prose argument ranges over the admissible abstract cuts
 including each concrete cut that LLP 0135 B2 gives. It does not use
 LLP 0137.
 
-**Concrete producer reachability.** The proof says what the client
+**Concrete producer reachability.** The source explanation says what the client
 does for each accepted word. It does not say which words a concrete
 writable and producer schedule reach. Short authors owe no item
 (LLP 0136 B5). One author with `n = 2` reaches one owed item
@@ -199,7 +199,7 @@ reader are `1, 2, ..., cur[r]` in order, with done sites between them.
 A done site can come before a late item cell. A later call of the
 same reader then binds that cell.
 
-This proof is for the two readers A and B of the model. Open
+This source explanation is for the two readers A and B of the model. Open
 `ClientFrame` clause 2 names both cursors. No case uses the number of
 readers, but this LLP states no theorem and runs no check for another
 number.
@@ -231,7 +231,7 @@ appended. This is `Settled`.
 
 It does not check the value of a cell that the step appends. `Storage`
 gives that value. It does not check that a pending cell ever settles.
-[LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) proves that
+[LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes that
 under fairness premises.
 
 So the outcome `Obs(r, i)` of each site is fixed once it is not
@@ -255,11 +255,11 @@ receipt. A final empty item with `owed ≥ 1` can have no concrete
 dispatch (LLP 0136 B5). Then the law still holds for the prefix that
 is dispatched.
 
-**Service.** The proof fixes what a serviced site observes. It does
+**Service.** The source explanation fixes what a serviced site observes. It does
 not prove that each site is serviced. For the pinned client, a model
 row cell must still be initialized and a listener must still run.
 That is the LLP 0130 B6 service premise, which this LLP keeps.
-LLP 0140 proves that complete receipt happens under producer, flush
+LLP 0140 describes that complete receipt happens under producer, flush
 and dispatch fairness, and that every issued site then settles. It
 keeps the same premise for the listener.
 [LLP 0141](0141-flight-observation-service.explainer.md) B10 replaces

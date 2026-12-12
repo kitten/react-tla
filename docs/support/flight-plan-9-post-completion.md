@@ -41,3 +41,101 @@ retain their nine named negative replay variants.
 - [Wire N–Q](flight-n-to-q-mutant-evidence.md), 12 additions
 - [Wire R–Z](flight-plan-9-r-z-mutant-evidence.md), 27 additions
 - [Lifecycle and replay](flight-lifecycle-mutant-and-replay-coverage.md), three lifecycle additions
+
+## Final prose and TLA comment sweep
+
+R-109 records the finite publication, re-split, return and surplus
+configurations. Everystate 0.4.7 passed all 23 selected configurations,
+including the two R-108 scalar split checks and the generator-gap check.
+The executable text in all 16 edited TLA+ files is identical after comment
+removal. LLP reference and pairing checks passed.
+
+The sweep used case-insensitive \`rg\` searches for \`proof\`, \`proves\`,
+\`proved\`, \`hand argument\` and related terms across the Flight LLPs,
+support documents and TLA modules. Multiline searches checked
+\`proof is LLP\`, \`proof is B…\`, \`proves … in source prose\` and
+\`uses no finite check as a premise\`. The remaining references to
+proofs concern historical checker results or open obligations.
+
+<details>
+<summary>Files changed in this follow-up</summary>
+
+- [flight-inline-date-composition.md](flight-inline-date-composition.md)
+- [flight-wire-all-orders.md](flight-wire-all-orders.md)
+- [flight-wire-coverage-matrix.md](flight-wire-coverage-matrix.md)
+- [flight-wire-decoder.md](flight-wire-decoder.md)
+- [flight-wire-multicycle.md](flight-wire-multicycle.md)
+- [flight-wire-round-3.md](flight-wire-round-3.md)
+- [rulings.md](rulings.md)
+- [0093-flight-wire.explainer.md](../../llp/0093-flight-wire.explainer.md)
+- [0094-flight-ordered-terminal.explainer.md](../../llp/0094-flight-ordered-terminal.explainer.md)
+- [0095-flight-debug-sideband.explainer.md](../../llp/0095-flight-debug-sideband.explainer.md)
+- [0096-flight-wire-collections.explainer.md](../../llp/0096-flight-wire-collections.explainer.md)
+- [0097-flight-wire-binary.explainer.md](../../llp/0097-flight-wire-binary.explainer.md)
+- [0098-flight-wire-constructors.explainer.md](../../llp/0098-flight-wire-constructors.explainer.md)
+- [0100-flight-row-completion.explainer.md](../../llp/0100-flight-row-completion.explainer.md)
+- [0107-flight-ordinary-certificate.explainer.md](../../llp/0107-flight-ordinary-certificate.explainer.md)
+- [0108-flight-lifecycle.explainer.md](../../llp/0108-flight-lifecycle.explainer.md)
+- [0109-flight-development-resources.explainer.md](../../llp/0109-flight-development-resources.explainer.md)
+- [0110-flight-iterator-service.explainer.md](../../llp/0110-flight-iterator-service.explainer.md)
+- [0111-flight-quiescent-render.explainer.md](../../llp/0111-flight-quiescent-render.explainer.md)
+- [0112-flight-ordinary-end-to-end.explainer.md](../../llp/0112-flight-ordinary-end-to-end.explainer.md)
+- [0113-flight-ordinary-development.explainer.md](../../llp/0113-flight-ordinary-development.explainer.md)
+- [0115-flight-ordinary-warning-replay.explainer.md](../../llp/0115-flight-ordinary-warning-replay.explainer.md)
+- [0116-flight-ordinary-replay-profiling.explainer.md](../../llp/0116-flight-ordinary-replay-profiling.explainer.md)
+- [0117-flight-mixed-collections.explainer.md](../../llp/0117-flight-mixed-collections.explainer.md)
+- [0118-flight-ordinary-async-diagnostic.explainer.md](../../llp/0118-flight-ordinary-async-diagnostic.explainer.md)
+- [0120-flight-split-writable.explainer.md](../../llp/0120-flight-split-writable.explainer.md)
+- [0121-flight-split-late-debug.explainer.md](../../llp/0121-flight-split-late-debug.explainer.md)
+- [0123-flight-split-halt-detachment.explainer.md](../../llp/0123-flight-split-halt-detachment.explainer.md)
+- [0125-flight-collection-order-witness.explainer.md](../../llp/0125-flight-collection-order-witness.explainer.md)
+- [0126-flight-iterator-producer.explainer.md](../../llp/0126-flight-iterator-producer.explainer.md)
+- [0127-flight-iterator-blob-return.explainer.md](../../llp/0127-flight-iterator-blob-return.explainer.md)
+- [0128-flight-iterator-blob-yields.explainer.md](../../llp/0128-flight-iterator-blob-yields.explainer.md)
+- [0129-flight-byte-iterator-product.explainer.md](../../llp/0129-flight-byte-iterator-product.explainer.md)
+- [0131-flight-sync-self-iterator.explainer.md](../../llp/0131-flight-sync-self-iterator.explainer.md)
+- [0132-flight-sync-distinct-iterable.explainer.md](../../llp/0132-flight-sync-distinct-iterable.explainer.md)
+- [0133-flight-date-symbol.explainer.md](../../llp/0133-flight-date-symbol.explainer.md)
+- [0134-flight-producer-word-certificate.explainer.md](../../llp/0134-flight-producer-word-certificate.explainer.md)
+- [0136-flight-rejecting-x-flush.explainer.md](../../llp/0136-flight-rejecting-x-flush.explainer.md)
+- [0138-flight-late-pipe-owed-item.explainer.md](../../llp/0138-flight-late-pipe-owed-item.explainer.md)
+- [0139-flight-rejecting-x-induction.explainer.md](../../llp/0139-flight-rejecting-x-induction.explainer.md)
+- [0140-flight-rejecting-x-receipt.explainer.md](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
+- [0143-flight-iterator-hints.explainer.md](../../llp/0143-flight-iterator-hints.explainer.md)
+- [0144-flight-generator-hints.explainer.md](../../llp/0144-flight-generator-hints.explainer.md)
+- [0145-flight-iterator-scalar-return.explainer.md](../../llp/0145-flight-iterator-scalar-return.explainer.md)
+- [0146-flight-publication-block.explainer.md](../../llp/0146-flight-publication-block.explainer.md)
+- [0147-flight-iterator-record-return.explainer.md](../../llp/0147-flight-iterator-record-return.explainer.md)
+- [0148-flight-iterator-long-text-return.explainer.md](../../llp/0148-flight-iterator-long-text-return.explainer.md)
+- [0149-flight-iterator-record-long-fields.explainer.md](../../llp/0149-flight-iterator-record-long-fields.explainer.md)
+- [0150-flight-iterator-record-yield.explainer.md](../../llp/0150-flight-iterator-record-yield.explainer.md)
+- [0151-flight-iterator-record-yields.explainer.md](../../llp/0151-flight-iterator-record-yields.explainer.md)
+- [0152-flight-iterator-record-yields-scalar-return.explainer.md](../../llp/0152-flight-iterator-record-yields-scalar-return.explainer.md)
+- [0153-flight-iterator-record-yields-record-return.explainer.md](../../llp/0153-flight-iterator-record-yields-record-return.explainer.md)
+- [0154-flight-iterator-record-yields-long-text-return.explainer.md](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md)
+- [0155-flight-iterator-surplus-next.explainer.md](../../llp/0155-flight-iterator-surplus-next.explainer.md)
+- [0159-flight-blob-root-fields.explainer.md](../../llp/0159-flight-blob-root-fields.explainer.md)
+- [0161-flight-chunk-callback-delivery.explainer.md](../../llp/0161-flight-chunk-callback-delivery.explainer.md)
+- [0162-flight-final-tree-lift.explainer.md](../../llp/0162-flight-final-tree-lift.explainer.md)
+- [0163-flight-stream-ready-successors.explainer.md](../../llp/0163-flight-stream-ready-successors.explainer.md)
+- [0176-flight-surplus-client-refinement.explainer.md](../../llp/0176-flight-surplus-client-refinement.explainer.md)
+- [0180-flight-empty-placement.explainer.md](../../llp/0180-flight-empty-placement.explainer.md)
+- [0192-flight-capture-family-bound.explainer.md](../../llp/0192-flight-capture-family-bound.explainer.md)
+- [FlightHintResplit.tla](../../tree/l4/flight-wire/FlightHintResplit.tla)
+- [FlightIteratorReturn.tla](../../tree/l4/flight-wire/FlightIteratorReturn.tla)
+- [FlightPublicationBlock.tla](../../tree/l4/flight-wire/FlightPublicationBlock.tla)
+- [FlightPublicationBlocks.tla](../../tree/l4/flight-wire/FlightPublicationBlocks.tla)
+- [FlightRecordReturnCertificate.tla](../../tree/l4/flight-wire/FlightRecordReturnCertificate.tla)
+- [FlightRecordReturnDemand.tla](../../tree/l4/flight-wire/FlightRecordReturnDemand.tla)
+- [FlightRecordReturnSplitCertificate.tla](../../tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla)
+- [FlightRecordReturnSplitInduction.tla](../../tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla)
+- [FlightRecordReturnSplitRelation.tla](../../tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla)
+- [FlightReturnCertificate.tla](../../tree/l4/flight-wire/FlightReturnCertificate.tla)
+- [FlightReturnDemand.tla](../../tree/l4/flight-wire/FlightReturnDemand.tla)
+- [FlightReturnSplitCertificate.tla](../../tree/l4/flight-wire/FlightReturnSplitCertificate.tla)
+- [FlightReturnSplitRelation.tla](../../tree/l4/flight-wire/FlightReturnSplitRelation.tla)
+- [FlightSurplusNextInduction.tla](../../tree/l4/flight-wire/FlightSurplusNextInduction.tla)
+- [FlightSurplusRecordRelation.tla](../../tree/l4/flight-wire/FlightSurplusRecordRelation.tla)
+- [FlightSurplusWordRelation.tla](../../tree/l4/flight-wire/FlightSurplusWordRelation.tla)
+
+</details>

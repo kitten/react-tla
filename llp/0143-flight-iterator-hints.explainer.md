@@ -16,7 +16,7 @@ Prove one reusable source-only composition at React
 site of [LLP 0142](0142-flight-ordinary-hints.explainer.md) and put it
 beside one successful single-shot async iterator of
 [LLP 0126](0126-flight-iterator-producer.explainer.md), whose yields
-are text. Each yield is a regular header and content pair. B2 proves
+are text. Each yield is a regular header and content pair. B2 describes
 that the base input without hints is an LLP 0126 certificate. B3–B7
 derive the hint path, framing of hint rows beside text pairs, queue
 order and priority, word erasure and close from the flush cut of
@@ -336,7 +336,7 @@ nothing else. In this family:
    in the same order, in both splits. The run of `R` adds only the
    hint rows, each a call of the host dispatcher (LLP 0142 B6).
 
-The proof does not assume equal parser states. Between slices the row
+The source explanation does not assume equal parser states. Between slices the row
 state of the client can differ: in the run of `R` it can be inside a
 hint row, and in the re-split it can hold the ID digit `b`. Neither
 state is visible to the response or the consumer, and item 4 is a
@@ -382,7 +382,7 @@ many host results the flush takes and where its first `false` can
 fall. So it changes which regular rows each flush submits. A text
 pair is one entry, so that applies to the whole pair. LLP 0126 B3
 certifies its observation for every partition of the full FIFO word,
-so the proof needs only that `w0` is that word. The model shows a run
+so the source explanation needs only that `w0` is that word. The model shows a run
 in which some regular entry is write-bearing in the flush of `R` and
 not in the same flush with the hint rows erased, or the reverse (B8).
 
@@ -685,7 +685,8 @@ moved byte, and the control `NaiveSameLog` shows that deleting the
 hint bytes alone changes the completions of some slice. Four mutants
 break one property each.
 
-The proof is B2–B8. A pass shows only that the finite profiles satisfy
+B2–B8 explain the source behavior. Checked credit is limited to
+[R-109](../docs/support/rulings.md#r-109), for the hint flush and re-split configurations. The every-size extension remains open. A pass shows only that the finite profiles satisfy
 the rules.
 
 ## Rulings

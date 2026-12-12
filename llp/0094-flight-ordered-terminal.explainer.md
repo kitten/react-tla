@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 An independent supplement to [LLP 0093 B11](0093-flight-wire.explainer.md#b11-committed-paths-and-object-stream-prefixes-refine-a-fixed-acyclic-graph).
 It separates wire receipt, value readiness, stream publication, and consumer
 observation. It proves a conditional decoder correspondence for successful
@@ -279,7 +283,7 @@ completion it resets the row state before parsing the following bytes,
 so embedded delimiters in the payload do not affect framing. Independent
 input storage, and the copy when parsing must continue in the same
 buffer, allow the controller to take ownership without affecting this
-induction. This proves preservation of the concatenated publication
+induction. This explains preservation of the concatenated publication
 word for every partition in scope, not preservation of publication
 times. Terminals cannot overtake bytes in this grammar.
 

@@ -5,8 +5,9 @@
 \* its last byte, except a length row with an empty body, which completes
 \* at the next byte that the client parses, in whatever slice that byte is.
 \* An empty slice parses nothing. Bytes are abstract: a row is a run of
-\* bytes, a regular row has RLen bytes and a hint row HLen bytes. A pass
-\* covers only the finite profiles. The proof is LLP 0143 B6.
+\* bytes, a regular row has RLen bytes and a hint row HLen bytes.
+\* ResplitSameLog and its companion invariants are checked for the .cfg word.
+\* LLP 0143 B6 gives source guidance. R-109 records the checked bound.
 EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS

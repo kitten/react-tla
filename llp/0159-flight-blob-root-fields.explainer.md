@@ -11,7 +11,7 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-[LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) proves
+[LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) describes
 benign public Blob leaves in the successful outcomes of the iterator
 fields of the mixed root. Its B10 names Blob leaves outside iterator
 outcomes as open, with a Blob token in the induction of
@@ -1677,7 +1677,7 @@ Under U1–U4 these claims hold.
    every controller (B6). A blocked list `L` has one listener, the
    reference of its holder, so the delivery of `L` is the release of
    claim 5 for the use of `L` in its holder.
-   [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md) proves
+   [LLP 0161](0161-flight-chunk-callback-delivery.explainer.md) describes
    the count, argument and order of the calls of program functions.
 7. **Once only.** The parse of `H` reads each marker once, so
    `getOutlinedModel` runs once for each use. The mapper runs once:
@@ -2488,7 +2488,7 @@ first missing premise.
   client decode under every cut.
 - **Negative zero, NaN, the infinities, BigInt and the other leaves of
   LLP 0107, and Dates.** The walk step of their encodings (4061) and
-  their charges. This section proves the scalar step only for the
+  their charges. This section describes the scalar step only for the
   short scalars. B22 admits negative zero, `NaN` and the infinities at
   the value positions, and B23 admits `NaN` and the infinities as Map
   keys and Set members. B24 admits BigInt values at the value
@@ -4472,7 +4472,7 @@ pair or introduces a tag or row. The text of each marker is the
 producer's ISO text of `t` at that slot, which DS fixes across the
 compared walks. Measure pressure on the actual rows.
 
-This proves all combinations of slots of one Date:
+This explains all combinations of slots of one Date:
 
 1. two or more nested slots, in one row or in different rows,
    including the values of one Map or of different Maps;

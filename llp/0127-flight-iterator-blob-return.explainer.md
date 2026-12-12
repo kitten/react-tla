@@ -255,4 +255,4 @@ archive. Seal that archive, the scoped pinned React source, check
 logs and the verified LLP 0126 storage-audit evidence manifest
 (SHA256SUMS digest
 `d45c5e8ed95be68555777af5f5955fec9e484f45772a5a64e088b2b9ed6ca77b`).
-No runtime, wire, boundary or model probes are part of this proof.
+No runtime, wire, boundary or model probes are part of this source explanation.

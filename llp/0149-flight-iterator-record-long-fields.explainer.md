@@ -506,7 +506,7 @@ array. React uses those chunks directly.
    optionally 4 supplies its exact string and writer 2 supplies the
    ordered recipe. Neither definition nor writer fills ordinal two.
    At C the terminal cell gets its recipe and any reserved surplus gets
-   the empty done recipe. B4 proves that initializing the terminal
+   the empty done recipe. B4 describes that initializing the terminal
    recipe can resolve writer 2 and substitute all referenced text
    synchronously. This holds for distinct and equal strings because the
    ordered references remain separate even in the equal profile. A
@@ -601,8 +601,8 @@ observation of `r`.
 
 The original profiles of B9 are in
 [`scripts/check-flight-publication-block.sh`](../scripts/check-flight-publication-block.sh). The model omits row content, IDs, the text, the client cells
-and the dispatcher. The proof is B2–B8. A pass shows only that the
-finite profiles satisfy the rules. B11–B12 add the finite transport and
+and the dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
+B11–B12, for the finite transport, demand and service checks. The every-size extension remains open. B11–B12 add the finite transport and
 row-boundary checks described in the
 [Q69 runbook](../docs/support/flight-long-fields-return-bound.md).
 B13 is a separate bounded check with [callback evidence](../docs/support/flight-long-fields-callback-evidence.md).

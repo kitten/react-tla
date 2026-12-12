@@ -1,10 +1,7 @@
 ------------------- MODULE FlightRecordReturnSplitRelation -------------------
-\* LLP 0153 B13: the concrete state relation SRel of SplitSpec. The proof
-\* that DInit satisfies SRel, that every SplitNext step keeps it, and that
-\* each step maps under QS to an SNext step or a stutter is the case analysis
-\* of LLP 0153 B13, for every admitted profile. This module only states SRel
-\* so that a finite run can check it on the reachable states of SplitSpec
-\* beside QSRefines. A pass is a bounded check, not the proof.
+\* LLP 0153 B13 explains the proposed relation and step mapping.
+\* The cfg checks SRel on reachable SplitSpec states of the two-item profile.
+\* R-109 records the checked bound. The general mapping remains open.
 EXTENDS FlightRecordReturnSplitDemand
 
 \* A block is one hint chunk or the chunks of one regular entry. A word of
@@ -50,7 +47,7 @@ SRelClient ==
   /\ (wst = "none") = (Len(dec) < Writer)
 
 (* The concrete state relation: the transport, the read point and the
-   client clauses that the proof of QSRefines uses.
+   client clauses that the source explanation for QSRefines uses.
    @ref LLP 0153#b13
    @ref LLP 0154#b11 *)
 SRel == SRelTransport /\ SRelRead /\ SRelClient

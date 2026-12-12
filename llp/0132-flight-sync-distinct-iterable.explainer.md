@@ -267,7 +267,7 @@ order, scalar data and the alias partition in both directions.
 ## Model
 
 The finite walk, reservation accounting, byte-framing composition,
-local patch proof and native cursor induction are a source explanation.
+local patch argument and native cursor induction are a source explanation.
 There is no Q60 cutoff for that broader source claim.
 
 [LLP 0131 B6](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)

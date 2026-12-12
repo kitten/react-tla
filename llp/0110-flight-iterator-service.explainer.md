@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Lift the successful single-shot iterator of
 [LLP 0103](0103-flight-sequence-bridge.explainer.md) to a finite
 number of items and a finite acyclic family of certified writers.
@@ -103,7 +107,7 @@ The pump selects `x` for the self-iterator, queues start before the
 handle escapes, and, by induction on successful producer steps,
 runs the item emission path before requesting the next step. Done
 queues C with no payload for undefined, or an outlined return
-reference otherwise. This proves the intended per-handle roles for
+reference otherwise. This explains the intended per-handle roles for
 admitted emissions, not the placement or kind of every auxiliary
 writer. An eligible word must implement those roles exactly once and
 have no subsequent same-handle item or terminal. In particular, a

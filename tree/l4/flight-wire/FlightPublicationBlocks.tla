@@ -8,9 +8,9 @@
 \* user code between its pushes; each entry outside the blocks is pushed by
 \* its own job. A later block can be pushed while an earlier one is still
 \* queued. YieldRefines maps this state to the producer and decoder state of
-\* FlightYieldCertificate (LLP 0151 B11). A pass covers only the finite
-\* profiles. It is not the proof for every number of blocks or every block
-\* length; the proof is LLP 0151.
+\* FlightYieldCertificate (LLP 0151 B11).
+\* YieldRefines and block invariants are checked for the fixed four-item word.
+\* LLP 0151 gives source guidance. R-109 records the checked bound. The general block count and length claims remain open.
 EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 
 \* Entries 1 and 2 are the start row and the root model row. Item a has one

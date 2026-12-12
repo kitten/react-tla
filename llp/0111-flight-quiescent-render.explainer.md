@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Discharge the renderer implication in
 [LLP 0093](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)
 for an independently checkable class of renderers. Do not infer that
@@ -94,8 +98,8 @@ equality. Operations preserve the relation, so a conditional takes the
 same branch and a traversal has corresponding operands and the same
 number and order of evaluations. By the induction hypothesis their
 child trees agree. Node construction gives equal observations at the
-parent. This proves equality of independently derived trees without
-using final-tree equality as a premise. The proof with separate
+parent. This explains equality of independently derived trees without
+using final-tree equality as a premise. The source explanation with separate
 commit correspondence transfers that equality to the selected
 quiescent host observation.
 

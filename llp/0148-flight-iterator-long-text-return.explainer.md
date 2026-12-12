@@ -643,8 +643,8 @@ rest of the block queued, in finite byte profiles of the model. They
 do not show that an admitted run reaches either cut (B6).
 
 The model omits row content, IDs, the text, the client cells and the
-dispatcher. It does not model B2. The proof is B2–B9. A pass shows only
-that the finite profiles satisfy the rules.
+dispatcher. It does not model B2. B2–B9 explain the source behavior. Checked credit is limited to
+B12 and B13, for the bounded controller and slicing checks. The every-size extension remains open.
 
 ## Rulings
 

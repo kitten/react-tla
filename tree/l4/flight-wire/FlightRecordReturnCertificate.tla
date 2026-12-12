@@ -8,8 +8,9 @@
 \* to U. The client keeps the writer chunk and the return definition chunks.
 \* Only the terminal cell reads chunk U, and chunk U reads the definitions,
 \* when the terminal cell initializes; that makes one new object. Here
-\* `closed` is the server completion, as in FlightReturnCertificate. A pass
-\* covers only the finite profiles. The proof is LLP 0153.
+\* `closed` is the server completion, as in FlightReturnCertificate.
+\* QDoneCell and QTerminates are checked at the two four-item profiles.
+\* LLP 0153 and LLP 0154 gives source guidance. R-109 records the checked bound.
 \* With RetText, r is a long text string of LLP 0154 instead: no dedupe entry,
 \* one text pair at U + 1, the writer row at U refers to it, and the terminal
 \* value is that text, so no object is made.

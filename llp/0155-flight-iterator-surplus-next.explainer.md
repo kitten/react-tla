@@ -11,7 +11,7 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-[LLP 0126](0126-flight-iterator-producer.explainer.md) B4 proves the
+[LLP 0126](0126-flight-iterator-producer.explainer.md) B4 describes the
 successful surplus law of a single-shot iterator: reserved extras get
 done with `undefined` at `C`, and later extras take the fast path.
 [LLPs 0145](0145-flight-iterator-scalar-return.explainer.md),
@@ -34,22 +34,20 @@ bounded abstract model of the controller and its reader as finite
 evidence. B11 composes a client over the dispatched rows with the
 producer models of LLPs 0151, 0152 and 0153, and checks a refinement
 to the B10 model with calls past `M + 1`. B12 adds the text writer of
-LLP 0154 as its own writer kind and composition, and proves by
-induction on the composition, for every admitted profile, that the
-record and text compositions refine the B10 model. B13 proves the
+LLP 0154 as its own writer kind and composition, and explains the proposed induction from the record and text
+compositions to the B10 model. The refinement at every size remains open. B13 describes the
 safety laws of the B10 model by checked induction for every size, and
 carries them through that refinement to the record compositions with
 `p ≥ 1` and the text compositions. The demand and split models of
 LLPs 0151 and 0153 stay bounded through `M + 1` (B9). B14 projects the
 record and text compositions onto the split certificate of LLP 0153
-B11, which has no call past `M + 1`. That projection is a safety
-refinement for every admitted profile. Under four fairness obligations
+B11, which has no call past `M + 1`. The safety refinement for every admitted profile remains open. Under four fairness obligations
 and a program of at least `M + 1` calls, its image reaches
 `STerminates` of LLP 0153 B11 for every admitted profile, by hand
 explanation. B15 describes the open claim for the same compositions and every admitted
 profile, that a finite owed program of calls and attachments completes,
 surplus calls and their sites included, under per-obligation fairness.
-It claims no callback delivery. B16 proves row dispatch safety,
+It claims no callback delivery. B16 describes row dispatch safety,
 transport progress and the same owed completion for the yield and
 plain-writer compositions of B11, for every admitted profile, with no
 split projection. B17 projects the plain-writer composition onto the
@@ -723,8 +721,7 @@ references (`SurplusRelation` of B12, record return). Five witness
 mutants for each composition.
 
 **Limits.** This is a check of finite profiles: one or two items,
-four calls, one hint call. It is not a proof for every word, and not a
-Q60 bound. The bounded clients of `FlightYieldDemand` and of the
+four calls, one hint call. The every-word claim and a Q60 cutoff remain open. The bounded clients of `FlightYieldDemand` and of the
 demand and split models of LLP 0153 are replaced, not refined to
 `FlightSurplusNext`. Their certificate refinements stay bounded
 through `M + 1`, and LLP 0151 B12–B13 and LLP 0153 B11–B14 are not
@@ -926,12 +923,12 @@ claim. B13 gives it.
 
 **What the induction gives and does not give.** Every invariant of
 `FlightSurplusNext` at given constants holds on the image of the
-composition at the same constants. This section proves no law of B10.
-B13 proves the safety laws of B10 for every `M` and `K` and carries
+composition at the same constants. This section describes no law of B10.
+B13 describes the safety laws of B10 for every `M` and `K` and carries
 them to the compositions through this refinement. For the pinned
 source, B2–B7 give these laws in prose. The induction covers only the
 compositions over `FlightRecordReturnDemand`, where R1 and R2 of
-LLP 0153 B13 are proved. B16 gives the same induction for
+LLP 0153 B13 are described. B16 gives the same induction for
 `FlightSurplusYield` and `FlightSurplusReturn`. A record return with `p = 0` (LLP 0153 B1)
 is excluded by the `ASSUME` `RetP ≥ 1`. Its terminal would read only
 `U`, and the record kind of B10 reads `{U, rdef}`. B2–B7 still cover
@@ -1211,7 +1208,7 @@ This carries, for every such profile and safety only:
   `qbuf`.
 
 **What it does not carry.** `ExcludeWitness` is not a law, and the
-witnesses stay finite checks. B16 proves the refinement of
+witnesses stay finite checks. B16 describes the refinement of
 `FlightSurplusYield` and `FlightSurplusReturn` and carries the laws to
 them in the same way. A record return with `p = 0` is not an
 admitted profile of the record composition. The bounded clients of
@@ -1249,7 +1246,7 @@ alternate profile).
 Deleting cells can change cursor position, the close latch boundary
 and whether a wake is current or already advanced. No projection was
 established that retains those relations and preserves both object and
-ordinal witnesses. The proof below instead checks the invariant at
+ordinal witnesses. The source explanation below instead checks the invariant at
 arbitrary size using the pinned tla-ts TLAPS checker.
 
 **Checked proof.** `FlightSurplusNextProof` states the induction as a
@@ -1345,9 +1342,9 @@ mapping, in `PInit` and after each `PNext` step. So `pv` is a function
 of the other variables. It adds no state and constrains no step: each
 check has the distinct-state count of its composition at the same
 constants. It only lets the checker compute the mapping once a state.
-The proof below is about `CSpec`, with `pv` replaced by `PVal`.
+The following explanation concerns `CSpec`, with `pv` replaced by `PVal`.
 
-**Claim (safety projection).** Fix an admitted profile of
+**Open every-size safety claim.** Fix an admitted profile of
 `FlightSurplusRecordReturn` (`RetText` false, `RetP ≥ 1`) or of
 `FlightSurplusTextReturn` (`RetText`, `RetP = 1`), with any `Calls`.
 Under `PS`, `CInit` maps to a state of `QInit` of the certificate, and
@@ -1355,12 +1352,12 @@ each `CNext` step from a reachable state maps to an `SNext` step or to
 a step that changes no certificate variable. By induction on the
 length of a behaviour, every behaviour of `CSpec` maps to a behaviour
 of `SSpec`. This is `SplitRefines` for every admitted profile. LLP 0153
-B12 proves the five split invariants and `SListenerLaw` of `SSpec` for
+B12 describes the five split invariants and `SListenerLaw` of `SSpec` for
 every admitted profile, so `SplitLaws` and `SplitListener` hold on
 every behaviour of the composition.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses these facts
-about reachable states of the composition, each proved earlier for
+about reachable states of the composition, each described earlier for
 every admitted profile: `Z` of B12 (R1, R2 and C1–C6); the B10 laws
 on the mapped state (B13, through the refinement of B12); and the
 layout lemmas L1, L2 and L5 of LLP 0153 B13.
@@ -1467,22 +1464,21 @@ Without it a wake can last forever, and no later row is read: the
 control drops it and `SplitTerminates` fails with a behaviour that
 stays in the wake of a record cell.
 
-**Claim (liveness projection).** Fix an admitted profile, as in the
+**Open every-size liveness claim.** Fix an admitted profile, as in the
 safety claim, with `Calls ≥ NItems + 1`. Then every behaviour of
 `PFairSpec` satisfies `SplitTerminates`.
 
-The proof is a hand argument, not TLAPS. It uses the method of
+The prose explanation uses the method of
 LLP 0153 B14: a measure in `Nat` that no step increases and that each
 step of a named set of fair actions decreases, with one action of the
 set enabled in each state that is not the goal. It uses the safety
 claim above, `Z` of B12, the B10 laws on the mapped state (B13, through
-the refinement of B12), and C1–C5 of LLP 0153 B14 part b. It uses no
-finite check as a premise. In this section `Idle` is `SC!Idle` of the
+the refinement of B12), and C1–C5 of LLP 0153 B14 part b. The every-size liveness claim remains open. In this section `Idle` is `SC!Idle` of the
 client, and `fl = "idle"` is the `Idle` of the transport in LLP 0153
 B14. The `pv` variable is replaced by `PVal`, as in the safety claim.
 
 Each fairness conjunct of `PFairSpec` names a step of the composition,
-so `ENABLED` is read in the composition only. The proof does not read
+so `ENABLED` is read in the composition only. The explanation does not read
 `ENABLED` of a certificate action, so it does not depend on the
 `ENABLED` reading of LLP 0153 B14. It does not show that the image
 satisfies `STransport`, `SCalls` or `SHandlers` of the certificate (the
@@ -1585,7 +1581,7 @@ them.
 **The premise `Calls ≥ NItems + 1`.** With `Calls ≤ NItems`, every
 state has `Len(qsites) ≤ Calls < NItems + 1`, so the image never has
 `ri = NItems + 1`, and `SplitTerminates` fails on every behaviour. The
-proof needs no premise on surplus calls, and it gives no claim about
+explanation needs no premise on surplus calls, and it gives no claim about
 them: none is owed, and none needs to run. K3 shows only that the
 close loop writes each reserved extra. It does not show that a surplus
 call is made, or that a `then` on a surplus site runs. This section
@@ -1640,9 +1636,9 @@ the constants other than `Calls` were the committed ones.
 program makes at most one surplus call. So at most one extra is
 reserved, the close loop runs at most one turn, and no call runs
 inside a loop wake. The checks have one record item and one profile
-of each writer, with `RetP = 1` and no text item. They are regressions of the proofs, not a premise of them.
+of each writer, with `RetP = 1` and no text item. They are regressions at the stated bounds. The general claim remains open.
 
-**Limits.** The safety claim covers the record compositions with
+**Scope of the open claim.** The safety claim concerns the record compositions with
 `p ≥ 1` and the text compositions only, for every admitted profile.
 The liveness claim covers the same compositions, for every admitted
 profile with `Calls ≥ NItems + 1`, under the four obligations. Both
@@ -1703,7 +1699,7 @@ makes an initialized chunk at the call (B4). A text item cell settles
 at its row, and another cell at its write with a listener or at a
 `then` after its write (B10).
 
-**Claim (owed completion).** Fix an admitted profile, as in B14, and
+**Open every-size owed-completion claim.** Fix an admitted profile, as in B14, and
 an owed program. Every behaviour of `OFairSpec` satisfies `OwedCalls`:
 eventually `Len(qsites) ≥ NeedCalls`. It satisfies `OwedThens`: for
 each `k` in `NeedThens`, eventually call `k` is made and its site is
@@ -1711,7 +1707,7 @@ settled. Both are stable. Stability comes only from the hand argument
 (K4 and K5 below). The checked properties are `◇` forms and do not
 check it.
 
-The proof is a hand argument, not TLAPS. It uses the method of B14
+The prose explanation uses the method of B14
 and these steps of B14 as they stand.
 
 - **K0–K3 need no call or attachment obligation.** K0 is about the
@@ -1790,7 +1786,7 @@ from this model.
 **Premises.** `NeedCalls ≤ Calls`: with `NeedCalls > Calls`, every
 state has `Len(qsites) ≤ Calls < NeedCalls`, so `OwedCalls` fails on
 every behaviour. `NeedThens ⊆ 1 … NeedCalls`: a `then` on a call that
-is not owed can stay disabled forever. The proof needs both, and no
+is not owed can stay disabled forever. The explanation needs both, and no
 premise on a call or `then` that is not owed. It does not need
 `NeedCalls ≥ NItems + 1`. With `NeedCalls ≥ NItems + 1` and
 `1 … NItems + 1 ⊆ NeedThens`, K4 and K5 above give the conclusions of
@@ -1824,9 +1820,9 @@ both writers.
 **Limits of the checks.** One item and three calls give one surplus
 call. So at most one extra is reserved, the close loop runs at most
 one turn, and no call runs inside a loop wake. The checks are
-regressions of the proof, not a premise of it.
+finite checks. The general claim remains open.
 
-**Limits.** The claim covers the record compositions with `p ≥ 1` and
+**Scope of the open claim.** The claim concerns the record compositions with `p ≥ 1` and
 the text compositions, for every admitted profile and every owed
 program with the two premises, under the four obligations of
 `OFairSpec`. It is a prose argument, not TLAPS, and not a Q60 bound. That
@@ -2022,7 +2018,7 @@ call bound `K`: `NeedCalls ≤ K` and `NeedThens ⊆ 1 … NeedCalls`.
 is `CSpec` with the transport obligation, the controller obligation
 and the call and attachment obligations of B15.
 
-**Claim (owed completion).** Fix an admitted profile of either
+**Open every-size owed-completion claim.** Fix an admitted profile of either
 composition and an owed program. Every behaviour of `OFairSpec`
 satisfies `OwedCalls` and `OwedThens`, with **settled** as in B15. Both
 are stable. As in B15, stability comes only from the hand argument.
@@ -2090,9 +2086,9 @@ writers.
 surplus call, at most one extra and at most one turn of the close loop.
 Z′ is checked on the reachable states of these two profiles only. No
 one-step check from arbitrary states of Z′ was run. The checks are
-regressions of the proof, not a premise of it.
+finite checks. The general claim remains open.
 
-**Limits.** The claims cover `FlightSurplusYield` and
+**Scope of the open claims.** The claims concern `FlightSurplusYield` and
 `FlightSurplusReturn` for every admitted profile, under the four
 obligations above. They are prose arguments, not TLAPS, and not a Q60
 bound. They give no callback, no fairness of an image and no claim
@@ -2146,18 +2142,18 @@ composition to a state of the split certificate.
 each check has the distinct-state count of `FlightSurplusReturn` at the
 same constants.
 
-**Claim (safety projection).** Fix an admitted profile. Under `PR`,
+**Open every-size safety claim.** Fix an admitted profile. Under `PR`,
 `CInit` maps to a state of `RInit` of the certificate, and each `CNext`
 step from a reachable state maps to an `SNext` step or to a step that
 changes no certificate variable. So every behaviour of `CSpec` maps to a
 behaviour of `SSpec`. This is `SplitRefines` for every admitted profile.
-LLP 0152 B12 proves the five split invariants and `SListenerLaw` of
+LLP 0152 B12 describes the five split invariants and `SListenerLaw` of
 `SSpec` for every admitted profile, so `SplitLaws` and `SplitListener`
 hold on every behaviour of the composition. A step that changes no
 certificate variable keeps `cells` and `tc`, so it meets `ListenerStep`.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses these facts about
-reachable states of the composition, each proved for every admitted
+reachable states of the composition, each proposed for every admitted
 profile: `Z′` of B16 (R1⁻, R2 and C1–C6), the B10 laws on the mapped
 state (B13, through the refinement of B16 step 1), and the layout
 lemmas of B16 for the plain word.
@@ -2240,13 +2236,13 @@ call through the terminal ordinal. No surplus call and no `then` on a
 surplus site is owed. `SplitTerminates` is `STerminates` of LLP 0152
 B11 on the image.
 
-**Claim (liveness projection).** Fix an admitted profile with
+**Open every-size liveness claim.** Fix an admitted profile with
 `Calls ≥ NItems + 1`. Then every behaviour of `PFairSpec` satisfies
 `SplitTerminates`.
 
-The proof is a hand argument, not TLAPS. It uses the safety claim
+The prose explanation uses the safety claim
 above, `Z′` of B16, the B10 laws on the mapped state, and B16 steps 2
-and 3. It uses no finite check as a premise. Each fairness conjunct names a step of the composition, so `ENABLED`
+and 3. The every-size liveness claim remains open. Each fairness conjunct names a step of the composition, so `ENABLED`
 is read in the composition only, as in B14.
 
 - H0, **transport progress.** B16 step 2 gives, under the transport and
@@ -2281,11 +2277,11 @@ is read in the composition only, as in B14.
   LLP 0152 B7. So `SplitTerminates` holds.
 
 With `Calls ≤ NItems` the image never has `ri = NItems + 1`, and
-`SplitTerminates` fails on every behaviour, as in B14. The proof gives
+`SplitTerminates` fails on every behaviour, as in B14. The explanation gives
 no claim about surplus calls or a `then` on a surplus site. B16 gives
 their completion on the composition when they are owed.
 
-**No fairness of the image and no callback claim.** The proof does not
+**No fairness of the image and no callback claim.** The explanation does not
 show that the image satisfies `STransport`, `SCalls` or `SHandlers` of
 the certificate, and it uses none of them. A listener is a flag, as in
 LLP 0152 B11. The claim gives no callback call, count or order.
@@ -2329,9 +2325,9 @@ are not evidence for the committed archive. They are not part of
 calls give at most one surplus call, at most one extra and at most one
 turn of the close loop, and no call inside a loop wake. All runs have
 one record item and no text item. The checks are regressions
-of the proofs, not a premise of them.
+at the stated bounds. The general claim remains open.
 
-**Limits.** The claims cover `FlightSurplusReturn` for every admitted
+**Scope of the open claims.** The claims concern `FlightSurplusReturn` for every admitted
 profile, the liveness claim with `Calls ≥ NItems + 1` under the four
 obligations. They are prose arguments, not TLAPS, and not a Q60 bound. The
 liveness claim gives `STerminates` on the image only. It gives no
@@ -2421,7 +2417,7 @@ for the yield and plain-writer compositions, by prose argument. B17 maps
 the plain-writer composition to the split certificate of LLP 0152 B11
 for every admitted profile, and under the four obligations of B14 and
 `Calls ≥ NItems + 1` its image reaches `STerminates`. That is a hand
-proof of completion on the image only.
+explanation of completion on the image only. The general claim remains open.
 
 **Guarantee.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
@@ -2502,6 +2498,11 @@ the split certificate of LLP 0152 B11 and checks that projection and
 the completion of its image.
 
 ## Rulings
+
+[R-109](../docs/support/rulings.md#r-109) records the finite
+`SurplusInd` and `SafetyLaws` step checks. The broader composition
+and liveness arguments do not carry checked credit beyond their
+separately ruled profiles.
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. The Q62 coverage requirement is still unmet, with no

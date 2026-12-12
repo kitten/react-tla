@@ -324,7 +324,8 @@ B9 adds the bounded controller composition. The block model of LLP 0146 omits ro
 row of a record is one regular single entry, as for a scalar. Its
 profiles `two`, `two-wide` and `two-direct` run a block of two with a
 staged writer row, a writer row that fills the staged view and a
-direct writer row. The proof is B2–B7.
+direct writer row. B2–B7 explain the source behavior. Checked credit is limited to
+B9 and B10, for the bounded controller and slicing checks. The every-size extension remains open.
 
 ## Rulings
 

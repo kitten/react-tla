@@ -7,8 +7,12 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 This supplement to [LLP 0093](0093-flight-wire.explainer.md) and
-[LLP 0096](0096-flight-wire-collections.explainer.md) proves a binary leaf
+[LLP 0096](0096-flight-wire-collections.explainer.md) describes a binary leaf
 constructor step and its composition with the latter's acyclic collection
 fragment at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 The 19.3.1 checks are black-box evidence, not a release source explanation.
@@ -141,7 +145,7 @@ relation preserves and reflects native equality of binary keys and
 members. Apply LLP 0096's ordered-list constructor proof with this
 leaf relation to get the same iteration, identity and byte window
 at the Map key, Set member and ordinary paths. No comparison of
-view-to-backing edges is used in that proof.
+view-to-backing edges is used in that source explanation.
 
 ### Bounded sensitivity
 

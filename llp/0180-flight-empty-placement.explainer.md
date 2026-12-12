@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
 row for native ArrayBuffer, typed views and DataView has a second
 missing premise: "Prove role and later nonempty input for any
@@ -268,7 +272,7 @@ No producer row closes. Q62 is unchanged.
 
 ### B7: Direct ArrayBuffer items in successful async iterables
 
-Prose-only. No checker configuration names this rule. The proof and
+Prose-only. No checker configuration names this rule. The source explanation and
 source harness are checked separately.
 
 Scope: pinned main-only Node production, direct native ArrayBuffer items
@@ -311,7 +315,7 @@ The source harness executes selected pinned statement bodies after
 removing Flow syntax, with the runtime outside the slice supplied as
 explicit boundary operations. Its checks are executable correspondence
 controls under the preceding reduction, not a verified JS-to-TLA
-translator. The proof checks arbitrary append inputs, a later close
+translator. The source explanation checks arbitrary append inputs, a later close
 witness, and zero cursor advance. It uses shared nonrecursive
 operators called by BinaryItem, Close, PlacementRole and Iter.
 The direct proof import of the full modules is blocked by tla-ts 0.0.20

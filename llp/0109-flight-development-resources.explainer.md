@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Extend the resource argument in [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 to a conditional proof for ordinary development renders at
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The authored ordinary
@@ -51,7 +55,7 @@ across the request even when the endpoint they serve is not being read.
 For a certificate of *all emitted* words include an unwired destination
 too. An omitted reader does not establish EOF or framing for that word.
 
-The proof is about framing. To apply the ordinary result reduction,
+The source explanation is about framing. To apply the ordinary result reduction,
 also establish that ancillary work preserves the ordinary walk and
 installation interpretation and that demanded initialization succeeds.
 [LLP 0095](0095-flight-debug-sideband.explainer.md) needs complete valid
@@ -128,7 +132,9 @@ traces and does not assume that every completed word frames in order to
 derive its own certificate. It specifies required evidence, not a
 claim that the inventory has already been established.
 
-### Additive proof
+### Additive accounting argument
+
+<a id="additive-proof"></a>
 
 Let A be the size of the disjoint LLP 0107 ordinary token sets and let
 H be the maximum ordinary length field, or zero for none. For every
@@ -158,7 +164,7 @@ still needs a later nonempty input slice. Endpoint close supplies none.
 For the main-only development profile with profiling and ledgers off,
 LLP 0113 inventories the ordinary warning seeds, transitive diagnostic
 reservations and text bounds, and proves value isolation with default
-client console replay off. The proof uses a fixed host stack capture
+client console replay off. The source explanation uses a fixed host stack capture
 bound and excludes externally initiated diagnostic work. With console
 replay on, separate client noninterference and service are still needed.
 [LLP 0114](0114-flight-ordinary-profiling.explainer.md) adds inline
@@ -173,7 +179,7 @@ uniform correspondences. No release parity follows.
 ## Rulings
 
 Q1–Q61 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures. The environmental premise is a hypothesis for this proof, not
+and the counted failures. The environmental premise is a hypothesis for this source explanation, not
 a public exclusion, a new legal schedule condition, or a Q60 cutoff.
 The Q48 model bounds and profiles are in the configs only.
 

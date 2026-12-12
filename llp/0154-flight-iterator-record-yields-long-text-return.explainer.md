@@ -110,7 +110,7 @@ The reaction finds the entry done and the value not `undefined`, so it
 calls `outlineModel`
 (`Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`).
 The steps of LLP 0148 B4 follow in the same order. Only these facts of
-that proof depend on the state:
+that source explanation depend on the state:
 
 - **Shifted ID.** `outlineModel` creates the task with `keyPath` null
   and `implicitSlot` false

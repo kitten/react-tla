@@ -11,7 +11,7 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-[LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) proves
+[LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) describes
 delivered callbacks on successful iterator sites. Its B10 leaves out
 the root chunk, the Promise-result chunks and the collection chunks of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md). The lists of

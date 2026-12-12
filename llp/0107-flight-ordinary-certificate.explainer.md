@@ -118,7 +118,7 @@ legal schedules or its completed-pair quantifier.
 
 ## Invariants
 
-The proof uses the framing, writer and retention lemmas in LLP 0100
+The source explanation uses the framing, writer and retention lemmas in LLP 0100
 and the certified acyclic commit reduction in LLP 0105. It adds no checked TLA property. A bounded abstract check exercises the resource
 charges and queue obligations below, not the producer or decoder.
 
@@ -240,7 +240,7 @@ not traverse any patched alias slot. The patches can share source
 shells but cannot affect one another's source paths. External readers
 are not granted the local partial value. The last patch permits
 publication; with no patches the normal path publishes immediately.
-This proves the synchronous initialization premise for the next row
+This explains the synchronous initialization premise for the next row
 and eliminates the local parse/patch sequence as a finite expansion
 of an ordinary commit. It is not a cyclic authored graph argument,
 nor a general rule for blocked foreign chunks or lazy paths.
@@ -253,7 +253,7 @@ demand is absent at close. Full transport delivery alone is not the
 observation of each Promise outcome: the compared demand must be
 serviced, with normal successful settlements and no hidden external
 dependencies. No arbitrary scheduling fairness before those
-premises is inferred from the proof.
+premises is inferred from the source explanation.
 
 ### Ordinary main-only production resource profile
 
@@ -392,7 +392,7 @@ different enabled sites have disjoint destinations and only
 immutable shared inputs. Every completing concrete run has the
 authored normal form, including a bijection of admitted identities.
 Neither actual producer words nor concrete callbacks are swapped.
-The proof needs no enumeration of settlement permutations, visits
+The source explanation needs no enumeration of settlement permutations, visits
 or transport partitions. This separates shape-size from framing range
 for the representable LLP 0107 family: the symbolic commit squares
 cover arbitrary finite shapes without enumerating them, and the

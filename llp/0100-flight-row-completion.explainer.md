@@ -182,7 +182,7 @@ here makes an arbitrary ordinary root or Promise a direct ordinary
 length-row producer, or establishes a normal EOF theorem for a final
 direct empty value. In the replays, a same-ID stream terminal follows
 the empty direct item and the referring model follows the empty outlined
-definition. LLP 0099 proves that latter edge for its direct authored
+definition. LLP 0099 describes that latter edge for its direct authored
 Uint8Array root and Promise placements, not for every producer.
 
 ### Inductive graph composition
@@ -218,7 +218,7 @@ uncommitted required subgraph has a sink with ready prerequisites.
 Service it and repeat. With finite delivery, monotone one-shot commits
 and eventual service, this drains the demanded closure. Before delivery
 and service the rank alone says nothing about when data arrives. Neither
-the grammar nor the proof requires the caller to demand unrelated sites.
+the grammar nor the source explanation requires the caller to demand unrelated sites.
 
 The local Map and Set rule is LLP 0096's prefix induction with preservation
 and reflection of SameValueZero, including retained key/member allocations.
@@ -246,7 +246,7 @@ outline's constructor marker is not itself an identity certificate.
 Next, certify more producer role/installation obligations (especially
 direct result and final empty placements), then extend the ordered
 consumers with their lifecycle premises. Treat cycles and lazy migration
-using writer-before-read and listener/debt proofs from LLP 0093, not a
+using the writer-before-read and listener/debt arguments from LLP 0093, not a
 topological induction through live shell slots. General legal delivery
 and decoded convergence, module/reference/debug service, and final-tree
 correspondence remain separate closure work.

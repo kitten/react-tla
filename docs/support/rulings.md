@@ -1322,3 +1322,34 @@ there. The broader induction and liveness claims in LLP 0152 B12–B14,
 composition with arbitrary programs, and the optional renderer
 read-syntax lifts remain open. This ruling establishes no Q60 cutoff
 or Q62 pass.
+
+## R-109
+
+Plan 9 round 3, Q67–Q69. FINITE PUBLICATION, RE-SPLIT, RETURN AND
+SURPLUS CHECKS. The checked bounds are the configurations linked
+below, including their full constants, configured properties and
+fairness assumptions. Each configuration was rerun on Everystate
+0.4.7. State counts are distinct states. The two scalar split
+configurations already ruled in R-108 were also rerun and reproduced
+14,933 and 13,748 states.
+
+| Configurations | Checked properties and profile | States |
+| --- | --- | ---: |
+| [Hint flush](../../tree/l4/flight-wire/FlightIteratorHintsFlush.cfg), [alternate](../../tree/l4/flight-wire/FlightIteratorHintsFlush.alt.cfg) | `Refines`, `Completes`, pair atomicity and the configured hint-erasure, FIFO and close checks. Four calls and five entries under pressure, or three calls and four entries with acceptance. | 795 / 145 |
+| [Generator hint gap](../../scripts/FlightIteratorHintsFlush.gap.cfg) | The primary hint flush profile with two generator-gap calls. The same configured invariants, `Refines` and `Completes` are checked. | 795 |
+| [Hint re-split](../../tree/l4/flight-wire/FlightHintResplit.cfg) | `ResplitPartition`, `ResplitSameLog`, `ResplitMinimal`, `RowsOnce`. Three regular rows, two empty length rows and two hints, with abstract two-byte row lengths. | 5,120 |
+| [Scalar writer and terminal](../../tree/l4/flight-wire/FlightIteratorReturn.cfg) | `WriterWithDone` and `WriterBeforeDone`. Six regular entries and four hint calls with one repeat under pressure. | 982 |
+| [One publication block](../../tree/l4/flight-wire/FlightPublicationBlock.cfg), [alternate](../../tree/l4/flight-wire/FlightPublicationBlock.alt.cfg) | `BlockWhole`, `InteriorPressure`, `BlockNoClose`, `OwnerAfterDefs`. Block at entries 4–6 in words with six or eight regular entries. | 682 / 2,255 |
+| [Multiple publication blocks](../../tree/l4/flight-wire/FlightPublicationBlocks.cfg) | `YieldRefines` and the configured block and certificate invariants. Four items with record sites 202 and 401. | 4,248 |
+| [Scalar return certificate](../../tree/l4/flight-wire/FlightReturnCertificate.cfg), [demand](../../tree/l4/flight-wire/FlightReturnDemand.cfg) | `RTerminates` and the return invariants for four items with record sites 202 and 401. `RetRefines` and the configured writer and close invariants for two items, record site 101 and three calls. | 2,445 / 4,241 |
+| [Record return certificate](../../tree/l4/flight-wire/FlightRecordReturnCertificate.cfg), [text alternate](../../tree/l4/flight-wire/FlightRecordReturnCertificate.alt.cfg) | `QTerminates` and the return invariants. Four items with record sites 202 and 401, and either a two-definition record return or a one-definition text return. | 3,132 / 2,765 |
+| [Record return demand](../../tree/l4/flight-wire/FlightRecordReturnDemand.cfg), [text alternate](../../tree/l4/flight-wire/FlightRecordReturnDemand.alt.cfg) | `QRefines` and the configured jobs, close and readiness invariants. Two items, one record site, three calls and one return definition. | 5,744 each |
+| [Record split certificate](../../tree/l4/flight-wire/FlightRecordReturnSplitCertificate.cfg), [text alternate](../../tree/l4/flight-wire/FlightRecordReturnSplitCertificate.alt.cfg) | `STerminates`, `SListenerLaw` and the configured split invariants. Four items with record sites 202 and 401 and the same return kinds as the return certificates. | 17,688 / 16,202 |
+| [Record split induction](../../tree/l4/flight-wire/FlightRecordReturnSplitInduction.cfg), [text alternate](../../tree/l4/flight-wire/FlightRecordReturnSplitInduction.alt.cfg) | One-step checks for `SInd` and `SIndListenerLaw` over the finite domains for three items with record sites 101 and 302 and one return definition. | 89,266 / 88,598 |
+| [Record split relation](../../tree/l4/flight-wire/FlightRecordReturnSplitRelation.cfg) | `SRel` on reachable states for two items, record site 101, three calls and a single return definition. | 18,180 |
+| [Surplus induction](../../tree/l4/flight-wire/FlightSurplusNextInduction.cfg), [text alternate](../../tree/l4/flight-wire/FlightSurplusNextInduction.alt.cfg) | One-step checks for `SurplusInd` and `SafetyLaws`, one record item and at most three calls, with record or text writer. | 88,646 each |
+
+The LLP derivations explain the candidate extensions to other block
+lengths, words, return profiles and demand programs. Those every-size
+claims stay open. This ruling gives no Q60 cutoff, no new runtime or
+callback correspondence and no Q62 pass.

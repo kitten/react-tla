@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, compose the flush
 cut of [LLP 0135](0135-flight-flush-cut.explainer.md) and the complete
 FIFO framing of [LLP 0100](0100-flight-row-completion.explainer.md)
@@ -265,7 +269,7 @@ A stopped destination keeps rows queued until `drain`. Which snapshots
 an admitted run reaches depends on the order of these jobs and events
 in the Node event loop. This LLP does not derive that order.
 
-One proof obligation stays open. LLP 0138 discharges it only for one
+One proof obligation stays open. LLP 0138 discusses it for one
 author with `n = 2` and a fixed high-water mark of at most 4094:
 
 1. **Whole-run composition.** Show one writable that meets host
@@ -398,9 +402,9 @@ conditional conclusions and one proof obligation, not a ruling.
    The script runs main, alt and zero, two witnesses and five fault
    controls. `pnpm check` runs the repository mutants. A pass shows only
    that the finite profiles satisfy the rules.
-   [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) proves
+   [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) describes
    `OwedMatchesClient`, `Storage` and `ObservationLaw` for every finite
-   size. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) proves
+   size. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes
    complete receipt under fairness premises.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
    No model run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the

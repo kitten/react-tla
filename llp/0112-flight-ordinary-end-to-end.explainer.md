@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 The source explanation describes the proposed ordinary end-to-end
 correspondence. The cited model properties and rulings define the checked
 credit. Every-size claims beyond those bounds remain open under Q67–Q69.
@@ -1326,7 +1330,7 @@ other request input. Every allocation succeeds. This premise covers the
 root and `F0` strings, the staging views and their subarrays, the
 writable's buffers, the client's buffered row and its parse, and all
 units and chunks. A failed allocation is outside the source explanation. The engine
-can refuse a large author before the representability bound. The proof
+can refuse a large author before the representability bound. The source explanation
 does not derive when. The 4096-byte view is only a staging parameter,
 not an admission limit.
 
@@ -1600,9 +1604,9 @@ with profiling, ledgers and client console replay off.
 timing under a fixed host cut for Node async-sequence forwarding.
 LLP 0109 remains conditional outside configurations with an independent diagnostic
 certificate. B7 separately discharges the configuration and ordinary correspondence
-for just the pinned R-088 production author. B8 proves a separate
+for just the pinned R-088 production author. B8 describes a separate
 repeated-Promise author with undeclared ledger state. B9 and B10 prove
-two captured-reuse authors with one declared bit total. B11 proves one
+two captured-reuse authors with one declared bit total. B11 describes one
 capture before discovery, and B12 a finite family of possibly overlapping
 captures of native Promise work. B13 extends B12 to every word within
 the row-ID range, under healthy Node backpressure. No release parity

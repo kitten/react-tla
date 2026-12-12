@@ -324,7 +324,7 @@ Prose-only. B8 rests on three kinds of support.
   accepting writable. The B7 classification.
 - **Taken from the family LLPs.** Each family's per-step charge
   lemma: a first visit reserves once at its site and other steps of
-  its walk reserve nothing (LLP 0107 charging proof, LLP 0117 joint
+  its walk reserve nothing (LLP 0107 charging argument, LLP 0117 joint
   reservation, LLP 0133 B2, LLP 0126 B3, LLP 0130 B2 and B6). Each
   family's wait edges, installation facts and acyclic part of `G`
   (LLP 0107, LLP 0117, LLP 0133 B3, LLP 0126 B4, LLP 0110 B2). The
@@ -335,7 +335,7 @@ Prose-only. B8 rests on three kinds of support.
   contract: representable IDs and lengths, stable storage,
   successful allocation, the healthy writable of LLP 0135, complete
   FIFO delivery, and service of demand, grants and calls. These
-  restrict the proof, not Q62's legal schedules. No hint emission
+  restrict the source explanation, not Q62's legal schedules. No hint emission
   and, when E exists, a writable that accepts every write are
   conditions of the covered domain. B7 decides them from the input
   and configuration, so they are not assumed here.
@@ -380,7 +380,7 @@ regular loop stop after one entry, and E could then precede the
 regular suffix. Also assume representable IDs and lengths, stable
 storage, successful allocation, the healthy writable of LLP 0135,
 complete FIFO delivery, and service of demand, grants and calls.
-These premises restrict the proof, not
+These premises restrict the source explanation, not
 Q62's legal schedules.
 
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10 and

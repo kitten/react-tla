@@ -1,6 +1,6 @@
 # Plan 9 round 3 evidence
 
-See [LLP 0093](../../llp/0093-flight-wire.explainer.md) for the proof
+See [LLP 0093](../../llp/0093-flight-wire.explainer.md) for the evidence
 scope and the boundary between the model and the React observations.
 
 ## Runtime and replay

@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 An independent supplement to [LLP 0093](0093-flight-wire.explainer.md) and
 [LLP 0094](0094-flight-ordered-terminal.explainer.md) for the webpack Node transport at pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It covers normal, complete endpoints, a fixed successful
@@ -70,7 +74,7 @@ not cover missing required input at close.
 - `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:72@f732f2ad70f3`
   creates per-readable parser state over one response. Main end in the paired
   pin path also resolves ledger totals. Errors use another callback. The
-  counter proof uses Node's one clean end per endpoint and excludes errors.
+  counter argument uses Node's one clean end per endpoint and excludes errors.
 - `Source packages/react-client/src/ReactFlightClient.js:2328@f732f2ad70f3`
   drops a still-pending ordinary chunk reference only in the specified tuple
   slots (owner or stack) when no debug reader is available. Otherwise the

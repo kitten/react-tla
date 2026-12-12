@@ -4,8 +4,8 @@
 \* variables of FlightSurplusClient and states the relation that the
 \* induction of LLP 0155 B12 uses: the transport and read point clauses of
 \* LLP 0153 B13 (SRelTransport, SRelRead), which name no client variable,
-\* and the client clauses below. A pass of a composition is a bounded check
-\* of the relation, not the proof.
+\* and the client clauses below. The configured compositions check the relation
+\* at their fixed profiles. Its general transfer remains open.
 EXTENDS FlightRecordReturnSplitRelation
 
 CONSTANT Calls \* bound on the next() calls of the program

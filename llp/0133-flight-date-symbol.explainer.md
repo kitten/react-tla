@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Extend the ordinary DAG of [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. For the
 placements below, successful completed pairs agree across independent
@@ -222,7 +226,7 @@ merge. Symbols preserve and reflect equality by registry key.
 [R-092](../docs/support/flight-date-roundtrip.md) qualifies only
 authored shared Date identity across separate materialized slots
 in the ordinary production domain. It changes neither this
-completed-pair observation nor the proof.
+completed-pair observation nor the source explanation.
 
 ### B5: Check the joint producer and service seam at a finite bound
 
@@ -336,7 +340,7 @@ reservation. The client returns the symbol for that marker but
 also opens element initialization at key `0` and checks for
 the sentinel at the head of arrays. Thus a blanket theorem for
 all registry keys in all ordinary slots would need the special
-element behavior, not the proof above. B6 checks completion only for
+element behavior, not the source explanation above. B6 checks completion only for
 the exact bare sentinel root and the non-head dense-array sentinel
 profile. Local and well-known
 nonregistry symbols are not admitted. These restrictions mark

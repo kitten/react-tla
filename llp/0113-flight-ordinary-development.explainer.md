@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 At React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, derive the
 diagnostic inputs to LLP 0109 for the ordinary addressable DAG of LLP
 0107 in a fixed Node development profile. The result is a uniform
@@ -45,7 +49,7 @@ The ordinary path supplies the following seed inventory.
   remaining development checks are record name, simplicity and own
   symbols. For ordinary same-realm records with only enumerable string
   data and default intrinsics these checks pass. Retain their warning
-  branches in the accounting so the proof does not have to infer
+  branches in the accounting so the source explanation does not have to infer
   silence from a successful render. The arguments are fixed format
   strings and at most two scalar strings (name or symbol description
   and the rendered context description, with undefined allowed).

@@ -14,7 +14,7 @@ A logical row replay is not evidence that a producer can emit its order.
 Use only the partial orders and interleavings justified for the particular
 interface. In particular, legality does not mean that all permutations of
 distinct IDs are legal. It is also not defined by whether a run succeeds
-or fits the proof below.
+or fits the proposed source correspondence below.
 
 The convergence obligation is for every pair in S with completed decoded
 observations, including pairs with different generated words. It compares
@@ -148,7 +148,7 @@ proves the projected pair agrees, not the full model if it observes
 other state or cross-component identities. It does not assume independent
 scheduling. [LLP 0104](../../llp/0104-flight-byte-object-product.explainer.md)
 instantiates this product for one authored family on a single main
-response. The family proof derives a common certificate even when the
+response. The family argument describes a common certificate even when the
 generated words differ. Response close supplies neither component's
 service, and this is not an independent sideband close theorem.
 
@@ -162,7 +162,7 @@ service, and this is not an independent sideband close theorem.
   Q61 as ruled or the decoded-model guarantee. The committed round-trip
   loss rulings likewise document failures of stronger, unprojected
   comparisons, not exceptions to decoded convergence.
-- **Tentative for this record.** The committed LLP 0093 proof boundary
+- **Tentative for this record.** The committed LLP 0093 correspondence boundary
   flags a possible decoded own-field-presence discrepancy. R-087 is a
   round-trip qualification and could not dismiss a real difference
   between completed schedules. This record does not verify that the
@@ -199,7 +199,7 @@ between tasks, changing reference paths and definition IDs. The
 certificate names authored identities and result slots instead. Fresh
 definitions install before lookup, and same-row aliases are local
 patches from materialized slots, not a general chunk-cycle rule.
-The digit-fold and local writer proofs separate framing range from
+The digit-fold and local writer arguments separate framing range from
 abstract shape size. They supply no Q60 reduction for legal completing
 pairs outside the proved refinement. Coverage of such pairs remains an
 obligation under the unchanged Q62 quantifier. This audit establishes
@@ -409,7 +409,7 @@ extends it to any finite number of distinct fresh record yields with
 long text fields, between any admitted text yields. An induction over
 the items keeps the next ID, the dedupe map, the debt and the client
 cells in a fixed form, so block `i` has the next `pi` IDs and its own
-owner, and the client completes the blocks in push order. The proof
+owner, and the client completes the blocks in push order. The explanation
 covers every finite size. The models check fixed sizes only, and the
 cut conditions stay conditional. Its B11 derives the blocks from the
 authored items and checks, at those sizes, that the block and flush
@@ -456,7 +456,8 @@ of LLP 0153 B12–B14 to the text return. Its finite completion checks
 run on the certificate only. It adds no gate result.
 
 [LLP 0155](../../llp/0155-flight-iterator-surplus-next.explainer.md)
-proves in source prose the successful surplus law for LLPs 0150–0154:
+explains the proposed successful surplus law for LLPs 0150–0154.
+The every-size extension remains open:
 call `k` gets item `k`, the terminal at `M + 1` or done with
 `undefined`, in every order of rows, calls and attachments, and only
 the terminal reads the return writer. A surplus call at or after the
@@ -512,7 +513,7 @@ states the exact dependency. Its B8 extends the ledger bridge. Its
 gate result. Its B4 states the wake transient: during the wake of a
 fill, cell `w` is already written and `w` is not yet incremented, so the
 pending clause of the open lemma holds only at step boundaries, while
-the site law holds also inside callbacks. Its B12 checks that the proof
+the site law holds also inside callbacks. Its B12 describes how the argument
 does not use the other field, and gives the corollary for one `X` as
 the only root field, with any finite number of readers, in both ledger
 profiles.
@@ -522,7 +523,7 @@ adds benign public Blob leaves to the outcomes of the single-shot and
 `X` fields of that mixed root, with at least two iterator fields. Each
 Blob task holds a pending unit until its retry, and a work batch can
 retry Blob tasks of several handles and Promise tasks in ping order. The
-proof uses only four order facts: whole blocks, each input block after
+argument uses four order facts: whole blocks, each input block after
 the job that made its task, the chain of each handle and the FIFO
 queue. Blob edges stay inside the outcome subgraph of one handle, and
 the readers of an `X` share the Blob of a designated cell. If a
@@ -530,7 +531,7 @@ subscribed fill parses the cell after the model at `b`, the grant wake
 runs inside that fill. If the model at `b` follows the parse, the wake
 runs in its dispatch, at a step boundary, and for a deferred return
 after the latch. Its B9 extends the ledger bridge
-to Blob tasks. Its B12 checks that the proof does not use a second
+to Blob tasks. Its B12 describes how the argument does not use a second
 field, and gives the corollary for one single-shot or `X` field as the
 only root field, in both ledger profiles. Its B13 admits several Blob
 leaves in one return, and its B14 one iterator field beside an
@@ -649,7 +650,7 @@ families for the container. It has no model and adds no gate result.
 The [coverage matrix](flight-wire-coverage-matrix.md) maps the producer
 and observation roles to their separate delivery, readiness and
 completion arguments. It records the shared ordinary installation,
-retention and service proof and its limits at the framing and
+retention and service argument and its limits at the framing and
 shared-error abort boundaries. Its
 [iterator family ledger](flight-wire-coverage-matrix.md#iterator-family-ledger)
 separates source explanations, model-only theorems, finite checks, counted

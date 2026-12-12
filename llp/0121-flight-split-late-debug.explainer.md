@@ -6,9 +6,13 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Extend LLP 0120 to real debug producer debt at main exhaustion. One
 reserved but not yet queued scalar definition keeps the debug writer open
-while the small main writer ends. The proof is source correspondence and
+while the small main writer ends. The explanation draws on the source correspondence and
 a finite occurrence model, not a captured transport run.
 
 ## Behaviour
@@ -148,7 +152,7 @@ claim that the source lacks a halt path.
 
 ## Boundary contract
 
-This proves the unsampled, healthy split case for one successful
+This explains the unsampled, healthy split case for one successful
 console-only native Promise with a short scalar. It does not cover
 sampled main detachment, late initial pipe, unconditional success of
 native Promises, actual halt output, rejection, abnormal transport,

@@ -6,8 +6,9 @@
 \* The client keeps the writer chunk. Only the terminal cell reads it, when
 \* the terminal cell initializes. Here `closed` is the server completion: the
 \* debt reaches zero when C is accepted. The actual close of the writable is
-\* a separate step of FlightReturnDemand. A pass covers only the finite
-\* profiles. The proof is LLP 0152.
+\* a separate step of FlightReturnDemand.
+\* RDoneCell and RTerminates are checked for four items and two record sites.
+\* LLP 0152 gives source guidance. R-109 records the checked bound.
 EXTENDS FlightYieldCertificate
 
 VARIABLE

@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Extend [LLP 0113](0113-flight-ordinary-development.explainer.md) by
 switching only the matching Node client's `replayConsoleLogs` from false
 to true. Keep profiling, ledgers and split routing off. Compare authored
@@ -78,7 +82,7 @@ The outlined-model reader initializes such a model synchronously.
 Induction over the text, owner/stack and wrapper ranks shows that W
 initialization uses no unresolved slot and attaches no waiter. It
 does not need EOF, ordinary model publication or even the ordinary
-root's receipt. In particular this proof does not depend on waking a
+root's receipt. In particular this source explanation does not depend on waking a
 text waiter when a later row installs the text.
 
 The response starts with no blocked-console tail. W dispatch creates

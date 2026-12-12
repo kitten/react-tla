@@ -7,6 +7,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 This supplement to [LLP 0093](0093-flight-wire.explainer.md) discharges
 the native Map and Set constructor step for complete ordinary input
 lists, and gives producer and decoder correspondence for the addressable
@@ -168,7 +172,7 @@ insertion extends iteration by exactly one position. The inserted key
 and value or member is the decoded value itself, not a new allocation.
 The whole constructor takes one fresh collection identity. If that
 constructor slot is later referenced by identity, its allocation is
-returned as-is rather than running the constructor again. This proves
+returned as-is rather than running the constructor again. This explains
 the constructor step for any finite length with these premises,
 including Map values containing retained references. It does not by
 itself establish those premises for another wire constructor. In

@@ -128,7 +128,7 @@ The reaction finds the entry done and the value not `undefined`, so it
 calls `outlineModel`
 (`Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`).
 The steps of LLP 0149 B3 follow in the same order. Only these facts of
-that proof depend on the state:
+that source explanation depend on the state:
 
 - **Shifted ID.** `outlineModel` creates the task with `keyPath` null
   and `implicitSlot` false
@@ -599,8 +599,8 @@ Prose-only. Each of these stays open:
   the split consumer for refinement, readiness, identity and completion
   under explicit obligations. It does not model callback delivery: a
   resolve listener is a flag, and no callback is called in the models.
-  [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B8 reads the flag as the eager grant and proves delivery in
-  source prose;
+  [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) B8 reads the flag as the eager grant and explains the proposed
+  delivery correspondence. General callback delivery remains open;
 - the other gaps of LLP 0149 B10, LLP 0151 B10 and LLP 0152 B10.
 
 ### B11: The split consumer
@@ -728,10 +728,10 @@ listener order are not modelled. Calls past `M + 1` are not modelled
 here. LLP 0155 B14 maps the surplus compositions of LLP 0155 B11 and
 B12, which make them, to this certificate.
 The listener rules are those of the production client only. The checks
-of this section are finite. B12 gives the proof of the safety
-invariants of the certificate, and B13 the proof of `QSRefines`. They
-are not a proof for every admitted source. B14 gives the prose argument of
-the completion properties of the two split models.
+of this section are finite. B12 explains the certificate invariants,
+B13 explains `QSRefines`, and B14 explains the completion conditions.
+[R-109](../docs/support/rulings.md#r-109) records the configured checks.
+The extension to every admitted profile remains open.
 
 ### B12: Induction for the split certificate
 
@@ -1143,10 +1143,10 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
 
 The following reasoning explains the relationship between the two models. The general claim remains open. It uses
 the definitions, the `ASSUME` clauses, `SInd` of B12 and `SRel` and
-`QSRefines` of B13. It uses no finite check as a premise. The models
+`QSRefines` of B13. Checked credit comes from the listed profiles. The models
 are the benign successful runs of B1: they have no error, abort or
 rejected write. A false host result only postpones a write, and the
-proof holds for every choice in `Rets`. B14 makes no claim about the
+argument considers the choices in `Rets`. B14 makes no claim about the
 production server, the host, the production client or callback
 delivery.
 
@@ -1394,7 +1394,7 @@ and `QSMTransport`, and passes. `split-fair-low` runs `SFairSpec` at
 `Want = 1` with `QSMFair`, and fails it, as item 5 states: its trace
 ends closed, with every row read and `cr = 1`, and stutters. The
 earlier runs of B11 (`split-fair`, `split-service`, the controls) are
-regressions. They are finite and are not the proof.
+regressions. They establish only the stated finite cases.
 
 **Missing lemmas and limits.** Each of these is outside B14:
 

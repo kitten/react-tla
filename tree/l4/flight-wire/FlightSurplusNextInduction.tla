@@ -1,12 +1,8 @@
 ---------------------- MODULE FlightSurplusNextInduction ----------------------
 \* LLP 0155 B13: the strengthened invariant SurplusInd of FlightSurplusNext.
-\* The proof that Init and every Next action keep SurplusInd, and that
-\* SurplusInd gives the B10 safety laws, is the case analysis of LLP 0155
-\* B13, for every M, Recs, Ret and K. This module only checks one step at
-\* fixed profiles: StepInit is the initial state and every state of a
-\* finite type domain that satisfies SurplusInd, reachable or not, and
-\* StepNext takes one Next step from it. A pass is a bounded check, not the
-\* proof and not a Q60 bound.
+\* LLP 0155 B13 explains the one-step argument.
+\* StepInit selects Init and finite SurplusInd states. StepNext takes one Next step.
+\* LLP 0155 B13 gives source guidance. R-109 records the checked bound. The every-size extension stays open.
 EXTENDS FlightSurplusNext, FiniteSets
 
 VARIABLE stepped \* FALSE before the one checked step, TRUE after it

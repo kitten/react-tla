@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Compose [LLP 0114](0114-flight-ordinary-profiling.explainer.md)'s inline
 task timing with [LLP 0115](0115-flight-ordinary-warning-replay.explainer.md)'s
 scalar-warning replay. This is a conditional source-level result at
@@ -99,7 +103,7 @@ non-reentrant and disjoint from producer, decoder and application
 work. This profile is not inferred from development defaults or from
 successful framing. Forwarded async sequences stay in LLP 0114 B4.
 They can introduce I/O descriptors and pending debug dependencies,
-as well as replay-gated I/O effects. This proof does not apply when
+as well as replay-gated I/O effects. This source explanation does not apply when
 either lookup returns a sequence.
 [LLP 0118](0118-flight-ordinary-async-diagnostic.explainer.md) supplies
 a separate one-descriptor case with no warnings.

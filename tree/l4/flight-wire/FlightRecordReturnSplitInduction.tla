@@ -1,11 +1,8 @@
 ------------------- MODULE FlightRecordReturnSplitInduction -------------------
 \* LLP 0153 B12: the strengthened invariant SInd of
-\* FlightRecordReturnSplitCertificate. The proof that Init and every SNext
-\* action keep SInd is the case analysis of LLP 0153 B12, for every admitted
-\* profile. This module only checks one step at fixed profiles: StepInit is
-\* the initial state and every state of a finite type domain that satisfies
-\* SInd, reachable or not, and StepNext takes one SNext step from it. A pass
-\* is a bounded check, not the proof and not a Q60 bound.
+\* FlightRecordReturnSplitCertificate. StepInit selects the initial state
+\* and finite SInd states, and StepNext checks one step. Every-size induction stays open.
+\* LLP 0153 B12 gives source guidance. R-109 records the checked bound.
 EXTENDS FlightRecordReturnSplitCertificate
 
 VARIABLE stepped \* FALSE before the one checked step, TRUE after it

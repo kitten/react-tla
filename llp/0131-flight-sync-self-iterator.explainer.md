@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, certify a
 complete synchronous self-iterator drain from the authored values through
 production, framing and retained decoding. The mixed replay in
@@ -252,7 +256,7 @@ root tail may additionally contain direct aliases of the iterator.
 Ordinary values form a finite acyclic graph, with no edge into the
 root or iterator. The first-root-field restriction ensures yields
 cannot refer into the still-open root. Safe own keys ensure a first
-object visit extends a registered path. The proof does not assume
+object visit extends a registered path. The source explanation does not assume
 nonaddressable positions dedupe, or that a writer into an open
 outline can be read. No lazy, cyclic, canceled or failed writer,
 stopped lane, partial/resumed response or malformed input is

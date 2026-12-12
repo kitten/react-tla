@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source correspondence explains the proposed behavior. Checked
+credit is limited to the cited model configurations and rulings.
+Broader claims remain open under Q67–Q69.
+
 Extend LLPs 0114 and 0116 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`
 to one successfully forwarded I/O descriptor attached to one ordinary
 strong Promise task. Separate a descriptor's by-value readiness from
@@ -121,7 +125,7 @@ no unresolved reference. With no view the result is scalar.
 On main, J and its by-value definitions are enqueued before D. The
 inline debug FIFO is serviced ahead of the regular queue and retains
 its unsent suffix on backpressure. The loop can still proceed to
-regular output after a debug write reports no capacity. For this proof
+regular output after a debug write reports no capacity. For this source explanation
 require the sink to report continuing capacity through the origin
 and J prefix in their flushes. Queue priority alone is not a
 cross-queue order guarantee. D is regular and is queued before the
@@ -161,7 +165,7 @@ diagnostic rows and profiling metadata at matching ordinary steps. With
 the same authored values, ordinary writes and eventual demand, induct on
 the certified ordinary dependency order from LLP 0112. The same authored
 values and identity relations are installed and the completed renderer
-observation is unchanged. The proof does not equate wall-clock time,
+observation is unchanged. The source explanation does not equate wall-clock time,
 pending counts, callback order, performance graph state or host effects.
 
 ### B5: Service diagnostics without waiting for them in the renderer

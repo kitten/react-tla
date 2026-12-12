@@ -12,14 +12,14 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-[LLP 0101](0101-flight-ordered-completion.explainer.md) B2 proves the
+[LLP 0101](0101-flight-ordered-completion.explainer.md) B2 describes the
 object-stream prefix for one model item that can wait, followed by one
-direct item and C. This LLP extends that proof to any finite number of
+direct item and C. This LLP explains the proposed extension to any finite number of
 successors after the waiting item. Each successor must be ready at its
 own parse, and each string in it is well-formed (Unicode scalar values
 only). The stream closes normally.
 
-The proof discharges the tail proviso of
+The source explanation addresses the tail proviso of
 [LLP 0094](0094-flight-ordered-terminal.explainer.md) and the
 tail-clearing premise of [LLP 0093](0093-flight-wire.explainer.md) B11
 for this class only. It then applies the certificate of
@@ -201,11 +201,11 @@ ordinary task. In `OSR-D`, a timing `D` row targets the Blob task.
 
 Then B1, B2 and B3 hold as in production, and the client enqueues
 `v1, ..., vn` in ordinal order, then closes. A full drain observes
-these values and then done. The Model section gives the proof.
+these values and then done. The Model section lists the bounded properties.
 
 This is a source explanation for the whole class. LLP 0101 B2 and its
 development harness runs are a separate instance: the head first, one
-direct successor, then C. The proof does not use that runtime
+direct successor, then C. The source explanation does not use that runtime
 evidence, and that evidence does not prove the class. B7 does not
 change the Q62 outcome. B7 does not cover a ready model after the
 head, console replay, a debug channel or split output.
@@ -452,7 +452,9 @@ reads depends on the host. The claim does not need to know which orders
 are reachable. The completed decode is the same in each order: the
 values `v1, ..., vn` in ordinal order, then done.
 
-### Development proof for `OSR-D`
+### Development source explanation for `OSR-D`
+
+<a id="development-proof-for-osr-d"></a>
 
 **Server rows.** The pump and the walks are the production ones. The
 stream task is never pinged, so it emits no time. The development
@@ -476,7 +478,7 @@ is not a handle occurrence, and neither is the time origin row of
 LLP 0114 B2. So B1 and B2 hold, with these rows as unrelated rows.
 This is the unpatched pinned source. The repository's local feature
 patch turns the performance track off. With that patch,
-`emitTimingChunk` returns early and the `D` row is absent. The proof
+`emitTimingChunk` returns early and the `D` row is absent. The source explanation
 below holds with and without the `D` row. This LLP does not state
 which existing pin build includes the patch, and it does not use that
 build or a release build as evidence. A release build is a separate

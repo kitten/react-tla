@@ -1,8 +1,9 @@
 # Plan 9 fixed-graph decoder evidence
 
 [LLP 0093 B11](../../llp/0093-flight-wire.explainer.md#b11-committed-paths-and-object-stream-prefixes-refine-a-fixed-acyclic-graph)
-gives the source simulation and dependency-rank proof. The two finite
-configs of FlightWireDecoder are regression checks, not the proof.
+explains the source simulation and dependency rank. The two finite
+FlightWireDecoder configurations give the checked evidence listed below.
+The relation beyond these fixed profiles remains open.
 
 | Config | Distinct states (tla-ts and TLC) | Shape |
 |---|---:|---|
@@ -23,7 +24,7 @@ with an own undefined position. Replay moves the model row and its
 same-ID metadata, if present, as a group, preserving the stream's
 start, item and terminal ordinals. The Promise is a producer device for
 obtaining the real outline and checking its identity, not a constructor
-claimed by the fixed-graph proof.
+claimed by the fixed-graph model.
 
 With the target held back, all three pending reads remain pending after
 the two item rows and the close row are dispatched. Delivering the

@@ -2,12 +2,9 @@
 \* LLP 0152 B13: the concrete state relation SRel of SplitSpec of
 \* FlightReturnSplitDemand. The transport and read point clauses are WordRel
 \* and ReadRel of FlightSurplusWordRelation (LLP 0155 B16, Lemma W), with the
-\* two job clauses of the scalar word. The proof that DInit satisfies SRel,
-\* that every SplitNext step keeps it, and that each step maps under RS to
-\* an SNext step or a stutter is the case analysis of LLP 0152 B13, for
-\* every admitted profile. This module only states SRel so that a finite run
-\* can check it on the reachable states of SplitSpec. A pass is a bounded
-\* check, not the proof.
+\* two job clauses of the scalar word.
+\* SRel is checked on reachable SplitSpec states for the fixed .cfg profile.
+\* R-108 records the checked bound. The general extension remains open.
 EXTENDS FlightReturnSplitDemand, FlightSurplusWordRelation
 
 SMax(a, b) == IF a > b THEN a ELSE b
@@ -30,7 +27,7 @@ SRelClient ==
   /\ (wst = "none") = (Len(dec) < Writer)
 
 (* The concrete state relation: R1 (WordRel and the job clauses), R2
-   (ReadRel) and R3 (the client clauses) that the proof of RSRefines uses.
+   (ReadRel) and R3 (the client clauses) that the source explanation for RSRefines uses.
    @ref LLP 0152#b13 *)
 SRel == WordRel /\ SRelJobs /\ ReadRel /\ SRelClient
 =============================================================================

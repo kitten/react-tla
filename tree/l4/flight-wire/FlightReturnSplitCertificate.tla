@@ -8,8 +8,9 @@
 \* then on a marked or initialized cell, are stutters. The terminal value is
 \* the scalar r of chunk U: its initialization reads chunk U and makes no
 \* object. A handler is a flag: callback delivery is not modelled. The
-\* producer and the transport are those of FlightReturnCertificate. A pass
-\* covers only the finite profiles. The proof is LLP 0152 B12-B14.
+\* producer and the transport are those of FlightReturnCertificate.
+\* The cfg checks the split certificate for four items and two record sites.
+\* R-108 records the checked bound. The general extension remains open.
 EXTENDS FlightReturnCertificate
 
 NoHandler == [st |-> "pending", refs |-> {}, rec |-> 0, val |-> 0, lis |-> FALSE]
