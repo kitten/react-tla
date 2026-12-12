@@ -23,3 +23,21 @@ across 190 LLPs. Verification was scoped to the pass.
 
 R-103 through R-107 and the five enrolled Flight failures retain their
 scope. Q62 remains unmet and the Row 70 runtime check stays blocked.
+
+## Layers review follow-up
+
+The review corrections mark every-size arguments as open wherever the
+evidence is prose induction or finite fixtures. The optional read-syntax
+lifts in LLP 0162 B30–B46 remain frozen. Q66–Q68 are restored from the
+decision record, and Plan 12 follows the later Q69 model-checking rule.
+
+The registration inventory found 84 module/property pairs without a
+named mutant. Everystate caught all 84 additions on the intended checks.
+The integrated inventory covers 842 distinct configured model/property
+pairs with no registration gaps. The three generated replay configs
+retain their nine named negative replay variants.
+
+- [Wire A–M](flight-a-m-model-mutant-evidence.md), 42 additions
+- [Wire N–Q](flight-n-to-q-mutant-evidence.md), 12 additions
+- [Wire R–Z](flight-plan-9-r-z-mutant-evidence.md), 27 additions
+- [Lifecycle and replay](flight-lifecycle-mutant-and-replay-coverage.md), three lifecycle additions
