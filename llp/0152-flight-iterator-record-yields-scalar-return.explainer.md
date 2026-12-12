@@ -14,8 +14,7 @@ bounds, including every-size claims, remain open under Q67–Q69.
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) describes the
 yields of distinct fresh records with long text fields between text
 items, followed by an `undefined` return. Its B10 leaves record yields
-beside a non-undefined return open. This LLP closes that gap for one
-return family: the scalar return `r` of Rscalar of
+beside a non-undefined return open. This LLP explains the proposed transfer for one return family: the scalar return `r` of Rscalar of
 [LLP 0145](0145-flight-iterator-scalar-return.explainer.md), at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
@@ -64,7 +63,7 @@ return.
 
 ### B2: The base certificate, field h and the ledger flag
 
-Prose-only. **LLP 0126 certifies `R1`.** The return is a successful
+Prose-only. **Proposed transfer from LLP 0126 to `R1`.** The return is a successful
 scalar return in the domain of LLP 0126 B1. LLP 0126 B2 gives the
 return block "the outline model and `C`". LLP 0126 B3 counts `R = 1`,
 `D = P` and `J = T` direct items out of `M`. So the maximum ID is
@@ -97,8 +96,8 @@ TLA tree/l4/flight-wire/FlightReturnCertificate.tla#RIdsMonotone
 TLA tree/l4/flight-wire/FlightReturnCertificate.tla#ReturnRefs
 TLA tree/l4/flight-wire/FlightReturnCertificate.tla#RDebit
 
-By the induction of LLP 0151 B3, I(M + 1) holds before the done
-reaction. The steps for the items do not depend on the return, so they
+The proposed producer correspondence uses I(M + 1) of LLP 0151 B3
+as the precondition to the done reaction. The steps for the items do not depend on the return, so they
 are those of LLP 0151 B3. I(M + 1) gives these facts:
 
 1. `nextChunkId` is `2 + P`, and no pushed row refers to an ID of
@@ -166,7 +165,8 @@ is the only row that refers to `U`.
 TLA tree/l4/flight-wire/FlightReturnCertificate.tla#WriterReady
 TLA tree/l4/flight-wire/FlightReturnCertificate.tla#RDoneCell
 
-By LLP 0151 B4, J holds before the writer row: chunk 1 is the open
+The proposed decoder transfer uses J of LLP 0151 B4 before the
+writer row: chunk 1 is the open
 stream, the write index is `M`, and the only chunks with an ID of 2 or
 more are the initialized definitions `2, …, 1 + P`.
 
@@ -180,8 +180,8 @@ because no earlier row has the ID `U` or refers to it (B3). So
 The row is not at the stream ID, so it changes no iterator cell and
 not the write index.
 
-**C.** By LLP 0146 B5 the client completes the writer row before `s:C`
-in every split. `s:C` reaches `stopStream`, which calls `close` with the
+**C.** The proposed framing transfer uses LLP 0146 B5 to place writer
+completion before `s:C`. `s:C` reaches `stopStream`, which calls `close` with the
 payload `"$U"`
 (`Source packages/react-client/src/ReactFlightClient.js:6084@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:4234@f732f2ad70f3`).
@@ -215,9 +215,9 @@ In the early branch the dispatch of `C` comes after the writer row. In
 the late branch the call comes after the dispatch of `C`. So chunk `U`
 exists in both branches, resolved or already initialized, never
 pending. A resolved chunk `U` initializes to `r`, and the terminal cell
-becomes `{done: true, value: r}` (LLP 0145 B4). So the readiness
-premise S3 of [LLP 0141](0141-flight-observation-service.explainer.md)
-for the terminal cell is derived, as in LLP 0145 B4.
+becomes `{done: true, value: r}` (LLP 0145 B4). These cases explain the proposed transfer of
+[LLP 0141](0141-flight-observation-service.explainer.md) S3 to the
+terminal cell.
 
 **Dependency.** Chunk `U` is read only inside this initialization. So
 chunk `U` is initialized exactly when the terminal cell is. Without a
@@ -350,9 +350,8 @@ text item is a text pair, pair 1 of a block (LLP 0151 B7), or now the
 writer row, when the empty text item is the last item. The writer row
 starts with the hex digits of `U` and `:`, so its first byte is never
 its last byte. It is a newline row with a nonempty body. So it is the
-successor that LLP 0143 B6 item 1 needs, as in LLP 0145 B6. The re-split
-is a partition of `W0`, and each slice completes the same regular rows
-in the same order.
+successor that LLP 0143 B6 item 1 needs, as in LLP 0145 B6. The proposed re-split would partition `W0` and preserve the
+regular dispatches at each slice.
 
 **Erasure.** The hint paths do not read or write `nextChunkId` or
 `pendingChunks` (LLP 0143 B3, LLP 0144 B4), and they write no dedupe
@@ -538,8 +537,9 @@ always have a listener, so `Absorb` and `SAbsorb` agree on them.
 invariants under the mapping. B13 gives a prose argument for
 `RSRefines` across the admitted profiles.
 
-**Readiness and identity.** In every order of calls, rows and
-attachments: a written record cell with a resolve listener is
+**Readiness and identity.** The following properties are checked
+in the B11 configurations. Their extension to arbitrary admitted
+profiles remains open: a written record cell with a resolve listener is
 initialized, and one with no listener is resolved until a `then`
 (`SReservation`). The terminal cell is pending after the call before
 `C`, initialized at `C` with a resolve listener, and otherwise resolved
@@ -662,7 +662,8 @@ false, no row is read, every chunk is `"none"`, `wi = 0`, there is no
 cell, `ri = 0`, the terminal cell does not exist, `wch = "none"`,
 `objs = 0` and `bad` is false. Each clause holds.
 
-**Steps.** Each case assumes `SInd` and shows it after the step. The
+**Steps.** The proposed induction requires preservation of `SInd`
+in each of the following cases. The
 cases of LLP 0153 B12 for `QYield` (here `RYield`), `QFlush` (here
 `RFlush`), the read of an item pair, the read of a `V` row, `SReadY`,
 `SDemand`, `SDemandDone` and `SAttach(c)` hold word for word: they do
@@ -800,7 +801,8 @@ steps of the loop model are stutters.
   `Settle(wch)`, runs. With no listener the cell is resolved with
   `rec = NItems + 1` and no listener. `cw` becomes `NItems + 1`.
 
-R2 and R3 hold after each step, as in LLP 0153 B13.
+The proposed relation requires preservation of R2 and R3 at these
+steps, using the cases of LLP 0153 B13.
 
 **Consumer steps.** As in LLP 0153 B13. `SCall` is `SDemand` or
 `SDemandDone`, and `SThen(c)` is `SAttach(c)` or `SAttachDone`. On a
@@ -818,7 +820,8 @@ entry loop that moves one chunk of a pair (`SRel`). The script runs
 `SRel` on six profiles. No one-step check from arbitrary `SRel` states
 was run.
 
-**Limits.** B13 is a safety result. It relates two models. The link to
+**Limits.** The finite B13 result relates the configured models.
+The wider safety transfer remains open. The link to
 the production client and server is the prose of B4, B5 and B11. It
 covers no call past `M + 1`, no development client and no callback
 delivery. It gives no Q60 cutoff and no Q62 qualified pass.
@@ -827,8 +830,9 @@ delivery. It gives no Q60 cutoff and no Q62 qualified pass.
 
 TLA tree/l4/flight-wire/FlightReturnSplitCertificate.tla#STerminates
 
-**Open every-size claim.** Fix an admitted profile, as in B12 and B13. The consumer
-makes no call past `M + 1`.
+**Open every-size claim.** These are the proposed obligations for
+an admitted profile of B12 and B13 with no call past `M + 1`. R-108
+records the finite checks.
 
 1. `STransportSpec` implies `SDrained`.
 2. `SFullSpec` implies `STerminates`.
