@@ -6,12 +6,12 @@
 
 ## Intent and status
 
-State one reusable producer lemma at React
+Describe a proposed producer correspondence at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`: what one call of
 `flushCompletedChunks` hands to a healthy Node writable, for any
-queue contents and any sequence of write results. The lemma reads
-only source. It derives the submitted prefix of each main queue from
-the queue snapshot and the first sampled `false`. It then sorts the
+queue contents and any sequence of write results. The source cases explain the submitted prefix of each main queue from
+the snapshot and the first sampled `false`. General concrete transfer
+remains open beyond the listed finite profiles. It then sorts the
 order edges between queues into invariant edges and edges that need a
 local role premise.
 
@@ -90,8 +90,8 @@ captured at line 8044. So a stop in the import loop still lets the
 hint, debug, regular and error loops each submit one entry, unless
 a ledger entry returns first.
 
-This is a forward refinement: the source loop machine, with the host
-results as free inputs, refines the abstract cut function above. It
+The proposed forward refinement compares the source loop machine,
+with host results as inputs, with the abstract cut function above. It
 does not say which result sequences a real writable produces. A
 `false` at an arbitrary entry is a free input of the lemma, not a
 claim that some Node writable returns it there.
@@ -303,10 +303,9 @@ LLP 0137 answers that question for one flush, not for a whole run.
 
 ## Invariants
 
-Each flush submits the B2 cut. Each queue reaches the reader in push
-order, each row once, and pairs stay adjacent. Ledger rows precede
-later-loop rows of the same and later flushes. Close follows every
-queued row.
+The proposed source transfer checks the B2 cut, FIFO with pair
+adjacency, ledger precedence and close after queued rows. The Model
+section records the finite abstract checks.
 
 ## Model
 

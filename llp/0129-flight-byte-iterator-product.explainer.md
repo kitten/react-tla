@@ -138,9 +138,9 @@ after a false final sample. With service of all finite work the
 debt drains and the active destination ends. This is not a proof
 of downstream delivery.
 
-For full stable FIFO delivery with owned input buffers, the
-ordinary frames dispatch in append order for every admissible
-partition by LLP 0100. Every empty definition has a later
+For stable FIFO delivery with owned input buffers, the proposed
+framing transfer uses LLP 0100 to compare dispatch order with append
+order across partitions. Every empty definition has a later
 referencing newline model and every empty direct item a later
 iterator C. Later nonempty input completes a frame paused
 exactly at its comma without consuming the next byte. A byte
@@ -231,9 +231,9 @@ and drain/resume service, full stable FIFO delivery with a
 retained response, successful native and writer initialization
 and returning listeners. With root observation, compliant byte
 drain and terminal demand, and iterator demand, subscription,
-settlement and indexed observation through t, both projections
-complete. The finite writer closure discharges under this
-service without extra iterator demand. No such demand or
+settlement and indexed observation through t, the proposed service transfer requires completion of both projections.
+Its finite writer closure explains why the comparison requires no
+extra iterator demand. No such demand or
 observation follows from mere complete delivery.
 
 Server destination end follows output service. If normal client
@@ -249,10 +249,10 @@ end is unnecessary for either observation.
 
 ## Boundary contract
 
-The product is the refinement of the one successful main word
-under B1–B5 to the LLP 0104 byte prefix and terminal and the
-LLP 0110 invocation-indexed service contract. The whole-word
-framing argument applies before the two local projections. This
+The proposed product compares the one successful main response in
+B1–B5 with the LLP 0104 byte projection and the LLP 0110
+invocation-indexed projection. It requires whole-word framing before
+the two local projections. This
 does not import object-stream tail ordering into iterator results
 or treat an iterator's direct binary item as a b fragment.
 
