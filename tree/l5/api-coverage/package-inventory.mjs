@@ -11,6 +11,8 @@ const source = path => git(['show', `${pin}:${path}`]);
 // The two product workspaces are declared by the pinned root and compiler
 // manifests. Fixtures and build-script manifests are outside those workspaces.
 export function packageInventory() {
+  assert.deepEqual(JSON.parse(source('package.json')).workspaces, ['packages/*']);
+  assert.deepEqual(JSON.parse(source('compiler/package.json')).workspaces.packages, ['packages/*']);
   const files = git(['ls-tree', '-r', '--name-only', pin, 'packages', 'compiler/packages']).trim().split('\n');
   const workspaceManifests = files.filter(path => /^(?:compiler\/)?packages\/[^/]+\/package\.json$/.test(path));
   const rollup = source('scripts/rollup/bundles.js');
@@ -20,8 +22,9 @@ export function packageInventory() {
     const dir = path.slice(0, -'/package.json'.length);
     const manifest = JSON.parse(source(path));
     const packageDir = dir.split('/').at(-1);
+    const wrappers = /^(?:(?:npm\/)?shim\/|npm\/)?[^/]+\.[cm]?[jt]sx?$/;
     const sourceEntries = files.filter(file => file.startsWith(dir + '/')
-      && /^(?:npm\/)?[^/]+\.[cm]?[jt]sx?$/.test(file.slice(dir.length + 1))
+      && wrappers.test(file.slice(dir.length + 1))
       && !/\.(?:test|config)\.[cm]?[jt]sx?$/.test(file));
     return {
       dir, name: manifest.name, private: manifest.private === true,

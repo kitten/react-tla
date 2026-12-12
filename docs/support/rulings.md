@@ -1986,7 +1986,7 @@ Plan 14b, Q69. ELEMENT AND JSX RECORDS. Everystate exhausted 13
 primary, 4 alternate and 3 zero-budget caller states. The primary
 checks two draws over six fixed shapes, and the alternate one draw
 over three. The explicit caller covers the JSX spread key and the
-explicit null clone ref. Six mutants were rejected. The pin and
+explicit null clone ref. Eight mutants were rejected. The pin and
 React 19.3.1 pass eight development observations and seven production
 observations per build, including the public `jsx`, `jsxs` and, in
 development, `jsxDEV` entries. The replay projects only ordinary

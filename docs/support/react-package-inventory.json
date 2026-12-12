@@ -1707,7 +1707,13 @@
       "sourceEntries": [
         "packages/use-sync-external-store/index.js",
         "packages/use-sync-external-store/npm/index.js",
+        "packages/use-sync-external-store/npm/shim/index.js",
+        "packages/use-sync-external-store/npm/shim/index.native.js",
+        "packages/use-sync-external-store/npm/shim/with-selector.js",
         "packages/use-sync-external-store/npm/with-selector.js",
+        "packages/use-sync-external-store/shim/index.js",
+        "packages/use-sync-external-store/shim/index.native.js",
+        "packages/use-sync-external-store/shim/with-selector.js",
         "packages/use-sync-external-store/with-selector.js"
       ],
       "rollupEntries": [

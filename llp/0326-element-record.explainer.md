@@ -71,4 +71,4 @@ arbitrary property descriptors, and server JSX are outside the checks.
 
 Check both configurations, the zero-budget caller and the mutants.
 Replay the six shapes, the static-child JSX entry and the development
-entry where it is implemented. The replay rejects the opposite brand.
+entry where it is implemented. The replay rejects the opposite brand and the opposite enumerable key bit.

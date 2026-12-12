@@ -1,15 +1,16 @@
 ---- MODULE ElementRecord ----
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea, ReactJSXElement.js.
-EXTENDS Naturals
+EXTENDS Naturals, TLC
 CONSTANTS Budget, Cases
 VARIABLES left, observed, result
 vars == <<left, observed, result>>
 
 Make(kind, key, label, ref, child) ==
-  [type |-> kind, key |-> key, label |-> label, ref |-> ref, child |-> child, tag |-> "element"]
+  [type |-> kind, key |-> key, label |-> label, ref |-> ref,
+   child |-> child, hasPropKey |-> FALSE, tag |-> "element"]
 
 Create(kind, key, label, ref, configChild, argChild) ==
-  Make(kind, key, label, ref, IF argChild = "absent" THEN configChild ELSE argChild)
+  Make(kind, ToString(key), label, ref, IF argChild = "absent" THEN configChild ELSE argChild)
 JSX(kind, explicit, configKey, label, ref, child) ==
   Make(kind, IF configKey = "absent" THEN explicit ELSE configKey, label, ref, child)
 Clone(old, key, label, ref, child) ==
@@ -21,7 +22,7 @@ Valid(record) == record.tag = "element"
 
 Source == Make("span", "old", "keep", "first", "original")
 Examples ==
-  [ create |-> Create("span", "7", "keep", "first", "config", "argument"),
+  [ create |-> Create("span", 7, "keep", "first", "config", "argument"),
     jsxKey |-> JSX("span", "arg", "spread", "keep", "first", "config"),
     jsxArgument |-> JSX("span", "arg", "absent", "keep", "first", "config"),
     clone |-> Clone(Source, "new", "changed", "absent", "replacement"),
@@ -43,7 +44,9 @@ Next == /\ left > 0 /\ left' = left - 1
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0326#b1
-Construction == observed \in {"create", "jsxKey", "jsxArgument"} => Fields(result) = Expected[observed]
+Construction == observed \in {"create", "jsxKey", "jsxArgument"} =>
+  /\ Fields(result) = Expected[observed]
+  /\ ~result.hasPropKey
 
 \* @ref LLP 0326#b2
 Cloning == observed \in {"clone", "cloneNullRef"} => Fields(result) = Expected[observed]

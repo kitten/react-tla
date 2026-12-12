@@ -8,13 +8,14 @@ const pinned = createRequire(new URL('.react/source/build/node_modules/react/pac
 const release = createRequire(new URL('harness/package.json', root));
 const tla = readFileSync(new URL('ElementRecord.tla', import.meta.url), 'utf8');
 
-async function accepts(name, fields, valid) {
+async function accepts(name, fields, valid, hasPropKey) {
   const result = await check({
     source: `---- MODULE ElementReplay ----
 EXTENDS ElementRecord
 ReplayNext ==
   /\\ observed = "none" /\\ Probe(${JSON.stringify(name)}) /\\ UNCHANGED left
   /\\ Fields(result') = <<${fields.map(field => JSON.stringify(field)).join(', ')}>>
+  /\\ result'.hasPropKey = ${hasPropKey ? 'TRUE' : 'FALSE'}
   /\\ Valid(result') = ${valid ? 'TRUE' : 'FALSE'}
 ReplaySpec == Init /\\ [][ReplayNext]_vars
 NeverAccepted == observed = "none"
@@ -49,7 +50,6 @@ export async function observeElementRecord({source, mode}) {
   }
   if (mode === 'development') assert.ok(warnings.some(message => /key.*spread|spread.*key/s.test(message)));
   else assert.deepEqual(warnings, []);
-  assert.ok(!Object.keys(changedKey.props).includes('key'));
   const shapes = [
     ['create', createElement('span', {...props, key: 7}, 'argument')],
     ['jsxKey', changedKey],
@@ -66,11 +66,12 @@ export async function observeElementRecord({source, mode}) {
   const observations = [];
   for (const [name, element, staticChildren] of shapes) {
     const valid = isValidElement(element);
-    assert.ok(!Object.keys(element.props).includes('key'));
+    const hasPropKey = Object.keys(element.props).includes('key');
     const {type, key, props: {label, ref: observedRef, children}} = element;
     const fields = [type, key, label, observedRef === ref ? 'first' : observedRef === null ? 'null' : 'absent', staticChildren ? children[0] : children];
-    assert.ok(await accepts(name, fields, valid), `Element record trace rejected: ${JSON.stringify({name, fields, valid})}`);
-    assert.equal(await accepts(name, fields, !valid), false);
+    assert.ok(await accepts(name, fields, valid, hasPropKey), `Element record trace rejected: ${JSON.stringify({name, fields, valid})}`);
+    assert.equal(await accepts(name, fields, !valid, hasPropKey), false);
+    assert.equal(await accepts(name, fields, valid, !hasPropKey), false);
     observations.push({name, fields, valid});
   }
   return observations;

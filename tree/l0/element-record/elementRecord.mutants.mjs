@@ -1,6 +1,10 @@
 const file = 'ElementRecord.tla';
 const caller = 'ElementRecordCaller.tla';
 export default [
+  {name: 'element-shifts-numeric-key', file, property: 'Construction',
+    find: 'ToString(key)', replace: 'ToString(key + 1)'},
+  {name: 'element-leaks-key-to-props', file, property: 'Construction',
+    find: 'hasPropKey |-> FALSE', replace: 'hasPropKey |-> TRUE'},
   {name: 'element-keeps-config-child-instead-of-argument', file, property: 'Construction',
     find: 'IF argChild = "absent" THEN configChild ELSE argChild', replace: 'configChild'},
   {name: 'element-alt-prefers-explicit-jsx-key', file, config: 'ElementRecord.alt.cfg', property: 'Construction',

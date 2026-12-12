@@ -47,8 +47,10 @@ and receive only concrete-word credit under R-129. Across the four
 Everystate ledgers, 531 profiles passed and four named negative controls
 rejected. The positive and negative records retain checker state counts
 and the configuration paths retain bounds, constraints and overrides.
-The unconfigured Plan 9 proof archives and spike controls supply
-historical evidence only.
+The live Map/Set witness uses the separate `actual.cfg` and its two
+recorded variations. The Everystate front-end experiment, the four
+archived `Wire*MC` tool evaluation configs, and the original spike
+queue config supply historical evidence only.
 
 The disposition column contains 1,339 finite positive property
 dispositions under R-127/R-128 and R-130–R-147, 30 trace-only
@@ -82,4 +84,3 @@ remaining rules against the configured TLA operators.
 | Plans 2–11 per-cell products | Transition counter rotation, renderer frame projections, and the Flight occurrence, close and callback families still lack checked quotients preserving the distinct pending lanes, frames or observations. Existing controls stay active. The author table in LLP 0250 and the Flight matrix are fixture indexes. |
 | Plan 9 optional lifts | The general composed-renaming statement is gone from the bounded generator comment. LLP 0165 B6 and the associated step configs have finite credit. LLP 0162 B30–B46 and the archived row product add no checked guarantee. |
 | Plans 10–14b | Event branches, class parity, core APIs and element records cite exact finite profiles and report the domains they omit. Alternates vary the experiment. They provide no cutoff or verdict-stabilization evidence. |
-
