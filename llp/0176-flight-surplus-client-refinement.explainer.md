@@ -480,6 +480,28 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
   by hand.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff.
 
+**Finite pressure handoff probe.** The R-110 primary configuration
+models publication at the flush handoff and lets the client read a
+previously published prefix while the next flush runs. This is an
+abstract whole-entry interface. It does not enumerate byte offsets
+inside a write or host callbacks inside a flush. The guard-preserving
+`entry-live-prepend-handoff` mutant reverses the two operands of the
+handoff append. The runner isolates `TransportSteps` and detects the
+reordered publication.
+
+The standalone probe uses the same primary constants. Expect exit 12
+naming `NoPressureHandoffWithUnreadPrefix`.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config scripts/FlightEntryTransportLive.handoff.cfg tree/l4/flight-wire/FlightEntryTransportLive.tla
+```
+
+Everystate 0.4.7 reached a pressure stop at state 22 with the first
+regular entry still unread and entries 2 and 3 awaiting handoff.
+This witnesses the reorder opportunity in the finite model. Runtime
+correspondence for additional byte cuts and arbitrary mixed programs
+remains open under Q62.
+
 ### B8: The dispatched rows are a producer state, with a checked bound
 
 Prose-only. No checker configuration names this rule.

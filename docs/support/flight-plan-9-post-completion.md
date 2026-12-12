@@ -190,3 +190,22 @@ against the recorded bounds.
 - [flight-plan-9-post-completion.md](flight-plan-9-post-completion.md)
 
 </details>
+
+## Finite-state fidelity follow-up
+
+The finite checks describe the configured alphabets and schedules. Runtime
+evidence for a profile is the committed capture or replay for that profile.
+Other schedules and producer-to-client mappings remain open unless a named
+check or ruling covers them.
+
+| Scope | Audit observations |
+| --- | --- |
+| Q62 and R-103–R-106 | Distinguish per-run receipt and service from completed comparisons. The same consumer program must finish in both runs. Retain the admitted Q64 and Q65 disagreements, including their serviced terminal or surplus outcomes. The paired response check under R-100 remains blocked. |
+| R-107 | The action model reserves three invocation slots and the form model admits at most one submission per form. Neither bound justifies a larger form or invocation program. The stock value and data-only replay evidence is separate from public Node form and action selection. |
+| R-108 observation service | The configured registration set limits issuance to eight named sites. The model retains native J1/J2 jobs separately and checks the continuation step. The standalone observation-service check includes retained-recipe, late-init, nested-await and reentrant-call witnesses. These are abstract witnesses. They do not certify extra registrations or a concrete scheduler. |
+| R-109 hint re-split | The regular-row namespace is restricted to IDs below 100 and hints use a disjoint namespace. The configured model enumerates positive byte partitions of fixed abstract words with a required successor after an empty row. Final empty rows, public publication or flush realizability, and other word families remain separate. |
+| R-110 handoff | A standalone probe reaches a later pressure handoff while an older published prefix is unread. The prepend mutant preserves the handoff guard and changes only the order of the two chunk lists. The runner detects it with the isolated `TransportSteps` property. [LLP 0176 B7](../../llp/0176-flight-surplus-client-refinement.explainer.md#b7-the-client-reads-the-entries-in-push-order-each-once) records the exact probe. |
+
+The new R-110 probe does not enlarge the checked word alphabet or cut domain.
+It tests a specific interleaving in the primary profile. The full
+`INV-WIRE` arrival-order requirement remains unmet.

@@ -18,4 +18,10 @@ Transport == TR!TOK(sub, NSub)
    entry submitted, the hand-over of sub to wire, or none of them.
    @ref LLP 0176#b7 *)
 TransportSteps == [][TR!TStep(sub, sub', NSub, NSub')]_vars
+\* Standalone witness: a pressure cut is ready to append a regular entry
+\* while a prior handoff still has unread chunks. The negated predicate
+\* intentionally fails as a reachability check, outside the safety suites.
+NoPressureHandoffWithUnreadPrefix ==
+  ~(fl = "end" /\ ~dest /\ rd < Len(wire) /\ RIds(sub) # <<>>)
+
 =============================================================================

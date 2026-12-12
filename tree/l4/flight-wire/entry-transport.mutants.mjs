@@ -15,4 +15,7 @@ export default [
   { name: 'entry-live-hint-as-row', file: flush, module: live,
     find: "disp' = Append(disp, wire[rd + 1][2])\n            /\\ UNCHANGED dec",
     replace: "disp' = Append(disp, wire[rd + 1][2])\n            /\\ dec' = Append(dec, wire[rd + 1][2])", property: 'Transport' },
+  { name: 'entry-live-prepend-handoff', file: flush, module: live,
+    find: "wire' = wire \\o sub /\\ acc' = acc + st",
+    replace: "wire' = sub \\o wire /\\ acc' = acc + st", property: 'TransportSteps' },
 ];
