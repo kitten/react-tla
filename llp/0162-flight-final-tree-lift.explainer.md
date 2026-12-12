@@ -3982,8 +3982,8 @@ also outside `C`.
 
 ### B19: Joint single-shot roots under the premises of LLP 0156 B1
 
-Prose-only. B11–B13 and B18 carry one single-shot field. This section
-carries a root with `k ≥ 2` single-shot fields, under the premises of
+Prose-only. B11–B13 and B18 address one single-shot field. This section
+proposes a comparison for a root with `k ≥ 2` single-shot fields, under the premises of
 LLP 0156 B1 and not those of `M`, with a direct program of `ΠL` or
 `ΠN`. It first states what is already in `D`.
 
@@ -4230,8 +4230,8 @@ obligation without the premises of `M`.
 
 ### B20: Joint roots with hints before the first suspension
 
-Prose-only. B19 carries the joint roots `SJ` with no hint. This
-section carries the class `KH` of LLP 0156 B13 to the container under
+Prose-only. B19 proposes a comparison for the hint-free joint roots `SJ`. This
+section proposes a container comparison for `KH` of LLP 0156 B13 under
 a direct program of `ΠL` or `ΠN`. It describes the joint slice transfer
 that B19 names as missing, over the re-split of LLP 0156 B13 step 7.
 It uses no membership in `D`, and it does not use LLPs 0134, 0159 or
@@ -4499,8 +4499,8 @@ decide whether Q61 or INV-WIRE includes host hint effects.
 
 ### B21: Mixed roots `MH` with hints before the first suspension
 
-Prose-only. B20 carries `KH`, which has no ordinary part. This
-section carries the class `MH` of LLP 0156 B14 to the container: the
+Prose-only. B20 proposes a comparison for `KH`, which has no ordinary part. This
+section proposes a container comparison for `MH` of LLP 0156 B14: the
 mixed input `M` of LLP 0156 B10, with an ordinary part beside `k ≥ 1`
 successful single-shot handles and with no `X` field and no Blob,
 whose generators make admitted hint calls before they first suspend.

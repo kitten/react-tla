@@ -386,7 +386,7 @@ depend on the schedule. LLP 0162 B17 widens `ΠL` to `ΠN` with
 path-N nodes, `await` on an iterator site and one `for await` loop
 over a reader that only the loop and the root callback call, under
 H1–H3, `EL` and the loop premise `FA`. These nodes run only in
-promise jobs. LLP 0162 B18 carries the direct proofs of B11–B13, with
+promise jobs. LLP 0162 B18 proposes extending the B11–B13 comparisons, with
 and without admitted hints, to `ΠL` and `ΠN`, with P1–P7 of LLP 0155
 B1 and the fixed lists of each node in place of P8 and with no claim
 of membership in `D`. LLP 0162 B19 proposes a comparison for the joint roots of
@@ -395,57 +395,48 @@ that LLP and a direct program of `ΠL` or `ΠN`, with no claim of
 membership in `D`. With the premises of `M` these roots are in `D`
 already. A joint root with an ordinary part, `X` fields or Blob
 leaves has the ledger bridge for L1 first missing without the
-premises of its base. LLP 0162 B20 carries the joint roots with hint
+premises of its base. LLP 0162 B20 proposes a comparison for the joint roots with hint
 calls before the first suspension (`KH` of LLP 0156 B13) to the
 container under the host premises of B11, through a joint slice
-transfer over the re-split. LLP 0156 B14 gives the hint inventory of
+transfer over the re-split. LLP 0156 B14 describes the candidate hint inventory of
 the mixed roots `M`, `MX` and `MB` with such calls. LLP 0162 B21
-carries `MH` to the container through a slice transfer `ST-M` for the
+proposes a container comparison for `MH` through a slice transfer `ST-M` for the
 ordinary part, the import rows and the handles, with no claim that
-`MH` is in `D`. LLP 0162 B22 carries `MXH` in the same way, through a
-slice transfer `ST-X` for the `X` readers. LLP 0162 B23 carries `MBH`
-in the same way, through a slice transfer `ST-B` for the Blob chunks,
+`MH` is in `D`. LLP 0162 B22 proposes the same comparison for `MXH`, through a
+slice transfer `ST-X` for the `X` readers. LLP 0162 B23 proposes the same comparison for `MBH`, through a slice transfer `ST-B` for the Blob chunks,
 the holders and the deferred grants, under the added premise SI.
-LLP 0156 B15 gives the hint inventory of one iterator field and of
-several Blob leaves in one return, and LLP 0162 B24 carries those
-classes in the same way, with an exact count for the outline handler.
-LLP 0156 B16 gives the hint inventory of the Blob root fields and
+LLP 0156 B15 describes the candidate hint inventory of one iterator field and of
+several Blob leaves in one return, and LLP 0162 B24 proposes the same comparison for those
+classes, with an exact count for the outline handler.
+LLP 0156 B16 describes the candidate hint inventory of the Blob root fields and
 fresh trees of `MRF` of LLP 0159 B19 (`MRFH`), and LLP 0162 B25
-carries `MRFH` in the same way, through a slice transfer `ST-F` for
-the root, list and Promise groups of LLP 0159 B19. LLP 0156 B17 gives
-the hint inventory of the long texts of `MRL` of LLP 0159 B20
-(`MRLH`), and LLP 0162 B26 carries `MRLH` in the same way, through
+proposes the same comparison for `MRFH`, through a slice transfer `ST-F` for
+the root, list and Promise groups of LLP 0159 B19. LLP 0156 B17 describes the candidate hint inventory of the long texts of `MRL` of LLP 0159 B20
+(`MRLH`), and LLP 0162 B26 proposes the same comparison for `MRLH`, through
 `ST-F` with the text chunks added. LLP 0159 B21 describes the proposed completed
 decoded comparison for `MRU`, with `undefined` at every own slot of those
-trees. LLP 0161 B14 gives its delivery, LLP 0162 B27 puts its inputs
-in `D`, LLP 0156 B18 gives the hint inventory of `MRUH`, and LLP 0162
-B27 carries `MRUH` in the same way, through `ST-F` with the
+trees. LLP 0161 B14 describes its proposed delivery correspondence, LLP 0162 B27 proposes including its inputs in `D`, LLP 0156 B18 describes the candidate hint inventory of `MRUH`, and LLP 0162
+B27 proposes the same comparison for `MRUH`, through `ST-F` with the
 `undefined` slots read. LLP 0159 B22 describes the proposed completed
 decoded comparison for `MRS`, with negative zero, `NaN` and the infinities at the
 value positions of those trees, compared by SameValue. LLP 0161 B15
-gives its delivery, LLP 0162 B28 puts its inputs in `D`, LLP 0156 B19
-gives the hint inventory of `MRSH`, and LLP 0162 B28 carries `MRSH` in
-the same way, through `ST-F` with the special numbers read. LLP 0159
-B23 gives the completed decoded equality of `MRK`, with `NaN` and the
+describes its proposed delivery correspondence, LLP 0162 B28 proposes including its inputs in `D`, LLP 0156 B19
+describes the candidate hint inventory of `MRSH`, and LLP 0162 B28 proposes the same comparison for `MRSH`, through `ST-F` with the special numbers read. LLP 0159
+B23 describes the proposed completed decoded comparison for `MRK`, with `NaN` and the
 infinities also as Map keys and Set members, and with each collection
-in the authored order and size. LLP 0161 B16 gives its delivery,
-LLP 0162 B29 puts its inputs in `D`, LLP 0156 B20 gives the hint
-inventory of `MRKH`, and LLP 0162 B29 carries `MRKH` in the same way,
+in the authored order and size. LLP 0161 B16 describes its proposed delivery correspondence,
+LLP 0162 B29 proposes including its inputs in `D`, LLP 0156 B20 describes the candidate hint inventory of `MRKH`, and LLP 0162 B29 proposes the same comparison for `MRKH`,
 through `ST-F` with the keys and members read. LLP 0162 B30 adds the
 native lookups `m.get(k)`, `m.has(k)` and `s.has(k)` with a scalar
 argument of its item 2 to the declared reads, for `D` and for the
 container for the classes of LLP 0162 B21–B29. LLP 0159 B24 describes the
 proposed completed decoded comparison for `MRI`, with BigInt values at the value
-positions of those trees, compared by SameValue. LLP 0161 B17 gives its
-delivery, LLP 0162 B31 puts its inputs in `D`, LLP 0156 B21 gives the
-hint inventory of `MRIH`, and LLP 0162 B31 carries `MRIH` in the same
-way, through `ST-F` with the BigInt values read, with the lookups of
+positions of those trees, compared by SameValue. LLP 0161 B17 describes its proposed delivery correspondence, LLP 0162 B31 proposes including its inputs in `D`, LLP 0156 B21 describes the candidate hint inventory of `MRIH`, and LLP 0162 B31 proposes the same comparison for `MRIH`, through `ST-F` with the BigInt values read, with the lookups of
 LLP 0162 B30. LLP 0159 B25 describes the proposed completed decoded comparison
 for `MRG`, with BigInt Map keys and Set members, compared by SameValue,
 and with each collection in the authored order and size. LLP 0161 B18
-gives its delivery, LLP 0162 B32 puts its inputs in `D`, LLP 0156 B22
-gives the hint inventory of `MRGH`, and LLP 0162 B32 carries `MRGH` in
-the same way, through `ST-F` with the keys and members read, with the
+describes its proposed delivery correspondence, LLP 0162 B32 proposes including its inputs in `D`, LLP 0156 B22
+describes the candidate hint inventory of `MRGH`, and LLP 0162 B32 proposes the same comparison for `MRGH`, through `ST-F` with the keys and members read, with the
 lookups of LLP 0162 B30. LLP 0162 B32 Part 3 widens the comparison row
 of LLP 0162 B5 to all eight operators for a BigInt scalar with a
 literal. LLP 0162 B33 adds the decimal text of a BigInt from a

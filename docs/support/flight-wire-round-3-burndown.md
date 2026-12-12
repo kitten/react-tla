@@ -6,7 +6,12 @@ audited source argument is a refinement input, not a checked guarantee.
 Optional Q61 renderer read-syntax lifts are frozen. Q62 remains unmet,
 with no qualified pass.
 
-| Inventory | Units | Open | Formally closed | Counted FAIL |
+The following tables preserve the historical evidence tally. In this tally,
+a row or cell could be counted as covered on the strength of source or
+fixed-profile evidence. Current Q69 credit is limited to the recorded
+checks and rulings for their exact scopes. Broader transfers remain open.
+
+| Historical inventory | Units | Open in historical tally | Tallied as covered | Counted FAIL |
 | --- | ---: | ---: | ---: | ---: |
 | Producer and observed-role rows | 35 | 15 | 20 | 3 exact cases across two open rows (R-093 and R-096) |
 | Iterator families | 13 | 1 | 12 | See cells below |
@@ -20,7 +25,7 @@ producer guarantees. A whole row stays open if any required part is open.
 The two exact iterator allowances are Q65 at the terminal-call cell and Q64 at the
 surplus-call cell of the rejecting-repeatable family.
 
-| Iterator family (matrix order) | Open cells | Closed cells | Counted FAIL |
+| Historical iterator family (matrix order) | Open in historical tally | Tallied as covered | Counted FAIL |
 | --- | ---: | ---: | ---: |
 | LLP 0126 single-shot | 0 | 6 | 0 |
 | LLPs 0143–0144 hint/text yields | 0 | 6 | 0 |
@@ -3007,10 +3012,11 @@ routes remain open. No tally change.
 
 ## Round 3 end-review inventory
 
-The matrix has 20 bounded producer closures and 15 open producer rows.
-Three exact producer FAILs remain on two open rows under R-093 and R-096.
-The iterator ledger has 72 bounded closures, four open cells, and the
-two exact Q64 and Q65 FAILs. Q62 remains unmet.
+The historical tally listed 20 covered and 15 open producer rows, and 72
+covered and four open iterator cells. Use the linked model checks and
+rulings for current finite credit. The three exact producer FAILs under
+R-093 and R-096 and the two exact iterator FAILs under Q64 and Q65
+remain enrolled. Q62 remains unmet.
 
 | Open producer row | Evidence still needed for closure |
 | --- | --- |
