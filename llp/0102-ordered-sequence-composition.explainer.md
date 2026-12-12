@@ -89,13 +89,15 @@ TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterDrains
 
 `FlightStreamSuccessor` starts after two model rows have been dispatched.
 The first waits for writer A, and the second waits for the first and
-writer B. The model enumerates permutations of A, B, a direct item D
-and a terminal C with D before C. The configured byte widths restrict
+writer B. The model enumerates the six permutations of A, B and a
+direct item D, each followed by terminal C. A terminal arriving before
+either writer is outside this successful-close envelope. The configured byte widths restrict
 framing, and a zero cap removes the bound on one advance. Each
 nonstuttering step either advances the byte cursor or dispatches a row.
 Under weak fairness of their combined transition the four rows drain.
-The rank oracle predicts which direct effects bypass the second model.
-Everystate 0.4.7 exhausted 216, 168 and 330 distinct states in the
+The rank oracle predicts whether D bypasses the second model and
+requires C to stay last.
+Everystate 0.4.7 exhausted 108, 84 and 162 distinct states in the
 primary, alternate and zero-cap profiles. Named controls detect early
 dispatch, ignoring a writer, retaining the old tail, losing detached
 listeners and dropping service fairness.

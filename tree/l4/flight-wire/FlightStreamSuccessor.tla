@@ -7,9 +7,10 @@ Events == {"A", "B", "D", "C"}
 Widths == ("A" :> WidthA @@ "B" :> WidthB @@ "D" :> WidthD @@ "C" :> WidthC)
 Sites == Events \cup {"M1", "M2"}
 Graph == [site \in Sites |-> CASE site = "M1" -> {"A"} [] site = "M2" -> {"B"} [] OTHER -> {}]
+\* Successful-close envelope: the terminal arrives after both
+\* writers and the direct item, as in the captured producer words.
 Words == {s \in [1..4 -> Events] :
-  {s[i] : i \in 1..4} = Events /\
-  \E i, j \in 1..4 : i < j /\ s[i] = "D" /\ s[j] = "C"}
+  {s[i] : i \in 1..4} = Events /\ s[4] = "C"}
 EndAt(n) ==
   CASE n = 1 -> Widths[order[1]]
     [] n = 2 -> Widths[order[1]] + Widths[order[2]]
@@ -77,11 +78,11 @@ Framed == received <= CardinalityAt(cursor)
 \* @ref LLP 0102#b8
 Writers == \A n \in {"M1", "M2"} : n \in view.ready => Graph[n] \subseteq view.ready
 
-\* An independent rank oracle determines which direct effects bypass model 2.
-Bypasses(e) == Rank("A") < Rank(e) /\ Rank(e) < Rank("B")
-Suffix == <<"D", "C">>
-Oracle == <<"M1">> \o SelectSeq(Suffix, LAMBDA e : Bypasses(e))
-                \o <<"M2">> \o SelectSeq(Suffix, LAMBDA e : ~Bypasses(e))
+\* Only the direct item can bypass the second model. Close stays last.
+DirectBypasses == Rank("A") < Rank("D") /\ Rank("D") < Rank("B")
+Oracle ==
+  IF DirectBypasses THEN <<"M1", "D", "M2", "C">>
+  ELSE <<"M1", "M2", "D", "C">>
 
 \* @ref LLP 0102#b8
 Cut == received = 4 => effects = Oracle
