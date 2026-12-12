@@ -102,3 +102,9 @@ performed and which checks entered the strict report gate. See the
 [project verification plan](../../plan.md#4-implementation-approach).
 The checked Round 4 bounds and public form correspondence gap are
 recorded in [R-107](rulings.md#r-107).
+
+The integrated offline run at `ef25ef70` passed the five selected
+Everystate configurations and all 24 named controls, checked 1,418
+LLP references and 1,212 paired properties across 189 LLPs, and passed
+all ten report allowance tests. The model run was targeted. The Round 4
+runtime replays are standalone evidence outside the existing report gate.
