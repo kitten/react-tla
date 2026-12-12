@@ -40,7 +40,7 @@ interface and fixed endianness, not transport-dependent storage placement.
 It does not compare arbitrary reads on .buffer, byteOffset or unused
 storage. Q52 is not a general waiver of those observations.
 
-### B2: Every covered execution implements that observation
+### B2: Proposed ordinary source correspondence
 
 Prose-only. Fix an admitted author and configuration, then take any legal
 successful completing producer execution and its generated word. The
@@ -63,8 +63,8 @@ the word, address table or visit order from another execution.
    premise.
 2. **Emitted roles to complete occurrences.** Use the already derived
    LLP 0107 authored resource certificate, including its per-definition
-   lengths and later main input for every empty definition. This
-   discharges LLP 0100 framing for *each* generated word independently.
+   lengths and later main input for every empty definition. The proposed transfer uses the LLP 0100 framing conditions for
+   each generated word independently.
    For any complete in-order partition with stable input, the parser
    retains the header fold and payload prefix, and dispatches each declared
    window or newline model once. At an empty comma cut it dispatches on
@@ -82,8 +82,8 @@ the word, address table or visit order from another execution.
    slots or remain retained as initialization recipes.
 4. **Inputs to writes and publication.** A foreign by-value path names an
    earlier materialization in regular queue order, not necessarily a
-   smaller ID. Induction in that order gives an initialized value or a
-   retained recipe that initializes with all its foreign inputs ready.
+   smaller ID. The proposed induction in that order compares initialized values
+   and retained recipes with their foreign inputs ready.
    In-row patches under LLP 0107 read earlier inline shells or installed
    binary slots along paths not themselves patched. They write only
    their own destinations and discharge exactly their own handler debt.
@@ -97,9 +97,8 @@ the word, address table or visit order from another execution.
    receipt waits on the result model, during initialization cannot obtain
    a partial value, and after retained receipt can initialize or reuse the
    same answer. After full delivery normal EOF cannot turn one of these
-   recipes into a missing slot or supply a missing prerequisite. Early,
-   interleaved and post-EOF demands for the root and nested handles
-   observe the same answers once served. Fair service is not derived
+   recipes into a missing slot or supply a missing prerequisite. The proposed retention transfer compares served early, interleaved
+   and post-EOF demand at the root and nested handles. Fair service is not derived
    from retention. With settlement, functioning sink and delivery,
    successful allocation/initialization, and service of demanded work,
    the remaining finite required receipts, synchronous initialization
@@ -110,14 +109,13 @@ Name the abstract allocations and destinations from the author before
 scheduling, as in LLP 0107. Each step above either stutters or supplies
 the immutable input, allocation or uniquely owned write for those
 destinations. Logical bindings store allocated identities, not mutable
-copies of their contents. The rank recursion of LLP 0100 therefore gives
-the same value at each commit. In LLP 0105 terms, eligible abstract writes
+copies of their contents. The proposed transfer uses the rank recursion of LLP 0100 to compare
+commit values. In LLP 0105 terms, eligible abstract writes
 have disjoint owners and immutable prerequisites. No square swaps concrete
-callbacks or permutes bytes. After the designated closure drains, both
-preservation and reflection of aliases follow from one allocation per
-authored identity and no merges between different identities. This
-argument works for two different legal generated words as well as two
-partitions of the same word.
+callbacks or permutes bytes. For a drained closure, the open comparison requires preservation and
+reflection of aliases through one allocation per authored identity and
+no merges of distinct identities. It concerns pairs with distinct legal
+words as well as different partitions of one word.
 
 ### B3: Identify the normal form with the author separately
 
