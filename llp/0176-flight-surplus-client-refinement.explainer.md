@@ -780,8 +780,8 @@ load `FlightRecordReturnDemand`, so the runner pins by text its
 continued pinned assumption stops the run before any proof.
 The text guard is not a general parser for module assumptions.
 
-**Mutants.** Eleven one-edit mutants must each make their named
-theorem fail, and each does:
+**Historical controls.** In the archived TLAPS run, eleven one-edit mutants each failed
+their named theorem:
 
 - live edits: no clamp, or a clamp to `NItems` (`PBeforeAt`); the
   function on `1 .. NItems`, or the count of item `i` in place of item

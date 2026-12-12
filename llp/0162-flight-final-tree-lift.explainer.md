@@ -1439,7 +1439,7 @@ also none or the one leaf `null`. So, with the premises of `M`,
 an input of `SR` is `M` of LLP 0156 B10 with `k = 1`. B1 uses the
 same step: a single-shot `MB1`, one field as the only root field, is
 `M` with `k = 1`. `MRF` of LLP 0159 B19 admits zero new fields. So `SR` is in
-`D`, and B8 holds for `SR` under the premises of `D`. The rest of this
+`D`, under whose premises the proposed transfer would apply B8 to `SR`. The rest of this
 section is a second explanation of L1–L3 for `SR`. It uses the family
 LLPs and the pinned client, with the family premises in place of the
 premises of `M` and `MRF`, and it does not use LLPs 0134, 0156, 0159
@@ -2126,7 +2126,8 @@ bound of LLP 0156 B3 with `k = 1` is `A = 1 + R + D`, the bound of
 LLP 0126 B3. As in B11, the joint covered domain of LLP 0134 admits a
 root with one generator field and no ordinary part. So, with the
 premises of `M`, `U` is `M` of LLP 0156 B10 with `k = 1`. `MRF` of
-LLP 0159 B19 admits zero new fields, so `U` is in `D`. B8 holds for `U` under the premises of `D`.
+LLP 0159 B19 admits zero new fields, so `U` is in `D`. The proposed transfer would
+apply B8 to `U` under the premises of `D`.
 The rest of this section is a second explanation of L1–L3 for `U`, from
 LLP 0126 and the pinned client. It uses LLP 0156 only for the ledger
 flag bridge and for the name of the sites in LLP 0160 B1 item 2, and
@@ -2748,8 +2749,8 @@ Each condition is checked here:
 So LLP 0158 B12 gives B2–B9 of LLP 0158 for `U` in the pinned build.
 LLP 0159 B1 names `MB1` as a base input, and `MRF` of LLP 0159 B19
 admits zero new fields. So `U` is in `D`. `ΠS` is `Π` of B1 for one
-single-shot field (B11). So B8 holds for `SB` with `ΠS`, under the
-premises of `D`: those of LLPs 0127–0128 with items 1–6 above.
+single-shot field (B11). The open B8 obligation for `SB` with `ΠS` uses the premises of
+`D`, those of LLPs 0127–0128 and items 1–6 above.
 
 The rest of this section names the steps of B3–B7 that are specific
 to Blob leaves, so that the claim can be checked for `SB`. It uses
@@ -3077,9 +3078,9 @@ programs of `ΠL`.
   LLP 0159 B1 names `MB1` as a base input, and `MRF` of LLP 0159 B19
   admits zero new fields. So `U` is in `D`.
 
-`ΠX` is `Π` of B1 for one `X` field with two readers. So B8 holds for
-`SX` with `ΠX`, under the premises of `D`: those of LLP 0130, for
-`SXB` also those of LLPs 0127–0128, and items 1–4 above.
+`ΠX` is `Π` of B1 for one `X` field with two readers. The open B8 obligation for `SX`
+with `ΠX` uses the premises of `D`, LLP 0130 and items 1–4 above, plus LLPs 0127–0128
+for `SXB`.
 
 The rest of this section names the steps of B3–B7 that are specific
 to two readers of one `X` handle, so that the claim can be checked for
@@ -8977,21 +8978,19 @@ does not claim:
 - **B6–B8, B16 and B17.** The derivation of B6 has the comparisons as
   branch tests of B5 and as rules, whose congruence is the proposed obligation above. The
   commit argument of B7 does not read them. The nodes of `ΠL` and
-  `ΠN` read `v` only by declared reads. So B8, B16 and B17 hold with
-  the comparisons for every input of `D`.
+  `ΠN` read `v` only by declared reads. The open B8, B16 and B17 transfer would admit
+  these comparisons on inputs of `D`.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
-- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B34
-  holds for them.
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The standalone roots `SB`
+  of B14 and `SX` of B15 are in `D` and are candidates for the proposed B34 transfer.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
   The explanation uses only that the two operands of a comparison are
   SameValue in the two runs, which the scalar row of B5 gives for each
-  lift that reads B5, as in B32 Part 3. So B34 holds for these inputs
-  with the same `≈`, under their premises, for the container where
-  the lift is for the container.
+  lift that reads B5, as in B32 Part 3. The proposed B34 transfer would reuse their `≈`
+  and premises, limited to the container where the lift is for the container.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
   for the container with `≈` of the base input `B`, through the slice
   transfers and the client run of the re-split, and L1–L3 for the
@@ -9690,29 +9689,27 @@ does not claim:
   reads as declared reads, as branch tests of B5 and as the bound of a
   traversal, whose congruence is the proposed obligation above. The commit argument of B7
   does not read them. The nodes of `ΠL` and `ΠN` read `v` only by
-  declared reads. So B8, B16 and B17 hold with the typed-array reads
-  for every input of `D`.
+  declared reads. The open B8, B16 and B17 transfer would admit these typed-array reads
+  on inputs of `D`.
 
 **Carries.** Each identifies the scope of a proposed transfer:
 
-- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The
-  standalone roots `SB` of B14 and `SX` of B15 are in `D`, so B36
-  holds for them.
+- **Inputs of `D`.** B8, B16 and B17, for `Π`, `ΠL` and `ΠN`. The standalone roots `SB`
+  of B14 and `SX` of B15 are in `D` and are candidates for the proposed B36 transfer.
 - **The direct carries.** The yields and returns of `SR`, `SRH`, `SW`,
   `SWH` and `SUH` are strings, values of Rscalar or Rlong, and records
   of such values (B11–B13, LLPs 0143–0145 and 0147–0154). They hold no
   binary leaf, so items 1–3 do not run on them under `T`. The outcomes
   of `SU` and `SJ` can hold typed arrays (LLP 0126 B1, LLP 0156 B1),
   and their `≈` compares each by its kind and bytes (LLP 0126 B1).
-  Their runs are runs of the client with backed views and copies, so
-  the argument holds for them as it is, under their premises, SG, `TS`
-  and `LE`. For `SJH`, B20 gives B5 for the container through `ST-J`,
+  Backed views and copies in those client runs explain the proposed transfer under
+  their premises, SG, `TS` and `LE`. For `SJH`, B20 gives B5 for the container through
+  `ST-J`,
   and its program state holds the binary chunks of each handle. B20
   compares a binary value of that state as B21 does (program state of
   B20), because the buffer and the offset depend on the byte
-  partition. Then
-  the claim holds for `SJH` as for the virtual carries below, for the
-  container only.
+  partition. The proposed `SJH` transfer would use the virtual-carry comparison below
+  for the container only.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
   for the container with `≈` of the base input `B`, through the slice
   transfers and the client run of the re-split, and L1–L3 for the

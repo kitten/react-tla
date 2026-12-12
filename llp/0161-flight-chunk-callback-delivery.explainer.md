@@ -779,13 +779,15 @@ section repeats B1–B11.
 
 **The text chunks.** Each long-text slot of the trees gives one text
 pair at a fresh ID `t`, and only the row of its holder names `t`, by
-the plain reference `"$t"` (LLP 0159 B20). The proposed correspondence requires the pair to precede the holder across flush cuts and byte partitions (P4 and the pair under cuts in LLP 0159 B20). So no chunk exists at `t` when the `T` row arrives,
-and `resolveText` makes chunk `t` `INITIALIZED` with `ℓ` and the
-reason `null`. It calls no function and wakes nothing
+the plain reference `"$t"` (LLP 0159 B20). The proposed correspondence requires the
+pair to precede the holder across flush cuts and byte partitions (P4 and the pair under
+cuts in LLP 0159 B20). Under the proposed order, the `T` row would encounter an absent
+chunk at `t` and take the `resolveText` branch that creates an `INITIALIZED` chunk with
+`ℓ` and reason `null`. It calls no function and wakes nothing
 (`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:944@f732f2ad70f3`).
-So chunk `t` is a text definition that is installed before its first
-reader. By B1 it is not in the domain, and it has no list. A row at a
+The proposed readiness correspondence requires that text definition to be installed
+before its first reader. By B1 it is not in the domain, and it has no list. A row at a
 `q` whose result is a long text is the model row `q:"$t"` (LLP 0159
 B20), so chunk `q` is in the domain as in B1.
 

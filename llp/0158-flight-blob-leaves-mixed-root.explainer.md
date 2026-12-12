@@ -2315,8 +2315,9 @@ separate claim below. B18 adds no other premise.
     4. **No site past `t`.** A surplus result holds no Date and no Blob
        (LLP 0157 B5).
 
-    So two client Dates are the same object exactly when the authored
-    Dates are the same object, and the same holds for the Blobs. The proposed correspondence would preserve the relation across schedules. Equal epochs are not an
+    The proposed identity correspondence compares client Dates and Blobs by the alias
+    partition of the corresponding authored objects. Preservation of that partition
+    across schedules remains open. Equal epochs are not an
     alias test. By the language facts of LLP 0159 B26 each client Date
     has the authored time value, with no DS.
 11. **Cells that no call demands.** B18 makes no claim for a cell that
@@ -2353,8 +2354,8 @@ the latch (line 4183 of
 so no cell is errored. The ledger step of EOF is inert, as in client
 item 9.
 B18 makes no claim on a client Date or a client Blob for these
-classes. B2–B9, as B12 reads them, hold with the agreement on the root
-and the handle, as in LLP 0130 B16 for `MX1T0`.
+classes. For these classes the proposed B2–B9 transfer would compare only the root and
+the handle, as in LLP 0130 B16 for `MX1T0`.
 
 **Proposed transfer.** Under these premises the B2–B9 obligations, as B12 reads them and with the
 widening of B13 when `p ≥ 2`, concern `MB1XYT`, `MB1XUT` and
@@ -3797,8 +3798,8 @@ items 1–7 do not depend on the reader counts, also with no reader.
      every other decoded node.
    - **Symbols.** Each symbol slot holds `Symbol.for` of its key after
      the grant, whether its chunk was parsed inline (item 3) or woke
-     the slot (item 4). So two symbol slots hold the same value exactly
-     when their keys are equal (LLP 0133 B4).
+     the slot (item 4). In the proposed correspondence the symbol partition is equality
+     of keys, using the language fact in LLP 0133 B4.
 
    The proposed correspondence would preserve this relation across schedules. Equal epochs are not
    an alias test. Each client Date has the authored time value, with
@@ -6340,10 +6341,9 @@ items 1–10 do not depend on `N`, also for `N = 0`.
     and B27 adds the **result symbol sites**: the pairs `(j, p)`, where
     `p` is the path of a result symbol slot in `Tj`. The owner of a
     site is the result of `qj`, and its slot is the container and key
-    of `p`. After `qj` is initialized each site holds `Symbol.for` of
-    its key, whether the parse read it inline or a wake wrote it. So
-    two result symbol sites hold the same value exactly when their keys
-    are equal, in one result or across results (LLP 0133 B4). The nodes
+    of `p`. The proposed correspondence assigns each initialized result symbol site
+    `Symbol.for` of its key in both the inline and wake cases, so the target partition
+    is key equality within and across results (LLP 0133 B4). The nodes
     of each decoded `Tj` are fresh and distinct and the partition of
     B22 client item 8 holds, because a symbol is a primitive and no
     symbol step makes or shares a node. The one parsed `Tj` is the
@@ -6357,10 +6357,10 @@ items 1–10 do not depend on `N`, also for `N = 0`.
     reads stays a recipe, which EOF does not change.
 12. **Observation, agreement and liveness.** The observation of B22
     client item 10 is extended at each result symbol site by the
-    registry symbol of its key, at the same own key or index. Completed
-    runs agree on it: by B22 for projection (a), by projection (b) for
-    the decode of each result (LLP 0133 B3 and B4 with ledgers off,
-    LLP 0156 B12 with the flag on), and by the relation of item 10.
+    registry symbol of its key, at the same own key or index. The open comparison would
+    use B22 for projection (a), projection (b) for the decode of each result (LLP 0133
+    B3 and B4 with ledgers off, LLP 0156 B12 with the flag on), and the proposed
+    partition in item 10.
     Liveness is that of B22 client item 10, with the service of each
     import row that a demanded `qj` waits on. The server writes every
     import row before close (server item 7), and each such row removes
@@ -9092,12 +9092,12 @@ items 1–12 do not depend on `N`, also for `N = 0`.
    it to `handler.value`. Each `then` on `qj` gets that value (lines
    366–371 of
    `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
-   item 4). So two results hold the same value exactly when their keys
-   are equal (LLP 0133 B4), and The proposed correspondence would preserve the relation across schedules. A symbol is a primitive, so no object identity by result
-   owner applies. No symbol step makes or shares a node, so the
-   partition of B22 client item 8 for the handle and the ordinary part
-   holds, and each result symbol differs from each client Date, client
-   Blob and decoded node, which are objects.
+   item 4). The proposed correspondence would compare the result symbols by key
+   equality across schedules, using LLP 0133 B4. A symbol is a primitive, so no object
+   identity by result
+   owner applies. No symbol step makes or shares a node, so the proposed comparison
+   retains the B22 client item 8 partition for the handle and ordinary part. The result
+   symbols are primitives and the Dates, Blobs and decoded nodes are objects.
 10. **Zero readers and values that no call demands.** B22 client item 9
     holds. The results are decoded from the chunks `qj` and the symbol
     chunks, not from a cell. So an `X` field with no reader still has no

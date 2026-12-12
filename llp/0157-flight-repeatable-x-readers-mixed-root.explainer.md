@@ -2235,9 +2235,9 @@ B20 adds no other premise.
     of the client realm with that time value, at the same own key or
     index. Ordinary Dates, symbols, Promise results, collections and
     Blob fields decode as in the base.
-12. **Agreement and liveness.** B7 holds with the observation of
-    item 11, and in `MXRE` with LLP 0159 B7. Liveness is that of B6,
-    and in `MXRE` of LLP 0159 B8. An outcome Date adds no step that
+12. **Agreement and liveness.** The proposed agreement would use item 11 and, in
+    `MXRE`, LLP 0159 B7. The open liveness obligation uses B6 and, in `MXRE`, LLP 0159
+    B8. An outcome Date adds no step that
     needs service.
 
 **Proposed transfer.** Under these premises the B2–B8 obligations concern `MXET`, and those of LLP 0159 B2–B9 concern `MXRET`, in both ledger profiles, with the Date
@@ -2447,8 +2447,9 @@ a Date text. B21 adds no other premise.
    of the client realm with that time value, at the same own key or
    index. In both classes ordinary Dates, symbols, Promise results and
    collections decode as in `MXE1`.
-10. **Agreement and liveness.** B7 holds with the observation of
-    item 9, and liveness is that of B6. An outcome Date adds no step
+10. **Agreement and liveness.** The open agreement and liveness obligations use the
+    observation of item 9 and the service conditions of B6. An outcome Date adds no
+    step
     that needs service, and EOF grants nothing.
 
 **Proposed transfer.** Under these premises the B2–B8 obligations concern `MXE1T` in both ledger profiles, with the Date steps of LLP 0126 B10 for the one
@@ -2653,10 +2654,10 @@ adds no other premise.
    LLP 0156 B39: a Blob is not a Date site, the rows at `q` and `b` and
    the definitions hold no `$D`, and each new Blob is one allocation
    that is not equal to another value of the observation. In `MX1RT`
-   there is no ordinary allocation. So the client Dates at two outcome
-   sites are the same object exactly when the sites have the same
-   `(m, p)`, and by input disjointness that is exactly when the
-   authored Dates are the same object. Preservation of the relation across completed schedules remains open. B22 makes no ruling on whether the
+   there is no ordinary allocation. The proposed client Date alias partition groups
+   outcome sites by `(m, p)`, which is the authored partition under input disjointness.
+   Preservation of the relation across completed schedules remains open. B22 makes no
+   ruling on whether the
    certified observation includes it. The proposed B7 comparison would use that correspondence if the identity relation is included. `MXRE1T0`
    and `MX1RT0` have no outcome site.
 9. **Epoch and observation.** In `MXRE1T` and `MX1RT` each client Date
@@ -2665,10 +2666,10 @@ adds no other premise.
    the client realm with that time value, at the same own key or
    index. In the four classes the ordinary part decodes as in the base,
    and the Blob fields as in LLP 0159 B7.
-10. **Agreement and liveness.** B7 holds with the observation of
-    item 9, with LLP 0159 B7 for the Blob fields. In `MXRE1T0` and
-    `MX1RT0` the agreement is on the root, the handle, the ordinary
-    part and the Blob fields. Liveness is that of B6 and LLP 0159 B8.
+10. **Agreement and liveness.** The open agreement and liveness obligations use item 9
+    and LLP 0159 B7 for the observation, and B6 and LLP 0159 B8 for service. In
+    `MXRE1T0` and `MX1RT0` the proposed comparison includes the root, the handle, the
+    ordinary part and the Blob fields.
     An outcome Date adds no step that needs service, and EOF grants
     nothing.
 

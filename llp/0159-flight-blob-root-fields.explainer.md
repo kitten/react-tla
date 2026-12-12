@@ -5624,11 +5624,11 @@ lists `E` and Blob task arrays. A retry writes the by-value entry of
 an object result (7800), and a retry whose result is a cross-holder
 `Z` gets a string from the hit (5043), so it writes nothing at 7800.
 The thenable arm does not run for `Z`, and the excluded producer
-writers are outside the class. So each visit of `Z` after its first
-home hits the entry of that first home (4998).
+writers are outside the class. The proposed writer correspondence uses 4998 to account
+for a later visit of `Z` hitting its first-home entry.
 
-**Server: path lemma.** A path entry goes only through first-home
-slots. By induction on the walk:
+**Server: proposed path correspondence.** The walk cases explain why a path entry would
+pass only through first-home slots:
 
 - a path entry is written at the first visit of a node, with the
   entry of its parent (5059). The parent is then in its own first
@@ -5647,9 +5647,9 @@ slots. By induction on the walk:
   row 0 names a Promise row;
 - a Blob is a leaf of the walk.
 
-So every reference `$0:k1:…:kn` and every same-row reference
-`$H:k1:…:kn` names a chain of first-home records and arrays that ends
-at the first-home slot of its node. The parents on the chain are
+The proposed correspondence requires both `$0:k1:…:kn` and a same-row reference
+`$H:k1:…:kn` to name a chain of first-home records and arrays ending at the node’s
+first-home slot. The parents on the chain are
 records and arrays. The last slot holds a record, an array, or the
 marker `$Q` or `$W` of a ready list.
 
@@ -5682,7 +5682,7 @@ is a model row with a newline end and no length header, and each
 reference is a JSON string with no raw newline, so LLP 0100 frames the
 word under every byte partition. Each row at `L` precedes the row of
 its holder (B19). Row 0 precedes each row at `q` (P2 and induction).
-So the target row of every reference precedes the row that holds it.
+These orders motivate the proposed requirement that a reference’s target row precede its holder.
 
 **Ledger flag: one deduplicated dirty reference to row 0.** Take the
 unit `uq` of a Promise `q`. The only calls of `recordUnitReference`
@@ -5731,17 +5731,17 @@ equivalent:
 - each inline node and each chunk node is allocated once (B19), and
   an alias slot or a read allocates nothing.
 
-So the decoded partition is the authored partition at every position
-of the new work, Promise results included, for all shared nodes of the
-input together. This is the alias partition of LLP 0107 B3 and
+The proposed alias correspondence compares the decoded partition with the authored
+partition across all shared positions, including Promise results. This is the alias
+partition of LLP 0107 B3 and
 LLP 0117 B3, with the result slots of LLP 0107 B1, with no new
 observation.
 
 **Completed agreement.** Take two completed schedules of an input of
 `MRAMX` with any job order, batch composition, read completion order,
-flush cut, byte partition and interleaving of calls. Each decodes the
-same values, presence, order and alias partition, modulo renaming of
-IDs. So B7 holds for `MRAMX`.
+flush cut, byte partition and interleaving of calls. The open B7 obligation compares
+the two decoded observations by values, presence, order and alias partition, modulo
+renaming of IDs.
 
 **Reachability and liveness.** These are separate results.
 
@@ -5753,12 +5753,13 @@ IDs. So B7 holds for `MRAMX`.
   service of B8 and B19. Under these premises each Promise is retried
   and its row is written before close (B5). Each list of a shared
   collection is ready, a reference adds no pending unit and no wait,
-  and the buffered ledger edge is never flushed or waited on. So each
-  group completes as in B19, after its own Blob and list waits.
+  and the buffered ledger edge is never flushed or waited on. The proposed liveness
+  obligation uses the B19 release conditions for each group after its own Blob and list
+  waits.
 
-**Claim.** B2–B9 hold for `MRAMX` in both ledger profiles, with the
-observation of B19 and the alias partition above. This advances Q62
-coverage for `MRAMX` only. It adds no ruling.
+**Open obligations.** The proposed B2–B9 transfer to `MRAMX` concerns both ledger
+profiles, the observation of B19 and the alias partition above. Q62 correspondence for
+this family remains open.
 
 **First missing obligations.**
 
@@ -6081,21 +6082,18 @@ arm (5000) returns before the object arm. The proposed entry correspondence uses
   string (below). The value reaction writes no entry (1846);
 - the leaves add no key (B35).
 
-So each later visit of a shared node hits the entry of its first home,
-and each later visit of a shared Promise reads `{q, $@q}`
+The proposed later-visit correspondence uses the first-home entry for a shared node and
+the task entry for a shared Promise, which reads `{q, $@q}`
 (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
 
 **Path lemma.** The proposed path transfer uses the B34 cases with one addition. A
 Promise has no path entry, and its result is walked from the empty
-root by the retry of its task. So each path entry below a Promise
-result starts at `$q` (7800), or it is the first-home entry of a
-cross-holder node. So no path entry passes through a Promise slot, an
-alias slot, a cross-holder read slot or a slot that waits (a Blob slot
-or the marker of a list that can be `BLOCKED`), and no path goes to or
-through a leaf. Each path names a chain of first-home records and
-arrays that ends at the first-home slot of a shared node. That slot
-holds a record, an array or the marker of a ready list. A `$@q` slot
-is never on a path and never at its end.
+root by the retry of its task. The proposed transfer starts a path entry below a
+Promise result at `$q` (7800) or uses the first-home entry of a cross-holder node. Its
+path condition excludes Promise, alias, cross-holder read and waiting slots (Blob slots
+and markers of lists that can be `BLOCKED`), as well as leaves. A candidate path is a
+chain of first-home records and arrays ending at a first-home record, array or
+ready-list marker. This condition excludes `$@q` slots throughout.
 
 **Server: later visits.** Each later visit is one of these, and only
 these:
@@ -6757,19 +6755,19 @@ reserves nothing and adds no dependency. It is kept at its field,
 array index, Map value or Promise result, with a SameValue value. A
 BigInt Map key or Set member also reserves nothing and adds no
 dependency, and each decoded Map and Set keeps the authored keys and
-members in the same order. The proposed alias transfer for a later position of a shared record or array requires no new reservation or dependency. In `MRAX` the first
-home of a cross-holder node is in the root row, which precedes each
-Promise row that refers to it, and chunk 0 is `INITIALIZED` at each
-parse of such a Promise row. A later position of a shared Map or Set
-of `MRM` reserves nothing and adds no dependency, and its list is
-reserved once and is `INITIALIZED` at its one marker. A Promise
+members in the same order. The proposed alias transfer for a later position of a shared
+record or array requires no new reservation or dependency. The proposed `MRAX` transfer
+requires a cross-holder node’s first home to be in the root row and chunk 0 to be
+`INITIALIZED` when a referring Promise row is parsed. The proposed `MRM` accounting
+assigns one reservation to a shared Map or Set list and requires it to be `INITIALIZED`
+at its marker. Later positions would add no reservations or dependencies. A Promise
 position of a cross-holder collection of `MRMX` reserves nothing and
-adds no dependency. Its list is reserved once, in the root job, and is
-`INITIALIZED` at its one marker in row 0, and chunk 0 is `INITIALIZED`
-at each parse of a Promise row that refers to it. A leaf below a
+adds no dependency. The proposed `MRMX` transfer requires one list reservation in the
+root job, an `INITIALIZED` list at its marker in row 0, and an `INITIALIZED` chunk 0 at
+each referring Promise parse. A leaf below a
 shared record or array of `MRAD` is at one slot, is visited once and
-adds no dependency. Each such long-text slot reserves one ID and two
-pending units, whatever the number of positions of the nodes above it.
+adds no dependency. The open `MRAD` accounting would charge one ID and two pending
+units per long-text slot regardless of the number of positions of its ancestors.
 In `MRAMX` the proposed first-home relation uses the input for each shared node,
 each later position reserves nothing and adds no dependency, each list
 of a shared Map or Set is reserved once and is `INITIALIZED` at its
