@@ -213,7 +213,8 @@ about reordering producer bytes.
 For progress, after delivery and any required external operations, an
 uncommitted required subgraph has a sink with ready prerequisites.
 Service it and repeat. With finite delivery, monotone one-shot commits
-and eventual service, this drains the demanded closure. Before delivery
+and eventual service, this motivates the proposed drain of the
+demanded closure beyond the configured profiles. Before delivery
 and service the rank alone says nothing about when data arrives. Neither
 the grammar nor the source explanation requires the caller to demand unrelated sites.
 
@@ -226,13 +227,13 @@ operates over its ready ordered outline, with fresh cursor state for the
 constructor occurrence. The comparison is its single drain, not arbitrary
 interleavings of aliases to a mutable cursor. Nest these local steps as
 graph nodes rather than checking every outer constructor against every
-possible child tag. Cross-constructor sharing is proved only where both
+possible child tag. The proposed cross-constructor identity relation requires both
 selected slots resolve to the same established allocation. Repeating an
 outline's constructor marker is not itself an identity certificate.
 
 ### Downstream consumers and remaining closure
 
-| Consumer | Can compose now | Missing premise |
+| Consumer | Candidate correspondence | Missing premise |
 |---|---|---|
 | Object stream | Ready direct items and acyclic model items plug into LLP 0094's ordered tail and terminal rules. A direct enqueue still waits behind an earlier blocked item. | Extend producer/dispatcher coverage to mixed blocked item schedules, return-like metadata and broader legal placements. Current replay has direct items and a scalar model item, not every mixed tail. |
 | Byte stream | Ordinary completed values can be separate dependencies of models that also retain a byte-stream handle. | Compose LLP 0094's byte-prefix and BYOB relation with its own controller state. A `b` slice is not an ordinary row commit. Need proof of cross-channel scheduling and terminal interactions. |

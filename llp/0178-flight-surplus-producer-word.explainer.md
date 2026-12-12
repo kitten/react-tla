@@ -74,9 +74,10 @@ rows keep their certificate, so only the new row needs `WordNextOn`
 over `pw`. The four step lemmas give it from the summary. `DispatchR`
 shows that a dispatch is `Input` of LLP 0176: the dispatched row is
 `pw[n + 1]` with `drows = SubSeq(pw, 1, n)`, so `Cert(pw)` gives
-`WordNext` for it. Producer steps map to stutters of `CSpec`, and
-client steps to client steps. `PCSpec => CSpec` follows by PTL, and
-`ClientRefines` of LLP 0176 gives `CSpec => SN!Spec`.
+`WordNext` for it. The historical derivation maps producer steps to stutters and client
+steps to client steps. It targeted `PCSpec => CSpec` by PTL and
+used LLP 0176's historical `ClientRefines` for `CSpec => SN!Spec`.
+The general transfer remains open under Q69.
 
 The proof uses no `PICK` step. It states the invariant as the
 constant-level `InvOf` and proves each step on explicit arguments. When
@@ -127,7 +128,8 @@ item, which is an induction over items. The definition IDs count the
 earlier definitions through `Cardinality`, so a renaming of items also
 changes the IDs. The local reduction of the
 [all-orders support note](../docs/support/flight-wire-all-orders.md)
-applies to the abstract certified prefix step, which B2 already covers.
+motivates a candidate transfer for the abstract certified prefix step
+described in B2.
 It is not a cutoff for the live layout.
 
 ### B5: The producer compositions as runs of the abstract producer

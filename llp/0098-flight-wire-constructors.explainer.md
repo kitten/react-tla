@@ -13,7 +13,7 @@ Broader claims remain open under Q67–Q69.
 
 This supplements [LLP 0093](0093-flight-wire.explainer.md) and uses
 [LLP 0097](0097-flight-wire-binary.explainer.md) for the Uint8Array
-parts. It proves constructor content at the Q18 pin
+parts. It checks finite constructor-content profiles at the Q18 pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, not an unrestricted
 FormData round-trip. React 19.3.1 development and production are
 black-box observations.
@@ -147,15 +147,15 @@ array of dependencies.
 
 After *k* successful producer reads, the Blob model contains the type
 followed by the first *k* ordered parts. When the producer sees done,
-the parts concatenate to the full native Blob byte word. LLP 0097
-preserves each part under transport partitioning. The constructor passes
+the parts concatenate to the full native Blob byte word. The proposed source transfer uses LLP 0097 to explain how
+transport partitioning would preserve each part. The constructor passes
 those decoded parts in the same sequence to the native Blob constructor
 with the already normalized type. A zero-byte word needs no nonempty
 part and follows the same concatenation argument.
 
-For a FormData outline of length *n*, induction on the loop index shows
-that after *i* appends the result contains the first *i* entries in
-order. Append extends the list even when the name already occurs.
+For a FormData outline of length *n*, the proposed prefix relation
+compares the first *i* authored entries with the result after *i*
+appends. The loop cases explain this relation beyond the finite checks. Append extends the list even when the name already occurs.
 String values are supplied unchanged. A native Blob passed without a
 filename becomes a file-valued entry and retains content. The pin
 serializes native Files via Blob, so the outline carries their type and
@@ -262,9 +262,9 @@ rulings are unchanged. Q61 governs the separate final-tree implication.
 
 For the two exact authors and normal successful service above,
 B4–B5 give the bounded Q69 constructor-content and distinct-allocation
-slice of the ordinary matrix row. The claim is across the admitted
-completed FIFO role words and their byte partitions under the
-framing and stability premises, not arbitrary wire rewrites. It
+slice of the ordinary matrix row. The abstract check covers the fixed FIFO role words. The native
+replays sample concrete chunkings of those words. A general byte
+partition transfer remains open. It
 does not close shared aliases, native File metadata equivalence,
 other entry lists and placements, pressure, aborted reads,
 development builds or iterator outcome profiles. A separate shared-Blob

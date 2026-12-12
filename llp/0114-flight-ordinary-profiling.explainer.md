@@ -285,7 +285,7 @@ halt and failure paths.
 
 ## Boundary contract
 
-This is a source theorem with explicitly fixed feature flags and host
+This is a proposed source correspondence with fixed feature flags and host
 inputs. The pin's normal Rollup development build sets `__PROFILE__`
 true, not false. The shared timer follows that constant and the
 performance track is enabled. Ledgers are independently selected by
