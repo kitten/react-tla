@@ -3,12 +3,13 @@ EXTENDS FabricProp
 VARIABLE position
 CallerVars == <<vars, position>>
 CallerInit == Init /\ position = 0
-ExplicitReset == [present |-> TRUE, value |-> Reset]
+ExplicitReset == [kind |-> "set", value |-> Reset]
 Advance ==
   /\ position < 5
   /\ CASE position = 0 -> WriteProp("local") /\ UNCHANGED remaining
-       [] position \in {1, 3} -> PrepareProp(ExplicitReset) /\ UNCHANGED remaining
+       [] position = 1 -> PrepareProp(ExplicitReset) /\ UNCHANGED remaining
        [] position = 2 -> Discard
+       [] position = 3 -> PrepareProp(Omit) /\ UNCHANGED remaining
        [] position = 4 -> Publish
   /\ position' = position + 1
 CallerSpec == CallerInit /\ [][Advance]_CallerVars

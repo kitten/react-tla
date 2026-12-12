@@ -1418,16 +1418,25 @@ Plan 10, Q69. FINITE FABRIC IMPERATIVE PROPS. Credit `Ownership`,
 `CandidateValues` and `PublishOrDiscard` in
 [FabricProp.cfg](../../tree/l4/fabric/FabricProp.cfg) and its
 [alternate](../../tree/l4/fabric/FabricProp.alt.cfg). Everystate 0.4.7
-exhausted 533 and 48 distinct states. Both profiles use one retained
+exhausted 437 and 48 distinct states. Both profiles use one retained
 family, one projected scalar key and one candidate. The primary checks
 four writes or preparations with two ordinary values plus reset. The
 alternate checks two with one ordinary value plus reset. Controls
-omit ownership, ignore reset and publish on discard. The
+omit ownership, ignore reset, publish on discard and drop the holder
+on a non-empty patch that omits the tracked key. The
 [fixed-word caller](../../tree/l4/fabric/FabricPropCaller.cfg) exhausted
 six states at zero explorer write budget.
 
 The pin trace distinguishes an imperative write, a React commit
 that omits the tracked key, and a React commit with an explicit reset.
+
+Model correction from the review of `63a66d89`. The model had treated
+an unrelated patch as empty raw props. At the pin, `UIManager::cloneNode`
+skips the merge only for empty raw props. An unpublished clone with a
+reset updates the holder, while the mounted value remains blue. The next
+React commit with a non-empty raw patch for another key mounts the
+holder's reset. The replay preserves these three observations and
+rejects the old blue result.
 The successful-write and scalar-merge projection has no recorded
 cutoff for pending multi-key clones, detached targets, native commit
 retries or concurrent changes to other families.

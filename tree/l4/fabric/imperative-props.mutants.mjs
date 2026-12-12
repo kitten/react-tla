@@ -1,6 +1,10 @@
 const file = 'FabricProp.tla';
 
 export default [
+  {name: 'fabric-unrelated-patch-drops-holder', file: 'FabricPropContract.tla', module: file,
+    property: 'CandidateValues',
+    find: 'IF patch.kind = "empty" THEN mounted',
+    replace: 'IF patch.kind # "set" THEN mounted'},
   {name: 'fabric-prop-caller-needs-explorer-budget', file: 'FabricPropCaller.tla',
     property: 'CallerIndependent',
     find: 'WriteProp("local") /\\ UNCHANGED remaining', replace: 'Imperative("local")'},

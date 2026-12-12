@@ -7,8 +7,9 @@ VARIABLES holder, committed, candidate, remaining, resolution
 vars == <<holder, committed, candidate, remaining, resolution>>
 
 NoCandidate == [ready |-> FALSE, value |-> Initial,
-                patch |-> [present |-> FALSE, value |-> Initial]]
-Patches == [present : BOOLEAN, value : Values \cup {Reset}]
+                patch |-> [kind |-> "empty", value |-> Initial]]
+Omit == [kind |-> "omit", value |-> Initial]
+Patches == {NoCandidate.patch, Omit} \cup [kind : {"set"}, value : Values \cup {Reset}]
 Init ==
   /\ holder = [owned |-> FALSE, value |-> Initial]
   /\ committed = Initial
@@ -68,11 +69,13 @@ CandidateValues == [][
   (~candidate.ready /\ candidate'.ready) =>
     /\ UNCHANGED committed
     /\ holder'.owned = holder.owned
-    /\ IF candidate'.patch.present
+    /\ IF candidate'.patch.kind = "set"
           THEN /\ candidate'.value = candidate'.patch.value
                /\ holder'.value = (IF holder.owned THEN candidate'.patch.value ELSE holder.value)
           ELSE /\ UNCHANGED holder
-               /\ candidate'.value = committed
+               /\ candidate'.value =
+                    (IF candidate'.patch.kind = "omit" /\ holder.owned
+                     THEN holder.value ELSE committed)
 ]_vars
 
 \* @ref LLP 0303#b3 @invariant INV-ATOMIC

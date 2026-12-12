@@ -27,7 +27,9 @@ TLA tree/l4/fabric/FabricProp.tla#Ownership
 On a React clone with a patch for a tracked key, the declarative value
 updates that key in the native holder before the holder is merged over
 the declarative patch. Explicit null remains a value in that merge.
-With no raw props to process, the clone keeps the source node's props.
+A non-empty patch for another key still overlays the owned value, even
+if an unpublished clone changed the holder. With no raw props to
+process, the clone keeps the source node's props.
 
 TLA tree/l4/fabric/FabricProp.tla#CandidateValues
 
@@ -45,7 +47,8 @@ TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
 ### B4: A fixed caller supplies its own operations
 
 At zero explorer budget a fixed caller may still set the prop,
-prepare and discard a reset, then prepare and publish another reset.
+prepare and discard a reset, then prepare and publish a patch that
+omits the owned key. That publication carries the reset from the holder.
 
 TLA tree/l4/fabric/FabricPropCaller.tla#CallerIndependent
 TLA tree/l4/fabric/FabricPropCaller.tla#CallerObservations
@@ -71,7 +74,9 @@ INV-ATOMIC separates committed observations from clone preparation. TLA tree/l4/
 FabricPropContract exposes the patch relations. FabricProp explores a
 single normalized property with one pending candidate. It abstracts
 successful imperative commits and omits native retry, detached targets,
-prop parser defaults and merging with patches for other keys.
+prop parser defaults and the values of other keys. An unrelated raw
+update is represented explicitly. The model uses the currently committed
+value as the source prop and does not track clones of older source nodes.
 
 ## Rulings
 

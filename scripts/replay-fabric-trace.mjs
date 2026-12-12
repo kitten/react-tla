@@ -55,11 +55,11 @@ export async function replayFabricTrace(log) {
   for (const [profile, cases] of observations) {
     await replayProfile(cases, profile.endsWith(':true'));
   }
-  console.log('PASS 20 Fabric traces and 20 negative replay controls');
+  console.log('PASS 24 Fabric traces and 24 negative replay controls');
 }
 
 async function replayProfile(observations, fixed) {
-  assert.deepEqual([...observations.keys()].sort(), ['children', 'events', 'props', 'queue']);
+  assert.deepEqual([...observations.keys()].sort(), ['children', 'discard', 'events', 'props', 'queue']);
 
   const children = observations.get('children');
   const expectedPublications = [['a', 'b'], ['b', 'a'], []];
@@ -76,13 +76,25 @@ async function replayProfile(observations, fixed) {
   assert.equal(props[0], 'red');
   const property = final => [
     `Imperative("blue") /\\ committed' = ${value(props[1])}`,
-    'Prepare([present |-> FALSE, value |-> Initial])',
+    'Prepare(Omit)',
     `Publish /\\ committed' = ${value(props[2])}`,
-    'Prepare([present |-> TRUE, value |-> Reset])',
+    'Prepare([kind |-> "set", value |-> Reset])',
     `Publish /\\ committed' = ${value(final)}`,
   ];
   await replay('FabricProp', property(props[3]), true);
   await replay('FabricProp', property('blue'), false);
+
+  const discard = observations.get('discard');
+  assert.equal(discard.length, 3);
+  const omittedAfterDiscard = final => [
+    `Imperative("blue") /\\ committed' = ${value(discard[0])}`,
+    'Prepare([kind |-> "set", value |-> Reset])',
+    `Discard /\\ committed' = ${value(discard[1])}`,
+    'Prepare(Omit)',
+    `Publish /\\ committed' = ${value(final)}`,
+  ];
+  await replay('FabricProp', omittedAfterDiscard(discard[2]), true);
+  await replay('FabricProp', omittedAfterDiscard(discard[1]), false);
 
   const events = observations.get('events');
   assert.deepEqual(events.map(([id]) => id), [1, 2]);

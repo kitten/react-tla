@@ -8,7 +8,7 @@ import * as Fantom from '@react-native/fantom';
 import * as React from 'react';
 import {View} from 'react-native';
 import {getFabricUIManager} from 'react-native/Libraries/ReactNative/FabricUIManager';
-import {ReactNativeFeatureFlags} from 'react-native/react-private-interface';
+import {getNodeFromPublicInstance, ReactNativeFeatureFlags} from 'react-native/react-private-interface';
 
 const fixed = ReactNativeFeatureFlags.fixMappingOfEventPrioritiesBetweenFabricAndReact();
 const flavor = __DEV__ ? 'dev' : 'prod';
@@ -59,6 +59,28 @@ it('retains an imperative value until React actually patches the key', () => {
   read();
   expect(observations).toEqual(['red', 'blue', 'blue', 'reset']);
   observe('props', observations);
+});
+
+it('overlays the holder changed by an unpublished clone on the next unrelated patch', () => {
+  const root = Fantom.createRoot();
+  const ref = React.createRef();
+  const ui = getFabricUIManager();
+  const observations = [];
+  const read = () => {
+    observations.push(root.getRenderedOutput({props: ['testID']}).toJSX().props.testID ?? 'reset');
+  };
+  Fantom.runTask(() => root.render(<View ref={ref} testID="red" />));
+  Fantom.runTask(() => ref.current.setNativeProps({testID: 'blue'}));
+  read();
+  Fantom.runTask(() => {
+    // Clone at the React host boundary without submitting the resulting node.
+    ui.cloneNodeWithNewProps(getNodeFromPublicInstance(ref.current), {testID: null});
+  });
+  read();
+  Fantom.runTask(() => root.render(<View ref={ref} testID="red" nativeID="unrelated" />));
+  read();
+  expect(observations).toEqual(['blue', 'blue', 'reset']);
+  observe('discard', observations);
 });
 
 it('requests update lanes in the order of a queued native gesture pair', () => {
