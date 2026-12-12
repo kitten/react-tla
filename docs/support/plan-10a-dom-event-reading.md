@@ -4,7 +4,7 @@
 - [x] Pair root and direct listener installation with checks.
 - [ ] Pair delegated dispatch and plugin extraction with checks.
 - [x] Pair event objects, propagation, portals and root routing with checks.
-- [ ] Pair update priority and flushing with the lanes boundary.
+- [x] Pair update priority and flushing with the lanes boundary.
 - [ ] Pair blocked dispatch and replay with the hydration boundary.
 - [ ] Run pinned dev and prod traces, release traces and model mutants.
 - [ ] Review the exact head, run the strict gate and land atomically.

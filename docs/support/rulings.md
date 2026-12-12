@@ -1536,3 +1536,22 @@ replayed for each route. Reversing the portal trace is rejected.
 The bound covers fixture routes with one handler per logical
 instance per phase, and does not give a cutoff for arbitrary
 trees, nested dispatch or multiple handlers on an instance.
+
+## R-118
+
+Plan 10a, Q69. FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
+0.4.7 exhausted 12,609 primary, 535 alternate and five fixed caller
+states for LLP 0309. The primary checks up to three admitted requests,
+the alternate two, with the configured event kinds and ambient
+priority choices. The caller checks two requests with zero explorer
+budget. Four isolated mutants were rejected. The scheduler opportunities
+are explicit inputs. The bound is for one symbolic root and does not
+establish a cutoff for concurrent work across arbitrary roots.
+
+Pinned dev and prod replay ordinary click, mousemove, image load and
+controlled input callbacks with observed update lanes and commit
+boundaries. Release dev and prod replay public commit boundaries.
+The early continuous flush control is rejected in all four builds.
+An initial load fixture on an input element did not dispatch: the pin
+attaches that direct listener on image elements, and the fixture now
+uses an image.
