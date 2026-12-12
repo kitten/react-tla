@@ -89,7 +89,7 @@ input before that append. These are conditional placements under
 admitted host service, not a claim that every linear extension is
 realizable. Native Promise queues, read completion and the scheduled
 work loop further constrain any actual trace. The source explanation uses only
-the derived edges and holds for every completing trace in scope.
+the derived edges and describes the proposed relation across completing traces.
 
 ### B3: Charge the complete word and preserve its framing
 
@@ -134,7 +134,8 @@ can still require resume. None of these facts establishes client
 receipt. Assume stable full byte delivery in FIFO order, without
 reentrant parser dispatch. Client input end is not required for
 framing the complete word.
-Under LLP 0100 the word then frames for every admissible partition.
+The proposed framing transfer uses LLP 0100 to compare the partitions
+of that word.
 Each empty part (or other empty definition) has its referencing
 newline model later, and each empty direct item has C later. If a
 slice stops exactly at the comma, the next nonempty bytes dispatch

@@ -249,9 +249,9 @@ enabled at every incomplete state and each Next decreases the number
 of unconsumed keys. This fixture does not check arbitrary joinability,
 a producer mapping, or concrete scheduler fairness.
 
-### Already audited applications
+### Candidate applications of the reduction
 
-| Audited boundary | What instantiates the reduction | What is not inferred |
+| Boundary | Proposed application | Remaining limits |
 | --- | --- | --- |
 | LLP 0100 benign complete ordinary word, with the stated framing range, UTF-8, stable input, installation and empty-row premises | Fixed-word framing by normalized prefix/residue induction. At the abstract ready boundary, the unique-writer acyclic closure instantiates the poset square once prerequisites are supplied. Its audited mixed values retain the specified Map/Set sharing, fresh views, Blob, string FormData and single synchronous iterator drain. | No general producer role correspondence for arbitrary ordinary words, direct ordinary results or final empty frames. Fixed-word slicing is not a byte-level swap proof. |
 | LLP 0101/0103 successful object ReadableStream, plain first item with fresh Blob and nested view, direct scalar text or Uint8Array second item, local C | The authored roles fix the occurrence/writer instance, including installed binary definitions, independent Blob input and the following nonempty input for an empty item. After framing, acyclic commits commute as above. Effect publication uses the single-next-owner prefix rule with close behind the earlier blocked item. | No assertion that every extension of producer edges is reachable, or that a concrete callback can swap with the parser or a controller effect. |
@@ -265,11 +265,10 @@ The local reduction does not remove this concrete premise or restrict
 the all-orders obligation to the instances it can certify.
 
 LLP 0102 is the abstract adapter, not another audited concrete family.
-The concrete sequence and product proofs use rank and prefix induction
-for their noncommuting observation steps. The local reduction here
-explains why no additional enumeration of abstract writer orders is
-needed for those certified instances. It does not replace those
-refinements with raw schedule diamonds.
+The sequence and product arguments use rank and prefix cases for
+noncommuting observation steps. The local reduction explains how an
+abstract writer-order argument might compose with those cases. The
+concrete transfers remain open beyond the recorded finite checks.
 
 ## Rulings
 

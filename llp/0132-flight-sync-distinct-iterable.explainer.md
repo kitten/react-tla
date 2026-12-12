@@ -150,9 +150,8 @@ place, with initialization when the model is received. A late
 subscription can initialize the retained root recipe after normal
 end, or read the initialized value if already serviced. There is
 no controller on these entries and close neither erases their
-recipes and values nor supplies any missing input. Both routes
-produce the same ready home graph and allow actual iteration
-without further transport. Receipt or EOF alone is not a drain.
+recipes and values nor supplies any missing input. The proposed comparison requires the same ready home graph in both
+routes and allows iteration without further transport once ready. Receipt or EOF alone is not a drain.
 
 ### B5: Preserve and reflect the complete observation
 
@@ -166,8 +165,8 @@ own definition value, and the iterable's field has its own array
 even if its elements equal those of an ordinary authored array.
 The proposed walk and patch correspondence tracks the home at
 every observed object position, including yielded occurrences
-and the later iterable alias. Equality of reference observations
-holds iff their authored identities agree.
+and the later iterable alias. The target comparison equates reference observations exactly when
+their authored identities agree.
 
 The result has n own indices in order. For each fresh native
 array cursor, induction on k shows that its first k not-done calls
@@ -188,9 +187,10 @@ Each full drain ends with done/undefined. This follows from the
 source walk and is not a replay.
 
 Pair complete early and late observations by authored identity,
-not JS equality across responses. Their ordinary data projection,
-array shape, actual drain and alias partition agree, independent of
-FIFO byte slicing, permitted service time and normal end. This is
+not JS equality across responses. The proposed pair comparison requires agreement of the ordinary data
+projection, array shape, actual drain and alias partition. LLP 0131 B6
+provides the finite author and replay evidence. The wider concrete
+transfer across slicing and service remains open. This is
 a completed data observation, not an elapsed-time or renderer
 statement.
 
