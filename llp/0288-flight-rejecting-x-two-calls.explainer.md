@@ -190,8 +190,9 @@ NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
 NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
 ```
 
-The two-call model generated 231,605 states and exhausted 63,330 distinct
-states. All ten named faults failed at their configured properties.
+Before the notification log was added, the two-call model generated
+231,605 states and exhausted 63,330 distinct states. All ten original
+faults failed at their configured properties.
 The named faults cover offers beyond publication, premature dispatch,
 omission at a complete row boundary, premature grant, item loss at E,
 collapsed reason binding, notification of a missing handler, native jobs
