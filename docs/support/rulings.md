@@ -1399,8 +1399,8 @@ properties in [FabricSurface.cfg](../../tree/l4/fabric/FabricSurface.cfg)
 and its [alternate](../../tree/l4/fabric/FabricSurface.alt.cfg). Everystate
 0.4.7 exhausted 9,126 distinct states with two child identities and
 three revisions, and 87 states with one identity and two revisions.
-The [zero-probe caller](../../tree/l4/fabric/FabricSurfaceCaller.cfg)
-exhausted 11 states with one identity and one revision. The isolated
+The [fixed-word caller](../../tree/l4/fabric/FabricSurfaceCaller.cfg)
+exhausted six states for one publication at zero explorer budget. The isolated
 controls reject duplicate or partial publication, stale offers,
 out-of-order appends and stale mount observations.
 
@@ -1422,7 +1422,9 @@ exhausted 533 and 48 distinct states. Both profiles use one retained
 family, one projected scalar key and one candidate. The primary checks
 four writes or preparations with two ordinary values plus reset. The
 alternate checks two with one ordinary value plus reset. Controls
-omit ownership, ignore reset and publish on discard.
+omit ownership, ignore reset and publish on discard. The
+[fixed-word caller](../../tree/l4/fabric/FabricPropCaller.cfg) exhausted
+six states at zero explorer write budget.
 
 The pin trace distinguishes an imperative write, a React commit
 that omits the tracked key, and a React commit with an explicit reset.
@@ -1441,13 +1443,35 @@ six categories and 4,782 for the legacy mapping with start, end,
 continuous and unspecified. Both check up to two accepted events, three
 payload states, a target-presence choice and either no override or an
 idle override. The [lane caller](../../tree/l4/fabric/FabricEventLaneCaller.cfg)
-exhausted 81 states. It checks admission and enabled service at zero
-probe budget, with at most one event and three distinct deferred classes.
+exhausted five states. It admits a fixed pair of discrete and idle
+requests at zero explorer event budget with three deferred classes.
 
 The pin trace covers two queued targeted events and the actual
 ordinary React request lanes in both policies. Controls reject
 reversal, invalid gesture retention, dispatch after cancellation, a
 binding priority escaping the callback, and missed or blocked lane
 admission. No cutoff is recorded for arbitrary event sequences,
-coalescing, reentrant or throwing callbacks, or multiple listeners
-and plugins.
+composition with unique-event replacement, reentrant or throwing
+callbacks, or multiple listeners and plugins.
+
+## R-114
+
+Plan 10, Q69. FINITE FABRIC UNIQUE EVENT QUEUE. Credit
+`CoalesceAtNewestTarget` and `DrainDetachedBatch` in
+[FabricEventQueue.cfg](../../tree/l4/fabric/FabricEventQueue.cfg) and
+its [alternate](../../tree/l4/fabric/FabricEventQueue.alt.cfg).
+Everystate 0.4.7 exhausted 2,561 and 75 distinct states. The primary
+has at most three input events, two targets and two kinds. The
+alternate has two inputs, one target and two kinds. Each input can
+be ordinary or unique. The shape controls check a same-target kind
+barrier, a replacement in a detached batch and a skipped replacement.
+The [fixed-word caller](../../tree/l4/fabric/FabricEventQueueCaller.cfg)
+exhausted eight states with four inputs at zero explorer budget.
+
+The pin trace distinguishes replacement across another target
+from three events for one target with two kinds. The same replay
+validates the callback order, including the newer event moving into
+the earlier queue position. The finite model also permits arrival
+while a batch is draining. That interleaving is model evidence.
+No cutoff is recorded for longer queues, overlapping beats,
+retention of native targets or composition with all listener routes.

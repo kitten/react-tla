@@ -95,3 +95,32 @@ it('requests update lanes in the order of a queued native gesture pair', () => {
   expect(root.getRenderedOutput({props: ['testID']}).toJSX()).toEqual(<rn-view testID="2" />);
   observe('events', observations);
 });
+
+it('replaces a unique event across other targets but stops at the latest same target', () => {
+  const observations = [];
+  for (const shareTarget of [false, true]) {
+    const root = Fantom.createRoot();
+    const a = React.createRef();
+    const b = React.createRef();
+    const delivered = [];
+    const collect = event => delivered.push(event.nativeEvent.sample);
+    Fantom.runTask(() => root.render(
+      <>
+        <View ref={a} onPointerMove={collect} onPointerUp={collect} />
+        <View ref={b} onPointerUp={collect} />
+      </>,
+    ));
+    const event = (ref, type, sample) => Fantom.enqueueNativeEvent(ref, type, {sample}, {
+      category: Fantom.NativeEventCategory.Continuous, isUnique: true,
+    });
+    Fantom.runOnUIThread(() => {
+      event(a, 'onPointerMove', 1);
+      event(shareTarget ? a : b, 'onPointerUp', 2);
+      event(a, 'onPointerMove', 3);
+    });
+    Fantom.runWorkLoop();
+    observations.push(delivered);
+  }
+  expect(observations).toEqual([[3, 2], [1, 2, 3]]);
+  observe('queue', observations);
+});

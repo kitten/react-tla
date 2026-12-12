@@ -11,7 +11,7 @@ for the exact source locations.
 - [x] Compose the React Native revision and mount environment.
 - [x] Model and trace imperative ownership.
 - [x] Model and trace priority selection and Fabric event dispatch.
-- [x] Record checked scopes in R-111–R-113.
+- [x] Record checked scopes in R-111–R-114.
 - [ ] Resolve findings in exact-commit reviews.
 
 Follow the suggested bottom-up order. The persistence seam is completeRoot:
@@ -59,9 +59,9 @@ the Fabric publication and ordinary update request seams, and uses
 Metro's direct build so the disposable checkout needs no live watcher
 notification. It restores the checkout files when it exits. It replays
 the observed mounted child sets, imperative prop observations and
-event update lanes with Everystate, with a negative control for each
+event update lanes and coalesced deliveries with Everystate, with a negative control for each
 trace. Fantom runs both event policies with development and production
 JavaScript over the same native tester. The traces are generated per run.
 
 The finite scopes, counts, runtime observations and open extensions are
-recorded in [R-111–R-113](rulings.md#r-111).
+recorded in [R-111–R-114](rulings.md#r-111).

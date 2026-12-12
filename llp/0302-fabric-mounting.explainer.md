@@ -39,6 +39,7 @@ match the target revision. Other work need not have been mounted yet.
 
 TLA tree/l4/fabric/FabricSurface.tla#MountedSnapshot
 TLA tree/l4/fabric/FabricSurfaceCaller.tla#CallerSnapshot
+TLA tree/l4/fabric/FabricSurfaceCaller.tla#CallerIndependent
 
 ## Boundary contract
 
@@ -60,7 +61,8 @@ INV-HOST and INV-ATOMIC apply at completed transaction boundaries. TLA tree/l4/f
 FabricSurface composes the publication and mounting relations in
 FabricSurfaceContract. A host mount is one projected transaction
 completion. It does not model individual platform mutations. The
-zero-budget caller leaves ordinary actions available without explorer probes.
+zero-budget caller supplies a fixed publication and mount word independently
+of the explorer.
 
 ## Rulings
 

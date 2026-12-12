@@ -43,7 +43,7 @@ TLA tree/l4/fabric/FabricEvents.tla#GestureScope
 
 A serviced callback contributes the resolved class to the root's
 pending class set. The absence of a view callback contributes no
-class. After enqueue, service can request the class without optional probes.
+class. After enqueue, service can request the class without the explorer budget.
 
 TLA tree/l4/fabric/FabricEventLaneCaller.tla#RequestAdmission
 TLA tree/l4/fabric/FabricEventLaneCaller.tla#ServiceAvailable
@@ -69,7 +69,7 @@ No additional catalogue invariant.
 
 FabricEventContract provides the mapping and FabricEvents exercises a
 bounded input queue. FabricEventLaneCaller feeds the request to the lanes
-leaf at zero probe budget. Only successful targeted view callbacks request an
+leaf with a fixed word at zero explorer budget. Only successful targeted view callbacks request an
 update in this profile.
 
 ## Rulings

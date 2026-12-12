@@ -2,7 +2,7 @@ const file = 'FabricSurface.tla';
 
 export default [
   { name: 'fabric-duplicate-child', file, property: 'DraftWellFormed',
-    find: '{children \\in Children : Snapshot(children)}', replace: 'Children' },
+    find: '/\\ Snapshot(children)', replace: '/\\ TRUE' },
   { name: 'fabric-partial-publication', file, property: 'WholePublication',
     find: 'Replace(revisions, draft.children, revisions\')',
     replace: 'Replace(revisions, <<>>, revisions\')' },
@@ -16,6 +16,8 @@ export default [
   { name: 'fabric-alternate-accepts-stale', file, config: 'FabricSurface.alt.cfg',
     property: 'OfferedRevision',
     find: "pending' = Newest(pulled, pending, revision)", replace: "pending' = revision" },
+  { name: 'fabric-caller-requires-explorer-budget', file: 'FabricSurfaceCaller.tla',
+    property: 'CallerIndependent', find: '-> PrepareChildren(<<"caller">>)', replace: '-> Prepare' },
   { name: 'fabric-caller-retains-old-host', file, config: 'FabricSurfaceCaller.cfg', property: 'CallerSnapshot',
     find: "host' = revisions[mounted']", replace: "host' = host" },
 ];

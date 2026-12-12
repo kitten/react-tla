@@ -17,11 +17,12 @@ Init ==
   /\ binding = "default"
   /\ update = "none"
 
-Enqueue(event) ==
-  /\ accepted < MaxEvents
+EnqueueInput(event) ==
   /\ accepted' = accepted + 1
   /\ queue' = Append(queue, event)
   /\ UNCHANGED <<active, last, binding, update>>
+
+Enqueue(event) == accepted < MaxEvents /\ EnqueueInput(event)
 
 Service ==
   /\ Len(queue) > 0

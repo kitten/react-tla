@@ -16,21 +16,24 @@ Init ==
   /\ remaining = MaxWrites
   /\ resolution = "none"
 
-Imperative(value) ==
-  /\ remaining > 0
+WriteProp(value) ==
   /\ holder' = Own(value)
   /\ committed' = value
-  /\ remaining' = remaining - 1
   /\ UNCHANGED <<candidate, resolution>>
 
-Prepare(patch) ==
-  /\ remaining > 0
+PrepareProp(patch) ==
   /\ ~candidate.ready
   /\ holder' = ReactSlot(holder, patch)
   /\ candidate' = [ready |-> TRUE, value |-> ReactValue(holder', committed, patch),
                  patch |-> patch]
-  /\ remaining' = remaining - 1
   /\ UNCHANGED <<committed, resolution>>
+
+Charge ==
+  /\ remaining > 0
+  /\ remaining' = remaining - 1
+
+Imperative(value) == WriteProp(value) /\ Charge
+Prepare(patch) == PrepareProp(patch) /\ Charge
 
 Publish ==
   /\ candidate.ready

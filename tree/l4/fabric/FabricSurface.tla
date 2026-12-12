@@ -20,12 +20,15 @@ Init ==
   /\ host = <<>>
   /\ log = <<>>
 
-Prepare ==
+PrepareChildren(children) ==
   /\ draft = NoDraft
-  /\ Len(revisions) < MaxRevisions
-  /\ \E children \in {children \in Children : Snapshot(children)} :
-       draft' = [active |-> TRUE, children |-> children]
+  /\ Snapshot(children)
+  /\ draft' = [active |-> TRUE, children |-> children]
   /\ UNCHANGED <<revisions, submitted, offers, pending, pulled, queue, mounted, host, log>>
+
+Prepare ==
+  /\ Len(revisions) < MaxRevisions
+  /\ \E children \in Children : PrepareChildren(children)
 
 Discard ==
   /\ draft # NoDraft

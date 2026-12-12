@@ -30,6 +30,28 @@ synchronous callback. The binding restores default on normal return.
 
 TLA tree/l4/fabric/FabricEvents.tla#DispatchWindow
 
+<a id="b3"></a>
+### B3: A unique event can replace an earlier queued event
+
+For a new unique event, consider only the latest queued event for its
+target. Replace that entry in place if it is also unique and has the
+same kind. An intervening event for another target does not prevent
+replacement. A same-target event of another kind or a nonunique event
+for that target does prevent replacement. Ordinary inputs append.
+
+TLA tree/l4/fabric/FabricEventQueue.tla#CoalesceAtNewestTarget
+
+<a id="b4"></a>
+### B4: Detach the batch before delivering its callbacks
+
+A beat detaches the native queue. Inputs can arrive while that batch
+drains and enter the fresh queue. They cannot replace a detached event.
+The callbacks consume the detached batch in order.
+
+TLA tree/l4/fabric/FabricEventQueue.tla#DrainDetachedBatch
+TLA tree/l4/fabric/FabricEventQueueCaller.tla#CallerIndependent
+TLA tree/l4/fabric/FabricEventQueueCaller.tla#CallerDelivery
+
 ## Boundary contract
 
 Each dispatched view event can make one ordinary update request in this
@@ -47,13 +69,16 @@ No additional catalogue invariant.
 
 ## Model
 
-FabricEvents projects a single normally returning callback as part of the
-service action. It omits coalescing, throwing and reentrant callbacks,
-multiple plugins and the responder system.
+FabricEventQueue models unique-event replacement and detachment.
+FabricEvents models one normally returning callback from the selected
+delivery word. The models do not compose coalescing with listener
+priority or model throwing and reentrant callbacks, multiple plugins
+and the responder system.
 
 ## Rulings
 
-[R-113](../docs/support/rulings.md#r-113) records the checked bound.
+[R-113](../docs/support/rulings.md#r-113) and
+[R-114](../docs/support/rulings.md#r-114) record the checked bounds.
 
 ## Verification and completion
 

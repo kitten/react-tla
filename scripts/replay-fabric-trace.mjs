@@ -55,11 +55,11 @@ export async function replayFabricTrace(log) {
   for (const [profile, cases] of observations) {
     await replayProfile(cases, profile.endsWith(':true'));
   }
-  console.log('PASS 12 Fabric traces and 12 negative replay controls');
+  console.log('PASS 20 Fabric traces and 20 negative replay controls');
 }
 
 async function replayProfile(observations, fixed) {
-  assert.deepEqual([...observations.keys()].sort(), ['children', 'events', 'props']);
+  assert.deepEqual([...observations.keys()].sort(), ['children', 'events', 'props', 'queue']);
 
   const children = observations.get('children');
   const expectedPublications = [['a', 'b'], ['b', 'a'], []];
@@ -95,4 +95,19 @@ async function replayProfile(observations, fixed) {
   const config = fixed ? 'FabricEvents' : 'FabricEvents.alt';
   await replay('FabricEvents', dispatch(priorities), true, config);
   await replay('FabricEvents', dispatch(priorities.toReversed()), false, config);
+
+  const queues = observations.get('queue');
+  assert.equal(queues.length, 2);
+  for (const [index, delivered] of queues.entries()) {
+    assert.ok(delivered.every(id => [1, 2, 3].includes(id)));
+    const steps = acceptance => [
+      ...[['a', 'move'], [index === 0 ? 'b' : 'a', 'up'], ['a', 'move']].map(([target, kind]) =>
+        `Accept([target |-> "${target}", kind |-> "${kind}", unique |-> TRUE])`),
+      'Take',
+      ...acceptance.map(id => `Deliver /\\ delivered'[Len(delivered')] = ${id}`),
+      "Len(batch) = 0 /\\ UNCHANGED vars",
+    ];
+    await replay('FabricEventQueue', steps(delivered), true);
+    await replay('FabricEventQueue', steps(delivered.toReversed()), false);
+  }
 }

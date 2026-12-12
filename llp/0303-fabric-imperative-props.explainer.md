@@ -41,6 +41,15 @@ while a candidate is pending.
 
 TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
 
+<a id="b4"></a>
+### B4: A fixed caller supplies its own operations
+
+At zero explorer budget a fixed caller may still set the prop,
+prepare and discard a reset, then prepare and publish another reset.
+
+TLA tree/l4/fabric/FabricPropCaller.tla#CallerIndependent
+TLA tree/l4/fabric/FabricPropCaller.tla#CallerObservations
+
 ## Boundary contract
 
 The holder is keyed by retained family and native prop. The public

@@ -1,0 +1,24 @@
+---- MODULE FabricPropCaller ----
+EXTENDS FabricProp
+VARIABLE position
+CallerVars == <<vars, position>>
+CallerInit == Init /\ position = 0
+ExplicitReset == [present |-> TRUE, value |-> Reset]
+Advance ==
+  /\ position < 5
+  /\ CASE position = 0 -> WriteProp("local") /\ UNCHANGED remaining
+       [] position \in {1, 3} -> PrepareProp(ExplicitReset) /\ UNCHANGED remaining
+       [] position = 2 -> Discard
+       [] position = 4 -> Publish
+  /\ position' = position + 1
+CallerSpec == CallerInit /\ [][Advance]_CallerVars
+
+\* @ref LLP 0303#b4
+CallerIndependent == position < 5 => ENABLED Advance
+
+\* @ref LLP 0303#b4
+CallerObservations ==
+  /\ (position \in 1..4 => committed = "local")
+  /\ (position \in 2..5 => holder.owned /\ holder.value = Reset)
+  /\ (position = 5 => committed = Reset)
+====
