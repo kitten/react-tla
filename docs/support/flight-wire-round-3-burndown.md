@@ -2917,3 +2917,10 @@ records build provenance and bundle digests. The audit reproduced
 eight captures with D at the pending Blob ID, including after C,
 and 48 conforming row, byte and burst replays. Row 65 remains open
 for empty direct items and zero-length owned view definitions.
+
+The LLP 0288 offer refinement dispatches all rows completed by one
+offer in order within that action. Native jobs drain at a separate
+checkpoint. The audit reproduced 63,330 distinct states, ten
+controls on the refined model, and all fourteen archived framing
+and callback controls. The concrete producer and host correspondence
+remains open. The original Q64 and Q65 programs and FAILs stand.
