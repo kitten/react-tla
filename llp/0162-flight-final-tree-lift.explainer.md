@@ -7086,8 +7086,9 @@ These are the readings for the special numbers:
 - **B5.** No new read is declared. The proposed read comparison would match each special number by
   SameValue using the marker cases of LLP 0159 B22. The rows of B5 read them in these
   ways:
-  - **Kind tests.** `typeof` gives `'number'`, and `x === null`,
-    `Array.isArray(x)` and `instanceof` give `false`, in both runs.
+  - **Kind tests.** If the proposed correspondence matches numeric
+    values at these sites, `typeof` would give `'number'` and the
+    other three kind tests would give `false` in both runs.
   - **A comparison with a literal.** The row of B5 compares a scalar
     with a literal. The result is a function of the two operands, and
     the proposed correspondence would match the operands in both runs.
