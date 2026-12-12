@@ -2967,3 +2967,13 @@ definition before its owner reads it. The outstanding check must
 carry the header cut through installation of the distinct owned
 value and through the owner's single ordered enqueue and drain.
 Row 65 stays open for end review.
+
+### Q69 direct empty object-stream view
+
+[LLP 0292](../../llp/0292-flight-object-stream-empty-uint8.explainer.md#rulings)
+records the archived C-followed drains and a conditional model
+for final and nonfinal direct views. The shared checker passed the
+221-state model, six faults, and four completion witnesses. The
+archived stream's waiting head masks first-byte readiness from the
+reader. The nonfinal placement and other timing cuts remain
+conditional. Owned definitions remain outside this bound.
