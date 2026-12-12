@@ -1,0 +1,71 @@
+---- MODULE DevToolsHook ----
+EXTENDS Naturals
+\* React bd1b10d8245d: react-devtools-shared/src/hook.js
+CONSTANTS Budget, MaxRenderers, Roots
+VARIABLES state, prior, input, dispatch, left
+vars == <<state, prior, input, dispatch, left>>
+
+Empty == [count |-> 0, attached |-> {}, unsupported |-> FALSE,
+          roots |-> [id \in 1..MaxRenderers |-> {}]]
+NoInput == [kind |-> "start", id |-> 0, item |-> "", flag |-> FALSE]
+NoDispatch == [kind |-> "none", id |-> 0, item |-> "", members |-> {}]
+Event(kind, id, item, flag) == [kind |-> kind, id |-> id, item |-> item, flag |-> flag]
+Init == /\ state = Empty /\ prior = Empty /\ input = NoInput
+        /\ dispatch = NoDispatch /\ left = Budget
+
+Register(s, e) ==
+  [s EXCEPT !.count = e.id,
+            !.attached = IF e.flag THEN @ \cup {e.id} ELSE @,
+            !.unsupported = @ \/ ~e.flag]
+Commit(s, e) ==
+  [s EXCEPT !.roots[e.id] = IF e.flag THEN @ \cup {e.item} ELSE @ \ {e.item}]
+Apply(s, e) ==
+  CASE e.kind = "inject" -> Register(s, e)
+    [] e.kind = "commit" -> Commit(s, e)
+    [] OTHER -> s
+Forward(s, e) ==
+  IF e.kind # "inject" /\ e.id \in s.attached
+  THEN [kind |-> e.kind, id |-> e.id, item |-> e.item, members |-> s.roots[e.id]]
+  ELSE NoDispatch
+
+Inputs(s) ==
+  (IF s.count < MaxRenderers
+   THEN {Event("inject", s.count + 1, "", flag) : flag \in BOOLEAN}
+   ELSE {}) \cup
+  {Event("commit", id, root, mounted) : id \in 1..s.count, root \in Roots, mounted \in BOOLEAN} \cup
+  {Event(kind, id, item, FALSE) : kind \in {"unmount", "post"}, id \in 1..s.count, item \in Roots}
+
+Receive(e) ==
+  /\ e \in Inputs(state)
+  /\ prior' = state
+  /\ input' = e
+  /\ state' = Apply(state, e)
+  /\ dispatch' = Forward(state', e)
+Next == /\ left > 0 /\ left' = left - 1 /\ \E e \in Inputs(state): Receive(e)
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0328#b1
+Registration ==
+  IF input.kind = "inject"
+  THEN /\ input.id = prior.count + 1 /\ state.count = input.id
+       /\ state.attached \cap (1..prior.count) = prior.attached
+       /\ state.attached \subseteq 1..state.count
+       /\ (input.id \in state.attached) = input.flag
+       /\ state.unsupported = (prior.unsupported \/ ~input.flag)
+  ELSE /\ state.count = prior.count /\ state.attached = prior.attached
+       /\ state.unsupported = prior.unsupported
+
+\* @ref LLP 0328#b2
+Membership ==
+  \A id \in 1..MaxRenderers, root \in Roots:
+    (root \in state.roots[id]) =
+      (IF input.kind = "commit" /\ input.id = id /\ input.item = root
+       THEN input.flag ELSE root \in prior.roots[id])
+
+\* @ref LLP 0328#b3
+Routing ==
+  IF input.kind \in {"commit", "unmount", "post"} /\ input.id \in prior.attached
+  THEN /\ dispatch.kind = input.kind /\ dispatch.id = input.id
+       /\ dispatch.item = input.item /\ dispatch.members = state.roots[input.id]
+  ELSE dispatch = NoDispatch
+====

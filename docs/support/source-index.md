@@ -1119,3 +1119,6 @@
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:778@bd1b10d8245d` — [Admit hidden updates from root entangled lanes](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L778)
 - `Source packages/react-reconciler/src/ReactFiberLane.js:934@bd1b10d8245d` — [Retire hidden tags of finished entangled lanes](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberLane.js#L934)
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1601@bd1b10d8245d` — [Remove applied identity no-ops from the current base queue](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L1601)
+
+- `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d` — [DevTools renderer registration](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/hook.js#L208)
+- `Source packages/react-devtools-shared/src/hook.js:285@bd1b10d8245d` — [DevTools root index and dispatch](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/hook.js#L285)
