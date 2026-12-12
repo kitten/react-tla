@@ -61,8 +61,9 @@ Listener order, stopping scope and retained object identity.
 
 ## Model
 
-DOMDispatchContract describes handler ordering after route selection.
-DOMDispatch supplies five finite routes and one handler per instance
+DOMDispatchContract selects the handler path from the listener and
+target containers, same-tree portal ancestry and outer-root host
+bridges. DOMDispatch supplies five finite topologies and one handler per instance
 per phase. It models a normal callback return and can stop in the
 first handler. Route inputs represent an ordinary tree, a same-tree
 portal, nested and separate roots, and target-only scroll.

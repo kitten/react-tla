@@ -6,15 +6,24 @@ CONSTANTS Cases
 VARIABLES topology, stop, index, queue, log, live, currentTarget, retained, nativeStop, syntheticStop
 vars == <<topology, stop, index, queue, log, live, currentTarget, retained, nativeStop, syntheticStop>>
 Wrapper(phase, path, direct) == [phase |-> phase, path |-> path, direct |-> direct]
-Capture(path) == Wrapper("capture", path, FALSE)
-Bubble(path) == Wrapper("bubble", path, FALSE)
-Plain == <<Capture(<<"target", "parent">>), Bubble(<<"target", "parent">>)>>
-Portal == <<Capture(<<>>), Capture(<<"target", "parent">>),
-            Bubble(<<"target", "parent">>), Bubble(<<>>)>>
-Nested == <<Capture(<<"outer">>), Capture(<<"target", "parent">>),
-            Bubble(<<"target", "parent">>), Bubble(<<"outer">>)>>
-Sibling == <<Capture(<<"target">>), Bubble(<<"target">>)>>
-Scroll == <<Capture(<<"target", "parent">>), Wrapper("bubble", <<"target", "parent">>, TRUE)>>
+LocalPath == <<"target", "parent">>
+RouteAt(container) ==
+  CASE topology = "portal" ->
+         Route(container, "portal", LocalPath, {"root"}, [root |-> <<"parent">>])
+    [] topology = "nested" ->
+         Route(container, "inner", LocalPath, {}, [root |-> <<"outer">>])
+    [] topology = "sibling" ->
+         Route(container, "isolated", <<"target">>, {}, [x \in {} |-> <<>>])
+    [] OTHER -> Route(container, "root", LocalPath, {}, [x \in {} |-> <<>>])
+
+At(phase, container) == Wrapper(phase, RouteAt(container), FALSE)
+Plain == <<At("capture", "root"), At("bubble", "root")>>
+Portal == <<At("capture", "root"), At("capture", "portal"),
+            At("bubble", "portal"), At("bubble", "root")>>
+Nested == <<At("capture", "root"), At("capture", "inner"),
+            At("bubble", "inner"), At("bubble", "root")>>
+Sibling == <<At("capture", "isolated"), At("bubble", "isolated")>>
+Scroll == <<At("capture", "root"), Wrapper("bubble", RouteAt("root"), TRUE)>>
 Wrappers ==
   CASE topology = "plain" -> Plain
     [] topology = "portal" -> Portal

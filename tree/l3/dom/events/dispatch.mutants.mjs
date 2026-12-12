@@ -1,8 +1,8 @@
 const file = 'DOMDispatch.tla';
 const contract = 'DOMDispatchContract.tla';
 export default [
-  {name: 'dom-event-duplicate-portal', file, property: 'RootIsolation',
-    find: 'Portal == <<Capture(<<>>)', replace: 'Portal == <<Capture(<<"parent">>)'},
+  {name: 'dom-event-duplicate-portal', file: contract, module: file, property: 'RootIsolation',
+    find: 'container \\in portalAncestors -> <<>>', replace: 'container \\in portalAncestors -> path'},
   {name: 'dom-event-caller-explorer-gated', file: 'DOMDispatchCaller.tla', property: 'CallerProgress',
     find: 'CallerNext == Next', replace: 'CallerNext == topology \\in Cases /\\ Next'},
   {name: 'dom-event-reverse-capture', file: contract, module: file, property: 'PhaseOrder',
