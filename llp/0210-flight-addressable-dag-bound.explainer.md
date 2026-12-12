@@ -76,7 +76,7 @@ TLA tree/l4/flight-wire/FlightAddressableDAG.tla#Complete
 ## Sources
 
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md) and
-[LLP 0112 B2](0112-flight-ordinary-end-to-end.explainer.md#b2-every-covered-execution-implements-that-observation)
+[LLP 0112 B2](0112-flight-ordinary-end-to-end.explainer.md#b2-proposed-ordinary-source-correspondence)
 give ordinary producer and reader correspondence, including registration
 before later references and authored allocation naming across schedules.
 [LLP 0100](0100-flight-row-completion.explainer.md) supplies the byte
@@ -105,10 +105,10 @@ no previous user demand of that owner is required.
 
 Receipt counts complete rows, not bytes. Erase deliveries that complete
 no row and replace each other FIFO delivery with its positive row-prefix
-extension. At these words all rows are untagged newline-delimited
-models and their framing is independent of split points by LLP 0100,
-including splits inside the UTF-8 scalar. The model admits each such
-extension, including coalescing all rows. Partial parser-buffer states,
+extension. These words contain only untagged newline-delimited models. The
+proposed parser transfer uses LLP 0100 to explain split independence,
+including cuts within the UTF-8 scalar. The model admits each
+row-prefix extension, including coalescing all rows. Partial parser-buffer states,
 flush microsteps and synchronous callback segmentation are not separate
 state. The pinned replays test the concrete seam for all two-piece
 partitions and selected other partitions, not every concrete partition.
