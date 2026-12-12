@@ -1082,3 +1082,11 @@
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:3511@f732f2ad70f3` — [Client and hydration ID construction](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberHooks.js#L3511)
 
 - `Source packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js:1159@f732f2ad70f3` — [Fizz ID construction](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L1159)
+
+- `Source packages/react/src/ReactAct.js:29@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactAct.js#L29)
+
+- `Source packages/react/src/ReactAct.js:269@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactAct.js#L269)
+
+- `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:933@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitEffects.js#L933)
+
+- `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:995@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberCommitEffects.js#L995)

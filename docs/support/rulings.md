@@ -1891,3 +1891,31 @@ Later client layout callbacks then appeared in the update log.
 The harness now snapshots the update before mounting the client root.
 The checked equality families do not give a cutoff for IDs in
 differing trees, the full path encoding, or other dispatchers.
+
+## R-141
+
+Plan 14a, Q69. NESTED AWAITED ACT. Everystate exhausted 54 primary,
+45 alternate and 13 zero-budget caller states. The scenario budgets
+are three jobs at depth two, then two jobs at depth three. The fixed
+caller opens two scopes, waits for the outer result and appends work
+during the drain. Five mutants were rejected. In both host modes the
+development pin and release produce no observed effects before the
+outer resolves, followed by effects 1, 2, 3. Production omits the
+entry. The earlier caller deadlocked because the depth check was
+parsed as a separate guard on exit rather than part of the drain
+decision. Parenthesizing the drain condition restores nested exit.
+This profile leaves overlapping scopes, rejection, diagnostic
+timing and suspended continuations open.
+
+## R-142
+
+Plan 14a, Q69. PROFILER COMMIT. Everystate exhausted 49 primary,
+13 alternate and 9 zero-budget caller states. The primary admits two
+commits with profiling on or off and two bounded durations, the
+alternate three profiled commits at another duration. The caller
+supplies one mount and one update. Five isolated mutants were
+rejected. Two commits replay in each pin/release, mode and host
+variant. Development reports render, commit, passive work and
+post-commit order. Ordinary production only observes the passive
+work. The finite model does not establish timer attribution across
+nested profilers, interrupted work, or nested-update phase labels.

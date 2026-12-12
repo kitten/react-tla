@@ -28,7 +28,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `Children` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0315#b1 0315#b2 0315#b3 | Traversal, filtered identity mapping and single-element validation in finite profiles. | [R-134](rulings.md#r-134) |
 | `Component` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 0311#b1 0311#b2 0311#b3 0311#b4 0311#b5 0311#b6 0312#b1 0312#b2 0312#b3 0312#b4 0312#b5 0312#b6 0312#b7 0314#b1 0314#b2 0314#b3 0314#b4 0314#b5 | Class boundary behavior and the bounded class queue, lifecycle and commit profiles. R-131 through R-133 record the related profile limits. | [R-130](rulings.md#r-130) |
 | `Fragment` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0316#b1 0316#b2 | Top-level normalization and selected lifetime observations. DOM Fragment instances remain open. | [R-135](rulings.md#r-135) |
-| `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Render timing and commit callbacks belong to Plan 14. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |
+| `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0321#b1 0321#b2 | Callback phase, timing projection and effect order for ordinary mount and update. DevTools remains Plan 15. | [R-142](rulings.md#r-142) |
 | `PureComponent` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 0311#b1 0311#b2 0311#b3 0311#b4 0311#b5 0311#b6 0312#b1 0312#b2 0312#b3 0312#b4 0312#b5 0312#b6 0312#b7 0314#b1 0314#b2 0314#b3 0314#b4 0314#b5 0313#b1 0313#b2 | Class boundary behavior and the bounded class queue, lifecycle and commit profiles. Pure shallow comparison is checked for props and state. R-131 through R-133 record the related profile limits. | [R-130](rulings.md#r-130) |
 | `StrictMode` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0024#b1 0024#b2 0024#b3 | Development replay and effect ordering. Production has ordinary lifecycle. | — |
 | `Suspense` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b2 0020#b4 0020#b5 0076#b4 | Fallback, retained primary, retries and selected hydration. | — |
@@ -36,7 +36,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | I, C, F, D, P, TD, TP, FB | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
 | `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
 | `__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | SD, SP, S, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](rulings.md#r-124) |
-| `act` | C, F, D, TD, FB | — | Test update queues and flushing belong to Plan 14. | [R-124](rulings.md#r-124) |
+| `act` | C, F, D, TD, FB | 0320#b1 0320#b2 | Nested, properly awaited queue draining in the checked dev fixture. | [R-141](rulings.md#r-141) |
 | `addToLedger` | SD, SP | 0112#b11 0112#b15 | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | [R-123](rulings.md#r-123) |
 | `addTransitionType` | I, C, F, D, P, TD, TP, FB | — | Plan 14 view-transition and gesture coverage. | [R-121](rulings.md#r-121) |
 | `c` | FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
