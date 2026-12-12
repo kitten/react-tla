@@ -126,7 +126,7 @@ were as follows.
 | Pin development | `c5b2bfd8584fcaf5dba0a356ae49ae45ef0c2f747743c58a78b4fb6ec4425d3b` | `9a9dd7eb4564c4c9269f6480ca6512775c752e5891e6568fc946ff05484f0b36` |
 | Pin production | `a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076` | `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc` |
 | Release development | `09addbfcccfb4195054068e83b6b5c6b97e948bf0ea5de954c82ceabdbdc4210` | `66b23b645952f037c532fdef0da340c4181968ef27827ab7f1b3ff1dd93992b5` |
-| Release production | `72747b5877956983d587effd3502cd357d4b8a9bf6409380e4eefcb1c562a9a4` | `5ccf49ef1504f7e6819b55122363f1ddae107dcf3ac7ba0ea7d86534ca211d0` |
+| Release production | `72747b5877956983d587effd3502cd357d4b8a9bf6409380e4eefcb1c562a9a4` | `5ccf49ef1504f7e6819b55122363f1dd3ae107dcf3ac7ba0ea7d86534ca211d0` |
 
 Everystate 0.4.7 exhausted 21 distinct states from five initial
 states. The [abstract faults](../tree/l4/flight-wire/reply-values.mutants.mjs)
