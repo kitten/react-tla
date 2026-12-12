@@ -440,9 +440,8 @@ A frame is an ID in hex and colon, followed either by a newline-delimited
 tag/payload or by a length tag, hex byte count, comma, and exactly that
 many bytes. Binary payloads need not be UTF-8 or exclude LF. A length
 header, UTF-8 code point, or payload may span callbacks. This relation
-never changes byte order. For complete, well-framed rows, consuming
-a prefix maintains the same logical parser position and payload
-prefix whether that prefix came from one callback or several. The
+never changes byte order. The proposed framing transfer compares logical parser positions and
+payload prefixes at equivalent consumed offsets across callback cuts. The
 newline branch consumes LF only as a delimiter, and the length
 branch uses its remaining count even when the payload includes LF.
 The parser's byte-stream `b` path is special. It can enqueue a
@@ -678,8 +677,10 @@ the prefix by exactly one normal item. Close needs the last effect,
 including start for an empty stream. The same listener order and
 tail-clearing premise justify this dependency for concrete close,
 so close preserves the full prefix.
-Transport end changes neither invariant. Thus any two legal completing
-schedules of the fixed graph agree, including retained aliases. With all
+The proposed source correspondence requires transport end to leave
+both invariants unchanged and compares completed fixed-graph
+schedules, including retained aliases. The two models below check
+only their fixed occurrence graphs. With all
 rows supplied and enabled work serviced, the least-rank outstanding
 dependency of a demanded root or stream effect can make progress. This
 is not a fairness claim about Node or a comparison of stuttering runs.
@@ -751,11 +752,10 @@ objects, and reuse, forwarding and the first-registration condition
 prevent splitting any retained alias class. Scalar encoding and slot
 visitation agree locally with B11. The stream pump adds one ordered
 item occurrence per successful non-done read and a close at done.
-Applying B11's dependency-rank induction to the resulting graph
-discharges each address selection and gives the authored observation
-at each designated path. The quotient from authored paths to sites is
-therefore isomorphic between completing related executions, without a
-bijection on IDs or on the number of intermediate reference slots.
+The proposed transfer uses B11's dependency-rank cases to compare
+authored paths with selected sites. Matching those path-to-site
+relations across completed runs remains open beyond the checked
+producer profiles.
 Only Q53 ordinary-record identity and R-087's Q54 undefined record
 field projection apply here. No Q52 edges or Q54 Error content occur.
 Array positions, aliases, multiplicity and stream order still matter.
