@@ -309,17 +309,17 @@ of a handle need not be `si = i`, because the root walk can reserve a
 **Pending conservation.** The lifetime pending count adds
 `nP + Σβ (1 + 2(mβ + hβ))` to that of the base input: one unit for
 each Promise task, one for each Blob task and two for each
-definition. At each job boundary, `pendingChunks` is the sum of the
-debt terms of LLP 0158 B5. The new Promise tasks count in its term of
+definition. The proposed conservation relation requires `pendingChunks` to
+equal the sum of the LLP 0158 B5 debt terms at each job boundary. The new Promise tasks count in its term of
 pending Promise tasks, and the new Blob tasks in its term of Blob
 tasks that have not been retried. The zero test is at a flush end
 (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`).
 
 **No early close.** While a new Blob is read, its task is not retried,
-and the count is at least one. So the response closes and the cache
-signal aborts only after every Blob task is retried and every row is
-written. This holds also after every `C` has flushed and every handle
-is done, when only a root Blob is still read. The signal is not
+and the candidate debt count stays positive. The proposed close
+order puts response close and cache abort after all Blob retries and
+writes. The cases include every handle already done and only a root
+Blob still being read. The signal is not
 aborted when `serializeBlob` runs, because the root task or the task
 `q` is still pending then. So each abort listener is added to a live
 signal and removed by its own done step.
@@ -2649,9 +2649,10 @@ LLP 0158 B5, the units of the queued rows that no flush has written
 yet, from the push of the pair to the flush that writes it. The
 regular loop debits both units at the sentinel
 (`Source packages/react-server/src/ReactFlightServer.js:8148@f732f2ad70f3`,
-lines 8154–8172). So at each job boundary `pendingChunks` is the sum of
-the debt terms, and the zero test at a flush end (8211) holds only
-after every pair is written. The response does not close before that.
+lines 8154–8172). The proposed conservation relation equates
+`pendingChunks` with the sum of the debt terms at each job boundary.
+Its close argument uses the zero test at flush end (8211) to require
+all pairs written before close.
 
 **P4: text pair before holder.** Extend the holder of B19 to slots.
 The holder of a slot is the root task 0, if the path from `R` to the
@@ -2691,9 +2692,9 @@ in the same way
 (`Source packages/react-server/src/ReactFlightServer.js:8107@f732f2ad70f3`,
 lines 8107–8131). So no entry of another phase enters the bytes
 between the header and the content of a regular pair
-(LLP 0135 B4). The regular queue is FIFO under every flush cut
-(LLP 0135 B5). So on the wire the header is followed at once by the
-`Lℓ` bytes of `ℓ`, and the pair precedes the row of its holder. The
+(LLP 0135 B4). The proposed cut correspondence uses the regular FIFO of LLP 0135
+B5. It needs the header adjacent to the `Lℓ` bytes and the pair
+before its holder row. The
 Node writer copies a string of at most 1365 units into its view with
 `encodeInto`, which splits no scalar value, and writes a longer string
 to the writable as it is, which the host encodes as UTF-8 (item 4)
@@ -5169,8 +5170,8 @@ applies to `Y` and the nodes below it. In addition:
 
 Each Map and Set keeps item 3 of B19 and item 4 of B13. A node below
 `Y` has the holder `L`, the list task of `Y`, if no other chunk node
-is between, as in B31. So `h` is well defined, and item 1 of B29 holds
-for the whole graph, with an edge from each Promise to its result.
+is between, as in B31. This is the proposed holder definition for
+the graph in B29 item 1 with Promise-to-result edges.
 For example, `R` can have the fields `a: Y` and `p: Promise⟨Y⟩`, or
 `a: {m: Y}`, `p: Promise⟨{y: Y}⟩` and `r: Promise⟨[Y]⟩`.
 
@@ -6704,41 +6705,34 @@ removes its last dependency, a row at some `b` or, for the root, a late
 writer of the base input. The proposed grouping assigns one dependency group to each holder row and list at arbitrary depth. A nested slot waits in the group of
 its holder, and a list or a Promise is an independent chunk with its
 own group. The proposed allocation invariant requires one chunk in its own alias class for each new Blob, container, collection and Promise. At the empty key the proposed release order requires setting the handler value before initializing its chunk, so listeners receive the final value. The proposed long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
-The proposed long-text correspondence requires initialization before the holder parse, no added dependency, one ID and two pending units per slot. An `undefined` slot reserves nothing and adds no
-dependency. Its record field is absent in the decoded record, and an
-`undefined` array index, Map key, Map value, Set member or Promise
-result is kept. A special number reserves nothing and adds no
-dependency. It is kept at its field, array index, Map value or Promise
-result, with a SameValue value. A special-number Map key or Set member
-also reserves nothing and adds no dependency, and each decoded Map and
-Set keeps the authored keys and members in the same order. A BigInt
-reserves nothing and adds no dependency. It is kept at its field,
-array index, Map value or Promise result, with a SameValue value. A
-BigInt Map key or Set member also reserves nothing and adds no
-dependency, and each decoded Map and Set keeps the authored keys and
-members in the same order. The proposed alias transfer for a later position of a shared
+The proposed long-text correspondence requires initialization
+before the holder parse, no added dependency, one ID and two pending
+units per slot. The proposed accounting assigns no reservation or
+dependency to an `undefined`, special-number or BigInt slot. The
+proposed observations use R-087 for `undefined` plain-record fields,
+retain `undefined` at array, collection and result slots, and compare
+special numbers and BigInts by SameValue at admitted slots. The
+proposed collection comparison requires the authored keys and members
+in the same order, including special-number and BigInt positions. The proposed alias transfer for a later position of a shared
 record or array requires no new reservation or dependency. The proposed `MRAX` transfer
 requires a cross-holder node’s first home to be in the root row and chunk 0 to be
 `INITIALIZED` when a referring Promise row is parsed. The proposed `MRM` accounting
 assigns one reservation to a shared Map or Set list and requires it to be `INITIALIZED`
-at its marker. Later positions would add no reservations or dependencies. A Promise
-position of a cross-holder collection of `MRMX` reserves nothing and
-adds no dependency. The proposed `MRMX` transfer requires one list reservation in the
+at its marker. Later positions would add no reservations or dependencies. The proposed accounting assigns no reservation or dependency to a
+Promise position of a cross-holder `MRMX` collection. The proposed `MRMX` transfer requires one list reservation in the
 root job, an `INITIALIZED` list at its marker in row 0, and an `INITIALIZED` chunk 0 at
-each referring Promise parse. A leaf below a
-shared record or array of `MRAD` is at one slot, is visited once and
-adds no dependency. The open `MRAD` accounting would charge one ID and two pending
+each referring Promise parse. The proposed `MRAD` leaf transfer uses one visit to its authored
+slot and no dependency. The open `MRAD` accounting would charge one ID and two pending
 units per long-text slot regardless of the number of positions of its ancestors.
 In `MRAMX` the proposed first-home relation uses the input for each shared node,
 each later position reserves nothing and adds no dependency, each list
 of a shared Map or Set is reserved once and is `INITIALIZED` at its
 one marker, and the unit of each Promise has at most one dirty
-reference, to row 0. In `MRAMXD` each leaf is at one slot with the
-holder of its parent, is visited once and adds no dependency, and each
-long-text slot reserves one ID and two pending units. The proposed `MRAMQXD` invariant requires one task, one ID and one pending unit per shared Promise at its input-defined first home. The dirty references of
-the unit of each row are the IDs of the shared Promises that it
-records, with the ID 0 for a Promise row with a cross-holder position,
-as one ID or a Set, and they are never sent.
+reference, to row 0. The proposed `MRAMXD` accounting uses one visit per leaf in its
+parent’s holder with no added dependency, and one ID and two pending
+units per long-text slot. The proposed `MRAMQXD` invariant requires one task, one ID and one pending unit per shared Promise at its input-defined first home. Its proposed ledger relation keeps the recorded shared Promise IDs
+buffered, with ID 0 for a Promise row with a cross-holder position,
+as one ID or a Set.
 
 ## Model
 
