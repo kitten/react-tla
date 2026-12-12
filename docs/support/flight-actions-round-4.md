@@ -1,0 +1,34 @@
+# Plan 9 round 4 evidence
+
+Round 4 covers client replies, server action invocation, and progressive
+form state. Round 3 remains local with Q62 unmet. Its checked bounds,
+retained failures, and named obstructions are in the
+[Round 3 burndown](flight-wire-round-3-burndown.md).
+
+## Correspondence to establish
+
+| Role | Designated observation | Evidence required for a concrete claim |
+| --- | --- | --- |
+| Client reply | The server decodes the supplied value or argument list, including argument positions, ordered entries and settled values where present. | A stock encoder and matching webpack Node receiver on valid replies. State the admitted delivery schedules and the completed value projection for each profile. |
+| Invocation | The selected action receives the authored bound arguments in order, followed by the submitted form data. Its result belongs to that invocation. | A valid React-produced form with a callable supplied through a Q18-compatible fixture. An abstract check may take the resolved callable as an input. |
+| Progressive form state | A matching destination reuses the submitted action state. An ordinary action contributes no reusable state. Distinct forms retain their independent state. | A valid pre-hydration submission and an observation of the destination after render. The local action-state queue contract supplies a separate ordering result. |
+| Action result | The consumer receives the value of the designated invocation according to the admitted Flight value projection. | Evidence for the invocation-to-result association and the Flight result leg. A standalone data-only replay can establish the latter. |
+
+[Q18](../decisions.md#order-tooling-and-gate) selects the webpack Node transport and
+keeps bundler integration outside the plan. Data-only fixtures can use
+empty manifests. A model that starts with a resolved callable gives a
+conditional invocation or form-state result. The public producer and
+consumer correspondence still needs its own evidence. See
+[LLP 0090](../../llp/0090-flight.explainer.md) and the
+[local action-state contract](../../llp/0021-transitions.explainer.md).
+
+## Verification
+
+Each checked scope identifies the producer, receiver, schedules and
+observations, and pairs its LLP rules with TLA+ checks and named controls.
+[Q69](../decisions.md#q69-model-checking-evidence) calls for a Q60 justified
+bound or a ruling that records the checked finite scope. The project
+conformance matrix distinguishes the pinned main build and the unmodified
+release, each in development and production. Record the runs actually
+performed and which checks entered the strict report gate. See the
+[project verification plan](../../plan.md#4-implementation-approach).
