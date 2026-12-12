@@ -101,7 +101,7 @@ completion. Buffer allocations are a premise of that model.
 
 ## Model
 
-The existing finite product fixes one root with two byte windows and a
+The historical finite product at `fa03a8e2` fixes one root with two byte windows and a
 two-item object stream with a Blob and retained view in the head and
 direct text second. It uses three ordered byte groups, three ordered
 object groups and one writer group after the head. There are three
@@ -117,7 +117,7 @@ and B1.
 
 ## Rulings
 
-Q69 credit is conditional evidence for this one fixed author,
+Historical Q69 evidence is conditional on this one fixed author,
 its two witnessed successful producer schedules, and the finite
 105-order default-reader abstraction under B1 and accepting service.
 The original report records 628 isolated positive replays across the
@@ -137,6 +137,9 @@ evidence.
 
 The audit recorded 243,750 distinct states, ten fault controls and six
 witnesses with Everystate 0.4.7 under its isolation premise. This
-proposal reuses those results and gives a prose projection. The
+proposal cites those results and gives a prose projection. The landed
+corpus contains neither the historical model nor its configuration.
+B1 remains an isolation assumption, and B2 remains an unchecked
+projection. The
 positive runtime evidence is historical and the audit did not
 independently rerun the native harness.

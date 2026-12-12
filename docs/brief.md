@@ -154,9 +154,10 @@ every step.
    the pinned SHA and never committed [Q14].
 9. **Project setup is the first plan.** The proof-of-concept slice after it
    is the update-queue leaf [Q11].
-10. **Optional later phase**, after the reconciler level is complete:
-    unbounded proofs for key leaf properties, TLAPS checked by tla-ts first,
-    then Lean 4 [Q20].
+10. **Bound review and cleanup** in Plans 12 and 14 [Q58, Q68, Q69].
+    Check properties with Everystate. Record a justification when the
+    checked bound preserves the verdict at every size [Q60]. Otherwise
+    record the exact passing finite profile as a checked-bound ruling.
 
 ## Standing rules
 
@@ -185,7 +186,7 @@ every step.
 | gqqql planning corpus (`kitten/gqqql`) | `09d9298` | LLP structure in use, TLA-beside-code rules, strict gate with allow-list (Q40), project setup as first plan |
 | kitten/linn, https://github.com/kitten/linn | `da88e09` | LLP conventions and `check-llp-refs` |
 | kitten/2g, https://github.com/kitten/2g (npm `2g`) | `14ab6bb` / `2g@1.0.1` | event collector, typed event schema, `typegen`, `captureEvents` [Q2a] |
-| tla-ts, https://github.com/aidenybai/tla-ts | `0.0.20` | TLAPS checking (`pnpm check:proofs`) |
+| tla-ts, https://github.com/aidenybai/tla-ts | `0.0.20` | Archived proof-checking evidence under Q69 |
 | tla-ts legacy alias | `0.0.10` | TypeScript model compiler and legacy model checking |
 | npm `everystate` | `0.4.7` | default model checker; `REACT_TLA_ENGINE=legacy` selects the former checker |
 | React-tRace, https://github.com/zeta611/react-trace | paper: https://arxiv.org/abs/2507.05234 | background only; not used [Q22] |

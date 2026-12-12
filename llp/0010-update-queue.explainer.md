@@ -255,8 +255,8 @@ corresponding model assignment intentionally. The generated kill of
 model-side check.
 
 `UpdateQueueContract.tla` takes an initial value and a pure `Apply(value,
-request)` operator. The imported `Submit` checks queue behavior without
-a finite exploration limit. Under Q48, checked wrappers declare
+request)` operator. The imported `Submit` relation has no exploration limit of its own.
+Its checked uses are the finite wrappers below. Under Q48, checked wrappers declare
 `CONSTANT MaxCalls` (a positive natural number) and restrict setter IDs
 to `1..MaxCalls` before calling `Submit`. The primary configs still use
 5, including the trace wrapper for the five-append fixture. The alternate

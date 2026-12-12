@@ -1224,7 +1224,7 @@ all four producer rows open.
 | 65 | [LLP 0252](../../llp/0252-flight-object-stream-ready-model-bound.explainer.md), [LLP 0263](../../llp/0263-flight-object-stream-development-bound.explainer.md), and [LLP 0291](../../llp/0291-flight-object-stream-empty-text.explainer.md) cover their recorded nonempty production and B7 profiles and fixed direct empty text profiles. Unpatched timing D was audited in eight captures and 48 replays. Empty text was audited in 96 replays. [LLP 0292](../../llp/0292-flight-object-stream-empty-uint8.explainer.md) adds the archived C-followed direct view drains and a 221-state conditional model for both placements. | **Direct-view readiness and owned-view header cuts.** The archived waiting head masks the empty view's dispatch boundary. A concrete nonfinal placement and further wake/tail cuts remain unverified. R-101 separately names the missing checked zero-length owned definition cases. |
 | 66 | [LLP 0281](../../llp/0281-flight-object-error-cuts.explainer.md) checks two consumed offsets in a 35-state serial error model. [LLP 0286](../../llp/0286-flight-object-local-cancel.explainer.md) checks the separate post-close discard program in 16 states. | **Concrete terminal program pair.** The archived queued-error branch omits the final post-EOF repeat read. Its answer is source-derived. The local cancel archive supplies one command timing, with the other timings abstract. Rejected item models and cancellation while effects remain owed are outside the checked scope. |
 | 69 | [LLP 0257](../../llp/0257-flight-native-byte-row-bound.explainer.md) covers its four successful authors, 177,159 default and admitted minimum-one BYOB reader schedules and 457 controls, through local close and first demand after EOF. | **Fulfilled-byte offset at E.** R-102 describes the missing concrete comparison under a single default or admitted BYOB program, retaining every result and capability. Local error and interrupted EOF controls do not supply it. Cancel and a pending empty BYOB read at C remain open. |
-| 70 | [LLP 0259](../../llp/0259-flight-paired-stream-isolation.explainer.md) covers two captured words and the 105-order abstract default-reader bound under isolation and accepting service. The abstract check has 243,750 states, ten faults and six witnesses. | **Public delivery isolation.** Under R-100 the blocked runtime check remains stopped. Closure needs the admitted isolation path and a same-program completed trace through both actual default drains. |
+| 70 | [LLP 0259](../../llp/0259-flight-paired-stream-isolation.explainer.md) records two captured words and a historical 105-order abstract default-reader bound under isolation and accepting service. The unintegrated abstract check at `fa03a8e2` has 243,750 states, ten faults and six witnesses. The landed corpus has no Row 70 checker. | **Public delivery isolation.** Under R-100 the blocked runtime check remains stopped. Closure needs the admitted isolation path and a same-program completed trace through both actual default drains. |
 
 ## R-105
 
@@ -1291,7 +1291,7 @@ INVOCATION AND FORM STATE. Credit the following finite scopes.
 - [LLP 0295](../../llp/0295-flight-server-actions.explainer.md) covers
   three successful invocation slots with trusted pre-resolved ordinary
   handlers. One effect per issued invocation, reply correlation, stable
-  results and weakly fair completion hold on 1,183 states. All four
+  results and weakly fair completion hold on 1,183 states. All five
   named controls triggered.
 - [LLP 0297](../../llp/0297-form-progressive-enhancement.explainer.md)
   covers two forms with at most one successful submission each and a
@@ -1648,3 +1648,43 @@ LLPs 0306–0310 and R-115–R-119. The Fabric event map references LLPs
 Broader plugin families, root topologies, blockers, platform listeners
 and native event policies outside those profiles remain for the
 Plan 14 full surface audit. This map makes no new cutoff claim.
+
+## R-127
+
+Plan 12, Q69. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
+The [bound audit](plan-12-bound-audit.md) and
+[property table](plan-12-bound-table.tsv) give the exact configurations
+and [Everystate 0.4.7 search counts](plan-12-bound-evidence.ndjson).
+Credit each listed operator for the positive profiles in its row, under
+their configured assumptions. This includes fixed callers with zero
+exploration budget and finite exploratory configurations. It gives no
+cutoff across roots, events, schedules, tree sizes or host modes.
+
+## R-128
+
+Plan 12, Q69. FLIGHT CONFIGURED PROFILES. Credit each operator at its
+exact passing profiles in the [property table](plan-12-bound-table.tsv).
+The [search record](plan-12-bound-evidence.ndjson) records distinct
+states for each exhausted profile. This evidence concerns the configured
+messages, words, actions, fairness, value alphabets and dependent
+assumptions. It establishes no wider Flight grammar, alternate
+producer-to-client correspondence, or Q62 pass. The Plan 12
+[ruling review](plan-12-ruling-review.md) keeps the temporary R-103–R-107
+obstructions and distinguishes Row 70's unintegrated archive from
+checks in the landed tree. R-108–R-110 retain their specific profiles.
+The [bound audit](plan-12-bound-audit.md) gives the separate Q60 argument
+for the injective-renaming predicate alone.
+
+## R-129
+
+Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
+operators in the [property table](plan-12-bound-table.tsv) for the finite
+words supplied by their [replay runners](plan-12-bound-audit.md#trace-profiles).
+The template configuration fixes the model settings, and each runner
+supplies the observed words or steps. Acceptance checks that those
+observations admit a model path. A deliberately false end condition
+can serve as a reachability oracle, so its expected violation in that
+runner establishes a witness, not an invariant. Expected negative
+controls and the existing strict report allowances retain their
+respective verdicts. No cutoff is claimed for longer words, unseen host
+schedules or other inputs.

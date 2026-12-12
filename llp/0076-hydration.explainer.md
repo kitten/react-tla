@@ -56,7 +56,8 @@ TLA tree/l0/hydration/HydrationCaller.tla#Selection
 ### B5: Use caller-sized regions
 
 A caller supplies a finite set of nonempty region identifiers and owns its
-action schedule. A local exploration budget cannot reject imported actions.
+action schedule. The fixed caller exercises the imported actions at
+zero local exploration budget.
 TLA tree/l0/hydration/HydrationCaller.tla#CallerIndependent
 
 ### B6: Check the DOM host word

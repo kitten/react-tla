@@ -73,8 +73,9 @@ claim scheduling progress or check the L2 INV set.
 
 ## Model
 
-`ChildReconcile` explores one transaction from any bounded initial sibling
-list. It abstracts prefix and map lookup into one match per requested key
+`ChildReconcile` explores one transaction per sampled initial sibling list.
+The primary uses three keys, two kinds and length at most three. The
+alternate uses four keys, one kind and length at most four. It abstracts prefix and map lookup into one match per requested key
 and kind. It prunes unmatched children, then walks the new list from left
 to right, moving or inserting marked children before the next stationary
 sibling or at the end. Only the completed result is compared with the

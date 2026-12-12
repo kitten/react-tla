@@ -71,7 +71,8 @@ empty string as the container identity and absent anchor. The stable
 view is `published` in the state returned by a call. `Modes`,
 `Objects`, `Values` and `MaxCalls` limit only the checked explorer.
 The direct caller exercises three objects, commits, removal,
-and hide, reveal and unmount even with all explorer alphabets empty and `MaxCalls = 0`.
+and hide, reveal and unmount even with all explorer alphabets empty and
+`MaxCalls = 0`. The checked caller property covers this fixed word.
 
 TLA tree/l3/noop/NoopCaller.tla#CallerIndependent
 

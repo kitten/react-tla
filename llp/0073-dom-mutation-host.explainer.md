@@ -60,8 +60,8 @@ transition relations. Use the result function only for permitted calls.
 Identities are nonempty strings and the empty string denotes the container
 or absent anchor. Values are strings in the projected surface. The
 contract keeps ordered edges, identity history, completed construction,
-the live edit window and a settled snapshot. The explorer's identity
-alphabet, values and step budget do not restrict imported actions.
+the live edit window and a settled snapshot. The imported actions are defined apart from the explorer's identity
+alphabet, values and step budget. The caller checks one fixed word.
 Display arguments describe the projected write, not the raw React prop.
 The adapter trims display strings from props for finish, surface updates
 and reveal, matching React's style assignment and reveal. It reads

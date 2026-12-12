@@ -1,0 +1,118 @@
+import { readFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadLLPs, llpRef, tlaRef } from './llps.mjs';
+import { annotation, configuredSpecs, filesUnder, moduleIndex, readConfig } from './specs.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const fromRoot = (file) => relative(root, file);
+const read = (file) => readFileSync(file, 'utf8');
+const tree = join(root, 'tree');
+const lp = loadLLPs(root);
+
+const profiles = [];
+const properties = new Map();
+const rules = [];
+for (const spec of configuredSpecs(tree)) {
+  const cfg = fromRoot(spec.cfg);
+  const module = fromRoot(spec.tla);
+  profiles.push({ cfg, module, traceTemplate: spec.trace,
+    directives: spec.rest.map((line) => line.replace(/\\\*.*$/, '').trim()).filter(Boolean) });
+  for (const [name, kind] of spec.properties) {
+    const id = `${module}#${name}`;
+    if (!properties.has(id)) {
+      const note = annotation(spec.source, name);
+      properties.set(id, { id,
+        llps: [...note.matchAll(llpRef)].map(([, llp, anchor]) => anchor ? `${llp}#${anchor}` : llp),
+        invariants: [...note.matchAll(/@invariant (INV-[A-Z]+)\b/g)].map(([, invariant]) => invariant),
+        profiles: [] });
+    }
+    properties.get(id).profiles.push({ cfg, kind });
+  }
+}
+
+for (const [llp, doc] of lp) {
+  for (const [anchor, lines] of doc.rules) {
+    const prose = lines.join('\n');
+    const declared = [...new Set([...prose.matchAll(tlaRef)].map((match) => match[1]))];
+    const rule = `${llp}#${anchor}`;
+    rules.push({ rule, heading: lines[0], source: fromRoot(doc.file),
+      proseOnly: /\bprose-only\b/i.test(prose), declared,
+      standalone: declared.filter((ref) => !properties.has(ref)),
+      rulingMentions: [...new Set(prose.match(/\bR-\d{3}\b/g) ?? [])] });
+  }
+}
+
+const modules = moduleIndex(tree);
+const extra = ['scripts', 'docs/support', 'spike']
+  .flatMap((dir) => filesUnder(join(root, dir)))
+  .filter((path) => path.endsWith('.cfg')).map((path) => {
+    const { properties, rest } = readConfig(read(path));
+    const cfg = fromRoot(path);
+    const stem = basename(path, '.cfg').split('.')[0];
+    const candidates = cfg.startsWith('scripts/')
+      ? (modules.get(stem) ?? []).map((dir) => join('tree', dir, stem + '.tla'))
+      : filesUnder(dirname(path)).filter((file) => basename(file) === stem + '.tla').map(fromRoot);
+    return { cfg, candidates, directives: rest.map((line) => line.replace(/\\\*.*$/, '').trim()).filter(Boolean),
+      properties: Object.fromEntries(properties) };
+  });
+
+const gateReports = filesUnder(join(root, 'conformance/reports'))
+  .filter((path) => path.endsWith('.json')).map((path) => {
+    const { build, checks } = JSON.parse(read(path));
+    return { report: fromRoot(path), build, checks: checks.length };
+  });
+
+const sections = { profiles, properties: [...properties.values()], rules, extra, gateReports };
+
+function printBoundTable() {
+  const ledger = join(root, 'docs/support/plan-12-bound-evidence.ndjson');
+  const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
+  const evidence = new Map();
+  for (const line of read(ledger).trim().split('\n')) {
+    const record = JSON.parse(line);
+    if (!known.has(record.cfg) || evidence.has(record.cfg)) throw Error(`Unknown or duplicate evidence: ${record.cfg}`);
+    if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {
+      throw Error(`Incomplete passing evidence: ${record.cfg}`);
+    }
+    evidence.set(record.cfg, record);
+  }
+  for (const { cfg, traceTemplate } of profiles) {
+    if (!traceTemplate && evidence.get(cfg)?.verdict !== 'pass') throw Error(`Missing exhaustion: ${cfg}`);
+  }
+  for (const { cfg, candidates, properties: configured } of extra) {
+    if (!cfg.startsWith('scripts/')) continue;
+    if (candidates.length !== 1 || !evidence.has(cfg)) throw Error(`Unresolved standalone check: ${cfg}`);
+    for (const [name, kind] of Object.entries(configured)) {
+      const id = `${candidates[0]}#${name}`;
+      if (!properties.has(id)) properties.set(id, { id, llps: [], profiles: [] });
+      properties.get(id).profiles.push({ cfg, kind });
+    }
+  }
+  const trace = new Set(profiles.filter((profile) => profile.traceTemplate).map(({ cfg }) => cfg));
+  console.log('Property\tLLP rules\tConfigured profiles\tExhausted finite profiles or fixture evidence\tDisposition');
+  for (const property of properties.values()) {
+    const all = property.profiles.map(({ cfg }) => cfg);
+    const checked = all.filter((cfg) => evidence.get(cfg)?.verdict === 'pass');
+    const fixture = all.filter((cfg) => trace.has(cfg));
+    const controls = all.filter((cfg) => evidence.get(cfg)?.property === property.id.split('#')[1]);
+    const cutoff = property.id === 'tree/l4/flight-wire/FlightScalarIndependence.tla#DistinguishPreserved';
+    const disposition = cutoff ? 'Q60: kind-wise injective renaming' :
+      checked.length ? (property.id.startsWith('tree/l4/flight') ? 'R-128' : 'R-127') :
+        fixture.length ? 'R-129' : controls.length ? 'R-128: expected violation' : 'OPEN';
+    if (disposition === 'OPEN') throw Error(`Unresolved property: ${property.id}`);
+    console.log([property.id, property.llps.join(', '), all.join(', '),
+      [...checked, ...fixture, ...controls].join(', '), disposition].join('\t'));
+  }
+}
+
+if (process.argv.includes('--table')) {
+  printBoundTable();
+} else if (process.argv.includes('--summary')) {
+  console.log(JSON.stringify(Object.fromEntries(Object.entries(sections).map(([name, list]) => [name, list.length]))));
+} else {
+  // One line per record keeps refreshes reviewable when individual configurations change.
+  for (const [kind, records] of Object.entries(sections)) {
+    for (const record of records) console.log(JSON.stringify({ kind, ...record }));
+  }
+}

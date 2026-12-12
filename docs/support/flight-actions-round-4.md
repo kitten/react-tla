@@ -55,7 +55,7 @@ invocation slots, two authorized callers and two argument values. Each
 issued slot records one handler effect, receives only its own result,
 and completes under fair invocation and delivery. The offline audit
 and the check on the integrated branch both exhausted 1,183 distinct
-states in Everystate 0.4.7 and detected all four named controls. The
+states in Everystate 0.4.7 and detected all five named controls. The
 model starts with trusted, resolved callables and abstract delivery.
 
 ## Progressive form state

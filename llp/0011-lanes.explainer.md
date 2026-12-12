@@ -160,8 +160,8 @@ check adds `d3` with `DeferredClassCount = 3` and checks the same properties.
 `ClassInclusion.tla` is the public inclusion contract.
 `lanes.ts` is the algorithm: at most four updates and three symbolic
 lanes, `sync`, `d1` and `d2`. `d1` is the higher transition lane. The
-counter alternates `d1`, `d2`, then `d1`, which is the wrap of the
-ten-lane counter scaled to the two deferred classes on the seam. A third
+counter alternates `d1`, `d2`, then `d1` in the two-class model.
+The ten-lane runtime wrap is observed by a separate fixture. A third
 deferred lane pending at once would not map onto the two-deferred-class
 refinement. Words such as `mark/mark/mark` and `suspend/mark/suspend` hold
 three transition lanes pending, so they stay outside the model. `mark/mark/select/mark`

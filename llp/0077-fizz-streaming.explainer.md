@@ -83,7 +83,8 @@ TLA tree/l4/fizz/FizzStreamContract.tla#Completion
 
 The public relation accepts caller-supplied regions and events without
 consulting the standalone explorer's bounds. The zero-budget caller
-opens, saves, continues, publishes in reverse order, and ends.
+checks the fixed word that opens, saves, continues, publishes in reverse
+order, and ends.
 
 TLA tree/l4/fizz/FizzStreamCaller.tla#CallerProgress
 
