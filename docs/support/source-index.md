@@ -1098,3 +1098,5 @@
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:2181@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L2181)
 
 - `Source packages/react/src/ReactStartTransition.js:120@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactStartTransition.js#L120)
+
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:538@f732f2ad70f3` — [Simple memo bailout](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberBeginWork.js#L538)

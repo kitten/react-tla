@@ -47,3 +47,5 @@
 - `Test packages/react-reconciler/src/__tests__/useMemoCache-test.js "reuses computations from suspended/interrupted render attempts during an update"` — [Memo cache reuse](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/useMemoCache-test.js#L373)
 
 - `Test packages/react-dom/src/__tests__/ReactDOMViewTransition-test.js "fires onEnter when a ViewTransition mounts"` — [ViewTransition enter](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-dom/src/__tests__/ReactDOMViewTransition-test.js#L246)
+
+- `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "always re-computes if no inputs are provided"` — [Hook inputs omitted](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js#L3422)

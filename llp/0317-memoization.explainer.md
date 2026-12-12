@@ -44,7 +44,8 @@ TLA tree/l0/memoization/MemoizationCaller.tla#CallerResults
 ## Sources
 
 - TESTED B1, `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes callback by comparing inputs"` and `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "memoizes value by comparing to previous inputs"`.
-- COMMENTED B2, `Source packages/react-reconciler/src/ReactFiberBeginWork.js:470@f732f2ad70f3`.
+- TESTED B1, `Test packages/react-reconciler/src/__tests__/ReactHooksWithNoopRenderer-test.js "always re-computes if no inputs are provided"`.
+- COMMENTED B2, `Source packages/react-reconciler/src/ReactFiberBeginWork.js:470@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberBeginWork.js:538@f732f2ad70f3`.
 - DERIVED B3 from the imported decisions.
 
 ## Invariants

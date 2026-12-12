@@ -13,10 +13,10 @@ const sorted = names => [...new Set(names)].sort();
 const uncomment = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 export function sourceNames(file, pkg = 'react') {
-  const stars = /\bexport\s*\*\s*from\s*['"](\.[^'"]+)['"]\s*;/g;
+  const stars = /\bexport\s*\*\s*from\s*['"]([^'"]+)['"]\s*;/g;
   const raw = uncomment(packageSource(pkg, file));
   const text = raw.replace(stars, '');
-  const names = [...text.matchAll(/\bexport\s+function\s+([\w$]+)\b/g)].map(match => match[1]);
+  const names = [...text.matchAll(/\bexport\s+(?:function|const)\s+([\w$]+)\b/g)].map(match => match[1]);
   for (const match of text.matchAll(/\bexport\s*\{([^}]+)\}/g)) {
     for (const part of match[1].split(',').map(word => word.trim()).filter(Boolean)) {
       if (!/^[\w$]+(?:\s+as\s+[\w$]+)?$/.test(part)) throw new Error(`Unknown export syntax in ${file}: ${part}`);
@@ -26,12 +26,14 @@ export function sourceNames(file, pkg = 'react') {
   const remainder = text.replace(/\bexport\s*\{[^}]+\}\s*(?:from\s*['"][^'"]+['"])?\s*;?/g, '');
   if (/\bexport\b/.test(remainder.replace(/^\s*export type [^;]+;/gm, '')
     .replace(/^\s*declare export default [^;]+;/gm, '')
-    .replace(/\bexport\s+function\s+[\w$]+\b/g, ''))) {
+    .replace(/\bexport\s+(?:function|const)\s+[\w$]+\b/g, ''))) {
     throw new Error(`Unknown export declaration in ${file}`);
   }
   for (const [, target] of raw.matchAll(stars)) {
-    const path = posix.join(posix.dirname(file), target);
-    names.push(...sourceNames(path.endsWith('.js') ? path : path + '.js', pkg));
+    const [sourcePackage, path] = target.startsWith('.')
+      ? [pkg, posix.join(posix.dirname(file), target)]
+      : [target.split('/')[0], target.split('/').slice(1).join('/')];
+    names.push(...sourceNames(path.endsWith('.js') ? path : path + '.js', sourcePackage));
   }
   return sorted(names);
 }

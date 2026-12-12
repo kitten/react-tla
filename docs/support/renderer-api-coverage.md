@@ -2,11 +2,19 @@
 
 The [export inventory](renderer-api-exports.json) records the React SHA,
 declared npm conditions, source exports and the available built entries
-for development and production. FB denotes the renderer's source fork.
+for development and production. FB and FB-modern denote the two source forks.
 Server wrapper rows cover every platform entry targeted by the
 `react-dom/server` export conditions. The react-server condition for
 `react-dom/client` and `react-dom/server` rejects the import. The
 reconciler's exported function and returned methods have distinct rows.
+The local pin fixture has the shared modern Fizz Node bundle, which
+contains both streaming and static functions. The installed server
+entry wrappers require additional legacy or platform bundles and are
+recorded as unavailable in this fixture. Their table rows use the pinned
+source and npm wrappers. The inventory appendix also lists adjacent
+published subpaths and their actual build availability, including static
+rendering, profiling, the testing interfaces, the external runtime,
+and reconciler constants and reflection.
 
 An LLP reference credits the checked portion described in the scope
 column. See R-138 for the legacy root disposition and R-139 for open
@@ -16,28 +24,28 @@ renderer export correspondence.
 
 | Export | Entries | Checked rules | Scope | Ruling |
 | --- | --- | --- | --- | --- |
-| `__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | OSS, FB, RSC | — | Private renderer dispatcher and integration seams. | [R-139](rulings.md#r-139) |
-| `browser` | OSS, FB | — | Build marker. | [R-139](rulings.md#r-139) |
-| `createPortal` | OSS, FB | 0308#b1 0308#b2 | Portal event routing is checked. Portal construction and container validation remain open. | [R-139](rulings.md#r-139) |
-| `createRoot` | FB | 0060#b1 0060#b6 0073#b6 | Root publication and DOM mutation are checked. Public construction, options and teardown remain open. | [R-139](rulings.md#r-139) |
+| `__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | OSS, FB, FB-modern, RSC | — | Private renderer dispatcher and integration seams. | [R-139](rulings.md#r-139) |
+| `browser` | OSS, FB, FB-modern | — | Build marker. | [R-139](rulings.md#r-139) |
+| `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 | Portal event routing is checked. Portal construction and container validation remain open. | [R-139](rulings.md#r-139) |
+| `createRoot` | FB, FB-modern | 0060#b1 0060#b6 0073#b6 | Root publication and DOM mutation are checked. Public construction, options and teardown remain open. | [R-139](rulings.md#r-139) |
 | `findDOMNode` | FB | — | FB host lookup and diagnostics remain open. | [R-138](rulings.md#r-138) |
-| `flushSync` | OSS, FB | 0013#b2 | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | [R-139](rulings.md#r-139) |
-| `hydrateRoot` | FB | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](rulings.md#r-139) |
-| `preconnect` | OSS, FB, RSC | — | preconnect hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
-| `prefetchDNS` | OSS, FB, RSC | — | prefetchDNS hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
-| `preinit` | OSS, FB, RSC | — | preinit hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
-| `preinitModule` | OSS, FB, RSC | — | preinitModule hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
-| `preload` | OSS, FB, RSC | — | preload hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
-| `preloadModule` | OSS, FB, RSC | — | preloadModule hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
+| `flushSync` | OSS, FB, FB-modern | 0013#b2 | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | [R-139](rulings.md#r-139) |
+| `hydrateRoot` | FB, FB-modern | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](rulings.md#r-139) |
+| `preconnect` | OSS, FB, FB-modern, RSC | — | preconnect hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
+| `prefetchDNS` | OSS, FB, FB-modern, RSC | — | prefetchDNS hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
+| `preinit` | OSS, FB, FB-modern, RSC | — | preinit hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
+| `preinitModule` | OSS, FB, FB-modern, RSC | — | preinitModule hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
+| `preload` | OSS, FB, FB-modern, RSC | — | preload hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
+| `preloadModule` | OSS, FB, FB-modern, RSC | — | preloadModule hint normalization and dispatcher behavior remain open. | [R-139](rulings.md#r-139) |
 | `render` | FB | — | FB source retains a throwing legacy API stub. | [R-138](rulings.md#r-138) |
-| `requestFormReset` | OSS, FB | — | Form validation and reset scheduling remain open. | [R-139](rulings.md#r-139) |
+| `requestFormReset` | OSS, FB, FB-modern | — | Form validation and reset scheduling remain open. | [R-139](rulings.md#r-139) |
 | `unmountComponentAtNode` | FB | — | FB source retains a throwing legacy API stub. | [R-138](rulings.md#r-138) |
-| `unstable_batchedUpdates` | OSS, FB | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](rulings.md#r-139) |
-| `unstable_createEventHandle` | FB | — | FB imperative event-handle registration and disposal remain open. | [R-139](rulings.md#r-139) |
-| `unstable_runWithPriority` | FB | 0309#b1 | Event update admission is checked. Explicit FB priority scopes remain open. | [R-139](rulings.md#r-139) |
-| `useFormState` | OSS, FB | 0021#b5 0021#b6 0297#b2 0297#b4 | Alias reaches Action state. The existing client and progressive enhancement profiles apply. | [R-139](rulings.md#r-139) |
-| `useFormStatus` | OSS, FB | — | Host transition status lookup and pending data fields remain open. | [R-139](rulings.md#r-139) |
-| `version` | OSS, FB, RSC | — | Version metadata. | [R-139](rulings.md#r-139) |
+| `unstable_batchedUpdates` | OSS, FB, FB-modern | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](rulings.md#r-139) |
+| `unstable_createEventHandle` | FB, FB-modern | — | FB imperative event-handle registration and disposal remain open. | [R-139](rulings.md#r-139) |
+| `unstable_runWithPriority` | FB, FB-modern | 0309#b1 | Event update admission is checked. Explicit FB priority scopes remain open. | [R-139](rulings.md#r-139) |
+| `useFormState` | OSS, FB, FB-modern | 0021#b5 0021#b6 0297#b2 0297#b4 | Alias reaches Action state. The existing client and progressive enhancement profiles apply. | [R-139](rulings.md#r-139) |
+| `useFormStatus` | OSS, FB, FB-modern | — | Host transition status lookup and pending data fields remain open. | [R-139](rulings.md#r-139) |
+| `version` | OSS, FB, FB-modern, RSC | — | Version metadata. | [R-139](rulings.md#r-139) |
 
 ## react-dom/client
 

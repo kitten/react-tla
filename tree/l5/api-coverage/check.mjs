@@ -56,7 +56,7 @@ function checkRendererTables(llps, rulings) {
   const reconciler = pinned['react-reconciler'];
   assert.deepEqual(reconciler.commonJS.production.entry, reconciler.commonJS.development.entry);
   const variants = {
-    'react-dom': {OSS: dom.source, FB: dom.fbSource, RSC: dom.serverSource},
+    'react-dom': {OSS: dom.source, FB: dom.fbSource, 'FB-modern': dom.fbModernSource, RSC: dom.serverSource},
     'react-dom/client': {OSS: pinned['react-dom/client'].source},
     'react-dom/server': {Node: server.wrappers.node, Browser: server.wrappers.browser,
       Edge: server.wrappers.edge, Bun: server.wrappers.bun},

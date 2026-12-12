@@ -46,6 +46,27 @@
       "useFormStatus",
       "version"
     ],
+    "fbModernSource": [
+      "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+      "browser",
+      "createPortal",
+      "createRoot",
+      "flushSync",
+      "hydrateRoot",
+      "preconnect",
+      "prefetchDNS",
+      "preinit",
+      "preinitModule",
+      "preload",
+      "preloadModule",
+      "requestFormReset",
+      "unstable_batchedUpdates",
+      "unstable_createEventHandle",
+      "unstable_runWithPriority",
+      "useFormState",
+      "useFormStatus",
+      "version"
+    ],
     "serverSource": [
       "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
       "preconnect",
@@ -194,29 +215,47 @@
         "version"
       ]
     },
-    "modernNode": {
-      "development": [
-        "prerender",
-        "prerenderToNodeStream",
-        "renderToPipeableStream",
-        "renderToReadableStream",
-        "resume",
-        "resumeAndPrerender",
-        "resumeAndPrerenderToNodeStream",
-        "resumeToPipeableStream",
-        "version"
-      ],
-      "production": [
-        "prerender",
-        "prerenderToNodeStream",
-        "renderToPipeableStream",
-        "renderToReadableStream",
-        "resume",
-        "resumeAndPrerender",
-        "resumeAndPrerenderToNodeStream",
-        "resumeToPipeableStream",
-        "version"
-      ]
+    "commonJS": {
+      "/server": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server-legacy.node.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server-legacy.node.production.js"
+        }
+      },
+      "/server.node": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server-legacy.node.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server-legacy.node.production.js"
+        }
+      },
+      "/server.browser": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server-legacy.browser.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server-legacy.browser.production.js"
+        }
+      },
+      "/server.edge": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server.edge.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server.edge.production.js"
+        }
+      },
+      "/server.bun": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server.bun.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server.bun.production.js"
+        }
+      }
     },
     "serverRejection": "react-dom/server is not supported in React Server Components."
   },
@@ -349,5 +388,294 @@
         ]
       }
     }
-  }
+  },
+  "sharedFizzBundle": {
+    "development": [
+      "prerender",
+      "prerenderToNodeStream",
+      "renderToPipeableStream",
+      "renderToReadableStream",
+      "resume",
+      "resumeAndPrerender",
+      "resumeAndPrerenderToNodeStream",
+      "resumeToPipeableStream",
+      "version"
+    ],
+    "production": [
+      "prerender",
+      "prerenderToNodeStream",
+      "renderToPipeableStream",
+      "renderToReadableStream",
+      "resume",
+      "resumeAndPrerender",
+      "resumeAndPrerenderToNodeStream",
+      "resumeToPipeableStream",
+      "version"
+    ]
+  },
+  "adjacentEntries": {
+    "react-dom/static": {
+      "source": [
+        "prerender",
+        "prerenderToNodeStream",
+        "resumeAndPrerender",
+        "resumeAndPrerenderToNodeStream",
+        "version"
+      ],
+      "built": {
+        "development": [
+          "prerender",
+          "prerenderToNodeStream",
+          "resumeAndPrerender",
+          "resumeAndPrerenderToNodeStream",
+          "version"
+        ],
+        "production": [
+          "prerender",
+          "prerenderToNodeStream",
+          "resumeAndPrerender",
+          "resumeAndPrerenderToNodeStream",
+          "version"
+        ]
+      }
+    },
+    "react-dom/static.browser": {
+      "source": [
+        "prerender",
+        "resumeAndPrerender",
+        "version"
+      ],
+      "built": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server.browser.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server.browser.production.js"
+        }
+      }
+    },
+    "react-dom/static.edge": {
+      "source": [
+        "prerender",
+        "resumeAndPrerender",
+        "version"
+      ],
+      "built": {
+        "development": {
+          "unavailable": "./cjs/react-dom-server.edge.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-server.edge.production.js"
+        }
+      }
+    },
+    "react-dom/static.node": {
+      "source": [
+        "prerender",
+        "prerenderToNodeStream",
+        "resumeAndPrerender",
+        "resumeAndPrerenderToNodeStream",
+        "version"
+      ],
+      "built": {
+        "development": [
+          "prerender",
+          "prerenderToNodeStream",
+          "resumeAndPrerender",
+          "resumeAndPrerenderToNodeStream",
+          "version"
+        ],
+        "production": [
+          "prerender",
+          "prerenderToNodeStream",
+          "resumeAndPrerender",
+          "resumeAndPrerenderToNodeStream",
+          "version"
+        ]
+      }
+    },
+    "react-dom/profiling": {
+      "source": [
+        "__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",
+        "browser",
+        "createPortal",
+        "createRoot",
+        "flushSync",
+        "hydrateRoot",
+        "preconnect",
+        "prefetchDNS",
+        "preinit",
+        "preinitModule",
+        "preload",
+        "preloadModule",
+        "requestFormReset",
+        "unstable_batchedUpdates",
+        "useFormState",
+        "useFormStatus",
+        "version"
+      ],
+      "built": {
+        "development": {
+          "unavailable": "./cjs/react-dom-profiling.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-profiling.profiling.js"
+        }
+      }
+    },
+    "react-dom/test-utils": {
+      "source": [
+        "act"
+      ],
+      "built": {
+        "development": {
+          "unavailable": "./cjs/react-dom-test-utils.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-test-utils.production.js"
+        }
+      }
+    },
+    "react-dom/unstable_testing": {
+      "source": [
+        "createRoot",
+        "hydrateRoot",
+        "version"
+      ],
+      "built": {
+        "development": {
+          "unavailable": "./cjs/react-dom-unstable_testing.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-dom-unstable_testing.production.js"
+        }
+      }
+    },
+    "react-dom/unstable_server-external-runtime": {
+      "source": [],
+      "built": {
+        "development": {
+          "unavailable": "react-dom/unstable_server-external-runtime.js"
+        },
+        "production": {
+          "unavailable": "react-dom/unstable_server-external-runtime.js"
+        }
+      }
+    },
+    "react-reconciler/constants": {
+      "source": [
+        "ConcurrentRoot",
+        "ContinuousEventPriority",
+        "DefaultEventPriority",
+        "DiscreteEventPriority",
+        "IdleEventPriority",
+        "LegacyRoot",
+        "NoEventPriority"
+      ],
+      "built": {
+        "development": [
+          "ConcurrentRoot",
+          "ContinuousEventPriority",
+          "DefaultEventPriority",
+          "DiscreteEventPriority",
+          "IdleEventPriority",
+          "LegacyRoot",
+          "NoEventPriority"
+        ],
+        "production": [
+          "ConcurrentRoot",
+          "ContinuousEventPriority",
+          "DefaultEventPriority",
+          "DiscreteEventPriority",
+          "IdleEventPriority",
+          "LegacyRoot",
+          "NoEventPriority"
+        ]
+      }
+    },
+    "react-reconciler/reflection": {
+      "source": [
+        "doesFiberContain",
+        "fiberIsPortaledIntoHost",
+        "findCurrentFiberUsingSlowPath",
+        "findCurrentHostFiber",
+        "findCurrentHostFiberWithNoPortals",
+        "getActivityInstanceFromFiber",
+        "getContainerFromFiber",
+        "getFragmentInstanceOrTextInstanceSiblings",
+        "getFragmentParentInstanceOrContainerFiber",
+        "getFragmentPortalContainerInfo",
+        "getFragmentRootContainerInfo",
+        "getInstanceFromHostFiber",
+        "getLowestCommonAncestor",
+        "getNearestMountedFiber",
+        "getNextSiblingInstanceOrTextInstanceFiber",
+        "getSuspenseInstanceFromFiber",
+        "isFiberContainedByFragment",
+        "isFiberFollowing",
+        "isFiberPreceding",
+        "isFiberSuspenseAndTimedOut",
+        "isFragmentContainedByFiber",
+        "traverseFragmentInstancesAndTextInstances",
+        "traverseFragmentInstancesAndTextInstancesDeeply"
+      ],
+      "built": {
+        "development": {
+          "unavailable": "./cjs/react-reconciler-reflection.development.js"
+        },
+        "production": {
+          "unavailable": "./cjs/react-reconciler-reflection.production.js"
+        }
+      }
+    }
+  },
+  "adjacentDomConditions": {
+    "./static": {
+      "react-server": "./static.react-server.js",
+      "workerd": "./static.edge.js",
+      "deno": "./static.browser.js",
+      "worker": "./static.browser.js",
+      "node": "./static.node.js",
+      "edge-light": "./static.edge.js",
+      "browser": "./static.browser.js",
+      "default": "./static.node.js"
+    },
+    "./static.browser": {
+      "react-server": "./static.react-server.js",
+      "default": "./static.browser.js"
+    },
+    "./static.edge": {
+      "react-server": "./static.react-server.js",
+      "default": "./static.edge.js"
+    },
+    "./static.node": {
+      "react-server": "./static.react-server.js",
+      "default": "./static.node.js"
+    },
+    "./profiling": {
+      "react-server": "./profiling.react-server.js",
+      "default": "./profiling.js"
+    },
+    "./test-utils": "./test-utils.js",
+    "./unstable_testing": {
+      "react-server": "./unstable_testing.react-server.js",
+      "default": "./unstable_testing.js"
+    },
+    "./unstable_server-external-runtime": "./unstable_server-external-runtime.js"
+  },
+  "experimentalTestingSource": [
+    "createComponentSelector",
+    "createHasPseudoClassSelector",
+    "createRoleSelector",
+    "createRoot",
+    "createTestNameSelector",
+    "createTextSelector",
+    "findAllNodes",
+    "findBoundingRects",
+    "focusWithin",
+    "getFindAllNodesFailureDescription",
+    "hydrateRoot",
+    "observeVisibleRects",
+    "version"
+  ]
 }
