@@ -2346,7 +2346,7 @@ The steps of the carry are these:
    `SU`. Claim A, with `h` equal to `null` as in B11, Claim B, the
    word, the EOF sweep, items 1–3 of the site delivery, L1, `RJ`, `EX`
    and L3 above for `SU` read only the regular word, the client and
-   the premises of this paragraph. So they hold for `R0`. With the
+   the premises of this paragraph. These correspondences are the proposed obligations for `R0`. With the
    ledger premise of LLP 0156 B12 in addition, `R0` and `R1` are `M`
    with `k = 1`, as in B11, and so in `D`.
 2. **Ledger flag.** LLP 0148 B2 bridges LLPs 0142–0151, and so
@@ -2401,7 +2401,7 @@ The steps of the carry are these:
    So the React steps of the run of `R`, at their slice boundaries,
    are one such schedule of the client run of the re-split.
 
-So L1–L3, Claims A and B, the site delivery and `EX` for `R0` hold
+The proposed transfer uses L1–L3, Claims A and B, site delivery and `EX` from `R0`
 for `R`. The hint rows touch no chunk (`RJ-H` item 2), so they add
 no slot write and no step of a parse. `RJ` for `SUH` is `RJ` of B3
 with `RJ-H` for the hint rows, as for `SRH` in B11.
@@ -2622,16 +2622,11 @@ with these changes:
    partition of `W0` of `R0`. Steps 1–8 for `SW` are client arguments for
    every byte partition of that word: LLP 0126 B3 for the word of
    `R1`, the composition of step 2 for the root row of `R0`, and
-   LLP 0146 B5 for the return block. So they hold for the client run
-   of the re-split under `ΠS` with the same React steps. So the run of
-   `R` has the root, the sites, the outcomes, the callback calls and
-   the EOF sweep of that client run. The hint rows add no entry to the
+   LLP 0146 B5 for the return block. The proposed transfer uses these arguments for the client run of the re-split under `ΠS` with the same React steps. It would match the root, sites, outcomes, callback calls and EOF sweep of that client run with those of `R`. The hint rows add no entry to the
    chunk table (`RJ-H` item 2), so the sweep finds the same table.
 7. **Timing.** As step 7 of `SUH`.
 
-So L1–L3, Claims A and B, the site delivery, the writer readiness and
-`EX` for `R0` hold for `R`. `RJ` for `SWH` is `RJ` of B3 with `RJ-H`
-for the hint rows.
+The proposed transfer from `R0` to `R` requires L1–L3, Claims A and B, site delivery, writer readiness and `EX`. Its proposed `RJ` argument uses B3 with `RJ-H` for hint rows.
 
 **Proposed claim for `SWH`.** The B5–B8 transfer to establish concerns `SWH` with `ΠS` and `≈S`, for the
 container only, under HD, HN, CD, HL, HE and SIR in addition to the
@@ -3380,9 +3375,7 @@ schedules that complete and satisfy `RS`. The proposed comparison requires equal
 *Explanation.* The rules of `ΠL` make it a program of the families
 (LLP 0156 B1 item 4, LLP 0157 B1 item 5). Lemma N gives the named
 calls, and Lemma O fixes the positions of `C`. `EX` for `ΠL` gives `≈` for the two runs with
-their React registrations, as in B5. B4 holds, because no node writes
-a decoded value or a result object, and the client write sites are
-those of B4. B5 holds with the row of `C` from Lemma O. B6 and B7 hold
+their React registrations, as in B5. The proposed B4 transfer uses that no node writes a decoded value or a result object and that the client write sites are those of B4. The proposed B5 comparison uses the row of `C` from Lemma O. The B6 and B7 obligations carry over
 as they are: there is one `render`, in `f0`, and the renderer reads
 only `v`, `C` and the results of `use`. Equal sampled host observations would require the proposed B8 transfer.
 
@@ -4523,10 +4516,7 @@ B20 describes no liveness and no service step from a model.
 job, the program state of the client run of the re-split under the
 same paired sequence. B19 steps 1–10 read only the server facts of
 the word, the client and the program, and by server fact 5 the row
-sequence is the same for every byte partition. So they hold for that client run, and the run of `RH` has
-its root acquisition and delivery, the outcome of each call `(i, m)`
-with `Ni` calls on `it_i`, fixed capture, site delivery, `EX` and
-L3. `RJ` holds with `RJ-H` for the hint rows in place of step 8 of
+sequence is the candidate correspondence across byte partitions. The proposed re-split transfer uses B19 steps 1–10 for the client run and would match its root acquisition and delivery, outcomes for calls `(i, m)` with `Ni` calls on `it_i`, fixed capture, site delivery, `EX` and L3 with the corresponding observations of `RH`. `RJ` holds with `RJ-H` for the hint rows in place of step 8 of
 B19. The hint rows add no entry to the chunk table, so the EOF sweep
 finds the table of B19 step 10, and its ledger step does nothing (hint
 row item 4).
@@ -7872,9 +7862,7 @@ declared reads.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 with `NC` of B40 for each conversion that the language does not fix.
-The proposed SameValue closure requires two corresponding evaluations of an admitted argument to yield `k1` and `k2` (**SameValue closure**). Each lookup of
-B30, with corresponding receivers, gives corresponding results in the
-two runs: the same boolean for `has`, and for `get` either `undefined`
+The proposed SameValue closure requires two corresponding evaluations of an admitted argument to yield SameValue values `k1` and `k2`. The proposed lookup correspondence for B30, with corresponding receivers, requires: the same boolean for `has`, and for `get` either `undefined`
 in both runs or the values of corresponding entries.
 
 *Proposed induction.* The argument uses well-founded induction on the evaluation of B6. The
@@ -7907,7 +7895,7 @@ the same position of the code in both runs.
   same value.
 - A `has` result is the same boolean by the induction.
 
-So `k1` and `k2` are SameValue. By fact 2 the canonicalized arguments
+This explains the proposed SameValue closure for `k1` and `k2`. By fact 2 the canonicalized arguments
 `c1` and `c2` are SameValue: when `k1` is negative zero, `k2` is also
 negative zero, and both become `+0`.
 
@@ -8027,8 +8015,7 @@ does not claim:
   collections hold in the actual run. The forms of item 2 read only
   the literals, the traversals of B6, the rows of B5 and the
   operations of B2 items 6 and 7, which B21–B29 give for the container
-  with `≈` of `B`. So the SameValue closure holds there in the same
-  way. The proposed extension concerns `MH`, `MXH`, `MBH`, the classes of B24,
+  with `≈` of `B`. This explains the proposed extension of SameValue closure to that case. The proposed extension concerns `MH`, `MXH`, `MBH`, the classes of B24,
   `MRFH`, `MRLH`, `MRUH`, `MRSH` and `MRKH`, for the container only,
   under the premises of B21–B29. B30 does not claim that these inputs
   are in `D`, a replay of the erased run, or any host effect of a
@@ -8171,7 +8158,7 @@ BigInt values:
 - **B30.** A BigInt can reach a lookup of B30 in two ways: as a read
   scalar of item 2, or as a `Literal` such as `5n`. A comparison of a
   BigInt with a literal gives a boolean, which is a comparison of
-  item 2. The SameValue closure of B30 holds for these inputs, because
+  item 2. The proposed extension of B30’s SameValue closure rests on the correspondence that
   each read scalar that is a BigInt is SameValue in the two runs (B5
   above). These are the matches with this domain:
   - **A BigInt argument.** In `MRI` no key of a decoded Map and no
@@ -8404,8 +8391,7 @@ BigInt keys and members:
   - **The arguments.** A BigInt argument is a `Literal` such as `5n`
     or a read scalar: a BigInt value of `MRI`, a BigInt key of a Map
     entry or a BigInt member of a Set from the iteration rows, or the
-    result of a `get`. The SameValue closure of B30 holds for these
-    inputs, because each such read scalar is SameValue in the two runs
+    result of a `get`. The proposed extension of B30’s SameValue closure rests on the correspondence that each such read scalar is SameValue in the two runs
     (Part 1 above, B31). A comparison of item 2 takes the operators of
     Part 3, and gives the same boolean in both runs.
   - **Canonicalization.** `CanonicalizeKeyedCollectionKey` keeps a
@@ -8782,7 +8768,7 @@ does not claim:
   operations of B2 item 7, each congruent by the claim. The commit
   argument of B7 reads the text of each host constructor, which is the
   same string in both runs. The nodes of `ΠL` and `ΠN` read `v` only
-  by declared reads. So B8, B16 and B17 hold with the forms for every
+  by declared reads. The proposed extension of B8, B16 and B17 uses the forms for every
   input of `D`.
 
 **Carries.** Each identifies the scope of a proposed transfer:
@@ -8990,7 +8976,7 @@ does not claim:
   that both runs give the same result.
 - **Lookup arguments.** The result of a comparison of B34 is a form
   of B30 item 2 (the comparison form). It is a boolean, the same in
-  both runs by the claim. So the SameValue closure of B30 holds with
+  both runs by the claim. These cases explain the proposed extension of B30’s SameValue closure to
   it, and a lookup with it as argument finds only a boolean key or
   member. It is not a read scalar, so it is not an operand of another
   comparison of B34. B34 adds no text form, no key rule, no `use`

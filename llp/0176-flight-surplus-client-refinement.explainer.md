@@ -725,14 +725,11 @@ The clamp keeps the former domain. The live models read `PBefore` up
 to `NItems + 2`. The three assumptions have the names `JobCount`,
 `JobRecs` and `JobOnce`. Their text did not change.
 
-**The theorem.** `YieldJobs` of `FlightYieldJobsProof`: assume
-`JobsHyp`, the conjunction of the three assumptions. Then `JobLaws`:
+**Historical theorem.** The archived `YieldJobs` derivation of `FlightYieldJobsProof` used `JobsHyp`, the conjunction of the three assumptions, as the premise for the following `JobLaws` obligations:
 
 - `PBefore(i) = IF i <= 1 THEN 0 ELSE PBefore(i - 1) + P(i - 1)` for
   each integer `i`. This is the equation of the former `RECURSIVE`
-  operator. At most one operator meets it on the integers, by induction
-  on `i`. So the change keeps the value of `PBefore` at each integer.
-  This last step is by hand;
+  operator. The hand induction on `i` explains the intended uniqueness of a solution and preservation of `PBefore` on the integers. The general transfer remains open.
 - `PBefore(i)` is natural for each integer `i`;
 - `NItems` is natural and `RecItems` is a subset of `1 .. NItems`;
 - `P(a)` is natural and `P(a) >= 1` for each `a` of `RecItems`;
@@ -740,10 +737,8 @@ to `NItems + 2`. The three assumptions have the names `JobCount`,
 
 `RecItems` is `{a \in 1 .. NItems : IsRec(a)}`, and `U` is
 `2 + PTotal`. These are the `Recs` and `U` that
-`FlightRecordReturnDemand` passes to `ER`, with `PW <- P`. So the parts
-`\A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1` and `U \in Nat` of
-`LiveRowConsts` hold under that substitution. `JobsHold` proves
-`JobsHyp` from the three live assumptions.
+`FlightRecordReturnDemand` passes to `ER`, with `PW <- P`. Under the proposed substitution, the relevant obligations of `LiveRowConsts` are
+`\A a \in Recs : PW(a) \in Nat /\ PW(a) >= 1` and `U \in Nat`. The archived `JobsHold` derivation targeted `JobsHyp` under the three live assumptions.
 
 The proof follows `FlightItemLayoutProof`: `SolExists` shows by
 induction that a function solves the recursion on `1 .. n + 1`, and

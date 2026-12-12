@@ -342,27 +342,9 @@ hint row, and in the re-split it can hold the ID digit `b`. Neither
 state is visible to the response or the consumer, and item 4 is a
 statement about completions only.
 
-**Preserved observations.** After each slice the chunk table of the
-response, every chunk and slot state, every listener and settlement
-that the slice causes, and their order are the same in the run of
-`R` and in the re-split. The consumer program is fixed and does not
-depend on host hint effects (B1), so each of its steps between slices
-reads the same state and makes the same `next` calls. So the run of
-`R` and the re-split have the same demand, in the same positions
-between slices. The service premises of LLP 0126 B4 and LLP 0141
-concern initialization, settlement and observation of these
-completions, so they hold in one run exactly when they hold in the
-other. The re-split is a partition of `w0`, which is the full FIFO
-word of `R0`. LLP 0126 B3 certifies its occurrence sequence for every
-partition, and LLP 0126 B4 gives the observation for every admitted
-completing schedule. So the completed decoded observation of `R` is
-the observation of `R0` (B2). By LLP 0126 B4, with demand through
-`n + 1` and its service premises, that is the root record with field
-`h` equal to `null`, and an iterator that gives `t[1], …, t[n]` and
-then done with `undefined`.
+**Preserved observations.** The proposed slice relation matches the response chunk table, chunk and slot states, and listener calls and settlements in occurrence order. If established, the fixed consumer program (B1) would read the same state, make the same `next` calls and place demand at the same slice boundaries. The service comparison would then use the initialization, settlement and observation premises of LLP 0126 B4 and LLP 0141 in both runs. The re-split partitions `w0`, the candidate full FIFO word of `R0`. LLP 0126 B3 supplies the occurrence-sequence argument, and B4 supplies the observation target. With demand through `n + 1` and the stated service premises, the target for both runs is a root record with `h = null` and an iterator that yields `t[1], …, t[n]` then returns done with `undefined`.
 [LLP 0141](0141-flight-observation-service.explainer.md) derives the
-listener step of that service from source. The renderer reads only the
-decoded model, so its inputs are the same as for `R0`.
+listener step of that service from source. The proposed comparison would preserve inputs for a renderer that reads only the decoded model.
 
 **Not preserved.** The re-split is not the slice-wise deletion of the
 hint bytes when a byte moves. It is not a byte slicing that any
@@ -616,10 +598,7 @@ this response.
 
 The base input is an LLP 0126 certificate with one extra `null` field.
 The proposed correspondence requires completed runs to queue and dispatch exactly `Hcert`, once each
-and in order. No hint byte falls inside a text pair. With the hint
-rows erased, the accepted word is the base word. The re-split of the
-client slices is a partition of that word with the same regular
-completions in each slice, so the target is the base input’s decoded observation, including the iterator. With
+and in order. No hint byte falls inside a text pair. The erasure and re-split obligations are the base word after hint erasure and the same regular completions in each paired slice. The resulting comparison target is the base input’s decoded observation, including the iterator. With
 the accepting writable or the byte bound, every hint is dispatched
 before the start row. Close follows every row. At the loop level a
 pair is never cut, every submitted byte is handed over or staged, and

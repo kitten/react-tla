@@ -833,10 +833,10 @@ configurations before its run stopped, with the control results still
 outstanding. No source transfer, verified binding or coverage change
 is recorded for that route.
 
-The audited plain-writer bridge from `8db2827` proves all 94
-obligations and catches five controls. The pinned live row map agrees
-with the shared layout for `RetP = 0`, and the proof certifies each
-authored prefix with an empty dispatched sequence. It does not
+The historical plain-writer audit of `8db2827` discharged 94
+obligations and detected five controls. Its theorem targeted agreement
+between the pinned row map and the shared layout for `RetP = 0`, with
+authored prefixes paired with an empty dispatched sequence. It does not
 establish live submission, dispatch or client safety for that writer.
 No row or cell closes.
 
@@ -900,11 +900,11 @@ certificate under the live root and layout assumptions. The terminal
 entry is C, not a writer. This does not prove client refinement, source
 transfer, reachability, liveness or any coverage closure.
 
-The audited plain-client transfer from `a889d94` checks 151
-obligations and five proof controls. Actual lengthening dispatch gets
-WordNext from the live certificate and Idle from the read gate. Under
-the plain product hypotheses this proves the image spec and ten B13
-safety laws. The unchanged profile and eight model controls reproduce.
+The historical plain-client audit of `a889d94` checked 151
+obligations and five proof controls. The derivation targeted WordNext
+from the live certificate and Idle from the read gate during lengthening
+dispatch, and the image spec and ten B13 safety laws under the plain
+product hypotheses. The unchanged profile and eight model controls reproduce.
 Symbolic reachability, fairness, source transfer and completion remain
 outside this proof. No coverage unit closes.
 
@@ -1015,10 +1015,10 @@ The combined product and sampled-release proof did not verify in two
 probes capped at 145 s and 140 s. No product VA preservation or
 coverage closure is recorded for this result.
 
-The audited root-row provenance from `e881eeb` proves the live
-one-run RP invariant under CP. It also proves that the listener and
-deferred-read paths reach P1344 with the authored encoded row, if
-regular BeginRow captures that row. The audit reproduced 169
+The historical root-row audit of `e881eeb` targeted the one-run RP
+invariant under CP and authored-row correspondence at P1344 along the
+listener and deferred-read paths, conditional on BeginRow capturing
+that row. The audit reproduced 169
 obligations and all five controls. Exact capture of each run's BR or
 SR and correspondence between those authored rows remain open.
 
@@ -1098,15 +1098,15 @@ cursor and switches the projection to the live queues. Queue typing,
 root synchronization, and the all-run join including BeginWalk
 remain separate. No delivery or coverage closure follows.
 
-The audited live-token lift from `f3dba42` proves the one-run
-TokenSource invariant under CP and discharges SourceToken at P2821
-from the frozen stored tokens. The audit checked 178 token, 176
+The historical live-token audit of `f3dba42` targeted the one-run
+TokenSource invariant under CP and SourceToken at P2821 from the
+frozen stored tokens. The audit checked 178 token, 176
 row-identity and 80 allocation obligations and all eleven controls.
 The cross-run kept-source relation and deletion correspondence are
 still needed. No product PVA or coverage closure follows.
 
-The audited scalar client from `159b9fe` proves the image spec and
-ten B13 laws on the separate zero-width composition. It retains ref
+The historical scalar-client audit of `159b9fe` targeted the image
+spec and ten B13 laws on the separate zero-width composition. It retains ref
 writer identity, reads only U at first terminal parse, and allocates
 distinct writer and result objects. The audit reproduced 134 proof
 obligations, four controls, the 38,006-state profile and the object
@@ -1138,9 +1138,9 @@ and non-caller frame are checked, but their full inductive composition
 was not verified. No final freeze, product correspondence or coverage
 closure is recorded.
 
-The audited positive-width record client from `4914181` derives
-WordNext and Idle for live lengthening dispatch, then proves the image
-safety spec and all ten B13 laws under the ref writer hypotheses.
+The historical positive-width record-client audit of `4914181`
+targeted WordNext and Idle for live lengthening dispatch and the image
+safety spec and ten B13 laws under the ref writer hypotheses.
 The audit reproduced all 142 client obligations, seven client controls,
 the join proof and three controls, and the unchanged profile and ten
 model controls. The scalar-only case, source transfer, reachability,
@@ -1311,9 +1311,10 @@ respectively, so these standalone results are not a pass of the
 summary-equality gate. The finite-pool rank bound and full static RowP
 remain unproved. No Q60 reduction or coverage closure follows.
 
-The audited conditional suffix in `920088c` seeds CommittedPair and
-VA on the changing second P1237 edge with the first finisher's flag,
-then preserves both over every admitted later step including stutter.
+The historical conditional-suffix audit of `920088c` targeted
+CommittedPair and VA seeded on the changing second P1237 edge with
+the first finisher's flag, and preservation on later steps including
+stutter.
 The allocation corollary supplies paired read under both live specs,
 CP and temporal KeptSources. It does not discharge matched wake facts.
 The audit reproduced all 25 obligations and rejected weakened seeds,

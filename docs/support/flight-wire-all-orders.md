@@ -50,13 +50,13 @@ or ordinals at the abstract boundary:
    uniquely owned writer sites, ordered reads, and deterministic local
    operations of the finite acyclic adapter in
    [LLP 0102](../../llp/0102-ordered-sequence-composition.explainer.md).
-   For *every* schedule of occurrence completion and demand that projects
-   to these interfaces, site commits are one-shot, require all owed inputs,
-   and agree with the rank-recursive normal form. A lower-rank prerequisite
+   The proposed transfer would require one-shot commits, complete owed
+   inputs and agreement with the rank-recursive normal form for schedules
+   projecting to these interfaces. A lower-rank prerequisite
    cannot be replaced by an uncommitted projection. The same site-slot
    names must preserve and reflect identity throughout the observation.
-   Thus even two different legal occurrence orders give equal projections
-   if they supply this same abstract instance. This does not infer a common
+   The proposed comparison uses a shared abstract instance to relate
+   the projections of two legal occurrence orders. This does not infer a common
    instance from the mere fact that two words decode.
 3. **Ordered observations.** For each fixed finite index and precomputed
    certificate, quantify over all batches and timings of sound readiness
@@ -64,11 +64,12 @@ or ordinals at the abstract boundary:
    values. The published prefix of length k is exactly certificate
    positions 1 through k. The only extension appends the next ready
    position. The unique terminal owns the last position, even when there
-   are zero items. Thus every completing pair has the full same certificate.
+   are zero items. The proposed pair comparison targets the same full
+   certificate on both completing runs.
    For each audited shape *separately*, the
    [LLP 0103 bridge](../../llp/0103-flight-sequence-bridge.explainer.md)
-   instantiates this for all allowed slicing and service timing within its
-   hypotheses. Stream effects and iterator indexed results have different
+   describes the proposed transfer across slicing and service timings
+   under its hypotheses. Stream effects and iterator indexed results have different
    projections. Settlement order is not the iterator's logical prefix.
 4. **Service.** After delivery and any external work required by the
    adapter, a least-rank uncommitted site in the demanded closure has its

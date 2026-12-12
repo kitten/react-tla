@@ -821,9 +821,7 @@ the **first home** of `P`, so the input fixes it. A position with the
 holder `q′` is visited only by W2 of the retry of `q′`. By N2 and P2
 of B19 that retry runs in a work batch after the job of the holder of
 `q′`, and so, by induction on the nesting of Promises, after the root
-job. So in every schedule the first visit of `P` is its first home, in
-the root job, and each visit in a Promise row comes after the root job
-ends.
+job. The proposed first-home correspondence uses that ordering to place the first visit of `P` in the root job and visits in Promise rows after the root job.
 
 **Server: the first visit.** At the first home `P` misses, and the
 default arm of B2 runs in the root job. It makes the task `q` with one
@@ -940,8 +938,7 @@ The order facts are these:
   The argument does not use an order between them.
 - **Debt.** The pending unit of `q` is added in the root job and is
   paid only when the row at `q` is written. The response does not
-  close while a Promise is pending (B19, tokens, IDs and debt). So the
-  row at `q` is written before the close, in every schedule.
+  close while a Promise is pending (B19, tokens, IDs and debt). The pending-unit argument explains the proposed precedence of the row at `q` over close.
 
 **Client: one chunk for `q`.** Take the production client and A1–A7 of
 LLP 0161 B1, read for `MRQX` below. The parse of row 0 and the parse
@@ -1120,9 +1117,7 @@ visits of B2 and B11.
   Promise, which is made at its first home in the walk of its holder
   (B2), and for a list task, which is made and retried in the walk of
   its holder. A leaf makes no task: a long text reserves an ID and
-  queues a pair (B20). So in every schedule the first visit of a kind X
-  Promise is in the root job, and each of its visits in a Promise row
-  comes after the root job ends.
+  queues a pair (B20). The proposed kind X correspondence uses the root job for the first visit and the post-root work batches for visits in Promise rows.
 
 The first visit of each `P`, of either kind, misses and runs the
 default arm of B2. It makes one task `q`, one ID, one pending unit, one
@@ -1745,18 +1740,7 @@ partition.
 
 ## Invariants
 
-Prose-only. Each shared Promise has one task, one ID and one pending
-unit. Its dedupe entry is its Promise reference from the end of its
-first visit. Each later visit is in the walk of its holder and returns
-that reference. With the flag on, the dirty references of a unit are
-the IDs of the shared Promises of its holder, the unit is in the dirty
-list once, and the declarations stay `null`. Each position of a shared
-Promise decodes to the one chunk for its ID. In `MRQX` the first visit
-is in the root job, and each later visit records its ID on the unit of
-its own row. In `MRQXD` the dirty references of a unit are the IDs of
-both kinds that it records. In `MRQXDE` the first visit of a kind XE
-Promise is at its root first home, and a later visit in a list records
-its ID on the unit of that list.
+Prose-only. The proposed invariants require one task, ID and pending unit per shared Promise, and a dedupe entry with its Promise reference from the end of its first visit. Subsequent holder walks would return that reference. With the flag on, the ledger obligations are to record the shared-Promise IDs of each holder on its unit, list the unit once and keep declarations `null`. The decoding obligation maps every position of a shared Promise to the chunk for its ID. For `MRQX` the proposed first visit is in the root job, with later visits recording the ID on their own row units. For `MRQXD` the proposed dirty references contain the recorded IDs of both kinds. For `MRQXDE` the proposed kind XE first visit is at the root first home, with a later list visit recording the ID on the list unit. General source correspondence remains open.
 
 ## Model
 

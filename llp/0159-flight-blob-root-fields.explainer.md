@@ -211,8 +211,7 @@ Prose-only. Two facts must be kept apart.
   complete.
 - **Actual publish order.** The model at `b` is queued by the retry of
   `b`, in a work batch after the done read step. The holder row is
-  queued by the job that made the task. So the holder row precedes the
-  input block of `β` in the regular queue, in every schedule.
+  queued by the job that made the task. The enqueue cases explain the proposed order of the holder row before the input block of `β` in the regular queue.
 
 The writers are those of LLP 0158 B3, with the Blob tasks of `MR` as
 more tasks of its item 4. The order facts are O1–O4 of LLP 0158 B3.
@@ -4758,8 +4757,7 @@ visits a position with the holder `q`: W4 if it is the result, and W2
 otherwise. By N2 and P2 of B19 the retry of `q` runs in a work batch
 after the job of the holder of its Promise, and so, by induction on
 the nesting of Promises, after the root job. No list walk visits `X`
-(item 3). So in every schedule the first visit of `X` is its first
-home, and each visit in a Promise walk comes after the root job ends.
+(item 3). The proposed correspondence uses the first home as the first visit of `X`, with Promise visits after the root job.
 
 **Server: the entry of `X`.** At its first home `X` misses, and the
 walk writes the path entry with the ID 0 and the reference
@@ -5010,7 +5008,7 @@ well defined, and item 1 of B29 holds for the whole graph.
 
 **First home.** The walk of `H` visits each position of `Y` once, in
 its walk order, as in B29. The first of them is the first home of `Y`,
-so the input fixes it, and it is the same in every schedule.
+so the input supplies the candidate first home for the schedule comparison.
 
 **Server: the entry comes before the list.** At its first home `Y`
 misses (4998). `Y` has no own property, and its prototype is the
@@ -5215,9 +5213,7 @@ root job. Only the retry of `q` visits a position with the holder `q`:
 W4 if it is the result, and W2 otherwise. By N2 and P2 of B19 the
 retry of `q` runs in a work batch after the job of the holder of its
 Promise, and so, by induction on the nesting of Promises, after the
-root job. No list walk visits `Y` (item 3). So in every schedule the
-first visit of `Y` is its first home, and each other visit is in the
-walk of its own Promise, after the root job ends. The retries of the
+root job. No list walk visits `Y` (item 3). The proposed correspondence uses the first home as the first visit of `Y`, with other visits in their Promise walks after the root job. The retries of the
 Promises have any order (P1–P3 give none), and each of them visits one
 position of `Y`.
 
@@ -5295,10 +5291,7 @@ Promises changes. Each such row stays a model row with a newline end
 and no length header, and each reference is a JSON string with no raw
 newline. So LLP 0100 frames the word under every byte partition, as
 in B5. The row at `L` precedes row 0 in the regular queue (B19). By P2
-and induction, row 0 precedes each row at `q`. So the target row of
-each reference precedes the row that holds it. The text `$0:k1:…:kn`
-is the same in every schedule, because the ID 0 and the keys are
-fixed. It does not name `L`. The ID `q` of the row can change between
+and induction, row 0 precedes each row at `q`. These cases explain the proposed target-before-holder order and reference correspondence, using ID 0 and the fixed keys for `$0:k1:…:kn`. It does not name `L`. The ID `q` of the row can change between
 schedules (B5).
 
 **Ledger flag.** The ledger part of B30 holds. Each Promise position
@@ -5627,9 +5620,7 @@ of `q` runs in a work batch after the job of the holder of its
 Promise, and so, by induction on the nesting of Promises, after the
 root job (B30). No list walk visits a cross-holder `Z`. A same-holder
 `Z` has its first home in the walk of its one holder, as in B29 and
-B31. So the first home of every shared node is the same in every
-schedule, and the reference text of every shared node is fixed by the
-input up to the renaming of `H` of B5. For a cross-holder node the
+B31. The proposed correspondence uses the same first home across schedules and the reference text determined by the input up to the B5 renaming of `H`. For a cross-holder node the
 text `$0:k1:…:kn` has no renamed ID.
 
 **Server: one entry per shared node.** The dedupe map is keyed by the
@@ -6081,8 +6072,7 @@ walk:
   is its first position in W1. Each visit of a position with the
   holder `q′` is in the one retry of `q′`, after the root job.
 
-The walk order is fixed by the input (B29, first home), so each first
-home is the same in every schedule. A first home can be a slot of
+The proposed first-home correspondence uses the walk order set by the input (B29, first home). A first home can be a slot of
 another shared node, at the first visit of that node. For example the
 first home of `S` above is `(Z, s)`, in W1 at the first home of `Z`.
 
@@ -6751,18 +6741,14 @@ the obligations for further nesting. The list is not complete.
 
 ## Invariants
 
-The holder row of each new Blob precedes its input block. The row of
-each new list precedes its holder row: the root row, the row at `q` or
-the row of an outer list. The holder row of each new Promise precedes
-the row at `q`. Each Blob task and each Promise task holds one pending
-unit until its retry, so the response does not close while a Blob is
-read or a Promise is pending. The root group counts the base
+The proposed source invariant requires the holder row of each new Blob to precede its input block. The proposed list order puts each new list before its holder row: the root row, the row at `q` or
+the row of an outer list. The proposed Promise order puts its holder row before `q`. The proposed progress correspondence uses one pending unit per Blob or Promise task until its retry to rule out closing while either task is pending. The proposed root-group relation counts the base
 dependencies of the root parse, each Blob use of the root row whose
 model is missing at the parse, and each collection use of the root row
 whose list waits at the parse. It is one group for all fields of `R`,
-and it counts no Promise result. A Promise group counts only the
+and it counts no Promise result. The proposed Promise-group relation counts only the
 missing Blob uses and the waiting list uses of its own row, or the one
-waiting use of its whole result. A list group counts the missing Blob
+waiting use of its whole result. The proposed list-group relation counts the missing Blob
 uses and the waiting inner list uses of its own row. A list waits
 exactly when a Blob of its subtree is missing at the parse of the
 list, where the subtree does not pass through a Promise. Short
@@ -6776,8 +6762,7 @@ its holder, and a list or a Promise is an independent chunk with its
 own group. Each new Blob, container, collection and Promise chunk is
 made once, in its own alias class. At the empty key a release sets the
 value of the handler before the chunk is initialized, so no listener
-receives a placeholder. The text pair of each long text precedes the
-row of its holder and is written as one unit under every flush cut.
+receives a placeholder. The proposed long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
 Its chunk is `INITIALIZED` before the parse of its holder, so a long
 text adds no dependency, and each long-text slot reserves one ID and
 two pending units. An `undefined` slot reserves nothing and adds no
@@ -6806,7 +6791,7 @@ at each parse of a Promise row that refers to it. A leaf below a
 shared record or array of `MRAD` is at one slot, is visited once and
 adds no dependency. Each such long-text slot reserves one ID and two
 pending units, whatever the number of positions of the nodes above it.
-In `MRAMX` the first home of each shared node is fixed by the input,
+In `MRAMX` the proposed first-home relation uses the input for each shared node,
 each later position reserves nothing and adds no dependency, each list
 of a shared Map or Set is reserved once and is `INITIALIZED` at its
 one marker, and the unit of each Promise has at most one dirty

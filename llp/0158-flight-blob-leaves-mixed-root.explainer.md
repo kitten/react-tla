@@ -476,11 +476,7 @@ the wake.
 ### B7: Outcomes, identity and completed agreement
 
 Prose-only. A single-shot handle has the outcomes of LLP 0128 B4–B5,
-renamed by the projection of B5. An `X` handle has the site law and
-the outcome law of LLP 0157 B4–B5. A designated cell of an `X` is one
-chunk for all readers. That chunk is initialized once, so each `$B` in
-it calls `createBlob` once, and every reader that makes call `k` gets
-the same Blob objects. The model at `b` is read only through the one
+renamed by the projection of B5. The proposed correspondence for an `X` handle uses the site and outcome laws of LLP 0157 B4–B5. It requires one chunk per designated cell and one initialization of that chunk, so the source argument compares each reader’s call `k` against the Blob objects created by that initialization. The model at `b` is read only through the one
 marker of its leaf. Surplus outcomes hold no Blob.
 
 The certified observation is that of LLP 0157 B5, with each Blob leaf
@@ -491,10 +487,7 @@ window views and the input array are not observed.
 **Completed agreement.** Take two completed schedules of an input of
 `MB` with any job order, batch composition, read completion order,
 flush cut, byte partition and interleaving of calls, as in LLP 0157 B7.
-The program makes the same calls. Each call has the outcome of its
-ordinal, each Blob has its fixed bytes and type, and the alias
-partition of the named allocations is the same. So the schedules agree
-on the certified observation.
+The program makes the same calls. The proposed comparison requires ordinal outcomes, fixed Blob bytes and type, and the same alias partition of named allocations. Agreement on the certified observation would follow from that correspondence.
 
 ### B8: Service and completion
 
@@ -2135,8 +2128,7 @@ separate claim below. B18 adds no other premise.
    own read index
    (`Source packages/react-client/src/ReactFlightClient.js:4199@f732f2ad70f3`),
    and call `k` of any reader gets cell `k - 1` for `k ≤ LC` (the site
-   law of LLP 0157 B4). So every reader that makes call `k ≤ t` gets
-   the same designated cell. The rows at `u`, at each `b`, at each `bj`
+   law of LLP 0157 B4). The proposed site correspondence assigns the same designated cell to readers making call `k ≤ t`. The rows at `u`, at each `b`, at each `bj`
    and at the definitions route by ID to the chunk map (B6). All IDs
    are distinct (B5). Each `b` and each `bj` is named only by the one
    marker of its leaf, and `u` only by the text of `C`.
@@ -2253,8 +2245,7 @@ separate claim below. B18 adds no other premise.
    wakes every queued callback with that object. This wake is the
    deferred return of B6, after the latch, now with several readers. A
    nested call takes a retained cell with `dρ < LC` or a fast-path
-   chunk. Every reader that makes call `t` gets the one decoded `r`,
-   with its Dates and its Blobs.
+   chunk. The proposed terminal correspondence compares each reader’s call `t` with the one decoded `r` and its Dates and Blobs.
 8. **Local rank.** The edges are those of B17 client item 2, inside the
    one handle. Readers add no edge: a factory call and a `next()` read
    no chunk (LLP 0157 B4), and a `then` adds a function listener, not
@@ -2330,8 +2321,7 @@ separate claim below. B18 adds no other premise.
        (LLP 0157 B5).
 
     So two client Dates are the same object exactly when the authored
-    Dates are the same object, and the same holds for the Blobs. The
-    relation does not depend on the schedule. Equal epochs are not an
+    Dates are the same object, and the same holds for the Blobs. The proposed correspondence would preserve the relation across schedules. Equal epochs are not an
     alias test. By the language facts of LLP 0159 B26 each client Date
     has the authored time value, with no DS.
 11. **Cells that no call demands.** B18 makes no claim for a cell that
@@ -2832,8 +2822,7 @@ items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
    B1 item 4). So two client Dates are the same object exactly when
    their authored Dates are the same object, and the same holds for
    the Blobs. Each client Date is different from each client Blob,
-   from the authored Date and from every other decoded node. The
-   relation does not depend on the schedule. Equal epochs are not an
+   from the authored Date and from every other decoded node. The proposed correspondence would preserve the relation across schedules. Equal epochs are not an
    alias test. By the language facts of LLP 0159 B26 each client Date
    has the authored time value, with no DS.
 9. **Zero readers and cells that no call demands.** An `X` handle with
@@ -3328,8 +3317,7 @@ items 1–9 do not depend on `N`, also for `N = 0`.
    B1 item 4). So two client Dates are the same object exactly when
    their authored Dates are the same object, and the same holds for
    the Blobs. Each client Date is different from each client Blob,
-   from the authored Date and from every other decoded node. The
-   relation does not depend on the schedule. Equal epochs are not an
+   from the authored Date and from every other decoded node. The proposed correspondence would preserve the relation across schedules. Equal epochs are not an
    alias test. By the language facts of LLP 0159 B26 each client Date
    has the authored time value, with no DS.
 10. **Zero readers and cells that no call demands.** An `X` field with
@@ -6369,8 +6357,7 @@ items 1–10 do not depend on `N`, also for `N = 0`.
     of each decoded `Tj` are fresh and distinct and the partition of
     B22 client item 8 holds, because a symbol is a primitive and no
     symbol step makes or shares a node. The one parsed `Tj` is the
-    value of each `then` on `qj` (item 5). The relation does not
-    depend on the schedule.
+    value of each `then` on `qj` (item 5). The proposed correspondence would preserve the relation across schedules.
 11. **Zero readers and values that no call demands.** B22 client item 9
     holds. The result symbols are decoded from the chunks `qj` and the
     symbol chunks, not from a cell. So an `X` field with no reader
@@ -9116,8 +9103,7 @@ items 1–12 do not depend on `N`, also for `N = 0`.
    366–371 of
    `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
    item 4). So two results hold the same value exactly when their keys
-   are equal (LLP 0133 B4), and the relation does not depend on the
-   schedule. A symbol is a primitive, so no object identity by result
+   are equal (LLP 0133 B4), and The proposed correspondence would preserve the relation across schedules. A symbol is a primitive, so no object identity by result
    owner applies. No symbol step makes or shares a node, so the
    partition of B22 client item 8 for the handle and the ordinary part
    holds, and each result symbol differs from each client Date, client

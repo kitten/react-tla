@@ -14,17 +14,7 @@ The source explanation describes the proposed ordinary end-to-end
 correspondence. The cited model properties and rulings define the checked
 credit. Every-size claims beyond those bounds remain open under Q67–Q69.
 
-For every root and fixed successful outcome assignment admitted by
-[LLP 0107](0107-flight-ordinary-certificate.explainer.md), in its ordinary
-main-only production resource profile at
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`, the completed ordinary data
-observation is the same for every legal completing schedule. It also
-equals a specified projection of the authored graph. The first statement
-compares decodes, the second compares a decode with its author. Neither
-uses equality of rendered trees as evidence. This covers arbitrary finite
-admitted shapes, not all finite authored Flight graphs. B5 lifts this
-convergence to the audited development profiles using the same
-authored instance, including opaque reference renaming.
+The proposed production correspondence concerns arbitrary finite roots and fixed successful outcomes admitted by [LLP 0107](0107-flight-ordinary-certificate.explainer.md) in its ordinary main-only resource profile at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It would compare completed ordinary observations across legal completing schedules and separately match them to the authored graph projection. Both comparisons concern decoded data. B5 describes the proposed development transfer for the same authored instance, with opaque reference renaming. General source correspondence remains open.
 
 ## Behaviour
 
@@ -582,14 +572,12 @@ are only two recipes to initialize and no initialization debt beyond
 them. Normal service of each designated demand completes the
 observation. EOF alone does not serve demand.
 
-Across all completing schedules of this fixed author the observation
-is one dense two-position array, both positions aliasing one retained
-strong handle with the same single fulfilled string. This is an
+The proposed comparison for this fixed author targets one dense two-position array, with both positions aliasing one retained strong handle and its single fulfilled string. This is an
 authored round trip under B3's handle comparison, not preservation
 of server object identity across processes. There is no iterator
 service or renderer assertion. Captured reuse, declared-ledger output
 and any ledger-dependent client or close behavior remain unproved.
-B9 and B10 discharge these for two separate fixed authors.
+B9 and B10 describe two separate fixed authors for these cases, with finite credit recorded in B15.
 
 ### B9: Capturing an already discovered Promise declares one empty total
 
@@ -1102,9 +1090,7 @@ children, and its only reference is `k_σ(i)`. In both cases the walk
 reaches `k_σ(i)`, which has no children or references. Its cell is
 `true` exactly when `w_σ(i) = 1`. If `i ∈ C` and `w_σ(i) = 0`, `c_i` is
 never declared and the record has no capture unit. No walk reaches unit
-0, another capture unit or another Promise unit. So `T_i` fulfills with
-`w_σ(i)` after normal EOF, for every legal completing schedule. Overlap
-does not change this. Each capture over `p_j` reaches the same unit
+0, another capture unit or another Promise unit. These walk cases explain the proposed `T_i` result `w_σ(i)` after normal EOF, including when captures overlap. Each capture over `p_j` reaches the same unit
 `k_j`, by the child edge for the one fresh capture and by an `F` edge
 for each reuse capture. No capture of `L` is nested in another, so no
 child edge is filtered.

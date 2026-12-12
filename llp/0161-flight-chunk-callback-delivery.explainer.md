@@ -779,9 +779,7 @@ section repeats B1–B11.
 
 **The text chunks.** Each long-text slot of the trees gives one text
 pair at a fresh ID `t`, and only the row of its holder names `t`, by
-the plain reference `"$t"` (LLP 0159 B20). The pair precedes that row
-under every flush cut and byte partition (P4 and the pair under cuts
-in LLP 0159 B20). So no chunk exists at `t` when the `T` row arrives,
+the plain reference `"$t"` (LLP 0159 B20). The proposed correspondence requires the pair to precede the holder across flush cuts and byte partitions (P4 and the pair under cuts in LLP 0159 B20). So no chunk exists at `t` when the `T` row arrives,
 and `resolveText` makes chunk `t` `INITIALIZED` with `ℓ` and the
 reason `null`. It calls no function and wakes nothing
 (`Source packages/react-client/src/ReactFlightClient.js:3763@f732f2ad70f3`,
@@ -975,9 +973,7 @@ A4 and A6 do not read a value of the class.
   result parses it and grants at once. The candidate order correspondence uses the B9 cases, and
   the marker adds no grant. `undefined` is a value, not an allocation,
   so fact 4 is unchanged.
-- **B10.** Registrations are named by position. Each position decodes
-  to the same value in both schedules, and both schedules delete the
-  same record fields (LLP 0159 B21, observation). A registration is on
+- **B10.** Registrations are named by position. The proposed comparison requires equal decoded values by position and matching record-field deletions (LLP 0159 B21, observation). A registration is on
   a chunk at a `$@` slot or on chunk 0, and the deletion never removes
   such a slot.
 - **B11.** The same-row aliases of the base input are unchanged. An

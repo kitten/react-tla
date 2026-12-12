@@ -152,9 +152,11 @@ also passed. All six TLA edits are comment-only.
 The multiline search covered proof verbs near `for every`, `at every`,
 `by hand` and `in prose`, along with `holds by induction`,
 `no cutoff is needed` and `uses no finite check as a premise`.
-The remaining matches were search examples, historical proof files or
-open obligations. None assigns the current every-size guarantee to
-prose or TLAPS.
+That search classified its remaining matches as examples, historical
+proof files or open obligations. Later reviews found broader claims
+in case bodies, imported conclusions and invariants that the search
+had missed. The sweep remains open until those passages are checked
+against the recorded bounds.
 
 <details>
 <summary>Files changed in this follow-up</summary>

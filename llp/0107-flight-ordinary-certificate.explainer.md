@@ -38,12 +38,7 @@ for a narrowly specified same-row patch as described below.
 
 ### B3: Complete schedules agree on ordinary decoded data
 
-Prose-only. With full FIFO delivery, normal EOF and successful demand
-for the observed results, the same ordered contents, field presence,
-result status and admitted aliases are observed in every legal
-schedule in this family covered by the framing argument below. The
-authored-resource profile derives that applicability for every schedule
-from the input and fixed configuration. Completion does not observe the order of
+Prose-only. The proposed correspondence compares ordered contents, field presence, result status and admitted aliases across legal schedules with full FIFO delivery, normal EOF and successful demand for the observed results. The framing argument below uses the input and fixed configuration to explain the applicability conditions for this extension. Completion does not observe the order of
 callbacks or debug notifications.
 
 ## Boundary contract
@@ -385,18 +380,11 @@ The simulation can leave logical allocations implicit until their
 first materialization, but uses the same authored names and can
 linearize each finite expansion in dependency order.
 
-By the LLP 0100 rank certificate each logical commit has the same
-recipe and arguments in all completing schedules. Equivalently the
-LLP 0105 independent-site squares hold for the abstract commit rule:
-different enabled sites have disjoint destinations and only
-immutable shared inputs. Every completing concrete run has the
-authored normal form, including a bijection of admitted identities.
+The proposed rank argument uses LLP 0100 to match recipes and arguments for logical commits across completing schedules. Its abstract commutation case uses the LLP 0105 independent-site square, whose premises are disjoint destinations and immutable shared inputs. The concrete correspondence would assign the authored normal form to completing runs and preserve the bijection of admitted identities.
 Neither actual producer words nor concrete callbacks are swapped.
 The source explanation needs no enumeration of settlement permutations, visits
 or transport partitions. This separates shape-size from framing range
-for the representable LLP 0107 family: the symbolic commit squares
-cover arbitrary finite shapes without enumerating them, and the
-named profile derives framing for the entire schedule family. Outside
+for the representable LLP 0107 family: the symbolic commit cases motivate an extension to arbitrary finite shapes, and the named profile supplies the framing premises for that proposal. The general concrete correspondence remains open. Outside
 that profile the concrete lifting still needs a per-word range proof.
 For the two ordinary text placements in LLP 0106, the fixed roles already bound
 IDs (root, at most one Promise task and one outline). The range check

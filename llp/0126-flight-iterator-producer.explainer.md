@@ -286,17 +286,10 @@ late demand, including first root or iterator demand after EOF,
 still use their installed dependencies. EOF cannot pay for an
 unreceived `C` or substitute for its return.
 
-Under successful service, finite descent through installed inputs
-and local field/index revival produces the authored projection,
-with one allocation per visible reference node. Each data slot
+The source argument uses finite descent through installed inputs and local field/index revival to explain the proposed authored projection, with one allocation per visible reference node. Each data slot
 uses its ordinary inverse, and each direct leaf uses the window
 or text inverse. There are no additional alias edges to justify.
-For every admitted completing schedule, there is one fixed value
-per demanded owner with the expected done flag. Before all demands
-occur, the ready and observed logs are the two distinct LLP 0110
-prefix projections. With demand through `n+1` and service of
-initialization, settlement and observation, the observed prefix is
-the full authored sequence including the return. Receipt and service
+The proposed observation assigns a fixed value and done flag to each demanded owner in completing schedules. Its ready and observed logs before full demand use the distinct LLP 0110 prefix projections. With demand through `n+1` and service of initialization, settlement and observation, the full observation target includes the authored items and the return. Receipt and service
 are not implied by producer order, and demand is not implied by
 complete receipt or normal EOF.
 

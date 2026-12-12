@@ -270,8 +270,7 @@ and does not change `dρ`
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
 So `dρ = min(mρ, LC)` after the latch.
 
-**Site law.** Call ordinal `k` of any reader gets cell `k - 1` if
-`k ≤ LC`, and otherwise its own new fast-path chunk. A call before the
+**Site law.** `SiteLaw` checks the three abstract B9 profiles. The proposed source correspondence would map call ordinal `k` to cell `k - 1` if `k ≤ LC`, and to its own new fast-path chunk otherwise. A call before the
 latch has `k ≤ mρ ≤ LC`. Cell `k - 1` is item `k` for `k ≤ n`, the
 terminal for `k = t` and a surplus done cell for `k > t`. So a call
 never gets an item cell or the terminal cell by its timing. A fast-path
@@ -301,20 +300,14 @@ TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#SingleReaderNoRetainedRead
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#CursorAgrees
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#CompletedAgrees
 
-**Outcome law.** By the site law of B4, call `k` of any reader of an
-`X` handle settles with item `k` of `gi` for `k ≤ n`, with the return
-`ri` at `t`, and with done and the value `undefined` for `k > t`. A
+**Outcome law.** `CursorAgrees` and `CompletedAgrees` check the B9 profiles. The proposed source extension would use the site correspondence of B4 to assign item `k` of `gi` for `k ≤ n`, return `ri` at `t`, and done with value `undefined` for `k > t`. A
 reserved surplus cell parses its done JSON and reads no chunk
-(LLP 0155 B5). The outcome depends only on `k`, not on the reader, the
-schedule or the other readers.
+(LLP 0155 B5). The proposed law makes the ordinal `k` the only input to this outcome choice.
 
 Three identity relations are separate:
 
 1. **Designated cells are shared.** `SharedDesignated` checks shared cell `k - 1` for calls `k ≤ t` in the three abstract B9 profiles. The proposed source extension would identify that cell across readers and schedules beyond those profiles.
-   That chunk is initialized once, and every listener gets its one
-   stored result (LLP 0130 B4). So all readers see the same decoded
-   objects of item `k` and of the return. The alias relation across
-   readers at designated ordinals does not depend on the schedule.
+   That extension would also use single initialization and delivery of the stored result (LLP 0130 B4) to preserve the decoded item and return aliases across readers and schedules.
 2. **One reader never repeats a site.** Two calls of one reader get
    different cells, because the cursor advances, or a new fast-path
    chunk.
@@ -1794,20 +1787,17 @@ development branch.
    - **No reader.** An `X` handle with `ri = 0` has no Date site.
 
    The authored Dates of sites with different `(i, k, p)` are
-   different objects (input disjointness). So the client Dates at two
-   sites are the same object exactly when the sites have the same
+   different objects (input disjointness). The proposed comparison would identify the client Dates at two sites exactly when the sites have the same
    `(i, k, p)`, and that is exactly when the authored Dates are the
-   same object. The relation is the same in every completed schedule.
+   same object. Preservation of that identity relation across completed schedules remains open.
    It is derived here from the source, not assumed from B5. B18 makes
-   no ruling on whether the certified observation includes it. B7
-   holds either way.
+   no ruling on whether the certified observation includes it. The proposed B7 comparison would use that correspondence if the identity relation is included.
 7. **Epoch and observation.** Each client Date has the authored time
    value `t`, with no DS (LLP 0159 B26). The observation of B5 is
    extended at each Date site by a native Date of the client realm
    with that time value, at the same own key or index.
 
-**Result for `MXT`.** Under these premises B2–B8 hold for `MXT`, in
-both ledger profiles, with the Date steps of LLP 0126 B10 for each
+**Proposed transfer for `MXT`.** Under these premises the open transfer of B2–B8 concerns both ledger profiles of `MXT`, with the Date steps of LLP 0126 B10 for each
 handle, the outcome law and relations 1–3 of B5, the observation
 extended by Date kind and epoch, and the Date identity partition of
 client item 6. For an `X` handle with no reader only the server Date
@@ -2029,12 +2019,12 @@ B19 adds no premise.
      client Date.
    - **No Date past `ti`**, and **no reader**: as in B18 client item 6.
 
-   So the client Dates at two sites are the same object exactly when
+   The proposed comparison would identify the client Dates at two sites exactly when
    the sites are the same root slot or have the same `(i, k, p)`, and
    by input item 2 that is exactly when the authored Dates are the same
-   object. The relation is the same in every completed schedule. B19
+   object. Preservation of that identity relation across completed schedules remains open. B19
    makes no ruling on whether the certified observation includes it.
-   B7 holds either way.
+   The proposed B7 comparison would use that correspondence if the identity relation is included.
 9. **Epoch and observation.** Each client Date has the authored time
    value `t`, with no DS. The observation of B17 client item 10 is
    extended at each outcome site with readers by a native Date of the
@@ -2234,12 +2224,11 @@ B20 adds no other premise.
     - **No Date past `ti`**, and **no reader**: as in B18 client
       item 6.
 
-    So the client Dates at two outcome sites are the same object
-    exactly when the sites have the same `(i, k, p)`, and by input
+    The proposed comparison would identify the client Dates at two outcome sites exactly when the sites have the same `(i, k, p)`, and by input
     item 2 that is exactly when the authored Dates are the same
-    object. The relation is the same in every completed schedule. B20
+    object. Preservation of that identity relation across completed schedules remains open. B20
     makes no ruling on whether the certified observation includes it.
-    B7 holds either way.
+    The proposed B7 comparison would use that correspondence if the identity relation is included.
 11. **Epoch and observation.** Each client Date at an outcome site
     with readers has the authored time value `t`, with no DS. The
     observation of B5 is extended at each such site by a native Date
@@ -2448,12 +2437,11 @@ a Date text. B21 adds no other premise.
    - **Two ordinary allocations.** The relation of LLP 0133 B1 and B4
      holds unchanged.
 
-   So the client Dates at two outcome sites are the same object
-   exactly when the sites have the same `(m, p)`, and by input
+   The proposed comparison would identify the client Dates at two outcome sites exactly when the sites have the same `(m, p)`, and by input
    disjointness that is exactly when the authored Dates are the same
-   object. The relation is the same in every completed schedule. B21
+   object. Preservation of that identity relation across completed schedules remains open. B21
    makes no ruling on whether the certified observation includes it.
-   B7 holds either way. `MXE1T0` has no outcome site.
+   The proposed B7 comparison would use that correspondence if the identity relation is included. `MXE1T0` has no outcome site.
 9. **Epoch and observation.** In `MXE1T` each client Date at an
    outcome site has the authored time value `t`, with no DS. The
    observation of B5 is extended at each such site by a native Date
@@ -2671,9 +2659,8 @@ adds no other premise.
    there is no ordinary allocation. So the client Dates at two outcome
    sites are the same object exactly when the sites have the same
    `(m, p)`, and by input disjointness that is exactly when the
-   authored Dates are the same object. The relation is the same in
-   every completed schedule. B22 makes no ruling on whether the
-   certified observation includes it. B7 holds either way. `MXRE1T0`
+   authored Dates are the same object. Preservation of the relation across completed schedules remains open. B22 makes no ruling on whether the
+   certified observation includes it. The proposed B7 comparison would use that correspondence if the identity relation is included. `MXRE1T0`
    and `MX1RT0` have no outcome site.
 9. **Epoch and observation.** In `MXRE1T` and `MX1RT` each client Date
    at an outcome site has the authored time value `t`, with no DS. The

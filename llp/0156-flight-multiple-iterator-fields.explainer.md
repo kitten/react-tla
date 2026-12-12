@@ -370,12 +370,7 @@ controller of handle `i`.
 
 So the controller of handle `i` sees exactly the rows of the B4
 projection, in order. Its definitions are installed before use (B4
-item 1). The reader of handle `i` calls only its own cursor. Thus the
-LLP 0126 B4 induction holds for each handle as it is, including the
-growth reservations, the latch at `C`, the close loop that gives each
-reserved extra done with `undefined`, and the fast path after the
-latch. Call `m` of reader `i` gets item `m` of `gi` for `m ≤ ni`, the
-return `ri` at `ti`, and done with `undefined` for `m > ti`.
+item 1). The reader of handle `i` calls only its own cursor. The proposed per-handle argument uses the cases of LLP 0126 B4: growth reservations, the latch at `C`, resolution of reserved extras to done with `undefined`, and the fast path after the latch. Its outcome target for call `m` of reader `i` is item `m` of `gi` for `m ≤ ni`, return `ri` at `ti`, and done with `undefined` for `m > ti`.
 
 **Cross-handle calls.** A fill of handle `j` can wake a listener that
 calls `next()` on handle `i`. Row dispatch is not reentrant, so no
@@ -386,8 +381,7 @@ same-handle case of LLP 0126 B4. No call on one handle changes the
 buffer, the latch, the write index or the read index of another.
 
 For a completed run the observation is the root with its `k` handles,
-and for each reader its calls and their outcomes. It is fixed by the
-author and the program, so any two completed runs agree.
+and for each reader its calls and their outcomes. The proposed comparison takes its observation from the author and program and compares completed runs with it.
 
 ### B7: Demand, service and completion
 
@@ -1125,10 +1119,7 @@ debug destination and no authored ledger use.
    and in a completed run its first byte is delivered. That row can
    belong to another handle. Items 2–4 of that re-split use only that
    every regular row has a hex ID and a colon before its tag, that
-   different empty rows have different next rows, and step 4. So they
-   hold. The re-split slices concatenate to `w0`, and in each slice the
-   client completes the same regular rows in the same order as in the
-   run of `RH`.
+   different empty rows have different next rows, and step 4. The proposed re-split transfer uses those premises. It requires slices that concatenate to `w0` and match the order of regular-row completions in the run of `RH`.
 8. **Per-handle observation.** In the run of `RH` the client completes
    the rows of `w0` in order, with hint dispatches between them. By
    step 4 a hint dispatch changes no state of any controller or cursor,
@@ -2859,9 +2850,7 @@ B16–B23.
    `ρ(I)`, each with the model at `b` later in its block (B16 step 6).
    The long-text pairs and their one marker row are those of B17 under
    P4. The re-split of LLP 0143 B6 with the empty-successor item of
-   B13 step 7 applies to the actual rows. The slices concatenate to
-   `w0`, and in each slice the client completes the same regular rows
-   in the same order as in the run of `BH`. Under DS each Date slot
+   B13 step 7 supplies the candidate argument for the actual rows. The transfer requires slices that concatenate to `w0` and match the order of regular-row completions in the run of `BH`. Under DS each Date slot
    has the same bytes in both producer runs. Re-split equality is a
    statement about `w0` and its slices, not the execution of an erased
    server schedule.
@@ -3100,8 +3089,7 @@ build with the repository patch is neither profile.
    done with `undefined` after `ti`.
 6. **Completed agreement.** The projection of B4 item 3 holds for
    each handle on the regular rows. The outcomes of each reader are
-   fixed by the author and the program. So two completed runs agree on
-   the authored projection of B6. The `_debugInfo` of each handle, the
+   fixed by the author and the program. Those are the prerequisites for the proposed equality of completed runs on the authored projection of B6. The `_debugInfo` of each handle, the
    debug fields of chunks, `_children`, `_timeOrigin`,
    `_pendingInitialRender` and the timers are outside that projection.
    B27 makes no ruling on whether a comparison includes them.
@@ -3110,7 +3098,7 @@ build with the repository patch is neither profile.
    outcome does not depend on them. This is apart from item 6, which
    is about completed runs only.
 
-**Result.** Under these premises, B2–B7 hold for `MD` and `MD-P`, with
+**Proposed transfer.** Under these premises, the open B2–B7 correspondence concerns `MD` and `MD-P`, with
 the merged main word of server item 4 (`N` first in `MD-P`), the
 bounds of server item 3, the debt of server item 7, and the routing,
 retention and agreement of each handle. No ID, debt unit or row of a
@@ -5057,15 +5045,12 @@ item 6 states for the same walks. The `$D` marker is not the ledger case `$y`. T
      (LLP 0155 B5). Neither holds a Date.
 
    The authored Dates of two different sites are different objects
-   (input item 2). So the client Dates at two sites are the same
-   object exactly when the sites are the same, and that is exactly
-   when the authored Dates are the same object. The relation is the
-   same in every completed schedule. Each client Date is also
+   (input item 2). The proposed alias comparison would identify the client Dates at two sites exactly when the sites are the same, and that is exactly
+   when the authored Dates are the same object. Preservation of the relation across completed schedules remains open. Each client Date is also
    different from the authored Date and from every other decoded node.
    Equal epochs are not an alias test. B35 makes no ruling on whether
    the certified observation includes this relation. The agreement of
-   B6 holds either way, because the relation does not depend on the
-   schedule.
+   B6 holds either way, because The proposed correspondence would preserve the relation across schedules.
 6. **Epoch and observation.** By the language facts of LLP 0159 B26
    each client Date has the authored time value `t`, with no DS. The
    observation of B6 is extended at each Date site by a native Date of
@@ -5333,13 +5318,10 @@ B36 adds no premise.
    item 5. The client Date of a root slot is made by the one parse of
    chunk 0. The client Date of an outcome site is made by the one parse
    of its cell or of `u`. Different sites are different `new Date`
-   steps: of different parses, or of different slots of one parse. So
-   the client Dates at two sites are the same object exactly when the
+   steps: of different parses, or of different slots of one parse. The proposed comparison identifies the client Dates at two sites exactly when the
    sites are the same. By input item 2 the authored Dates at two sites
-   are the same object exactly when the sites are the same. The
-   relation is the same in every completed schedule. B36 makes no
-   ruling on whether the certified observation includes it. The
-   agreement holds either way.
+   are the same object exactly when the sites are the same. Preservation of the relation across completed schedules remains open. B36 makes no
+   ruling on whether the certified observation includes it. The proposed agreement would use that correspondence if the identity relation is included.
 7. **Epoch and observation.** Each client Date has the authored time
    value `t`, with no DS (LLP 0159 B26). The observation of `E` is
    extended at each outcome site by a native Date of the client realm
@@ -5661,9 +5643,9 @@ handles, so `si = i` need not hold. B37 uses only the relative IDs.
      holds unchanged. It is not the authored identity, and B37 does not
      claim that it is.
 
-   The relation is the same in every completed schedule. B37 makes no
+   Preservation of the relation across completed schedules remains open. B37 makes no
    ruling on whether the certified observation includes the relation
-   at outcome sites. The agreement holds either way.
+   at outcome sites. The proposed agreement would use that correspondence if the identity relation is included.
 9. **Epoch and observation.** Each client Date at an outcome site has
    the authored time value `t`, with no DS (LLP 0159 B26). The
    observation of the base is extended at each outcome site by a native
@@ -6048,11 +6030,10 @@ B38 adds no other premise.
      holds unchanged. It is not the authored identity, and B38 does
      not claim that it is.
 
-   So two outcome sites have the same client Date exactly when they
+   The proposed comparison assigns two outcome sites the same client Date exactly when they
    are the same site, and by input item 2 that is exactly when the
-   authored Dates are the same object. The relation is the same in
-   every completed schedule. B38 makes no ruling on whether the
-   certified observation includes it. The agreement holds either way.
+   authored Dates are the same object. Preservation of the relation across completed schedules remains open. B38 makes no ruling on whether the
+   certified observation includes it. The proposed agreement would use that correspondence if the identity relation is included.
 8. **Epoch and observation.** Each client Date at an outcome site has
    the authored time value `t`, with no DS (LLP 0159 B26). The
    observation of `ME1` is extended at each outcome site by a native

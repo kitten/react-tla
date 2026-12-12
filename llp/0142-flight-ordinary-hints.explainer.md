@@ -341,17 +341,9 @@ uses four premises, each stated before:
    queue reaches the reader in its own push order, each row once
    (LLP 0135 B3).
 
-So `w0` is the regular rows in a regular push order of `R0`, each once
-and in push order, followed by normal EOF. LLP 0107 needs only these
+The proposed erasure correspondence pairs `w0` with a regular push order of `R0`, taking each row once in push order followed by normal EOF. LLP 0107 needs only these
 facts of a word: framing from its resource profile, FIFO installation
-before read, normal EOF and service of demand. They do not depend on
-flush cuts. After each hint row the client state, other than the host
-dispatcher, is the state before it (above). So the response state of
-the client after the word of `R` is its state after `w0`, which is the
-state LLP 0107 certifies for `R0`. The completed decoded observation
-of `R` is the LLP 0107 certified observation of `R0`, with field `h`
-present and `null`. The renderer reads only the decoded model, so its
-inputs are the same as for `R0`.
+before read, normal EOF and service of demand. The transfer would use these word facts independently of flush cuts. The hint-row case motivates preserving the response state outside the host dispatcher. Extending that preservation through the whole word would match the response after `R` with the response after `w0`, and compare it to the LLP 0107 result for `R0`. The target observation includes field `h` present and `null`. Equality of renderer inputs would follow for a renderer that reads only the decoded model.
 
 **Erasure is not replay.** This is a claim about row words, not about
 host writes. It does not say that a run of `R0` with the same host
@@ -399,8 +391,7 @@ Prose-only. Keep three things separate:
    `NoSlotWrite` and the other properties listed in
    [R-108](../docs/support/rulings.md#r-108). Preservation of the full
    decoded observation beyond those checks remains open.
-2. **Renderer inputs.** The decoded model given to a renderer. It is
-   the same as for `R0` (B6).
+2. **Renderer inputs.** The decoded model given to a renderer. The proposed B6 correspondence would match it with the model for `R0`.
 3. **Host hint effects.** The client calls `dispatchHint`, which
    calls one method of the current dispatcher of the client
    `react-dom` internals

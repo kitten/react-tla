@@ -149,11 +149,7 @@ because nothing reads the queues before the render ends. The
 generator then continues as `g0` does, because the calls return
 `undefined`, do not throw and their result is not used.
 
-So every later step of the run of `R` is a step of the run of `R'`.
-LLP 0143 B4–B8 apply to `R'` with `Hcert` of B3. In particular all of
-`Hcert` is in the hint queue before the first flush, and under the
-accepting writable or the byte bound every hint is dispatched before
-the start row.
+The proposed transfer matches later steps of `R` with steps of `R'` and uses the cases of LLP 0143 B4–B8 with `Hcert` from B3. Its queue and dispatch targets are all of `Hcert` queued before the first flush and, under the accepting writable or byte bound, dispatched before the start row.
 
 The loop model checks this with `Gap` generator calls. It maps a run
 with the calls after the start row to an abstract run with the calls
@@ -164,9 +160,7 @@ the state.
 
 ### B5: Erasure, fixed demand and the dispatch list
 
-Prose-only. By B4 the run of `R` is a run of `R'` after the root
-render. LLP 0143 B6 with its re-split gives the decoded observation of
-the base input `R0`, the iterator included. The generator calls do
+Prose-only. The proposed B4 correspondence pairs steps of `R` and `R'` after root render. With the re-split obligation of LLP 0143 B6, the comparison targets the decoded observation of `R0`, including the iterator. The generator calls do
 not change the base word, because they queue no regular row and
 reserve no ID.
 

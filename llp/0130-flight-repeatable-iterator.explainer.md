@@ -378,7 +378,7 @@ A result cell allocated for a key is never replaced. Initializing it
 changes its state, not its identity. A fresh done cell has the invocation
 site (reader, ordinal) as its key in a separate namespace.
 
-Induct over arbitrary finite prefixes, with no small-checker cutoffs:
+The proposed prefix induction uses these cases. The source explanation supplies no Q60 cutoff:
 
 1. Initially every count is zero and no cell or observation exists.
    Open demand takes the next cᵣ key, allocating a pending cell only
@@ -1012,8 +1012,7 @@ for every `r`.
    no open obligation. Under producer and transport service every row
    reaches the controller and `C` latches it. That is a fact about the
    controller, not an obligation of the program.
-2. **Agreement.** Two completed schedules agree on the certified
-   observation of LLP 0157 B5. With `r = 0` it is the root and the
+2. **Agreement.** The proposed comparison pairs completed schedules on the certified observation of LLP 0157 B5. With `r = 0` it is the root and the
    handle, with the alias partition of the named allocations. The
    outcome law and relations 1–3 of LLP 0157 B5 are vacuous. The
    `_debugInfo` of the handle, the retained cells and the client
@@ -1163,26 +1162,17 @@ chunk value, and no reference targets, writes or traverses a Date
 of a Date slot in the outcome of ordinal `k`. Its **authored Date** is
 the Date at `p` in item `k` of `g` for `k ≤ n`, and in `ρ0` for
 `k = t`. Its **client Date** is the value at `p` in the outcome that
-the call settles with. By the site law of LLP 0157 B4, call `k ≤ t` of
-any reader returns cell `k - 1`. So:
+the call settles with. The proposed Date correspondence uses the LLP 0157 B4 site law to associate call `k ≤ t` with cell `k - 1`. The cases below explain that correspondence:
 
 1. **Same designated cell across readers.** Two sites `(ρ, k, p)` and
    `(ρ', k, p)` with `ρ ≠ ρ'` have the same authored Date. The proposed comparison identifies both calls with the same designated cell, using the correspondence described in LLP 0157 B5 relation 1.
-   That cell is parsed once, and the listeners of every reader get its
-   one stored result object (LLP 0130 B4). So both sites have the same
-   client Date. This holds for a reader that is made or served after
-   `C` or EOF, because the cells stay retained and a closed controller
-   returns the stored cell below `LC` (LLP 0157 B4 closed lemma,
-   LLP 0130 B5). It also holds at `k = t`, where every reader gets the
-   one decoded `ρ0`.
+   The identity target is one parse and one stored result per shared cell (LLP 0130 B4), with the same client Date at both sites. Extending that target to readers made or served after `C` or EOF would use retained cells and the closed-controller lookup below `LC` (LLP 0157 B4 closed lemma, LLP 0130 B5). At `k = t` the target is one decoded `ρ0` shared across the readers.
 2. **Distinct cells or slots.** Two sites with different `k`, or with
    the same `k` and different `p`, have different authored Dates,
    because each Date is singly held and disjoint from the others (input
    item 2). Different `k` give different cells, each parsed once, and
    the terminal cell reads `u` only once. Different `p` in one outcome
-   are different `new Date` steps of one parse. So the client Dates are
-   different objects. A client Date is also different from every other
-   decoded node and from the authored Date. Equal epochs are not an
+   are different `new Date` steps of one parse. These cases explain the proposed distinctness of the client Dates at these sites, including their distinctness from other decoded nodes and the authored Date. Equal epochs are not an
    alias test.
 3. **One reader.** One reader never repeats a site (LLP 0157 B5
    relation 2), so it sees each client Date once.
@@ -1204,7 +1194,7 @@ The observation of LLP 0157 B5 is extended at each Date site by a
 native Date of the client realm with that time value, at the same own
 key or index. Key order, presence and sizes are those of the base.
 
-**Result for `MX1T`.** Under these premises B2–B8 of LLP 0157 hold for
+**Result for `MX1T`.** The proposed transfer of B2–B8 of LLP 0157 concerns
 `MX1T` through LLP 0157 B12, in both ledger profiles, with the Date
 steps of LLP 0126 B10, the outcome law and relations 1–3 of LLP 0157
 B5, the observation extended by Date kind and epoch, and the Date
@@ -1316,7 +1306,7 @@ retained cell once, with no debug row. A Date adds no chunk, no
 pending unit and no retain, so the pending count, the retention and
 the timer of B13 do not change.
 
-**Result.** Under these premises the results of B14 hold for `SXRT`,
+**Result.** The proposed transfer of the B14 correspondence concerns `SXRT`,
 `SXRT-P`, `SXR1T` and `SXR1T-P`, with the Date steps, the observation
 and the Date identity partition of B16. With one reader, item 1 of
 that partition has no second reader, and items 2–4 hold. The
