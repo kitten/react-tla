@@ -15,8 +15,10 @@ composes with the symbolic lane selection of @ref LLP 0011.
 <a id="b1"></a>
 ### B1: Admit an ordinary update at the effective event priority
 
-For the checked kinds, click, input and keydown admit synchronous
-requests. Mousemove, scroll and pointermove admit continuous requests.
+The primary checks click for synchronous requests and mousemove for
+continuous requests. The alternate uses input and scroll respectively.
+Both profiles include load for default delivery. Keydown and pointermove
+remain outside the checked alphabets.
 These wrappers scope the event priority during dispatch. A default
 delivery preserves an explicit ambient update priority and otherwise
 resolves from the event kind. The profile excludes render-phase

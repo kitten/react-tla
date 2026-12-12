@@ -21,9 +21,9 @@ An explicit current update priority takes precedence. Otherwise use the
 current native event priority. In the fixed mapping, discrete, start and
 end give sync. Continuous gives continuous and idle gives idle.
 Unspecified gives continuous in an active gesture and default otherwise.
-In the legacy mapping, end and discrete give sync, continuous gives
-default, and the remaining categories give default in an active gesture
-and sync otherwise.
+In the checked legacy profile, end gives sync and continuous gives
+default. Start and unspecified give default in an active gesture and
+sync otherwise. Legacy discrete delivery is outside that profile.
 
 TLA tree/l4/fabric/FabricEvents.tla#PriorityUpdate
 

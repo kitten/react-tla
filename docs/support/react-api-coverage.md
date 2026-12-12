@@ -24,7 +24,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 
 | API | Entries | LLP rules (with paired TLA) | Checked behavior or gap | Ruling |
 | --- | --- | --- | --- | --- |
-| `Activity` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Visibility, effect connectivity, state retention, coordinated reveal and hidden-work scheduling. | — |
+| `Activity` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Visibility, effect connectivity, state retention, coordinated reveal and hidden-work scheduling. Coordinated reveal is checked in the pair fixture. | — |
 | `Children` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Opaque child traversal, flattening, mapping and key composition remain open. | [R-122](rulings.md#r-122) |
 | `Component` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 | Class error-boundary capture, recovery, reset, outward propagation and root retry. General class API parity belongs to Plan 13. | [R-120](rulings.md#r-120) |
 | `Fragment` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Fragment grouping, keyed and unkeyed reconciliation, and Fragment refs remain open for Plan 14. | [R-122](rulings.md#r-122) |
@@ -66,7 +66,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Props comparison and component render bailout belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 | Client transition scope and overlapping async Actions. Server dispatch semantics remain open. | [R-123](rulings.md#r-123) |
-| `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. | — |
+| `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. Coordinated reveal is checked in the pair fixture. | — |
 | `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-122](rulings.md#r-122) |
 | `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-122](rulings.md#r-122) |
 | `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | SuspenseList reveal order and tail handling remain open. | [R-122](rulings.md#r-122) |
@@ -78,7 +78,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | — | Cache refresh and invalidation behavior remain open. | [R-122](rulings.md#r-122) |
 | `unstable_useMemoCache` | FB | — | Plan 14 Compiler runtime, including the FB memo-cache aliases. | [R-121](rulings.md#r-121) |
 | `use` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0018#b1 0018#b2 0020#b1 0020#b3 0020#b5 | Nearest context read and suspension/resume seams. Usable discrimination, conditional reads and server dispatcher remain open. | [R-123](rulings.md#r-123) |
-| `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 | Serial client Actions and failures, plus server form invocation, permalink, postback, state reuse, form isolation and progress under weak fairness. | — |
+| `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 | Serial client Actions and failures, plus server form invocation, permalink, postback, state reuse, form isolation and progress under weak fairness for two forms with one successful submission each. Public Node form correspondence remains open. | [R-107](rulings.md#r-107) |
 | `useCallback` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Dependency comparison and reuse of a callback identity belong to Plan 14. | [R-122](rulings.md#r-122) |
 | `useContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-123](rulings.md#r-123) |
 | `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Hook debug labels and deferred formatting belong to Plan 14. DevTools integration belongs to Plan 15. | [R-124](rulings.md#r-124) |

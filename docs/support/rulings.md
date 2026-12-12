@@ -1394,19 +1394,19 @@ Q62 remains unmet.
 ## R-111
 
 Plan 10, Q69. FINITE FABRIC PUBLICATION AND MOUNTING. Credit the
-distinct-child, whole-publication, offer, mount-order and mounted-snapshot
-properties in [FabricSurface.cfg](../../tree/l4/fabric/FabricSurface.cfg)
+`DraftWellFormed`, `WholePublication`, `OfferedRevision`,
+`OrderedMount` and `MountedSnapshot` in [FabricSurface.cfg](../../tree/l4/fabric/FabricSurface.cfg)
 and its [alternate](../../tree/l4/fabric/FabricSurface.alt.cfg). Everystate
 0.4.7 exhausted 9,126 distinct states with two child identities and
 three revisions, and 87 states with one identity and two revisions.
 The [fixed-word caller](../../tree/l4/fabric/FabricSurfaceCaller.cfg)
 exhausted six states for one publication at zero explorer budget. The isolated
 controls reject duplicate or partial publication, stale offers,
-out-of-order appends and stale mount observations.
+out-of-order mounts and stale mount observations.
 
 The checked profiles assume one ordinary surface with ordered
 transaction application and permit delayed offers and pre-pull
-coalescing. The pin trace covers separate completed mounts for two
+coalescing. The separate Fantom trace runner covers completed pinned mounts for two
 ordered children, their reversal and an empty root. Coalesced or
 out-of-order offers are model coverage. No cutoff covers larger or
 nested trees, independent surfaces, revision-branch overrides or
@@ -1427,7 +1427,7 @@ on a non-empty patch that omits the tracked key. The
 [fixed-word caller](../../tree/l4/fabric/FabricPropCaller.cfg) exhausted
 six states at zero explorer write budget.
 
-The pin trace distinguishes an imperative write, a React commit
+The separate Fantom replay at the pin distinguishes an imperative write, a React commit
 that omits the tracked key, and a React commit with an explicit reset.
 
 Model correction from the review of `63a66d89`. The model had treated
@@ -1455,7 +1455,7 @@ idle override. The [lane caller](../../tree/l4/fabric/FabricEventLaneCaller.cfg)
 exhausted five states. It admits a fixed pair of discrete and idle
 requests at zero explorer event budget with three deferred classes.
 
-The pin trace covers two queued targeted events and the actual
+The separate Fantom replay at the pin covers two queued targeted events and the actual
 ordinary React request lanes in both policies. Controls reject
 reversal, invalid gesture retention, dispatch after cancellation, a
 binding priority escaping the callback, and missed or blocked lane
@@ -1477,7 +1477,7 @@ barrier, a replacement in a detached batch and a skipped replacement.
 The [fixed-word caller](../../tree/l4/fabric/FabricEventQueueCaller.cfg)
 exhausted eight states with four inputs at zero explorer budget.
 
-The pin trace distinguishes replacement across another target
+The separate Fantom replay at the pin distinguishes replacement across another target
 from three events for one target with two kinds. The same replay
 validates the callback order, including the newer event moving into
 the earlier queue position. The finite model also permits arrival
@@ -1525,7 +1525,7 @@ exhausted 127 primary, 54 alternate and 15 caller states for LLP
 0308. The primary checks five fixture routes for one event, at
 most four native wrappers and at most two handlers per wrapper.
 The alternate uses the ordinary and portal routes. The caller
-runs the portal route with an empty explorer alphabet. Six isolated
+runs the portal route with an empty explorer alphabet and checks only caller progress. Six isolated
 mutants were rejected.
 
 Fifteen per-build dispatch traces in pinned and release development
@@ -1544,7 +1544,7 @@ Plan 10a, Q69. FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
 states for LLP 0309. The primary checks up to three admitted requests,
 the alternate two, with the configured event kinds and ambient
 priority choices. The caller checks two requests with zero explorer
-budget. Four isolated mutants were rejected. The scheduler opportunities
+budget and checks only caller availability of the next step. Four isolated mutants were rejected. The scheduler opportunities
 are explicit inputs. The bound is for one symbolic root and does not
 establish a cutoff for concurrent work across arbitrary roots.
 
@@ -1563,7 +1563,7 @@ exhausted 886 primary, 98 alternate and five fixed caller states
 for LLP 0310. The primary checks up to three events in the mouse
 and click profile for one committed Suspense target and one container.
 The alternate checks two events and omits mousemove. The fixed
-caller uses zero event budget. The handoff uses the Plan 8 host
+caller uses zero event budget and checks only caller availability. The handoff uses the Plan 8 host
 finish action. Five isolated mutants were rejected.
 
 Pinned and release development and production each replay four
