@@ -310,8 +310,7 @@ schedule or the other readers.
 
 Three identity relations are separate:
 
-1. **Designated cells are shared.** For `k ≤ t`, every reader that
-   makes call `k` gets the same chunk, cell `k - 1`, in every schedule.
+1. **Designated cells are shared.** `SharedDesignated` checks shared cell `k - 1` for calls `k ≤ t` in the three abstract B9 profiles. The proposed source extension would identify that cell across readers and schedules beyond those profiles.
    That chunk is initialized once, and every listener gets its one
    stored result (LLP 0130 B4). So all readers see the same decoded
    objects of item `k` and of the return. The alias relation across
@@ -379,8 +378,7 @@ Prose-only. Take an input of `MX` and two completed schedules with any
 job order, flush cut, byte partition, interleaving of rows with
 factory calls, `next()` calls and attachments, any reentrant demand of
 B4 and EOF at any time after complete receipt. By B1 item 5 the
-program makes the same calls in both schedules. By B5 each call has
-the same outcome, and the designated identities are the same. For a
+program makes the same calls in both schedules. The proposed comparison requires the B5 outcomes and designated identities to agree across the two runs. For a
 single-shot handle, LLP 0156 B6 gives the same result. For the
 ordinary part, LLP 0156 B10 and LLP 0134 B8 give the same root,
 results and alias partition. The proposed comparison would align the two schedules on the certified observation of B5 if those correspondences are discharged. They can differ in relation 3 of B5 and
@@ -408,8 +406,7 @@ of `M`:
 
 The readers and their calls touch no server state (B3). So each step of
 `MX` is a step of LLP 0156 B12, or one of the three steps above, which
-keep `J1`–`J6` of LLP 0156 B12. The consequences of LLP 0156 B12 hold
-for `MX`: the flag adds no ID, pending unit, row, wait or service
+keep `J1`–`J6` of LLP 0156 B12. The proposed transfer of LLP 0156 B12 to `MX` targets the following correspondence: the flag adds no ID, pending unit, row, wait or service
 dependency, and the client gets the word of the ledger-off build.
 
 ### B9: The abstract model
@@ -2877,11 +2874,15 @@ cases. The list is not complete.
 
 ## Invariants
 
-The buffer of an `X` handle has the length of the largest cursor or
-write index while it is open, and a fixed length of at least `t` after
-`C`. Call `k` of any reader gets cell `k - 1` or, past that fixed
-length, a fast-path chunk of its own. Each call settles with the
-outcome at its ordinal. Readers share the designated cells.
+At the three abstract B9 profiles, `Storage`, `SiteLaw`,
+`SharedDesignated` and `CursorAgrees` check the buffer, cursor,
+site and outcome relations. The source extension would preserve
+the open buffer length (the maximum of the largest cursor and the
+write index), its fixed length of at least `t` after `C`, the site
+at cell `k - 1` or an invocation-owned fast-path chunk, ordinal
+outcomes, and sharing of designated cells. R-105 leaves wider
+reader and writer correspondence open.
+
 
 ## Model
 

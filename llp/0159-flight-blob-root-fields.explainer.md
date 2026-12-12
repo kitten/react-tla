@@ -832,8 +832,7 @@ Promise result, the value at `f` is a thenable that fulfills with such
 a tree. Each container and each Blob is one allocation, in its own
 class of the alias partition. The containers are ordinary data of
 LLP 0107, each Blob has the observation of LLP 0128 B1, and each
-Promise the observation of LLP 0134 B1 item 5. The completed agreement
-of B7 holds with these additions.
+Promise the observation of LLP 0134 B1 item 5. The proposed extension of B7 uses these additions to compare completed runs.
 
 **Service.** B8 holds for each Blob of each tree. After every missing
 `b` arrives, the root group is granted, and each Promise group of a
@@ -1462,8 +1461,7 @@ Map or Set with the entries, order, keys and Blobs of B13. For a
 Promise result, the value at `f` is a thenable that fulfills with such
 a tree. Each container, collection and Blob is one allocation, in its
 own class of the alias partition. The lists, the pairs, the windows
-and the placeholders are not observed. The completed agreement of B7
-holds with these additions.
+and the placeholders are not observed. The proposed extension of B7 uses these additions to compare completed runs.
 
 **Rank.** Add slot edges from each field of `R` to the top of its tree,
 from each `p` to the top of its tree and from each container to each of
@@ -1847,7 +1845,7 @@ thenable that fulfills with a fresh client Map or Set with the
 entries, order, keys and Blobs of B13. The collection and each Blob is
 one allocation, in its own class of the alias partition. The list, the
 pairs, the windows, the placeholder and the wrapper are not observed.
-The completed agreement of B7 holds with these additions.
+The proposed extension of B7 uses these additions to compare completed runs.
 
 **Rank.** Add a slot edge from `f` to `p`, a result edge from `p` to
 `κ`, and the edges of B13 for `κ`. No new node has an edge to a
@@ -2422,8 +2420,7 @@ order. Exact scalar member equality is SameValueZero in the domain of
 LLP 0117. The Map keys are distinct as in B13. This composes the
 observations of LLP 0128 B1, LLP 0107,
 LLP 0117 B3 and LLP 0134 B1 item 5, with no new observation. The lists,
-pairs, windows, placeholders and wrappers are not observed. The
-completed agreement of B7 holds with these additions.
+pairs, windows, placeholders and wrappers are not observed. The proposed extension of B7 uses these additions to compare completed runs.
 
 **Effect on the handles, and service.** Each group completes only in a
 row dispatch or in a call of the program. A later grant only removes
@@ -4585,7 +4582,7 @@ that first visit only. So the walk of `H` visits each position of `X`
 once. The walk order is the own key order of records, the index order
 of arrays and the order of each list `E` (B12, B13), so the first
 position of `X` in that order, its **first home**, is fixed by the
-input and is the same in every schedule.
+input for the proposed first-home correspondence across schedules.
 
 **Server: path entries.** Every key of the new work has no colon and
 is not empty (B19 N4). Each parent in the walk of `H` has an entry:

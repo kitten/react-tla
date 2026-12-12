@@ -1167,8 +1167,7 @@ the call settles with. By the site law of LLP 0157 B4, call `k ≤ t` of
 any reader returns cell `k - 1`. So:
 
 1. **Same designated cell across readers.** Two sites `(ρ, k, p)` and
-   `(ρ', k, p)` with `ρ ≠ ρ'` have the same authored Date. Both calls
-   return the same cell, in every schedule (LLP 0157 B5 relation 1).
+   `(ρ', k, p)` with `ρ ≠ ρ'` have the same authored Date. The proposed comparison identifies both calls with the same designated cell, using the correspondence described in LLP 0157 B5 relation 1.
    That cell is parsed once, and the listeners of every reader get its
    one stored result object (LLP 0130 B4). So both sites have the same
    client Date. This holds for a reader that is made or served after
@@ -1193,14 +1192,11 @@ any reader returns cell `k - 1`. So:
    adds no Date site, and its schedule dependence does not touch a
    Date.
 
-So the client Dates are equal objects at two sites exactly when the
-authored Dates are equal objects. The relation is the same in every
-completed schedule. It is derived here from the source. It is not
+The source cases explain the proposed preservation of the authored Date alias relation at client sites across completed schedules. General preservation remains open. It is not
 assumed from the alias partition of LLP 0157 B5, which names the
 allocations of LLP 0126 B1 and adds no Date, and LLP 0159 B26 adds no
 identity observation. B16 makes no ruling on whether the certified
-observation includes this relation. B7 of LLP 0157 holds either way,
-because the relation does not depend on the schedule.
+observation includes this relation. The candidate B7 comparison would be independent of whether the relation is included if the proposed schedule correspondence is established.
 
 **Epoch and observation.** By the language facts of LLP 0159 B26 each
 client Date has the authored time value `t` of its Date, with no DS.

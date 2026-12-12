@@ -261,10 +261,7 @@ LLP 0135 host premises.
 
 ## Invariants
 
-Prose-only. Every step lowers the work plus the demand. At complete
-receipt the client is closed, has received every item and has no
-pending cell. Under the fairness premises every issued call site
-settles and keeps its outcome.
+Prose-only. The proposed progress and receipt obligations are a decrease in work plus demand, complete item receipt and closure with no pending cell, and settlement with stable outcomes for issued sites under the stated fairness premises.
 
 ## Model
 

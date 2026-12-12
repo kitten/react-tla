@@ -3373,7 +3373,7 @@ later call adds no chunk to the reads. The other chunks of later
 calls are not admitted chunks (B2 item 5), and React never reads or
 registers on them.
 
-**Claim.** B4–B8 hold for `D` with `ΠL` in place of `Π`. Take an
+**Proposed transfer.** The B4–B8 obligations concern `D` with `ΠL` in place of `Π`. Take an
 input of `D`, a program of `ΠL`, code of `PB` with `T`, and two
 schedules that complete and satisfy `RS`. The proposed comparison requires equality of the two sampled host observations.
 
@@ -3692,15 +3692,13 @@ of the loop calls. A loop chunk is in `C` only when it shares a cell
 with a call of `f0` (relations 1 and 3 of LLP 0157 B5), so the loop
 adds no chunk to the reads.
 
-**Claim.** B4–B8 hold for `D` with `ΠN` in place of `Π`. Take an
+**Proposed transfer.** The B4–B8 obligations concern `D` with `ΠN` in place of `Π`. Take an
 input of `D`, a program of `ΠN`, code of `PB` with `T`, and two
 schedules that complete and satisfy `RS`, with H1–H3 for each path-N
 registration and `FA` for each loop. The proposed comparison requires equality of the two sampled host observations.
 
 *Explanation.* As in B16, with Lemma NN for Lemma N, Lemma S for the counts
-of the loops, and `RJ` and `EX` for `ΠN`. B4 holds because no node
-writes. B5 holds with the row of `C` from Lemma O. B6 and B7 hold as
-they are. Equal sampled host observations would require the proposed B8 transfer.
+of the loops, and `RJ` and `EX` for `ΠN`. The proposed B4 transfer uses the absence of node writes. The B5 obligation uses the row of `C` from Lemma O, and the B6 and B7 obligations retain their original form. Equal sampled host observations would require the proposed B8 transfer.
 
 **Instances.** As in B16, the claim needs only membership in `D`.
 For `SX` of B15, a program of `ΠN` with exactly two factory calls,
@@ -6852,7 +6850,7 @@ container are equal.
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
 and chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈`
 of `B` as in B25, with each long text compared by its code units, as
-LLP 0156 B17 step 7 carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes
+LLP 0156 B17 step 7 carries the observation of `B` to `BH`. The proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes
 outside the container as in B25.
 
 **What B26 does not claim.** The paragraphs of B25 hold with `BH` in
@@ -7161,7 +7159,7 @@ of `B` as in B25, with the readings of Part 1: `undefined` compared by
 SameValue, and each deleted field absent in both runs, where a read
 at its key reads the unmodified `%Object.prototype%` of each run,
 under `OP` of B42. LLP 0156 B18 step 7 carries the observation of `B`
-to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the
+to `BH`. The proposed B6–B8 transfer targets equality of sampled host observations, with the
 hint writes outside the container as in B25.
 
 **What B27 does not claim.** The paragraphs of B26 hold with `BH` in
@@ -7450,7 +7448,7 @@ and chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses
 of `B` as in B25, with the readings of Part 1: each special number
 compared by SameValue, each comparison with a literal and each
 `String(n)` the same in both runs. LLP 0156 B19 step 7 carries the
-observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in B25.
+observation of `B` to `BH`. The proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in B25.
 
 **What B28 does not claim.** The paragraphs of B27 hold with `BH` in
 place of its input. In addition, B28 does not claim that strict
@@ -7622,7 +7620,7 @@ container are equal.
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. The proposed B5 transfer uses `≈` of
 `B` as in B25, with the readings of Part 1. LLP 0156 B20 step 7
-carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
+carries the observation of `B` to `BH`. The proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
 B25.
 
 **What B29 does not claim.** The paragraphs of B28 hold with `BH` in
@@ -7874,13 +7872,12 @@ declared reads.
 
 **Claim.** Take two completed schedules of one input of `D` under `Π`,
 with `NC` of B40 for each conversion that the language does not fix.
-Then two corresponding evaluations of an admitted argument give
-SameValue values `k1` and `k2` (**SameValue closure**). Each lookup of
+The proposed SameValue closure requires two corresponding evaluations of an admitted argument to yield `k1` and `k2` (**SameValue closure**). Each lookup of
 B30, with corresponding receivers, gives corresponding results in the
 two runs: the same boolean for `has`, and for `get` either `undefined`
 in both runs or the values of corresponding entries.
 
-*Prose derivation.* By well-founded induction on the evaluation of B6. The
+*Proposed induction.* The argument uses well-founded induction on the evaluation of B6. The
 evaluation is finite (B6). An operand of a form, and the receiver and
 the argument of a lookup, are evaluated before the form or the lookup
 that takes them, so this order has no infinite descending chain. Take
@@ -8297,7 +8294,7 @@ and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
 `≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B21 step 7
-carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
+carries the observation of `B` to `BH`. The proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
 B25.
 
 **What B31 does not claim.** The paragraphs of B29 hold with `BH` in
@@ -8518,7 +8515,7 @@ and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
 `≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B22 step 7
-carries the observation of `B` to `BH`. the proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
+carries the observation of `B` to `BH`. The proposed B6–B8 transfer targets equality of sampled host observations, with the hint writes outside the container as in
 B25.
 
 **Part 3: loose and relational comparisons of a BigInt.** B31 reads a
@@ -8964,7 +8961,7 @@ language does not fix (F6 of B40). Then each
 comparison of B34
 gives the same boolean in both runs at corresponding positions.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 comparisons of B34 as forms of B30 item 2 and as branch tests of B5.
 B6 and that induction put the comparison at the same position of the
@@ -10352,7 +10349,7 @@ for a String offset of item 2 that the language does not fix. Then
 each read of B38 gives SameValue results in both runs at corresponding
 positions.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B38 as declared reads. The operand of a read is evaluated
 before the read. B6 and that induction put the read at the same
@@ -10762,7 +10759,7 @@ for a key of item 2 that is not fixed. Then each read of
 B39 gives SameValue results in both runs at corresponding
 positions.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B39 as declared reads. The operands of a read are evaluated
 before the read. B6 and that induction put the read at the same
@@ -11100,7 +11097,7 @@ of B2 item 7 makes gives the same result in both runs at corresponding
 positions: when it is fixed, with no premise, and otherwise under
 `NC`.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with each
 conversion as a step of the form or the read that makes it. The code
 is the same in both runs, so a literal has the same text. The argument
@@ -11447,7 +11444,7 @@ corresponding positions:
   the same strings in the same order, so `ks.length` and `ks[i]` give
   the same Number and the same strings in both runs.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B41 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
@@ -11765,7 +11762,7 @@ of B40 for a key operand whose key the language does not fix. Then
 at corresponding positions `x[k]` gives corresponding decoded values
 for an own key, and `undefined` in both runs for a missing key.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B42 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
@@ -12094,7 +12091,7 @@ B43 reaches `%Object.prototype%`, so the claim needs no `OP`. A
 traversal index and a Number literal index whose value the language
 fixes need no `NC`.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B43 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
@@ -12419,7 +12416,7 @@ corresponding records. No read of B44 reaches `%Object.prototype%` or
 the pair indices and a Number literal index whose value the language
 fixes need no `NC`.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B44 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
@@ -12752,7 +12749,7 @@ the strings of `Object.keys(x)` in the same order. No read of B45
 reaches `%Object.prototype%` or `%Array.prototype%`, so the claim
 needs no `OP`.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B45 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
@@ -13112,7 +13109,7 @@ at the same index `m` in both runs. No read of B46 reaches
 `%Array.prototype%` or `%Object.prototype%`, so the claim needs no
 `OP`.
 
-*Prose derivation.* By the well-founded induction of the claim of B30,
+*Proposed induction.* The argument uses well-founded induction of the claim of B30,
 with the
 reads of B46 as declared reads. Each run of a render is finite (B6),
 and the operand of a read is evaluated before the read. So the

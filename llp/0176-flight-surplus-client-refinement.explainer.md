@@ -540,8 +540,7 @@ shows that the two instances of the transport give the same `TOK`.
 `Dispatched`, `SubmittedBound` and `Joined`. It also pins the premises
 and live texts of the entries of B6, B7 and the bound. `LiveRow`,
 `TransportStep` and `BoundAlways` must be the goals of their own
-checked entries. The bridge module proves 96 obligations and the bound
-module proves 236. Neither has a `PICK` step.
+checked entries. The historical run discharged 96 bridge obligations and 236 bound obligations. Neither has a `PICK` step.
 
 **Mutants.** Nineteen one-edit mutants must each make their named
 theorem fail, and each does:
@@ -993,8 +992,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    `check:proofs` run of 123 items took about 527 seconds with
    `--jobs 4`. A run with an edited live `RIds`, `NSub`, `Transport` or
    `TransportSteps` stopped before any proof. The live modules did not
-   change in that check. The later text projection proves 19 obligations
-   and rejects its eight proof controls on tla-ts 0.0.20. Both existing
+   change in that check. The archived text projection run discharged 19 obligations and detected its eight proof controls on tla-ts 0.0.20. Both existing
    `FlightSurplusTextReturn` model profiles pass, and all 12 selected
    model controls are caught. These profiles are regression checks.
 10. **Live jobs.** The historical `pnpm check:proofs` run discharged the 154 obligations of

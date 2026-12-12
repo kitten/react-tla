@@ -102,7 +102,7 @@ Prose-only. Take a shared Promise `P` with the holder `H`.
 of `H` (W1 for 0, W2 for `q′`, W3 for `L`) visits each slot of each
 inline node once. It visits each position of `P` once, in its walk
 order. The first of these positions is the **first home** of `P`. The
-input fixes it, so it is the same in every schedule. All visits of
+The proposed first-home correspondence takes it from the input and would preserve it across schedules. All visits of
 `P` are in one synchronous walk.
 
 **First visit.** `P` is fresh, so the lookup misses
@@ -830,8 +830,7 @@ default arm of B2 runs in the root job. It makes the task `q` with one
 ID, one pending unit, one status reaction and one value reaction, and
 writes the entry `{q, $@q}` (3512, 5034). The creator of `q` is the
 running unit of the root walk, which is the root unit `u0` (B19,
-creators). So the job of the first visit, the reservation of `q` and
-the creator of `q` are the same in every schedule.
+creators). The proposed comparison aligns the first-visit job, reservation of `q` and creator of `q` across schedules.
 
 **Server: no writer replaces the entry.** Take the writers of B2. A
 path entry is written only at a miss, on the object arm, which `P`
@@ -1472,8 +1471,7 @@ Each Promise retry runs in a work batch after the job of its holder
 (N2 and P2 of B19). By induction on the nesting of Promises, every
 deferred position is visited after the root job ends. Every root-job
 position is visited in the root job, in the root-job order. By G the
-first of them is `f`. So in every schedule the first visit of `P` is
-at `f`, in the root job.
+first of them is `f`. The proposed first-visit correspondence uses `f` in the root job.
 
 At `f` the walk is W1. Each list frame that ran before `f` restored the
 running unit on exit
@@ -1485,8 +1483,7 @@ one status reaction and one value reaction, and writes `{q, $@q}`
 for the request, which is `u0`
 (`Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
 `Source packages/react-server/src/ReactFlightServer.js:1189@f732f2ad70f3`).
-So the job of the first visit, the reservation of `q` and its creator
-are the same in every schedule.
+The proposed comparison aligns the first-visit job, reservation of `q` and its creator across schedules.
 
 **Server: no writer replaces the entry.** As in B11 and B12. A list
 task writes the by-value entry of its list `E` (3512, 7800), and each

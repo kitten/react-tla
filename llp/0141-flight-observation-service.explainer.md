@@ -554,12 +554,8 @@ notification. The proposed correspondence uses only the order cases of B9.
 
 ## Invariants
 
-Prose-only. In the domain of B6, each registration on the chunk of an
-issued site gets at most one call, only of its present matching
-function, and only with the outcome of that chunk. A recipe carries no
-outcome. A settled state and a notified outcome do not change. Under
-the premises of B8, a path-N registration and a path-D registration
-with its matching function present are notified exactly once.
+Prose-only. The proposed B6 correspondence requires at most one call per registration on an issued site, with only the matching function and chunk outcome. A recipe carries no
+outcome. A settled state and a notified outcome do not change. The proposed B8 correspondence requires exactly one notification for a path-N registration or a path-D registration with its matching function present.
 
 ## Model
 

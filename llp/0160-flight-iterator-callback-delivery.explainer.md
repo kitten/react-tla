@@ -590,10 +590,7 @@ B7 hold.
 
 ## Invariants
 
-Prose-only. In the domain of B1, each resolve array of an iterator cell
-is detached once and dispatched at most once, in array order, with the
-result object of its cell. Each path-D registration with a resolve
-function is called exactly once, and no reject function is called.
+Prose-only. The proposed B1 correspondence requires one detachment and at most one ordered dispatch per resolve array, with its cell result object. Its path-D obligation requires one resolve call per matching registration and no reject call.
 
 ## Model
 

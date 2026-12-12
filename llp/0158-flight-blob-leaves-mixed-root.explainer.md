@@ -2314,7 +2314,7 @@ separate claim below. B18 adds no other premise.
     1. **Same designated cell.** Two sites `(ρ, k, q)` and `(ρ', k, q)`
        get their value from one parse of cell `k - 1`, and for `k = t`
        from one parse of `u`. So they have the same client Date or the
-       same client Blob, in every schedule, also for a reader that is
+       same client Blob in the proposed correspondence, including a reader that is
        made or served after `C` or EOF (item 9).
     2. **Different ordinals or slots.** Different `k` are different
        cells, each parsed once, and the terminal reads `u` once.
@@ -3821,7 +3821,7 @@ items 1–7 do not depend on the reader counts, also with no reader.
      the slot (item 4). So two symbol slots hold the same value exactly
      when their keys are equal (LLP 0133 B4).
 
-   The relation does not depend on the schedule. Equal epochs are not
+   The proposed correspondence would preserve this relation across schedules. Equal epochs are not
    an alias test. Each client Date has the authored time value, with
    no DS (LLP 0133 B1, LLP 0159 B26).
 9. **Zero readers and cells that no call demands.** B19 client item 9
