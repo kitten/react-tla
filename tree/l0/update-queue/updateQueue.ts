@@ -165,7 +165,12 @@ export const convergesToInsertionOrder = () => {
   if (rendering || pending.length > 0 || curBaseQueue.length > 0) return true;
   const submitted = foldRequests(history, 0, [], new Set<number>());
   if (equal(screen, submitted)) return true;
-  return equal(curBaseState, submitted) && equal(screen, foldRequests(publication, 0, [], new Set<number>()));
+  const known = new Set<number>(history.map((item) => item.id));
+  const adjustments = publication.filter((item) => !known.has(item.id));
+  return adjustments.length > 0 &&
+    adjustments.every((item) => item.lane === "none" && item.kind === "append") &&
+    equal(curBaseState, submitted) &&
+    equal(screen, foldRequests(history.concat(adjustments), 0, [], new Set<number>()));
 };
 
 /* @ref LLP 0010#b2 @invariant INV-UPDATES @source DERIVED */

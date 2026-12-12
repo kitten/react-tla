@@ -23,8 +23,8 @@ export default [
   {
     name: 'require every drained screen to equal the submission history',
     file: 'updateQueue.ts',
-    find: '  return equal(curBaseState, submitted) && equal(screen, foldRequests(publication, 0, [], new Set<number>()));\n',
-    replace: '  return false;\n',
+    find: '    adjustments.every((item) => item.lane === "none" && item.kind === "append") &&\n',
+    replace: '    false &&\n',
     property: 'convergesToInsertionOrder',
   },
   {

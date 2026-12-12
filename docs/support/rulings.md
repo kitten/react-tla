@@ -2160,5 +2160,7 @@ generated states and 2,282,298 distinct states, and
 queued again. A commit records a render-phase adjustment in the request
 history only when that base queue is empty and every earlier request is
 already acknowledged or included. When retiring that identity leaves the
-queue empty, the submission history still folds to the base and the
-publication folds to the screen. The call bound remains four.
+queue empty, the screen can still show a render-phase adjustment that
+is absent from the submission history. The history folds to the base,
+and folding those adjustments after the history produces the screen.
+The call bound remains four.

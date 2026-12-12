@@ -28,9 +28,10 @@ render, so discarding the attempt does not restore them. They are
 acknowledged before a later commit. A commit records a render-phase
 adjustment in the request history only when the base queue is empty and
 every earlier request is already acknowledged or included in that commit.
-After a finished identity leaves the queue empty, that published
-adjustment can remain on the screen. The submission history still folds
-to the base state, and the publication folds to the screen.
+After a finished identity leaves the queue empty, a render-phase
+adjustment that is absent from the submission history can remain on
+the screen. The history still folds to the base. Folding those
+adjustments after the history produces the screen.
 
 A state setter may cache an updater result when there is no scheduled
 work on the component or its alternate. A prop-driven attempt can be open

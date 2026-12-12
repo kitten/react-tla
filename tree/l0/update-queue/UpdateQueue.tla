@@ -184,11 +184,13 @@ convergesToInsertionOrder ==
   ELSE LET submitted == foldRequests(history, 0, <<>>, {})
        IN  IF equal(screen, submitted)
            THEN TRUE
-           ELSE equal(curBaseState, submitted) /\ equal(screen, foldRequests(publication, 0, <<>>, {}))
+           ELSE LET known == (LET sequence_15 == [index_31 \in DOMAIN history |-> history[index_31].id] IN {sequence_15[index_32] : index_32 \in DOMAIN sequence_15})
+                    adjustments == SelectSeq(publication, LAMBDA item_3 : ~(item_3.id \in known))
+                IN  (((Len(adjustments) > 0) /\ (\A index_33 \in DOMAIN adjustments : (adjustments[index_33].lane = "none") /\ (adjustments[index_33].kind = "append"))) /\ equal(curBaseState, submitted)) /\ equal(screen, foldRequests(history \o adjustments, 0, <<>>, {}))
 requestsRemainAvailable ==
   LET queued == curBaseQueue \o pending
-  IN  (\A index_31 \in DOMAIN queued : ((index_31 - 1) = 0) \/ (queued[((index_31 - 1) - 1) + 1].id < queued[index_31].id)) /\ (\A index_32 \in DOMAIN history : ((history[index_32].id \in shown) \/ (history[index_32].id \in finishedNoops)) \/ (\E index_33 \in DOMAIN queued : queued[index_33].id = history[index_32].id))
+  IN  (\A index_34 \in DOMAIN queued : ((index_34 - 1) = 0) \/ (queued[((index_34 - 1) - 1) + 1].id < queued[index_34].id)) /\ (\A index_35 \in DOMAIN history : ((history[index_35].id \in shown) \/ (history[index_35].id \in finishedNoops)) \/ (\E index_36 \in DOMAIN queued : queued[index_36].id = history[index_35].id))
 finishedNoopsStayDone ==
   LET queued_1 == curBaseQueue \o pending
-  IN  \A id_7 \in finishedNoops : ~(\E index_34 \in DOMAIN queued_1 : queued_1[index_34].id = id_7)
+  IN  \A id_7 \in finishedNoops : ~(\E index_37 \in DOMAIN queued_1 : queued_1[index_37].id = id_7)
 ====
