@@ -232,9 +232,9 @@ a Q60 reduction for whole pinned-source histories.
 TLA tree/l4/flight-wire/FlightInlineDateObserve.tla#CellObservation
 
 When an item cell is done in either run, it has parsed once and its
-slot tags equal the respective authored projection. Two completing
-schedules on the same input therefore agree on these observations,
-including in the base where Dates are replaced by nulls. No global
+slot tags equal the respective authored projection. In the configured `CellObservation` profile (1, 2, 1), the checked
+projection compares completed schedules on the same input, including
+the base with Dates replaced by nulls. No global
 close is assumed in this implication.
 
 **Q60 scope and projection.** To reduce an abstract violation, retain
@@ -273,8 +273,8 @@ the retained events. More precisely:
    but cannot postpone done past the corresponding original
    observation. The cell cannot parse again after done: its item
    row has been consumed, its only call has been made and later
-   wakes have no wait on that cell. Thus the projected observation
-   is done and preserves the slot value and parse count. A padding
+   wakes have no wait on that cell. The candidate reduction needs the projected observation to be done
+and to preserve the slot value and parse count. A padding
    null slot adds no debt and can be walked and parsed within the
    retained frames.
 

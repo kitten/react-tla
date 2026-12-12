@@ -133,11 +133,11 @@ text.
    Keep one old row as a witness. The empty queue is also in the
    universe.
 
-So a violation at any size maps into the universe, which the check
-covers. The ranking and key projection also preserve enabledness
-at each statement, including the hit and miss tests. A premature
-deadlock therefore survives the reduction. B3 quantifies over all start states, not only reachable ones,
-so no induction is needed. This is a Q60 bound for B3 only.
+The candidate reduction must retain violations in the checked universe.
+A deadlock transfer also requires preservation of enabledness at each
+statement, including the hit and miss tests. This broader transfer
+remains open. B3 checks all start states in its configured universe,
+including states whose reachability has not been established.
 
 ### B5: Limits and the open transfer
 

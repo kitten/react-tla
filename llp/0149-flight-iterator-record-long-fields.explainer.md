@@ -290,11 +290,10 @@ publication block with `k = p + 2`. The premises of LLP 0146 B1 hold:
    row at the fresh ID 2. No row before it refers to ID 2, and the done
    row, the owner, refers to it.
 
-So LLP 0146 B2–B5 give: the whole block is queued before any flush
-submits pair 1, a cut after any entry other than the owner is a
-pressure cut, no close falls inside the block, and the client
-completes the pairs in order, then the writer row, then the done row,
-in every byte partition.
+The proposed LLP 0146 transfer requires whole-block publication,
+pressure at interior cuts, no interior close and client completion
+in pair, writer and done-row order. B11–B14 record the finite
+one- and two-field checks separately.
 
 ### B6: Pressure at the interior boundaries
 
@@ -336,9 +335,9 @@ completes at its last body byte in every split. Pair 1 is the candidate successo
 **Erasure.** LLP 0146 B6 applies with this block. The hint paths do
 not read or write `nextChunkId` or `pendingChunks` (LLP 0143 B3,
 LLP 0144 B4), so the IDs, the lengths `Lj` and the payloads are those
-of the run of `R0`. With the hint rows erased the accepted word is
-`W0`, and the re-split of LLP 0143 B6 holds with pair 1 as the row
-after the last empty text row.
+of the run of `R0`. The proposed erasure compares the accepted word with `W0` and uses
+pair 1 as the successor of an empty text row for the LLP 0143 B6
+re-split.
 
 **Delay.** After a hint stop a hint row can fall between two entries
 of the block on the wire, and the done row can be submitted while a
@@ -347,12 +346,12 @@ results and the timing of hint dispatches, not the regular word.
 
 **Service.** As in LLP 0148 B8: every flush with a nonempty queue
 submits at least one entry, and a later `drain` resumes after each
-pressure cut. So the request closes, and the reader receives every
-accepted byte and then EOF.
+pressure cut. The proposed service transfer requires close and receipt of accepted
+bytes before EOF.
 
 ### B8: Fixed demand and the observation
 
-Prose-only. LLP 0147 B7 holds with `o` of B4. The return adds no
+Prose-only. The proposed transfer of LLP 0147 B7 uses `o` of B4. The return adds no
 demand: the client reads chunk 2 and each chunk `tj` only inside the
 initialization of the done cell. With demand through ordinal `n + 1`
 and the service premises of LLP 0126 B4 and LLP 0141 B11, the observed
