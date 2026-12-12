@@ -73,7 +73,7 @@ const gateReports = filesUnder(join(root, 'conformance/reports'))
 const sections = { profiles, properties: [...properties.values()], rules, extra, gateReports };
 
 function printBoundTable() {
-  const ledgers = ['plan-12-bound-evidence.ndjson', 'plan-13-bound-evidence.ndjson', 'plan-14a-bound-evidence.ndjson'];
+  const ledgers = ['plan-12-bound-evidence.ndjson', 'plan-13-bound-evidence.ndjson', 'plan-14a-bound-evidence.ndjson', 'plan-14b-bound-evidence.ndjson'];
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
   known.add(identityProfile);
   known.add(registeredProfile);

@@ -1,0 +1,1722 @@
+{
+  "pin": "f732f2ad70f3334c7631b4cf7da413b0471521ea",
+  "packages": [
+    {
+      "dir": "compiler/packages/babel-plugin-react-compiler-rust",
+      "name": "babel-plugin-react-compiler-rust",
+      "private": false,
+      "main": "dist/index.js",
+      "module": null,
+      "types": "dist/index.d.ts",
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist",
+        "!*.tsbuildinfo"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/babel-plugin-react-compiler",
+      "name": "babel-plugin-react-compiler",
+      "private": false,
+      "main": "dist/index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist",
+        "!*.tsbuildinfo"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/eslint-plugin-react-compiler",
+      "name": "eslint-plugin-react-compiler",
+      "private": false,
+      "main": "dist/index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/make-read-only-util",
+      "name": "make-read-only-util",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "src"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/react-compiler-healthcheck",
+      "name": "react-compiler-healthcheck",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": {
+        "react-compiler-healthcheck": "dist/index.js"
+      },
+      "exports": null,
+      "files": null,
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/react-compiler-runtime",
+      "name": "react-compiler-runtime",
+      "private": false,
+      "main": "dist/index.js",
+      "module": null,
+      "types": "dist/index.d.ts",
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist",
+        "src"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/react-forgive",
+      "name": "react-forgive",
+      "private": false,
+      "main": "./dist/extension.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "compiler/packages/react-forgive/.vscode-test.mjs"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/react-mcp-server",
+      "name": "react-mcp-server",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": {
+        "react-mcp-server": "./dist/index.js"
+      },
+      "exports": null,
+      "files": null,
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "compiler/packages/snap",
+      "name": "snap",
+      "private": false,
+      "main": "dist/main.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "src"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/dom-event-testing-library",
+      "name": "dom-event-testing-library",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/dom-event-testing-library/constants.js",
+        "packages/dom-event-testing-library/domEnvironment.js",
+        "packages/dom-event-testing-library/domEventSequences.js",
+        "packages/dom-event-testing-library/domEvents.js",
+        "packages/dom-event-testing-library/index.js",
+        "packages/dom-event-testing-library/testHelpers.js",
+        "packages/dom-event-testing-library/touchStore.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/eslint-plugin-react-hooks",
+      "name": "eslint-plugin-react-hooks",
+      "private": false,
+      "main": "./index.js",
+      "module": null,
+      "types": "./index.d.ts",
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "cjs",
+        "index.js",
+        "index.d.ts"
+      ],
+      "sourceEntries": [
+        "packages/eslint-plugin-react-hooks/index.js",
+        "packages/eslint-plugin-react-hooks/npm/index.d.ts",
+        "packages/eslint-plugin-react-hooks/npm/index.js"
+      ],
+      "rollupEntries": [
+        "eslint-plugin-react-hooks/src/index.ts"
+      ]
+    },
+    {
+      "dir": "packages/internal-test-utils",
+      "name": "internal-test-utils",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/internal-test-utils/ReactInternalTestUtils.js",
+        "packages/internal-test-utils/ReactJSDOM.js",
+        "packages/internal-test-utils/ReactJSDOMUtils.js",
+        "packages/internal-test-utils/consoleMock.js",
+        "packages/internal-test-utils/debugInfo.js",
+        "packages/internal-test-utils/enqueueTask.js",
+        "packages/internal-test-utils/index.js",
+        "packages/internal-test-utils/internalAct.js",
+        "packages/internal-test-utils/shouldIgnoreConsoleError.js",
+        "packages/internal-test-utils/shouldIgnoreConsoleWarn.js",
+        "packages/internal-test-utils/simulateBrowserEventDispatch.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/jest-react",
+      "name": "jest-react",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/jest-react/index.js",
+        "packages/jest-react/npm/index.js"
+      ],
+      "rollupEntries": [
+        "jest-react"
+      ]
+    },
+    {
+      "dir": "packages/react-art",
+      "name": "react-art",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/",
+        "Circle.js",
+        "Rectangle.js",
+        "Wedge.js"
+      ],
+      "sourceEntries": [
+        "packages/react-art/Circle.js",
+        "packages/react-art/Rectangle.js",
+        "packages/react-art/Wedge.js",
+        "packages/react-art/index.js",
+        "packages/react-art/npm/Circle.js",
+        "packages/react-art/npm/Rectangle.js",
+        "packages/react-art/npm/Wedge.js",
+        "packages/react-art/npm/index.js"
+      ],
+      "rollupEntries": [
+        "react-art"
+      ]
+    },
+    {
+      "dir": "packages/react-cache",
+      "name": "react-cache",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-cache/index.js",
+        "packages/react-cache/npm/index.js"
+      ],
+      "rollupEntries": [
+        "react-cache"
+      ]
+    },
+    {
+      "dir": "packages/react-client",
+      "name": "react-client",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "flight.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-client/flight.js",
+        "packages/react-client/npm/flight.js"
+      ],
+      "rollupEntries": [
+        "react-client/flight"
+      ]
+    },
+    {
+      "dir": "packages/react-debug-tools",
+      "name": "react-debug-tools",
+      "private": true,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-debug-tools/index.js",
+        "packages/react-debug-tools/npm/index.js"
+      ],
+      "rollupEntries": [
+        "react-debug-tools"
+      ]
+    },
+    {
+      "dir": "packages/react-devtools-cdt-mcp",
+      "name": "react-devtools-cdt-mcp",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./dist/index.js",
+        "./register": "./dist/register.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "dist"
+      ],
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-core",
+      "name": "react-devtools-core",
+      "private": false,
+      "main": "./dist/backend.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist",
+        "backend.js",
+        "standalone.js"
+      ],
+      "sourceEntries": [
+        "packages/react-devtools-core/backend.js",
+        "packages/react-devtools-core/standalone.js",
+        "packages/react-devtools-core/webpack.backend.js",
+        "packages/react-devtools-core/webpack.standalone.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-extensions",
+      "name": "react-devtools-extensions",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/react-devtools-extensions/build.js",
+        "packages/react-devtools-extensions/deploy.js",
+        "packages/react-devtools-extensions/utils.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-facade",
+      "name": "react-devtools-facade",
+      "private": true,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/react-devtools-facade/index.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-fusebox",
+      "name": "react-devtools-fusebox",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist"
+      ],
+      "sourceEntries": [
+        "packages/react-devtools-fusebox/webpack.config.frontend.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-inline",
+      "name": "react-devtools-inline",
+      "private": false,
+      "main": "./dist/backend.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "dist",
+        "backend.js",
+        "frontend.js",
+        "hookNames.js"
+      ],
+      "sourceEntries": [
+        "packages/react-devtools-inline/backend.js",
+        "packages/react-devtools-inline/frontend.js",
+        "packages/react-devtools-inline/hookNames.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-shared",
+      "name": "react-devtools-shared",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/react-devtools-shared/SourceMapIgnoreListPlugin.js",
+        "packages/react-devtools-shared/buildUtils.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools-shell",
+      "name": "react-devtools-shell",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/react-devtools-shell/constants.js",
+        "packages/react-devtools-shell/webpack-server.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-devtools",
+      "name": "react-devtools",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": {
+        "react-devtools": "./bin.js"
+      },
+      "exports": null,
+      "files": [
+        "bin.js",
+        "app.html",
+        "app.js",
+        "icons",
+        "preload.js"
+      ],
+      "sourceEntries": [
+        "packages/react-devtools/app.js",
+        "packages/react-devtools/bin.js",
+        "packages/react-devtools/preload.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-dom-bindings",
+      "name": "react-dom-bindings",
+      "private": true,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/react-dom",
+      "name": "react-dom",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": {
+        "./server.js": "./server.browser.js",
+        "./static.js": "./static.browser.js"
+      },
+      "bin": null,
+      "exports": {
+        ".": {
+          "react-server": "./react-dom.react-server.js",
+          "default": "./index.js"
+        },
+        "./client": {
+          "react-server": "./client.react-server.js",
+          "default": "./client.js"
+        },
+        "./server": {
+          "react-server": "./server.react-server.js",
+          "workerd": "./server.edge.js",
+          "bun": "./server.bun.js",
+          "deno": "./server.node.js",
+          "worker": "./server.browser.js",
+          "node": "./server.node.js",
+          "edge-light": "./server.edge.js",
+          "browser": "./server.browser.js",
+          "default": "./server.node.js"
+        },
+        "./server.browser": {
+          "react-server": "./server.react-server.js",
+          "default": "./server.browser.js"
+        },
+        "./server.bun": {
+          "react-server": "./server.react-server.js",
+          "default": "./server.bun.js"
+        },
+        "./server.edge": {
+          "react-server": "./server.react-server.js",
+          "default": "./server.edge.js"
+        },
+        "./server.node": {
+          "react-server": "./server.react-server.js",
+          "default": "./server.node.js"
+        },
+        "./static": {
+          "react-server": "./static.react-server.js",
+          "workerd": "./static.edge.js",
+          "deno": "./static.browser.js",
+          "worker": "./static.browser.js",
+          "node": "./static.node.js",
+          "edge-light": "./static.edge.js",
+          "browser": "./static.browser.js",
+          "default": "./static.node.js"
+        },
+        "./static.browser": {
+          "react-server": "./static.react-server.js",
+          "default": "./static.browser.js"
+        },
+        "./static.edge": {
+          "react-server": "./static.react-server.js",
+          "default": "./static.edge.js"
+        },
+        "./static.node": {
+          "react-server": "./static.react-server.js",
+          "default": "./static.node.js"
+        },
+        "./profiling": {
+          "react-server": "./profiling.react-server.js",
+          "default": "./profiling.js"
+        },
+        "./test-utils": "./test-utils.js",
+        "./unstable_testing": {
+          "react-server": "./unstable_testing.react-server.js",
+          "default": "./unstable_testing.js"
+        },
+        "./unstable_server-external-runtime": "./unstable_server-external-runtime.js",
+        "./src/*": "./src/*",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "client.js",
+        "client.react-server.js",
+        "index.js",
+        "profiling.js",
+        "profiling.react-server.js",
+        "react-dom.react-server.js",
+        "server.browser.js",
+        "server.bun.js",
+        "server.edge.js",
+        "server.js",
+        "server.node.js",
+        "server.react-server.js",
+        "static.browser.js",
+        "static.edge.js",
+        "static.js",
+        "static.node.js",
+        "static.react-server.js",
+        "test-utils.js",
+        "unstable_testing.js",
+        "unstable_testing.react-server.js",
+        "unstable_server-external-runtime.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-dom/client.js",
+        "packages/react-dom/index.js",
+        "packages/react-dom/npm/client.js",
+        "packages/react-dom/npm/client.react-server.js",
+        "packages/react-dom/npm/index.js",
+        "packages/react-dom/npm/profiling.js",
+        "packages/react-dom/npm/profiling.react-server.js",
+        "packages/react-dom/npm/react-dom.react-server.js",
+        "packages/react-dom/npm/server.browser.js",
+        "packages/react-dom/npm/server.bun.js",
+        "packages/react-dom/npm/server.edge.js",
+        "packages/react-dom/npm/server.js",
+        "packages/react-dom/npm/server.node.js",
+        "packages/react-dom/npm/server.react-server.js",
+        "packages/react-dom/npm/static.browser.js",
+        "packages/react-dom/npm/static.edge.js",
+        "packages/react-dom/npm/static.js",
+        "packages/react-dom/npm/static.node.js",
+        "packages/react-dom/npm/static.react-server.js",
+        "packages/react-dom/npm/test-utils.js",
+        "packages/react-dom/npm/unstable_testing.js",
+        "packages/react-dom/npm/unstable_testing.react-server.js",
+        "packages/react-dom/profiling.js",
+        "packages/react-dom/server.browser.js",
+        "packages/react-dom/server.bun.js",
+        "packages/react-dom/server.edge.js",
+        "packages/react-dom/server.js",
+        "packages/react-dom/server.node.js",
+        "packages/react-dom/static.browser.js",
+        "packages/react-dom/static.edge.js",
+        "packages/react-dom/static.js",
+        "packages/react-dom/static.node.js",
+        "packages/react-dom/test-utils.js",
+        "packages/react-dom/unstable_server-external-runtime.js",
+        "packages/react-dom/unstable_testing.experimental.js",
+        "packages/react-dom/unstable_testing.js"
+      ],
+      "rollupEntries": [
+        "react-dom",
+        "react-dom/client",
+        "react-dom/profiling",
+        "react-dom/src/ReactDOMFB.js",
+        "react-dom/src/ReactDOMReactServer.js",
+        "react-dom/src/ReactDOMTestingFB.js",
+        "react-dom/src/server/ReactDOMLegacyServerBrowser.js",
+        "react-dom/src/server/ReactDOMLegacyServerNode.js",
+        "react-dom/src/server/react-dom-server.browser.js",
+        "react-dom/src/server/react-dom-server.bun.js",
+        "react-dom/src/server/react-dom-server.edge.js",
+        "react-dom/src/server/react-dom-server.node.js",
+        "react-dom/test-utils",
+        "react-dom/unstable_server-external-runtime",
+        "react-dom/unstable_testing"
+      ]
+    },
+    {
+      "dir": "packages/react-flight-server-fb",
+      "name": "react-flight-server-fb",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        "./client": "./client.browser.js",
+        "./client.browser": "./client.browser.js",
+        "./src/*": "./src/*.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "client.browser.js"
+      ],
+      "sourceEntries": [
+        "packages/react-flight-server-fb/client.browser.js"
+      ],
+      "rollupEntries": [
+        "react-flight-server-fb/client.browser",
+        "react-flight-server-fb/src/server/react-flight-dom-server.node"
+      ]
+    },
+    {
+      "dir": "packages/react-is",
+      "name": "react-is",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-is/index.experimental.js",
+        "packages/react-is/index.js",
+        "packages/react-is/index.stable.js",
+        "packages/react-is/npm/index.js"
+      ],
+      "rollupEntries": [
+        "react-is"
+      ]
+    },
+    {
+      "dir": "packages/react-markup",
+      "name": "react-markup",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": {
+          "react-server": "./react-markup.react-server.js",
+          "default": "./index.js"
+        },
+        "./src/*": "./src/*",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "react-markup.react-server.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-markup/index.js",
+        "packages/react-markup/npm/index.js",
+        "packages/react-markup/npm/react-markup.react-server.js",
+        "packages/react-markup/react-markup.react-server.js"
+      ],
+      "rollupEntries": [
+        "react-markup/src/ReactMarkupClient.js",
+        "react-markup/src/ReactMarkupServer.js"
+      ]
+    },
+    {
+      "dir": "packages/react-native-renderer",
+      "name": "react-native-renderer",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/react-native-renderer/fabric.js"
+      ],
+      "rollupEntries": [
+        "react-native-renderer/fabric"
+      ]
+    },
+    {
+      "dir": "packages/react-noop-renderer",
+      "name": "react-noop-renderer",
+      "private": true,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "persistent.js",
+        "server.js",
+        "flight-client.js",
+        "flight-modules.js",
+        "flight-server.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-noop-renderer/flight-client.js",
+        "packages/react-noop-renderer/flight-modules.js",
+        "packages/react-noop-renderer/flight-server.js",
+        "packages/react-noop-renderer/index.js",
+        "packages/react-noop-renderer/npm/flight-client.js",
+        "packages/react-noop-renderer/npm/flight-modules.js",
+        "packages/react-noop-renderer/npm/flight-server.js",
+        "packages/react-noop-renderer/npm/index.js",
+        "packages/react-noop-renderer/npm/persistent.js",
+        "packages/react-noop-renderer/npm/server.js",
+        "packages/react-noop-renderer/persistent.js",
+        "packages/react-noop-renderer/server.js"
+      ],
+      "rollupEntries": [
+        "react-noop-renderer",
+        "react-noop-renderer/flight-client",
+        "react-noop-renderer/flight-server",
+        "react-noop-renderer/persistent",
+        "react-noop-renderer/server"
+      ]
+    },
+    {
+      "dir": "packages/react-reconciler",
+      "name": "react-reconciler",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "constants.js",
+        "index.js",
+        "reflection.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-reconciler/constants.js",
+        "packages/react-reconciler/index.js",
+        "packages/react-reconciler/npm/constants.js",
+        "packages/react-reconciler/npm/index.js",
+        "packages/react-reconciler/npm/reflection.js",
+        "packages/react-reconciler/reflection.js"
+      ],
+      "rollupEntries": [
+        "react-reconciler",
+        "react-reconciler/constants",
+        "react-reconciler/reflection"
+      ]
+    },
+    {
+      "dir": "packages/react-refresh",
+      "name": "react-refresh",
+      "private": false,
+      "main": "runtime.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./runtime.js",
+        "./runtime": "./runtime.js",
+        "./babel": "./babel.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "babel.js",
+        "runtime.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-refresh/babel.js",
+        "packages/react-refresh/npm/babel.js",
+        "packages/react-refresh/npm/runtime.js",
+        "packages/react-refresh/runtime.js"
+      ],
+      "rollupEntries": [
+        "react-refresh/babel",
+        "react-refresh/runtime"
+      ]
+    },
+    {
+      "dir": "packages/react-server-dom-esm",
+      "name": "react-server-dom-esm",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./index.js",
+        "./client": {
+          "node": "./client.node.js",
+          "default": "./client.browser.js"
+        },
+        "./client.browser": "./client.browser.js",
+        "./client.node": "./client.node.js",
+        "./server": {
+          "react-server": "./server.node.js",
+          "default": "./server.js"
+        },
+        "./server.node": "./server.node.js",
+        "./static": {
+          "react-server": "./static.node.js",
+          "default": "./static.js"
+        },
+        "./static.node": "./static.node.js",
+        "./node-loader": "./esm/react-server-dom-esm-node-loader.production.js",
+        "./src/*": "./src/*.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "client.js",
+        "client.browser.js",
+        "client.node.js",
+        "server.js",
+        "server.node.js",
+        "static.js",
+        "static.node.js",
+        "cjs/",
+        "esm/"
+      ],
+      "sourceEntries": [
+        "packages/react-server-dom-esm/client.browser.js",
+        "packages/react-server-dom-esm/client.js",
+        "packages/react-server-dom-esm/client.node.js",
+        "packages/react-server-dom-esm/index.js",
+        "packages/react-server-dom-esm/npm/client.browser.js",
+        "packages/react-server-dom-esm/npm/client.js",
+        "packages/react-server-dom-esm/npm/client.node.js",
+        "packages/react-server-dom-esm/npm/index.js",
+        "packages/react-server-dom-esm/npm/server.js",
+        "packages/react-server-dom-esm/npm/server.node.js",
+        "packages/react-server-dom-esm/npm/static.js",
+        "packages/react-server-dom-esm/npm/static.node.js",
+        "packages/react-server-dom-esm/server.js",
+        "packages/react-server-dom-esm/server.node.js",
+        "packages/react-server-dom-esm/static.js",
+        "packages/react-server-dom-esm/static.node.js"
+      ],
+      "rollupEntries": [
+        "react-server-dom-esm/client.browser",
+        "react-server-dom-esm/client.node",
+        "react-server-dom-esm/node-loader",
+        "react-server-dom-esm/src/server/react-flight-dom-server.node"
+      ]
+    },
+    {
+      "dir": "packages/react-server-dom-fb",
+      "name": "react-server-dom-fb",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [],
+      "rollupEntries": [
+        "react-server-dom-fb/src/ReactDOMServerFB.js"
+      ]
+    },
+    {
+      "dir": "packages/react-server-dom-parcel",
+      "name": "react-server-dom-parcel",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./index.js",
+        "./client": {
+          "workerd": "./client.edge.js",
+          "deno": "./client.edge.js",
+          "worker": "./client.edge.js",
+          "node": "./client.node.js",
+          "edge-light": "./client.edge.js",
+          "browser": "./client.browser.js",
+          "default": "./client.browser.js"
+        },
+        "./client.browser": "./client.browser.js",
+        "./client.edge": "./client.edge.js",
+        "./client.node": "./client.node.js",
+        "./server": {
+          "react-server": {
+            "workerd": "./server.edge.js",
+            "deno": "./server.browser.js",
+            "node": "./server.node.js",
+            "edge-light": "./server.edge.js",
+            "browser": "./server.browser.js"
+          },
+          "default": "./server.js"
+        },
+        "./server.browser": "./server.browser.js",
+        "./server.edge": "./server.edge.js",
+        "./server.node": "./server.node.js",
+        "./static": {
+          "react-server": {
+            "workerd": "./static.edge.js",
+            "deno": "./static.browser.js",
+            "node": "./static.node.js",
+            "edge-light": "./static.edge.js",
+            "browser": "./static.browser.js"
+          },
+          "default": "./static.js"
+        },
+        "./static.browser": "./static.browser.js",
+        "./static.edge": "./static.edge.js",
+        "./static.node": "./static.node.js",
+        "./src/*": "./src/*.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "client.js",
+        "client.browser.js",
+        "client.edge.js",
+        "client.node.js",
+        "server.js",
+        "server.browser.js",
+        "server.edge.js",
+        "server.node.js",
+        "static.js",
+        "static.browser.js",
+        "static.edge.js",
+        "static.node.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-server-dom-parcel/client.browser.js",
+        "packages/react-server-dom-parcel/client.edge.js",
+        "packages/react-server-dom-parcel/client.js",
+        "packages/react-server-dom-parcel/client.node.js",
+        "packages/react-server-dom-parcel/index.js",
+        "packages/react-server-dom-parcel/npm/client.browser.js",
+        "packages/react-server-dom-parcel/npm/client.edge.js",
+        "packages/react-server-dom-parcel/npm/client.js",
+        "packages/react-server-dom-parcel/npm/client.node.js",
+        "packages/react-server-dom-parcel/npm/index.js",
+        "packages/react-server-dom-parcel/npm/server.browser.js",
+        "packages/react-server-dom-parcel/npm/server.edge.js",
+        "packages/react-server-dom-parcel/npm/server.js",
+        "packages/react-server-dom-parcel/npm/server.node.js",
+        "packages/react-server-dom-parcel/npm/static.browser.js",
+        "packages/react-server-dom-parcel/npm/static.edge.js",
+        "packages/react-server-dom-parcel/npm/static.js",
+        "packages/react-server-dom-parcel/npm/static.node.js",
+        "packages/react-server-dom-parcel/server.browser.js",
+        "packages/react-server-dom-parcel/server.edge.js",
+        "packages/react-server-dom-parcel/server.js",
+        "packages/react-server-dom-parcel/server.node.js",
+        "packages/react-server-dom-parcel/static.browser.js",
+        "packages/react-server-dom-parcel/static.edge.js",
+        "packages/react-server-dom-parcel/static.js",
+        "packages/react-server-dom-parcel/static.node.js"
+      ],
+      "rollupEntries": [
+        "react-server-dom-parcel/src/client/react-flight-dom-client.browser",
+        "react-server-dom-parcel/src/client/react-flight-dom-client.edge",
+        "react-server-dom-parcel/src/client/react-flight-dom-client.node",
+        "react-server-dom-parcel/src/server/react-flight-dom-server.browser",
+        "react-server-dom-parcel/src/server/react-flight-dom-server.edge",
+        "react-server-dom-parcel/src/server/react-flight-dom-server.node"
+      ]
+    },
+    {
+      "dir": "packages/react-server-dom-turbopack",
+      "name": "react-server-dom-turbopack",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./index.js",
+        "./client": {
+          "workerd": "./client.edge.js",
+          "deno": "./client.edge.js",
+          "worker": "./client.edge.js",
+          "node": "./client.node.js",
+          "edge-light": "./client.edge.js",
+          "browser": "./client.browser.js",
+          "default": "./client.browser.js"
+        },
+        "./client.browser": "./client.browser.js",
+        "./client.edge": "./client.edge.js",
+        "./client.node": "./client.node.js",
+        "./server": {
+          "react-server": {
+            "workerd": "./server.edge.js",
+            "deno": "./server.browser.js",
+            "node": "./server.node.js",
+            "edge-light": "./server.edge.js",
+            "browser": "./server.browser.js"
+          },
+          "default": "./server.js"
+        },
+        "./server.browser": "./server.browser.js",
+        "./server.edge": "./server.edge.js",
+        "./server.node": "./server.node.js",
+        "./static": {
+          "react-server": {
+            "workerd": "./static.edge.js",
+            "deno": "./static.browser.js",
+            "node": "./static.node.js",
+            "edge-light": "./static.edge.js",
+            "browser": "./static.browser.js"
+          },
+          "default": "./static.js"
+        },
+        "./static.browser": "./static.browser.js",
+        "./static.edge": "./static.edge.js",
+        "./static.node": "./static.node.js",
+        "./src/*": "./src/*.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "client.js",
+        "client.browser.js",
+        "client.edge.js",
+        "client.node.js",
+        "server.js",
+        "server.browser.js",
+        "server.edge.js",
+        "server.node.js",
+        "static.js",
+        "static.browser.js",
+        "static.edge.js",
+        "static.node.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-server-dom-turbopack/client.browser.js",
+        "packages/react-server-dom-turbopack/client.edge.js",
+        "packages/react-server-dom-turbopack/client.js",
+        "packages/react-server-dom-turbopack/client.node.js",
+        "packages/react-server-dom-turbopack/index.js",
+        "packages/react-server-dom-turbopack/npm/client.browser.js",
+        "packages/react-server-dom-turbopack/npm/client.edge.js",
+        "packages/react-server-dom-turbopack/npm/client.js",
+        "packages/react-server-dom-turbopack/npm/client.node.js",
+        "packages/react-server-dom-turbopack/npm/index.js",
+        "packages/react-server-dom-turbopack/npm/server.browser.js",
+        "packages/react-server-dom-turbopack/npm/server.edge.js",
+        "packages/react-server-dom-turbopack/npm/server.js",
+        "packages/react-server-dom-turbopack/npm/server.node.js",
+        "packages/react-server-dom-turbopack/npm/static.browser.js",
+        "packages/react-server-dom-turbopack/npm/static.edge.js",
+        "packages/react-server-dom-turbopack/npm/static.js",
+        "packages/react-server-dom-turbopack/npm/static.node.js",
+        "packages/react-server-dom-turbopack/server.browser.js",
+        "packages/react-server-dom-turbopack/server.edge.js",
+        "packages/react-server-dom-turbopack/server.js",
+        "packages/react-server-dom-turbopack/server.node.js",
+        "packages/react-server-dom-turbopack/static.browser.js",
+        "packages/react-server-dom-turbopack/static.edge.js",
+        "packages/react-server-dom-turbopack/static.js",
+        "packages/react-server-dom-turbopack/static.node.js"
+      ],
+      "rollupEntries": [
+        "react-server-dom-turbopack/src/client/react-flight-dom-client.edge",
+        "react-server-dom-turbopack/src/client/react-flight-dom-client.node",
+        "react-server-dom-turbopack/src/server/react-flight-dom-server.edge",
+        "react-server-dom-turbopack/src/server/react-flight-dom-server.node"
+      ]
+    },
+    {
+      "dir": "packages/react-server-dom-unbundled",
+      "name": "react-server-dom-unbundled",
+      "private": true,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./index.js",
+        "./client": "./client.js",
+        "./server": {
+          "react-server": "./server.node.js",
+          "default": "./server.js"
+        },
+        "./server.node": "./server.node.js",
+        "./static": {
+          "react-server": "./static.node.js",
+          "default": "./static.js"
+        },
+        "./static.node": "./static.node.js",
+        "./node-loader": "./esm/react-server-dom-unbundled-node-loader.production.js",
+        "./node-register": "./node-register.js",
+        "./src/*": "./src/*.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "client.js",
+        "server.js",
+        "server.node.js",
+        "static.js",
+        "static.node.js",
+        "node-register.js",
+        "cjs/",
+        "esm/"
+      ],
+      "sourceEntries": [
+        "packages/react-server-dom-unbundled/client.js",
+        "packages/react-server-dom-unbundled/index.js",
+        "packages/react-server-dom-unbundled/node-register.js",
+        "packages/react-server-dom-unbundled/npm/client.js",
+        "packages/react-server-dom-unbundled/npm/index.js",
+        "packages/react-server-dom-unbundled/npm/node-register.js",
+        "packages/react-server-dom-unbundled/npm/server.js",
+        "packages/react-server-dom-unbundled/npm/server.node.js",
+        "packages/react-server-dom-unbundled/npm/static.js",
+        "packages/react-server-dom-unbundled/npm/static.node.js",
+        "packages/react-server-dom-unbundled/server.js",
+        "packages/react-server-dom-unbundled/server.node.js",
+        "packages/react-server-dom-unbundled/static.js",
+        "packages/react-server-dom-unbundled/static.node.js"
+      ],
+      "rollupEntries": [
+        "react-server-dom-unbundled/node-loader",
+        "react-server-dom-unbundled/src/ReactFlightUnbundledNodeRegister",
+        "react-server-dom-unbundled/src/client/react-flight-dom-client.node",
+        "react-server-dom-unbundled/src/server/react-flight-dom-server.node"
+      ]
+    },
+    {
+      "dir": "packages/react-server-dom-webpack",
+      "name": "react-server-dom-webpack",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./index.js",
+        "./plugin": "./plugin.js",
+        "./client": {
+          "workerd": "./client.edge.js",
+          "deno": "./client.edge.js",
+          "worker": "./client.edge.js",
+          "node": "./client.node.js",
+          "edge-light": "./client.edge.js",
+          "browser": "./client.browser.js",
+          "default": "./client.browser.js"
+        },
+        "./client.browser": "./client.browser.js",
+        "./client.edge": "./client.edge.js",
+        "./client.node": "./client.node.js",
+        "./server": {
+          "react-server": {
+            "workerd": "./server.edge.js",
+            "deno": "./server.browser.js",
+            "node": "./server.node.js",
+            "edge-light": "./server.edge.js",
+            "browser": "./server.browser.js"
+          },
+          "default": "./server.js"
+        },
+        "./server.browser": "./server.browser.js",
+        "./server.edge": "./server.edge.js",
+        "./server.node": "./server.node.js",
+        "./static": {
+          "react-server": {
+            "workerd": "./static.edge.js",
+            "deno": "./static.browser.js",
+            "node": "./static.node.js",
+            "edge-light": "./static.edge.js",
+            "browser": "./static.browser.js"
+          },
+          "default": "./static.js"
+        },
+        "./static.browser": "./static.browser.js",
+        "./static.edge": "./static.edge.js",
+        "./static.node": "./static.node.js",
+        "./node-loader": "./esm/react-server-dom-webpack-node-loader.production.js",
+        "./node-register": "./node-register.js",
+        "./src/*": "./src/*.js",
+        "./package.json": "./package.json"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "plugin.js",
+        "client.js",
+        "client.browser.js",
+        "client.edge.js",
+        "client.node.js",
+        "server.js",
+        "server.browser.js",
+        "server.edge.js",
+        "server.node.js",
+        "static.js",
+        "static.browser.js",
+        "static.edge.js",
+        "static.node.js",
+        "node-register.js",
+        "cjs/",
+        "esm/"
+      ],
+      "sourceEntries": [
+        "packages/react-server-dom-webpack/client.browser.js",
+        "packages/react-server-dom-webpack/client.edge.js",
+        "packages/react-server-dom-webpack/client.js",
+        "packages/react-server-dom-webpack/client.node.js",
+        "packages/react-server-dom-webpack/index.js",
+        "packages/react-server-dom-webpack/node-register.js",
+        "packages/react-server-dom-webpack/npm/client.browser.js",
+        "packages/react-server-dom-webpack/npm/client.edge.js",
+        "packages/react-server-dom-webpack/npm/client.js",
+        "packages/react-server-dom-webpack/npm/client.node.js",
+        "packages/react-server-dom-webpack/npm/client.node.unbundled.js",
+        "packages/react-server-dom-webpack/npm/index.js",
+        "packages/react-server-dom-webpack/npm/node-register.js",
+        "packages/react-server-dom-webpack/npm/plugin.js",
+        "packages/react-server-dom-webpack/npm/server.browser.js",
+        "packages/react-server-dom-webpack/npm/server.edge.js",
+        "packages/react-server-dom-webpack/npm/server.js",
+        "packages/react-server-dom-webpack/npm/server.node.js",
+        "packages/react-server-dom-webpack/npm/server.node.unbundled.js",
+        "packages/react-server-dom-webpack/npm/static.browser.js",
+        "packages/react-server-dom-webpack/npm/static.edge.js",
+        "packages/react-server-dom-webpack/npm/static.js",
+        "packages/react-server-dom-webpack/npm/static.node.js",
+        "packages/react-server-dom-webpack/npm/static.node.unbundled.js",
+        "packages/react-server-dom-webpack/plugin.js",
+        "packages/react-server-dom-webpack/server.browser.js",
+        "packages/react-server-dom-webpack/server.edge.js",
+        "packages/react-server-dom-webpack/server.js",
+        "packages/react-server-dom-webpack/server.node.js",
+        "packages/react-server-dom-webpack/static.browser.js",
+        "packages/react-server-dom-webpack/static.edge.js",
+        "packages/react-server-dom-webpack/static.js",
+        "packages/react-server-dom-webpack/static.node.js"
+      ],
+      "rollupEntries": [
+        "react-server-dom-webpack/node-loader",
+        "react-server-dom-webpack/plugin",
+        "react-server-dom-webpack/src/ReactFlightWebpackNodeRegister",
+        "react-server-dom-webpack/src/client/react-flight-dom-client.edge",
+        "react-server-dom-webpack/src/client/react-flight-dom-client.node",
+        "react-server-dom-webpack/src/server/react-flight-dom-server.edge",
+        "react-server-dom-webpack/src/server/react-flight-dom-server.node"
+      ]
+    },
+    {
+      "dir": "packages/react-server",
+      "name": "react-server",
+      "private": true,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "flight.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-server/flight.js",
+        "packages/react-server/index.js",
+        "packages/react-server/npm/flight.js",
+        "packages/react-server/npm/index.js"
+      ],
+      "rollupEntries": [
+        "react-server",
+        "react-server/flight"
+      ]
+    },
+    {
+      "dir": "packages/react-suspense-test-utils",
+      "name": "react-suspense-test-utils",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-suspense-test-utils/index.js",
+        "packages/react-suspense-test-utils/npm/index.js"
+      ],
+      "rollupEntries": [
+        "react-suspense-test-utils"
+      ]
+    },
+    {
+      "dir": "packages/react-test-renderer",
+      "name": "react-test-renderer",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "shallow.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/react-test-renderer/index.js",
+        "packages/react-test-renderer/npm/index.js",
+        "packages/react-test-renderer/npm/shallow.js",
+        "packages/react-test-renderer/shallow.js"
+      ],
+      "rollupEntries": [
+        "react-test-renderer"
+      ]
+    },
+    {
+      "dir": "packages/react",
+      "name": "react",
+      "private": false,
+      "main": "index.js",
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": {
+          "react-server": "./react.react-server.js",
+          "default": "./index.js"
+        },
+        "./package.json": "./package.json",
+        "./jsx-runtime": {
+          "react-server": "./jsx-runtime.react-server.js",
+          "default": "./jsx-runtime.js"
+        },
+        "./jsx-dev-runtime": {
+          "react-server": "./jsx-dev-runtime.react-server.js",
+          "default": "./jsx-dev-runtime.js"
+        },
+        "./compiler-runtime": {
+          "react-server": "./compiler-runtime.js",
+          "default": "./compiler-runtime.js"
+        },
+        "./src/*": "./src/*"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/",
+        "compiler-runtime.js",
+        "jsx-runtime.js",
+        "jsx-runtime.react-server.js",
+        "jsx-dev-runtime.js",
+        "jsx-dev-runtime.react-server.js",
+        "react.react-server.js"
+      ],
+      "sourceEntries": [
+        "packages/react/compiler-runtime.js",
+        "packages/react/index.development.js",
+        "packages/react/index.experimental.development.js",
+        "packages/react/index.experimental.js",
+        "packages/react/index.fb.js",
+        "packages/react/index.js",
+        "packages/react/index.stable.development.js",
+        "packages/react/index.stable.js",
+        "packages/react/jsx-dev-runtime.js",
+        "packages/react/jsx-dev-runtime.react-server.js",
+        "packages/react/jsx-runtime.js",
+        "packages/react/jsx-runtime.react-server.js",
+        "packages/react/npm/compiler-runtime.js",
+        "packages/react/npm/index.js",
+        "packages/react/npm/jsx-dev-runtime.js",
+        "packages/react/npm/jsx-dev-runtime.react-server.js",
+        "packages/react/npm/jsx-runtime.js",
+        "packages/react/npm/jsx-runtime.react-server.js",
+        "packages/react/npm/react.react-server.js",
+        "packages/react/npm/unstable-cache.js",
+        "packages/react/react.react-server.js"
+      ],
+      "rollupEntries": [
+        "react",
+        "react/compiler-runtime",
+        "react/jsx-dev-runtime",
+        "react/jsx-runtime",
+        "react/src/ReactServer.js",
+        "react/src/jsx/ReactJSXServer.js"
+      ]
+    },
+    {
+      "dir": "packages/scheduler",
+      "name": "scheduler",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "index.native.js",
+        "unstable_mock.js",
+        "unstable_post_task.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/scheduler/index.js",
+        "packages/scheduler/index.native.js",
+        "packages/scheduler/npm/index.js",
+        "packages/scheduler/npm/index.native.js",
+        "packages/scheduler/npm/unstable_mock.js",
+        "packages/scheduler/npm/unstable_post_task.js",
+        "packages/scheduler/unstable_mock.js",
+        "packages/scheduler/unstable_post_task.js"
+      ],
+      "rollupEntries": [
+        "scheduler",
+        "scheduler/index.native",
+        "scheduler/unstable_mock",
+        "scheduler/unstable_post_task"
+      ]
+    },
+    {
+      "dir": "packages/shared",
+      "name": "shared",
+      "private": true,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": null,
+      "sourceEntries": [
+        "packages/shared/CheckStringCoercion.js",
+        "packages/shared/ConsolePatchingDev.js",
+        "packages/shared/DefaultPrepareStackTrace.js",
+        "packages/shared/DefaultPrepareStackTraceV8.js",
+        "packages/shared/ExecutionEnvironment.js",
+        "packages/shared/ReactComponentInfoStack.js",
+        "packages/shared/ReactComponentStackFrame.js",
+        "packages/shared/ReactDOMFragmentRefShared.js",
+        "packages/shared/ReactDOMSharedInternals.js",
+        "packages/shared/ReactElementType.js",
+        "packages/shared/ReactFeatureFlags.js",
+        "packages/shared/ReactFlightPropertyAccess.js",
+        "packages/shared/ReactFlightTee.js",
+        "packages/shared/ReactIODescription.js",
+        "packages/shared/ReactInstanceMap.js",
+        "packages/shared/ReactOwnerStackFrames.js",
+        "packages/shared/ReactOwnerStackReset.js",
+        "packages/shared/ReactPerformanceTrackProperties.js",
+        "packages/shared/ReactRecoverable.js",
+        "packages/shared/ReactSerializationErrors.js",
+        "packages/shared/ReactSharedInternals.js",
+        "packages/shared/ReactSymbols.js",
+        "packages/shared/ReactTypes.js",
+        "packages/shared/ReactVersion.js",
+        "packages/shared/assign.js",
+        "packages/shared/binaryToComparableString.js",
+        "packages/shared/enqueueTask.js",
+        "packages/shared/formatProdErrorMessage.js",
+        "packages/shared/getComponentNameFromType.js",
+        "packages/shared/getPrototypeOf.js",
+        "packages/shared/hasOwnProperty.js",
+        "packages/shared/isArray.js",
+        "packages/shared/noop.js",
+        "packages/shared/normalizeConsoleFormat.js",
+        "packages/shared/objectIs.js",
+        "packages/shared/reportGlobalError.js",
+        "packages/shared/shallowEqual.js"
+      ],
+      "rollupEntries": []
+    },
+    {
+      "dir": "packages/use-subscription",
+      "name": "use-subscription",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": null,
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/use-subscription/index.js",
+        "packages/use-subscription/npm/index.js"
+      ],
+      "rollupEntries": [
+        "use-subscription"
+      ]
+    },
+    {
+      "dir": "packages/use-sync-external-store",
+      "name": "use-sync-external-store",
+      "private": false,
+      "main": null,
+      "module": null,
+      "types": null,
+      "browser": null,
+      "bin": null,
+      "exports": {
+        ".": "./index.js",
+        "./with-selector": "./with-selector.js",
+        "./with-selector.js": "./with-selector.js",
+        "./shim": {
+          "react-native": "./shim/index.native.js",
+          "default": "./shim/index.js"
+        },
+        "./shim/index.js": "./shim/index.js",
+        "./shim/index.native": "./shim/index.native.js",
+        "./shim/index.native.js": "./shim/index.native.js",
+        "./shim/with-selector": "./shim/with-selector.js",
+        "./shim/with-selector.js": "./shim/with-selector.js",
+        "./package.json": "./package.json",
+        "./src/*": "./src/*.js"
+      },
+      "files": [
+        "LICENSE",
+        "README.md",
+        "index.js",
+        "index.native.js",
+        "with-selector.js",
+        "with-selector.native.js",
+        "shim/",
+        "cjs/"
+      ],
+      "sourceEntries": [
+        "packages/use-sync-external-store/index.js",
+        "packages/use-sync-external-store/npm/index.js",
+        "packages/use-sync-external-store/npm/with-selector.js",
+        "packages/use-sync-external-store/with-selector.js"
+      ],
+      "rollupEntries": [
+        "use-sync-external-store",
+        "use-sync-external-store/shim",
+        "use-sync-external-store/shim/index.native",
+        "use-sync-external-store/shim/with-selector",
+        "use-sync-external-store/with-selector"
+      ]
+    }
+  ]
+}

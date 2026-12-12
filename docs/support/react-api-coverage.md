@@ -44,10 +44,10 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache lifetime and cancellation signal behavior remain open. | [R-122](rulings.md#r-122) |
 | `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 | Modeled Promise captures declare the owner edge and deliver the captured total. Other ledger kinds and inputs remain open. | [R-123](rulings.md#r-123) |
 | `captureOwnerStack` | C, F, D, SD, TD, S, FB, FS | — | Development owner-stack capture belongs to Plan 14. | [R-124](rulings.md#r-124) |
-| `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cloned element props, key, ref and child replacement remain open. | [R-122](rulings.md#r-122) |
+| `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b2 | Ordinary prop, key, children and ref overrides on a single element. | [R-147](rulings.md#r-147) |
 | `createBitLedger` | SD, SP | 0112#b15 | One-bit-ledger capture across the modeled task reuse. General construction and aggregation remain open. | [R-123](rulings.md#r-123) |
 | `createContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-123](rulings.md#r-123) |
-| `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element construction from type, config and children remains open. | [R-122](rulings.md#r-122) |
+| `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b1 | Key and child precedence in ordinary element records. Default props and other input shapes remain open. | [R-147](rulings.md#r-147) |
 | `createMaskLedger` | SD, SP | — | Mask aggregation remains open. | [R-122](rulings.md#r-122) |
 | `createMaxLedger` | SD, SP | — | Maximum aggregation remains open. | [R-122](rulings.md#r-122) |
 | `createMinLedger` | SD, SP | — | Minimum aggregation remains open. | [R-122](rulings.md#r-122) |
@@ -58,10 +58,10 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `experimental_useEffectEvent` | FB | 0318#b1 0318#b2 0318#b3 | FB alias of the checked client Effect Event entry. Runtime evidence is from the OSS build. | [R-137](rulings.md#r-137) |
 | `experimental_useOptimistic` | D, P | 0021#b3 | Alias shares optimistic rebase. Development warning remains open. | [R-123](rulings.md#r-123) |
 | `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 | Ref attachment seam. Ref forwarding invocation and wrapper semantics remain open. | [R-123](rulings.md#r-123) |
-| `isValidElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Element identity and validity predicate semantics remain open. | [R-122](rulings.md#r-122) |
-| `jsx` | FB | — | FB JSX element construction remains open. | [R-122](rulings.md#r-122) |
-| `jsxDEV` | FB | — | FB JSX development validation and diagnostics remain open. | [R-122](rulings.md#r-122) |
-| `jsxs` | FB | — | FB JSX element construction for static children remains open. | [R-122](rulings.md#r-122) |
+| `isValidElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b3 | Constructor brand versus a plain lookalike. | [R-147](rulings.md#r-147) |
+| `jsx` | FB | 0326#b1 | Client runtime key precedence replay. FB alias inventory is source-only. | [R-147](rulings.md#r-147) |
+| `jsxDEV` | FB | 0326#b1 | Client development entry replay. FB alias inventory is source-only. | [R-147](rulings.md#r-147) |
+| `jsxs` | FB | 0326#b1 | Client static child is observed through the runtime. FB alias inventory is source-only. | [R-147](rulings.md#r-147) |
 | `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 | Suspense wait/reveal seam. Loader caching, resolution, rejection and wrapper shape remain open. | [R-123](rulings.md#r-123) |
 | `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b2 | Shallow/custom comparator, ref and selected state work in ordinary render pairs. | [R-136](rulings.md#r-136) |
 | `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics belong to Plan 14. | [R-122](rulings.md#r-122) |

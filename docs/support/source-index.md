@@ -1106,3 +1106,11 @@
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:3894@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L3894)
 
 - `Source packages/react/src/ReactChildren.js:202@f732f2ad70f3` — [Pinned React source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactChildren.js#L202)
+
+- `Source packages/react/src/jsx/ReactJSXElement.js:291@f732f2ad70f3` — [Element record source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/jsx/ReactJSXElement.js#L291)
+
+- `Source packages/react/src/jsx/ReactJSXElement.js:610@f732f2ad70f3` — [Element record source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/jsx/ReactJSXElement.js#L610)
+
+- `Source packages/react/src/jsx/ReactJSXElement.js:770@f732f2ad70f3` — [Element record source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/jsx/ReactJSXElement.js#L770)
+
+- `Source packages/react/src/jsx/ReactJSXElement.js:897@f732f2ad70f3` — [Element record source](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/jsx/ReactJSXElement.js#L897)

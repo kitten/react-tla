@@ -80,6 +80,11 @@ tree/l0/effects/EffectsContract.tla#PassiveNotInLayout	0016#b5	tree/l0/effects/E
 tree/l0/effects/EffectsRefinement.tla#RefinesEffectsContract	0016#b3	tree/l0/effects/EffectsRefinement.cfg	tree/l0/effects/EffectsRefinement.cfg		R-127
 tree/l0/effects/TraceEffects.tla#WellTyped	0016#b6	tree/l0/effects/TraceEffects.trace.cfg	tree/l0/effects/TraceEffects.trace.cfg		R-129
 tree/l0/effects/TraceEffects.tla#NeverAccepted	0016#b6	tree/l0/effects/TraceEffects.trace.cfg	tree/l0/effects/TraceEffects.trace.cfg		R-129
+tree/l0/element-record/ElementRecord.tla#Construction	0326#b1	tree/l0/element-record/ElementRecord.alt.cfg, tree/l0/element-record/ElementRecord.cfg	tree/l0/element-record/ElementRecord.alt.cfg, tree/l0/element-record/ElementRecord.cfg		R-147
+tree/l0/element-record/ElementRecord.tla#Cloning	0326#b2	tree/l0/element-record/ElementRecord.alt.cfg, tree/l0/element-record/ElementRecord.cfg	tree/l0/element-record/ElementRecord.alt.cfg, tree/l0/element-record/ElementRecord.cfg		R-147
+tree/l0/element-record/ElementRecord.tla#Brand	0326#b3	tree/l0/element-record/ElementRecord.alt.cfg, tree/l0/element-record/ElementRecord.cfg	tree/l0/element-record/ElementRecord.alt.cfg, tree/l0/element-record/ElementRecord.cfg		R-147
+tree/l0/element-record/ElementRecordCaller.tla#CallerProgress	0326#b4	tree/l0/element-record/ElementRecordCaller.cfg	tree/l0/element-record/ElementRecordCaller.cfg		R-147
+tree/l0/element-record/ElementRecordCaller.tla#CallerFields	0326#b4	tree/l0/element-record/ElementRecordCaller.cfg	tree/l0/element-record/ElementRecordCaller.cfg		R-147
 tree/l0/error-boundaries/ErrorBoundaries.tla#NearestCapture	0023#b4	tree/l0/error-boundaries/ErrorBoundaries.cfg	tree/l0/error-boundaries/ErrorBoundaries.cfg		R-127
 tree/l0/error-boundaries/ErrorBoundaries.tla#RetryFromStart	0023#b5	tree/l0/error-boundaries/ErrorBoundaries.cfg	tree/l0/error-boundaries/ErrorBoundaries.cfg		R-127
 tree/l0/error-boundaries/ErrorBoundaries.tla#RetryBeforePublication	0023#b5	tree/l0/error-boundaries/ErrorBoundaries.cfg	tree/l0/error-boundaries/ErrorBoundaries.cfg		R-127
