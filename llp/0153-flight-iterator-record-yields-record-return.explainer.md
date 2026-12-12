@@ -33,20 +33,15 @@ apart. B6 states a finite checked link from a block and flush model
 with a client to a certificate model. B7 gives demand, service and
 completion. B8 gives the empty predecessor, erasure and delay. B11
 checks a split consumer, whose calls and resolve handlers are separate
-steps, against a split certificate. B12 proves the safety invariants of
-that certificate by induction for every admitted profile, and checks
-one step from arbitrary invariant states at fixed profiles. B13 proves
-by induction that the concrete split model maps to that certificate,
-for every admitted profile. B14 proves the liveness of the split
-certificate and of the concrete split model under stated fairness, for
-every admitted profile, and shows that full demand needs
+steps, against a split certificate. B12 gives a prose induction for
+the safety invariants of the split certificate and checks one step from arbitrary invariant
+states at fixed profiles. B13 gives a prose induction for the mapping
+from the concrete split model. B14 argues for liveness of both split
+models under stated fairness and explains why full demand needs
 `Want = NItems + 1`.
 
-The proof holds for every finite number of items, record fields and
-return fields under the bounds of B1. The models check fixed sizes
-only. This LLP advances Q62 coverage for this family only. The Q62
-coverage requirement is still unmet. This LLP gives no qualified pass
-and no Q60 cutoff.
+B9 distinguishes the prose induction over finite sizes from the
+recorded model-checking profiles. Q62 remains unmet.
 
 ## Behaviour
 
@@ -472,10 +467,14 @@ timing of hint dispatches, not the regular word.
 
 ### B9: Proof and finite regressions
 
-Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1`,
-`pi ≥ 1`, `m ≥ 0` and `p ≥ 0`, under the bounds and premises of B1. The
-induction of LLP 0151 B3 and B4, with the done job of B3, is the
-argument. The models do not supply it.
+Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1`,
+`pi ≥ 1`, `m ≥ 0` and `p ≥ 0`, under the bounds and premises of B1. The argument uses the producer and decoder
+induction of LLP 0151 B3 and B4, extended with the done job of B3
+in this LLP.
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the tree cfgs of two models:
 
@@ -651,8 +650,8 @@ the mapping of B6. `SCall` maps to `SDemand` or `SDemandDone`, and
 the first `then` call. Each other concrete step
 maps as in B6, and a step that changes no mapped variable is a stutter.
 `QSRefines` is the refinement. The five `QSM` invariants are the
-certificate invariants under the mapping. B13 proves `QSRefines` for
-every admitted profile. The runs of this section are finite.
+certificate invariants under the mapping. B13 gives a prose argument for `QSRefines` across
+the admitted profiles. The runs of this section are finite.
 
 **Readiness and identity.** In every order of calls, rows and
 attachments: a written record cell with a resolve listener is
@@ -715,7 +714,7 @@ two records with a text between (`Want = 4`), and the concrete
 completion properties `QSMTerminates`, `QSMFair`, `QSMDrained` and
 `QSMTransport`, with controls. These run only in that script. B12
 proves the five split invariants and `SListenerLaw` for every admitted
-profile, and B13 proves `QSRefines`.
+profile, and B13 gives a prose argument for `QSRefines`.
 
 **Limits.** As in B9. A listener is a flag. Callback delivery and
 listener order are not modelled. Calls past `M + 1` are not modelled
@@ -731,6 +730,9 @@ the completion properties of the two split models.
 
 TLA tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla#SInd
 TLA tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla#SIndListenerLaw
+
+The general B12–B14 arguments are prose evidence under Q67–Q69.
+The checks cover the profiles each section lists.
 
 **Claim.** Fix an admitted profile: any `NItems ≥ 1`, `Recs`, `RetP`
 and `RetText` that meet the `ASSUME` clauses of `FlightYieldJobs` and
@@ -903,7 +905,7 @@ section runs them on the text profile of LLP 0154.
 
 **Limits.** The induction covers only the certificate. B13 carries its
 safety invariants to the concrete `SplitSpec`. It says nothing about
-`STerminates`, `SDrained` or other liveness. B14 proves these. It covers no
+`STerminates`, `SDrained` or other liveness. B14 gives a prose argument for these. B13 covers no
 call past `M + 1` and no repeated, aliased, nested or cyclic record,
 and it does not model callback delivery. It gives no Q60 cutoff: it
 does not claim that a check at one size represents another size.
@@ -1107,7 +1109,7 @@ iteration.
 `QSMFair`, `QSMDrained` or `QSMTransport`. These need a premise that is
 not proved: for each certificate action with a fairness obligation,
 when that action stays enabled on the image, some concrete step under
-`Service`, `SCallsC` or `SHandlersC` eventually maps to it. B14 proves
+`Service`, `SCallsC` or `SHandlersC` eventually maps to it. B14 gives a prose argument for
 them without that premise, by eventual disablement on the image. B13
 relates two models. It does not relate the concrete
 model to the production client or server, which is the prose of B4,
@@ -1460,7 +1462,7 @@ consumer, and maps to `FlightRecordReturnCertificate` (B6).
 `FlightRecordReturnSplitCertificate` and `FlightRecordReturnSplitDemand`
 are the split consumer of B11. All four omit
 the text, `r`, the byte content of the rows and the dispatcher. B9 lists
-the profiles, witnesses, controls and faults. The proof is B2–B8. The
+the profiles, witnesses, controls and faults. B2–B8 give the prose argument. The
 modules of LLPs 0151 and 0152 are unchanged. The four modules have the
 constant `RetText`, which is `FALSE` in this LLP and `TRUE` in
 LLP 0154. `FlightRecordReturnSplitInduction` extends the split
@@ -1483,7 +1485,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 
 ## Verification and completion
 
-1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
+1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0146, 0147, 0148, 0149, 0151 and 0152. B12 for the
    safety invariants of the split certificate. B13 for `QSRefines`. B14
    for the liveness of the split certificate and of the concrete split

@@ -1,8 +1,8 @@
 ---------------------- MODULE FlightObservationService ----------------------
 \* LLP 0141: normal service of registrations on one retained iterator cell
 \* of the pinned production client. Every callback returns. The cell is
-\* never halted or blocked. The proof for every finite program is LLP 0141
-\* B8. These profiles are regressions at fixed sizes, not the proof.
+\* never halted or blocked. LLP 0141 B3-B8 derive the general service
+\* argument in prose. Under Q67-Q69 these checks cover fixed profiles.
 EXTENDS Naturals, Sequences
 
 CONSTANTS

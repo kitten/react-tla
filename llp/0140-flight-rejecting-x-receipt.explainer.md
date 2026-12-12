@@ -6,18 +6,23 @@
 
 ## Intent and status
 
-[LLP 0139](0139-flight-rejecting-x-induction.explainer.md) proves the
-client law of the abstract `FlightRejectingXFlush` model for every
-finite size. It is safety only. It does not show that the producer,
+[LLP 0139](0139-flight-rejecting-x-induction.explainer.md) gives a
+prose induction for the client law of the abstract
+`FlightRejectingXFlush` model at finite sizes. It is safety only. It does not show that the producer,
 the flush and the client ever finish, or that a pending cell ever
 settles.
 
-This LLP proves complete receipt for the same abstract model, for
-every finite size. The premises are weak fairness of the producer,
+B3–B5 argue for complete receipt at finite sizes in the same abstract
+model. The premises are weak fairness of the producer,
 flush and dispatch steps. Reader calls are demand and have no
-fairness. The proof is a decreasing work measure. Composed with
+fairness. The prose argument uses a decreasing work measure. Composed with
 LLP 0139, every call site that a reader has issued reaches a settled
 outcome and keeps it.
+
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
 
 The result is abstract. It maps each fairness premise to a concrete
 service premise (B6). It names one concrete framing exception, a final
@@ -60,10 +65,10 @@ Prose-only. The parts of the result have different status:
 
 | Part | Status | Basis |
 |---|---|---|
-| Work measure (B3) | Proved for every finite size | Case analysis over the steps |
-| Complete receipt under `FairSpec` (B4) | Proved for every finite size | B3 and weak fairness |
-| Receipt up to a final owed item under `ExceptionSpec` (B4) | Proved for every finite size | B3 and weak fairness |
-| Settled call sites (B5) | Proved for every finite size | B4 and LLP 0139 B3–B5 |
+| Work measure (B3) | Prose argument for finite sizes | Case analysis over the steps |
+| Complete receipt under `FairSpec` (B4) | Prose argument for finite sizes | B3 and weak fairness |
+| Receipt up to a final owed item under `ExceptionSpec` (B4) | Prose argument for finite sizes | B3 and weak fairness |
+| Settled call sites (B5) | Prose argument for finite sizes | B4 and LLP 0139 B3–B5 |
 | Each fairness premise for the pinned run (B6) | A premise, with the concrete basis named | Source, host premises and LLP 0135, LLP 0100 |
 | Dispatch of a final empty owed item | Open | LLP 0136 B5 |
 | A listener observes a settled cell | Not proved here | [LLP 0141](0141-flight-observation-service.explainer.md) B10 proves it under its callback and host premises |
@@ -208,9 +213,8 @@ case. With no owed item, E is the last row and every empty item has E
 as a later nonempty successor (LLP 0136 B5), so the exception does not
 arise.
 
-**Host reachability.** The proof holds for every abstract behaviour,
-so it holds for each concrete run whose steps refine the model and
-whose host meets the premises above. It does not say which runs exist.
+**Host reachability.** The prose argument applies to concrete runs whose steps refine the
+model and whose host meets the premises above. It does not say which runs exist.
 The model admits a stop on X or on the root, which LLP 0137 B4
 excludes, so its behaviours over-approximate the concrete ones. A host
 that stops writing and never emits `drain` fails host premise 2. That
@@ -219,7 +223,7 @@ of an owed count is shown only for the LLP 0138 author.
 
 ### B7: Limits
 
-Prose-only. This LLP proves receipt and settlement for every finite
+Prose-only. B3–B5 give a prose argument for receipt and settlement for finite
 `N`, `DA` and `DB` with the two readers of the model. It is not a Q60
 reduction: it maps no violating legal completing pair to a checked
 bound and claims no convergence verdict. The TLC profiles are
@@ -278,8 +282,8 @@ The script also runs `ExceptionSpec` on main and alt, and a
 no-service control with no fairness. In that control a reader can
 reserve a cell that never settles.
 
-The profiles do not check that the measure argument holds for every
-size. The proof is B3–B5. Each property has a mutant: a produce weight
+The checks cover the recorded profiles. B3–B5 give the general
+measure argument in prose. Each property has a mutant: a produce weight
 that does not lower the measure, dispatch that stops at the latch,
 flush with no fairness, a boundary cell left pending at the latch and
 dispatch with no fairness.
@@ -292,8 +296,8 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Proof.** B3–B5 for every finite size. B6 with the cited lines.
-   No model run checks the proof.
+1. **Prose argument.** B3–B5 give the measure argument. B6 gives the
+   correspondence with the cited lines.
 2. **Regressions.**
 
    ```sh

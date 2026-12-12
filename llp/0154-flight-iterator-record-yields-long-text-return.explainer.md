@@ -28,11 +28,8 @@ flush model with a client to a certificate model. B7 gives demand,
 service and completion. B8 gives the empty predecessor, the hint
 projection and delay.
 
-The proof holds for every finite number of items and record fields
-under the bounds of B1. The models check fixed sizes only. This LLP
-advances Q62 coverage for this family only. The Q62 coverage
-requirement is still unmet. This LLP gives no qualified pass and no
-Q60 cutoff.
+B9 distinguishes the prose induction over finite sizes from the
+recorded model-checking profiles. Q62 remains unmet.
 
 ## Behaviour
 
@@ -397,10 +394,14 @@ timing of hint dispatches, not the regular word.
 
 ### B9: Proof and finite regressions
 
-Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1` and
-`pi ≥ 1`, under the bounds and premises of B1. The induction of LLP 0151
-B3 and B4, with the done job of B3, is the argument. The models do not
-supply it.
+Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1` and
+`pi ≥ 1`, under the bounds and premises of B1. The argument uses the producer and decoder
+induction of LLP 0151 B3 and B4, extended with the done job of B3
+in this LLP.
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the two alternate cfgs:
 
@@ -597,7 +598,7 @@ No new module. `FlightRecordReturnCertificate` and
 `RetText` and `RetP = 1` they model this done job (B6). The split
 modules of LLP 0153 B11 use the same constant. Both omit the
 text, `r`, the byte content of the rows and the dispatcher. B9 lists the
-profiles, witnesses, controls and faults. The proof is B2–B8.
+profiles, witnesses, controls and faults. B2–B8 give the prose argument.
 
 ## Rulings
 
@@ -614,7 +615,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 
 ## Verification and completion
 
-1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
+1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0146, 0148, 0151, 0152 and 0153.
 2. **Regressions.**
 

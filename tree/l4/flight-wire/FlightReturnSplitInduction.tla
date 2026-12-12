@@ -1,11 +1,10 @@
 ---------------------- MODULE FlightReturnSplitInduction ----------------------
 \* LLP 0152 B12: the strengthened invariant SInd of
-\* FlightReturnSplitCertificate. The proof that RInit and every SNext action
-\* keep SInd is the case analysis of LLP 0152 B12, for every admitted
-\* profile. This module only checks one step at fixed profiles: StepInit is
-\* the initial state and every state of a finite type domain that satisfies
-\* SInd, reachable or not, and StepNext takes one SNext step from it. A pass
-\* is a bounded check, not the proof and not a Q60 bound.
+\* FlightReturnSplitCertificate. LLP 0152 B12 gives a prose induction
+\* for RInit and SNext. Under Q67-Q69 this module checks one step at fixed
+\* profiles. StepInit is the initial state and every state of a finite
+\* type domain that satisfies SInd, reachable or not. StepNext takes one
+\* SNext step from it.
 EXTENDS FlightReturnSplitCertificate
 
 VARIABLE stepped \* FALSE before the one checked step, TRUE after it

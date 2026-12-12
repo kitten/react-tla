@@ -1,8 +1,8 @@
 ----------------------- MODULE FlightRejectingXReceipt -----------------------
 \* LLP 0140: complete receipt of FlightRejectingXFlush under producer, flush
-\* and dispatch fairness. Calls are demand and have no fairness. The proof
-\* for every finite size is the measure argument in LLP 0140 B3-B5. These
-\* profiles are regressions, not the proof and not a Q60 bound.
+\* and dispatch fairness. Calls are demand and have no fairness.
+\* LLP 0140 B3-B5 give a prose measure argument. Under Q67-Q69 these
+\* checks cover fixed profiles.
 EXTENDS FlightRejectingXFlush
 
 ASSUME Fault = "none"

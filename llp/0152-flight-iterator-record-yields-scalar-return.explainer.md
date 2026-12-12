@@ -26,16 +26,13 @@ with a client to a certificate model. B7 gives demand, service and
 completion. B8 gives the empty predecessor of the writer row, erasure
 and delay. B11 checks a split consumer, whose calls and resolve
 handlers are separate steps, against a split certificate, as LLP 0153
-B11 does for a record return. B12 proves the safety invariants of that
-certificate by induction for every admitted profile. B13 proves by
-induction that the concrete split model maps to it, for every admitted
-profile. B14 proves the liveness of both split models under stated
-fairness, for every admitted profile.
+B11 does for a record return. B12 gives a prose induction for the
+safety invariants of the split certificate. B13 gives a prose induction for the mapping from the
+concrete split model. B14 argues for liveness of both split models
+under stated fairness.
 
-The proof holds for every finite number of items and fields under the
-bounds of B1. The models check fixed sizes only. This LLP advances
-Q62 coverage for this family only. The Q62 coverage requirement is
-still unmet. This LLP gives no qualified pass and no Q60 cutoff.
+B9 distinguishes the prose induction over finite sizes from the
+recorded model-checking profiles. Q62 remains unmet.
 
 ## Behaviour
 
@@ -365,10 +362,15 @@ hint dispatches, not the regular word.
 
 ### B9: Proof and finite regressions
 
-Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1`,
+Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1`,
 `pi ≥ 1` and every `r` of Rscalar, under the bounds and premises of B1.
-The induction of LLP 0151 B3 and B4, with the done job of B3, is the
-argument. The models do not supply it.
+The argument uses the producer and decoder
+induction of LLP 0151 B3 and B4, extended with the done job of B3
+in this LLP.
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the tree cfgs of two models:
 
@@ -526,8 +528,8 @@ always have a listener, so `Absorb` and `SAbsorb` agree on them.
 `SCall` maps to `SDemand` or `SDemandDone`, and `SThen(c)` to
 `SAttach(c)` or `SAttachDone`. Each other step maps as in B6.
 `RSRefines` is the refinement. The five `RSM` invariants are the split
-invariants under the mapping. B13 proves `RSRefines` for every
-admitted profile.
+invariants under the mapping. B13 gives a prose argument for
+`RSRefines` across the admitted profiles.
 
 **Readiness and identity.** In every order of calls, rows and
 attachments: a written record cell with a resolve listener is
@@ -547,8 +549,8 @@ B17) makes no certificate object at the terminal cell.
 **Obligations.** As in LLP 0153 B11: transport, calls through ordinal
 `M + 1`, and a `then` on every called cell. `STerminates` is
 `RTerminates` of B7 under all three. `SDrained` is `RDrained` under the
-transport alone. B14 proves both, and the concrete properties, for
-every admitted profile.
+transport alone. B14 gives a prose argument for both properties and their concrete
+counterparts across the admitted profiles.
 
 **Checks.** `pnpm check` runs `FlightReturnSplitCertificate.cfg` on the
 tree profile of B9 (`U = 5`) with the five invariants, `SListenerLaw`
@@ -600,6 +602,9 @@ finite. B12, B13 and B14 give the proofs.
 
 TLA tree/l4/flight-wire/FlightReturnSplitInduction.tla#SInd
 TLA tree/l4/flight-wire/FlightReturnSplitInduction.tla#SIndListenerLaw
+
+The general B12–B14 arguments are prose evidence under Q67–Q69.
+The checks cover the profiles each section lists.
 
 **Claim.** Fix an admitted profile: any `NItems ≥ 1` and `Recs` that
 meet the `ASSUME` clauses of `FlightYieldJobs`. The consumer calls
@@ -982,7 +987,7 @@ with the done job, the writer chunk and the terminal readiness.
 the derived entries of LLP 0151, the writer row, `C`, a client and a
 consumer, and maps to `FlightReturnCertificate` (B6). Both omit the
 text, `r`, the byte content of the rows and the dispatcher. B9 lists
-the profiles, witnesses, controls and mutants. The proof is B2–B8.
+the profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 `FlightReturnSplitCertificate` and `FlightReturnSplitDemand` are the
 split consumer of B11. They extend the two models above, which do not
 change. `FlightReturnSplitInduction` extends the split certificate with
@@ -1005,7 +1010,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 
 ## Verification and completion
 
-1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
+1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0145, 0146, 0148 and 0151. B12 for the safety
    invariants of the split certificate, B13 for `RSRefines` and B14
    for the liveness of the two split models, with LLPs 0153 and 0155.

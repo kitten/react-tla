@@ -2,9 +2,9 @@
 \* LLP 0142: resource hints from one synchronous hint site beside the
 \* ordinary DAG on the pinned webpack Node main transport. A hint row
 \* carries its call index and a regular row its push ordinal. The import,
-\* ledger, debug and error queues are empty in the family. The proof for
-\* every finite program is LLP 0142 B2-B7. These profiles are regressions
-\* at fixed sizes, not the proof.
+\* ledger, debug and error queues are empty in the family. LLP 0142
+\* B2-B7 give the general source argument in prose. Under Q67-Q69 these
+\* checks cover fixed profiles.
 EXTENDS Naturals, Sequences
 
 CONSTANTS

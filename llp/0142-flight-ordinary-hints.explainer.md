@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Prove one reusable source-only result at React
+Derive a source correspondence in prose at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the certified
 main-only production ordinary DAG of
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md). Add one
@@ -17,10 +17,9 @@ independence, service and close. They use the flush cut of
 [LLP 0135](0135-flight-flush-cut.explainer.md) and the sampled
 capacity of [LLP 0137](0137-flight-sampled-capacity.explainer.md).
 
-The result has two parts. The decoded observation of LLP 0107 does
-not change. This is proved, not assumed. The client hint dispatches
-are a second, certified observation: in every completed run they are
-the certified hint list, each once, in order. The hint-before-model
+The source argument preserves the LLP 0107 decoded observation and
+derives that each completed run dispatches the certified hint list
+exactly once in order. The hint-before-model
 order needs one of two local premises (B5). The family excludes hint
 strings that begin with `$`, and B9 states the exact open premise for
 them. B10 refines the queue-level flush to the flush loops at bounded
@@ -28,8 +27,7 @@ sizes and derives the byte bound there. This LLP does not compose
 hints with the iterator families of
 [LLP 0136](0136-flight-rejecting-x-flush.explainer.md) or LLP 0134.
 [LLP 0143](0143-flight-iterator-hints.explainer.md) composes it with
-one successful iterator of text yields. It advances Q62 coverage. It
-does not close Q62, give a qualified pass or supply a Q60 cutoff.
+one successful iterator of text yields. Q62 remains unmet.
 
 ## Behaviour
 
@@ -655,8 +653,12 @@ after the last task, and `Completes` fails without fairness. Nine
 mutants, two on the alt profile, break one property each.
 
 The model omits bytes, row lengths, the content of rows, the ordinary
-walk and decoder, and the dispatcher. The proof is B2–B7. A pass shows
-only that the finite profiles satisfy the rules.
+walk and decoder, and the dispatcher. B2–B7 and B10 give the
+source and flush arguments in prose.
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
 
 `FlightOrdinaryHintsFlush` is the loop-level machine of B10. It has the
 same call program and regular rows, with `NRoot` of them queued by the
@@ -695,7 +697,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Proof.** B2–B7 and B10 with the cited lines and LLPs 0107, 0135
+1. **Prose derivation.** B2–B7 and B10 with the cited lines and LLPs 0107, 0135
    and 0137.
 2. **Regressions.**
 

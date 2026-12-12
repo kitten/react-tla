@@ -10,9 +10,9 @@
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B5 and B7, and
 [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) B5 keep one
 service premise: a listener on a settled cell runs.
-[LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) proves that
-every issued site of Ordinary Rejecting X settles under fairness
-premises. It does not prove that a listener runs.
+[LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) gives a
+prose settlement argument for issued Ordinary Rejecting X sites
+under fairness premises. Notification needs the argument below.
 
 This LLP gives that step from the pinned client source at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile. It
@@ -26,9 +26,12 @@ The scope is normal service only. Every callback returns, and every
 cell is in an admitted state (B6). This LLP makes no claim about a
 run with a throwing callback or an unadmitted state.
 
-The lemma is a source derivation for every finite program. The
-abstract model `FlightObservationService` checks the same claims at
-fixed sizes as regressions. It adds no gate result and no ruling.
+B3–B8 give a prose derivation for finite programs in the domain.
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
+`FlightObservationService` supplies fixed-profile regressions.
 
 ## Behaviour
 
@@ -82,7 +85,7 @@ Prose-only. The parts of the result have different status:
 | Reentrant registration and demand (B5) | Holds under a finite program | Source |
 | Normal service domain (B6) | Definition | Excludes throwing callbacks and unadmitted states |
 | Path N is a job that makes one path-D registration (B7) | Holds under host premises H1 and H2 | ECMAScript promise semantics on the Node host, and the source comment at line 345 |
-| Eventual notification lemma (B8) | Proved for every finite program in the domain | B3–B7. Model regression under explicit fairness |
+| Eventual notification lemma (B8) | Prose derivation for finite programs in the domain | B3–B7. Model regression under explicit fairness |
 | Ordering (B9) | Only the listed facts hold | B4, B7 |
 | Composition for Ordinary Rejecting X (B10) | Holds where LLP 0140 B6 premises hold | LLP 0139, LLP 0140, B8 |
 | Composition for successful x and X (B11) | Holds where LLP 0110 B6 and LLP 0130 B5 premises hold | B8 |
@@ -608,7 +611,8 @@ rejection initialized again, and a registration during a settling
 loop that does not see the settled state. The native-continuation control
 notifies directly in the resolve call, bypassing its separate J2 job.
 
-The profiles do not check every finite program. The proof is B3–B8.
+The profiles check the listed properties at the recorded bounds.
+B3–B8 give the broader source argument in prose.
 The model has one cell, a fixed registration table and a local J2
 ordering check. It abstracts the host checkpoint and the order of
 distinct cells. It does not model `BLOCKED`, the write index, done chunks
@@ -622,7 +626,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Proof.** B3–B8 with the cited lines. B10 and B11 with the cited
+1. **Prose derivation.** B3–B8 with the cited lines. B10 and B11 with the cited
    LLPs.
 2. **Regressions.**
 

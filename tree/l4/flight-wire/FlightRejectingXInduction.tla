@@ -1,9 +1,7 @@
 ---------------------- MODULE FlightRejectingXInduction ----------------------
-\* LLP 0139: the inductive invariant behind the arbitrary-finite proof of
-\* Storage, ObservationLaw and OwedMatchesClient of FlightRejectingXFlush.
-\* The proof is the case analysis in LLP 0139 B3-B5. These profiles only
-\* check that the stated strengthening holds on reachable states of fixed
-\* sizes. They are regressions, not the proof and not a Q60 bound.
+\* LLP 0139 B3-B5 give a prose induction for Storage, ObservationLaw
+\* and OwedMatchesClient of FlightRejectingXFlush. Under Q67-Q69 these
+\* checks cover the strengthening on reachable states of fixed profiles.
 EXTENDS FlightRejectingXFlush
 
 ASSUME Fault = "none"

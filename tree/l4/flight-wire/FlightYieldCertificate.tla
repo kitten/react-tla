@@ -8,8 +8,8 @@
 \* The start row and the root model row are queued, as after the root task.
 \* A flush moves a nonempty prefix of whole rows to the wire, so a block can be
 \* cut and resumed after a drain. Byte sizes, hints and the staged view are in
-\* FlightPublicationBlocks. A pass covers only the finite profiles; it is not
-\* the proof for every number of items. The proof is LLP 0151.
+\* FlightPublicationBlocks. A pass covers only the finite profiles.
+\* LLP 0151 gives the general induction in prose.
 EXTENDS Naturals, Sequences, FiniteSets, FlightYieldJobs
 
 NRec == Cardinality(Recs)

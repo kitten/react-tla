@@ -18,8 +18,8 @@ The proof is an induction over the items. B3 states the producer state
 before each progress reaction and shows that each reaction keeps it.
 B4 does the same for the decoder. The step for a record is the job of
 LLP 0150 B3 with the IDs moved by the long fields of the earlier
-records. So the proof holds for every finite number of items and every
-finite `pi`, under the bounds of B1. It is not a finite check.
+records. The prose induction ranges over finite item and field counts under
+B1. B9 lists the recorded model-checking profiles.
 
 B1 fixes the family. B2 gives the base certificate, the composition
 with field `h` and the ledger flag bridge. B3 gives the producer
@@ -29,7 +29,7 @@ identity and the listeners. B5 applies the block lemma to each block
 and adds FIFO across blocks, partial flushes and drains. B6 gives the
 local conditions for cuts. B7 gives the empty predecessor between
 blocks, erasure, delay and service. B8 gives demand and completion.
-B9 separates the proof from the finite regressions. B10 lists the
+B9 records the prose argument and the finite regressions. B10 lists the
 gaps. B11 states the finite checked link from the block and flush
 model to the certificate model, and its limits. B12 adds a bounded
 consumer and a concrete client to that link. B13 extends that consumer
@@ -448,10 +448,14 @@ gets done with value `undefined` and reads no chunk
 
 ### B9: Proof and finite regressions
 
-Prose-only. **Proof.** B2–B8 hold for every finite `M`, `N ≥ 1` and
+Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1` and
 `pi ≥ 1`, in any order of text and record items, under the bounds and
-premises of B1. The induction of B3 and B4 is the argument. The models
-do not supply it.
+premises of B1. The argument uses the producer and decoder
+induction of B3 and B4.
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
 
 **Finite regressions.** `pnpm check` runs the tree cfgs of three models:
 
@@ -1215,7 +1219,7 @@ and a client with its own cells and maps to the certificate with
 demand (B12), through the terminal ordinal (B13).
 Both omit the text, the byte content of the rows and the dispatcher, and
 the certificate model also omits hints and the staged view. B9 lists the
-profiles, witnesses, controls and mutants. The proof is B2–B8.
+profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 
 ## Rulings
 
@@ -1225,7 +1229,7 @@ qualified pass. No Q60 cutoff and no Q66 claim.
 
 ## Verification and completion
 
-1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0135, 0137,
+1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0137,
    0141, 0143, 0144, 0146, 0147, 0148 and 0150.
 2. **Regressions.**
 

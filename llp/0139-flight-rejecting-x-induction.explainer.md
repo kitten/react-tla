@@ -1,4 +1,4 @@
-# Arbitrary-finite client law for Ordinary Rejecting X
+# Client law for Ordinary Rejecting X
 
 **Type:** Explainer
 **Status:** Active
@@ -9,12 +9,17 @@
 [LLP 0136](0136-flight-rejecting-x-flush.explainer.md) states three
 client rules of the abstract `FlightRejectingXFlush` model:
 `Storage`, `ObservationLaw` and `OwedMatchesClient`. Its checks use
-fixed small profiles. This LLP proves the three rules for every finite
-size by explicit induction over the model steps. It then maps the
+fixed small profiles. B3–B5 give a prose induction over the model
+steps for finite sizes. B6 maps the
 abstract client to the pinned client indexing at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
-The proof is safety only. It fixes the value that each call site can
+Under Q67–Q69, the general argument is prose evidence. Model-checking
+evidence covers only the recorded profiles. A broader checked claim
+needs a Q60 cutoff, and finite acceptance without one needs an explicit
+Q69 ruling for that bound.
+
+The induction addresses safety. It fixes the value that each call site can
 observe, in every state of every behaviour. It does not prove that a
 site is serviced (B5). It holds for every abstract flush cut. It does
 not show that a given cut or owed count is reachable by a concrete
@@ -50,17 +55,17 @@ Prose-only. The parts of the result have different status:
 
 | Part | Status | Basis |
 |---|---|---|
-| Producer frame, `OwedMatchesClient` (B3) | Proved for every finite size | Induction over the abstract steps |
-| Receipt frame, `Storage`, `ObservationLaw` (B4) | Proved for every finite size | Induction over the abstract steps |
-| Settled cells and the value at each site (B5) | Proved for every finite size | Induction, then B4 |
+| Producer frame, `OwedMatchesClient` (B3) | Prose induction for finite sizes | Induction over the abstract steps |
+| Receipt frame, `Storage`, `ObservationLaw` (B4) | Prose induction for finite sizes | Induction over the abstract steps |
+| Settled cells and the value at each site (B5) | Prose induction for finite sizes | Induction, then B4 |
 | Pinned client indexing (B6) | Holds for the pinned domain of B1 | Source, with the LLP 0130 B9 reentrancy premise |
 | Service of each bound site | Not proved here | LLP 0130 B6 service premise. LLP 0140 proves that each issued site settles under fairness premises. LLP 0141 B10 proves that each registration on it with a matching function is then notified once, in its normal service domain and under host premises |
 | Concrete reachability of a cut or owed count | Not proved here | Only LLP 0138 shows one run with an owed item |
 
 **Abstract cut admissibility.** The model admits a stop on any regular
 entry, including X and the root. LLP 0137 B4 excludes those two stops
-in a concrete flush. The proof covers all admissible abstract cuts, so
-it covers each concrete cut that LLP 0135 B2 gives. It does not use
+in a concrete flush. The prose argument ranges over the admissible abstract cuts,
+including each concrete cut that LLP 0135 B2 gives. It does not use
 LLP 0137.
 
 **Concrete producer reachability.** The proof says what the client
@@ -323,8 +328,7 @@ the concrete run (B2).
 
 ### B7: Limits
 
-Prose-only. This LLP gives a direct proof for every finite `N`, `DA`
-and `DB`. It is not a Q60 reduction: it maps no violating legal
+Prose-only. B3–B5 argue by induction for finite `N`, `DA` and `DB` in prose. It is not a Q60 reduction: it maps no violating legal
 completing pair to a checked bound, and it claims no convergence
 verdict. The TLC profiles are regressions only.
 
@@ -350,7 +354,7 @@ cut, or any Q62 obligation.
 
 ## Invariants
 
-Prose-only. In every reachable state of every size: the regular rows
+Prose-only. The prose induction asserts these invariants: the regular rows
 of the word and the queue form a prefix of the authored rows, E is
 accepted at most once and after X, and `owed` counts the items after
 E. The client state is a function of the dispatched prefix. The write
@@ -368,8 +372,8 @@ calls on A, four on B and a free host result. Its alt profile has three
 items, one and five calls and an accepting writable.
 
 The profiles check the strengthening only on reachable states of two
-sizes. They do not check that it is inductive. The proof for every
-size is B3–B5. Each new property has a mutant of the base model: a
+sizes. B3–B5 give the general induction in prose. Each new
+property has a mutant of the base model: a
 dropped residue, an uncounted item, a read past the buffer end, a
 closed test on enqueue and a rejection that overwrites an item.
 
@@ -381,8 +385,8 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Proof.** B3–B5 for every finite size. B6 with the cited lines.
-   No model run checks the proof.
+1. **Prose argument.** B3–B5 give the induction. B6 gives the source
+   correspondence with the cited lines.
 2. **Regressions.**
 
    ```sh

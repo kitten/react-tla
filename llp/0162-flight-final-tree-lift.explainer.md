@@ -7706,10 +7706,15 @@ is in `D`, a replay of the erased run, or any host effect of a hint.
 
 ### B30: Native lookups `get` and `has` with scalar arguments
 
-Prose-only. B5 up to B29 declares no lookup on a Map or a Set. This
+Prose-only. B30–B46 give conditional source and language derivations
+under Q67–Q69. Their broader claims remain open for model-checking
+evidence. Q66 keeps the optional read syntax frozen.
+
+B5 up to B29 declares no lookup on a Map or a Set. This
 section adds three declared reads to B5: `m.get(k)` and `m.has(k)` on
 a decoded Map `m`, and `s.has(k)` on a decoded Set `s`, each with an
-argument `k` of the forms below. It proves their congruence for every
+argument `k` of the forms below. The prose argument derives their
+congruence for every
 input of `D`, with the existing premises of B1–B4, and states where
 the earlier lifts carry them. For the language facts it reads the
 ECMAScript specification: the 2025 edition and the current draft,
@@ -7933,7 +7938,7 @@ B30, with corresponding receivers, gives corresponding results in the
 two runs: the same boolean for `has`, and for `get` either `undefined`
 in both runs or the values of corresponding entries.
 
-*Proof.* By well-founded induction on the evaluation of B6. The
+*Prose derivation.* By well-founded induction on the evaluation of B6. The
 evaluation is finite (B6). An operand of a form, and the receiver and
 the argument of a lookup, are evaluated before the form or the lookup
 that takes them, so this order has no infinite descending chain. Take
@@ -8316,7 +8321,8 @@ BigInt, compared by SameValue.
 run of an input `BH` of `MRIH`, with the program state above. Each
 slice also causes the same BigInt writes.
 
-*Proof.* The proof of `ST-F` in B29, with facts 21–23 in place of
+*Prose derivation.* The proof of `ST-F` in B29, with facts 21–23 in
+place of
 facts 16–18 at each BigInt slot and each `q` whose whole result is a
 BigInt. With the same program state before a completion, the
 completion has the same effects in both runs. A hint row changes none
@@ -8348,7 +8354,8 @@ schedules that complete and satisfy `RS`, with H1–H3 and `FA` for
 `ΠN`. Then the two sampled host observations of the container are
 equal.
 
-*Proof.* `ST-F` for `MRIH`, the client run of the re-split and the
+*Prose derivation.* `ST-F` for `MRIH`, the client run of the re-split
+and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
 `≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B21 step 7
@@ -8547,7 +8554,8 @@ run of an input `BH` of `MRGH`, with the program state above. Each
 slice also causes the same key and member writes and the same
 constructions.
 
-*Proof.* The proof of `ST-F` in B31, with facts 24 and 25 at the
+*Prose derivation.* The proof of `ST-F` in B31, with facts 24 and 25 at
+the
 parse of each row at `L` and at the release of `L`. With the same
 program state before a completion, the completion has the same effects
 in both runs. A hint row changes none of this. ∎
@@ -8570,7 +8578,8 @@ program, code of `PB` with `T`, and two schedules that complete and
 satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
 observations of the container are equal.
 
-*Proof.* `ST-F` for `MRGH`, the client run of the re-split and the
+*Prose derivation.* `ST-F` for `MRGH`, the client run of the re-split
+and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 and B30 hold with
 `≈` of `B` as in B25, with the readings of Part 1. LLP 0156 B22 step 7
@@ -8681,8 +8690,9 @@ Prose-only. B31 and B32 read a BigInt by the kind tests, the
 comparisons with a literal and as a lookup argument, and never as
 text. This section widens B2 item 7 and the rows of B5 with three text
 forms of a BigInt from a declared read: `String(x)`, a substitution of
-an untagged template, and a binary `+` with a text operand. It proves
-their congruence for every input of `D`, under the premise SG below
+an untagged template, and a binary `+` with a text operand. The prose
+argument derives their congruence for every input of `D`, under the
+premise SG below
 and the premises of B1–B4, and carries them to `MRIH` and `MRGH`. For
 the language facts it reads the ECMAScript specification: the 2025
 edition and the current draft, which state these steps in the same
@@ -8788,7 +8798,8 @@ make one of them is outside the class.
 form of
 B33 gives the same string in both runs at corresponding positions.
 
-*Proof.* B6 and the claim of B30 put the form at the same position of
+*Prose derivation.* B6 and the claim of B30 put the form at the same
+position of
 the code in both runs, with the same branch tests and traversal steps.
 `x` is the result of a declared read, so the two runs give SameValue
 BigInts: B31 Part 1 for a value, B32 Part 1 for a key or a member and
@@ -8902,8 +8913,8 @@ and no ruling.
 Prose-only. B5 up to B33 compares a scalar only with a literal. That
 limit was a choice of scope (B32 Part 3). This section widens the
 comparison rows of B5: two read scalars can be compared by `===`,
-`!==`, `==`, `!=`, `<`, `<=`, `>` and `>=`. It proves their
-congruence for every input of `D`, with the premises of B1–B4, and
+`!==`, `==`, `!=`, `<`, `<=`, `>` and `>=`. The prose argument derives
+their congruence for every input of `D`, with the premises of B1–B4, and
 states where the earlier lifts carry them. For the language facts it
 reads the ECMAScript specification: the 2025 edition and the current
 draft, which state these steps in the same way. No model result is a
@@ -9019,7 +9030,8 @@ language does not fix (F6 of B40). Then each
 comparison of B34
 gives the same boolean in both runs at corresponding positions.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 comparisons of B34 as forms of B30 item 2 and as branch tests of B5.
 B6 and that induction put the comparison at the same position of the
 code in both runs, with the same branch tests and traversal steps.
@@ -9116,8 +9128,9 @@ element kind, no text form, no key rule and no ruling.
 
 Prose-only. B5 up to B34 declares no read of a Date other than the
 kind tests of any decoded value. This section adds a kind test and
-eleven method reads of a decoded Date to B5. It proves their
-congruence for every input of `D`, with the premises of B1–B4, SG of
+eleven method reads of a decoded Date to B5. The prose argument derives
+their congruence for every input of `D`, with the premises of B1–B4, SG
+of
 B2 item 3 with the global `Date` added, and the premises `DW` and
 `DI` below. It states where the earlier lifts carry them. For the
 language facts it reads the ECMAScript specification: the 2025
@@ -9306,7 +9319,8 @@ step.
 3. Then each Date read of B35 gives the same result in both runs at
 corresponding positions.
 
-*Proof.* B6 and the induction of the claim of B30 put the read at the
+*Prose derivation.* B6 and the induction of the claim of B30 put the
+read at the
 same position of the code in both runs, with the same branch tests and
 traversal steps. Item 1: the decoded kind is part of `≈`. Under SG,
 IN and A3 the global `Date`, its `Symbol.hasInstance` and its
@@ -9431,8 +9445,9 @@ text form, no key rule and no ruling.
 Prose-only. B5 up to B35 declares no read of a binary leaf other than
 the kind tests of any decoded value. This section adds three reads of
 a decoded typed array to B5: `t.length`, `t.byteLength` and the
-element read `t[i]` with an index in bounds. It proves their
-congruence for every input of `D`, with the premises of B1–B4, SG of
+element read `t[i]` with an index in bounds. The prose argument derives
+their congruence for every input of `D`, with the premises of B1–B4, SG
+of
 B2 item 3 with the typed-array globals of the client decoder added,
 and the premises `TS` and `LE` below. It states where the earlier
 lifts carry them. For the language facts it reads the ECMAScript
@@ -9696,7 +9711,8 @@ for a literal index that the language does not fix. Then each
 typed-array read of B36 gives SameValue results in both runs at
 corresponding positions.
 
-*Proof.* B6 and the induction of the claim of B30 put the read at the
+*Prose derivation.* B6 and the induction of the claim of B30 put the
+read at the
 same position of the code in both runs, with the same branch tests and
 traversal steps. The receivers are decoded typed arrays at the same
 authored position, reached by declared reads that B5 makes congruent.
@@ -10098,7 +10114,8 @@ kinds, and `NC` of B40 for a literal offset that the language does not
 fix. Then each read of B37 gives SameValue results in both runs at
 corresponding positions.
 
-*Proof.* B6 and the induction of the claim of B30 put the read at the
+*Prose derivation.* B6 and the induction of the claim of B30 put the
+read at the
 same position of the code in both runs, with the same branch tests and
 traversal steps. The receivers are decoded values at the same authored
 position, reached by declared reads that B5 makes congruent. They have
@@ -10227,7 +10244,8 @@ with a Number literal offset. This section widens these two reads to
 an operand that is a read scalar of B30 item 2. It scopes each
 operator separately: the key of an element read goes through
 `ToPropertyKey` and the typed-array `[[Get]]`, and the offset of a
-getter goes through `ToIndex`. It proves their congruence for every
+getter goes through `ToIndex`. The prose argument derives their
+congruence for every
 input of `D`, with the premises of B36 for an element read and of B37
 for a getter, and states where the earlier lifts carry them. For the
 language facts it reads the ECMAScript specification: the 2025
@@ -10400,7 +10418,8 @@ for a String offset of item 2 that the language does not fix. Then
 each read of B38 gives SameValue results in both runs at corresponding
 positions.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B38 as declared reads. The operand of a read is evaluated
 before the read. B6 and that induction put the read at the same
 position of the code in both runs, with the same branch tests and
@@ -10809,7 +10828,8 @@ for a key of item 2 that is not fixed. Then each read of
 B39 gives SameValue results in both runs at corresponding
 positions.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B39 as declared reads. The operands of a read are evaluated
 before the read. B6 and that induction put the read at the same
 position of the code in both runs, with the same branch tests and
@@ -11068,7 +11088,8 @@ conforming host. These conversions are fixed:
   (B33 facts 1 and 2), and so is a concatenation of B2 item 7 with
   only fixed parts (B30 fact 7).
 
-*Proof of F3.* For an integer `x` with `0 < x < 2^53`, the digits of
+*Prose derivation of F3.* For an integer `x` with `0 < x < 2^53`, the
+digits of
 `x` without trailing zeros are one choice of step 5, so `k` is at most
 their count `k0`. Every integer from 1 to `2^53` is a Number, so a
 value that rounds to `x` is within one half of `x`, and within
@@ -11145,7 +11166,8 @@ of B2 item 7 makes gives the same result in both runs at corresponding
 positions: when it is fixed, with no premise, and otherwise under
 `NC`.
 
-*Proof.* By the well-founded induction of the claim of B30, with each
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with each
 conversion as a step of the form or the read that makes it. The code
 is the same in both runs, so a literal has the same text. The argument
 of each other conversion is evaluated before it, so by the induction
@@ -11259,8 +11281,9 @@ Prose-only. B5 up to B40 declares no presence read of a record (B5,
 L4 of B10). This section adds these reads to B5: `k in x` and
 `Object.hasOwn(x, k)` on a decoded plain record `x`, and
 `Object.keys(x)` on an ordered record `x`, with the reads `ks.length`
-and `ks[i]` of the key list `ks` that it returns. It proves their
-congruence for every input of `D`, with the premises of B1–B4, and
+and `ks[i]` of the key list `ks` that it returns. The prose argument
+derives their congruence for every input of `D`, with the premises of
+B1–B4, and
 states where the earlier lifts carry them. It separates own presence
 from inherited presence. It adds the global `Object` to SG of B2
 item 3, and it reads `NC` of B40 for a key that the language does not
@@ -11490,7 +11513,8 @@ corresponding positions:
   the same strings in the same order, so `ks.length` and `ks[i]` give
   the same Number and the same strings in both runs.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B41 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
 and traversal steps. The receivers correspond, and the key operands
@@ -11632,7 +11656,8 @@ This section adds the read `x[k]` on a decoded plain record `x` of
 B41, with a key operand `k` of B41. It admits the read only when the
 key is an own key of `x`, or when the client realm has no property
 with that key on the prototype of `x`. It reads no inherited property.
-It proves the congruence of the read for every input of `D`, with the
+The prose argument derives the congruence of the read for every input of
+`D`, with the
 premises of B1–B4, and states where the earlier lifts carry it. It
 adds the premise `OP` on the `%Object.prototype%` of the two client
 realms, and with `OP` it repairs the inherited reads of B5, B27 and
@@ -11806,7 +11831,8 @@ of B40 for a key operand whose key the language does not fix. Then
 at corresponding positions `x[k]` gives corresponding decoded values
 for an own key, and `undefined` in both runs for a missing key.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B42 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
 and traversal steps. The receivers correspond. The key operands are
@@ -11997,7 +12023,8 @@ read of one field: the row `x.k` of B5 with a literal key, and `x[k]`
 of B42 with a computed key. B41 lists `Object.values` in its limits.
 This section adds the read `vs = Object.values(x)` on an ordered
 record `x` of B41, with the reads `vs.length` and `vs[i]` of the
-value list `vs` that it returns. It proves their congruence for every
+value list `vs` that it returns. The prose argument derives their
+congruence for every
 input of `D`, with the premises of B1–B4, and states where the
 earlier lifts carry them. It folds the audit of B42. For the language
 facts it reads the ECMAScript specification: the 2025 edition and the
@@ -12133,7 +12160,8 @@ B43 reaches `%Object.prototype%`, so the claim needs no `OP`. A
 traversal index and a Number literal index whose value the language
 fixes need no `NC`.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B43 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
 and traversal steps. The receivers are corresponding ordered records.
@@ -12326,7 +12354,8 @@ gives its values as a list. B43 lists `Object.entries` in its limits.
 This section adds the read `es = Object.entries(x)` on an ordered
 record `x` of B41, with the reads `es.length` and `es[i]` of the
 entry list `es` that it returns, and the reads `p[0]` and `p[1]` of
-each pair `p` of that list. It proves their congruence for every
+each pair `p` of that list. The prose argument derives their congruence
+for every
 input of `D`, with the premises of B1–B4, and states where the
 earlier lifts carry them. It folds the audit of B43. For the language
 facts it reads the ECMAScript specification: the 2025 edition and the
@@ -12456,7 +12485,8 @@ corresponding records. No read of B44 reaches `%Object.prototype%` or
 the pair indices and a Number literal index whose value the language
 fixes need no `NC`.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B44 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
 and traversal steps. The receivers are corresponding ordered records,
@@ -12652,7 +12682,8 @@ Prose-only. B41 gives the own keys of an ordered record by
 `Object.getOwnPropertyNames` and `Reflect.ownKeys`. This section adds
 the reads `Object.getOwnPropertyNames(x)` and `Reflect.ownKeys(x)` on
 an ordered record `x` of B41, with the reads of the list that each
-returns. It proves their congruence for every input of `D`, with the
+returns. The prose argument derives their congruence for every input of
+`D`, with the
 premises of B1–B4, and states where the earlier lifts carry them. It
 adds the global `Reflect` to SG of B2 item 3. It corrects the row of
 B5 for a dense array, and it folds the audit of B44. For the language
@@ -12787,7 +12818,8 @@ the strings of `Object.keys(x)` in the same order. No read of B45
 reaches `%Object.prototype%` or `%Array.prototype%`, so the claim
 needs no `OP`.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B45 as declared reads. B6 and that induction put each read at
 the same position of the code in both runs, with the same branch tests
 and traversal steps. The receivers are corresponding ordered records.
@@ -12979,7 +13011,8 @@ a Number literal. This section widens these element reads to an index
 operand that is a read scalar of B30 item 2 or a list element of B30
 item 2, with the own-index check of B45 correction 1 in `T`. As B38
 does for a typed array, it states the check for each kind of operand.
-It proves the congruence of the reads for every input of `D`, with the
+The prose argument derives the congruence of the reads for every input
+of `D`, with the
 premises of B1–B4, and states where the earlier lifts carry them. It
 folds the audit of B45. For the language facts it reads the ECMAScript
 specification: the 2025 edition and the current draft, which state
@@ -13145,7 +13178,8 @@ at the same index `m` in both runs. No read of B46 reaches
 `%Array.prototype%` or `%Object.prototype%`, so the claim needs no
 `OP`.
 
-*Proof.* By the well-founded induction of the claim of B30, with the
+*Prose derivation.* By the well-founded induction of the claim of B30,
+with the
 reads of B46 as declared reads. Each run of a render is finite (B6),
 and the operand of a read is evaluated before the read. So the
 induction reaches an operand before the read that takes it, also when
