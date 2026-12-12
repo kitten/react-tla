@@ -22,6 +22,25 @@ consumer correspondence still needs its own evidence. See
 [LLP 0090](../../llp/0090-flight.explainer.md) and the
 [local action-state contract](../../llp/0021-transitions.explainer.md).
 
+## Data-only result delivery
+
+The [action-result replay](../../scripts/check-flight-action-result.mjs)
+calls a local, already selected handler for each of two inputs. It sends
+each returned record through `renderToPipeableStream` and
+`createFromNodeStream` with empty manifests. Each replay verifies the
+actual delivered slices, normal EOF, and the decoded field order and
+values. Both complete-write and one-byte FIFO delivery agree, including
+the cuts within the pear character's UTF-8 encoding. In all, eight
+captures and 16 replays passed on Node v24.22.3 across the four builds.
+The runner records the resolved versions and bundle hashes. The pinned
+development run uses the existing patched artifacts. These checks start
+after action selection and cover the fixed result records and the two
+delivery schedules.
+
+Run `NODE_ENV=<mode> node --conditions=react-server
+scripts/check-flight-action-result.mjs <target> <artifact-checkout>`
+with `pin` and `release` in each of `development` and `production`.
+
 ## Verification
 
 Each checked scope identifies the producer, receiver, schedules and
