@@ -13,9 +13,7 @@ Broader claims remain open under Q67–Q69.
 
 An independent supplement to [LLP 0093 B11](0093-flight-wire.explainer.md#b11-committed-paths-and-object-stream-prefixes-refine-a-fixed-acyclic-graph).
 It separates wire receipt, value readiness, stream publication, and consumer
-observation. It proves a conditional decoder correspondence for successful
-item models plus either successful producer completion or one ordinary
-application rejection of the producer. A rejected item *model* is a different
+observation. It explains the proposed decoder correspondence for successful item models with either successful producer completion or one ordinary application rejection of the producer. A rejected item *model* is a different
 case, not a producer terminal. The byte-stream argument is separate and
 does not depend on successful object model initialization.
 
@@ -212,7 +210,7 @@ completing schedules on the same word with the same observation projection.
 Success gives all item values and the terminal under a complete drain
 without cancellation. Rejection does not imply identical consumed stream
 length or identical iterator error frontier across different call schedules.
-For any given schedule the result follows the rules above.
+The proposed source correspondence would apply those rules to a given schedule.
 
 ### Inductive correspondence
 
@@ -283,9 +281,7 @@ completion it resets the row state before parsing the following bytes,
 so embedded delimiters in the payload do not affect framing. Independent
 input storage, and the copy when parsing must continue in the same
 buffer, allow the controller to take ownership without affecting this
-induction. This explains preservation of the concatenated publication
-word for every partition in scope, not preservation of publication
-times. Terminals cannot overtake bytes in this grammar.
+induction. These cases explain the proposed preservation of the concatenated publication word across partitions. The comparison excludes publication times and uses the grammar in which a terminal follows its bytes.
 
 For one reader with at most one pending call, the fulfilled bytes
 followed by the remaining queue form the published prefix, where a
@@ -320,8 +316,7 @@ No change to Q1–Q54, including Q48, or to the render domain in Q61. The two co
 immediate versus independently delayed iterator return readiness. Both
 fully explore their finite states without an explorer budget. The
 separate Q48 byte configs change word length, byte values, row
-boundaries and read capacities. The parser induction does not depend
-on either instance.
+boundaries and read capacities. The parser induction explains the proposed transfer beyond those instances. The byte configs establish only the recorded profiles.
 Conformance does not reorder rows, fabricate bytes, or measure React
 render/reveal history.
 

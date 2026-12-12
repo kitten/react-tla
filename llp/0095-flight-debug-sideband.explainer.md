@@ -57,9 +57,7 @@ metadata, timing, or console history.
 
 TLA tree/l4/flight-wire/FlightDebugSideband.tla#CanDrain
 
-With complete delivery as specified and enabled work serviced, all retained
-required dependencies, the selected publications and the close call can
-complete. This is not a fairness or promptness claim about Node, and does
+At the configured profiles, `CanDrain` checks completion of retained required dependencies, the selected publications and close. The proposed source drain uses complete delivery and service of enabled work. This is not a fairness or promptness claim about Node, and does
 not cover missing required input at close.
 
 ## Sources
@@ -123,7 +121,7 @@ before response close, with no pending required ID for close to reject
 This argument does not lift missing-row or partial-stream semantics into
 the success model.
 
-Induct on dependency rank for initialized observations. Each local
+The proposed source extension uses dependency rank to compare initialized observations. Each local
 initialization consumes the same fixed predecessor values once ready.
 Under the omission guard a private debug destination uses the absent
 case instead, without changing an authored slot. Completing a model makes
@@ -162,8 +160,7 @@ initialization. The model does not enforce concrete row order within one
 endpoint and does not model partial parser steps or the source's eager
 dispatch microsteps.
 
-For drain, choose any demanded minimal unresolved node after complete
-receipt. Its parents are ready, so it can resolve. A lexicographic rank
+For the proposed drain argument, take a demanded minimal unresolved node after complete receipt. Its ready parents supply the premises of the local resolution step. A lexicographic rank
 is unnecessary here: the sum of outstanding receipts, demanded resolutions,
 selected publications, configured ends and the one close call decreases
 on every model step. Drain does not claim a bound on stuttering. The

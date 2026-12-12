@@ -4897,7 +4897,7 @@ state.
 
 **Client.** LLP 0161 B23 describes the parse and the delivery. In short,
 the program can hold a chunk `q` only after it receives the value of
-chunk 0, so chunk 0 is `INITIALIZED` at each parse of a row at `q`. At
+chunk 0, which motivates the proposed requirement that chunk 0 be `INITIALIZED` before parsing a row at `q`. At
 each cross-holder reference, `getOutlinedModel` reads the path through
 own fields of the first-home shells of the value of chunk 0 and
 returns the allocation of `X` with no wait, no reference and no entry
@@ -5315,8 +5315,7 @@ one marker of `L`, nested in the parse of row 0. By item 4 that parse
 ends `INITIALIZED`, so the marker maps the list once, and the
 first-home slot holds the new collection `Y′` after the revival of
 row 0. The program can hold a chunk `q` only after it receives the
-value of chunk 0, so chunk 0 is `INITIALIZED` at each parse of a row at
-`q`. At each reference, `getOutlinedModel` reads the path through own
+value of chunk 0, which motivates the proposed requirement that chunk 0 be `INITIALIZED` before parsing a row at `q`. At each reference, `getOutlinedModel` reads the path through own
 fields of the first-home shells of the value of chunk 0 and returns
 `Y′` with no wait, no reference and no entry on a resolve list. A row
 at `q` that is the reference alone completes in its parse with `Y′`
@@ -5325,10 +5324,7 @@ as the value of `q`.
 **Byte cuts.** Every byte partition of the word is admitted. A model
 row is parsed only when it is complete (LLP 0100). The row at `L`
 precedes row 0, and row 0 precedes each row at `q`. Item 4 is a fact
-of the input, not of the schedule. So the list of `Y` is ready at the
-parse of row 0, and chunk 0 is `INITIALIZED` at each parse of a row at
-`q`, under every byte partition, batch composition and read
-completion order.
+of the input, not of the schedule. The proposed framing transfer requires the list of `Y` to be ready at the parse of row 0 and chunk 0 to be `INITIALIZED` before parsing a row at `q`. General transfer across byte cuts, batches and read orders remains open.
 
 **Observation.** The observation of B30 holds with the cross-holder
 collections included. Two node positions are equivalent when they hold
@@ -5820,7 +5816,7 @@ visit wrote its entry. Its parent is the empty root, which has no
 entry, so the visit writes no path entry (5059, B26). So the leaf
 steps do not read or write the
 dedupe map, and the first home of each shared node, its path entry and
-its reference are those of B34. The path lemma of B34 holds: each
+its reference are those of B34. The proposed B34 path transfer requires that each
 parent on a path is a first-home record or array, and the last slot
 holds a record, an array or the marker of a ready list. No path goes
 to or through a leaf.
@@ -6089,7 +6085,7 @@ So each later visit of a shared node hits the entry of its first home,
 and each later visit of a shared Promise reads `{q, $@q}`
 (`Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`).
 
-**Path lemma.** The path lemma of B34 holds, with one addition. A
+**Path lemma.** The proposed path transfer uses the B34 cases with one addition. A
 Promise has no path entry, and its result is walked from the empty
 root by the retry of its task. So each path entry below a Promise
 result starts at `$q` (7800), or it is the first-home entry of a
