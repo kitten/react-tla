@@ -155,3 +155,16 @@ for Round 3. R-108–R-110 are final at their recorded Q69 bounds.
 R-103–R-107, including Row 70 under R-104, are temporary rulings to
 revisit in Plans 12 and 14. Row 70 runtime verification remains blocked.
 The general arrival-order claim remains open.
+
+## Q71 Push completed work in the private repository
+
+Phil, 2026-12-12 15:31 GMT:
+
+> That shouldn't be a hard stop. Pushing is currently always fine. This isn't a public repos but a private one. The main ruling was to push when a step is complete to avoid unnecessary conflicts
+
+This supersedes the Driver push hard stop for completed work in private
+`react-tla`. Normal fast-forwards to the plan branch and `main` are
+permitted. Plan 10a lands the reviewed and strictly verified exact commit
+on both branches atomically. Routine Q69 bound rulings without open bugs
+or correspondence gaps can proceed under Q69/Q70. The other hard stops
+still apply. The next free question is Q72.
