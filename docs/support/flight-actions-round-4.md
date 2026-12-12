@@ -43,6 +43,19 @@ and the check on the integrated branch both exhausted 1,183 distinct
 states in Everystate 0.4.7 and detected all four named controls. The
 model starts with trusted, resolved callables and abstract delivery.
 
+## Progressive form state
+
+[LLP 0297](../../llp/0297-form-progressive-enhancement.explainer.md)
+checks two forms with at most one successful submission each. It preserves
+argument order and state ownership, and reuses the result when the
+destination, form key and signature match. Plain actions publish no
+reusable state. The offline audit reproduced 3,600 distinct Everystate
+0.4.7 states and detected all twelve named controls. The model assumes a
+trusted, resolved callable. The [source evidence](form-progressive-enhancement.md)
+includes authored React form tests on other bindings. A Q18-compatible
+pre-hydration submission and destination render would supply the missing
+public Node correspondence.
+
 ## Data-only result delivery
 
 The [action-result replay](../../scripts/check-flight-action-result.mjs)
