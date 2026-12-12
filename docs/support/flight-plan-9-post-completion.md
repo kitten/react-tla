@@ -213,6 +213,21 @@ The reservation, outcome-slot and partial-slot checks have standalone
 negative reachability controls. The public author certificate, admitted
 producer-to-chunk mapping and Node prelude lifecycle remain open.
 
+R-103 row 74 keeps receipt and EOF independent of consumer subscription.
+The production direct callback is now checked as part of receipt, EOF,
+or subscription itself, depending on which supplies the outcome to the
+pending or late demand. Five probes distinguish those cases. The
+defer-to-EOF shape mutant violates the isolated transition property and
+passes the other checks. Development wrapper jobs and the mixed-program
+transport correspondence remain open.
+
+R-104 uses separate runtime and model evidence. The native-byte success
+model gives a pending ready read priority over the next receive. Its
+abstract row-local effects still admit some demand between steps that a
+concrete callback may combine. This does not establish R-102 error
+comparisons or the empty-view successor cuts. No paired response runtime
+work was attempted.
+
 For R-105, the abstract two-call profile now retains the notification
 sequence in addition to each registration's final value. The checkpoint
 property detects LIFO service, including when an already queued J2 must
@@ -222,10 +237,13 @@ callbacks and its designated host checkpoints. Positive stock schedules
 and the rejecting archive do not establish the missing producer and
 checkpoint projection for this abstract program.
 
-Seven selected R-107–R-110 model configurations and 38 isolated mutants
-passed an offline run. The run included action invocation, form state,
-action result delivery, observation service, hint re-splitting and both
-entry-transport profiles. This is targeted evidence.
+The integrated offline run passed 12 selected model configurations
+and detected 96 isolated controls. Separate R-107 runtime replays
+passed for the four ordinary string authors, the direct multipart
+fixture, the 20 reply-value cases and all four action-result build
+variants. These replays establish only their exact stock API and
+delivery profiles. The public Node action-selection and form-state
+correspondence remains open.
 
 The new R-110 probe does not enlarge the checked word alphabet or cut domain.
 It tests a specific interleaving in the primary profile. The full

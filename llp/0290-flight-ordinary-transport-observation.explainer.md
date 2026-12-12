@@ -62,13 +62,15 @@ four profiles. The assumptions apply to this receiver schedule.
 TLA tree/l4/flight-ordinary-transport/FlightOrdinaryTransport.tla#InlineService
 TLA tree/l4/flight-ordinary-transport/FlightOrdinaryTransport.tla#ExcludeWitness
 
-The one direct child subscription can register before the complete child
-row or EOF. A pending matching callback runs in the row dispatch step,
-or in the normal EOF step if the child row is absent. A subscription to
-an already available outcome calls its matching function inline. The action
-property checks the observation and service cause at each such step.
+In the pinned production client, the one direct child subscription can
+register before the complete child row or EOF. A pending matching
+callback runs in the row dispatch step, or in the normal EOF step if
+the child row is absent. A subscription to an already available outcome
+calls its matching function inline. The action property checks the
+observation and service cause at each such step.
 Returning callbacks and the one designated subscription are premises.
-Reentrant callbacks and native promise jobs remain separate obligations.
+Reentrant callbacks, development wrapper jobs and native promise jobs
+remain separate obligations.
 
 ## Sources
 
@@ -78,6 +80,17 @@ Reentrant callbacks and native promise jobs remain separate obligations.
   [fixture assertions](../harness/flight-client.mjs) check the root
   field and thenable, child label, E digest, connection-closed error
   class and message, and single settlement at each callback.
+- The pinned production direct service paths are
+  `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
+  (settled-slot subscription),
+  `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`
+  (pending fulfillment),
+  `Source packages/react-client/src/ReactFlightClient.js:865@f732f2ad70f3`
+  (pending authored error) and
+  `Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+  (missing-slot close). Development installs native Promise wrappers in
+  `reactPromiseThen` before dispatching the observed callbacks. Its
+  checkpoint observations do not establish the production action boundary.
 - [LLP 0092 B1](0092-flight-client.explainer.md#b1-a-row-is-not-a-read)
   separates row availability from observation. Its ordinary close
   policy preserves complete results and rejects a missing child. The
@@ -123,10 +136,11 @@ table and service property. Two root-only cuts have the same projected
 callbacks even when their unpaid authored outcomes differ. Agreement
 on those callbacks supplies no producer credit.
 
-Q69 checked-bound ruling: B4 covers the same four initial profiles as
-the earlier R-103 ordinary projection, with one already supplied root,
-at most one complete child row, one child subscription and normal
-non-partial receiver EOF. The archived fragmented and intact row fixtures
+Q69 checked-bound ruling: B4 covers the production direct callback
+interpretation of the same four initial profiles as the earlier R-103
+ordinary projection, with one already supplied root, at most one
+complete child row, one child subscription and normal non-partial
+receiver EOF. The archived fragmented and intact row fixtures
 are separate runtime evidence for their exact checkpoints. Retained
 explicit E after EOF and omission of an authored E remain abstract.
 General byte partitions, reentrant delivery, native jobs, partial mode
