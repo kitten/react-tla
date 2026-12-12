@@ -160114,6 +160114,56 @@
       }
     },
     {
+      "id": "dom-events/listeners/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": "PASS main/production: 21 registrations and duplicate control"
+    },
+    {
+      "id": "dom-events/plugins/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": "PASS main/production: 7 plugin deliveries and reversed extraction control"
+    },
+    {
+      "id": "dom-events/dispatch/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": "PASS main/production: 15 dispatch traces and reversed portal control"
+    },
+    {
+      "id": "dom-events/priority/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": "PASS main/production: four priority and flush traces and early-flush control"
+    },
+    {
+      "id": "dom-events/hydration/main/production/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": "PASS main/production: four hydration traces and stale replay control"
+    },
+    {
       "id": "strict-mode/strict-both/main/production/mutation",
       "source": "main",
       "mode": "production",

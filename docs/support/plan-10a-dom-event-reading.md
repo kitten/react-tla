@@ -2,11 +2,11 @@
 
 - [x] Read and index the pinned event sources.
 - [x] Pair root and direct listener installation with checks.
-- [ ] Pair delegated dispatch and plugin extraction with checks.
+- [x] Pair delegated dispatch and plugin extraction with checks.
 - [x] Pair event objects, propagation, portals and root routing with checks.
 - [x] Pair update priority and flushing with the lanes boundary.
 - [x] Pair blocked dispatch and replay with the hydration boundary.
-- [ ] Run pinned dev and prod traces, release traces and model mutants.
+- [x] Run pinned dev and prod traces, release traces and model mutants.
 - [ ] Review the exact head, run the strict gate and land atomically.
 
 Use the bottom-up order above. Separate the native listener, the logical
