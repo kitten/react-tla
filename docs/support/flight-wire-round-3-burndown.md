@@ -95,6 +95,9 @@ measured rate.
 
 ## Q68 exit review
 
+The [post-completion pass](flight-plan-9-post-completion.md) records the
+findings and corrections across all four Plan 9 rounds.
+
 Before requesting exit review, sweep Plan 9 rounds 1–3, including their
 LLPs and modules. Report findings by round. Earlier plans are outside
 this sweep and remain for the full-repository reviews in Plans 12 and 14.
