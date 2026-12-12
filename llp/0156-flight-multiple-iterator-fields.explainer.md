@@ -77,10 +77,9 @@ separate claims for one single-shot field with the root Blob fields of
 LLP 0159 B1, beside a nonempty ordinary part (`MRE1T`) and with no
 other field (`MR1T`).
 
-This is a source explanation of a proposed extension to arbitrary finite number of handles,
-items and calls under the premises of B1. This LLP advances Q62
-coverage for this class only. The Q62 coverage requirement is still
-unmet. This LLP gives no qualified pass and no Q60 cutoff.
+The source cases explain a proposed extension to arbitrary finite
+handle, item and call counts under B1. Checked credit is limited to
+the recorded profiles. Q62 remains unmet.
 
 ## Behaviour
 
@@ -224,9 +223,8 @@ such as `$undefined`, `$NaN` or `$n`. None is the ledger case `$y`
 (`Source packages/react-client/src/ReactFlightClient.js:3117@f732f2ad70f3`,
 LLP 0151 B2 for hex IDs).
 
-Thus the rows that a job of handle `i` pushes, and the IDs relative to
-the counter value at its start, are those of the same job in the
-single-field run of `gi` (LLP 0126 B2). Only the absolute IDs differ.
+The proposed job projection compares the pushed rows and relative
+IDs with the corresponding single-field job in LLP 0126 B2.
 
 ### B3: The shared ID counter
 
@@ -249,18 +247,17 @@ By B2 the count of reservations of a job depends only on its own
 outcome. So handle `i` makes `Ri + Di` reservations in all, with `Ri`
 and `Di` as in LLP 0126 B3 for `gi`.
 
-Induct on the jobs in any order. Each reservation takes the current
-value of the one counter and advances it by one, so the IDs reserved so
-far are exactly `1, …, nextChunkId - 1`, and no two reservations share
-an ID. The order of jobs decides which handle gets which ID, but not
+The proposed accounting uses the reservation step that takes and
+advances the shared counter. It requires the reserved IDs to be
+exactly `1, …, nextChunkId - 1`, without reuse. The order of jobs decides which handle gets which ID, but not
 how many IDs each handle gets. After all jobs the maximum ID is
 
 `A = k + Σi (Ri + Di)`.
 
 Within one handle the reservations are in job order, so the map from
 the IDs of the single-field run of `gi` to its IDs here is strictly
-increasing. Require `A ≤ 2^31 - 1`. With the length bound of LLP 0126
-B3 for each handle, LLP 0100 frames every row.
+increasing. Require `A ≤ 2^31 - 1`. The proposed framing transfer uses LLP 0100 under the per-handle
+length premise of LLP 0126 B3.
 
 ### B4: The word and its projections
 
@@ -279,9 +276,8 @@ done block is `C` alone, or the return definitions, the writer row and
 owner is inside a block. Blocks of different handles can alternate in
 any order that the jobs allow.
 
-The regular queue is FIFO under every flush cut
-([LLP 0135](0135-flight-flush-cut.explainer.md) B5), and the class
-uses no other queue. So:
+The proposed word projection uses the regular FIFO cases of
+[LLP 0135](0135-flight-flush-cut.explainer.md) B5. Its conditions are:
 
 1. **Install before read.** Each start row precedes the root model.
    Each definition and writer row precedes the row that refers to it,
@@ -313,8 +309,8 @@ length pair
 So the lifetime count is `1 + Σi (2 + ni + Ji + Ri + 2Di)`, with the
 terms of LLP 0126 B3 per handle.
 
-**No early close.** At every point, `pendingChunks` is the units of the
-queued rows plus one unit for each handle whose `C` is not yet written.
+**No early close.** The proposed pending-account relation compares `pendingChunks` with
+the queued row units plus one unit per handle whose `C` is still owed.
 The `C` of handle `i` is queued only by the done job of `gi`
 (`Source packages/react-server/src/ReactFlightServer.js:2041@f732f2ad70f3`).
 So while any handle still owes a job, `pendingChunks ≥ 1`. The response
@@ -330,16 +326,15 @@ The flag `flushScheduled` is shared, so a job of one handle can find a
 flush already scheduled by another. That flush writes the whole queue
 as it is then, and a later job schedules again. A false write result
 stops the regular loop and detaches the destination, and the drain
-resumes it (LLP 0135). None of this changes the queue order. So the
-written word is the queue word for every cut, pressure and drain, under
-the healthy writable of LLP 0135.
+resumes it (LLP 0135). None of this changes the queue order. The open transport transfer requires the written word to preserve
+the queue order across pressure cuts and drains.
 
 **Empty rows.** An empty direct text item of handle `i` is a length
 pair with an empty payload. The `C` of the same handle is later in the
 word and is not empty. An empty binary definition has its referring
 model later in the same block. So every empty row has a later nonempty
-row on the main endpoint. LLP 0100 then gives the same row sequence for
-every byte partition, as in LLP 0126 B3. Rows of other handles between
+row on the main endpoint. The proposed framing transfer applies the empty-successor cases of
+LLP 0100 and LLP 0126 B3. Rows of other handles between
 them change nothing.
 
 ### B6: The client controllers and cursors
@@ -368,9 +363,8 @@ and `C` through `close`
 The IDs `si` are distinct, so no row of handle `j` reaches the
 controller of handle `i`.
 
-So the controller of handle `i` sees exactly the rows of the B4
-projection, in order. Its definitions are installed before use (B4
-item 1). The reader of handle `i` calls only its own cursor. The proposed per-handle argument uses the cases of LLP 0126 B4: growth reservations, the latch at `C`, resolution of reserved extras to done with `undefined`, and the fast path after the latch. Its outcome target for call `m` of reader `i` is item `m` of `gi` for `m ≤ ni`, return `ri` at `ti`, and done with `undefined` for `m > ti`.
+The proposed per-handle correspondence requires controller `i` to
+see its B4 projection in order, with definitions installed before use. The reader of handle `i` calls only its own cursor. The proposed per-handle argument uses the cases of LLP 0126 B4: growth reservations, the latch at `C`, resolution of reserved extras to done with `undefined`, and the fast path after the latch. Its outcome target for call `m` of reader `i` is item `m` of `gi` for `m ≤ ni`, return `ri` at `ti`, and done with `undefined` for `m > ti`.
 
 **Cross-handle calls.** A fill of handle `j` can wake a listener that
 calls `next()` on handle `i`. Row dispatch is not reentrant, so no
@@ -393,8 +387,9 @@ independent of the client. Each flush writes what is queued, and the
 drain service resumes a detached destination. So every row reaches the
 client. The root model reads only installed handles. Each reader's
 calls are served, and each reserved slot is filled by its item or by
-the close loop of its own handle. Under service of demand, grants and
-calls, every run completes with the observation of B6. Complete
+the close loop of its own handle. `EventuallyCompletes` checks completion in the configured profiles
+under the modeled service conditions. The broader transfer to the
+B6 observation remains open. Complete
 receipt alone gives no demand, and EOF grants nothing (LLP 0126 B4).
 
 ### B8: The abstract model
@@ -432,7 +427,8 @@ and a close loop that leaves a reserved extra pending.
 The model omits the definitions of nested trees and binary leaves,
 real lengths and bytes, the dedupe map and the model root of B2, the
 abort signal, listeners and wakes, initialization of models, EOF and
-the ledger flag. These are covered by B2–B7 and the family LLPs. A pass
+the ledger flag. B2–B7 and the family LLPs explain proposed transfers for these
+model omissions. A pass
 shows only that the finite profiles satisfy the rules. It is not a Q60
 bound, and its traces are not claimed concretely reachable.
 
@@ -459,9 +455,8 @@ LLP 0126 domain (LLP 0151 B2), so `gi` is admitted by B1.
   with one stop unit, the whole-word statements of `W0` and the
   composition with field `h`. Here the debt has one stop unit per
   pending handle (B5), and the word is a merge (B4).
-- **LLP 0155.** Its B2–B7 are client source facts about one
-  controller and its reader, so they hold per handle by B6. Its B8
-  delivery holds per handle under the LLP 0141 B8 premises. Its B10
+- **LLP 0155.** Its B2–B7 cases explain the proposed per-handle transfer in B6.
+The separate B8 delivery transfer requires the LLP 0141 B8 premises. Its B10
   model and the B11–B13 results are about one controller with abstract
   chunk names, within their stated profiles. They apply to each handle
   as they are and give nothing across handles.
