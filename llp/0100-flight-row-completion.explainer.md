@@ -7,6 +7,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Use one completion interface for ordinary text and binary definitions,
 direct values, and outlined constructor inputs. The source argument is
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a
@@ -165,7 +170,7 @@ depend on the physical backing offset. Element interpretation requires
 common endianness.
 
 Installation is role-sensitive. A fresh outlined text or binary ID gets
-an initialized entry. The source proof uses definition installation before
+an initialized entry. The source explanation uses definition installation before
 any lookup that would create a live wait on that ID. Do **not** replace
 this premise with a generic claim that text/buffer resolution wakes
 previous listeners: those branches install a new chunk in the ID table.

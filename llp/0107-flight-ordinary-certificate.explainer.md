@@ -6,8 +6,13 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Lift ordinary root and strong Promise models into one authored result
-instance across differing legal generated words. This is a source proof
+instance across differing legal generated words. This is a source explanation
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. React 19.3.1 is a
 black-box cross-check, not a proof for the release implementation.
 

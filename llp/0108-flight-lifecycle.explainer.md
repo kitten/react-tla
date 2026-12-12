@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Compose result ownership with complete delivery and observation without
 identifying producer settlement, server publication, client receipt, local
 effect, response close or service. This is an abstract refinement with
@@ -299,7 +304,7 @@ no output on the unattached destination, and its error callback checks
 the authored reason. These are public observations, not measurements
 of task status, queue contents or slot IDs. Preparation and original
 ownership come from the pinned source accounting above. The React
-19.3.1 dev/prod runs are outcome controls, not a source proof there.
+19.3.1 dev/prod runs are outcome controls, not a source explanation there.
 
 ### B9: Normal abort preserves the completed side of the scalar sibling partition
 
@@ -825,7 +830,7 @@ archived build runs a late-open and a late-closed case and reports the
 complete word and loaded bundle hashes. The current fixture checks the
 attached three-sibling cut in [LLP 0264 B2](0264-flight-ordinary-terminal-evidence.explainer.md#b2-accepted-abort-fixes-the-partition-at-retry-completion).
 
-B9 is a pinned-source proof, not a new runtime matrix or a Q48 model
+B9 is a pinned-source explanation, not a new runtime matrix or a Q48 model
 change. It reuses the B8 saved exact run at
 `ed36a3b780e5abef943986f9170961c4244def75`, with SHA256SUMS digest
 `c4a14215bdc616c6db6f594f694d99f1dd125f0f969faa7c243a9aa8d5e9de76`.
@@ -833,7 +838,7 @@ Those eight public cases cover late-open and late-closed demand at the
 mixed pre-pipe cut in the four builds. They do not measure task state
 or independently verify the attached or settled-before-retry cuts.
 
-B10 is a pinned-source proof. Its static checks are LLP references and
+B10 is a pinned-source explanation. Its static checks are LLP references and
 pairing on the exact committed archive. No Q48 model, profile or control
 changes and no new runtime, wire or boundary observations. Q62 still has
 no qualified pass.

@@ -6,9 +6,14 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Discharge the producer eligibility, framing and installation premises of
 [LLP 0110](0110-flight-iterator-service.explainer.md) for an independently
-specified authored family. This is a source proof at
+specified authored family. This is a source explanation at
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Neither eligibility nor
 the expected result is inferred from a received word. B10 adds valid,
 singly held Dates inside item trees and record returns in production,
@@ -581,7 +586,7 @@ development reconciler and React DOM. Its proof, and the `RW` and
 
 ### B9: `SUD-P`, the default development bundle with profiling on
 
-Prose-only. B9 is a positive source proof at the pin for the
+Prose-only. B9 is a positive source explanation at the pin for the
 successful inputs `SUD-P` below. It reads the unpatched source with
 `git show`. It does not use a build, a probe, a model or a gate.
 
@@ -796,7 +801,7 @@ fact.
 
 ### B10: Valid Dates in item trees and record returns, `SUT`
 
-Prose-only. B10 is a positive source proof in prose at the pin for
+Prose-only. B10 is a positive source explanation at the pin for
 every finite number of items, nodes and Dates. It reads committed
 source with `git show`. It uses no build, probe, model or gate, and no
 model checks it.

@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10
 composes single-shot iterator fields with the Promise, collection, Date
 and symbol parts of the
@@ -15,7 +20,7 @@ leave a repeatable `X` open. [LLP 0130](0130-flight-repeatable-iterator.explaine
 proves one successful `X` with exactly two readers as the only root
 field, with ledgers off.
 
-This LLP proves, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
+This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a mixed root where one or more fields are successful ordinary `X`
 fields, each with any finite number of readers, beside at least one
 other admitted successful field. B2–B3 reuse the server results of
@@ -24,7 +29,7 @@ shared slot array and the per-reader cursors from the client source for
 every number of readers. B5 separates outcomes from identity. B6 gives
 service, B7 the completed agreement and B8 the ledger flag bridge. B9
 is a finite abstract model. B10 lists the open cases and B11 separates
-proof, family lemmas and premises. B12 shows that the proof does not
+source explanation, family premises and premises. B12 explains why the argument does not
 use the other field, and gives the corollary for one `X` as the only
 root field, with any finite number of readers, in both ledger
 profiles. B13 transfers the case of one `X` field with two readers
@@ -48,7 +53,7 @@ Blob fields of LLP 0159 B1, over `MX` beside a nonempty ordinary part
 (`MXRE1T` and `MXRE1T0`) and over `MX1` of B12 (`MX1RT` and
 `MX1RT0`), each with `r ≥ 1` and with `r = 0` readers.
 
-This is a source proof in prose for every finite number of fields,
+This is a source explanation for every finite number of fields,
 readers, items and calls under the premises of B1. It advances Q62
 coverage for this class only. The Q62 coverage requirement is still
 unmet. This LLP gives no qualified pass and no Q60 cutoff.
@@ -188,7 +193,7 @@ every wake that a fill or `close` of this handle starts. The last
 clause, the **pending clause**, is a step-boundary fact only (see the
 wake transient below).
 
-*Proof.* Induct on the steps. Initially all counts are `0`. An item
+*Explanation.* Induct on the steps. Initially all counts are `0`. An item
 fills cell `w` in place if `w < L`, and otherwise appends it, then
 increments `w`
 (`Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
@@ -222,7 +227,7 @@ These facts hold during the wake:
 
 1. **Equations.** The write changed no cursor and no length. Cell `w`
    exists because a call reserved it, so `L = maxρ dρ > w`. A nested
-   call keeps `L = max(w, maxρ dρ)` and `dρ = mρ`, as in the proof.
+   call keeps `L = max(w, maxρ dρ)` and `dρ = mρ`, as in the argument.
 2. **Site law.** A nested call by `ρ` takes cell `dρ` if `dρ < L`, and
    otherwise appends a pending cell at `L`. If `dρ = w`, it takes the
    cell that was just written, and that is the cell of its ordinal
@@ -491,11 +496,13 @@ missing premise. The list is not complete.
   container. A hint in the method function of an `X` field and the
   other limits of LLP 0156 B14 stay open.
 
-### B11: Proof, family lemmas and premises
+### B11: Source explanation, family lemmas and premises
+
+<a id="b11-argument-family-lemmas-and-premises"></a>
 
 Prose-only.
 
-- **Proved here.** The walk of an `X` field and its isolation (B2), the
+- **Explained in prose.** The walk of an `X` field and its isolation (B2), the
   server facts with the iterable key (B3), the open, latch and closed
   lemmas and the site law for any number of readers (B4), the outcome
   law and the three identity relations with retained reads after `C`
@@ -527,7 +534,7 @@ Prose-only.
 - **Assumed.** The premises of LLP 0156 B11 and B12, the array bounds
   of B4, a call program that is fixed by the author (B1 item 5), and
   service of each reader's demand, subscription and observation. They
-  restrict the proof, not Q62's legal schedules.
+  restrict the argument, not Q62's legal schedules.
 
 ### B12: Corollary for one `X` as the only root field
 
@@ -576,9 +583,8 @@ have a second handle, so no model run checks `MX1`.
 
 ### B13: Development mixed roots with one `X` field, `MXD` and `MXD-P`
 
-Prose-only. B13 transfers the development proofs of LLP 0156 B27 and
-LLP 0130 B12–B13 to a narrow subclass of `MX`. It is a source proof in
-prose at the pin for every finite number of items, calls and ordinary
+Prose-only. B13 transfers the development argument in LLP 0156 B27 and
+LLP 0130 B12–B13 to a narrow subclass of `MX`. It is a source explanation at the pin for every finite number of items, calls and ordinary
 nodes. It reads committed source with `git show`. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
 it.
@@ -610,7 +616,7 @@ these restrictions:
    also to the method function of `I` (B1 item 6). Item 4 covers every
    job of both handles.
 
-`MXD` is not a proof for the default bundle of the pin. `MXD-P` is. A
+`MXD` does not establish coverage for the default bundle of the pin. `MXD-P` is. A
 build with the repository patch is neither profile.
 
 **Server.**
@@ -825,8 +831,7 @@ ruling.
 ### B14: Development mixed roots for any positive reader count, `MXR`, `MXR-P`, `MXR1` and `MXR1-P`
 
 Prose-only. B14 extends B13 from two readers of the `X` field to every
-finite positive number of readers. It is a positive source proof in
-prose at the pin. It reads committed source with `git show`. It uses no
+finite positive number of readers. It is a positive source explanation at the pin. It reads committed source with `git show`. It uses no
 build, probe, model or gate, and it adds no runtime evidence. No model
 checks it.
 
@@ -843,7 +848,7 @@ checks it.
 
 The production base is `MX` of B1, whose item 5 admits any finite
 `ri ≥ 0`. `r = 0` is not in B14. B16 covers it. `MXR` and `MXR1` are
-not proofs for the default bundle of the pin. `MXR-P` and `MXR1-P` are.
+not arguments for the default bundle of the pin. `MXR-P` and `MXR1-P` are.
 With `r = 2`, `MXR` is `MXD` and `MXR-P` is `MXD-P`.
 
 **Server.** Server items 1–8 of B13 hold as they are. No step reads a
@@ -931,7 +936,7 @@ first missing facts of B13.
 
 Prose-only. B15 extends B14 from one `X` field and one single-shot
 field to several of each kind in one development root. It is a positive
-source proof in prose at the pin for every finite number of fields,
+source explanation at the pin for every finite number of fields,
 readers, items, calls and ordinary nodes. It reads committed source
 with `git show`. It uses no build, probe, model or gate, and it adds no
 runtime evidence. No model checks it.
@@ -963,7 +968,7 @@ The production base is `MX` of B1. Its item 2 admits one or more `X`
 fields beside other fields, and its item 5 admits any finite `ri ≥ 0`.
 An `X` field with `ri = 0` is not in B15. B16 covers it. With `k = 2`
 and `x = 1`, `MXF` is `MXR` or `MXR1` and `MXF-P` is `MXR-P` or
-`MXR1-P` (B14). `MXF` is not a proof for the default bundle of the pin.
+`MXR1-P` (B14). `MXF` does not establish coverage for the default bundle of the pin.
 `MXF-P` is. A build with the repository patch is neither profile.
 
 **Server.** Server items 1–8 of B13 hold with `k` fields in place of
@@ -1147,7 +1152,7 @@ stay open, with the first missing facts of B13.
 ### B16: Development mixed roots with zero-reader `X` fields, `MXZ` and `MXZ-P`
 
 Prose-only. B16 extends B15 to `X` fields with no reader. It is a
-positive source proof in prose at the pin for every finite number of
+positive source explanation at the pin for every finite number of
 fields, readers, items, calls and ordinary nodes. It reads committed
 source with `git show`. It uses no build, probe, model or gate, and it
 adds no runtime evidence. No model checks it.
@@ -1171,7 +1176,7 @@ of LLP 0156 B27 items 1–3, no alias, no array return, DX for every
 `MXF` and `MXZ` together are the inputs of B15 with each `ri ≥ 0`. The
 production base is `MX` of B1, whose item 5 admits `ri = 0`. One `X`
 as the only root field with no reader is `SXR0` and `SXR0-P` of
-LLP 0130 B15. `MXZ` is not a proof for the default bundle of the pin.
+LLP 0130 B15. `MXZ` does not establish coverage for the default bundle of the pin.
 `MXZ-P` is. A build with the repository patch is neither profile.
 
 **Server.** Server items 1–8 of B15 hold as they are. No step reads a
@@ -1257,7 +1262,7 @@ the renderer lift stay open, with the first missing facts of B13.
 
 Prose-only. B17 puts the root families of
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B33 and
-B34 in the roots of B15 and B16. It is a positive source proof in prose
+B34 in the roots of B15 and B16. It is a positive source explanation
 at the pin for every finite number of fields, readers, Blob fields,
 Promise fields, Dates, symbols, keys, windows, items, calls and
 ordinary nodes. It reads committed source with `git show`. It uses no
@@ -1309,7 +1314,7 @@ a base input the changes that LLP 0156 B33 and B34 make to an input of
 The production base is `MX` of B1. For `MXSB` and `MXSBQ` it has the
 root Blob fields of `MR` of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 over the base
-`MX`. `MXSB`, `MXSBQ` and `MXSD` are not proofs for the default bundle
+`MX`. `MXSB`, `MXSBQ` and `MXSD` do not establish coverage for the default bundle
 of the pin. Their `-P` classes are. A build with the repository patch
 is neither profile. Hints, aliases and shared identities, outcome
 extras, Blobs, Promises, Dates and symbols in outcomes, nested or in
@@ -1677,7 +1682,7 @@ outcomes of the mixed roots of B15 and B16. It restates item 3 of
 the job isolation of LLP 0156 B2 with Date slots in outcomes. It uses
 LLP 0126 B10 and B11, LLP 0156 B35 and
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 and B17
-as local lemmas. It is a positive source proof in prose at the pin for
+as local lemmas. It is a positive source explanation at the pin for
 every finite number of fields, readers, items, nodes, Dates and calls.
 It reads committed source with `git show`. It uses no build, probe,
 model or gate, and no model checks it.
@@ -1833,7 +1838,7 @@ steps apply.
 or `MXF-P` (B15), and an input of `MXZT` or `MXZT-P` is an input of
 `MXZ` or `MXZ-P` (B16), with the Dates of `MXT`. So each is an input
 of `MXT` with DX and the profile of B15 input item 5 or 6. The
-classes without `-P` are conditional and are not proofs for the
+classes without `-P` are conditional and do not establish coverage for the
 default bundle of the pin. The `-P` classes are. B18 adds no
 development premise.
 
@@ -1909,7 +1914,7 @@ development premise.
 Prose-only. B19 joins the Date steps of B18 with the root families of
 B17. It uses B17, B18 and
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B36 as
-local lemmas. It is a positive source proof in prose at the pin for
+local lemmas. It is a positive source explanation at the pin for
 every finite number of fields, readers, Blob fields, Promise fields,
 root Dates, symbols, keys, windows, items, outcome Dates and calls. It
 reads committed source with `git show`. It uses no build, probe, model
@@ -1919,7 +1924,7 @@ or gate, and no model checks it. It is a development result only.
 its `-P` class. The class `FT` is `F` with the outcome Dates of B18:
 `MXSBT`, `MXSBQT`, `MXSDT`, `MXSBT-P`, `MXSBQT-P` and `MXSDT-P`. Only
 these six classes are in B19. The classes without `-P` are
-conditional and are not proofs for the default bundle of the pin. The
+conditional and do not establish coverage for the default bundle of the pin. The
 `-P` classes are. No class of B19 is a production class.
 
 **Inputs.** An input of `FT` is an input of `F` with valid native
@@ -2100,7 +2105,7 @@ of that of `MXO`, and on the root Blob fields of
 `MX`. It uses
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B37,
 B18 and [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16
-as local lemmas. It is a positive source proof in prose at the pin for
+as local lemmas. It is a positive source explanation at the pin for
 every finite number of fields, readers, ordinary nodes, Promises,
 collections, root Dates, symbols, Blob fields, windows, items, outcome
 Dates and calls. It reads committed source with `git show`. It uses no
@@ -2311,8 +2316,7 @@ ordinary part of `MX`, with no root Blob field. It uses
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B38 for
 the ordinary part and the steps that do not depend on the start tag,
 and [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 as
-the local lemma for the one handle. It is a positive source proof in
-prose at the pin for every finite number of readers, ordinary nodes,
+the local lemma for the one handle. It is a positive source explanation at the pin for every finite number of readers, ordinary nodes,
 Promises, collections, ordinary Dates, symbols, items, outcome Dates
 and calls. It reads committed source with `git show`. It uses no
 build, probe, model or gate, and no model checks it. It uses no step
@@ -2527,7 +2531,7 @@ the root Blob fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 beside one
 handle, B21 and B12 for the base, and
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 as the
-local lemma for the one handle. It is a positive source proof in prose
+local lemma for the one handle. It is a positive source explanation
 at the pin for every finite number of readers, ordinary nodes,
 Promises, collections, ordinary Dates, symbols, Blob fields, windows,
 items, outcome Dates and calls. It reads committed source with
@@ -2902,6 +2906,8 @@ outcome at its ordinal. Readers share the designated cells.
 `FlightRepeatableReaders` (B9). The omissions are listed in B9.
 
 ## Rulings
+
+[R-105](../docs/support/rulings.md#r-105) records the checked repeatable-reader profiles. The general mixed-root and reader-count claims remain open.
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5

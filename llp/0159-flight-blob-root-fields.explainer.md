@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) proves
 benign public Blob leaves in the successful outcomes of the iterator
 fields of the mixed root. Its B10 names Blob leaves outside iterator
@@ -13,7 +18,7 @@ outcomes as open, with a Blob token in the induction of
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) B8 as
 the first missing premise.
 
-This LLP proves, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
+This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a narrow class: a fresh unshared benign public Blob held directly by a
 root field, and one that is the whole result of an unshared native
 Promise held directly by a root field, beside the iterator fields of
@@ -22,7 +27,7 @@ that a job fixes in advance from the actual publish order. B4 shows the
 isolation. B5 gives tokens, IDs, pending units, close, pressure and
 framing. B6 gives client routing, rank composition and the late root
 grant. B7 gives outcomes and identity, B8 service and B9 the ledger
-flag bridge. B10 lists open cases and B11 separates proof, family
+flag bridge. B10 lists open cases and B11 separates argument, family
 lemmas and premises. B12 admits Blob leaves at the end of fresh nested
 record and dense array paths below a root field or a Promise result.
 B13 admits Blob values of a fresh Map and Blob members of a fresh Set
@@ -61,11 +66,11 @@ the leaves of B20–B26 in the shared nodes of B34. Outside this LLP,
 [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
 admits an exact native Promise of the trees of B19 at several nested
 slots of one holder (`MRQ`), under the premises of B1, B12–B15, B17
-and B19. Its proof is separate from B29–B35. B36 puts the shared
+and B19. Its argument is separate from B29–B35. B36 puts the shared
 Promises of its B12 in one input with the shared nodes and the leaves
 of B35 (`MRAMQXD`).
 
-This is a source proof in prose for every finite number of such
+This is a source explanation for every finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
 `undefined` slots, special numbers, BigInts, Dates, containers, collections,
 Promises and windows under the premises of B1, B12–B15, B17,
@@ -227,7 +232,7 @@ The input block of `β` can come before or after any block of any
 handle, any other Promise retry block, any other input block, and any
 `C`. Two Blob retries can share one batch, also with Promise retries,
 and then run in ping order. This LLP does not claim that every order
-that satisfies O1–O4 is realizable. The proof holds for every
+that satisfies O1–O4 is realizable. The source argument considers every
 completing trace, because it uses only O1–O4.
 
 ### B4: Isolation
@@ -303,7 +308,7 @@ with the sum over the new Blobs. Require `AR ≤ 2^31 - 1` and the
 length bounds of LLP 0128 B3, so every row ID is a lowercase hex
 number of at most eight digits, and LLP 0100 frames every row. The ID
 of a handle need not be `si = i`, because the root walk can reserve a
-`b` or a `q` before it. No step of the proof uses which ID a role gets.
+`b` or a `q` before it. No step of the explanation uses which ID a role gets.
 
 **Pending conservation.** The lifetime pending count adds
 `nP + Σβ (1 + 2(mβ + hβ))` to that of the base input: one unit for
@@ -555,11 +560,13 @@ missing premise. The list is not complete.
   outcome-dependent call programs and the excluded lanes.** As in
   LLP 0157 B10.
 
-### B11: Proof, family lemmas and premises
+### B11: Source explanation, family lemmas and premises
+
+<a id="b11-argument-family-lemmas-and-premises"></a>
 
 Prose-only.
 
-- **Proved here.** The server trace of a direct root Blob and of a
+- **Explained in prose.** The server trace of a direct root Blob and of a
   Promise-result Blob, with the miss of the Promise-result Blob (B2),
   the separation of the prescheduled dependency from the publish order
   and the order constraints (B3), the isolation and the contexts (B4),
@@ -599,7 +606,7 @@ Prose-only.
   the use premises U1–U4 of B15, the whole-result premises of B17,
   the tree premises of B19 with the fulfillment premise of its item 4,
   and service of each read step, ping, fulfillment and batch. They
-  restrict the proof, not Q62's legal schedules.
+  restrict the argument, not Q62's legal schedules.
 
 ### B12: Nested record and array paths to Blob leaves
 
@@ -1139,7 +1146,7 @@ class of B1, for this reason only: by item 6 each collection and each
 of its Blobs is reached only by the root walk and the retry of its own
 list. So they are part of the ordinary part of LLP 0156 B10 item 3,
 with no key that another walk meets, and the outline is a frame of the
-root job, as for every collection of LLP 0156 B10. No step of the proof
+root job, as for every collection of LLP 0156 B10. No step of the argument
 reads a row, key or controller of a handle.
 
 **Claim.** B2–B9 hold for `MRC`, in the pinned build with the ledger
@@ -1215,7 +1222,7 @@ container is on a path from the top to at least one leaf. Let `MRT` be
    cycle.
 6. **Ledger flag.** B1 item 6 holds.
 
-**Two kinds of position.** The proof keeps two kinds of position
+**Two kinds of position.** The argument keeps two kinds of position
 apart.
 
 - **A nested slot in the same parse.** A record or array of `U` is
@@ -1508,7 +1515,7 @@ frame of the root job or of a Promise retry of the ordinary part, as
 for every collection and Promise of LLP 0156 B10. The root group mixes
 the base dependencies with the new ones, and each base dependency is
 released by its own base writer, as in the base class. The new rows
-release only new dependencies. No step of the proof reads a row, key
+release only new dependencies. No step of the explanation reads a row, key
 or controller of a handle.
 
 **Claim.** B2–B9 hold for `MRT`, in the pinned build with the ledger
@@ -1894,7 +1901,7 @@ No model run checks `MRP`.
 ### B18: Obligations for further nesting
 
 Prose-only. This section states no grammar and admits no input. It
-lists the separate obligations that a proof for deeper or arbitrary
+lists the separate obligations that a argument for deeper or arbitrary
 nesting must discharge. B19 discharges each of them for the fresh
 trees of its grammar. Outside that grammar each stays open with its
 first missing premise in B10, B12–B14, B17 and B19.
@@ -2137,7 +2144,7 @@ outside the short scalar domain. The render of `undefined` returns the
 `$undefined` marker (5283, 4079), and the render of a long string reserves a
 text row (4332). Neither case is proved here.
 
-The proof is an induction on the height of the frame nesting, which
+The argument is an induction on the height of the frame nesting, which
 is finite because each tree is finite. A walk of kind W3 starts with
 `null` after its second own-root hit, and each nested frame in it ends
 with `null` by induction. So it ends with `null`. A scalar step and an
@@ -2159,7 +2166,7 @@ first render W4. The facts of N1 at each site are these:
 S1 and S2 of B16 are the row W1, S3 is the row W2 for a Promise held
 directly by a root field, and S4 is the row W4. The row W3 and the
 rows W2 and W4 for a Promise at any other position are the new sites.
-At each new site the five steps of B16 hold with the same proof: the
+At each new site the five steps of B16 hold with the same argument: the
 frame is synchronous, the creators are those below, the frame queues
 the row at `L` and ends with `null`, and the row at `L` precedes the
 holder row. A walk reads `modelRoot` only at a hit (B4 item 3). The
@@ -2229,7 +2236,7 @@ task holds one unit until its retry, so the response does not close
 while a Blob is read or a Promise is pending.
 
 **Publication partial order.** The regular queue satisfies these
-facts and no others that the proof uses:
+facts and no others that the explanation uses:
 
 - **P1: list before holder.** Let `n` be a Map or Set node with the
   list task `L`. The row at `L` is queued inside the frame of its
@@ -2304,7 +2311,7 @@ that parse with the decoded scalar.
 - the root adds its base dependencies (B6), and no other holder has a
   base dependency.
 
-The proof is by induction on the height of the list nesting, with B15
+The argument is by induction on the height of the list nesting, with B15
 claims 1–4 at each use. In particular, the parse of a list `L` ends
 with a dependency exactly when some Blob of its subtree is missing at
 that parse, where the subtree goes through inline nodes and inner
@@ -2648,7 +2655,7 @@ retry of `L` walks `E` (4216, 4226). So the IDs of the long texts of
 `E` follow `L` and precede the IDs that the outer walk reserves after
 the frame. A Blob and a Promise reserve `b` and `q` at their visits.
 The definitions of a Blob are reserved in its retry, and the long text
-of a Promise result in the retry of `q`, both in later jobs. No proof
+of a Promise result in the retry of `q`, both in later jobs. No argument
 step uses which ID a role gets (B5). The steps use only that each ID is
 fresh, that the IDs are distinct, and the bound `AT`.
 
@@ -2875,7 +2882,7 @@ No model run checks `MRL`.
 ### B21: `undefined` at the positions of fresh trees
 
 Prose-only. This section widens the leaves of B20 by one more kind:
-the value `undefined`. It is a source proof in prose, in the pinned
+the value `undefined`. It is a source explanation, in the pinned
 production build, for every finite number of `undefined` slots. Let
 `MRU` be `MRL` with these changes:
 
@@ -3157,7 +3164,7 @@ No model run checks `MRU`.
 Prose-only. This section widens the leaves of B21 by four values of
 the number type: negative zero, `NaN`, `Infinity` and `-Infinity`.
 Call them the **special numbers**. They are the numbers that are not
-short scalars (B19). It is a source proof in prose, in the pinned
+short scalars (B19). It is a source explanation, in the pinned
 production build, for every finite number of special-number slots. Let
 `MRS` be `MRU` with these changes:
 
@@ -3434,8 +3441,7 @@ No model run checks `MRS`.
 ### B23: Special numbers as Map keys and Set members
 
 Prose-only. This section widens B22 to the keys of the Maps and the
-scalar members of the Sets of the trees. It is a source proof in
-prose, in the pinned production build, for every finite number of such
+scalar members of the Sets of the trees. It is a source explanation, in the pinned production build, for every finite number of such
 keys and members. For the language facts it reads the ECMAScript
 specification: the 2025 edition and the current draft. The draft adds
 `Map.prototype.getOrInsert` and `Map.prototype.getOrInsertComputed`,
@@ -3623,7 +3629,7 @@ No model run checks `MRK`.
 ### B24: BigInt values at the value positions of fresh trees
 
 Prose-only. This section widens the leaves of B23 by the values of the
-BigInt type. It is a source proof in prose, in the pinned production
+BigInt type. It is a source explanation, in the pinned production
 build, for every finite number of BigInt slots. For the language facts
 it reads the ECMAScript specification: the 2025 edition and the
 current draft, which state the steps below in the same way. Let `MRI`
@@ -3907,8 +3913,7 @@ No model run checks `MRI`.
 ### B25: BigInt values as Map keys and Set members
 
 Prose-only. This section widens B24 to BigInt keys of the Maps and
-BigInt members of the Sets of the trees. It is a source proof in
-prose, in the pinned production build, for every finite number of such
+BigInt members of the Sets of the trees. It is a source explanation, in the pinned production build, for every finite number of such
 keys and members. For the language facts it reads the ECMAScript
 specification: the 2025 edition and the current draft, which state
 the steps below in the same way. Let `MRG` be `MRI` with these
@@ -4110,7 +4115,7 @@ For claims comparing producer bytes at a logical position, take
 **DS**: the producer's native ISO representation of the fixed time
 value is stable across the compared walks, including the hinted and
 unhinted walks of LLP 0156 B23. This is a producer premise, not client
-`DI` of LLP 0162 B35. The proof of epoch preservation itself does
+`DI` of LLP 0162 B35. The argument of epoch preservation itself does
 not need DS.
 
 **Language facts.** In ECMAScript 2025, `Date.prototype.toJSON` takes
@@ -4414,7 +4419,7 @@ finite time value `t`. The client premises of B26 on `Date`,
 `Date.parse`, `%Date.prototype%` and string `slice` apply to each
 marker. DS is read per slot: it fixes the producer text at each slot
 across the compared walks. B28 does not claim that two slots of one
-Date get the same spelling in one walk, and its proof of epoch
+Date get the same spelling in one walk, and its argument of epoch
 preservation does not use DS.
 
 **No Date entry in `writtenObjects`.** No write of `writtenObjects`
@@ -4646,7 +4651,7 @@ flag adds no ID, pending unit, row, dirty unit or dirty reference.
 LLP 0161 B11 S1 in the row of `H`: the path starts at the value of
 that row, goes only through first-home slots of records, arrays,
 lists `E` and pairs, with no alias, constructor or deleted field on it,
-and ends at the inline shell of `X`. LLP 0161 B22 proves the parse,
+and ends at the inline shell of `X`. LLP 0161 B22 describes the parse,
 the patches and delivery for these aliases. In short, the parse of
 `H` leaves the placeholder at each alias, and the completion of that
 parse writes the shell of `X` into each alias slot, before `H` is
@@ -4900,7 +4905,7 @@ holds and the client gets the word of the ledger-off build. The
 successful allocation premise of LLP 0156 B12 covers the retained
 state.
 
-**Client.** LLP 0161 B23 proves the parse and the delivery. In short,
+**Client.** LLP 0161 B23 describes the parse and the delivery. In short,
 the program can hold a chunk `q` only after it receives the value of
 chunk 0, so chunk 0 is `INITIALIZED` at each parse of a row at `q`. At
 each cross-holder reference, `getOutlinedModel` reads the path through
@@ -4963,11 +4968,11 @@ coverage for `MRAX` only. It adds no ruling.
   cycle of readiness edges between distinct chunks, outside A1 of
   LLP 0161. With the first home in the list, the root row reads into
   a chunk that a Blob can block, a wait on a path into another chunk.
-  A proof needs a certificate that excludes the wait, or the cycle
+  A argument needs a certificate that excludes the wait, or the cycle
   step of a reference that is not a self reference.
 - **A first home in a Promise row.** The retries of two Promises have
   any order (P1–P3 give none), so the first home and the ID in the
-  reference change between schedules (LLP 0107, Model item 2). A proof
+  reference change between schedules (LLP 0107, Model item 2). A argument
   needs an alias certificate indexed by the first retry, and a read
   into a chunk `q′` that can be a recipe or `BLOCKED` at the parse of
   the referring row, with a cross-chunk wait of LLP 0161 B4.
@@ -5085,7 +5090,7 @@ of a shared collection is a same-holder hit, and its call returns at
 the own-row test. So each step keeps `J1`–`J6` of LLP 0156 B12, and
 the flag adds no ID, pending unit, row, dirty unit or dirty reference.
 
-**Client.** LLP 0161 B24 proves the parse, the patches and the
+**Client.** LLP 0161 B24 describes the parse, the patches and the
 delivery. In short, the row at `L` is complete before the row of `H`,
 and it is parsed only at the one marker of `L`, nested in the parse of
 `H`. By item 2 that parse ends `INITIALIZED`, so the marker maps the
@@ -5152,7 +5157,7 @@ coverage for `MRM` only. It adds no ruling.
   LLP 0161 B11 S3 covers a self patch only when it reads no slot that
   waits, and B11 S4 puts each self patch of `H` before each fill of a
   waiting slot of `H`. So no order certificate shows that an alias slot
-  gets the collection. A proof needs such a certificate. This case is
+  gets the collection. A argument needs such a certificate. This case is
   outside `MRM`, and this LLP makes no claim on its result.
 - **A collection shared across holders.** For example two Sets, a list
   and its holder, or the root and a Promise row. The first missing
@@ -5320,7 +5325,7 @@ dirty reference from a Promise position. Each step keeps `J1`–`J6` of
 LLP 0156 B12. The ledger-off build makes no call and returns the same
 string, so J5 holds.
 
-**Client.** LLP 0161 B25 proves the parse and the delivery. In short,
+**Client.** LLP 0161 B25 describes the parse and the delivery. In short,
 the row at `L` is complete before row 0, and it is parsed only at the
 one marker of `L`, nested in the parse of row 0. By item 4 that parse
 ends `INITIALIZED`, so the marker maps the list once, and the
@@ -5393,13 +5398,13 @@ coverage for `MRMX` only. It adds no ruling.
   no Promise, the list of `Y` can be `BLOCKED` at the marker. The
   first-home slot then holds the placeholder of a slot that waits
   after the revival of row 0, and only the wake of `L` fills it. A
-  proof needs to show that this fill writes `Y′` into the slot that
+  argument needs to show that this fill writes `Y′` into the slot that
   the path read reaches before chunk 0 is `INITIALIZED`. This section
   gives none, and this LLP makes no claim on that result.
 - **Two positions in one holder.** A second position of `Y` in the root
   row is a same-row alias of B31 beside the reads of this section, and
   a second position in one row at `q` is a second read in that row.
-  Each combination needs its own proof. B34 gives it for ready lists.
+  Each combination needs its own argument. B34 gives it for ready lists.
 - **Aliases into the internals of a collection.** A reference whose
   path goes into the list `E` of `Y` has the holder `L`, which items 2
   and 3 exclude. The first missing premises are those of B30 for
@@ -5443,7 +5448,7 @@ missing obligations). Here it is still at one slot.
 **Reduction.** Let `ρ(I)` be the input of `MRD` that has a short
 string at each later position of each shared node of an input `I` of
 `MRAD`, as in B29. Each leaf of `I` is at the same slot in `ρ(I)`. So
-`ρ(I)` satisfies item 6 of B19 and the premises of B20–B26. The proof
+`ρ(I)` satisfies item 6 of B19 and the premises of B20–B26. The argument
 reads each step of `I` as the step of `ρ(I)` at the same slot, plus
 the later visits of B29.
 
@@ -5614,7 +5619,7 @@ leaves are those of B19, so the leaves of B20–B28 and of `MRAD` (B33)
 are not in `MRAMX`.
 
 **Whole-result lemma.** If a cross-holder node `Z` is the result of
-`q`, then `Z` has exactly one position with the holder `q`. Proof: a
+`q`, then `Z` has exactly one position with the holder `q`. argument: a
 nested slot of holder `q` is a slot on a path from the result of `q`
 through no chunk node. The result is `Z`, and each slot of `Z` has the
 holder 0 (a record or an array) or `L` (a Map or a Set). So no slot
@@ -5732,7 +5737,7 @@ step keeps `J1`–`J6` of LLP 0156 B12. The ledger-off build makes no
 call, or no unit exists and the call returns at once, and it returns
 the same strings, so J5 holds.
 
-**Client.** LLP 0161 B27 proves the parse and the delivery.
+**Client.** LLP 0161 B27 describes the parse and the delivery.
 
 **Observation.** The observation of B19 holds with this alias
 partition. Two node positions are equivalent when they hold the same
@@ -6055,7 +6060,7 @@ at each later position of each shared node and each shared Promise of
 an input `I`. Each leaf, each Blob and each Date is at the same slot in
 `ρ(I)`, with the same holder, and each node and Promise is at its first
 home. So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
-The proof reads each step of `I` as the step of `ρ(I)` at the same
+The explanation reads each step of `I` as the step of `ρ(I)` at the same
 slot, plus the later visits below.
 
 **First homes.** These facts follow from the pin, by induction on the
@@ -6232,7 +6237,7 @@ facts are these:
   row of each cross-holder reference precedes the row that holds it;
 - for kind S the row of `H` precedes the row at `q` (P2). For kind X
   only row 0 precedes the row at `q`, and a row at `q′` can come before
-  or after it (LLP 0164 B11). No step of the proof uses an order
+  or after it (LLP 0164 B11). No step of the explanation uses an order
   between the row at `q′` and the row at `q`;
 - the pair of each long-text slot is pushed once, in the walk of the
   holder of that slot, before the row of that holder (P4). The marker
@@ -6241,13 +6246,13 @@ facts are these:
   (LLP 0135 B5), and the regular loop writes a pair in one step (B20).
   So each pair precedes the one row that names it.
 
-**Client.** LLP 0161 B29 proves the parse and the delivery. In short:
+**Client.** LLP 0161 B29 describes the parse and the delivery. In short:
 
 - each `$@q`, in any row, revives to the one chunk for `q`, which the
   normal close keeps (LLP 0164 B12);
 - chunk 0 is `INITIALIZED` at each parse of a row at a Promise chunk,
   of either kind or unshared, with any number of `$@` for that chunk.
-  The proof goes through the exposure of the chunk in a delivered
+  The argument goes through the exposure of the chunk in a delivered
   value, not through the number of `$@`;
 - each list of a shared Map or Set ends `INITIALIZED` at its one
   marker, because `$@` is not a use;

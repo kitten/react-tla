@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0152](0152-flight-iterator-record-yields-scalar-return.explainer.md)
 proves the record yields of
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) beside a
@@ -465,7 +470,9 @@ the done job on the wire, and `s:C` can be submitted while a hint row is
 still queued (LLP 0146 B5). This changes host write results and the
 timing of hint dispatches, not the regular word.
 
-### B9: Proof and finite regressions
+### B9: Source explanation and finite regressions
+
+<a id="b9-proof-and-finite-regressions"></a>
 
 Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1`,
 `pi ≥ 1`, `m ≥ 0` and `p ≥ 0`, under the bounds and premises of B1. The argument uses the producer and decoder
@@ -723,7 +730,7 @@ B12, which make them, to this certificate.
 The listener rules are those of the production client only. The checks
 of this section are finite. B12 gives the proof of the safety
 invariants of the certificate, and B13 the proof of `QSRefines`. They
-are not a proof for every admitted source. B14 gives the hand proof of
+are not a proof for every admitted source. B14 gives the prose argument of
 the completion properties of the two split models.
 
 ### B12: Induction for the split certificate
@@ -751,7 +758,7 @@ holds on `SSpec`.
 1. *Source correspondence.* B4 and B11 relate each certificate action
    to cited lines of the pinned production client. This is prose with
    citations. The induction and the checks do not add to it.
-2. *Mathematical induction.* This section. It is a hand proof over the
+2. *Mathematical induction.* This section. It is a prose argument over the
    certificate model, for every admitted profile. It is not TLAPS.
 3. *Bounded checks.* `FlightRecordReturnSplitInduction` checks one step
    from arbitrary states: its initial states are `QInit` and every
@@ -926,7 +933,7 @@ behaviour of `SplitSpec` maps to a behaviour of `SSpec`. This is
 `SplitSpec` satisfies the five `QSM` invariants, and every step meets
 `ListenerStep` under `QS`.
 
-The proof is a hand case analysis, not TLAPS. It uses only the
+The following case analysis explains the candidate extension. The general claim remains open. It uses only the
 definitions and the `ASSUME` clauses. It uses no checked property of
 LLP 0143 or of B6 as a premise.
 
@@ -1134,7 +1141,7 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
    checked certificate-enablement reading described below. Items 3
    and 1 still hold.
 
-The proof is a hand argument over the two models, not TLAPS. It uses
+The following reasoning explains the relationship between the two models. The general claim remains open. It uses
 the definitions, the `ASSUME` clauses, `SInd` of B12 and `SRel` and
 `QSRefines` of B13. It uses no finite check as a premise. The models
 are the benign successful runs of B1: they have no error, abort or

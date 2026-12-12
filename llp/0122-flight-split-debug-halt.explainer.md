@@ -6,10 +6,15 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Extend [LLP 0121](0121-flight-split-late-debug.explainer.md) to a
 console-only Promise whose halt job wins. The debug endpoint transmits an
 explicit empty-payload row for its reserved ID. Closing both readers
-does not turn that halt into a rejection. This is a source proof and an
+does not turn that halt into a rejection. This is a source explanation and an
 abstract occurrence check, with no runtime or wire probe.
 
 ## Behaviour

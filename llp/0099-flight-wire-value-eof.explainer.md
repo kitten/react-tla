@@ -7,11 +7,16 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 This closes the normal-EOF step for a directly authored native Uint8Array
 root or a single native Promise fulfilled with that value, in a root record
 with one field. It extends [LLP 0097](0097-flight-wire-binary.explainer.md)
 and sharpens the remaining EOF boundary in
-[LLP 0098](0098-flight-wire-constructors.explainer.md). The source proof is
+[LLP 0098](0098-flight-wire-constructors.explainer.md). The source explanation is
 for `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The React 19.3.1
 development and production replays are black-box evidence.
 

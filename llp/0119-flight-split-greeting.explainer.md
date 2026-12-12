@@ -6,11 +6,16 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Refine LLP 0095's two-endpoint graph for a synchronous, owned host
 greeting with one authored console entry. The same owner outline feeds
 both consumers. The host stack and console arguments do not, but
 debug FIFO still orders the two observations when replay is enabled.
-This is a conditional source proof at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+This is a conditional source explanation at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 The sealed public greeting is evidence for whole-endpoint delivery cuts,
 not a row inspection or a test of the optional argument below.
 

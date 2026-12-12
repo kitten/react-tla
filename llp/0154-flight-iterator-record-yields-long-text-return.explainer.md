@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0153](0153-flight-iterator-record-yields-record-return.explainer.md)
 proves the record yields of
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) beside a
@@ -392,7 +397,9 @@ the done job on the wire, and `s:C` can be submitted while a hint row is
 still queued (LLP 0146 B5). This changes host write results and the
 timing of hint dispatches, not the regular word.
 
-### B9: Proof and finite regressions
+### B9: Source explanation and finite regressions
+
+<a id="b9-proof-and-finite-regressions"></a>
 
 Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1` and
 `pi ≥ 1`, under the bounds and premises of B1. The argument uses the producer and decoder
@@ -526,7 +533,7 @@ every cell, chunk `U` and the text definition initialize
 (`STerminates`), and under transport alone the demand-free completion
 holds (`SDrained`). No concrete completion property (`QSMTerminates`,
 `QSMFair`, `QSMDrained` or `QSMTransport`) is run with `RetText`. The
-hand proof of LLP 0153 B14 covers `RetText`: the steps it uses do not
+prose argument of LLP 0153 B14 covers `RetText`: the steps it uses do not
 depend on the object of `Settle`. So these properties hold under the
 fairness that B14 states, with `Want = NItems + 1` for `QSMTerminates`
 and `QSMFair`. The callbacks are not delivered in the models.

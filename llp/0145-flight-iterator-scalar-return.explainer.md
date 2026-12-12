@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) and
 [LLP 0144](0144-flight-generator-hints.explainer.md) at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` from a generator that
@@ -493,7 +498,7 @@ next question.
 
 ## Verification and completion
 
-1. **Proof.** B2–B7 with the cited lines and LLPs 0126, 0135, 0141,
+1. **Source explanation.** B2–B7 with the cited lines and LLPs 0126, 0135, 0141,
    0143 and 0144.
 2. **Regressions.**
 

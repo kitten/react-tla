@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` to public hint calls made
 by the async generator itself. B2 derives the request context and the
@@ -316,7 +321,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Proof.** B2–B5 with the cited lines and LLPs 0126, 0142 and 0143.
+1. **Source explanation.** B2–B5 with the cited lines and LLPs 0126, 0142 and 0143.
 2. **Regressions.**
 
    ```sh

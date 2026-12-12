@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, certify an
 unkeyed synchronous iterable whose selected iterator is a different
 object. For finite scalar yields and object yields with earlier
@@ -262,7 +267,7 @@ order, scalar data and the alias partition in both directions.
 ## Model
 
 The finite walk, reservation accounting, byte-framing composition,
-local patch proof and native cursor induction are a source proof.
+local patch proof and native cursor induction are a source explanation.
 There is no Q60 cutoff for that broader source claim.
 
 [LLP 0131 B6](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)

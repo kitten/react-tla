@@ -6,6 +6,10 @@
 
 ## Intent and status
 
+The source explanation describes the proposed ordinary end-to-end
+correspondence. The cited model properties and rulings define the checked
+credit. Every-size claims beyond those bounds remain open under Q67–Q69.
+
 For every root and fixed successful outcome assignment admitted by
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md), in its ordinary
 main-only production resource profile at
@@ -46,7 +50,7 @@ storage. Q52 is not a general waiver of those observations.
 
 Prose-only. Fix an admitted author and configuration, then take any legal
 successful completing producer execution and its generated word. The
-following proof uses the occurrence mapping for this execution, not
+following source explanation uses the occurrence mapping for this execution, not
 the word, address table or visit order from another execution.
 
 1. **Authored roles to emitted roles.** By LLP 0107's walk invariant, a
@@ -142,7 +146,7 @@ For this round trip apply Q52/R-082 to the view-to-backing-buffer edge
 only. Keep explicit buffer nodes and explicit aliases to a view, even
 when two views have equal windows. Q53/R-083's ordinary-record identity
 qualification is not needed for this addressable fragment. It neither
-admits nonaddressable first visits into this proof nor weakens decoded
+admits nonaddressable first visits into this source explanation nor weakens decoded
 pair comparison. Under Q54 use R-087 only for own enumerable string-keyed
 undefined fields of plain records. Error as data is absent here, so
 R-084's production redaction, R-085's development stack filtering and
@@ -229,7 +233,7 @@ conditions. Across different schedules there need not be matching
 physical allocation prefixes.
 
 For each visible destination d with authored reference key k, its
-observed reference in E is the map's value at k. The proof is by B2's
+observed reference in E is the map's value at k. The reasoning follows B2's
 ordered installation and publication induction, including local
 patches, and by stable retention after a commit. Independently each
 visible destination has its B3 contents and presence. After demand
@@ -421,7 +425,7 @@ retained recipe. With designated demand and successful service the
 completed observation matches the root record, dense array and
 distinct stable handles by their authored roles, each with its fixed
 fulfilled string. B3's authored comparison needs no loss ruling here.
-The proof is per schedule and includes the alias partition and
+The source explanation considers one schedule at a time and includes the alias partition and
 fulfillment owner, not merely equality of the unordered strings.
 
 **Render handoff.** Supply this completed relation to
@@ -436,7 +440,7 @@ history root, active ledgers, other producers or builds, arbitrary
 logical reordering, or the remaining Q62 domain.
 
 The predecessor and R-088 seals and the Q54 live pair are provenance
-and controls, not enumeration of the proof domain. The R-088
+and controls, not enumeration of the admitted domain. The R-088
 certificate manifest digest is
 `fd807fa0347aac24b3a9a9f5694dea5dff024bde6e9bcf4c8fc841576d8d4edb`.
 B14 adds the Q69 exhaustive observation check for this exact seam.
@@ -527,7 +531,7 @@ offers root then result and pays each reservation once, leaving
 ledger payment or ledger condition on drain or close. The 27 bytes fit
 in a Node write view even if both rows flush together. The regular
 host offers the buffered prefix in order at completion of writing.
-The proof assumes ordinary writable acceptance and flush service and
+The source explanation assumes ordinary writable acceptance and flush service and
 does not certify a capacity-stopped lane.
 
 | Owner | Complete line before LF | JSON payload bytes |
@@ -539,7 +543,7 @@ These are ordinary untagged newline JSON models with single-digit hex
 IDs. There is no length row, trailing empty window or later-input
 obligation. LLP 0100 gives these same two complete occurrences under
 every admissible FIFO byte partition, including splits inside the
-pear. No swapped row replay is part of the proof.
+pear. No swapped row replay is part of the source explanation.
 
 **Canonical identity and complete service.** The reader obtains chunk
 0 and dispatches the untagged rows as models. Root initialization
@@ -875,7 +879,7 @@ lacked creator 3, the total would stay `false`.
 
 **EOF separation.** The graph is final once `Z4` is dispatched, which
 is before `R4`. No later row changes it, so the reduction reads `true`
-whenever normal EOF is served. The proof does not depend on when the
+whenever normal EOF is served. The source explanation does not depend on when the
 client sees EOF, or whether it does. Normal EOF is only the premise for
 fulfilling `T`, as in B9; without it `T` stays pending. Neither `h` nor
 the root depends on EOF. With normal EOF, `T` fulfills with `true`.
@@ -1253,7 +1257,7 @@ loop has emptied the ledger queue. This is the priority on resumption. If a
 writable emitted `drain` inside the `write` that returned `false`, the
 handler would find the destination still set and return. React would
 then clear the destination with no later drain, and output would stall.
-Premise 2 excludes this case. It is a boundary of the proof, not a
+Premise 2 excludes this case. It is a boundary of the source explanation, not a
 waiver.
 
 **Cross-queue order.** A flush hands over a regular row only after its
@@ -1321,7 +1325,7 @@ There is no abort signal, debug channel, temporary reference set or
 other request input. Every allocation succeeds. This premise covers the
 root and `F0` strings, the staging views and their subarrays, the
 writable's buffers, the client's buffered row and its parse, and all
-units and chunks. A failed allocation is outside the proof. The engine
+units and chunks. A failed allocation is outside the source explanation. The engine
 can refuse a large author before the representability bound. The proof
 does not derive when. The 4096-byte view is only a staging parameter,
 not an admission limit.

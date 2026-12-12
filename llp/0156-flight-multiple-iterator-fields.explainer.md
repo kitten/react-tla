@@ -6,8 +6,13 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) admits
-at most one iterator field in its joint root. This LLP proves a
+at most one iterator field in its joint root. This LLP describes a
 certificate for a root with two or more single-shot iterator fields at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Each field holds a
 distinct fresh native async generator of the
@@ -23,7 +28,7 @@ shared counters, the word, the flush, the client and service. B8 gives
 an abstract model with fault controls. B9 states which results of
 LLPs 0151–0155 carry over to a handle, and with which change. B10
 states which other families of the LLP 0134 joint root compose with
-this class and which stay open. B11 separates proof, family lemmas and
+this class and which stay open. B11 separates source explanation, family premises and
 premises. B12 bridges the pinned ledger flag for the mixed input of
 B10. [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 extends B10 and B12 to successful repeatable `X` fields. B13 admits
@@ -72,7 +77,7 @@ separate claims for one single-shot field with the root Blob fields of
 LLP 0159 B1, beside a nonempty ordinary part (`MRE1T`) and with no
 other field (`MR1T`).
 
-This is a source proof in prose for every finite number of handles,
+This is a source explanation for every finite number of handles,
 items and calls under the premises of B1. This LLP advances Q62
 coverage for this class only. The Q62 coverage requirement is still
 unmet. This LLP gives no qualified pass and no Q60 cutoff.
@@ -582,11 +587,13 @@ this class only when its jobs touch that state in the same way.
   in yields.** Open. B2 item 2 fails: a job could hit an entry that a
   job of another handle wrote, and read a stale `modelRoot`.
 
-### B11: Proof, family lemmas and premises
+### B11: Source explanation, family lemmas and premises
+
+<a id="b11-argument-family-lemmas-and-premises"></a>
 
 Prose-only.
 
-- **Proved here.** The job isolation of B2 and its ledger bridge, the
+- **Explained in prose.** The job isolation of B2 and its ledger bridge, the
   shared counter of B3, the word, install order and ordinals of B4,
   the stop units and early close, pressure and empty rows of B5, the
   per-handle routing and cross-handle calls of B6, the projection used
@@ -647,7 +654,7 @@ Prose-only.
   B26 for each outcome Date with one slot each, and DS only for byte
   claims. For B39 also the premises of `MRE1` or `MR1`, the Date
   premises of LLP 0159 B26 for each outcome Date with one slot each,
-  and DS only for byte claims. They restrict the proof, not Q62's
+  and DS only for byte claims. They restrict the argument, not Q62's
   legal schedules.
 
 ### B12: The ledger flag bridge for the mixed input
@@ -694,7 +701,7 @@ B1 item 3 states the premise for the generators. For Promise executors
 and all other code it is part of this premise. As in LLP 0112 B7, Node
 request storage is supported, `run` and context capture are
 synchronous and schedule no job, and no external async hook acts on
-the request or its units. This is a source proof in prose. No model
+the request or its units. This is a source explanation. No model
 checks it.
 
 **Flag steps that `M` reaches.**
@@ -924,8 +931,7 @@ Prose-only. B1 item 3 excludes every hint. This section admits one
 kind: public hint calls that each generator makes in its body before
 it first suspends, with admission D of
 [LLP 0142](0142-flight-ordinary-hints.explainer.md) B1. Each such call
-runs in the root task (step 1). This section is a source proof in
-prose for every finite number `k ≥ 2` of handles and every finite
+runs in the root task (step 1). This section is a source explanation for every finite number `k ≥ 2` of handles and every finite
 number of calls and items. No model checks it.
 
 **The class `KH`.** Take an input `R` of B1 with generators
@@ -1135,7 +1141,7 @@ debug destination and no authored ledger use.
    holds with step 5 for close. So every completed run of `RH` has the
    observation of `R`: the root with its `k` handles and, for each
    reader, its calls and their outcomes. Step 7 gives the same fact
-   slice by slice, for proofs that need it.
+   slice by slice, for arguments that need it.
 9. **The dispatch list.** In every completed run the client dispatches
    exactly `Hcert` of step 2, once each and in order (step 5 and
    LLP 0143 B7). Its position against the regular rows is fixed only
@@ -1176,8 +1182,7 @@ B12 forbids every hint under this request. LLP 0157 B8 and LLP 0158
 B9 use the same premise. So B12 and its extensions do not apply to a
 mixed input with hints, and B13 step 6 reads only the bridge of B2.
 This section relaxes the premise of B12 for one kind of call and
-proves the ledger bridge again for that kind. It is a source proof in
-prose for every finite number of fields, calls, items and Blob
+proves the ledger bridge again for that kind. It is a source explanation for every finite number of fields, calls, items and Blob
 windows. No model checks it.
 
 **The classes `MH`, `MXH` and `MBH`.** Let `B` be an input of the
@@ -1470,7 +1475,7 @@ classes of B15, and its B25 carries `MRFH` of B16.
 Prose-only. B14 leaves out the inputs of LLP 0158 B12–B14 and `MX1`
 of LLP 0157 B12, because its classes keep `k ≥ 2` for `MB` and need
 another field for `MX`. This section reads the steps of B14 against
-the proofs of those sections. It is a source proof in prose for every
+the arguments of those sections. It is a source explanation for every
 finite number of calls, items, readers and Blob windows. No model
 checks it.
 
@@ -1501,7 +1506,7 @@ are those of LLP 0157 B12 for `MX1`, LLP 0158 B12 for `MB1`, LLP 0158
 B14 for `MB1+` and LLP 0158 B13 for W13, in place of LLP 0157 B1–B8
 and LLP 0158 B1–B9.
 
-*Proof.* The steps of B14 with these readings.
+*Explanation.* The steps of B14 with these readings.
 
 1. **Where each call runs.** `startWork`, `performFirstPass`,
    `performWork` and `retryTask` run the root task as in B14 step 1,
@@ -1631,8 +1636,8 @@ effects.
 Prose-only. B14 and B15 leave out the inputs of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md). In those inputs
 the root walk itself starts Blob work beside the hint calls. This
-section reads the steps of B14 against the proofs of LLP 0159 for the
-class `MRF` of its B19. It is a source proof in prose for every finite
+section reads the steps of B14 against the argument in LLP 0159 for the
+class `MRF` of its B19. It is a source explanation for every finite
 number of fields, calls, items, readers, nodes and Blob windows. No
 model checks it.
 
@@ -1674,7 +1679,7 @@ classes, because they have Blob leaves only in iterator outcomes.
 base facts of LLP 0159 B2–B9 and B19 for `B` in addition to the base
 facts of B14 and B15 for `B0`.
 
-*Proof.* The steps of B14 with these readings.
+*Explanation.* The steps of B14 with these readings.
 
 1. **Where each call runs.** `startWork`, `performFirstPass`,
    `performWork` and `retryTask` run the root task in the frame of the
@@ -1896,7 +1901,7 @@ trees and no claim on host effects.
 Prose-only. B16 reads `MRF` only. This section reads B16 for the
 class `MRL` of LLP 0159 B20, whose trees can hold long texts at every
 position, Map keys and whole Promise results included. It is a source
-proof in prose for every finite number of fields, calls, nodes and
+source explanation for every finite number of fields, calls, nodes and
 long-text slots. No model checks it.
 
 **The class `MRLH`.** Let `B` be an input of `MRL` of LLP 0159 B20,
@@ -1926,7 +1931,7 @@ below repeat B16.
 **Claim.** Steps 1–8 of B14 hold for every input of `MRLH`, with the
 base facts of LLP 0159 B20 for `B` in addition to those of B16.
 
-*Proof.* The steps of B16 with these readings for the long-text
+*Explanation.* The steps of B16 with these readings for the long-text
 slots.
 
 1. **Where each call runs.** Step 1 of B16 holds. The long-text step
@@ -2052,7 +2057,7 @@ Prose-only. B16 and B17 read `MRF` and `MRL` only. This section reads
 B17 for the class `MRU` of LLP 0159 B21, whose trees can hold
 `undefined` at every own slot: a field of `R`, the value at a record
 key, an array index, a Map key, a Map value, a Set member and the
-whole result of a Promise. It is a source proof in prose for every
+whole result of a Promise. It is a source explanation for every
 finite number of fields, calls, nodes, long texts and `undefined`
 slots. No model checks it.
 
@@ -2095,7 +2100,7 @@ are the calls `d(i,j)`.
 base facts of LLP 0159 B21 for `B` in addition to those of B16 and
 B17.
 
-*Proof.* The steps of B17 with these readings for the `undefined`
+*Explanation.* The steps of B17 with these readings for the `undefined`
 slots.
 
 1. **Where each call runs.** Step 1 of B17 holds. The `undefined` step
@@ -2203,8 +2208,7 @@ the special numbers negative zero, `NaN`, `Infinity` and `-Infinity`
 at every value position: a field of `R`, the value at a record key, an
 array index, a Map value and the whole result of a Promise. In `MRS`
 a special number is never a Map key or a Set member. B20 reads the
-class `MRK`, where `NaN` and the infinities can be. It is a source proof in
-prose for every finite number of fields, calls, nodes, long texts,
+class `MRK`, where `NaN` and the infinities can be. It is a source explanation for every finite number of fields, calls, nodes, long texts,
 `undefined` slots and special numbers. No model checks it.
 
 **The class `MRSH`.** Let `B` be an input of `MRS` of LLP 0159 B22,
@@ -2249,7 +2253,7 @@ and for those inputs the steps below repeat B18, B17 and B16.
 **Claim.** Steps 1–8 of B14 hold for every input of `MRSH`, with the
 base facts of LLP 0159 B22 for `B` in addition to those of B16–B18.
 
-*Proof.* The steps of B18 with these readings for the special
+*Explanation.* The steps of B18 with these readings for the special
 numbers.
 
 1. **Where each call runs.** Step 1 of B18 holds. The special-number
@@ -2354,8 +2358,7 @@ set `D`.
 Prose-only. B19 reads `MRS` only. This section reads B19 for the class
 `MRK` of LLP 0159 B23, whose Maps can have the keys `NaN`, `Infinity`
 and `-Infinity`, and whose Sets can have these members. No key and no
-member is negative zero (LLP 0159 B23 item 2). It is a source proof in
-prose for every finite number of fields, calls, nodes and leaves. No
+member is negative zero (LLP 0159 B23 item 2). It is a source explanation for every finite number of fields, calls, nodes and leaves. No
 model checks it.
 
 **The class `MRKH`.** Let `B` be an input of `MRK` of LLP 0159 B23,
@@ -2380,7 +2383,7 @@ inputs the steps below repeat B19.
 **Claim.** Steps 1–8 of B14 hold for every input of `MRKH`, with the
 base facts of LLP 0159 B23 for `B` in addition to those of B16–B19.
 
-*Proof.* The steps of B19, with these readings at the keys and
+*Explanation.* The steps of B19, with these readings at the keys and
 members.
 
 1. **Where each call runs.** The step at a key or a member runs in the
@@ -2434,7 +2437,7 @@ B20 for the class `MRI` of LLP 0159 B24, whose trees can also hold
 BigInt values at every value position: a field of `R`, the value at a
 record key, an array index, a Map value and the whole result of a
 Promise. A BigInt is never a Map key or a Set member. It is a source
-proof in prose for every finite number of fields, calls, nodes and
+source explanation for every finite number of fields, calls, nodes and
 leaves. No model checks it.
 
 **The class `MRIH`.** Let `B` be an input of `MRI` of LLP 0159 B24,
@@ -2472,7 +2475,7 @@ steps below repeat B20.
 **Claim.** Steps 1–8 of B14 hold for every input of `MRIH`, with the
 base facts of LLP 0159 B24 for `B` in addition to those of B16–B20.
 
-*Proof.* The steps of B20, with these readings for the BigInt values.
+*Explanation.* The steps of B20, with these readings for the BigInt values.
 
 1. **Where each call runs.** The BigInt step runs in the walk of the
    holder job of its slot: in the root walk for holder 0, in the nested
@@ -2545,8 +2548,7 @@ inputs of `MRI` in its set `D`.
 
 Prose-only. B21 reads `MRI` only. This section reads B20 and B21 for
 the class `MRG` of LLP 0159 B25, whose Maps can also have BigInt keys
-and whose Sets can also have BigInt members. It is a source proof in
-prose for every finite number of fields, calls, nodes and leaves. No
+and whose Sets can also have BigInt members. It is a source explanation for every finite number of fields, calls, nodes and leaves. No
 model checks it.
 
 **The class `MRGH`.** Let `B` be an input of `MRG` of LLP 0159 B25,
@@ -2574,7 +2576,7 @@ steps below repeat B21.
 **Claim.** Steps 1–8 of B14 hold for every input of `MRGH`, with the
 base facts of LLP 0159 B25 for `B` in addition to those of B16–B21.
 
-*Proof.* The steps of B21, with the readings of B20 at the keys and
+*Explanation.* The steps of B21, with the readings of B20 at the keys and
 members.
 
 1. **Where each call runs.** The step at a key or a member runs in the
@@ -2725,7 +2727,7 @@ with the hint programs of B16 under B22's KH1–KH5 and KR, read as in
 B23, and with DS per Date slot as B23 reads it. KR applies to each
 shared record, array, Map, Set and Promise: no hint argument is such a
 node or reaches one (LLP 0159 B19 item 6, LLP 0164 B1 item 4). It is
-a source proof in prose for every finite number of fields, calls,
+a source explanation for every finite number of fields, calls,
 nodes, Promises, positions and leaves. No model checks it. In this
 section B34, B35 and B36 are sections of LLP 0159.
 
@@ -2776,7 +2778,7 @@ and EH holds as B22 reads it.
 the base facts of LLP 0159 B36 for `B` in addition to those of
 B16–B23.
 
-*Proof.* The steps of B23, with these readings.
+*Explanation.* The steps of B23, with these readings.
 
 1. **Where each call runs.** The calls `d(i,j)` run inside the first
    `next` of `gi`, at a field of `R`, in the root task (B16 step 1).
@@ -2935,7 +2937,7 @@ and the lift stays deferred. No new observation and no ruling.
 ### B27: Development mixed roots `MD` and `MD-P`
 
 Prose-only. B27 transfers LLP 0126 B5–B9 to a narrow subclass of the
-mixed input `M` of B10 with `k ≥ 2`. It is a source proof in prose at
+mixed input `M` of B10 with `k ≥ 2`. It is a source explanation at
 the pin for every finite number of fields, items, calls and ordinary
 nodes. It reads committed source only. It uses no build, probe, model
 or gate, and it adds no runtime evidence. No model checks it.
@@ -2967,7 +2969,7 @@ or gate, and it adds no runtime evidence. No model checks it.
    is read as the execution premise of B12 for this `k`, and item 4
    covers every job of every handle.
 
-`MD` is not a proof for the default bundle of the pin. `MD-P` is. A
+`MD` does not establish coverage for the default bundle of the pin. `MD-P` is. A
 build with the repository patch is neither profile.
 
 **Server.**
@@ -3164,7 +3166,7 @@ counters and queues. No new observation and no ruling.
 
 Prose-only. B28 adds the direct root Blob fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 to the roots
-`MD` and `MD-P` of B27. It is a source proof in prose at the pin for
+`MD` and `MD-P` of B27. It is a source explanation at the pin for
 every finite number of handles, Blob fields, windows, items, calls and
 ordinary nodes. It reads committed source only. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
@@ -3520,7 +3522,7 @@ no ruling.
 Prose-only. B29 adds the Promise-result fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 to the roots
 `MD` and `MD-P` of B27, with or without the direct root Blob fields of
-B28. It is a source proof in prose at the pin for
+B28. It is a source explanation at the pin for
 every finite number of handles, Blob fields, Promise fields, windows,
 items, calls and ordinary nodes. It reads committed source only. It
 uses no build, probe, model or gate, and it adds no runtime evidence.
@@ -3949,7 +3951,7 @@ registration service, retention and agreement of the client. With
 ### B30: Development mixed roots with valid Date leaves, `MDD` and `MDD-P`
 
 Prose-only. B30 adds valid Dates at the ordinary record fields and
-array indices of the roots `MD` and `MD-P` of B27. It is a source proof
+array indices of the roots `MD` and `MD-P` of B27. It is a source explanation
 in prose at the pin for every finite number of handles, Dates, items,
 calls and ordinary nodes. It reads committed source only. It uses no
 build, probe, model or gate, and it adds no runtime evidence. No model
@@ -4088,7 +4090,7 @@ ruling.
 ### B31: Development mixed roots with Blob fields and valid Date leaves, `MDBD`, `MDBD-P`, `MDBQD` and `MDBQD-P`
 
 Prose-only. B31 adds the valid Dates of B30 to the roots of B28 and
-B29. It is a source proof in prose at the pin for every finite number
+B29. It is a source explanation at the pin for every finite number
 of handles, Blob fields, Promise fields, Dates, windows, items, calls
 and ordinary nodes. It reads committed source only. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
@@ -4200,7 +4202,7 @@ differ. No new observation and no ruling.
 
 Prose-only. B32 adds ordinary registry symbols at the ordinary record
 fields and array indices of the roots `MD` and `MD-P` of B27. It is a
-source proof in prose at the pin for every finite number of handles,
+source explanation at the pin for every finite number of handles,
 symbols, keys, items, calls and ordinary nodes. It reads committed
 source only. It uses no build, probe, model or gate, and it adds no
 runtime evidence. No model checks it. B32 is separate from B28–B31. It
@@ -4323,7 +4325,7 @@ unchanged. B32 adds no Date, Blob or other leaf.
    - **Lemma.** Let `m` be the number of import rows that `F1`
      writes. Main is `imp_1 … imp_m`, then `N`, then the other rows.
      In case (A) `m = 0`. In case (B) `1 ≤ m ≤ |S|`.
-   - **Proof.** No row is on main before `F1`. `N` is the first entry
+   - **Source explanation.** No row is on main before `F1`. `N` is the first entry
      of the debug queue. (A) The root task has not run, so the import
      queue is empty, and `F1` writes `N` before any import row, as in
      B27 server item 5. Each import row is queued later, so it follows
@@ -4453,8 +4455,7 @@ new observation and no ruling.
 ### B33: Development mixed roots with registry symbols beside Blob fields and Dates, `MDSB`, `MDSB-P`, `MDSBQ` and `MDSBQ-P`
 
 Prose-only. B33 puts the registry symbols of B32 in the roots of B28
-and B29, with or without the Dates of B31. It is a source proof in
-prose at the pin for every finite number of handles, Blob fields,
+and B29, with or without the Dates of B31. It is a source explanation at the pin for every finite number of handles, Blob fields,
 Promise fields, Dates, symbols, keys, windows, items, calls and
 ordinary nodes. It reads committed source only. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
@@ -4707,7 +4708,7 @@ one client Date per Date slot. No new observation and no ruling.
 
 Prose-only. B34 puts the registry symbols of B32 and the valid Dates
 of B30 together in the roots `MD` and `MD-P` of B27, with no Blob field
-and no Promise field. It is a source proof in prose at the pin for
+and no Promise field. It is a source explanation at the pin for
 every finite number of handles, symbols, keys, Dates, items, calls and
 ordinary nodes. It reads committed source only. It uses no build,
 probe, model or gate, and it adds no runtime evidence. No model checks
@@ -4907,7 +4908,7 @@ Prose-only. B35 extends
 from the root `{sequence: g}` to the mixed roots of B27 with `k ≥ 2`
 single-shot fields. It restates B10 item 3 and the job isolation of B2
 with Date slots in outcomes, and uses LLP 0126 B10 and B11 as local
-lemmas for each handle. It is a positive source proof in prose at the
+lemmas for each handle. It is a positive source explanation at the
 pin for every finite number of fields, items, nodes, Dates and calls.
 It reads committed source with `git show`. It uses no build, probe,
 model or gate, and no model checks it.
@@ -4954,7 +4955,7 @@ done job of a handle reaches a Date. For `MT` it holds in this form:
   each at its one slot.
 - Each generator is held only by its field.
 
-*Proof.* By input item 2 a Date is held by one slot of one outcome
+*Explanation.* By input item 2 a Date is held by one slot of one outcome
 tree of one `gi`. The root walk visits `R`, the ordinary part and the
 fields. At field `fi` it reaches the async-fragment route and visits
 no outcome (B2 item 2). The ordinary part has no Date (input item 1).
@@ -5111,7 +5112,7 @@ ID, pending unit, row, readiness edge or retain depends on a Date.
 `MD` (B27), and an input of `MDT-P` is an input of `MD-P`, with the
 Dates of `MT` input items 1–3. So each is an input of `MT` with the
 profile of B27 input item 4 or 5. `MDT` is conditional and is not a
-proof for the default bundle of the pin. `MDT-P` is. B35 adds no
+argument for the default bundle of the pin. `MDT-P` is. B35 adds no
 development premise.
 
 1. **Server, per job.** The development steps that a Date meets are
@@ -5173,7 +5174,7 @@ development premise.
 ### B36: Outcome Dates beside the root families of B28–B34, the `T` classes of `MDB` to `MDSD`
 
 Prose-only. B36 joins the Date steps of B35 with the root families of
-B28–B34. It is a positive source proof in prose at the pin for every
+B28–B34. It is a positive source explanation at the pin for every
 finite number of handles, Blob fields, Promise fields, root Dates,
 symbols, keys, windows, items, outcome Dates and calls. It reads
 committed source with `git show`. It uses no build, probe, model or
@@ -5185,7 +5186,7 @@ gate, and no model checks it. It is a development result only.
 (B35): `MDBT`, `MDBQT`, `MDDT`, `MDBDT`, `MDBQDT`, `MDST`, `MDSBT`,
 `MDSBQT`, `MDSDT` and their `-P` classes. Only these eighteen classes
 are in B36. B36 makes no other combination of root families. The
-classes without `-P` are conditional and are not proofs for the
+classes without `-P` are conditional and do not establish coverage for the
 default bundle of the pin. The `-P` classes are. No class of B36 is a
 production class.
 
@@ -5431,7 +5432,7 @@ Prose-only. B37 reads B35 on the ordinary part of `M` of B10 in place
 of that of `MO`, and on the root Blob fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 over that
 `M`. This is the production join that B35 and B36 name as missing. It
-is a positive source proof in prose at the pin for every finite number
+is a positive source explanation at the pin for every finite number
 of handles, ordinary nodes, Promises, collections, root Dates,
 symbols, Blob fields, windows, items, outcome Dates and calls. It
 reads committed source with `git show`. It uses no build, probe, model
@@ -5505,7 +5506,7 @@ B37 adds no other premise.
   ordinary part, no Promise, no collection, no ordinary Date, no
   symbol slot, no Blob and no generator, and no outcome object or Date
   of another handle. The Dates that it reaches are the Dates of its
-  own outcome, each at its one slot. *Proof.* The job walks its
+  own outcome, each at its one slot. *Explanation.* The job walks its
   wrapper `{'': v}` and the tree of `v`, or the outline `u` of `ri`
   (B35). These trees are disjoint from the ordinary part (B10 item 3
   for the base), and the outcome Dates also (input item 2). The walk
@@ -5789,7 +5790,7 @@ which keep `k ≥ 2`. B38 takes the steps of B37 for `ME` and checks
 each of them again with one single-shot field beside a nonempty
 ordinary part of `M` of B10, with no root Blob field. It uses
 [LLP 0126](0126-flight-iterator-producer.explainer.md) B10 as the
-local lemma for the one handle. It is a positive source proof in prose
+local lemma for the one handle. It is a positive source explanation
 at the pin for every finite number of ordinary nodes, Promises,
 collections, ordinary Dates, symbols, items, outcome Dates and calls.
 It reads committed source with `git show`. It uses no build, probe,
@@ -5896,7 +5897,7 @@ B38 adds no other premise.
    - An item or done job of the handle reaches no `R`, no node of the
      ordinary part, no Promise, no collection, no ordinary Date, no
      symbol slot and no generator. The Dates that it reaches are its
-     own outcome Dates, each at its one slot. *Proof.* An item job
+     own outcome Dates, each at its one slot. *Explanation.* An item job
      walks its wrapper `{'': v}` and the tree of `v`. A done job makes
      the outline `u` of `r1`. Its task-root pass reads no field, and
      its row walk visits the tree of `r1` (LLP 0126 B10 server
@@ -6134,7 +6135,7 @@ and the flush cuts can differ. No new outcome shape and no ruling.
 - **Ordinary values outside the list of `ME1` item 2.** Not in
   `ME1T`. For the element sentinel the first missing fact is the
   special element behavior that LLP 0133 names. For Dates or symbols
-  in collection lists it is the walk and token proof of the LLP 0134
+  in collection lists it is the walk and token argument of the LLP 0134
   open roles. Local and well-known symbols, invalid Dates and Dates
   with added properties in the ordinary part, and every other family
   that LLP 0134 does not admit, stay open as LLP 0134 B7 states.
@@ -6154,7 +6155,7 @@ Prose-only. B39 gives two separate claims. It does not widen B37,
 which keeps `k ≥ 2`, or B38, which has no Blob. B39 reads B38 for the
 one handle and B37 for the root Blob fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1, and checks
-each step again with `k = 1`. It is a positive source proof in prose
+each step again with `k = 1`. It is a positive source explanation
 at the pin for every finite number of ordinary nodes, Promises,
 collections, ordinary Dates, symbols, Blob fields, windows, items,
 outcome Dates and calls. It reads committed source with `git show`. It
@@ -6736,6 +6737,8 @@ of B22, whose BigInt keys and members add none either.
 `FlightMultiHandle` (B8). The omissions are listed in B8.
 
 ## Rulings
+
+The successful mixed-sequence bounds in [R-105](../docs/support/rulings.md#r-105) apply at the profiles recorded there. The general mixed-field composition remains open.
 
 The pin, Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 is closed with no qualified pass, and its coverage

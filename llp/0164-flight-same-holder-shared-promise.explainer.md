@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19 admits exact
 native Promises in fresh trees, each at one position. Its B29 names a
 shared Promise as open, with its own alias certificate as the first
@@ -14,13 +19,13 @@ missing premise.
 The existing shared-Promise results are for other inputs.
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md) B1 states
 the Promise handle identity for its ordinary inputs, and
-[LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) B8 proves one
+[LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) B8 describes one
 fixed author, the root `[p, p]`. They do not cover a Promise of a
 fresh tree of LLP 0159 B19, which no walk of the base input reaches
-(LLP 0159 B19 item 6). This LLP gives a separate proof for that fresh
+(LLP 0159 B19 item 6). This LLP gives a separate argument for that fresh
 case. It uses LLP 0107 B1 only to state the observation (B7).
 
-This LLP proves, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
+This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a narrow class `MRQ`: a successful exact native Promise of the trees
 of `MRF` at several nested slots of one holder. B1 fixes the class. B2
 gives the server walk: one task and one value reaction at the first
@@ -40,7 +45,7 @@ guard (`MRQXDE`).
 `MRQXD` in one input with the shared records, arrays, Maps and Sets
 and the leaves of its `MRAMXD` (`MRAMQXD`).
 
-This is a source proof in prose for every finite input of `MRQ`,
+This is a source explanation for every finite input of `MRQ`,
 `MRQD`, `MRQX`, `MRQXD` and `MRQXDE`. It advances Q62 coverage for
 `MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` only. The Q62 coverage requirement is
 still unmet. This LLP gives no qualified pass, no Q60 cutoff and no
@@ -395,7 +400,7 @@ first missing premise.
   depend on the schedule. No certificate for these is given. B11
   proves the case with the first home in the root row and the other
   positions in row 0 or in Promise rows (`MRQX`). B12 adds these to
-  `MRQD` (`MRQXD`). B13 proves the case with positions in lists under
+  `MRQD` (`MRQXD`). B13 describes the case with positions in lists under
   the first-home guard G (`MRQXDE`). A first root-job position with a
   list holder stays open.
 - **A shared Promise with the shared nodes of LLP 0159 B29–B33.** The
@@ -464,7 +469,7 @@ Date at one slot, not a Date at two slots (B28).
 string at each later position of each shared Promise of an input `I`
 of `MRQD`, as in B4. Each leaf of `I` is at the same slot in `ρ(I)`.
 So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26. The
-proof reads each step of `I` as the step of `ρ(I)` at the same slot,
+argument reads each step of `I` as the step of `ρ(I)` at the same slot,
 plus the later visits of B2.
 
 **Server: leaf steps.** The walk of `H` visits each slot of each inline
@@ -933,7 +938,7 @@ The order facts are these:
 - **Rows at `q′`.** No order between the row at `q′` and the row at
   `q` is given. The retries of `q` and `q′` have any order (P1–P3 give
   none), so the row at `q′` can come before or after the row at `q`.
-  The proof does not use an order between them.
+  The argument does not use an order between them.
 - **Debt.** The pending unit of `q` is added in the root job and is
   paid only when the row at `q` is written. The response does not
   close while a Promise is pending (B19, tokens, IDs and debt). So the
@@ -1036,7 +1041,7 @@ only. It adds no ruling and no observation.
 - **A position with a list holder.** The first home and the unit of a
   later visit then depend on the place of the outline of the list in
   the walk of its holder, and the row of the list is parsed nested in
-  the parse of its holder. Not composed for `$@q` here. B13 proves
+  the parse of its holder. Not composed for `$@q` here. B13 describes
   the case under the first-home guard G (`MRQXDE`). A first root-job
   position with a list holder stays open.
 - **A shared Promise as the whole result of a Promise.** Excluded by
@@ -1100,7 +1105,7 @@ and `p: Promise⟨{x: P, m: Map⟨1n ↦ T, NaN ↦ T⟩, u: undefined}⟩`, wit
 at each later position of each shared Promise of an input `I` of
 `MRQXD`, of either kind. Each leaf of `I` is at the same slot in
 `ρ(I)`, and each Promise of `ρ(I)` is at its first home. So `ρ(I)`
-satisfies item 6 of B19 and the premises of B20–B26. The proof reads
+satisfies item 6 of B19 and the premises of B20–B26. The explanation reads
 each step of `I` as the step of `ρ(I)` at the same slot, plus the later
 visits of B2 and B11.
 
@@ -1201,7 +1206,7 @@ the word under every byte partition. The order facts are these:
 
 - **Kind S.** P2: the row of `H` precedes the row at `q`.
 - **Kind X.** P2 for row 0 only: row 0 precedes the row at `q`. A row
-  at `q′` can come before or after the row at `q`, and the proof uses
+  at `q′` can come before or after the row at `q`, and the explanation uses
   no order between them (B11).
 - **Text pairs.** P4 with the holders of `ρ(I)`. A long text at a slot
   of a row, which can be row 0, the row of `H`, a row at `q′` or a list
@@ -1335,7 +1340,7 @@ observation.
 - **A cross-holder position with a list holder, or a first home in a
   Promise row.** As in B11. No certificate for the unit of a later
   visit in a list or for a first visit indexed by the first retry is
-  given here. B13 proves a later visit in a list under the first-home
+  given here. B13 describes a later visit in a list under the first-home
   guard G (`MRQXDE`). A first root-job position with a list holder
   stays open.
 - **Invalid Dates (B27) and a Date at two slots (B28).** As in B10.
@@ -1456,7 +1461,7 @@ not a string. So each Set of `ρ(I)` keeps its size and order, and its
 scalar members stay distinct by value (B19 item 3). Each leaf of `I` is
 at the same slot in `ρ(I)`, and each Promise of `ρ(I)` is at its first
 home. So the comparison preserves the structural and leaf premises
-of B19 and B20–B26. The proof reads each step of `I` as the step of `ρ(I)` at the same
+of B19 and B20–B26. The explanation reads each step of `I` as the step of `ρ(I)` at the same
 slot, plus the later visits below.
 
 **Server: first visit and creator.** Kind S is as in B12. For kind XE:
@@ -1550,7 +1555,7 @@ every byte partition (B4).
   the row at `q`.
 - **Deferred list.** The row at `L` precedes the row of its holder
   (P1). No order between the row at `L` and the row at `q` is given,
-  and the proof uses none.
+  and the explanation uses none.
 - **Debt.** As in B11: the row at `q` is written before the close.
 
 **Client: one chunk for `q`.** Each row at `L` is parsed once, nested
@@ -1761,6 +1766,8 @@ its ID on the unit of that list.
 No model. No model run checks the class of this LLP.
 
 ## Rulings
+
+The same-holder composition is a source explanation. General producer-to-observation correspondence for these shared-Promise programs remains open.
 
 Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 each remain one
 exact counted FAIL. Q62 is closed with no qualified pass, and its

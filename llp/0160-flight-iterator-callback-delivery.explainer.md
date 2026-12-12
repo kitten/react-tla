@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 The demand and split models of
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) B12–B13
 and [LLP 0153](0153-flight-iterator-record-yields-record-return.explainer.md)
@@ -22,7 +27,7 @@ LLPs 0150–0154, for each handle of
 readers of [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 and for the Blob leaves of
 [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md). It is a
-source proof in prose from the pinned client at React
+source explanation from the pinned client at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile, for
 every finite program in the normal service domain of LLP 0141 B6.
 
@@ -188,7 +193,7 @@ Prose-only. Let `ρ = then(f, g)` be a path-D registration on the chunk
 The count is per registration, not per function. A function that is
 registered twice on `c` is called twice, once for each registration.
 
-*Proof.* `c` reaches `INITIALIZED`. For a designated cell, LLP 0155 B5
+*Explanation.* `c` reaches `INITIALIZED`. For a designated cell, LLP 0155 B5
 and SV give its row and the dispatch of `s:C`. A model parse succeeds,
 by LLP 0151 B4 for an item, LLP 0152–0154 B4 for the terminal and
 LLP 0155 B5 for a reserved extra. On a handle of items 2–4 an outcome
@@ -323,7 +328,7 @@ such call returns.
   boundary of that handle.
 
 So B3 holds for each registration made inside a callback, with the
-same proof. Each dispatch loop ends, because each entry returns and the
+same argument. Each dispatch loop ends, because each entry returns and the
 array is fixed (L5). This covers only callbacks that return. It does
 not cover a callback that throws or reentrant input (P4).
 
@@ -423,7 +428,7 @@ each model state and step:
 
 So the models need no change for delivery. Their initialization claims
 are claims about eager grants, and late grants are the `then` steps
-after the write. Their checks and hand proofs are unchanged. They still
+after the write. Their checks and prose arguments are unchanged. They still
 have no call past `M + 1`. Surplus sites are B3 with LLP 0155 B5.
 
 ### B9: Schedule-dependent order and observation equality
@@ -515,7 +520,7 @@ controller and its readers, or the client source:
 2. **B2.** L1–L6 are facts about one cell `c` and the client source.
    L2 uses that an iterator cell is in the buffer of its controller,
    not in `response._chunks`. This holds for every controller.
-3. **B3.** The proof uses the row of each designated cell and the
+3. **B3.** The explanation uses the row of each designated cell and the
    dispatch of `s:C` (LLP 0155 B5 and SV), the successful parse of each
    cell of the handle, and, for the readers of an `X` handle, the
    shared cells of LLP 0157 B4–B5. Each of these is per handle, and
@@ -601,13 +606,15 @@ LLP 0153 B11–B14 are read through B8 and are not changed.
 
 ## Rulings
 
+[R-108](../docs/support/rulings.md#r-108) records the one-cell notification profiles and [R-105](../docs/support/rulings.md#r-105) records exact successful iterator service profiles. The every-size callback claims described here remain open.
+
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B9 and B11 with the cited lines and LLPs.
+1. **Source explanation.** B2–B9 and B11 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

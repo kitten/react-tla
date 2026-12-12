@@ -59,6 +59,6 @@ The reports hash the resolved entry points and loaded production
 bundles, and record the exact complete producer bytes by digest.
 The pin uses the existing instrumented build stamped for
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, without enabling probe
-callbacks. The source proof archive is based on repository commit
+callbacks. The source explanation archive is based on repository commit
 `dc9e40ae8a09bcaec554e0c02478642ebf76e786` and its manifest has
 SHA-256 `7ce2e6f6986c783ff469feb5aa827950ef88a1f0ad10aa8eed85a6b45bf427a6`.

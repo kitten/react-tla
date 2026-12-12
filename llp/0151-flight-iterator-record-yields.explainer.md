@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0150](0150-flight-iterator-record-yield.explainer.md) proves one
 fresh record yield with long text fields. Its B10 leaves two or more
 record yields open. This LLP closes that gap for distinct fresh flat
@@ -446,7 +451,9 @@ gets done with value `undefined` and reads no chunk
 ([LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B5–B6, in source prose). The client hint dispatches are
 `Hcert` of LLP 0144 B3, once each and in order.
 
-### B9: Proof and finite regressions
+### B9: Source explanation and finite regressions
+
+<a id="b9-proof-and-finite-regressions"></a>
 
 Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1` and
 `pi ≥ 1`, in any order of text and record items, under the bounds and

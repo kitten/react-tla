@@ -6,16 +6,21 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Q61 requires equal final rendered trees with fixed render inputs only
 for renderers that do not retain delivery history
 ([R-088](../docs/support/rulings.md#r-088)).
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
 rule (B1–B4) and one concrete witness, the R-088 primary tree (B5).
-Item 5 of the plan for benign proofs in the
+Item 5 of the plan for benign checks in the
 [coverage matrix](../docs/support/flight-wire-coverage-matrix.md) asks
 to lift each covered row to the final tree.
 
-This LLP proves that lift, at React
+This LLP describes that lift, at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile, for
 one class of inputs and one class of renderers:
 
@@ -43,12 +48,12 @@ registrations change neither the program nor the completed
 observation (`EX`). B4 shows that a
 settled decoded value does not change. B5 gives the congruence table
 of the declared reads. B6 gives the finite derivation. B7 gives the
-commit correspondence for several boundaries. B8 states and proves the
+commit correspondence for several boundaries. B8 describes the
 lift. B9 states the reusable rule. B10 lists the missing obligations.
-B11 proves L1–L3 directly for the hint-free standalone roots of
+B11 describes L1–L3 directly for the hint-free standalone roots of
 LLPs 0150–0154, which are also in `D` when the premises of `M` of
 LLP 0156 B10 hold, and, under host premises for the React DOM
-dispatcher, for their inputs with admitted hints. B12 proves L1–L3
+dispatcher, for their inputs with admitted hints. B12 describes L1–L3
 directly for the standalone roots of LLP 0126, which are also in `D`
 with the premises of `M`, and carries them to the inputs of
 LLPs 0143–0144 with admitted hints through erasure and `RJ-H`. B13
@@ -241,14 +246,14 @@ or a string of the decimal digits of such an integer. It adds no
 premise and keeps the index of a pair at `0` or `1`. It folds the
 audit of B45.
 
-The proof reuses only proved completed equality and delivery:
+The argument reuses only proved completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
 B7 and B12, LLP 0160 B3 and B11, and LLP 0161 B5. For `EX` it also
 reuses the parse forms and slot lemma of LLP 0159 B6 and B15,
 LLP 0158 B6, the grant kinds of LLP 0160 B4 and LLP 0161 B7, and the
 list lemmas of LLP 0160 B2 and LLP 0161 B3. It reuses the per-boundary commit
 argument of LLP 0111 B5. B11–B13 also reuse the word, outcome and
-erasure proofs of their families: LLP 0126 B2–B4, LLP 0143 B2 and B6,
+erasure arguments of their families: LLP 0126 B2–B4, LLP 0143 B2 and B6,
 LLP 0144 B4 and B5, LLP 0145 B2–B7, LLP 0146 B5 and B6, LLP 0147
 B2–B7, LLP 0148 B2–B9, LLP 0149 B2–B8, LLP 0150 B2, LLP 0151 B1–B4,
 B7 and B8, LLPs 0152–0154 B2–B4 and B7, and LLP 0155 B1–B6 and B9.
@@ -286,10 +291,10 @@ the same LLPs as B36. B41 also reuses LLP 0107, LLP 0157 B7,
 LLP 0159 B12, B19 and B21, and LLP 0161 B1 and B14. B42–B46 reuse
 the same LLPs as B41. B16–B46 do not use the pairing of LLP 0160 B9
 for their later callbacks. This LLP does not assume that the final
-tree is a function of the decoded observation. It derives that for
-this class from the component rules of B2.
+tree is a function of the decoded observation. The component rules of B2 explain the proposed correspondence.
+Its general scope remains open.
 
-This is a source proof in prose. It adds no model, probe, build or
+This is a source explanation. It adds no model, probe, build or
 ruling. It gives no Q60 cutoff, no Q62 qualified pass and no new gate
 grade.
 
@@ -392,7 +397,7 @@ composition step that this LLP adds between LLPs 0159 and 0160.
 **Profile.** The pinned production Flight client, the pinned
 production React DOM client, the pinned build with the ledger flag on
 and no authored ledger use. The development profile is outside `D`:
-LLPs 0160 and 0161 are production proofs.
+LLPs 0160 and 0161 are production arguments.
 
 **Family premises.** The producer, transport, service and delivery
 premises of the base class, of LLP 0159 B8 and B19, P1–P5 of
@@ -685,7 +690,7 @@ premise.
    and the rest of the chain is the unmodified `Promise.prototype` and
    `Object.prototype` of IN and A3. So a read of a property of a chunk
    runs no code. It changes no field of a chunk, a controller or the
-   response. So each step of the proofs of LLPs 0155, 0160 and 0161
+   response. So each step of the argument in LLPs 0155, 0160 and 0161
    has the same effect when such reads are inserted between steps.
    This is the only widening of A3, IN and P3. `RW` is the premise
    that React writes no field.
@@ -729,7 +734,7 @@ client. Each returns normally. Every React render and commit, and so
 every `use` read and every registration of items 2–4, runs in a job,
 after `f0` returns.
 
-*Proof.* `noop` is the empty function
+*Explanation.* `noop` is the empty function
 (`Source packages/shared/noop.js:10@f732f2ad70f3`). `settle` calls the
 resolve function of a native promise, and the reaction that calls the
 listener is a later job (line 4969 of `ReactFiberWorkLoop.js`).
@@ -806,7 +811,7 @@ premise that the React jobs run and return.
 
 **`EX`: extra React registrations.** **Claim.** Take a run of an input
 of `D` under `Π` with the React registrations of a render. These parts
-of the run are those that the family proofs specify for `Π` alone:
+of the run are those that the family arguments specify for `Π` alone:
 
 1. the call program of `Π`;
 2. the outcome of each call, by the outcome law of its site
@@ -823,12 +828,12 @@ The claim compares specified outcomes and decoded values. It does not
 compare a chunk of this run with the same chunk in a run of `Π` alone.
 In a run of `Π` alone a cell with a late write that no `then` reaches
 stays a recipe, with no result object (LLP 0160 B4), so that run can
-have no settled value at the chunk. The family proofs fix the outcome
+have no settled value at the chunk. The family arguments fix the outcome
 of a call by its ordinal and the decoded value of a position by the
 input. This holds whatever step parses the chunk: in a write with a
 listener, or at a later first `then` (LLP 0155 B5, LLP 0160 B4).
 
-*Proof.* **The call program.** By `RJ` no React step that acts on a
+*Explanation.* **The call program.** By `RJ` no React step that acts on a
 chunk runs before `f0` returns. `Π` makes all its calls in `f0`, and
 none after `f0` returns (B1). So the prefix of the run up to the
 return of `f0` is a prefix of a run of `Π` alone, and `Π` makes the
@@ -867,7 +872,7 @@ So React changes only the step at which an admitted chunk, or a recipe
 that it reaches, is parsed: in the fill, or at a later `then`. React
 adds no row, no call and no write to a controller.
 
-**Parse timing.** The family proofs already range over both steps.
+**Parse timing.** The family arguments already range over both steps.
 LLP 0159 B6 gives the fill form and the subscription form of the root
 and of a Promise result, and its B12–B14 and B19 use the same two
 forms for each holder chunk. The slot and release lemma of LLP 0159 B15
@@ -879,10 +884,10 @@ LLP 0160 B4 states the late kind for a `then` of the program. L1 of
 LLP 0160 B2 and M1 of LLP 0161 B3 do not depend on the caller. A
 `then` by React is made in a job, at a step boundary of every
 controller (`RJ`), which is a call in a job of LLP 0161 B7 item 4. So
-the late form applies to it with the same proof.
+the late form applies to it with the same argument.
 In each form the parse reads the same row and the same settled targets
 (B4), so each slot gets the same value. The time of the first parse of
-a chunk is a schedule fact in those proofs, not a fact of the program,
+a chunk is a schedule fact in those arguments, not a fact of the program,
 and their claims hold for a parse at any step boundary. `RJ` puts each
 React parse at a step boundary of every controller.
 
@@ -893,7 +898,7 @@ the outcomes of the base class (LLP 0159 B7), because their
 controllers see the same rows and the same calls.
 
 So the calls, their outcomes and the decoded value at each authored
-position are those that the family proofs specify for `Π` alone, and
+position are those that the family arguments specify for `Π` alone, and
 LLP 0159 B7 and B19 with the base classes give `≈` for two runs. ∎
 
 `EX` does not prove the parse-form lemmas again. It uses them as the
@@ -910,7 +915,7 @@ value of `c` changes. Here the value of `c` includes the objects of other chunks
 reaches by a readiness edge, but not the inside of a chunk that it
 names by `$@` or holds in `C`.
 
-*Proof.* `c.value` is written once (LLP 0160 B3, LLP 0161 B5).
+*Explanation.* `c.value` is written once (LLP 0160 B3, LLP 0161 B5).
 LLP 0161 B3–B6 and B11 and LLP 0160 B2–B4 trace these client steps
 that write a slot of a decoded value in the domain: the parse that
 makes the object, the fulfillment of a reference of that parse, a
@@ -958,7 +963,7 @@ authored position: the same path from the root, or the same path from
 the same call site. Wrapper shape, wrapper identity and relation 3 of
 LLP 0157 B5 are outside `≈` (LLP 0157 B7). LLP 0159 B7 and LLP 0161
 B10 give agreement of the alias partition and of each position. These
-family proofs are about `Π` alone. `EX` of B3 carries `≈` to the runs
+family arguments are about `Π` alone. `EX` of B3 carries `≈` to the runs
 with the React registrations of the renderer.
 
 | Declared read | Congruence under `≈` |
@@ -1067,7 +1072,7 @@ and text.
 
 ### B7: Commit correspondence for several boundaries
 
-Prose-only. LLP 0111 B5 proves items 1–3 of its commit argument for
+Prose-only. LLP 0111 B5 describes items 1–3 of its commit argument for
 two sibling boundaries under one host parent. This section shows that
 each step is local to one boundary or to one host parent, so it holds
 for every element tree of `PB`.
@@ -1137,7 +1142,7 @@ grant kinds, React renders, retries, reveals and commits, and EOF at
 any time after complete receipt. Then the two sampled host
 observations are equal.
 
-*Proof.* The family proofs give `≈` for runs of `Π` alone, and `EX`
+*Explanation.* The family arguments give `≈` for runs of `Π` alone, and `EX`
 of B3 carries it to the two runs with their React registrations (B5).
 B5 makes
 each declared read congruent under `≈`, with SG for the kind tests
@@ -1182,7 +1187,7 @@ when all of these are proved, not assumed:
 - **L6, commit.** A commit correspondence for the element shapes of the
   renderer (B7), under render service.
 
-This LLP proves L1–L6 for `D` and `PB` only, and B11 proves L1–L3
+This LLP describes L1–L6 for `D` and `PB` only, and B11 describes L1–L3
 again for the standalone roots `SR` from the family LLPs, and for the
 inputs `SRH` with admitted hints under HD, HN, CD, HL, HE and SIR. B12
 proves them for the standalone roots `SU` of LLP 0126, and for the
@@ -1266,7 +1271,7 @@ Prose-only. These cases are outside B8. Each names its first missing
 obligation.
 
 - **Development profile and other builds.** L2 and L3: LLPs 0160 and
-  0161 are production proofs, the development `then` wraps each
+  0161 are production arguments, the development `then` wraps each
   callback in a native promise, and `trackUsedThenable` writes
   `_debugInfo` in development. React 19.3.1 and other builds have no
   source correspondence here.
@@ -1274,14 +1279,14 @@ obligation.
   B7–B13, LLP 0133 outside the base class, hints and authored ledger
   use need their own L1–L3. The hint-free roots `R0` and `R1` of
   LLPs 0150–0154 are in `D` when the premises of `M` of LLP 0156 B10
-  hold, the ledger premise of LLP 0156 B12 among them, and B11 proves
+  hold, the ledger premise of LLP 0156 B12 among them, and B11 describes
   L1–L3 for them directly under the family premises. B11 also proves
   them for the input `R` of those families, with its admitted hint
-  calls, under the host premises HD, HN, CD, HL and HE. B12 proves
+  calls, under the host premises HD, HN, CD, HL and HE. B12 describes
   L1–L3 for the standalone roots `SU` of LLP 0126, which are in `D`
   with the premises of `M`, and for the inputs `SUH` of
   LLPs 0143–0144 with their admitted hints, under the same host
-  premises. B13 proves L1–L3 for the standalone roots `SW` of
+  premises. B13 describes L1–L3 for the standalone roots `SW` of
   LLPs 0145 and 0147–0149, and for their inputs `SWH` with admitted
   hints, under the same host premises. `SW` takes the ledger premise
   of LLP 0148 B2, so B13 does not claim that `SW` is in `D`. An input
@@ -1397,7 +1402,7 @@ obligation.
   and `MRFH`, `MRLH`, `MRUH`, `MRSH`, `MRKH`, `MRIH` and `MRGH` with a Blob SI. The search for
   `RW` covers only the reconciler. `RJ` uses `RS` item 1: a program that calls
   `flushSync`, `act` or another React API, or a renderer with event
-  handlers or hydration, needs its own `RJ`. This LLP proves no React
+  handlers or hydration, needs its own `RJ`. This LLP describes no React
   scheduling, retry or commit liveness, and no general renderer
   theorem.
 
@@ -1440,7 +1445,7 @@ an input of `SR` is `M` of LLP 0156 B10 with `k = 1`. B1 uses the
 same step: a single-shot `MB1`, one field as the only root field, is
 `M` with `k = 1`. `MRF` of LLP 0159 B19 admits zero new fields. So `SR` is in
 `D`, and B8 holds for `SR` under the premises of `D`. The rest of this
-section is a second proof of L1–L3 for `SR`. It uses the family
+section is a second explanation of L1–L3 for `SR`. It uses the family
 LLPs and the pinned client, with the family premises in place of the
 premises of `M` and `MRF`, and it does not use LLPs 0134, 0156, 0159
 or 0161.
@@ -1460,7 +1465,7 @@ new record `v` that has the own fields of the root in order: `h` with
 `null` for `R0`, and `sequence` with the iterator `it` of the handle.
 The parse waits on no chunk and makes no reference.
 
-*Proof.*
+*Explanation.*
 
 1. `createFromNodeStream` makes the response, adds its stream
    listeners and then returns `getRoot(response)`
@@ -1507,7 +1512,7 @@ the handle (P2 of LLP 0155 B1).
 **Delivery of the root.** **Claim B.** `f0` gets exactly one call,
 with `v`, and no reject function of chunk 0 is called.
 
-*Proof.* By cases on the state of chunk 0 at `then(f0)`
+*Explanation.* By cases on the state of chunk 0 at `then(f0)`
 (`Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`,
 `Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`):
 
@@ -1628,7 +1633,7 @@ runs agree on it:
 - **The calls.** By P8 both runs make the same calls in the same
   order (LLP 0155 B9).
 
-These are source proofs, the S cells of the matrix. Completion is a
+These are source explanations, the S cells of the matrix. Completion is a
 premise, as in B8: both schedules complete and SV holds. That each
 site settles after complete receipt is the source fact of LLP 0151 B8,
 LLP 0152–0154 B7 and LLP 0155 B3–B5 under SV. No model result is a
@@ -1637,7 +1642,7 @@ B11–B14, LLP 0154 B11 or LLP 0155 B10–B17. Those prove completion of
 model states under the fairness of the models, and they give no
 source liveness and no callback delivery.
 
-**`RJ` for `SR`.** The proof of `RJ` in B3 holds word for word. Its
+**`RJ` for `SR`.** The argument of `RJ` in B3 holds word for word. Its
 one input-dependent step is that the client calls no React DOM
 dispatcher. `SR` has no hint row: `h` of `R0` is `null`, `g0` makes no
 hint call, and every progress reaction of `F` runs after a suspension
@@ -1645,7 +1650,7 @@ and makes no hint call (LLP 0151 B1). So a client step reaches only
 `f0` and the functions `noop`, `onResolution` and `settle` of React.
 `f0` calls `render` last.
 
-**`EX` for `SR`.** The claim and proof of `EX` in B3 hold with these
+**`EX` for `SR`.** The claim and argument of `EX` in B3 hold with these
 parse forms in place of those of LLPs 0158 and 0159:
 
 - The root has one form. It completes in its first parse, with no
@@ -1671,13 +1676,13 @@ parse finds every chunk that it names `INITIALIZED` or initializes it
 at once (Claim A, LLP 0151 B4, LLP 0152–0154 B4), so no parse of `SR`
 makes a reference, and each decoded slot is written in the parse that
 makes its object, before the status of its chunk is set. `WS` stays a
-premise for client writes that the cited proofs do not trace.
+premise for client writes that the cited arguments do not trace.
 
 **Claim.** B5–B8 hold for `SR` with `ΠS` in place of `Π` and `≈S` in
 place of `≈`. Take an input of `SR`, `ΠS`, code of `PB` with `T`, and
 two schedules that complete and satisfy `RS`. Then the two sampled
-host observations are equal. *Proof.* L1 and Claims A and B above,
-`EX` for `SR`, then B5, B6 and B7 as in the proof of B8. ∎
+host observations are equal. *Explanation.* L1 and Claims A and B above,
+`EX` for `SR`, then B5, B6 and B7 as in the argument in B8. ∎
 
 **Inputs with hints `SRH`.** Let `SRH` be the inputs `R` of the
 B1 of `F`, with the hint calls that it admits: the calls of `S` at
@@ -1747,7 +1752,7 @@ word of a run of `R` is `W0`, each row once and in order (LLP 0143 B6
 with its re-split, LLP 0144 B5, LLP 0151 B7). LLP 0155 B1 and
 LLP 0160 B1 item 1 take `F` with all the inputs that it admits, `R`
 included. So the site delivery, the outcome law and L1 above hold for
-`R` with the same proofs. Claims A and B read only the regular rows
+`R` with the same arguments. Claims A and B read only the regular rows
 and chunk 0, and the hint case ignores the row ID, so they hold for
 `R`. The root row of `R` is the root row of `R0`, so Claim A gives
 `h` equal to `null`. The ledger step of the EOF sweep also changes
@@ -1766,7 +1771,7 @@ inside a client step does these things only:
 3. It writes no node in the subtree of the container.
 4. It returns normally.
 
-*Proof.*
+*Explanation.*
 
 1. **Client part.** The hint case passes the row to `resolveHint`
    (`Source packages/react-client/src/ReactFlightClient.js:6013@f732f2ad70f3`,
@@ -1905,7 +1910,7 @@ a render or a commit.
 
 **Later effects.** A `load` or `error` event of a new element runs its
 React listeners and, for `L` and `S`, the handlers of item 3 of the
-proof of `RJ-H`. A resource that a hint loads, and listeners and
+argument of `RJ-H`. A resource that a hint loads, and listeners and
 observers of the program or of the host, can run code. These run in
 host tasks or jobs. This LLP takes as part of `EL` that a host task
 that dispatches an event also starts only when no other code of the
@@ -1921,19 +1926,19 @@ calls no code of the program or of the client, calls no function of
 the reconciler other than `batchedUpdates`, schedules no React work,
 and changes no read of a render or a commit of `PB`.
 
-*Proof.*
+*Explanation.*
 
 1. **Listeners.** The React listeners on `n` are the two that
    `setInitialProperties` adds with `listenToNonDelegatedEvent` and
    the flag `IS_NON_DELEGATED`
    (`Source packages/react-dom-bindings/src/events/DOMPluginEventSystem.js:346@f732f2ad70f3`),
    the two listeners of `S` and the handlers `onload` and `onerror`
-   of `L` and `S` (item 3 of the proof of `RJ-H`). React DOM adds a
+   of `L` and `S` (item 3 of the argument of `RJ-H`). React DOM adds a
    listener for every event only to a root container, and to the
    document only for `selectionchange` (`listenToAllSupportedEvents`,
    line 432 of `DOMPluginEventSystem.js`). By HL the only root
    container is `CN`. `CN` is not an ancestor of `n` (item 4 of the
-   proof of `RJ-H`), so the event does not reach a listener of `CN`.
+   argument of `RJ-H`), so the event does not reach a listener of `CN`.
 2. **Wrapper.** `load` and `error` have the default priority, so the
    listener is `dispatchEvent` itself, with `n` as its target
    container
@@ -1969,7 +1974,7 @@ and changes no read of a render or a commit of `PB`.
    another such node, and only the root writes the container (`RS`
    item 1). So each such node in the document is in `Sub`. An
    ancestor of `n` in `Sub` would put `n` in `Sub`, and item 4 of the
-   proof of `RJ-H` excludes that. So the function returns `null`, and
+   argument of `RJ-H` excludes that. So the function returns `null`, and
    `dispatchEvent` calls `dispatchEventForPluginEventSystem` with the
    target `null`. `clearIfContinuousEvent` has no case for `load` or
    `error`.
@@ -2048,7 +2053,7 @@ So the React code of the event writes only `return_targetInst`,
 state of `_p` and a new empty queue. No render or commit of `PB`
 reads them. ∎
 
-**`RJ` for `SRH`.** The proof of `RJ` in B3 holds with one change. Its
+**`RJ` for `SRH`.** The argument of `RJ` in B3 holds with one change. Its
 one input-dependent step, that the client calls no React DOM
 dispatcher, is replaced by `RJ-H`. So the only React code that runs
 inside a client step is `noop`, `settle`, `onResolution`, the `render`
@@ -2056,14 +2061,14 @@ call of `f0` and the hint path of `RJ-H`, and every React render and
 commit runs in a job after `f0` returns.
 
 **`EX` and L3 for `SRH`.** The hint path acts on no chunk (`RJ-H`
-item 2). So `EX` and L3 for `SR` hold for `SRH` with the same proofs.
+item 2). So `EX` and L3 for `SR` hold for `SRH` with the same arguments.
 
 **Claim for `SRH`.** B5–B8 hold for `SRH` with `ΠS` and `≈S`, under
 HD, HN, CD, HL, HE and SIR in addition to the premises of `SR`. Take an
 input of `SRH`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for
-`SRH` above, then B5, B6 and B7 as in the proof of B8. The hint
+equal. *Explanation.* L1, Claims A and B, site delivery, `RJ` and `EX` for
+`SRH` above, then B5, B6 and B7 as in the argument in B8. The hint
 writes are outside the container (`RJ-H` item 3), so they are not in
 the sample. The mutation tracking of the hint path changes no read of
 a render or a commit. The later React listeners and handlers are
@@ -2081,7 +2086,7 @@ not in this list. `RJ-H` uses only admission D, the hint codes and
 the client path. So it holds for the admitted hint rows of those
 families under HD, HN and CD. B12 lifts Q61 to LLPs 0143–0144
 through the erasure of LLP 0143 B6. B13 lifts it to LLPs 0145 and
-0147–0149 through their own erasure proofs and the outcome law of B12
+0147–0149 through their own erasure arguments and the outcome law of B12
 for `SU`.
 
 **Exclusions.** Each names its first missing obligation.
@@ -2129,7 +2134,7 @@ LLP 0126 B3. As in B11, the joint covered domain of LLP 0134 admits a
 root with one generator field and no ordinary part. So, with the
 premises of `M`, `U` is `M` of LLP 0156 B10 with `k = 1`. `MRF` of
 LLP 0159 B19 admits zero new fields, so `U` is in `D`. B8 holds for `U` under the premises of `D`.
-The rest of this section is a second proof of L1–L3 for `U`, from
+The rest of this section is a second explanation of L1–L3 for `U`, from
 LLP 0126 and the pinned client. It uses LLP 0156 only for the ledger
 flag bridge and for the name of the sites in LLP 0160 B1 item 2, and
 it does not use LLPs 0134, 0159 or 0161.
@@ -2171,7 +2176,7 @@ for every byte partition, each row once and in order, under full
 stable in-order delivery. The word has no hint row (LLP 0126 B3).
 
 **Root acquisition and delivery.** Claim A of B11 holds for `U` with
-`v = {sequence: it}`. Its proof reads only these facts: the start row
+`v = {sequence: it}`. Its argument reads only these facts: the start row
 is the first regular row, the root row follows it and holds the
 marker of `s`, and the program holds only chunk 0 before the start
 row. LLP 0126 B2 gives the order, and LLP 0126 B4 gives that the
@@ -2209,7 +2214,7 @@ puts a reference on chunk 0.
 So the sweep changes no entry. It calls only `error` of the closed
 controller, which returns at once.
 
-**Site delivery (L2 for the sites).** The facts that the proof of
+**Site delivery (L2 for the sites).** The facts that the argument of
 LLP 0160 B3 reads hold for the handle of `U` directly, as items 1–3
 below show. This step does not use the membership of `U` in `M`. With
 the premises of `M`, LLP 0160 B1 item 2 also names this handle, but
@@ -2283,10 +2288,10 @@ across runs. The grant kind of a site and the order of the callbacks
 can differ between the two runs (LLP 0160 B4, B7 and B9). B8 compares
 only the final sample, so it needs neither.
 
-**`RJ` for `SU`.** The word has no hint row. So the proof of `RJ` in
+**`RJ` for `SU`.** The word has no hint row. So the argument of `RJ` in
 B3 holds word for word, as for `SR` in B11.
 
-**`EX` for `SU`.** The claim and proof of `EX` in B3 hold with these
+**`EX` for `SU`.** The claim and argument of `EX` in B3 hold with these
 parse forms:
 
 - The root completes in its first parse, with no wait (Claim A).
@@ -2306,7 +2311,7 @@ only the step of a parse, and it makes no call.
 initializes it at once (`u`), so no parse of `U` makes a reference.
 Each decoded slot is written in the parse that makes its object,
 before the status of its chunk is set. `WS` stays a premise for
-client writes that the cited proofs do not trace.
+client writes that the cited arguments do not trace.
 
 **Claim for `SU`.** B5–B8 hold for `SU` with `ΠS` and `≈S`. The reads
 of B5 are the declared reads only. `PB` reads a binary leaf or another
@@ -2316,8 +2321,8 @@ under SG, IN and `TS` (B37, carries), and the reads of B38 and B39,
 under the premises of B36 and B37 (B38 and B39, carries). Take an
 input of `SU`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Proof.* L1, Claims A and B, site delivery, `RJ` and `EX` for
-`SU`, then B5, B6 and B7 as in the proof of B8. ∎
+equal. *Explanation.* L1, Claims A and B, site delivery, `RJ` and `EX` for
+`SU`, then B5, B6 and B7 as in the argument in B8. ∎
 
 **Inputs with hints of LLPs 0143–0144 (`SUH`).** Let `SUH` be the
 inputs `R = {h: E, sequence: g}` of LLP 0143 B1 and of LLP 0144 B1,
@@ -2382,7 +2387,7 @@ The steps of the carry are these:
    re-split. The re-split is a partition of the word of `R0`, and the
    consumer steps between slices are the same. No writable is claimed
    to produce that partition (LLP 0143 B6). But the steps above for
-   `SU` are client proofs for every byte partition of the word
+   `SU` are client arguments for every byte partition of the word
    (LLP 0126 B3), so they hold for the client run of the word of `R0`
    on that partition, under `ΠS` with the same React steps. So the run
    of `R` has the root, the sites, the outcomes and the callback calls
@@ -2413,9 +2418,9 @@ with `RJ-H` for the hint rows, as for `SRH` in B11.
 the container only, under HD, HN, CD, HL, HE and SIR in addition to the
 premises above. Take an input of `SUH`, `ΠS`, code of `PB` with `T`,
 and two schedules that complete and satisfy `RS`. Then the two
-sampled host observations are equal. *Proof.* Steps 1–7, then L1,
+sampled host observations are equal. *Explanation.* Steps 1–7, then L1,
 Claims A and B, site delivery, `RJ` and `EX` as above, and B5, B6 and
-B7 as in the proof of B8. The hint writes are outside the container
+B7 as in the argument in B8. The hint writes are outside the container
 (`RJ-H` item 3), the mutation tracking of the hint path changes no
 read of a render or a commit, the later React listeners are inert
 (`RL`), and HE covers the later host code. ∎
@@ -2428,7 +2433,7 @@ does not decide whether Q61 or INV-WIRE includes host hint effects.
 **Remaining obligations.** Each names its first missing obligation in
 the order of B9.
 
-- **`SU` and `SUH`.** L1–L3 are proved above. L4–L6 hold for `PB`
+- **`SU` and `SUH`.** The preceding prose outlines L1–L3. L4–L6 hold for `PB`
   through B5–B7, with the premises `T`, `WS`, `RS`, `RW` and `EL`.
   Other reads and renderers need L4, L5 or L6, as in B10.
 - **LLPs 0145 and 0147–0149.** B13.
@@ -2523,7 +2528,7 @@ regular word (LLP 0146 B7):
 4. **Source delivery.** Claims A and B and the site delivery of B12
    read the start row, the root row, the item rows and `s:C`. These
    rows are as in B12. `s:C` has the payload `"$2"`, so the terminal
-   cell is the done cell of `F`. B12 reads the facts that the proof of
+   cell is the done cell of `F`. B12 reads the facts that the argument of
    LLP 0160 B3 uses for the handle directly. So each registration
    with a resolve function on a site gets one call with its result
    object (LLP 0160 B3–B4). This step does not claim that the handle
@@ -2564,7 +2569,7 @@ regular word (LLP 0146 B7):
 **Claim for `SW`.** B5–B8 hold for `SW` with `ΠS` and `≈S`. Take an
 input of `SW`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Proof.* Steps 1–8, then B5, B6 and B7 as in the proof of
+equal. *Explanation.* Steps 1–8, then B5, B6 and B7 as in the argument of
 B8. ∎
 
 **Slice transfer (`ST`).** Take a completed run of an input `R` of
@@ -2588,7 +2593,7 @@ each slice these are the same in both runs: the chunk table, every
 chunk and slot state, and every listener call and settlement that the
 slice causes, in their order.
 
-*Proof.* By induction over the slices. Inside a slice the client
+*Explanation.* By induction over the slices. Inside a slice the client
 changes no chunk table entry, chunk, slot or listener list except when
 a row completes. A
 regular row acts on the state that it finds, by its ID, tag and
@@ -2616,7 +2621,7 @@ with these changes:
    admission D, a hint row reaches no model string `$y`.
 3. **Generator calls.** LLP 0144 B4 reads only the root render and
    the steps of `g` up to its first suspension. So it holds with the
-   return of `F`. The erasure proofs of `F` cite it for the counters
+   return of `F`. The erasure arguments of `F` cite it for the counters
    (LLP 0145 B6 item 1, LLP 0148 B8, LLP 0149 B7, and LLP 0147 B6
    through LLP 0145 B6). So the erasure of `F` applies to `R` with
    the calls `d1..dk`.
@@ -2629,7 +2634,7 @@ with these changes:
    in the initialization of the done cell (LLP 0145 B7, LLP 0147 B7,
    LLP 0148 B9, LLP 0149 B8).
 6. **Erasure.** `ST` with the erasure of `F`. The re-split is a
-   partition of `W0` of `R0`. Steps 1–8 for `SW` are client proofs for
+   partition of `W0` of `R0`. Steps 1–8 for `SW` are client arguments for
    every byte partition of that word: LLP 0126 B3 for the word of
    `R1`, the composition of step 2 for the root row of `R0`, and
    LLP 0146 B5 for the return block. So they hold for the client run
@@ -2647,8 +2652,8 @@ for the hint rows.
 container only, under HD, HN, CD, HL, HE and SIR in addition to the
 premises above. Take an input of `SWH`, `ΠS`, code of `PB` with `T`,
 and two schedules that complete and satisfy `RS`. Then the two
-sampled host observations are equal. *Proof.* Steps 1–7 for `SWH`,
-then the claim for `SW`, and B5, B6 and B7 as in the proof of B8. The
+sampled host observations are equal. *Explanation.* Steps 1–7 for `SWH`,
+then the claim for `SW`, and B5, B6 and B7 as in the argument in B8. The
 hint writes are outside the container (`RJ-H` item 3), the mutation
 tracking of the hint path changes no read of a render or a commit,
 the later React listeners are inert (`RL`), and HE covers the later
@@ -2671,7 +2676,7 @@ the claims hold for every cut. B13 does not use LLPs 0134, 0159 or
 **Remaining obligations.** Each names its first missing obligation in
 the order of B9.
 
-- **`SW` and `SWH`.** L1–L3 are proved above. L4–L6 hold for `PB`
+- **`SW` and `SWH`.** The preceding prose outlines L1–L3. L4–L6 hold for `PB`
   through B5–B7, with the premises `T`, `WS`, `RS`, `RW` and `EL`.
   Other reads and renderers need L4, L5 or L6, as in B10.
 - **Returns outside these families.** The open branches of LLP 0145
@@ -2771,7 +2776,7 @@ premises of `D`: those of LLPs 0127–0128 with items 1–6 above.
 The rest of this section names the steps of B3–B7 that are specific
 to Blob leaves, so that the claim can be checked for `SB`. It uses
 LLPs 0156, 0158, 0159, 0160 and 0161 through `D`. It is not a second
-proof that avoids them, as B11 and B12 are.
+argument that avoids them, as B11 and B12 are.
 
 **Flag bridge.** LLP 0158 B9 adds the Blob steps to the bridge of
 LLP 0156 B12: the creator read of a new Blob task writes only the
@@ -2839,7 +2844,7 @@ listener.
 
 **`RJ` for `SB`.** The word has no hint row: LLP 0126 B1 excludes
 externally invoked hints, and G excludes hint calls in `g`. So the
-proof of `RJ` in B3 holds. A deferred grant runs in the dispatch of a
+argument of `RJ` in B3 holds. A deferred grant runs in the dispatch of a
 row at `b`. That step calls `createBlob`, which calls the client
 realm's `Blob` constructor, and A3 of LLP 0161 B1 keeps it unmodified,
 so it runs no code of the program or of React. Then it calls the
@@ -2847,7 +2852,7 @@ entries of the resolve array of the cell. Chunk 0 is never deferred
 (Claim A), so `f0` is not among them, and the React entries are
 `noop`, `onResolution` and `settle` (B3 items 2–4).
 
-**`EX` for `SB`.** The claim and proof of `EX` in B3 hold with the
+**`EX` for `SB`.** The claim and argument of `EX` in B3 hold with the
 parse forms of LLP 0158 B6: a cell is parsed in the fill or at a
 later `then`, and the row at each `b` comes before or after that
 parse. In each form the Blob position gets the Blob of its own `b`,
@@ -2920,7 +2925,7 @@ certified observation of LLP 0158 B7 for `MB1`, under items 1–6
 above, the premises of B1 and `T`, `WS`, `RS`, `RW` and `EL`. Take an
 input of `SB`, `ΠS`, code of `PB` with `T`, and two schedules that
 complete and satisfy `RS`. Then the two sampled host observations are
-equal. *Proof.* The membership above and B8. The steps above are the
+equal. *Explanation.* The membership above and B8. The steps above are the
 Blob cases of the steps that B8 uses. ∎
 
 **What does not transfer.** Each names its first missing premise or
@@ -2928,7 +2933,7 @@ obligation in the order of B9.
 
 - **LLPs 0127–0128 in their own ledger-off profile.** `D` is a
   pinned flag-on class. Without LG no bridge covers the Blob tasks, so
-  L1 for the pinned build has no proof: LG (LLP 0158 B1 item 7) is
+  L1 for the pinned build has no argument: LG (LLP 0158 B1 item 7) is
   the first missing premise.
 - **Blobs that are not benign.** A `File`, an instance of a subclass,
   a Blob with an own property or modified built-ins: the host premise
@@ -3101,7 +3106,7 @@ programs of `ΠL`.
 
 The rest of this section names the steps of B3–B7 that are specific
 to two readers of one `X` handle, so that the claim can be checked for
-`SX`. It uses LLPs 0157–0161 through `D`. It is not a second proof
+`SX`. It uses LLPs 0157–0161 through `D`. It is not a second explanation
 that avoids them.
 
 **Flag bridge.** LLP 0157 B8 adds three steps of the one field to the
@@ -3125,9 +3130,9 @@ them gets one call with the one result object of the cell
 
 **`RJ` and `EX` for `SX`.** The word has no hint row: LLP 0126 B1
 excludes externally invoked hints, and G excludes hint calls in `g`
-and in the method function. So the proof of `RJ` in B3 holds, and
+and in the method function. So the argument of `RJ` in B3 holds, and
 for `SXB` a deferred grant runs only `createBlob` and the React
-entries, as in B14. The claim and proof of `EX` in B3 hold. React
+entries, as in B14. The claim and argument of `EX` in B3 hold. React
 registers only on the cells in `C`. It never registers on chunk 0, on
 chunk `s`, which holds `J`, on an outline, on a chunk at a Blob ID or
 on a definition, because no `$@` names them and they are not in `C`.
@@ -3170,7 +3175,7 @@ LLP 0158 B7 for Blob leaves, under the premises of LLP 0130, for
 `SXB` also those of LLPs 0127–0128, items 1–4 above, the premises of
 B1 and `T`, `WS`, `RS`, `RW` and `EL`. Take an input of `SX`, `ΠX`,
 code of `PB` with `T`, and two schedules that complete and satisfy
-`RS`. Then the two sampled host observations are equal. *Proof.* The
+`RS`. Then the two sampled host observations are equal. *Explanation.* The
 membership above and B8. The steps above are the cases of two readers
 of one `X` handle of the steps that B8 uses. ∎
 
@@ -3179,7 +3184,7 @@ obligation in the order of B9.
 
 - **LLP 0130 in its own ledger-off profile.** `D` is a pinned flag-on
   class. Without LG no bridge covers the run, so L1 for the pinned
-  build has no proof: LG is the first missing premise.
+  build has no argument: LG is the first missing premise.
 - **Programs of LLP 0130 B1 that are not `ΠX`.** A factory call or a
   `next()` call outside `f0`, such as staggered calls in a later
   callback or demand from a returning listener. B16 covers those in
@@ -3262,7 +3267,7 @@ reader in the trace up to and including it.
 **Lemma N: each node runs once.** In a completed run of an input of
 `D` under `ΠL` and `RS`, each node runs exactly once.
 
-*Proof.* Induction on the depth of the node. `f0` runs once at the
+*Explanation.* Induction on the depth of the node. `f0` runs once at the
 root grant (LLP 0161 B5). A node other than `f0` runs only as the
 resolve function of its registration. Its parent runs once, so it
 makes that registration once. The registration is a path-D
@@ -3278,7 +3283,7 @@ ordinal). The certified observation `≈` of B5 is over these names.
 **Lemma O: the ordinals of `C`.** The `m`-th call of `f0` on a reader
 has ordinal `m` in every run.
 
-*Proof.* A reader that a call of `f0` uses is the iterator of a
+*Explanation.* A reader that a call of `f0` uses is the iterator of a
 single-shot handle or a reader that `f0` made. Before `f0` the program
 has made only the registration `then(f0)`, and only `f0` reads `v`.
 Inside `f0` the calls come before the registrations. A child node runs
@@ -3308,7 +3313,7 @@ on the order of the callbacks. Item 4 of
 node.
 
 **`RJ` for `ΠL`.** The claim of `RJ` in B3 holds for `ΠL`, with the
-proof of B3 and these two additions.
+argument in B3 and these two additions.
 
 1. A node calls no React API other than `render` in `f0`. So the
    React code in a client step is still only `noop`, `settle`,
@@ -3328,7 +3333,7 @@ React render and commit in a job after `f0` returns. A node can run
 before, between or after React jobs, as the rows and the calls decide.
 
 **`EX` for `ΠL`.** The claim of `EX` in B3 holds with `ΠL` in place
-of `Π`. Three steps of the proof change. The steps for the effect of
+of `Π`. Three steps of the argument change. The steps for the effect of
 one React `then`, items 1 and 3, the parse timing and the delivery of
 React entries stay as in B3.
 
@@ -3342,7 +3347,7 @@ React entries stay as in B3.
    effect of one React `then` in B3). So each run makes the named
    calls of `ΠL`, and each call has the outcome of its ordinal
    (LLP 0155 B5, LLP 0157 B5). The trace order of the calls of nodes
-   other than `f0` can differ between runs. The family proofs admit
+   other than `f0` can differ between runs. The family arguments admit
    any interleaving of calls with rows and with each other
    (LLP 0156 B6, LLP 0157 B7), so this is a schedule fact.
 2. **Shared arrays.** Item 2 of the effect of one React `then` uses
@@ -3374,7 +3379,7 @@ React entries stay as in B3.
    between runs, and it claims none.
 
 So the calls, their outcomes and the decoded value at each authored
-position are those that the family proofs specify for `ΠL`, and item 4
+position are those that the family arguments specify for `ΠL`, and item 4
 is Lemma N with LLP 0160 B3. ∎
 
 **Render capture.** One render reads one input. `f0` calls `render`
@@ -3393,7 +3398,7 @@ input of `D`, a program of `ΠL`, code of `PB` with `T`, and two
 schedules that complete and satisfy `RS`. Then the two sampled host
 observations are equal.
 
-*Proof.* The rules of `ΠL` make it a program of the families
+*Explanation.* The rules of `ΠL` make it a program of the families
 (LLP 0156 B1 item 4, LLP 0157 B1 item 5). Lemma N gives the named
 calls, and Lemma O fixes the positions of `C`. `EX` for `ΠL` gives `≈` for the two runs with
 their React registrations, as in B5. B4 holds, because no node writes
@@ -3451,7 +3456,7 @@ host observations. ∎
   differ.
 - **Lists that depend on an outcome or on order.** Outside LLP 0157
   B1 item 5, LLP 0156 B1 item 4 and the fixed lists above: L1, with no
-  family proof.
+  family argument.
 - **Path N, other triggers and other chunks.** Lemma N, `RJ` and
   `EX` for `ΠL` are stated only for path-D nodes on iterator sites.
   B17 admits `await` on an iterator site and one form of `for await`
@@ -3558,7 +3563,7 @@ Let `n = M + 1 − m0` if `m0 ≤ M`, and `n = 1` if not. In every
 completed run, the loop makes exactly `n` calls, with the ordinals
 `m0 + 1, …, m0 + n`, and the body runs `n − 1` times.
 
-*Proof.* The loop starts in a node other than `f0`, so after the last
+*Explanation.* The loop starts in a node other than `f0`, so after the last
 call of `f0` (Lemma O). Only the loop and `f0` call the loop reader
 (item 3),
 and the loop makes its call `j + 1` only after J2 of its call `j`
@@ -3593,7 +3598,7 @@ B17 does not claim it for other loops (below).
 body runs once for each step `j < n` of Lemma S, and it is named by
 the loop and `j`.
 
-*Proof.* Induction on the depth of the node, with Lemma N of B16 for
+*Explanation.* Induction on the depth of the node, with Lemma N of B16 for
 a path-D node. For a path-N node, its parent segment runs once, so it
 evaluates its `await c` once. Under H1 the `await` makes one native
 promise `P`, reads the `then` of `c` once, which is the client `then`
@@ -3609,7 +3614,7 @@ Lemma S gives their number. ∎
 
 **Joint induction.** Lemma S uses Lemma NN for the result object that
 the `await` of each step gets, and Lemma NN uses Lemma S for the
-number of steps. The two proofs are one induction: on the depth of a
+number of steps. The two arguments are one induction: on the depth of a
 node, and in a loop on the step `j`. Step `j` of Lemma S uses
 Lemma NN only for the `await`s of the steps `1, …, j`, and Lemma NN
 for a node of the body at step `j` uses Lemma S only for the steps
@@ -3635,7 +3640,7 @@ node in different places.
   React render, commit or listener. A path-N node runs only after `f0`
   returns.
 
-**`RJ` for `ΠN`.** The claim of `RJ` holds for `ΠN`, with the proof
+**`RJ` for `ΠN`.** The claim of `RJ` holds for `ΠN`, with the argument
 of B16 and these additions.
 
 1. J1 is a client step of B3: one `then` call with its parse and
@@ -3721,7 +3726,7 @@ schedules that complete and satisfy `RS`, with H1–H3 for each path-N
 registration and `FA` for each loop. Then the two sampled host
 observations are equal.
 
-*Proof.* As in B16, with Lemma NN for Lemma N, Lemma S for the counts
+*Explanation.* As in B16, with Lemma NN for Lemma N, Lemma S for the counts
 of the loops, and `RJ` and `EX` for `ΠN`. B4 holds because no node
 writes. B5 holds with the row of `C` from Lemma O. B6 and B7 hold as
 they are. B8 then gives equal sampled host observations. ∎
@@ -3752,7 +3757,7 @@ the premises of `M` (B12). B18 lifts the direct carries of B11–B13.
 - **Other loop forms.** A body with `await`, a loop, `break`,
   `continue`, `return` or `throw`, a body list that depends on `x`, and
   code after the loop. A close calls no method of the client iterator,
-  which has no `return` (line 4082). But B17 proves no exact count for
+  which has no `return` (line 4082). But B17 describes no exact count for
   these loops. L1 is the first missing obligation.
 - **Other outcome-dependent programs.** A loop that tests `done` by
   hand, recursion on outcomes and other lists that depend on an
@@ -3816,10 +3821,10 @@ call `k ≤ N`.
 These lemmas use LLP 0160 B3, B5 and B6 for one registration, and
 the root grant for `f0`. For `SR` and `SRH`, LLP 0160 B1 item 1 takes
 the handle of `F` with each input of `F`. For `SU`, `SUH`, `SW` and
-`SWH`, B12 and B13 read the facts of the proof of LLP 0160 B3 for the
+`SWH`, B12 and B13 read the facts of the argument of LLP 0160 B3 for the
 handle directly: the site law of LLP 0155 B2–B7, a cell parse with no
 wait and no halt or error path (B12 items 1–3, B13 steps 4–5). The
-proofs of LLP 0160 B5 and B6 add only these facts: a parse inside a
+argument in LLP 0160 B5 and B6 add only these facts: a parse inside a
 callback reads the same definitions, chunk `U` or chunk `u`, and a
 call inside a wake gets the site of its ordinal (LLP 0155 B7). B12
 item 1 includes LLP 0155 B7. So the lemmas hold for each `Σ` with
@@ -3845,7 +3850,7 @@ or `SW` and a direct program.
    or after EOF. For `SU` and `SW` this is item 1 of B12, with the
    terminal of B13 step 7 for `SW`.
 3. **Calls after EOF.** Under `ΠS` every call is in `f0`. `then(f0)`
-   comes before the first data event (step 1 of the proof of
+   comes before the first data event (step 1 of the argument of
    Claim A), so `f0` runs in the dispatch of the root row, before
    EOF. A node of a direct program can call after EOF. The row `s:C`
    precedes EOF (P1), so the controller is closed at EOF. At EOF
@@ -3890,7 +3895,7 @@ or `SW` and a direct program.
    inside a callback). Each path-N registration gets one resolve call
    and one J2 (LLP 0160 B5 under H1–H3). No cell of `Σ` is deferred,
    so each grant is eager or late.
-7. **`RJ`.** The proofs of `RJ` for `ΠL` (B16) and `ΠN` (B17) hold.
+7. **`RJ`.** The arguments of `RJ` for `ΠL` (B16) and `ΠN` (B17) hold.
    Their one input-dependent step is that the client calls no React
    DOM dispatcher. The words of `SR`, `SU` and `SW` have no hint row
    (B11, B12, B13 step 8).
@@ -4016,7 +4021,7 @@ and a direct program.
    could see the yield in one run and not in the other (LLP 0143 B6).
 8. **Erasure.** Step 6 of `SUH` in B12, or step 6 of `SWH` in B13,
    then gives the run of the re-split under the direct program. The
-   steps above for `SU` or `SW` are client proofs for every byte
+   steps above for `SU` or `SW` are client arguments for every byte
    partition. So the run of `R` has the root, the sites, the
    outcomes, the callback calls and the EOF sweep of that client run.
 
@@ -4030,7 +4035,7 @@ program, code of
 `PB` with `T`, and two schedules that complete and satisfy `RS`. Then
 the two sampled host observations are equal.
 
-*Proof.* Steps 1–9, and for hints items 1–8, give L1–L3, Claims A
+*Explanation.* Steps 1–9, and for hints items 1–8, give L1–L3, Claims A
 and B, site delivery, `RJ` and `EX` for the direct program. B5 holds
 with the row of `C` from step 5. B6 and B7 hold as they are, with one
 `render` in `f0`. B8 then gives equal sampled host observations. For
@@ -4041,7 +4046,7 @@ read of a render or a commit, `RL` and HE hold, as in B11–B13. ∎
 **Completed runs and liveness.** Steps 1–9, Lemmas N, NN, S and O and
 the outcome of each ordinal are facts of a completed run. Completion
 is a premise, as in B11–B13: both schedules complete, SV holds, and
-for `ΠN` H3 runs each job. B18 proves no liveness of the client, of
+for `ΠN` H3 runs each job. B18 describes no liveness of the client, of
 React or of a job. No model result is a premise: not the demand,
 split and composition models of LLPs 0151–0155, LLP 0143 B8 or the
 models of LLPs 0145 and 0146. Their owed programs are programs of
@@ -4119,7 +4124,7 @@ its terminal ordinal.
 `M` of LLP 0156 B10 with `k ≥ 2` and no ordinary part, as `SR` is
 with `k = 1` (B11). `MRF` admits zero new fields, so the input is in
 `D`, and B8, B16 and B17 already cover it under `Π`, `ΠL` and `ΠN`.
-B19 is not new for such an input. It is a second proof, with other
+B19 is not new for such an input. It is a second explanation, with other
 premises. B19 takes the premises of LLP 0156 B1 and does not take the
 premises of `M`: not the execution premise of LLP 0156 B12, not the
 host, bound and disjointness items of LLP 0156 B10, and not the
@@ -4141,7 +4146,7 @@ is `Π` of B1 for `k` single-shot fields.
 
 **Names and the count.** A call is named by its field `i` and its
 ordinal `m` on `it_i`. Lemmas N and O of B16 and Lemmas NN and S of
-B17 hold for `SJ` with these readings of their proofs: the root grant
+B17 hold for `SJ` with these readings of their arguments: the root grant
 of `f0` is Claim B below, in place of LLP 0161 B5; LLP 0160 B3, B5
 and B6 hold for each handle, because LLP 0160 B1 item 2 names each
 single-shot handle of the root of LLP 0156 B1; and the outcome law is
@@ -4190,17 +4195,17 @@ premises of its B1. It does not prove them again.
 
 1. **Root acquisition (Claim A for `SJ`).** By server fact 4 the
    start rows of all `k` handles precede the root row, and the program
-   holds only chunk 0 before them. So, as in step 2 of the proof of
+   holds only chunk 0 before them. So, as in step 2 of the argument of
    Claim A in B11, each start row `si:x` makes a new `INITIALIZED`
    stream chunk at `si` with the iterator `it_i` of its own controller
    (LLP 0156 B6). The parse of the root row revives each marker of
    `si` through `getOutlinedModel` and `createModel`, as in step 3 of
-   that proof. No key is `then`, by the key restrictions of LLP 0107
+   that argument. No key is `then`, by the key restrictions of LLP 0107
    that LLP 0156 B1 takes. So chunk 0 becomes `INITIALIZED` in its
    first parse, with a new record `v` whose own fields are `f1, …, fk`
    in order, holding `it_1, …, it_k`. The parse waits on no chunk and
    makes no reference.
-2. **Root delivery (Claim B for `SJ`).** The proof of Claim B in B11
+2. **Root delivery (Claim B for `SJ`).** The argument of Claim B in B11
    holds. No regular row other than the root row names ID 0: each
    reserved ID is at least 1 (LLP 0156 B3), and no outcome tree holds
    `R` (LLP 0156 B1 item 1), so no walk writes a reference to 0. No
@@ -4244,7 +4249,7 @@ premises of its B1. It does not prove them again.
    no React DOM dispatcher. No `gi` makes a hint call (LLP 0156 B1
    item 3), and by server fact 3 no row has the tag `H`, so no row is
    a hint row.
-   So the proofs of `RJ` for `ΠL` and `ΠN` hold.
+   So the arguments of `RJ` for `ΠL` and `ΠN` hold.
 9. **`EX` across handles.** The steps of `EX` in B16 and B17 hold with
    the parse forms of B12 for each handle. Two calls of one handle
    never share a chunk (LLP 0155 B6, LLP 0160 B3), and two handles
@@ -4279,7 +4284,7 @@ two schedules that complete and satisfy `RS`, with H1–H3 for each
 path-N registration and `FA` for each loop. Then the two sampled host
 observations are equal.
 
-*Proof.* Steps 1–10 give Claims A and B, L1–L3, site delivery, `RJ`
+*Explanation.* Steps 1–10 give Claims A and B, L1–L3, site delivery, `RJ`
 and `EX` for the direct program. B4 holds, because no node writes and
 no parse makes a reference. B5 holds with `≈J`: the declared reads of
 records, dense arrays and scalars read only the authored projection
@@ -4291,7 +4296,7 @@ partition across handles. B6 and B7 hold as they are, with one
 
 **Completed runs and later ordinals.** As in B18: the facts above are
 facts of a completed run, completion is a premise, and no model
-result is a premise, not the model of LLP 0156 B8. B19 proves no
+result is a premise, not the model of LLP 0156 B8. B19 describes no
 liveness. The example of B16 holds with `it_3` in place of the `X`
 reader `ρ`: `f0` makes one call on `it_1` and one on `it_2`, and two
 nodes on their chunks each make one call on `it_3`. The item rows of
@@ -4463,7 +4468,7 @@ both runs. Each slice causes the same completions, listener calls,
 grants, settlements and queued jobs, in the same order, and each job
 makes the same calls, registrations and grants.
 
-*Proof.* By induction over the paired sequence.
+*Explanation.* By induction over the paired sequence.
 
 1. **Base.** Before slice 1 the program has made only `then(f0)` on
    chunk 0 in both runs, no row has completed and no job is queued. A
@@ -4552,7 +4557,7 @@ the re-split is a completed client run of a word of `R`, and LLP 0160
 B3, B5 and B6 give its site delivery, through B1 item 2, under P1–P5,
 NS, SV, IN and H1–H3. `ST-J` gives the same grants in the run of `RH`.
 The service of LLP 0156 B7 and LLP 0141 is a premise on completion.
-B20 proves no liveness and no service step from a model.
+B20 describes no liveness and no service step from a model.
 
 **Erasure.** By `ST-J` the run of `RH` has, after each slice and each
 job, the program state of the client run of the re-split under the
@@ -4573,7 +4578,7 @@ program, code of `PB` with `T`, and two schedules that complete and
 satisfy `RS`. Then the two sampled host observations of the container
 are equal.
 
-*Proof.* `ST-J`, the erasure and the steps of B19 give Claims A and
+*Explanation.* `ST-J`, the erasure and the steps of B19 give Claims A and
 B, L1–L3, site delivery, `RJ` and `EX` for the direct program. B5
 holds with `≈J`, the row of `C` from B19 step 6. B6 and B7 hold as
 they are, with one `render` in `f0`. B8 then gives equal sampled host
@@ -4592,7 +4597,7 @@ B20 does not claim that the runs of `RH` and of `R` reach the same
 states or schedules, that a writable produces the re-split, or that a
 run of `R` with the same host write results exists (Erasure is not
 replay in LLP 0143 B6). The parser row state and the host write
-results are not preserved. Completion is a premise, and B20 proves no
+results are not preserved. Completion is a premise, and B20 describes no
 liveness. As in B19, the ordinals at a node other than `f0` can depend
 on the schedule, so B20 claims no equality there. This LLP does not
 decide whether Q61 or INV-WIRE includes host hint effects.
@@ -4878,7 +4883,7 @@ reference fulfillments, listener calls, grants, settlements and queued
 jobs, in the same order. Each job makes the same calls, parses,
 registrations and grants.
 
-*Proof.* By induction over the paired sequence.
+*Explanation.* By induction over the paired sequence.
 
 1. **Base.** Before slice 1 both runs have made the root of `RS`
    item 1 and the registration `then(f0)` on chunk 0 (B1 item 1).
@@ -4966,7 +4971,7 @@ registrations and grants.
    item 2). So with the same program state the close of the client
    acts in the same way in both runs, and its ledger step does nothing
    (hint row item 4).
-6. **Extra entries.** Step 5 of the proof of `ST-J` in B20 holds as
+6. **Extra entries.** Step 5 of the argument of `ST-J` in B20 holds as
    stated. An extra entry changes no part of the program state, and
    the induction does not visit it. ∎
 
@@ -5071,7 +5076,7 @@ HN, CD, HL and HE in addition to the premises above. Take an input
 complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two
 sampled host observations of the container are equal.
 
-*Proof.* `ST-M`, the client run of the re-split and the route above
+*Explanation.* `ST-M`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
 delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`:
 the declared reads read the root, the ordinary part with its aliases,
@@ -5094,7 +5099,7 @@ is in `D`, that the runs of `BH` and of `B` reach the same states or
 schedules, that a writable produces the re-split, or that a run of `B`
 with the same host write results exists. The parser row state and the
 host write results are not preserved. Completion is a premise, and
-B21 proves no liveness. As in B16, the ordinals at a node other than
+B21 describes no liveness. As in B16, the ordinals at a node other than
 `f0` can depend on the schedule, so B21 claims no equality there. This
 LLP does not decide whether Q61 or INV-WIRE includes host hint
 effects.
@@ -5129,7 +5134,7 @@ admitted successful field, any finite number of readers on each `X`
 field and no Blob, whose generators make admitted hint calls before
 they first suspend. The limits of B21 name the first missing
 obligation for `MXH`: `ST-M` for the program state of the `X` fields.
-B22 proves it as the claim `ST-X`, and then reads the route through
+B22 describes it as the claim `ST-X`, and then reads the route through
 `D` for the client run of the re-split, as B21 does. B23 carries
 `MBH`. No model result is a premise: not the models of LLP 0156 B8,
 LLP 0157 B9 or LLP 0143 B8, the re-split model of LLP 0143 B6 or the
@@ -5326,7 +5331,7 @@ factory calls, `next()` calls, reservations, latches, surplus
 resolutions, grants, settlements and queued jobs, in the same order.
 Each job makes the same calls, parses, registrations and grants.
 
-*Proof.* By induction over the paired sequence. The steps of the proof
+*Explanation.* By induction over the paired sequence. The steps of the argument
 of `ST-M` hold, with these additions for the `X` handles.
 
 1. **Base.** Before slice 1 no controller and no reader exists.
@@ -5351,13 +5356,13 @@ of `ST-M` hold, with these additions for the `X` handles.
    the calls that get each retained cell and the calls that get
    fast-path chunks are the same in both runs. A hint row changes
    none of this (paragraph above).
-3. **Empty length rows.** Step 3 of the proof of `ST-M` holds with `E`
+3. **Empty length rows.** Step 3 of the argument of `ST-M` holds with `E`
    an empty text item or an empty binary definition of an `X` handle,
    with its successor from server inventory item 6. When a call
    reserved cell `w`, the fill of `E` writes that cell and wakes its
    listeners, and these calls are in slice `s` in both runs, at the
    same place among the completions.
-4. **A job.** Step 4 of the proof of `ST-M` holds. A node in a J2,
+4. **A job.** Step 4 of the argument of `ST-M` holds. A node in a J2,
    and a loop step of `ΠN`, makes its factory calls and `next()` calls
    by facts 2 and 3, with the same results. React makes no factory
    call and no `next()` call and moves no read index (B3). A React
@@ -5379,7 +5384,7 @@ of `ST-M` hold, with these additions for the `X` handles.
    discards no retained cell (LLP 0130 B5, LLP 0157 B6). A
    call after EOF reads the retained buffer under the closed lemma of
    LLP 0157 B4, by fact 3, in the same way in both runs.
-6. **Extra entries.** As in step 6 of the proof of `ST-M`. ∎
+6. **Extra entries.** As in step 6 of the argument of `ST-M`. ∎
 
 So the choice between a retained surplus cell and a fast-path chunk
 (relation 3 of LLP 0157 B5) is the same in the run of `XH` and in the
@@ -5463,7 +5468,7 @@ HN, CD, HL and HE in addition to the premises above. Take an input
 that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then
 the two sampled host observations of the container are equal.
 
-*Proof.* `ST-X`, the client run of the re-split and the route above
+*Explanation.* `ST-X`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
 delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`:
 the declared reads of B21, with the outcome of each call of an `X`
@@ -5769,7 +5774,7 @@ each `b`, Blob constructions, added and removed dependencies, holder
 initializations and deferred grants, in the same order. Each job makes
 the same calls, parses, registrations and grants.
 
-*Proof.* By induction over the paired sequence. The steps of the proofs
+*Explanation.* By induction over the paired sequence. The steps of the arguments
 of `ST-M` and `ST-X` hold, with these additions.
 
 1. **Base.** Before slice 1 no Blob chunk, handler or Blob exists.
@@ -5792,11 +5797,11 @@ of `ST-M` and `ST-X` hold, with these additions.
    with the same program state before a completion, the completion has
    the same effects in both runs. A hint row changes none of this
    (paragraph above).
-3. **Empty length rows.** Step 3 of the proof of `ST-M` holds with `E`
+3. **Empty length rows.** Step 3 of the argument of `ST-M` holds with `E`
    also an empty part definition of a Blob, with its successor from
    server inventory item 6. `E` writes only its own chunk, which has
    no array, so its write calls nothing.
-4. **A job.** Step 4 of the proof of `ST-X` holds. A `then` of a node
+4. **A job.** Step 4 of the argument of `ST-X` holds. A `then` of a node
    or of React on a recipe cell parses it in that job, by fact 4: the
    late form of LLP 0160 B4, deferred when the model at some `b` of its
    group is missing. A parse of `u` through a terminal recipe acts in
@@ -5814,12 +5819,12 @@ of `ST-M` and `ST-X` hold, with these additions.
    No chunk at a Blob ID is pending of either kind at EOF.
    A definition and an initialized model chunk have a `null` reason,
    and a recipe is neither. So the sweep changes no Blob chunk, and
-   step 5 of the proof of `ST-X` treats the controllers. A parse after
+   step 5 of the argument of `ST-X` treats the controllers. A parse after
    EOF finds every chunk at a Blob ID of its group, so it makes each
    Blob at once and never takes the error chunk that `getChunk` makes
    for a missing ID after close
    (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
-6. **Extra entries.** As in step 6 of the proof of `ST-M`. ∎
+6. **Extra entries.** As in step 6 of the argument of `ST-M`. ∎
 
 So the grant kind, the grant step and the parse step of each cell are
 the same in the run of `BBH` and in the client run of the re-split
@@ -5912,7 +5917,7 @@ HN, CD, HL, HE and SI in addition to the premises above. Take an input
 that complete and satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then
 the two sampled host observations of the container are equal.
 
-*Proof.* `ST-B`, the client run of the re-split and the route above
+*Explanation.* `ST-B`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
 delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`: the
 declared reads of B22, with each Blob leaf by its bytes and normalized
@@ -6010,7 +6015,7 @@ are vacuous too, and every completion returns at the first test of
 of a return start in the retry of its outline `u`, and every one of
 them is retried before close (LLP 0156 B15 steps 1 and 5).
 
-**One field.** The proofs of `ST-M`, `ST-X` and `ST-B` use no second
+**One field.** The arguments of `ST-M`, `ST-X` and `ST-B` use no second
 field and no ordinary part:
 
 1. Each step of `ST-M` reads the program state and the bytes of the
@@ -6028,7 +6033,7 @@ field and no ordinary part:
    the one controller here.
 
 So `ST-X` holds for every input of `MX1H`, and `ST-B` for every input
-of `MB1H` and `MB1+H` without W13, with the same proofs.
+of `MB1H` and `MB1+H` without W13, with the same arguments.
 
 **Several Blob leaves in one return: the exact count.** Fix a field
 whose return `r` holds `p ≥ 2` Blob leaves, with the outline `u` and
@@ -6125,7 +6130,7 @@ program, code of `PB` with `T`, and two schedules that complete and
 satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
 observations of the container are equal.
 
-*Proof.* As the proofs of the claims of B22 for `MX1H` and of B23 for
+*Explanation.* As the arguments of the claims of B22 for `MX1H` and of B23 for
 the other classes, with `ST-X` or `ST-B` from the paragraphs above,
 the client run of the re-split and the route above. The declared
 reads are those of B22 or B23, as LLP 0156 B15 step 7 carries the
@@ -6173,7 +6178,7 @@ LLP 0159 B19, with tree fields beside the iterator fields of a base
 `M`, `MX`, `MX1`, `MB`, `MB1` or `MB1+`, whose generators make
 admitted hint calls before they first suspend. Their first missing
 obligation was a slice transfer for the root, list and Promise groups
-of LLP 0159 B19. B25 proves it as the claim `ST-F`,
+of LLP 0159 B19. B25 describes it as the claim `ST-F`,
 which adds to `ST-B` the chunks at each Blob, list and Promise ID of
 the trees, the root group with its Blob and list dependencies, the
 list and Promise groups, the nested parses and the release chain. It
@@ -6421,8 +6426,8 @@ release chains with their holder initializations, and the same grants
 on chunk 0 and on each `q`, in the same order. Each job makes the same
 calls, parses, registrations and grants.
 
-*Proof.* By induction over the paired sequence. The steps of the
-proofs of `ST-M`, `ST-X` and `ST-B` hold for `B0`, with the readings
+*Explanation.* By induction over the paired sequence. The steps of the
+arguments of `ST-M`, `ST-X` and `ST-B` hold for `B0`, with the readings
 of B24 for one field and W13, and with these additions.
 
 1. **Base.** Before slice 1 no new chunk, handler, reference or
@@ -6439,7 +6444,7 @@ of B24 for one field and W13, and with these additions.
    with the same counts, the same chunks are made, and the same Blobs,
    Maps and Sets are made in both runs. The chain runs at a step
    boundary of every controller (fact 7). So a call that `f0` makes
-   there is an ordinary call: by step 2 of the proof of `ST-M` for a
+   there is an ordinary call: by step 2 of the argument of `ST-M` for a
    single-shot handle, and by facts 2 and 3 of B22 with the open or
    closed lemma of LLP 0157 B4 for an `X` (fact 7 of B23).
    Each of these steps reads only the program state and the bytes of
@@ -6447,11 +6452,11 @@ of B24 for one field and W13, and with these additions.
    (facts 7 and 8). So with the same program state before a
    completion, the completion has the same effects in both runs. A
    hint row changes none of this (paragraph above).
-3. **Empty length rows.** Step 3 of the proof of `ST-B` holds with `E`
+3. **Empty length rows.** Step 3 of the argument of `ST-B` holds with `E`
    also an empty part definition of a Blob of a tree, with its
    successor from server inventory item 6. `E` writes only its own
    chunk, which has no array.
-4. **A job.** Step 4 of the proof of `ST-B` holds. A `then` of React on
+4. **A job.** Step 4 of the argument of `ST-B` holds. A `then` of React on
    a recipe at `q` parses it in that job, in the late form of
    LLP 0161 B7. That parse revives the markers of its row by facts 4–6,
    with the nested parses of its lists, and it can end blocked on a
@@ -6473,8 +6478,8 @@ of B24 for one field and W13, and with these additions.
    job, finds the chunk at each `b`, `L` and `q` of its row. So it
    completes in its parse and never takes the error chunk that
    `getChunk` makes for a missing ID after close (1966). Step 5 of the
-   proof of `ST-B` treats the rest.
-6. **Extra entries.** As in step 6 of the proof of `ST-M`. ∎
+   argument of `ST-B` treats the rest.
+6. **Extra entries.** As in step 6 of the argument of `ST-M`. ∎
 
 So the kind and the step of the root grant and of each grant on a
 `q`, and the parse step of each `q`, are the same in the run of `BH`
@@ -6602,7 +6607,7 @@ program, code of `PB` with `T`, and two schedules that complete and
 satisfy `RS`, with H1–H3 and `FA` for `ΠN`. Then the two sampled host
 observations of the container are equal.
 
-*Proof.* `ST-F`, the client run of the re-split and the route above
+*Explanation.* `ST-F`, the client run of the re-split and the route above
 give the root grant, Lemmas N, O, NN and S, L1–L3, site and chunk
 delivery, `RJ` and `EX` for the program. B5 holds with `≈` of `B`: the
 declared reads of B23, B22 or B21, by the base `B0` as in the route
@@ -6686,7 +6691,7 @@ use for the inputs of `MRF`:
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. The proofs of B3–B8, B16 and B17
+So `D` also contains these inputs. The arguments in B3–B8, B16 and B17
 read an input of `D` only through these prerequisites, the parse
 forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the long-text slots:
@@ -6794,7 +6799,7 @@ it completes.
     `INITIALIZED` with `ℓ` and the reason `null`, and calls nothing
     (LLP 0161 B13). So the completion of a pair writes only its own new
     chunk, which has no array, as a text definition of the ordinary
-    part does in step 2 of the proof of `ST-M`.
+    part does in step 2 of the argument of `ST-M`.
 11. **The use of `"$t"`.** The marker is read in the one parse of its
     holder. In both runs chunk `t` is `INITIALIZED` at that parse,
     because its pair precedes the holder row in `w0` (item 3) and both
@@ -6821,7 +6826,7 @@ tree or as the value of a `q`. A string is compared by its code units.
 run of an input `BH` of `MRLH`, with the program state above. Each
 slice also causes the same installations at each `t`.
 
-*Proof.* The proof of `ST-F` in B25, with these additions.
+*Explanation.* The argument of `ST-F` in B25, with these additions.
 
 1. **Base.** Before slice 1 no chunk `t` exists.
 2. **A slice.** The completion of a pair writes only chunk `t`
@@ -6832,9 +6837,9 @@ slice also causes the same installations at each `t`.
    both runs complete each pair in the same slice, by item 6 of the
    server inventory of B21. The parser row state of a pair can differ
    between the splits. Only the parse of the next bytes reads it, as
-   in step 2 of the proof of `ST-M`.
+   in step 2 of the argument of `ST-M`.
 3. **Empty length rows.** A pair is never an empty length row, so
-   step 3 of the proof of B25 is unchanged.
+   step 3 of the argument in B25 is unchanged.
 4. **A job.** A `then` of React on a recipe at a `q` whose row holds
    `"$t"` parses it in that job and finds chunk `t`. With the same
    program state the parse makes the same values.
@@ -6850,7 +6855,7 @@ slice also causes the same installations at each `t`.
    never takes the error chunk that `getChunk` makes for a missing ID
    after close
    (`Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`).
-   Step 5 of the proof of B25 treats the rest. ∎
+   Step 5 of the argument in B25 treats the rest. ∎
 
 **Each base.** As in B25. The chunks `t` are disjoint from the chunks
 of `B0` and from the other chunks of the trees, because their IDs are
@@ -6900,7 +6905,7 @@ premises of Part 2. Take an input `BH` of `MRLH`, a program, code of
 H1–H3 and `FA` for `ΠN`. Then the two sampled host observations of the
 container are equal.
 
-*Proof.* `ST-F` for `MRLH`, the client run of the re-split and the
+*Explanation.* `ST-F` for `MRLH`, the client run of the re-split and the
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
 and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
 of `B` as in B25, with each long text compared by its code units, as
@@ -6961,7 +6966,7 @@ use for the inputs of `MRF` and `MRL`:
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. The proofs of B3–B8, B16 and B17
+So `D` also contains these inputs. The arguments in B3–B8, B16 and B17
 read an input of `D` only through these prerequisites, the parse
 forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the `undefined` slots:
@@ -7140,7 +7145,7 @@ by its own fields.
 run of an input `BH` of `MRUH`, with the program state above. Each
 slice also causes the same deletions and the same `undefined` writes.
 
-*Proof.* The proof of `ST-F` in B26, with these additions.
+*Explanation.* The argument of `ST-F` in B26, with these additions.
 
 1. **Base.** The marker makes no chunk, so step 1 of B26 is unchanged.
 2. **A slice.** A parse of a holder revives each marker by facts 13
@@ -7208,7 +7213,7 @@ premises of Part 2. Take an input `BH` of `MRUH`, a program, code of
 H1–H3 and `FA` for `ΠN`. Then the two sampled host observations of the
 container are equal.
 
-*Proof.* `ST-F` for `MRUH`, the client run of the re-split and the
+*Explanation.* `ST-F` for `MRUH`, the client run of the re-split and the
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
 and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
 of `B` as in B25, with the readings of Part 1: `undefined` compared by
@@ -7278,7 +7283,7 @@ use for the inputs of `MRF`, `MRL` and `MRU`:
 4. **Family lemmas.** The base input of `B` is a base input of B1, with
    its own family lemmas.
 
-So `D` also contains these inputs. The proofs of B3–B8, B16 and B17
+So `D` also contains these inputs. The arguments in B3–B8, B16 and B17
 read an input of `D` only through these prerequisites, the parse
 forms and the slot lemma of LLP 0159 B6 and B15, and the client.
 These are the readings for the special numbers:
@@ -7430,7 +7435,7 @@ value is a special number. A special number is compared by SameValue.
 run of an input `BH` of `MRSH`, with the program state above. Each
 slice also causes the same special-number writes.
 
-*Proof.* The proof of `ST-F` in B27, with these additions.
+*Explanation.* The argument of `ST-F` in B27, with these additions.
 
 1. **Base.** The marker makes no chunk, so step 1 of B27 is unchanged.
 2. **A slice.** A parse of a holder revives each marker by facts 16
@@ -7499,7 +7504,7 @@ premises of Part 2. Take an input `BH` of `MRSH`, a program, code of
 H1–H3 and `FA` for `ΠN`. Then the two sampled host observations of the
 container are equal.
 
-*Proof.* `ST-F` for `MRSH`, the client run of the re-split and the
+*Explanation.* `ST-F` for `MRSH`, the client run of the re-split and the
 route above give the root grant, Lemmas N, O, NN and S, L1–L3, site
 and chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈`
 of `B` as in B25, with the readings of Part 1: each special number
@@ -7658,7 +7663,7 @@ run of an input `BH` of `MRKH`, with the program state above. Each
 slice also causes the same key and member writes and the same
 constructions.
 
-*Proof.* The proof of `ST-F` in B28, with facts 19 and 20 at the
+*Explanation.* The argument of `ST-F` in B28, with facts 19 and 20 at the
 parse of each row at `L` and at the release of `L`. With the same
 program state before a completion, the completion has the same effects
 in both runs. A hint row changes none of this. ∎
@@ -7675,7 +7680,7 @@ premises of Part 2. Take an input `BH` of `MRKH`, a program, code of
 H1–H3 and `FA` for `ΠN`. Then the two sampled host observations of the
 container are equal.
 
-*Proof.* `ST-F` for `MRKH`, the client run of the re-split and the
+*Explanation.* `ST-F` for `MRKH`, the client run of the re-split and the
 route give the root grant, Lemmas N, O, NN and S, L1–L3, site and
 chunk delivery, `RJ` and `EX` for the program. B5 holds with `≈` of
 `B` as in B25, with the readings of Part 1. LLP 0156 B20 step 7
@@ -8321,7 +8326,7 @@ BigInt, compared by SameValue.
 run of an input `BH` of `MRIH`, with the program state above. Each
 slice also causes the same BigInt writes.
 
-*Prose derivation.* The proof of `ST-F` in B29, with facts 21–23 in
+*Prose derivation.* The argument of `ST-F` in B29, with facts 21–23 in
 place of
 facts 16–18 at each BigInt slot and each `q` whose whole result is a
 BigInt. With the same program state before a completion, the
@@ -8477,7 +8482,7 @@ BigInt keys and members:
   - **Canonicalization.** `CanonicalizeKeyedCollectionKey` keeps a
     BigInt unchanged (B30 fact 2). So the canonicalized arguments are
     SameValue when the arguments are.
-  - **The keys and members.** The proof of B30 needs that each scalar
+  - **The keys and members.** The argument in B30 needs that each scalar
     key is SameValue to its corresponding key. LLP 0159 B25 gives this
     for the BigInt keys and members, and the other keys and members are
     those of B29. Corresponding keys have the same type, because the
@@ -8554,7 +8559,7 @@ run of an input `BH` of `MRGH`, with the program state above. Each
 slice also causes the same key and member writes and the same
 constructions.
 
-*Prose derivation.* The proof of `ST-F` in B31, with facts 24 and 25 at
+*Prose derivation.* The argument of `ST-F` in B31, with facts 24 and 25 at
 the
 parse of each row at `L` and at the release of `L`. With the same
 program state before a completion, the completion has the same effects
@@ -8861,7 +8866,7 @@ does not claim:
   with a `BigInt64Array` or a `BigUint64Array` (B36), or with a
   `DataView` read by `getBigInt64` or `getBigUint64` (B37). An input
   with no BigInt gets no case.
-- **The other carries of B11–B30.** The proof uses only that the two
+- **The other carries of B11–B30.** The explanation uses only that the two
   values of an admitted BigInt are SameValue in the two runs, which
   the scalar row of B5 gives for each lift that reads B5, as in B32
   Part 3. Under SG and the allocation premise the forms then hold for
@@ -9086,7 +9091,7 @@ does not claim:
   holds for them.
 - **The direct carries.** B11–B13 and B18–B20 give B5 for `SR`, `SRH`,
   `SU`, `SUH`, `SW`, `SWH`, `SJ` and `SJH`, with `≈` of their families.
-  The proof uses only that the two operands of a comparison are
+  The explanation uses only that the two operands of a comparison are
   SameValue in the two runs, which the scalar row of B5 gives for each
   lift that reads B5, as in B32 Part 3. So B34 holds for these inputs
   with the same `≈`, under their premises, for the container where
@@ -9343,7 +9348,7 @@ results are the same. ∎
 **Readings.** These are the facts that follow, and the facts that B35
 does not claim:
 
-- **Results.** The results are read scalars of B30 item 2. The proofs
+- **Results.** The results are read scalars of B30 item 2. The arguments
   of B30 and B34 use only that corresponding read scalars are SameValue,
   and the claim gives that for these results. So a comparison with them
   is congruent by the row of B5 or by B34, `String` of a number result
@@ -9567,7 +9572,7 @@ already let a read scalar go:
   Part 3 for a BigInt, or with another read scalar by B34;
 - text of B2 item 7: a Number only through `String(n)`, also in a
   concatenation, and a BigInt only by the forms of B33. B36 adds the
-  BigInt elements to the admitted BigInts of B33, whose proof uses only
+  BigInt elements to the admitted BigInts of B33, whose argument uses only
   that the two values are SameValue;
 - an argument of a lookup of B30, by the read scalar form or by a form
   that uses it.
@@ -9740,7 +9745,7 @@ bytes in both runs, so the two results are SameValue. ∎
 **Readings.** These are the facts that follow, and the facts that B36
 does not claim:
 
-- **Results.** The results are read scalars of B30 item 2. The proofs
+- **Results.** The results are read scalars of B30 item 2. The arguments
   of B30 and B34 use only that corresponding read scalars are
   SameValue, and the claim gives that for these results. So a
   comparison with them is congruent by the row of B5, B31, B32 Part 3
@@ -9805,7 +9810,7 @@ does not claim:
   of `SU` and `SJ` can hold typed arrays (LLP 0126 B1, LLP 0156 B1),
   and their `≈` compares each by its kind and bytes (LLP 0126 B1).
   Their runs are runs of the client with backed views and copies, so
-  the proof holds for them as it is, under their premises, SG, `TS`
+  the argument holds for them as it is, under their premises, SG, `TS`
   and `LE`. For `SJH`, B20 gives B5 for the container through `ST-J`,
   and its program state holds the binary chunks of each handle. B20
   compares a binary value of that state as B21 does (program state of
@@ -9832,7 +9837,7 @@ does not claim:
   `MRGH`, for the container only, under the premises of those parts,
   SG, `TS` and `LE`. The comparisons, the text of B33 and the lookups
   with a result of B36 hold there in the same way, because their
-  proofs use only that the two values are SameValue. B36 does not
+  arguments use only that the two values are SameValue. B36 does not
   claim that these inputs are in `D`,
   a replay of the erased run, or any host effect of a hint.
 
@@ -10139,7 +10144,7 @@ both runs, so the two results are SameValue. ∎
 **Readings.** These are the facts that follow, and the facts that B37
 does not claim:
 
-- **Results.** As for B36: the proofs of B30, B33 and B34 use only that
+- **Results.** As for B36: the arguments in B30, B33 and B34 use only that
   corresponding read scalars are SameValue, so a comparison, the text
   and a lookup with a result of B37 are congruent. A negative zero
   result becomes `+0` in a lookup (B30 fact 2), and `String(n)` gives
@@ -10189,7 +10194,7 @@ does not claim:
   them under `T`. The outcomes of `SU` and `SJ` can hold buffers and
   data views (LLP 0126 B1, LLP 0156 B1), and their `≈` compares each by
   its kind and bytes (LLP 0126 B1). Their runs are runs of the client
-  with copies and backed views, so the proof holds for them as it is,
+  with copies and backed views, so the argument holds for them as it is,
   under their premises, SG, IN and `TS`. For `SJH`, B20 compares a
   binary value of its program state as B21 does (program state of
   B20), and the claim holds as for the virtual carries below, for the
@@ -10423,7 +10428,7 @@ with the
 reads of B38 as declared reads. The operand of a read is evaluated
 before the read. B6 and that induction put the read at the same
 position of the code in both runs, with the same branch tests and
-traversal steps. The receivers are as in the proofs of B36 and B37:
+traversal steps. The receivers are as in the arguments in B36 and B37:
 the same kind, length and bytes until the sample, and the built-in
 getters. The operand `x` is a read scalar, so corresponding operands
 are SameValue (B5, and the claims of B30 and B35–B38 for an earlier
@@ -10433,12 +10438,12 @@ choice (B40), so it is
 the same String in both runs. By fact 2 the index `m` is a function
 of `s`, so it is the same Number. By `T` it is a valid integer index,
 so the `[[Get]]` returns `TypedArrayGetElement(t, m)`. That is the
-element read of the proof of B36 at the index `m`, so the results are
+element read of the argument in B36 at the index `m`, so the results are
 SameValue. Item 2: by fact 4 the index `j` is a function of `x`, with
 no choice or under `NC` (B40), so it
 is the same integer in both runs, and by `T` no step throws. Then the
 getter returns `GetValueFromBuffer` at `j` plus the offset of the
-view, with the flag of the code. That is the proof of B37 with `j` in
+view, with the flag of the code. That is the argument in B37 with `j` in
 place of the literal offset, so the results are SameValue. ∎
 
 **Readings.** These are the facts that follow, and the facts that B38
@@ -10505,7 +10510,7 @@ the extent of B36, and item 2 the extent of B37:
   on them under `T`. For `SU` and `SJ` the receivers are as in the
   carries of B36 and B37. The operand is a read scalar, which the
   scalar row of B5 gives as SameValue for each lift that reads B5, as
-  in B34. So the proof holds for them as it is, under their premises,
+  in B34. So the argument holds for them as it is, under their premises,
   SG, IN, `TS`, and `LE` for item 1. For `SJH` the claim holds as for
   the virtual carries below, for the container only.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
@@ -10559,7 +10564,7 @@ byte order of the eight getters with more than one byte be a read
 scalar of B30 item 2, which the getter converts with `ToBoolean`.
 Item 2 declares the `undefined` result of an element read whose key
 is a canonical numeric string that is not a valid integer index. B39
-proves their congruence for every input of `D`, with the premises of
+describes the proposed congruence for every input of `D`, with the premises of
 B37 for item 1 and of B36 for item 2, and states where the earlier
 lifts carry them. It also corrects item 1 and fact 3 of B38. For the
 language facts it reads the ECMAScript specification: the 2025
@@ -10708,7 +10713,7 @@ applies and item 2 gives `undefined`.
   such as `"18446744073709552000"`.
   B38 fact 3 now states `x < 2^53` (fact 5). A key of B38 item 1 is
   the text of a valid integer index, which is less than `2^53`, so it
-  is fixed and the proof of B38 does not change.
+  is fixed and the argument in B38 does not change.
 
 **Result closure.** The result of item 1 is a result of a getter of
 B37 item 3: a Number, or a BigInt for `getBigInt64` and
@@ -10739,7 +10744,7 @@ The getter gives the flag `ToBoolean(y)` to `GetValueFromBuffer`, so
 that step does not read the `[[LittleEndian]]` field of the agent
 (B37 facts 4 and 5). Item 2 reads the premises of B36 for an element
 read, so that one code can make the reads of B36, B38 and B39. Its
-proof uses only SG and `TS`: it reads no prototype and no byte, so it
+argument uses only SG and `TS`: it reads no prototype and no byte, so it
 uses neither IN nor `LE`. For the virtual carries, SIR of B21 covers
 the time from the receipt of an input chunk to the completion of its
 row, as in B36. B39 adds no premise. `ToBoolean`, `ToPropertyKey`,
@@ -10816,7 +10821,7 @@ B2 item 8 reads it.
    guideline that is not normative, that `ToNumber(ToString(x))` is
    `x` for each Number `x` other than negative zero. For an integer
    `x` with `0 < x < 2^53` the text is the decimal digits of `x` with
-   no leading zero, and F3 of B40 proves it. A negative integer gives
+   no leading zero, and F3 of B40 describes it. A negative integer gives
    `"-"` and the text of `−x`.
 
 The draft states facts 1–5 with renamed variables and the same steps.
@@ -10833,16 +10838,16 @@ with the
 reads of B39 as declared reads. The operands of a read are evaluated
 before the read. B6 and that induction put the read at the same
 position of the code in both runs, with the same branch tests and
-traversal steps. The receivers are as in the proofs of B36 and B37:
+traversal steps. The receivers are as in the arguments in B36 and B37:
 the same kind, length and bytes until the sample, and the built-in
 getters. The operands are literals or read scalars, so corresponding
 operands are SameValue (B5, and the claims of B30 and B35–B39 for an
 earlier read), and by fact 6 of B30 they are the same value of the
 language. Item 1: the index `j = ToIndex(o)` is the same integer in
-both runs, as in the proofs of B37 and B38, and by fact 2 the flag
+both runs, as in the arguments in B37 and B38, and by fact 2 the flag
 `ToBoolean(y)` is the same Boolean. By `T` no step throws. By fact 1
 the getter returns `GetValueFromBuffer` at `j` plus the offset of the
-view, with that flag. That is the proof of B37 with `j` in place of
+view, with that flag. That is the argument in B37 with `j` in place of
 the literal offset and the flag of `y` in place of the literal byte
 order, so the results are SameValue. Item 2: the key is fixed, or `NC`
 holds, so by facts 4 and 5, B38 facts 1 and 3 and B40 the key `s` and
@@ -10858,7 +10863,7 @@ prototype read. ∎
 **Readings.** These are the facts that follow, and the facts that B39
 does not claim:
 
-- **Results.** As stated in the result closure. The proofs of B30 and
+- **Results.** As stated in the result closure. The arguments in B30 and
   B34 use only that corresponding read scalars are SameValue, so a
   comparison, a kind test and a lookup with a result of B39 are
   congruent.
@@ -10903,7 +10908,7 @@ the extent of B37, and item 2 the extent of B36:
   on them under `T`. For `SU` and `SJ` the receivers are as in the
   carries of B36 and B37. The operands are read scalars, which the
   scalar row of B5 gives as SameValue for each lift that reads B5, as
-  in B34. So the proof holds for them as it is, under their premises,
+  in B34. So the argument holds for them as it is, under their premises,
   SG, IN and `TS`. For `SJH` the claim holds as for the virtual
   carries below, for the container only.
 - **The virtual carries.** B21–B29, B31 Part 2 and B32 Part 2 give B5
@@ -10940,7 +10945,7 @@ ruling.
   own properties.
 - **Keys that are not fixed.** B40 adds `NC`, under which item 2 holds
   for each canonical key that misses. Without `NC` such a key needs a
-  proof that every choice gives the same result.
+  argument that every choice gives the same result.
 - **Other operands.** A key, an offset or a byte order that is text,
   the result of arithmetic or of another operation needs a row of B5
   for that form.
@@ -11211,10 +11216,10 @@ same argument in both runs. Each conversion is a composition of facts
   Item 2 now states one gate for both: with no premise the key is
   fixed, and under `NC` every key passes, with the canonical and miss
   conditions checked on the client. B2 item 8, the row of B5 and the
-  `T` and the proof of B39 read the same gate. Under `NC` the text,
+  `T` and the argument in B39 read the same gate. Under `NC` the text,
   the Number and the result of `CanonicalNumericIndexString` are the
   same in both runs, so `T` holds in both runs or in neither, and the
-  proof of B39 holds as it is. B39 does not admit a key that is not
+  argument in B39 holds as it is. B39 does not admit a key that is not
   fixed without `NC`.
 - **B5, the record row.** The row `x.k` of B5 declares a key that the
   code writes as a literal: an IdentifierName after `.`, or a string
@@ -11271,7 +11276,7 @@ key rule and no ruling.
 **Limits.** Each names its first missing obligation.
 
 - **A client without `NC`.** Code with a conversion that is not fixed
-  needs a proof that every choice gives the same final tree.
+  needs a argument that every choice gives the same final tree.
 - **Other conversions.** A conversion that this section does not list
   needs a row of B5 for that form.
 
@@ -11528,7 +11533,7 @@ is own, `in` gives `true` in both runs. When it is not, the prototype
 of each record is the `%Object.prototype%` of the client realm of its
 run (client facts 1 and 3), which A3 keeps unmodified in that run. By
 `OP` item 1 of B42 both have an own property with the key or neither
-has, so `in` gives the same boolean (facts 3 and 7). The proof does
+has, so `in` gives the same boolean (facts 3 and 7). The argument does
 not assume that the two runs share one realm. For an ordered record, the own keys are the same in
 the same order, each own property is an enumerable data property with
 a string key (client fact 1), and so `Object.keys` gives the same list
@@ -11621,7 +11626,7 @@ no ruling. It adds `Object` to SG and no other premise.
 
 **Limits.** Each names its first missing obligation.
 
-- **Other forms.** `x.hasOwnProperty(k)` needs a proof that the method
+- **Other forms.** `x.hasOwnProperty(k)` needs a argument that the method
   that it reads is the built-in, which fails for a record with an own
   field `hasOwnProperty`. `Object.prototype.hasOwnProperty.call`,
   `Reflect.has`, `for…in`,
@@ -11645,7 +11650,7 @@ no ruling. It adds `Object` to SG and no other premise.
   the limits of B42.
 - **A client without `NC`.** A Number key whose text the language does
   not fix, and a Number literal list index whose value it does not
-  fix, need a proof that every choice gives the same result.
+  fix, need a argument that every choice gives the same result.
 - **The other limits.** As in the limits of B30–B40.
 
 ### B42: Value reads of a decoded plain record with a computed key
@@ -11912,7 +11917,7 @@ their identity nor all their keys (fact 7). These corrections hold:
    so fact 5 keeps the key, its place and its attributes. The facts
    that no later write adds or deletes a key or sets a prototype are
    B4, `WS` and LLP 0161 B14, as B41 client fact 3 states.
-4. **The realm.** B41 language fact 7, its claim, proof and readings
+4. **The realm.** B41 language fact 7, its claim, argument and readings
    read the same `%Object.prototype%` in both runs. The repair above
    replaces this with `OP` item 1 for `in`.
 5. **B39.** The correction of B38 for large BigInts in B39 stated that
@@ -11996,7 +12001,7 @@ premise.
 - **Inherited values.** `x[k]` at a key of `%Object.prototype%` needs
   `OP` item 2 for that key, and a row of B5 that takes the inherited
   function only in the kind tests, as the corrected row `x.k` does. An
-  accessor key needs a proof for its getter, such as the getter of
+  accessor key needs a argument for its getter, such as the getter of
   20.1.3.8, which returns the prototype, an object that is not a
   decoded value.
 - **Other receivers.** An array, a Map, a Set, a Date, a Blob, a binary
@@ -12011,9 +12016,9 @@ premise.
   `Reflect.get`, destructuring and spread need a row of B5 or a write
   site of `WS`.
 - **A client without `NC` or `OP`.** A Number key whose text the
-  language does not fix needs a proof that every choice gives the
+  language does not fix needs a argument that every choice gives the
   same result. Two realms whose `%Object.prototype%` differ at a key
-  that the code reaches need a proof for each side.
+  that the code reaches need a argument for each side.
 - **The other limits.** As in the limits of B30–B41.
 
 ### B43: Values of an ordered record
@@ -12945,8 +12950,8 @@ fold the audit of B44:
    B31, B33 and B34 read `a[i]` by the row, and do not change: each
    element that they read is an own element.
 2. **The lower bound of a list index.** B41 item 4, the `T` of B41,
-   B43 and B44, B2 item 8, the proofs, B43 fact 5, B44 correction 1
-   and the rows of B5 said "an integer below the length". The proof
+   B43 and B44, B2 item 8, the arguments, B43 fact 5, B44 correction 1
+   and the rows of B5 said "an integer below the length". The argument
    was sound, because a Number literal has no sign and a traversal
    index starts at `0`, but the text did not say so. They now say "a
    nonnegative integer below the length", and B41 item 4 states why a
@@ -13332,14 +13337,14 @@ Prose-only. Take `B` of LLP 0159 B26 over a base of B1. The four
 prerequisites of B32 Part 1 hold with these changes. The certified
 observation adds Date kind and finite epoch at each new slot, and
 LLP 0161 B19 gives the delivery cases for each holder and `q`. The
-site proof of LLP 0160 B1 items 2–4, and B11 for `MX1`, still
+site argument of LLP 0160 B1 items 2–4, and B11 for `MX1`, still
 applies: no iterator outcome reaches a new Date, and its producer
 step adds no call, unit, task or reference and changes no site state.
 The family lemmas of the base are unchanged. Thus these hint-free
 inputs are in `D`.
 
 The permitted `use` operand is still the strong chunk, not a Date.
-The delivery proof initializes it once with the corresponding kind
+The delivery argument initializes it once with the corresponding kind
 and epoch even if React changes the time of the parse (`EX`). The
 reference-write sites of B4 never write into or through the Date.
 No new scalar, collection key or lookup argument is admitted. Map
@@ -13349,7 +13354,7 @@ values, now possibly Dates (B30). For Date method calls use only the
 receiver paths of B35; in particular a Map value in the observation
 does not add a method call on a direct `m.get(k)` result to that
 grammar. Under its SG, IN, `DW` and `T`, B35's kind, epoch and UTC
-read proofs apply to the admitted paths, with client `DI` only for
+read arguments apply to the admitted paths, with client `DI` only for
 the ISO-text read. Producer DS is not a substitute for `DI`.
 Consequently B8, B16 and B17 apply with the B35 reads under their
 respective premises. No identity, setter, conversion, time-zone
@@ -13393,7 +13398,7 @@ value is plain `null`, as for a `null` leaf of LLP 0159 B19. Its
 observation, delivery and reads are those of that leaf. At `q` the
 certified observation adds native Date kind and the time value
 `TimeClip(P)` of LLP 0159 B27, and LLP 0161 B20 gives the delivery.
-The site proof of LLP 0160 B1 items 2–4, and B11 for `MX1`, still
+The site argument of LLP 0160 B1 items 2–4, and B11 for `MX1`, still
 applies: no iterator outcome reaches a new invalid Date, and its
 producer step adds no call, unit, task or reference and changes no
 site state. Thus these hint-free inputs are in `D` under DN.
@@ -13407,7 +13412,7 @@ the kind test of B35 item 1 applies to the Date that `use(c)` gives:
 it reads the global `Date` under SG and the absence of an own
 `Symbol.hasInstance` of `%Date%` under IN, and it does not read the
 time value. So it gives `true` in both runs. B35 items 2–4 do not
-apply to this Date. B35 proves them only for a finite time value,
+apply to this Date. B35 describes them only for a finite time value,
 and under DN0 `toISOString` throws a `RangeError`. Producer DS and
 client `DI` are not used. No new scalar, key, lookup argument,
 identity, setter, conversion, time-zone or locale read is added.
@@ -13446,7 +13451,7 @@ Prose-only. Take `B` of LLP 0159 B28 over a base of B1. The four
 prerequisites of B32 Part 1 hold as in B47, read at each slot of each
 shared Date. The certified observation adds Date kind and finite
 epoch at each slot, with no identity observation, and LLP 0161 B21
-gives the delivery cases for each holder and each `q`. The site proof
+gives the delivery cases for each holder and each `q`. The site argument
 of LLP 0160 B1 items 2–4, and B11 for `MX1`, still applies: no
 iterator outcome reaches a shared Date, and its producer step at each
 slot adds no call, unit, task or reference and changes no site state.
@@ -13705,7 +13710,7 @@ chunks (B3). No React work runs inside a Flight client step (`RJ`),
 and the React registrations change neither `Π` nor the completed
 observation (`EX`). For the hint-free standalone roots `SR` of
 LLPs 0150–0154 under `ΠS`, B11 gives the same guarantee from the
-family source proofs, with root acquisition and root delivery proved
+family source explanations, with root acquisition and root delivery described
 from the pinned client and no model result as a premise. For the
 inputs `SRH` with admitted hints it gives the same guarantee for the
 container: the hint path does no React work, touches no chunk and
@@ -14469,20 +14474,23 @@ render-serviced runs commit the same derived tree.
 
 ## Model
 
-No model. The abstract model of LLP 0111 checks the rule of B1–B4 of
-that LLP. No model run checks `D` or `PB`.
+[LLP 0111 B1–B4](0111-flight-quiescent-render.explainer.md) links
+`FinalTree` and `SameTree` in `FlightQuiescentRender` to the fixed
+quiescent-render profiles. The lift to `D` and `PB`, including the
+optional B30–B46 syntax, remains open.
 
 ## Rulings
 
 Q1–Q65 and R-088 are unchanged. Q61 is applied as ruled: the lift
 covers only renderers that do not retain delivery history. Q64 and Q65
 each remain one exact counted FAIL. Q62 is closed with no qualified
-pass, and its coverage requirement is not met. No Q60 cutoff and no
-Q66.
+pass, and its coverage requirement is not met. No Q60 cutoff is
+claimed. Q66 keeps the optional B30–B46 lifts frozen.
 
 ## Verification and completion
 
-1. **Proof.** B3–B8 with the cited lines and LLPs. B11 with the
+1. **Source explanation and open claims.** B3–B8 with the cited lines
+   and LLPs. B30–B46 are frozen under Q66 and carry no checked guarantee. B11 with the
    cited lines and LLPs 0126, 0142–0144, 0148, 0151–0155 and 0160.
    B12 with the cited lines and LLPs 0126, 0141, 0143, 0144, 0148,
    0155, 0156 and 0160. B13 with B11, B12 and LLPs 0141 and

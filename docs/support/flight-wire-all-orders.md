@@ -451,7 +451,7 @@ split models under stated fairness, with full demand only at
 replaces that return with a long text string of LLP 0148. The done job
 puts the outline task at ID `2 + P` with no dedupe entry, the text pair
 at `3 + P`, the writer row and `C` in one job. The terminal value is the
-string, and no object is made for it. Its B11 carries the hand proofs
+string, and no object is made for it. Its B11 carries the prose arguments
 of LLP 0153 B12–B14 to the text return. Its finite completion checks
 run on the certificate only. It adds no gate result.
 
@@ -637,7 +637,7 @@ and host parent. React service and the absence of React writes to a
 chunk stay premises. Its B11 proves the same lift directly for the
 hint-free standalone roots of LLPs 0150–0154 with one reader: root
 acquisition and delivery from the pinned client, site delivery from
-LLP 0160 and completed equality from the family source proofs, with
+LLP 0160 and completed equality from the family source explanations, with
 completion as a premise. It proves that a hint row runs no React
 render, commit or scheduling inside a client step, touches no chunk
 and writes outside the container, under host premises for the React
@@ -652,7 +652,7 @@ completion arguments. It records the shared ordinary installation,
 retention and service proof and its limits at the framing and
 shared-error abort boundaries. Its
 [iterator family ledger](flight-wire-coverage-matrix.md#iterator-family-ledger)
-separates source proofs, model-only theorems, finite checks, counted
+separates source explanations, model-only theorems, finite checks, counted
 FAILs and open cells for LLP 0126, LLP 0130 and the iterator
 families of LLPs 0136–0154, surplus calls included. It
 neither changes the pair quantifier nor supplies a new Q60 cutoff.

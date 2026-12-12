@@ -1294,3 +1294,31 @@ supplied through a Q18-compatible fixture, and observation of the
 invocation and destination render. The result replay alone does not
 supply that bridge. The listed checks establish finite bounds and give
 no Q60 cutoff or Round 3 Q62 credit.
+
+
+## R-108
+
+Plan 9 round 3, Q67–Q69. FINITE OBSERVATION, HINT, REJECTING ITERATOR
+AND SCALAR-RETURN CHECKS. Credit only the configured TLA+ properties
+on the exact profiles below. A configuration without an `.alt` suffix
+is the primary configuration. Each row links to the complete profile,
+including its constants and configured properties.
+
+| Configurations | Checked scope | Distinct states |
+| --- | --- | ---: |
+| [FlightObservationService](../../tree/l4/flight-wire/FlightObservationService.cfg) and [alt](../../tree/l4/flight-wire/FlightObservationService.alt.cfg) | One cell and the same eight fixed registration sites. Primary uses a fulfilled model recipe, alternate uses rejection and text. `AtMostOnce`, `ExactlyOnce` and the other configured properties check notification, outcomes and the J2 continuation under the modeled service premises. | 1,040 and 1,034 |
+| [FlightOrdinaryHints](../../tree/l4/flight-wire/FlightOrdinaryHints.cfg) and [alt](../../tree/l4/flight-wire/FlightOrdinaryHints.alt.cfg) | Four or three calls, three regular entries, one repeat and the recorded short-pressure or accepting profile. `RegisteredCert`, `NoIdUse`, `NoSlotWrite`, FIFO, closure and `Completes` check the projected hint and regular behavior. | 139 and 66 |
+| [FlightOrdinaryHintsFlush](../../tree/l4/flight-wire/FlightOrdinaryHintsFlush.cfg) and [alt](../../tree/l4/flight-wire/FlightOrdinaryHintsFlush.alt.cfg) | Four or three calls with fixed hint/regular entries and byte sizes, an eight-byte view and zero prefix. `Refines`, `Completes` and configured invariants check the staged-flush abstraction. | 169 and 56 |
+| [FlightRejectingXInduction](../../tree/l4/flight-wire/FlightRejectingXInduction.cfg) and [alt](../../tree/l4/flight-wire/FlightRejectingXInduction.alt.cfg) | Four items and demand limits 5/4 under pressure, or three items and demand limits 1/5 with acceptance. `ProducerFrame`, `ReceiptFrame`, `ClientFrame`, `Lifted` and `Settled` check those two controller profiles. | 13,971 and 457 |
+| [FlightReturnSplitCertificate](../../tree/l4/flight-wire/FlightReturnSplitCertificate.cfg) and [FlightReturnSplitInduction](../../tree/l4/flight-wire/FlightReturnSplitInduction.cfg) | Four items with record sites 202/401 for certificate safety, listener law and `STerminates`. Three items with record sites 101/302 for the `SInd` and `SIndListenerLaw` step check. | 14,933 and 53,396 |
+| [FlightReturnSplitRelation](../../tree/l4/flight-wire/FlightReturnSplitRelation.cfg) and [FlightReturnSplitDemand](../../tree/l4/flight-wire/FlightReturnSplitDemand.cfg) | Two items, record site 101, one hint call, demand 3, gap and prefix 0, and the fixed pressure tree profile. `SRel`, `RSRefines` and the configured RSM invariants check the reachable relation and demand projection. | 13,748 each |
+
+Everystate 0.4.7 passed all 12 configurations and detected all 55
+selected controls. LLP 0152 B14 additionally records the finite
+`SFairSpec`, `SServiceSpec` and related standalone cases at demand 3
+or 1 on that same tree profile. Credit for that standalone liveness
+evidence is limited to the exact passing and failing cases listed
+there. The broader induction and liveness claims in LLP 0152 B12–B14,
+composition with arbitrary programs, and the optional renderer
+read-syntax lifts remain open. This ruling establishes no Q60 cutoff
+or Q62 pass.

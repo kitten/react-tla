@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Prove one reusable source-only composition at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the synchronous hint
 site of [LLP 0142](0142-flight-ordinary-hints.explainer.md) and put it
@@ -691,7 +696,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 
 ## Verification and completion
 
-1. **Proof.** B2–B8 with the cited lines and LLPs 0100, 0126, 0135,
+1. **Source explanation.** B2–B8 with the cited lines and LLPs 0100, 0126, 0135,
    0137, 0141 and 0142.
 2. **Regressions.**
 

@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, extend the
 successful ordinary producer of [LLP 0126](0126-flight-iterator-producer.explainer.md)
 and its Blob cases in [LLP 0127](0127-flight-iterator-blob-return.explainer.md)
@@ -78,7 +83,7 @@ reader nor any call allocates a server task, wire ID or output unit.
 The maximum ID, charge/debit count, successful allocation and
 length-field conditions are exactly LLP 0128 B3, setting the Blob
 counts to zero in LLP 0126's ordinary case. The ordinary regular
-FIFO and framing proof is unchanged, including the later nonempty
+FIFO and framing argument is unchanged, including the later nonempty
 successor for every empty length frame. Full stable FIFO delivery
 dispatches X before the root lookup and before all same-ID items
 and C. Auxiliary definitions install before first lookup. An input
@@ -263,7 +268,7 @@ end normally despite the local application error.
 
 The order of the two loops alone would not prove this certificate under
 arbitrary capacity stops. The regular loop can break and leave a suffix,
-and the error loop still uses the captured destination. This proof does
+and the error loop still uses the captured destination. This argument does
 not cover such a stop with E queued and a regular suffix remaining.
 
 Every empty length definition has its referring model as a later nonempty
@@ -500,7 +505,7 @@ therefore return the same classified outcome and preserve the same
 identity relations. This is equality of the entire Q63 observation,
 including any surplus and any late service. Different call domains
 are different observations, not made equal by dropping unmatched
-sites. The proof does not compare prefixes with outstanding service,
+sites. The argument does not compare prefixes with outstanding service,
 trace order, timing, resource use or termination of arbitrary
 consumer programs. Nor does it infer equality under reentrant input,
 throwing or non-returning listeners, a different producer word or
@@ -511,11 +516,11 @@ rule, that React should adopt it, or that the rest of Q62 is discharged.
 
 ### B12: Development inputs `SXD`
 
-Prose-only. B12 is a conditional development source proof at the pin
+Prose-only. B12 is a conditional development source explanation at the pin
 for the successful inputs `SXD` below. It reads committed source with
 `git show`. It uses no build, probe, model or gate, and it adds no
-runtime evidence. It is not a proof for the default Rollup `NODE_DEV`
-bundle of the pin. B13 gives a separate proof for that bundle.
+runtime evidence. It does not establish coverage for the default Rollup `NODE_DEV`
+bundle of the pin. B13 gives a separate explanation for that bundle.
 
 **Inputs.** An input of `SXD` is a successful input of B1 with these
 restrictions and additions:
@@ -690,7 +695,7 @@ makes no ruling on whether a comparison includes them.
 
 ### B13: `SXD-P`, the default development bundle with profiling on
 
-Prose-only. B13 is a positive source proof at the pin for the
+Prose-only. B13 is a positive source explanation at the pin for the
 successful inputs `SXD-P` below. It reads the unpatched source with
 `git show`. It uses no build, probe, model or gate.
 
@@ -706,7 +711,7 @@ B12 for `k = 1`, applied also to the method function of `I`
 B1 item 6). DX, the absence of Blob leaves and a return that is not an
 array stay.
 
-**Proof.** Take the steps of LLP 0126 B9 for this input.
+**Source explanation.** Take the steps of LLP 0126 B9 for this input.
 
 - **Time origin `N`.** The constructor queues `N` before the root task.
   `SXD-P` has no client reference and no hint, and the ledger queue
@@ -777,7 +782,7 @@ is known.
 ### B14: Development readers for any positive count, `SXR`, `SXR-P`, `SXR1` and `SXR1-P`
 
 Prose-only. B14 extends B12 and B13 from two readers to every finite
-positive number of readers. It is a positive source proof at the pin.
+positive number of readers. It is a positive source explanation at the pin.
 It reads committed source with `git show`. It uses no build, probe,
 model or gate, and it adds no runtime evidence. No model checks it.
 
@@ -804,7 +809,7 @@ For `r = 2` and ledgers off, `MX1` is inside B1 (LLP 0157 B12).
    `r = 1`. These classes are separate claims below.
 
 `r = 0` is in `MX1` but not in B14. B15 covers it. `SXR` and `SXR1`
-are not proofs for the default bundle of the pin. `SXR-P` and `SXR1-P`
+do not establish coverage for the default bundle of the pin. `SXR-P` and `SXR1-P`
 are. With `r = 2`, `SXR` is inside `SXD` and `SXR-P` is inside
 `SXD-P`.
 
@@ -906,7 +911,7 @@ Ordinary Rejecting X is not checked, and Q64 stays a counted FAIL.
 ### B15: Development root with no reader, `SXR0` and `SXR0-P`
 
 Prose-only. B15 extends B14 to an `X` field with no reader. It is a
-positive source proof at the pin. It reads committed source with
+positive source explanation at the pin. It reads committed source with
 `git show`. It uses no build, probe, model or gate, and it adds no
 runtime evidence. No model checks it.
 
@@ -921,7 +926,7 @@ array, and the profile of B12 or of B13.
 
 `MX1` of LLP 0157 B12 admits `r = 0`, so the production base exists.
 With no reader, LLP 0157 B4 gives `L = w` before the latch and
-`LC = t`. `SXR0` is not a proof for the default bundle of the pin.
+`LC = t`. `SXR0` does not establish coverage for the default bundle of the pin.
 `SXR0-P` is.
 
 **Server.** Server items 1–4 of B12 and the steps of B13 hold as they
@@ -1038,7 +1043,7 @@ checked, and Q64 stays a counted FAIL.
 Prose-only. B16 extends
 [LLP 0126](0126-flight-iterator-producer.explainer.md) B10 from one
 single-shot field to one `X` as the only root field. It is a positive
-source proof in prose at the pin for every finite number of items,
+source explanation at the pin for every finite number of items,
 nodes, Dates, readers and calls. It reads committed source with
 `git show`. It uses no build, probe, model or gate, and no model checks
 it.
@@ -1279,7 +1284,7 @@ it.
    `SXR0` or `SXR0-P` (B15). So each is an input of `MX1T0`. These are
    separate claims.
 
-The classes without `-P` are conditional and are not proofs for the
+The classes without `-P` are conditional and do not establish coverage for the
 default bundle of the pin. The `-P` classes are.
 
 **Server.** The development steps that a Date meets are those of
@@ -1391,9 +1396,11 @@ B9–B10 model only abstract pinned slot service. B11 is a separate
 paper assessment. No model checks B12–B17. Other failures and cancellation,
 resource exhaustion, out-of-range reservations, arbitrary iterables
 and unrelated grammar, and the renderer boundary remain outside this
-proof. This does not establish general INV-WIRE.
+analysis. This does not establish general INV-WIRE.
 
 ## Rulings
+
+[R-105](../docs/support/rulings.md#r-105) records the exact successful and archived rejecting bounds. The extensions described here remain open outside that checked scope.
 
 Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
 in completed decoded equality. [Q64](../docs/decisions.md) classifies the
@@ -1432,7 +1439,7 @@ surplus reason control and the early witness control unconditional.
 They violate `Storage`, `Observations` and `ExcludeWitness`. This is
 not a whole-tree `pnpm check` result.
 
-B12–B17 are a source proof in prose only. Run the LLP reference and
+B12–B17 are a source explanation only. Run the LLP reference and
 pairing checks on the exact committed archive, and seal that archive,
 the scoped pinned React source and the check logs. No runtime, wire,
 boundary or model probe, build or gate is part of them.

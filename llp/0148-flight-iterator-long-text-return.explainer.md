@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Extend [LLP 0145](0145-flight-iterator-scalar-return.explainer.md) at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea` from a short scalar
 return to a return that is a string of 1024 or more UTF-16 units. The
@@ -649,7 +654,7 @@ and no Q66 claim.
 
 ## Verification and completion
 
-1. **Proof.** B2–B9 with the cited lines and LLPs 0112, 0126, 0135,
+1. **Source explanation.** B2–B9 with the cited lines and LLPs 0112, 0126, 0135,
    0137, 0141, 0143, 0144, 0145 and 0146.
 2. **Regressions.**
 

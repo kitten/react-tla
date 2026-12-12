@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Generalize the [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 certificate from one family to a reusable composition rule at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The rule combines
@@ -20,7 +25,7 @@ reservations across interleaved walks of the ordinary, symbol,
 collection and iterator families. One rank induction grants every
 destination from retained answers, including registry symbol
 definitions that legitimately arrive after their first reader. B9
-separates what this LLP proves from what it takes from the family
+separates what this LLP explains from what it takes from the family
 LLPs and from what it assumes. An abstract model checks the rules
 with witnesses, premise controls and fault controls. This advances
 Q62 coverage. It does not close Q62, give a qualified pass or supply
@@ -310,7 +315,7 @@ observations without permuting producer words.
 
 Prose-only. B8 rests on three kinds of support.
 
-- **Proved here.** The cross-family token sum: shared base keys and
+- **Explained in prose.** The cross-family token sum: shared base keys and
   registry keys are charged once whichever family's walk comes first,
   and the sum holds under every interleaving. The joint authored DAG,
   its logical rank and the induction over it, including late symbol

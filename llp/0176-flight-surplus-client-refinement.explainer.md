@@ -417,7 +417,7 @@ TLA tree/l4/flight-wire/FlightEntryTransportLive.tla#TransportSteps
 
 LLP 0178 B5 needs the read order: the decoder reads the regular entries
 in push order, each once, and hint chunks add no entry. This is R1 and
-R2 of LLP 0153 B13, a hand proof. B7 checks it in two parts. A TLAPS
+R2 of LLP 0153 B13, a hand argument with an open every-size claim. B7 checks it in two parts. A TLAPS
 proof covers every size, over a shared transport module. A finite check
 shows that the live transport meets the premise of that proof.
 

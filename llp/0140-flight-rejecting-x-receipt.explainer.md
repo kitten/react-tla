@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) gives a
 prose induction for the client law of the abstract
 `FlightRejectingXFlush` model at finite sizes. It is safety only. It does not show that the producer,
@@ -178,7 +183,8 @@ after the first rejection of a reader, calls past the frontier and a
 late read after a done site.
 
 So the composition is: LLP 0139 fixes the value of a site once it is
-settled, and this LLP proves that every issued site becomes settled.
+settled. This LLP explains the proposed completion argument. Beyond
+the checked profiles, settlement at every issued site remains open.
 With the final owed item undispatched, one late item cell is not
 appended. A later call of a reader that has read every other cell
 then gets done/undefined, not that item.

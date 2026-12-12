@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0110](0110-flight-iterator-service.explainer.md) B6,
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B5 and B7, and
 [LLP 0139](0139-flight-rejecting-x-induction.explainer.md) B5 keep one
@@ -82,13 +87,13 @@ Prose-only. The parts of the result have different status:
 |---|---|---|
 | Path-D registration by state, at most one call, only to a present matching function (B3) | Holds | Source. Model regression |
 | Recipes, settling steps and write-index order (B4) | Holds in the admitted domain | Source. Model regression |
-| Reentrant registration and demand (B5) | Holds under a finite program | Source |
+| Reentrant registration and demand (B5) | Source explanation. General claim open | Fixed reentrant actions in the model profiles |
 | Normal service domain (B6) | Definition | Excludes throwing callbacks and unadmitted states |
 | Path N is a job that makes one path-D registration (B7) | Holds under host premises H1 and H2 | ECMAScript promise semantics on the Node host, and the source comment at line 345 |
-| Eventual notification lemma (B8) | Prose derivation for finite programs in the domain | B3–B7. Model regression under explicit fairness |
+| Eventual notification (B8) | Checked on the fixed profiles in R-108. Every-size claim open | `AtMostOnce` and `ExactlyOnce` in `FlightObservationService`. B3–B7 explain the candidate extension |
 | Ordering (B9) | Only the listed facts hold | B4, B7 |
-| Composition for Ordinary Rejecting X (B10) | Holds where LLP 0140 B6 premises hold | LLP 0139, LLP 0140, B8 |
-| Composition for successful x and X (B11) | Holds where LLP 0110 B6 and LLP 0130 B5 premises hold | B8 |
+| Composition for Ordinary Rejecting X (B10) | General composition open | Source explanation under LLP 0140 B6 and B8 premises |
+| Composition for successful x and X (B11) | General composition open | Source explanation under LLP 0110 B6, LLP 0130 B5 and B8 premises |
 | Q63 outcomes, Q64 and Q65 (B12) | No change | B8 |
 | Settlement of each cell | Not proved here | LLP 0140 B5, LLP 0110 B6, LLP 0130 B5 |
 | Successful initialization of each recipe | A premise (S3) | Not derived here |
@@ -302,6 +307,10 @@ is the serial drain of LLP 0110 B4.
 
 ### B8: Eventual notification lemma
 
+The two configured profiles check `AtMostOnce` and `ExactlyOnce`
+under the conditions in [R-108](../docs/support/rulings.md#r-108).
+The following premises and explanation describe the open every-size claim.
+
 TLA tree/l4/flight-wire/FlightObservationService.tla#AtMostOnce
 TLA tree/l4/flight-wire/FlightObservationService.tla#ExactlyOnce
 
@@ -331,7 +340,7 @@ Then:
 The outcome is the result object if `c` is fulfilled and the reason
 if `c` is rejected.
 
-*Proof.* For path N, H3 runs J1, and J1 is a path-D registration with
+*Explanation.* For path N, H3 runs J1, and J1 is a path-D registration with
 both functions present (H1). Take the state of `c` at the path-D
 registration.
 
@@ -612,13 +621,16 @@ loop that does not see the settled state. The native-continuation control
 notifies directly in the resolve call, bypassing its separate J2 job.
 
 The profiles check the listed properties at the recorded bounds.
-B3–B8 give the broader source argument in prose.
+B3–B8 explain why a broader property is proposed. Its every-size scope remains open.
 The model has one cell, a fixed registration table and a local J2
 ordering check. It abstracts the host checkpoint and the order of
 distinct cells. It does not model `BLOCKED`, the write index, done chunks
 or the development wrapper.
 
 ## Rulings
+
+[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+The every-size extension remains open.
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. The

@@ -155,7 +155,7 @@ from FlightRecordYieldSlices and four calls.
 The host policy admits demand across close and submission when all five
 positions exist. The two root policies submit before later rows.
 The four-position policy owes its fifth call after EOF. Readability
-tokens abstract recipe initialization. The source proof carries object
+tokens abstract recipe initialization. The source explanation carries object
 identity and distinct registrations.
 
 ## Rulings

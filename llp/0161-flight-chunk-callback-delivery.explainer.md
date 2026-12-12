@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0160](0160-flight-iterator-callback-delivery.explainer.md) proves
 delivered callbacks on successful iterator sites. Its B10 leaves out
 the root chunk, the Promise-result chunks and the collection chunks of
@@ -15,7 +20,7 @@ program functions and initialization references of the client in one
 array, and the wake of one chunk can initialize other chunks in the
 same synchronous step.
 
-This LLP proves benign normal-success delivery for these chunks, at
+This LLP describes benign normal-success delivery for these chunks, at
 React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile,
 for every finite input of `MRF` of LLP 0159 B19 under the premises of
 B1. B1 fixes the domain. B2 separates the chunks that the program can
@@ -328,7 +333,7 @@ outer or nested, can run `fulfillReference` for its own self
 references and, at the last of them, `initializeBlockedChunk` on its
 own chunk. That chunk then holds no array (B11 S3), so this wakes
 nothing either. So no `wakeChunk` runs inside a parse. W is refined in
-its proof, not in its statement: a `fulfillReference` can run inside a
+its argument, not in its statement: a `fulfillReference` can run inside a
 parse, but only for a self reference. A wake runs in a row dispatch after the parse of the fill has
 returned, or inside another wake. A program function runs inside a
 wake or inside its `then`, after the parse of that `then` has returned.
@@ -400,7 +405,7 @@ a path-D registration on `H`, made at any time.
 The count is per registration. A function that is registered twice on
 `H` is called twice.
 
-*Proof.* First, every chunk of the domain that is parsed reaches
+*Explanation.* First, every chunk of the domain that is parsed reaches
 `INITIALIZED`. By induction on the rank of A1: a parse waits on its
 own chunk only for its self references, which its completion
 discharges (B11 S4). Otherwise it waits only on the target of a
@@ -450,7 +455,7 @@ for a self reference. Then `r` is fulfilled exactly once:
 - `waitForReference` puts `r` in exactly one resolve array of `t`, the
   live one (M1). That array is detached once and is put back as the
   same array or dispatched (M2, M3).
-- `t` reaches `INITIALIZED`, as in the proof of B5. The array is then
+- `t` reaches `INITIALIZED`, as in the argument in B5. The array is then
   dispatched once (M4, M6), and `fulfillReference` runs once for `r`.
 - The reject twin of `r` is dropped (M5).
 
@@ -552,7 +557,7 @@ each such call returns.
 - A `next()` gets the site of its ordinal (LLP 0160 B6).
 
 So B5 and B6 hold for each registration and each reference made inside
-a callback, with the same proofs. Each dispatch loop ends, because each
+a callback, with the same arguments. Each dispatch loop ends, because each
 array is fixed and each entry returns. This covers only callbacks that
 return. It does not cover a callback that throws or reentrant input.
 
@@ -729,7 +734,7 @@ the self references handled by S2–S5. The program and the other rows
 read `vH` only after all self patches, so every alias slot holds its
 target, the same identity as at the first home. This is the alias
 partition of LLP 0107 B3, so the observation of LLP 0159 B7 is
-unchanged. B11 is a proof for the admitted class. It does not show
+unchanged. B11 is a argument for the admitted class. It does not show
 that a given input or schedule of the class occurs, and it adds no
 probe.
 
@@ -1410,7 +1415,7 @@ same readiness graph as with `null` in those positions; no alias
 uses a Date. A2 is the total decode under the intrinsic and
 allocation premises of LLP 0159 B26, with no reference path going
 to or through a Date. A3 applies to the same own data writes as B17,
-with the Date intrinsics of LLP 0159 B26. A5 is the service proof
+with the Date intrinsics of LLP 0159 B26. A5 is the service argument
 there, with no extra debt. For A7, a Date has no own `then` and its
 unmodified prototype chain has none. In particular a native
 resolution with the Date itself does not assimilate it. A4 and A6
@@ -1571,7 +1576,7 @@ references to the same records and arrays.
 **Root-first lemma.** At each parse of a row at a chunk `q` of the new
 work, chunk 0 is `INITIALIZED`.
 
-Proof. A row at `q` is parsed in its fill only when `q` has a resolve
+argument. A row at `q` is parsed in its fill only when `q` has a resolve
 list (M3), or at the first `then` on the recipe (M1). The other parse
 paths of the client do not reach `q`:
 
@@ -1831,7 +1836,7 @@ from the revival of row 0 on, the first-home slot holds `Y′`, and
 when chunk 0 is `INITIALIZED` it still holds `Y′`.
 
 **Root-first lemma.** The lemma of B23 holds for each row at `q` of
-`MRMX`. Its proof uses only that each `q` is named by one `$@` (B2),
+`MRMX`. Its argument uses only that each `q` is named by one `$@` (B2),
 the parse paths of the client and the exposure of the chunks, and
 `MRMX` keeps all three. So chunk 0 is `INITIALIZED` at each parse of
 a row at `q`.
@@ -1890,7 +1895,7 @@ claim on them:
 
 - a list of `Y` that can be `BLOCKED` at its marker. The first-home
   slot then holds the placeholder `null` after the revival of row 0,
-  and only the wake of `L` fills it. No proof is given that this fill
+  and only the wake of `L` fills it. No argument is given that this fill
   writes `Y′` into the slot that a read reaches before chunk 0 is
   `INITIALIZED`;
 - a same-row alias of `Y` in row 0 beside a read, and two references
@@ -1981,7 +1986,7 @@ patch reads, and B11 S4 puts all self patches before chunk 0 is
 aliases of the nodes and collections with that holder.
 
 **Root-first lemma.** At each parse of a row at `q`, chunk 0 is
-`INITIALIZED`. The proof of B23 uses only that each `q` is named by
+`INITIALIZED`. The argument in B23 uses only that each `q` is named by
 one `$@`, the parse paths of the client and the exposure of the
 chunks. `MRAMX` keeps all three. For a nested Promise, the program
 holds `q2` only after it receives the value of its holder, so the
@@ -2104,7 +2109,7 @@ Promise chunk `q` of the new work, of either kind or unshared, chunk 0
 is `INITIALIZED`. Here `q ≠ 0`: chunk 0 is the root chunk, not a
 Promise chunk of the new work.
 
-B23 proves this when each `q` is named by one `$@`. The proof below
+B23 describes this when each `q` is named by one `$@`. The argument below
 does not use the number of `$@`. It uses the parse paths of the client,
 the edges above and the exposure of the chunks.
 
@@ -2392,7 +2397,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
-1. **Proof.** B2–B11 and B13–B29 with the cited lines and LLPs.
+1. **Source explanation.** B2–B11 and B13–B29 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.

@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0151](0151-flight-iterator-record-yields.explainer.md) proves the
 yields of distinct fresh records with long text fields between text
 items, followed by an `undefined` return. Its B10 leaves record yields
@@ -360,7 +365,9 @@ row and the writer row, or between the writer row and `s:C`, on the
 wire (LLP 0146 B5). This changes host write results and the timing of
 hint dispatches, not the regular word.
 
-### B9: Proof and finite regressions
+### B9: Source explanation and finite regressions
+
+<a id="b9-proof-and-finite-regressions"></a>
 
 Prose-only. **Induction.** B2–B8 argue in prose for finite `M`, `N ≥ 1`,
 `pi ≥ 1` and every `r` of Rscalar, under the bounds and premises of B1.
@@ -596,7 +603,7 @@ listener order are not modelled. Calls past `M + 1` are not modelled.
 [LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B17
 projects the plain-writer composition of LLP 0155 B11 onto this
 certificate, with no fairness of the image (B10). The checks are
-finite. B12, B13 and B14 give the proofs.
+finite. B12, B13 and B14 explain the candidate extensions. Their every-size claims remain open.
 
 ### B12: Induction for the split certificate
 
@@ -606,7 +613,7 @@ TLA tree/l4/flight-wire/FlightReturnSplitInduction.tla#SIndListenerLaw
 The general B12–B14 arguments are prose evidence under Q67–Q69.
 The checks cover the profiles each section lists.
 
-**Claim.** Fix an admitted profile: any `NItems ≥ 1` and `Recs` that
+**Open every-size claim.** Fix an admitted profile: any `NItems ≥ 1` and `Recs` that
 meet the `ASSUME` clauses of `FlightYieldJobs`. The consumer calls
 `next()` through ordinal `M + 1` only. Then `RInit` satisfies `SInd`,
 and each `SNext` step from a state that satisfies `SInd` goes to a
@@ -618,7 +625,7 @@ every admitted profile. Each `SNext` step from a state that satisfies
 
 The kinds of evidence are those of LLP 0153 B12: source correspondence
 (B4 and B11, prose), this hand induction over the certificate model,
-not TLAPS, and bounded checks, which are not the proof.
+and bounded checks. Only the listed model configurations carry checked credit.
 
 **The invariant.** `SInd` is the type of the client state, six
 auxiliary invariants and the five split invariants. `Word(a)` is the
@@ -723,7 +730,7 @@ model callback delivery. It gives no Q60 cutoff.
 
 TLA tree/l4/flight-wire/FlightReturnSplitRelation.tla#SRel
 
-**Claim.** Fix an admitted profile: constants that meet every `ASSUME`
+**Open every-size claim.** Fix an admitted profile: constants that meet every `ASSUME`
 clause of `FlightReturnSplitDemand` and of the modules it extends. Then
 `DInit` satisfies `SRel`, and each `SplitNext` step from a state that
 satisfies `SRel` goes to a state that satisfies `SRel`. Under `RS`,
@@ -734,7 +741,7 @@ behaviour of `SplitSpec` maps to a behaviour of `SSpec`. This is
 `SplitSpec` satisfies the five `RSM` invariants, and every step meets
 `ListenerStep` under `RS`.
 
-The proof is a hand case analysis, not TLAPS. It uses only the
+The following case analysis explains the candidate extension. The general claim remains open. It uses only the
 definitions, the `ASSUME` clauses and Lemma W of LLP 0155 B16. It uses
 no checked property as a premise.
 
@@ -835,7 +842,7 @@ delivery. It gives no Q60 cutoff and no Q62 qualified pass.
 
 TLA tree/l4/flight-wire/FlightReturnSplitCertificate.tla#STerminates
 
-**Claim.** Fix an admitted profile, as in B12 and B13. The consumer
+**Open every-size claim.** Fix an admitted profile, as in B12 and B13. The consumer
 makes no call past `M + 1`.
 
 1. `STransportSpec` implies `SDrained`.
@@ -849,7 +856,7 @@ makes no call past `M + 1`.
    checked reading of `ENABLED` of LLP 0153 B14. Items 1 and 3 still
    hold.
 
-The proof is a hand argument over the two models, not TLAPS. It uses
+The following reasoning explains the relationship between the two models. The general claim remains open. It uses
 the definitions, the `ASSUME` clauses, `SInd` of B12, `SRel` and
 `RSRefines` of B13, and the method and the `ENABLED` paragraph of
 LLP 0153 B14. It uses no finite check as a premise. The models are the
@@ -869,7 +876,7 @@ the body of `SDrained`. Item 1 follows by the method with `μ` under
 `STransport`. Item 2 follows with `ν` of LLP 0153 B14 under
 `SCalls ∧ SHandlers`. At its end `tc` is initialized, so
 `wch = "init"` (`SWriterReady`). With `GT` this is the body of
-`STerminates`. No return definition is owed. The proof that each of the
+`STerminates`. No return definition is owed. The argument that each of the
 three obligations is needed is that of LLP 0153 B14.
 
 **Part b: the concrete split model.** C0–C6 of LLP 0153 B14 hold for
@@ -912,7 +919,7 @@ passes; `SCallSpec`, `SHandlerSpec` and `SUnservedSpec` with
 `RSMTerminates`, which each fail; `SServiceSpec` at `Want = 3` and at
 `Want = 1` with `RSMDrained` and `RSMTransport`, which pass; and
 `SFairSpec` at `Want = 1` with `RSMFair`, which fails, as item 5
-states. They are finite regressions, not the proof. The `ENABLED` probe
+states. These runs establish only the listed finite cases. The `ENABLED` probe
 of LLP 0153 B14 is not run again.
 
 **Limits.** Each of these is outside B14:
@@ -996,6 +1003,9 @@ extends `FlightReturnSplitDemand` and `FlightSurplusWordRelation`
 (LLP 0155 B16) with the relation `SRel` of B13.
 
 ## Rulings
+
+[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+The every-size extension remains open.
 
 Under Q69, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)
 checks return ownership and joint completion through two surplus calls

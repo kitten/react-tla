@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Extend [LLP 0145](0145-flight-iterator-scalar-return.explainer.md)
 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea` from a scalar
 return to a return that is a short fresh plain record whose fields are
@@ -329,7 +334,7 @@ and no Q66 claim.
 
 ## Verification and completion
 
-1. **Proof.** B2–B7 with the cited lines and LLPs 0107, 0126, 0141,
+1. **Source explanation.** B2–B7 with the cited lines and LLPs 0107, 0126, 0141,
    0143, 0145 and 0146.
 2. **Regressions.** The LLP 0146 check script. Run
    `pnpm check:llp-refs` and `pnpm check:pairing` on the exact

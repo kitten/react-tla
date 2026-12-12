@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Derive a source correspondence in prose at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the certified
 main-only production ordinary DAG of
@@ -358,7 +363,7 @@ are write-bearing, how many host results the flush takes and where its
 first `false` can fall, and so which regular rows each flush submits
 (LLP 0135 B2). The extra scheduled flush can also split the
 submissions in another way. LLP 0107 certifies its observation for
-every admitted word, so the proof needs only that `w0` is such a word.
+every admitted word, so the explanation assumes only that `w0` is such a word.
 This LLP makes no claim that needs the same host writes in both runs,
 such as equal flush boundaries or equal writable buffer states.
 
@@ -389,9 +394,11 @@ every completed run dispatches exactly `Hcert`, once each, in order.
 Prose-only. Keep three things separate:
 
 1. **Decoded observation.** The INV-WIRE completed decoded model and
-   the Q63 call outcomes. B6 proves that the hints do not change it.
-   This is a proof from B4 and B6, not an assumption that hints are
-   unobserved.
+   the Q63 call outcomes. B4 and B6 explain the proposed preservation
+   when hints are erased. The fixed profiles check `RegisteredCert`,
+   `NoSlotWrite` and the other properties listed in
+   [R-108](../docs/support/rulings.md#r-108). Preservation of the full
+   decoded observation beyond those checks remains open.
 2. **Renderer inputs.** The decoded model given to a renderer. It is
    the same as for `R0` (B6).
 3. **Host hint effects.** The client calls `dispatchHint`, which
@@ -690,6 +697,9 @@ fails without fairness. Nine more mutants, one on the alt profile,
 break one property each. The B10 limits apply.
 
 ## Rulings
+
+[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+The every-size extension remains open.
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. The

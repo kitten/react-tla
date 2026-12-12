@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0127](0127-flight-iterator-blob-return.explainer.md) and
 [LLP 0128](0128-flight-iterator-blob-yields.explainer.md) prove native
 Blob leaves in the outcomes of one single-shot iterator, with ledgers
@@ -15,7 +20,7 @@ prove several iterator fields in the mixed root without Blob leaves.
 LLP 0157 B10 names the first missing premise: isolation of the Blob
 read jobs from the jobs of other handles and of the ordinary part.
 
-This LLP proves, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
+This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a narrow class: benign public Blob leaves in the successful outcomes of
 single-shot and `X` fields of the mixed root, beside at least one other
 iterator field. B12 gives the corollary for one iterator field as the
@@ -73,14 +78,14 @@ writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
 client routing, installation, readiness and local rank. B7 gives
 outcomes and identity, B8 service and B9 the ledger flag bridge. B10
-lists open cases and B11 separates proof, family lemmas and premises.
+lists open cases and B11 separates source explanation, family premises and premises.
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) adds Blob leaves
 at root fields and Promise results, also at the end of fresh nested
 record and array paths and in fresh Maps and Sets at root fields, at
 the end of such paths or as the whole result of a Promise.
 
 B35–B37 add checked evidence for a finite single-shot slice of B12.
-The rest is a source proof in prose for every finite number of fields,
+The rest is a source explanation for every finite number of fields,
 readers, items, Blob leaves and windows under the premises of B1. It
 advances Q62 coverage for this class only. The Q62 coverage requirement
 is still unmet. This LLP gives no qualified pass and no Q60 cutoff.
@@ -238,7 +243,7 @@ writers. Each job runs to its end with no other job inside it.
 5. **Flushes.** A scheduled flush, or the flush at the end of a batch.
    A flush writes queued rows and pushes no row.
 
-The proof uses only these order facts:
+The explanation uses only these order facts:
 
 - **O1.** Each job runs to its end, and each task retry inside a batch
   pushes its whole block. So no row of another owner falls inside a
@@ -254,7 +259,7 @@ There is no other order fact. The input block of `β` can come before or
 after any block of another handle, any Promise retry block, any other
 input block and any later block of its own handle, also its `C`. This
 LLP does not claim that every order that satisfies O1–O4 is
-realizable. The proof holds for every completing trace, because it
+realizable. The source argument considers every completing trace, because it
 uses only O1–O4.
 
 ### B4: Isolation of the Blob work
@@ -598,11 +603,13 @@ The list is not complete.
   to the final tree for the container, with the stable input SI of
   LLP 0162 B23 and no claim on host effects.
 
-### B11: Proof, family lemmas and premises
+### B11: Source explanation, family lemmas and premises
+
+<a id="b11-argument-family-lemmas-and-premises"></a>
 
 Prose-only.
 
-- **Proved here.** The trace of the Blob work with the own-root hit of
+- **Explained in prose.** The trace of the Blob work with the own-root hit of
   a whole-return Blob (B2), the writers and the order facts O1–O4
   (B3), the isolation (B4), the ID and pending counts, the debt at job
   boundaries and the stop by Blob units, pressure, empty rows and the
@@ -645,7 +652,7 @@ Prose-only.
   `ME1T` of LLP 0156 B38 and `MXE1T` and `MXE1T0` of LLP 0157 B21.
 - **Assumed.** The premises of LLP 0157 B11, the host read premise of
   B1 item 5, the bounds of B1 item 6 and B5, and service of each read
-  step, ping and batch. They restrict the proof, not Q62's legal
+  step, ping and batch. They restrict the argument, not Q62's legal
   schedules.
 
 ### B12: Corollary for one iterator field
@@ -716,7 +723,7 @@ Blob leaf misses the dedupe map, because it is fresh, and gets a path
 entry under its parent if the parent has an entry. Then `serializeBlob`
 reserves its task ID `bj` (B2). So the IDs `b1 < … < bp` follow the
 visit order, with definition IDs of other leaves of `r` between them.
-No step of the proof uses which leaf gets which ID. The model at `u`
+No step of the explanation uses which leaf gets which ID. The model at `u`
 holds `p` markers, and the block of the done job is the definitions of
 `r`, the model at `u` and `C`.
 
@@ -824,7 +831,7 @@ with or without an ordinary part. No model run checks `MB1+`.
 Prose-only. B15 is a separate narrow claim. It does not widen B12,
 B13 or B14, and it does not widen LLP 0126 B10 or
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
-B35–B39. It is a positive source proof in prose at the pin for every
+B35–B39. It is a positive source explanation at the pin for every
 finite number of items, nodes, Blob leaves, windows and Dates. It
 reads committed source with `git show`. It uses no build, probe, model
 or gate, and no model checks it. It derives again from the source
@@ -1220,7 +1227,7 @@ Prose-only. B16 is a separate narrow claim. It does not widen B12,
 B13, B14 or B15, and it does not widen LLP 0126 B10 or
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
 B35–B39. It does not compose with `MB1YT` of B15. It is a positive
-source proof in prose at the pin for every finite number of items,
+source explanation at the pin for every finite number of items,
 nodes, Blob leaves, windows and Dates. It reads committed source with
 `git show`. It uses no build, probe, model or gate, and no model checks
 it. It derives again from the source each step where a Date and a Blob
@@ -1616,7 +1623,7 @@ Prose-only. B17 is a separate narrow claim. It joins the item frames
 of B15 and the outline frame of B16 for one single-shot field with its
 one reader. It does not widen B12–B16, and it does not widen LLP 0126
 B10 or [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
-B35–B39. It is a positive source proof in prose at the pin for every
+B35–B39. It is a positive source explanation at the pin for every
 finite number of items, nodes, Blob leaves, windows and Dates. It
 reads committed source with `git show`. It uses no build, probe, model
 or gate, and no model checks it. It takes the steps inside one item
@@ -2008,7 +2015,7 @@ of B15, B16 and B17 for one `X` field as the only root field. It does
 not widen B12–B17, and it does not widen LLP 0126 B10,
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16 or
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-B18–B22. It is a positive source proof in prose at the pin for every
+B18–B22. It is a positive source explanation at the pin for every
 finite number of items, nodes, Blob leaves, windows, Dates, readers and
 calls. It reads committed source with `git show`. It uses no build,
 probe, model or gate, and no model checks it. It takes the server steps
@@ -2407,7 +2414,7 @@ widen LLP 0126 B10,
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16,
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35–B39
 or [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-B18–B22. It is a positive source proof in prose at the pin for every
+B18–B22. It is a positive source explanation at the pin for every
 finite number of fields, readers, items, nodes, Blob leaves, windows,
 Dates and calls. It reads committed source with `git show`. It uses no
 build, probe, model or gate, and no model checks it. It takes the
@@ -2907,7 +2914,7 @@ not widen B1–B19, and it does not widen LLP 0126 B10,
 [LLP 0130](0130-flight-repeatable-iterator.explainer.md) B16,
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B35–B39
 or [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-B18–B22. It is a positive source proof in prose at the pin for every
+B18–B22. It is a positive source explanation at the pin for every
 finite number of readers, ordinary nodes, items, nodes, Blob leaves,
 windows, Dates and calls. It reads committed source with `git show`.
 It uses no build, probe, model or gate, and no model checks it. It
@@ -3419,7 +3426,7 @@ B19 and of `MB1+T` of B20 whose ordinary part also holds valid Dates
 and registry symbols. It does not widen B1–B20, and it does not widen
 LLP 0133, [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md)
 B37–B38 or [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-B20–B21. It is a positive source proof in prose at the pin for every
+B20–B21. It is a positive source explanation at the pin for every
 finite number of fields, readers, ordinary nodes, ordinary Dates,
 symbol slots, keys, items, Blob leaves, windows, outcome Dates and
 calls. It reads committed source with `git show`. It uses no build,
@@ -3900,7 +3907,7 @@ and it does not widen LLP 0107,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
 It is a production claim, in both ledger profiles. It is a positive
-source proof in prose at the pin for every finite number of readers,
+source explanation at the pin for every finite number of readers,
 ordinary nodes, Promise fields, result nodes, items, Blob leaves,
 windows, outcome Dates and calls. It reads committed source with
 `git show`. It uses no build, probe, model or gate, and no model checks
@@ -4470,7 +4477,7 @@ does not widen LLP 0107,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B20 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
 It is a production claim, in both ledger profiles. It is a positive
-source proof in prose at the pin for every finite number of fields,
+source explanation at the pin for every finite number of fields,
 readers, ordinary nodes, Promise fields, result nodes, items, Blob
 leaves, windows, outcome Dates and calls. It reads committed source
 with `git show`. It uses no build, probe, model or gate, and no model
@@ -4880,7 +4887,7 @@ it does not widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B20–B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md)
 B1–B9. It is a production claim, in both ledger profiles. It is a
-positive source proof in prose at the pin for every finite number of
+positive source explanation at the pin for every finite number of
 fields, readers, ordinary nodes, ordinary Dates, symbol slots, keys,
 Promise fields, result nodes, items, Blob leaves, windows, outcome
 Dates and calls. It reads committed source with `git show`. It uses no
@@ -5332,7 +5339,7 @@ B1–B24, and it does not widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
 It is a production claim, in both ledger profiles. It is a positive
-source proof in prose at the pin for every finite number of readers,
+source explanation at the pin for every finite number of readers,
 ordinary nodes, Promise fields, result nodes, result Dates, items,
 Blob leaves, windows, outcome Dates and calls. It reads committed
 source with `git show`. It uses no build, probe, model or gate, and no
@@ -5662,7 +5669,7 @@ B23 and of `MBSDTP` and `MB1+SDTP` of B24 with the result Dates of
 B25. It does not widen B1–B25, and it does not widen LLP 0107,
 LLP 0133, LLP 0156 B37–B38, LLP 0157 B20–B21 or LLP 0159 B1–B9. It is
 a production claim, in both ledger profiles. It is a positive source
-proof in prose at the pin for every finite number of fields, readers,
+source explanation at the pin for every finite number of fields, readers,
 ordinary nodes, ordinary Dates, symbol slots, keys, Promise fields,
 result nodes, result Dates, items, Blob leaves, windows, outcome Dates
 and calls. It reads committed source with `git show`. It uses no
@@ -5818,7 +5825,7 @@ widen B1–B26, and it does not widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
 It is a production claim, in both ledger profiles. It is a positive
-source proof in prose at the pin for every finite number of readers,
+source explanation at the pin for every finite number of readers,
 ordinary nodes, Promise fields, result nodes, symbol slots, keys,
 items, Blob leaves, windows, outcome Dates and calls. It reads
 committed source with `git show`. It uses no build, probe, model or
@@ -6465,7 +6472,7 @@ LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
 It is a production claim, in both ledger profiles. It is a positive
-source proof in prose at the pin for every finite number of readers,
+source explanation at the pin for every finite number of readers,
 ordinary nodes, Promise fields, result nodes, result Dates, symbol
 slots, keys, items, Blob leaves, windows, outcome Dates and calls. It
 reads committed source with `git show`. It uses no build, probe, model
@@ -6941,7 +6948,7 @@ LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B20 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9.
 It is a production claim, in both ledger profiles. It is a positive
-source proof in prose at the pin for every finite number of fields,
+source explanation at the pin for every finite number of fields,
 readers, ordinary nodes, Promise fields, result nodes, result Dates,
 symbol slots, keys, items, Blob leaves, windows, outcome Dates and
 calls. It reads committed source with `git show`. It uses no build,
@@ -7499,7 +7506,7 @@ B1–B29, and it does not widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B20–B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md)
 B1–B9. It is a production claim, in both ledger profiles. It is a
-positive source proof in prose at the pin for every finite number of
+positive source explanation at the pin for every finite number of
 fields, readers, ordinary nodes, ordinary Dates, root symbol slots,
 Promise fields, result nodes, result Dates, result symbol slots, keys,
 items, Blob leaves, windows, outcome Dates and calls. It reads
@@ -8080,7 +8087,7 @@ and it does not widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9 and
 B26. It is a production claim, in both ledger profiles. It is a
-positive source proof in prose at the pin for every finite number of
+positive source explanation at the pin for every finite number of
 readers, ordinary nodes, Promise fields, items, Blob leaves, windows,
 outcome Dates and calls. It reads committed source with `git show`. It
 uses no build, probe, model or gate, and no model checks it. It takes
@@ -8554,7 +8561,7 @@ B1–B31, and it does not widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B21 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9. It
 is a production claim, in both ledger profiles. It is a positive source
-proof in prose at the pin for every finite number of readers, ordinary
+source explanation at the pin for every finite number of readers, ordinary
 nodes, Promise fields, keys, items, Blob leaves, windows, outcome Dates
 and calls. It reads committed source with `git show`. It uses no build,
 probe, model or gate, and no model checks it. It takes the steps inside
@@ -9428,7 +9435,7 @@ all three of these hold:
 When item 3 fails, the first missing fact is the derivation of that
 meet.
 
-**B25–B32 and B34 as grouped examples.** The proofs stay in their sections.
+**B25–B32 and B34 as grouped examples.** The arguments stay in their sections.
 
 - **Corollaries of one cell and one base.** `MBTPD` of B26 is the
   `D`-at-`PS` row of B25 (server items 1–4, client items 2–3) over
@@ -9471,7 +9478,7 @@ widen LLP 0107, LLP 0133,
 [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 B20 or [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1–B9 and
 B26. It is a production claim, in both ledger profiles. It is a
-positive source proof in prose at the pin for every finite number of
+positive source explanation at the pin for every finite number of
 fields, readers, Promise fields, items, Blob leaves, windows, outcome
 Dates and calls. It reads committed source with `git show`. It uses no
 build, probe, model or gate, and no model checks it. It takes the steps
@@ -9732,7 +9739,7 @@ ordering after each holder. The word permits different retry orders
 after read completion, without claiming that each such order is realized
 by the native ping batches (B3). This is a finite check, not a Q60
 projection or cutoff. Callback order and wake reentrancy, byte slicing
-and pressure, value/byte transport proof and composition equality
+and pressure, value/byte transport argument and composition equality
 remain outside the model, as do more fields or readers, more items or
 leaves, other outcome shapes, other window counts, abnormal paths and
 development. See the [verification record](../docs/support/flight-outcome-blob-owed-bound.md)
@@ -10079,6 +10086,8 @@ only. B33 and B34 remain open under Q67 pending checked formal
 evidence and mutants.
 
 ## Rulings
+
+[R-105](../docs/support/rulings.md#r-105) records the fixed successful sequence profiles, including the two root-Blob cases. The wider Blob leaf compositions remain open.
 
 Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7

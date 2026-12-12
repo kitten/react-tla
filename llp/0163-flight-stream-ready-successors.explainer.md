@@ -7,6 +7,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0101](0101-flight-ordered-completion.explainer.md) B2 proves the
 object-stream prefix for one model item that can wait, followed by one
 direct item and C. This LLP extends that proof to any finite number of
@@ -21,14 +26,14 @@ for this class only. It then applies the certificate of
 [LLP 0102](0102-ordered-sequence-composition.explainer.md) through the
 mapping of [LLP 0103](0103-flight-sequence-bridge.explainer.md) B2.
 
-This is a source proof at `f732f2ad70f3334c7631b4cf7da413b0471521ea`
+This is a source explanation at `f732f2ad70f3334c7631b4cf7da413b0471521ea`
 for the `NODE_PROD` bundles of the webpack Node server and client
 (`Source scripts/rollup/bundles.js:462@f732f2ad70f3`,
 `Source scripts/rollup/bundles.js:504@f732f2ad70f3`). Those bundles set
 `__DEV__` to false (`Source scripts/rollup/build.js:438@f732f2ad70f3`).
-B7 adds a separate source proof for the `NODE_DEV` bundles and the
+B7 adds a separate source explanation for the `NODE_DEV` bundles and the
 subclass `OSR-D`. B8 adds finite production evidence for three exact
-authors. It does not change the scope of either source proof.
+authors. It does not change the scope of either source explanation.
 
 ### The class `OSR`
 
@@ -85,7 +90,8 @@ successor rows, and it can be after `C`.
 
 These are the only order facts used. This LLP does not claim that each
 position of the Blob input row among the successor rows and `C` is
-reachable. The proof in B4 holds for every position that obeys B1.
+reachable. B4 explains the proposed behavior at every position admitted by B1.
+B8 supplies the checked bound. The every-position claim remains open.
 
 ### B2: Delivery keeps the queue order
 
@@ -197,7 +203,7 @@ Then B1, B2 and B3 hold as in production, and the client enqueues
 `v1, ..., vn` in ordinal order, then closes. A full drain observes
 these values and then done. The Model section gives the proof.
 
-This is a source proof for the whole class. LLP 0101 B2 and its
+This is a source explanation for the whole class. LLP 0101 B2 and its
 development harness runs are a separate instance: the head first, one
 direct successor, then C. The proof does not use that runtime
 evidence, and that evidence does not prove the class. B7 does not

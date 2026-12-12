@@ -149,7 +149,7 @@ Proposed Q69 wording, separate from the shared ruling and counts.
    full accepting FIFO and normal-end service and designated drains in
    B2–B3. The exact checked scope includes the ordinary yield-to-tail
    identities and aliases, ordered binary/text definitions, and one
-   retained non-restarting cursor. The broader admitted source proof
+   retained non-restarting cursor. The broader admitted source explanation
    remains LLP 0131. Other object graphs, leaf shapes, placements,
    protocol effects, pressure, configurations and arbitrary client work
    are not closed by this check.

@@ -10,9 +10,11 @@ At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, certify a
 complete synchronous self-iterator drain from the authored values through
 production, framing and retained decoding. The mixed replay in
 [LLP 0100](0100-flight-row-completion.explainer.md) observes an ordered
-synchronous drain. This proof supplies a producer certificate for every
-finite admitted list, including sharing across yields and the outer
-model. The async start/item/terminal proofs do not apply.
+synchronous drain. The source explanation describes the proposed certificate for finite
+admitted lists, including sharing across yields and the outer model.
+[LLP 0240](0240-flight-sync-iterable-row-bound.explainer.md#rulings)
+records checked credit for exact authors. The every-size extension
+remains open.
 
 ## Behaviour
 

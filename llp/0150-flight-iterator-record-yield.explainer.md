@@ -6,6 +6,11 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 [LLP 0146](0146-flight-publication-block.explainer.md) B7 and
 [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B10 record
 that no admitted producer gave a block of `k ≥ 2` entries that later
@@ -516,7 +521,7 @@ and no Q66 claim.
 
 ## Verification and completion
 
-1. **Proof.** B2–B8 with the cited lines and LLPs 0126, 0137, 0141,
+1. **Source explanation.** B2–B8 with the cited lines and LLPs 0126, 0137, 0141,
    0143, 0144, 0146, 0147, 0148 and 0149.
 2. **Regressions.**
 

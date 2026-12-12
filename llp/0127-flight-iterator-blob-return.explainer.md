@@ -6,12 +6,17 @@
 
 ## Intent and status
 
+**Coverage.** The source and hand arguments below explain the proposed
+behaviour. Model-checked credit is limited to the properties and bounds
+identified in the cited model evidence and rulings. Claims beyond those
+bounds, including every-size claims, remain open under Q67–Q69.
+
 Extend [LLP 0126](0126-flight-iterator-producer.explainer.md) by one
 late-capable return dependency at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Use
 [LLP 0101](0101-flight-ordered-completion.explainer.md) for the Blob
 writer precedent and [LLP 0110](0110-flight-iterator-service.explainer.md)
-for indexed service. This is a source proof, not an inference from
+for indexed service. This is a source explanation, not an inference from
 LLP 0101's bounded model or fixtures.
 
 ## Behaviour
