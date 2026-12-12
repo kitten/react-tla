@@ -138,7 +138,7 @@ function projectWork(rows, debugIds, timeline, word) {
         ['error', 'row'].includes(op), `Unmapped probe or row: ${op} ${id}`);
     } else if (op === 'new' && slot !== 0) {
       assert(attempt.has(0));
-      result.push(e('reserve', slot, 'root'));
+      result.push(e('reserve', slot));
     } else if (op === 'attempt' || op === 'suspend') {
       assert(!terminal.has(id));
       if (op === 'attempt') attempt.add(id);

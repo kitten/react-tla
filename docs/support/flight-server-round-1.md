@@ -60,3 +60,54 @@ controls. Pairing covers 372 properties and the LLP reference check covers
 The round does not rerun the previous full gate, queue identity sweep, or
 the Plan 8 TLC checks. No client, wire, action or exit review work is
 included.
+
+## Q68 post-completion sweep at f2e3c58a
+
+| LLP rule | Checked property | Named control and remaining scope |
+| --- | --- | --- |
+| B1 | `RootedReservation` | The new reserved-slot replacement control exercises freshness and retention. The plain and out-of-order fixtures check root and reference identity. The TLA response carries opaque payload tokens, so it cannot establish reference publication or name correspondence for new value shapes. |
+| B2 | `Accounting`, `AbortPreservesPrepared` | Lost suspension task and concurrent attempt controls exercise accounting. The new abort-payload overwrite control exercises the per-slot frame even before delivery. Rejected sleeping work and repeat abort with late fulfilments are fixture observations. There is no general notification or callback correspondence. |
+| B3 | `Delivery`, `OutputAppendOnly` | Duplicate emission at both bounds and unresolved close exercise delivery. The new prefix replacement control exercises temporal retention independently of current-state row agreement. |
+| B4 | `PublicRefinement`, `CallerProgress` | Boundary bypass and retained-outcome loss exercise the work projection and caller respectively. The zero-budget caller checks one enabled word. It makes no progress claim for arbitrary library schedules. |
+| B5 | `Replay` | `reject-truncated` checks end, and `reject-unregistered-work-value` checks visible work event correspondence. The second control substitutes the empty token on both prepare and emit. That token is valid for a cancellation emit, but cannot prepare a value. |
+
+The grey-box replay previously accepted a work result outside the configured
+value domain when the emit repeated the same token. Reservations also carried
+a payload ignored by the work model and forbidden by the contract. The
+projector now emits the public reservation token. For each visible pinned
+event, replay requires both the observed work action and the same labelled
+`Offer` transition used by release replay. See
+[projector](../../harness/flight-server.mjs),
+[replay relation](../../tree/l4/flight-server/TraceFlightServer.tla) and
+[controls](../../scripts/check-flight.mjs). The legacy work replay accepted
+the new empty-token control through end.
+
+The abort frame quantifies over all reserved slots in a transition, and the
+output frame quantifies over all previous delivery positions. These checks
+reuse the same properties at both public bounds instead of asserting each
+cell of the slot, payload and scheduling product. A general reduction would
+need a checked renaming argument fixing the distinguished root and empty
+token, with payload renaming separate from slot count and retry depth.
+Swapping the first and second child in a projected word would not by itself
+check new React behavior. A second replay of the same labels or a larger
+budget without an adequacy argument adds no general guarantee.
+
+The public bounds are three slots, one value and nine events, and two
+slots, two values and seven events. The work model uses three slots, two
+values, nine visible events and three attempts per task. These finite runs
+cover the work needed for the archived fixtures. The nine-event budget
+can exclude an additional accepted abort after all three results have
+already been prepared and emitted. The fixtures use children reserved by
+the root. The work model can reserve from any running task, but its probe
+projection has no parent identifier and the pinned replay only maps root
+reservations. Fresh-reference correspondence for nested work, task to
+callback correspondence beyond the archived fixtures, and fairness or
+drain liveness remain open. No general slot, payload, or retry cutoff is
+established.
+
+The scoped everystate run checked four configurations and all ten named
+model mutants. Configuration state counts matched the table above.
+`check:flight` checked four public and two pinned work replays, with 27 and
+39 distinct states per replay respectively, plus both named replay
+controls. These runs reused lock-identical dependencies and pinned build
+artifacts. The sweep adds no runtime fixture cell.

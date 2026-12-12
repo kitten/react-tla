@@ -21,9 +21,12 @@ this leaf. Debug rows are projected away.
 
 A render starts an open response with a root slot. Serialising a result
 can reserve a fresh result slot for an asynchronously available value.
-Its reference can be sent before the value is available. Slots identify
-results, not byte fragments or positions in the output. This structural
-rule is prose-only. The transition interface is described in B4.
+The fresh-slot step preserves every existing slot. Its reference can be
+sent before the value is available. Slots identify results. The
+interpretation of slots and their correspondence to references in payloads
+are prose-only in this model. The transition interface is described in B4.
+
+TLA tree/l4/flight-server/FlightServerContract.tla#RootedReservation
 
 ### B2: Waiting is not a terminal result
 
@@ -37,6 +40,7 @@ references to a shared error row. The contract records one cancelled
 outcome per result slot, not one error record per slot.
 
 TLA tree/l4/flight-server/FlightServer.tla#Accounting
+TLA tree/l4/flight-server/FlightServerContract.tla#AbortPreservesPrepared
 
 ### B3: Prepared results and writes are different
 
@@ -47,6 +51,7 @@ working destination may delay writes. End means every reserved slot has
 been delivered, not that a client has parsed or displayed anything.
 
 TLA tree/l4/flight-server/FlightServerContract.tla#Delivery
+TLA tree/l4/flight-server/FlightServerContract.tla#OutputAppendOnly
 
 ### B4: Libraries compose at the delivery boundary
 
@@ -65,7 +70,8 @@ TLA tree/l4/flight-server/FlightServerCaller.tla#CallerProgress
 
 Release replay checks the response relation. The pinned build also checks
 creation, attempts, suspension, pings and prepared outcomes against the
-implementation model. Abort fixtures check the projected cancellation
+implementation model. Visible pinned replay steps also satisfy the public
+relation for the same event and response transition. Abort fixtures check the projected cancellation
 outcome, not a one-to-one simulation of every cancellation callback. A
 replay that gets stuck before the observed end is rejected, even though
 a general model may stutter.
@@ -105,9 +111,11 @@ The successful wire slice is checked in [LLP 0093](0093-flight-wire.explainer.md
 ## Model
 
 `MaxSlots`, `Values` and the exhaustive-driver budget `MaxEvents` come from
-the caller or config (Q48). Bounds do not belong to `Offer`'s event
-counter, which is only used by the exhaustive driver. The leaf also bounds
-attempts per task. Neither bound asserts a real React limit.
+the caller or config (Q48). `Offer` has no event counter. The public exhaustive
+driver counts public events, and the work driver counts visible steps
+and bounds attempts per task. Stuttering is allowed, with no fairness
+assumed. The checks establish safety and enabledness at the configured
+bounds. A general cutoff for slots, events and attempts remains open.
 
 ## Rulings
 

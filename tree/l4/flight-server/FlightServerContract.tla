@@ -49,4 +49,27 @@ Delivery ==
        /\ e.kind \in Outcomes /\ e.kind = response.outcome[e.slot]
        /\ e.value = response.values[e.slot]
   /\ response.phase = "closed" => Sent(response) = response.used
+
+\* @ref LLP 0091#b1
+RootedReservation ==
+  /\ response.phase = "open" /\ response.used = {0}
+  /\ [][response'.used # response.used =>
+          /\ response.phase = "open" /\ response'.phase = "open"
+          /\ response.used \subseteq response'.used
+          /\ \E i \in Slots \ response.used : response'.used = response.used \cup {i}]_response
+
+\* @ref LLP 0091#b2
+AbortPreservesPrepared ==
+  [][(response.phase = "open" /\ response'.phase = "aborted") =>
+       /\ response'.used = response.used
+       /\ \A i \in response.used :
+            IF i \in Pending(response)
+            THEN response'.outcome[i] = "cancelled" /\ response'.values[i] = response.values[i]
+            ELSE /\ response'.outcome[i] = response.outcome[i]
+                 /\ response'.values[i] = response.values[i]]_response
+
+\* @ref LLP 0091#b3
+OutputAppendOnly ==
+  [][/\ Len(response'.output) >= Len(response.output)
+     /\ \A j \in 1..Len(response.output) : response'.output[j] = response.output[j]]_response
 ====

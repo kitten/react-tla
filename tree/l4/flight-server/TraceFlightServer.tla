@@ -4,7 +4,8 @@ CONSTANTS Words, Grey
 VARIABLES fixture, cursor
 TraceInit == /\ WorkInit /\ fixture \in 1..Len(Words) /\ cursor = 0
 Word == Words[fixture]
-WorkStep(e) ==
+InternalKinds == {"attempt", "suspend", "ping"}
+WorkAction(e) ==
   CASE e.kind = "reserve" -> Reserve(0, e.slot)
     [] e.kind = "attempt" -> Attempt(e.slot)
     [] e.kind = "suspend" -> Suspend(e.slot)
@@ -14,6 +15,13 @@ WorkStep(e) ==
     [] e.kind = "emit" -> Publish(e.slot) /\ response.values[e.slot] = e.value
     [] e.kind = "end" -> Close
     [] OTHER -> FALSE
+WorkStep(e) ==
+  IF e.kind \in InternalKinds
+  THEN /\ e.slot \in Slots /\ e = Event(e.kind, e.slot, "")
+       /\ WorkAction(e)
+  ELSE /\ e \in Alphabet
+       /\ WorkAction(e)
+       /\ Offer(response, e, response')
 TraceNext ==
   /\ cursor < Len(Word)
   /\ LET e == Word[cursor+1] IN

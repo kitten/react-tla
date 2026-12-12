@@ -38,6 +38,7 @@ try {
     copyFileSync(join(model, file), join(scratch, file));
   }
   const baseline = new Map();
+  let plainWork;
   for (const target of ['release', 'pin']) {
     for (const mode of ['development', 'production']) {
       const name = `${target}-${mode}`;
@@ -55,10 +56,16 @@ try {
         assert.deepEqual(fixture.word, baseline.get(fixture.name));
       }
       replay(name + '-public', cases.map(fixture => fixture.word));
-      if (target === 'pin') replay(name + '-work', cases.map(fixture => fixture.work), { grey: true });
+      if (target === 'pin') {
+        replay(name + '-work', cases.map(fixture => fixture.work), { grey: true });
+        plainWork = cases[0].work;
+      }
     }
   }
   replay('reject-truncated', [baseline.get('plain-late-pipe').slice(0, -1)], { reject: true });
+  const unregisteredValue = plainWork.map(event =>
+    ['value', 'emit'].includes(event.kind) ? { ...event, value: '' } : event);
+  replay('reject-unregistered-work-value', [unregisteredValue], { grey: true, reject: true });
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
