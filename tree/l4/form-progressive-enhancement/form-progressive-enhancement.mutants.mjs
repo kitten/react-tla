@@ -1,0 +1,28 @@
+const file = 'FormProgressiveEnhancement.tla';
+
+export default [
+  { name: 'form-drops-bound-arguments', file, property: 'Invocation',
+    find: 'Append(bound, req.data)', replace: '<<req.data>>' },
+  { name: 'form-drops-user-data', file, property: 'Invocation',
+    find: 'Append(bound, req.data)', replace: 'bound' },
+  { name: 'form-ignores-permalink-url', file, property: 'DestinationPreserved',
+    find: '!.url = Destination(f)', replace: '!.url = DefaultURL' },
+  { name: 'form-renders-at-current-url', file, property: 'DestinationPreserved',
+    find: '!.renderedAt = req.url', replace: '!.renderedAt = DefaultURL' },
+  { name: 'form-associates-other-result', file, property: 'PostbackState',
+    find: 'value == Result(f, req.data)', replace: 'value == Result(Other(f), req.data)' },
+  { name: 'form-keeps-added-state-in-arity', file, property: 'PostbackState',
+    find: 'Len(req.call.args) - 2', replace: 'Len(req.call.args) - 1' },
+  { name: 'form-reuses-plain-result', file, property: 'PostbackState',
+    find: 'IF authored[f].stateful THEN packet ELSE NoState', replace: 'packet' },
+  { name: 'form-loses-action-result', file, property: 'MatchingReuse',
+    find: 'THEN req.postback.value ELSE InitialValue(g)', replace: 'THEN InitialValue(g) ELSE InitialValue(g)' },
+  { name: 'form-ignores-key', file, property: 'Isolated',
+    find: '  /\\ packet.key = RenderKey(g, variant)\n', replace: '' },
+  { name: 'form-ignores-action', file, property: 'MatchingReuse',
+    find: '  /\\ packet.reference = RenderReference(variant)\n', replace: '' },
+  { name: 'form-ignores-arity', file, property: 'MatchingReuse',
+    find: '  /\\ packet.arity = RenderArity(g, variant)', replace: '  /\\ TRUE' },
+  { name: 'form-drops-render-fairness', file, property: 'Completes',
+    find: ' /\\ WF_vars(Render(f))', replace: '' },
+];

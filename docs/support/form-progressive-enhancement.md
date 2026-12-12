@@ -1,0 +1,7 @@
+# Form progressive enhancement evidence
+
+Pinned React revision `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+- [Action invocation and postback representation](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFlightActionServer.js#L159-L208) appends user form data to the resolved action and associates its result with the form key, reference identity and bound arity. The state argument is removed from the arity used for comparison.
+- [Fizz form state matching and dispatch](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server/src/ReactFizzHooks.js#L670-L788) defines the key, checks the signature, binds the hook state and applies the permalink URL.
+- React's authored form fixtures cover [plain pre-hydration submission](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L146), [postback reuse](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L453), [signature mismatch](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L673) and [permalink matching and navigation](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMForm-test.js#L766-L920).
