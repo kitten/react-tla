@@ -245,7 +245,9 @@ the stop unit, marks the task `COMPLETED` and removes it from the
 abortable set (LLP 0143 B2,
 `Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`).
 
-**Consequences.** By induction, I(a) holds for every `a`. So:
+**Proposed consequences.** The source induction considers the
+following consequences of `I(a)`. The general induction claim
+remains open beyond the configured bounds:
 
 - **Monotonic IDs.** The record jobs reserve the IDs `2, …, 1 + P` in
   push order, each once. Block `i` has the IDs

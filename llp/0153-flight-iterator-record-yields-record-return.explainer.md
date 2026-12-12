@@ -719,9 +719,9 @@ more certificate profiles, `SDrained`, the controls, witnesses of
 out-of-order attachment, `QSRefines` with the five `QSM` invariants on
 two records with a text between (`Want = 4`), and the concrete
 completion properties `QSMTerminates`, `QSMFair`, `QSMDrained` and
-`QSMTransport`, with controls. These run only in that script. B12
-proves the five split invariants and `SListenerLaw` for every admitted
-profile, and B13 gives a prose argument for `QSRefines`.
+`QSMTransport`, with controls. These run only in that script. B12 and B13 explain the proposed
+extensions for certificate safety, `SListenerLaw` and `QSRefines`.
+Checked credit is limited to the listed runs and the R-109 profiles.
 
 **Limits.** As in B9. A listener is a flag. Callback delivery and
 listener order are not modelled. Calls past `M + 1` are not modelled
@@ -741,7 +741,7 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitInduction.tla#SIndListenerLaw
 The general B12–B14 arguments are prose evidence under Q67–Q69.
 The checks cover the profiles each section lists.
 
-**Claim.** Fix an admitted profile: any `NItems ≥ 1`, `Recs`, `RetP`
+**Open every-size claim.** Fix an admitted profile: any `NItems ≥ 1`, `Recs`, `RetP`
 and `RetText` that meet the `ASSUME` clauses of `FlightYieldJobs` and
 `FlightRecordReturnCertificate`. The consumer calls `next()` through
 ordinal `M + 1` only. Then `QInit` satisfies `SInd`, and each `SNext`
@@ -788,7 +788,7 @@ of a record and its `Y` row, or one `V` row), then the return block
   exactly when it is an initialized record cell.
 
 **Word lemmas.** These follow from the definition of `Word` by
-induction on `a`, for every admitted profile:
+an induction outline over `a`, with the general claim still open:
 
 - W1: the IDs of the item pairs are `2, …, 1 + PTotal`, in push order,
   each once. The return pairs have the IDs `U + 1, …, U + RetP`, which
@@ -921,7 +921,7 @@ does not claim that a check at one size represents another size.
 
 TLA tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla#SRel
 
-**Claim.** Fix an admitted profile: constants that meet every `ASSUME`
+**Open every-size claim.** Fix an admitted profile: constants that meet every `ASSUME`
 clause of `FlightRecordReturnSplitDemand` and of the modules it
 extends. Then `DInit` satisfies `SRel`, and each `SplitNext` step from
 a state that satisfies `SRel` goes to a state that satisfies `SRel`.
@@ -964,8 +964,8 @@ the job.
   exactly when `m < Writer`.
 
 **Layout lemmas.** These follow from the definitions of `EStart`,
-`ItemWidth`, `DefId`, `CRow` and `Chunks`, by induction on the item
-index, for every admitted profile.
+`ItemWidth`, `DefId`, `CRow` and `Chunks`, using the proposed item-index induction. The extension beyond
+the configured profiles remains open.
 
 - L1: the spans of the items are consecutive from entry 3. A text item
   `a` is the one entry `EStart(a) = ELast(a)`, in `RPair`. A record `a`
@@ -1101,8 +1101,8 @@ during a partial job, `QFlush` with no destination or inside a job,
 `SDemand` past `Want`. So B13 gives no fairness of the image.
 
 **Kinds of evidence.** As in B12. B4 and B11 give source
-correspondence. B13 is mathematical induction for every admitted
-profile. The bounded checks are separate: `pnpm check` runs
+correspondence. B13 outlines the proposed induction. The
+every-size claim remains open. The bounded checks are separate: `pnpm check` runs
 `FlightRecordReturnSplitRelation.cfg` (`SRel` on the 18,180 reachable
 states of the tree profile of B11) with one fault, an entry loop that
 moves one chunk of a pair (`SRel`). The `record` section of
@@ -1127,7 +1127,7 @@ no callback delivery. It gives no Q60 cutoff and no Q62 qualified pass.
 
 TLA tree/l4/flight-wire/FlightRecordReturnSplitCertificate.tla#STerminates
 
-**Claim.** Fix an admitted profile, as in B12 and B13, with `RetText`
+**Open every-size claim.** Fix an admitted profile, as in B12 and B13, with `RetText`
 `FALSE` or `TRUE`. The consumer makes no call past `M + 1`.
 
 1. `STransportSpec` implies `SDrained`.

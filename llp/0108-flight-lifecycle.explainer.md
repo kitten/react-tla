@@ -687,7 +687,8 @@ unchanged at the terminal. Failure or admitted cancellation discards
 the queue but leaves the observed prefix immutable. For a task, delivery
 installs its sole certified result and later service cannot invent a
 different outcome. Close never extends these observations. Induction
-proves the product invariant for arbitrary finite admitted certificates,
+describes the proposed product invariant for finite admitted certificates,
+with the general composition still open under Q69,
 not just the sizes in TLC. Comparing full successful drains (without
 local cancel) gives the whole item certificate and done. For failure
 or cancel, equality of the observed prefix requires the same consumed

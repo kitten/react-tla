@@ -11,7 +11,7 @@ behaviour. Model-checked credit is limited to the properties and bounds
 identified in the cited model evidence and rulings. Claims beyond those
 bounds, including every-size claims, remain open under Q67–Q69.
 
-Prove one reusable source-only composition at React
+Describe a candidate source composition at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Take the synchronous hint
 site of [LLP 0142](0142-flight-ordinary-hints.explainer.md) and put it
 beside one successful single-shot async iterator of
@@ -27,7 +27,7 @@ bounded sizes.
 
 The result has two parts. The decoded observation, including the
 iterator observation of LLP 0126 B4, is the observation of the base
-input. This is proved, not assumed. The client hint dispatches are a
+input in the proposed correspondence. The configured checks are in R-109. The client hint dispatches are a
 second, certified observation: in every completed run they are the
 certified hint list of LLP 0142 B2, each once, in order. With an
 accepting writable or the LLP 0142 byte bound, every hint is
@@ -492,7 +492,7 @@ Also:
 ### B9: Host effects and the designated observations
 
 Prose-only. LLP 0142 B8 applies. The decoded observation, the
-iterator included, is proved unchanged (B6). The hint dispatch list is
+iterator included, is the proposed observation to preserve (B6). The hint dispatch list is
 a certified observation, equal to `Hcert` in every completed run.
 Its order relative to the start row is fixed only under a B5 premise.
 The consumer program must not depend on host hint effects. A program

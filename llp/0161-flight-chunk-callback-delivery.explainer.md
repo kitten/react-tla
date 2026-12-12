@@ -633,7 +633,7 @@ Q63, Q64 or Q65 result.
 ### B11: Parser-local self references of same-row aliases
 
 Prose-only. This section admits benign sharing inside one row of the
-base input and proves that its patches keep B3–B10. It adds no cyclic
+base input and explains the proposed preservation of B3–B10. It adds no cyclic
 authored object.
 
 **S1, the class.** The server walk of a task `H` registers an object
@@ -1858,7 +1858,7 @@ is not a function (2974). The slot gets `Y′`. The read adds no
 handler, dependency or reference, and no entry to a resolve list of
 chunk 0 or of `L`. It does not reach chunk `L`.
 
-**Nested slot and whole result.** Each of these is proved on its own.
+**Nested slot and whole result.** The explanation considers each of these separately.
 
 - **Nested slot.** The read runs in the revival of the row at `q`, at
   the slot of the reference, and writes `Y′` into that slot. It adds
@@ -1990,7 +1990,7 @@ aliases of the nodes and collections with that holder.
 one `$@`, the parse paths of the client and the exposure of the
 chunks. `MRAMX` keeps all three. For a nested Promise, the program
 holds `q2` only after it receives the value of its holder, so the
-lemma holds by induction.
+induction describes the proposed extension. General coverage remains open.
 
 **The reads.** At each cross-holder reference in a row at `q`,
 `getOutlinedModel` finds chunk 0 `INITIALIZED` (2705) and walks the

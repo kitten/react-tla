@@ -131,7 +131,7 @@ argument: a literal, a traversal index, a `Literal` element of a
 literal list, a scalar result of a declared read, or the result of a
 kind test, a comparison with a literal, `String(n)`, a concatenation
 or an earlier `has`, in the forms that B2 and B5 already admit. It
-proves them for `D` from the ECMAScript steps under IN and A3, with a
+describes them for `D` from the ECMAScript steps under IN and A3, with a
 SameValue closure of the arguments, and carries them to the virtual
 lifts of B21–B29. The direct carries have no decoded Map or Set. B31
 puts the hint-free inputs of `MRI` of LLP 0159 B24, with BigInt values
@@ -246,7 +246,7 @@ or a string of the decimal digits of such an integer. It adds no
 premise and keeps the index of a pair at `0` or `1`. It folds the
 audit of B45.
 
-The argument reuses only proved completed equality and delivery:
+The argument reuses only the assumed completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
 B7 and B12, LLP 0160 B3 and B11, and LLP 0161 B5. For `EX` it also
 reuses the parse forms and slot lemma of LLP 0159 B6 and B15,
@@ -708,7 +708,7 @@ premise.
    inside a React render.
 3. **The Flight half of render service.** LLP 0111 B5 item 1 takes as
    a premise that resolution can reach React's ping and retry
-   listeners. For an admitted chunk, item 2 proves it. That React then
+   listeners. For an admitted chunk, item 2 describes it. That React then
    renders and commits stays `RS` item 2.
 4. **No pairing of React registrations.** The number of React
    registrations depends on the number of render attempts, so it
@@ -1190,9 +1190,9 @@ when all of these are proved, not assumed:
 This LLP describes L1–L6 for `D` and `PB` only, and B11 describes L1–L3
 again for the standalone roots `SR` from the family LLPs, and for the
 inputs `SRH` with admitted hints under HD, HN, CD, HL, HE and SIR. B12
-proves them for the standalone roots `SU` of LLP 0126, and for the
+describes them for the standalone roots `SU` of LLP 0126, and for the
 inputs `SUH` of LLPs 0143–0144 under the same host premises. B13
-proves them for the standalone roots `SW` of LLPs 0145 and 0147–0149,
+describes them for the standalone roots `SW` of LLPs 0145 and 0147–0149,
 and for their inputs `SWH` with admitted hints under the same host
 premises. B14 gets them for the standalone Blob roots `SB` of
 LLPs 0127–0128 from B8, through a checked membership in `D`, and B15
@@ -1280,7 +1280,7 @@ obligation.
   use need their own L1–L3. The hint-free roots `R0` and `R1` of
   LLPs 0150–0154 are in `D` when the premises of `M` of LLP 0156 B10
   hold, the ledger premise of LLP 0156 B12 among them, and B11 describes
-  L1–L3 for them directly under the family premises. B11 also proves
+  L1–L3 for them directly under the family premises. B11 also describes
   them for the input `R` of those families, with its admitted hint
   calls, under the host premises HD, HN, CD, HL and HE. B12 describes
   L1–L3 for the standalone roots `SU` of LLP 0126, which are in `D`
@@ -4348,7 +4348,7 @@ obligation without the premises of `M`.
 
 Prose-only. B19 carries the joint roots `SJ` with no hint. This
 section carries the class `KH` of LLP 0156 B13 to the container under
-a direct program of `ΠL` or `ΠN`. It proves the joint slice transfer
+a direct program of `ΠL` or `ΠN`. It describes the joint slice transfer
 that B19 names as missing, over the re-split of LLP 0156 B13 step 7.
 It uses no membership in `D`, and it does not use LLPs 0134, 0159 or
 0161, or LLP 0156 B10 and B12. No model result is a premise: not the
@@ -4630,7 +4630,7 @@ section carries the class `MH` of LLP 0156 B14 to the container: the
 mixed input `M` of LLP 0156 B10, with an ordinary part beside `k ≥ 1`
 successful single-shot handles and with no `X` field and no Blob,
 whose generators make admitted hint calls before they first suspend.
-It proves the slice transfer that the limits of B20 name as missing,
+It describes the slice transfer that the limits of B20 name as missing,
 for the program state of `MH`, over the re-split of LLP 0156 B14
 step 6. It then reads the route through `D` of B8, B16 and B17 for the
 client run of that re-split. B22 carries `MXH`, and B23 carries
@@ -4679,7 +4679,7 @@ zero new fields, so `B` is in `D` (B1).
    holds for that run.
 2. **The server facts of the run of `BH`.** They come from LLP 0156
    B14 only, under EH and its relaxed bridge (B14 step 2). That
-   section proves them for `BH`.
+   section describes them for `BH`.
 3. **The erased object.** It is the word `w0` of a completed run of
    `BH` and the client run of its re-split (LLP 0156 B14 step 6). B21
    does not claim that a run of `B` produces `w0` or the re-split,
@@ -5525,7 +5525,7 @@ ordinary part that can be empty and benign public Blob leaves in the
 successful outcomes, whose generators make admitted hint calls before
 they first suspend. The limits of B22 name the first missing
 obligation for `MBH`: the slice transfer for the Blob chunks. B23
-proves it as the claim `ST-B`, which adds to `ST-X` the type and part
+describes it as the claim `ST-B`, which adds to `ST-X` the type and part
 definitions, the model at each Blob ID `b` as a late ordinary writer,
 the holders that wait on it and the deferred grants of LLP 0158 B6 and
 LLP 0160 B4. It then reads the route through `D` for the client run
@@ -9881,7 +9881,7 @@ section adds three reads to B5: `a.byteLength` of a decoded
 `ArrayBuffer`, `v.byteLength` of a decoded `DataView`, and a call of
 one of ten native getters of a decoded `DataView` with a Number
 literal offset in bounds and a literal or omitted byte order. It
-proves their
+describes their
 congruence for every input of `D`, with the premises of B1–B4, SG of
 B2 item 3 with the global `DataView` added, IN, and `TS` of B36 for
 these two kinds. It does not need `LE`. It states where the earlier
@@ -13362,7 +13362,7 @@ or locale read is added.
 
 For `BH` of LLP 0156 B23 (`MRDH`), take the program, profile, host
 and slice premises of B32 Part 2, using the family and delivery
-facts just proved. The inventory gives the main word `w0` under
+facts just described. The inventory gives the main word `w0` under
 erasure and the re-split. Extend the program state of `ST-F` with
 the Date kind and time value at each retained slot and initialized
 result of this family. On receipt that retains a recipe, the bytes
@@ -13420,7 +13420,7 @@ B8, B16 and B17 apply with these reads under their premises.
 
 For `BH` of LLP 0156 B24 (`MRDNH`), take the program, profile, host
 and slice premises of B32 Part 2, with DN and the family and delivery
-facts just proved. Extend the program state of `ST-F` as in B47. A
+facts just described. Extend the program state of `ST-F` as in B47. A
 nested slot holds `null` in both states. At `q`, case `D` reads the
 marker `"$Dnull"` of the retained recipe and, under DN, constructs
 a Date with the same kind and time value in both states, with no new
@@ -13472,7 +13472,7 @@ with these reads under their premises.
 
 For `BH` of LLP 0156 B25 (`MRDSH`), take the program, profile, host
 and slice premises of B32 Part 2, with the family and delivery facts
-just proved. Extend the program state of `ST-F` as in B47, with one
+just described. Extend the program state of `ST-F` as in B47, with one
 Date kind and time value per retained slot and per initialized
 result. Case `D` constructs each Date from the marker of its own
 recipe, so the two states make the same write at each slot under the
@@ -13705,7 +13705,7 @@ a read reaches `%Object.prototype%`.
 
 **Guarantee.** Two completed schedules give equal sampled host
 observations, as LLP 0111 B5 defines them. The Flight half of the
-render service premise of LLP 0111 B5 is proved for the admitted
+render service premise of LLP 0111 B5 is an obligation for the admitted
 chunks (B3). No React work runs inside a Flight client step (`RJ`),
 and the React registrations change neither `Π` nor the completed
 observation (`EX`). For the hint-free standalone roots `SR` of

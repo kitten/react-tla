@@ -6,36 +6,20 @@
 
 ## Intent and status
 
-[LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B11 defines
-`FlightSurplusClient`, the client of `FlightSurplusNext` over the
-dispatched rows `drows`, and its mapping `SN`. LLP 0155 B12 and B16
-describe the proposed refinement of each producer composition to `FlightSurplusNext`
-under `SN`. LLP 0155 B13 proves the ten safety laws of `FlightSurplusNext`
-with TLAPS, for every constant that meets `SurplusConsts`.
+LLP 0155 B11 defines `FlightSurplusClient` and its mapping `SN` to
+`FlightSurplusNext`. The TLAPS runs recorded in LLP 0155 B13 and in
+this LLP are historical evidence. They checked the client refinement,
+laws on the image, layout-to-word obligations, read order, submitted
+bounds and several live-core bindings under the hypotheses listed
+below. They supply no all-size Plan 9 guarantee under Q69.
 
-This LLP checks the client half of that refinement with the prover of
-the pinned tla-ts. It replaces the producer by one explicit premise on
-`drows` (B1). For every constant that meets `SurplusConsts` and every
-word that meets the premise, the client refines `Spec` of the live
-module `FlightSurplusNext` under the live mapping `SN` (B2). B3 gives
-the checked step projections and the mutants. B4 records why no Q60
-cutoff applies. B5 gives the B13 laws on the image and the limits. B6 checks that the
-entry word of the shared item layout satisfies the producer certificate
-of [LLP 0178](0178-flight-surplus-producer-word.explainer.md). It also
-checks that the live rows of `FlightRecordReturnDemand` are that entry
-word. B7 checks the read order of the client of the iterator transport
-for every size, under a transport step premise that is checked only at
-finite profiles. B8 joins B6 and B7 in one checked theorem, and proves
-for every size the bound on the submitted entries that the join needs.
-B9 proves the transport step premise of B7 for every size, with the
-live count `NSub`, and applies the join of B8 to that count. B10
-proves for every size that the record widths and the writer row ID of
-the live jobs are natural, as B6 needs. B11 applies the audited text
-prefix to the live long-text return composition and carries B5 to its
-image. B12 binds the plain return composition to the flush core and
-certifies its live submitted and dispatched prefixes. It does not carry
-B5 to the plain client.
-There is no source transfer.
+Current checked credit for the transport link is `Transport` and
+`TransportSteps` on the two `FlightEntryTransportLive` profiles in
+[R-110](../docs/support/rulings.md#r-110). [R-109](../docs/support/rulings.md#r-109)
+records finite step checks for the surplus laws. The associated
+producer/refinement configurations cover their own fixed profiles.
+The every-size live refinement, the general layout instantiation and
+the pinned-source transfer remain open.
 
 ## Behaviour
 
@@ -173,7 +157,8 @@ map was found for this obligation, for these reasons:
 
 The finite compositions of LLP 0155 B11 and B12 start from producer
 `Init` at fixed small profiles. They do not cover these dimensions.
-So this LLP uses the TLAPS proof of B2, not a finite check.
+B2 records the historical TLAPS check. Q69 does not give that run
+current Plan 9 credit. The every-size client refinement remains open.
 
 ### B5: What the proof carries and its limits
 
@@ -403,8 +388,8 @@ a `Y` row only to test that they are nonempty.
   correspondence.
 - B6 does not cover the read order of LLP 0178 B5. B6 shows only that
   the entry word satisfies the producer invariant. It does not show a
-  producer transition, a run or a dispatch of a composition. B7 proves
-  the read order under a transport step premise. B8 joins B6 and B7.
+  producer transition, a run or a dispatch of a composition. B7 and B8 record historical TLAPS checks for conditional read order
+  and the joined model relation. R-110 records the finite live checks.
 
 A full `check:proofs` run verifies these proof dependencies with
 their own entries. A focused `--only` run checks the selected entries,
@@ -417,8 +402,8 @@ TLA tree/l4/flight-wire/FlightEntryTransportLive.tla#TransportSteps
 
 LLP 0178 B5 needs the read order: the decoder reads the regular entries
 in push order, each once, and hint chunks add no entry. This is R1 and
-R2 of LLP 0153 B13, a hand argument with an open every-size claim. B7 checks it in two parts. A TLAPS
-proof covers every size, over a shared transport module. A finite check
+R2 of LLP 0153 B13, with the every-size claim open. B7 records a
+historical TLAPS result on the shared transport module. A finite check
 shows that the live transport meets the premise of that proof.
 
 **The shared transport.** `FlightEntryTransport` has no `RECURSIVE`
@@ -499,9 +484,9 @@ read (alternate); a hint read that appends to `dec` (`Transport`).
 **What remains.**
 
 - The transport step premise is checked here at two finite profiles
-  of `FlightIteratorHintsFlush`. B9 proves it for every size on `Spec`
-  of the pinned core. The finite check stays as a regression check of
-  the live module.
+  of `FlightIteratorHintsFlush`. R-110 records those bounds. B9 records
+  a historical TLAPS result for the core `Spec`. The every-size live
+  transport claim remains open for Plan 9.
 - The compositions extend the live module, restrict its steps by
   `JobNext`, and add client steps that leave all core `vars` unchanged.
   The finite check does not use the composition constants.
@@ -518,9 +503,9 @@ Prose-only. No checker configuration names this rule.
 `pnpm check:proofs` checks it.
 
 B6 gives the producer invariant on each prefix of the live entry word.
-B7 gives that the decoded IDs are a prefix of the submitted IDs, for the
-count `n` of submitted entries. B8 joins the two. It also proves for
-every size that `n` is at most `NReg`.
+The historical B7–B8 checks concerned decoded IDs as a prefix of
+submitted entries, including the bound `n ≤ NReg`. Their every-size
+transfer is outside the current Plan 9 checked credit.
 
 **The join.** `Bridge` of `FlightSurplusDispatchBridgeProof`: assume
 `LiveRowConsts` of B6, `TOK(s, n)` of B7 for some `s` and `n`, and
@@ -549,7 +534,8 @@ assumption are also pinned. A changed pin stops the run before any
 proof. So `Init`, `Next` and `Spec` of the core have the text of the
 live module.
 
-**The submitted bound.** `FlightSubmittedBoundProof` proves, for every
+**Historical submitted-bound theorem.** `FlightSubmittedBoundProof` was
+checked for every
 constant that meets `RegHyp`:
 
 - `BoundAlways`: `Spec => []QInv`. `RegHyp` is the first assumption of
@@ -614,14 +600,16 @@ the edited text.
 - The core covers `Spec`, not `FairSpec`.
 - No source transfer, no Q62 qualified pass and no Q60 cutoff.
 
-### B9: Every live state is a transport state with the live count
+### B9: Historical check of the live-count transport relation
+
+<a id="b9-every-live-state-is-a-transport-state-with-the-live-count"></a>
 
 Prose-only. No checker configuration names this rule.
 `pnpm check:proofs` checks it.
 
-B7 proves the read order under the transport step premise, and checks
-that premise only at two finite profiles. B9 proves the premise for
-every size, on `Spec` of the core of B8.
+B7 and B9 record the historical TLAPS read-order and transport-step
+results for the core of B8. R-110 records the two finite transport
+profiles. The every-size extension remains open under Q69.
 
 **The live count.** `NSub` is the count of the live module
 `FlightEntryTransportLive`: `Len(RIds(wire \o sub))`. `RIds` is the
@@ -714,9 +702,10 @@ recursive split relation is needed for this projection.
 `DNext => [Next]_vars`. In the text composition the lifted job action
 implies `Next`. A surplus-client action leaves `dvars` unchanged, and
 stuttering on `zvars` also leaves `vars` unchanged. `TextCore` therefore
-proves `CSpec => Spec`. `TextBinding` applies the separately checked
-`LiveBinding`, giving the B7 transport premises on text `CSpec` for
-every size. No profile or text-only constant assumption is needed.
+was checked historically for `CSpec => Spec`. The historical
+`TextBinding` theorem applied `LiveBinding` to text `CSpec`. Its
+statement did not require a finite profile or text-only constant.
+The general live transfer remains open under Q69.
 
 `LiveDone` takes the live record/text assumption
 `NReg = QNReg /\ RPair = QRPair` as a hypothesis and derives

@@ -398,7 +398,7 @@ first missing premise.
   holder. The job of the first visit, the creator of `q`, the unit
   that records the dirty reference and P2 for the later holder can
   depend on the schedule. No certificate for these is given. B11
-  proves the case with the first home in the root row and the other
+  describes the case with the first home in the root row and the other
   positions in row 0 or in Promise rows (`MRQX`). B12 adds these to
   `MRQD` (`MRQXD`). B13 describes the case with positions in lists under
   the first-home guard G (`MRQXDE`). A first root-job position with a

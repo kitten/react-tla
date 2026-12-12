@@ -19,7 +19,7 @@ EXTENDS FlightIteratorHintsFlush, FlightYieldJobs
 ASSUME NRoot = 2
 Stream == 1
 ItemWidth(a) == IF IsRec(a) THEN P(a) + 1 ELSE 1
-\* The layout facts of the blocks are proved in FlightItemLayoutProof.
+\* R-109 records the configured block checks. The general layout instance remains open.
 Lay == INSTANCE FlightItemLayout WITH N <- NItems, Width <- ItemWidth
 EStart(a) == Lay!EStart(a)
 ELast(a) == IF a = NItems + 1 THEN EStart(a) ELSE EStart(a + 1) - 1

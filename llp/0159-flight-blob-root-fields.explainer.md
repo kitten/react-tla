@@ -2870,7 +2870,7 @@ first missing premise.
   `undefined`, B22 the special numbers at the value positions, and B23
   `NaN` and the infinities as Map keys and Set members.
 
-Hints and Q61 for `MRL` are proved in other LLPs. LLP 0156 B17 (`MRLH`)
+Other LLPs describe the hint and Q61 obligations for `MRL`. General composition remains open. LLP 0156 B17 (`MRLH`)
 reads the hint inventory of its B16 for `MRL`: the text pairs are the
 same in the runs with and without hints, and no hint row falls inside
 a pair. LLP 0161 B13 reads its B1–B11 for `MRL`, with the plain `$`

@@ -1182,7 +1182,7 @@ B12 forbids every hint under this request. LLP 0157 B8 and LLP 0158
 B9 use the same premise. So B12 and its extensions do not apply to a
 mixed input with hints, and B13 step 6 reads only the bridge of B2.
 This section relaxes the premise of B12 for one kind of call and
-proves the ledger bridge again for that kind. It is a source explanation for every finite number of fields, calls, items and Blob
+describes the proposed ledger bridge for that kind, including broader fields, calls, items and Blob
 windows. No model checks it.
 
 **The classes `MH`, `MXH` and `MBH`.** Let `B` be an input of the
@@ -6553,7 +6553,7 @@ per site and an actual stable primary render in the same replay.
 ## Boundary contract
 
 The covered class is B1, and the composed class is the mixed input
-`M` of the first item of B10. Its composition is proved for the
+`M` of the first item of B10. The proposed composition concerns the
 ledger-off profile of LLP 0134 and, by B12, for the pinned build with
 no authored ledger use. LLP 0157 widens it to successful repeatable
 `X` fields, and LLP 0158 to Blob leaves in iterator outcomes. B13

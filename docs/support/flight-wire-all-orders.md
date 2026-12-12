@@ -78,9 +78,8 @@ or ordinals at the abstract boundary:
    and result service. Neither EOF nor terminal receipt proves completion.
    No fairness claim is made for arbitrary native schedules.
 
-Together these prove equality for every pair of schedules admitted by a
-proved refinement to the same instance. They do not restrict S to such
-pairs. To extend to all of S, establish the producer correspondence and
+To compare two schedules, establish that both refine the same
+certificate instance. The full schedule set S can include other pairs. To extend to all of S, establish the producer correspondence and
 refinement for every member of S, or cover remaining pairs by other proofs
 or a justified finite reduction. Results for two fragments with different
 certificates do not establish agreement on their union.
@@ -116,7 +115,7 @@ For the linear extensions of one fixed finite partial order, one can
 move the first event of the target extension leftwards past incomparable
 events, then repeat on the remaining suffix. Predecessors of that target
 event must already be fixed, and a successor could not stand before it
-in a legal extension. This proves connectivity only for that schedule
+in a legal extension. This is a candidate connectivity argument for that schedule
 family. A convergence proof by this route still needs every swap to
 preserve both legality and observations in context, including remaining
 service, and a correspondence between compared words. There is no such
@@ -127,7 +126,9 @@ shared identity, or terminal roles. Bounds on cyclic fixture size,
 successor count or demand positions therefore remain regression coverage.
 No stabilization theorem for those dimensions is established.
 
-## Independent abstract obligation discharged
+## Independent byte and sequence obligations
+
+<a id="independent-abstract-obligation-discharged"></a>
 
 A byte observer can be composed with the sequence view at a disjoint
 interface. Fix an independently certified finite byte sequence B and
@@ -142,9 +143,10 @@ without equating boundaries (R-089).
 
 If each joint step projects to certified sequence steps and these byte
 observer steps or to stutters, the product of their prefix invariants
-holds by induction, for any legal interleaving and any sizes. Require
+is the proposed invariant for the joint schedule. Its general scope
+remains open. Require
 joint completion to include both local completion predicates. This
-proves the projected pair agrees, not the full model if it observes
+would establish agreement of the projected pair. The full comparison still needs to account for
 other state or cross-component identities. It does not assume independent
 scheduling. [LLP 0104](../../llp/0104-flight-byte-object-product.explainer.md)
 instantiates this product for one authored family on a single main
@@ -270,28 +272,17 @@ times and rules this pair a React bug at the pin, allowed as one
 counted FAIL. LLP 0138 B8 checks both complete schedules as abstract
 model runs. Larger fixed high-water marks and other authors stay open.
 
-### Arbitrary-finite rejecting X client law
+### Rejecting X client law and receipt
 
 [LLP 0139](../../llp/0139-flight-rejecting-x-induction.explainer.md)
-proves `OwedMatchesClient`, `Storage` and `ObservationLaw` of the
-LLP 0136 abstract model for every finite size, by induction over its
-producer, flush, receipt and call steps. Settled cells never change,
-so each serviced site, surplus and late reads included, has a fixed
-outcome. The law maps to the pinned controller indexing. It holds for
-every admissible abstract cut and proves no concrete reachability,
-no service and no Q60 reduction. It adds no gate result.
-
-### Complete receipt for rejecting X
-
-[LLP 0140](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
-proves complete receipt of the same abstract model for every finite
-size, under weak fairness of its producer, flush and dispatch steps,
-by a decreasing work measure. Reader calls are demand with no
-fairness. With LLP 0139, every issued call site settles and keeps its
-outcome. Without dispatch of a final empty owed item, which LLP 0136
-B5 leaves open, the rest of the word is still received and every
-issued site still settles. It proves no listener service, no concrete
-reachability and no Q60 reduction. It adds no gate result.
+describes the proposed controller law, including retained surplus
+and late reads. [R-108](rulings.md#r-108) records the two configured
+`FlightRejectingXInduction` checks. [LLP 0140](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
+explains the proposed receipt and settlement argument under service
+premises. [R-105](rulings.md#r-105) identifies the checked archived
+profiles. General receipt and settlement, dispatch of a final empty
+owed item, listener service and broader concrete reachability remain
+open.
 
 ### Observation service for iterator cells
 
@@ -338,12 +329,12 @@ includes the dispatch list. It adds no gate result.
 [LLP 0143](../../llp/0143-flight-iterator-hints.explainer.md) puts the
 same hint site beside one successful LLP 0126 async generator whose
 yields are strings and whose return is `undefined`. Each yield is a
-regular text header and content pair. It proves that the base input,
-with field `h` set to `null`, is an LLP 0126 certificate, that no hint
-byte falls inside a pair, and that the accepted word with its hint
-rows erased is the base word. The decoded observation, the iterator
-included, is that of the base input. This is a statement about words,
-not a replay of the same host writes. The hint priority needs the
+regular text header and content pair. In the proposed correspondence,
+setting field `h` to `null` gives the base input, the hint bytes stay
+outside the pairs, and erasing the hint rows recovers the base word.
+R-109 records the checked hint and re-split profiles. The general
+decoded-observation correspondence remains open.
+The hint priority needs the
 same premises as LLP 0142. Its B8 extends the loop refinement with
 pairs at bounded sizes. Hints while the stream is open and other
 yields stay open. It adds no gate result. Its B6 re-splits the client
@@ -440,12 +431,12 @@ that no item cell holds. The order in which that object and the record
 cell objects are made depends on the `then` attachments, not on the
 calls alone. It checks a refinement to a certificate model at fixed
 sizes, and a split consumer, with each call and its resolve handler as
-separate steps, against a split certificate. Its B12 proves the safety
-invariants of that certificate by induction at every admitted size. Its
-B13 proves by induction at every admitted size that the concrete split
-model refines that certificate. Its B14 proves the liveness of both
-split models under stated fairness, with full demand only at
-`Want = NItems + 1`. It adds no gate result.
+separate steps, against a split certificate. B12–B14 describe the
+proposed safety, refinement and liveness extensions. The fixed
+certificate and relation checks have the bounds in
+[R-109](rulings.md#r-109). Standalone liveness evidence is limited
+to the profiles listed in LLP 0153 B14. General liveness, including
+the full-demand case with `Want = NItems + 1`, remains open.
 
 [LLP 0154](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md)
 replaces that return with a long text string of LLP 0148. The done job
@@ -456,34 +447,21 @@ of LLP 0153 B12–B14 to the text return. Its finite completion checks
 run on the certificate only. It adds no gate result.
 
 [LLP 0155](../../llp/0155-flight-iterator-surplus-next.explainer.md)
-explains the proposed successful surplus law for LLPs 0150–0154.
-The every-size extension remains open:
-call `k` gets item `k`, the terminal at `M + 1` or done with
-`undefined`, in every order of rows, calls and attachments, and only
-the terminal reads the return writer. A surplus call at or after the
-latch of `C` always takes the fast path. Its B10 checks an abstract
-client model at fixed profiles. Its B11 composes that client with the
-producer models of LLPs 0151–0153 at fixed profiles with calls past
-`M + 1`, and checks a refinement to the B10 model. Its B12 adds the
-text writer of LLP 0154 and proves that refinement by hand induction,
-safety only, for every admitted profile of LLP 0153 with `p ≥ 1` and
-of LLP 0154. Its B13 proves the safety laws of the B10 model by hand
-induction for every size, and B12 carries them to those profiles only.
-Its B16 proves the same refinement for the compositions of LLPs 0151
-and 0152. The demand
-and split models stay bounded through `M + 1`. Its B14 maps the record
-and text compositions to the split certificate of LLP 0153 B11, safety
-only, for every admitted profile. Under four fairness obligations and
-a program of at least `M + 1` calls, it proves that the image reaches
-`STerminates` for every admitted profile. Its B15 proves, for the same
-compositions and every admitted profile, that a finite owed program of
-calls and `then` calls completes, surplus sites included, as settled
-model states and not as callback delivery. Its B16 carries B15 to the
-compositions of LLPs 0151 and 0152, with no split projection. It adds
-no gate result.
+explains the proposed successful surplus law for LLPs 0150–0154,
+including retained surplus and the post-close fast path. B10 checks
+the abstract client at fixed profiles. B11 and B12 check refinement
+at the selected producer and writer profiles. The two `SurplusInd`
+and `SafetyLaws` step checks have the bounds in
+[R-109](rulings.md#r-109). B12–B17 explain the proposed extensions
+to other profiles, including projection, transport progress and owed
+calls and attachments. Every-size refinement and completion remain
+open. The checked owed-program profiles and exact completed-program
+credit are identified in LLP 0155, including B18. This evidence gives
+no general callback-delivery or gate result.
 
 [LLP 0156](../../llp/0156-flight-multiple-iterator-fields.explainer.md)
-proves a root with two or more LLP 0126 single-shot iterator fields,
+describes the proposed correspondence for a root with two or more
+LLP 0126 single-shot iterator fields,
 with fresh disjoint outcomes and one reader per handle. The jobs of
 different handles read no identity-keyed state of each other. The
 shared counter gives fresh IDs in every job order, each stream task
@@ -497,14 +475,14 @@ input with no authored ledger use: an inductive invariant shows that
 the flag adds no ID, pending unit, row, wait or service dependency.
 Hints, `X` (until LLP 0157), rejection, aliases across iterator outcomes, authored
 ledger use and the excluded lanes stay open. Its `FlightMultiHandle`
-model is a finite regression. It adds no gate result.
+model checks fixed profiles. The wider source correspondence remains open.
 
 [LLP 0157](../../llp/0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 adds successful repeatable `X` fields, each with any finite number of
 readers, to that mixed root beside another admitted successful field.
 The iterable is the handle key, and readers reach no server state. Each
 `X` handle has one slot array and each reader its own cursor. Every
-call settles with the outcome at its ordinal, and readers share the
+call is intended to settle with the outcome at its ordinal, and readers share the
 designated cells. Surplus cells are shared only when reserved before
 `C`, so a call after `C` can read a retained cell. Wrapper and chunk
 identity stay outside the observation by LLP 0126 B1, and the LLP
@@ -515,8 +493,8 @@ fill, cell `w` is already written and `w` is not yet incremented, so the
 pending clause of the open lemma holds only at step boundaries, while
 the site law holds also inside callbacks. Its B12 describes how the argument
 does not use the other field, and gives the corollary for one `X` as
-the only root field, with any finite number of readers, in both ledger
-profiles.
+the only root field in both ledger profiles. Wider reader counts are open
+beyond the finite checks identified in R-105.
 
 [LLP 0158](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md)
 adds benign public Blob leaves to the outcomes of the single-shot and
@@ -603,47 +581,19 @@ resolve function can make it with no call. Only listed order facts
 hold. It has no model and adds no gate result.
 
 [LLP 0161](../../llp/0161-flight-chunk-callback-delivery.explainer.md)
-gives the same delivery for the root chunk, the Promise chunks and the
-list and Blob chunks of LLP 0159, for `MRF` with the admitted base
-same-row aliases of LLPs 0107 and 0117. The root and each `$@` chunk
-are exposed. A list or Blob chunk is internal-only and holds only
-references. An array holds program functions and references together
-only on a chunk that the base input exposes and that another row
-waits on; this is proved if it occurs, not shown to occur. A wake can
-initialize further chunks in the same synchronous step, depth first in
-array order. The self references of same-row aliases are patched in
-the completion of their own parse, before the chunk is initialized. Each
-registration with a resolve function gets exactly one call with the
-value of its chunk, and each reference one fulfillment. Eager and
-deferred grants are inside row dispatches, before EOF. Only listed
-order facts hold. It has no model and adds no gate result.
+describes the proposed delivery correspondence for root, Promise,
+list and Blob chunks of the admitted mixed root. It distinguishes
+exposed chunks from internal dependencies and explains the same-row
+patch and wake cases. The general delivery and ordering claims
+remain open beyond separately checked registration profiles.
 
 [LLP 0162](../../llp/0162-flight-final-tree-lift.explainer.md)
-lifts completed decoded equality to the final tree under Q61 for one
-class: inputs of `MRF` of LLP 0159 B19 over the bases of LLPs
-0156–0158, `MX1` included, a fixed call program in the root callback,
-and positional boundary renderers on the pinned production DOM client.
-React's reads of a chunk are stutters, and Flight delivers each React
-registration once with the value of its chunk. React work runs only in
-jobs, never inside a Flight client step, under the host
-run-to-completion premise. The schedule-dependent React registrations
-change neither the program calls, their outcomes nor the decoded
-values, whatever step parses each chunk. `MX1`, also as the `MB1`
-input with an `X` field and no Blob leaf, is in the class by the
-delivery corollary of LLP 0160 B11. Settled
-values do not change, under the premise that the traced client write sites are
-complete. The surplus wrapper shapes agree on `done` and `value`. The
-per-boundary commit argument of LLP 0111 B5 holds for each boundary
-and host parent. React service and the absence of React writes to a
-chunk stay premises. Its B11 proves the same lift directly for the
-hint-free standalone roots of LLPs 0150–0154 with one reader: root
-acquisition and delivery from the pinned client, site delivery from
-LLP 0160 and completed equality from the family source explanations, with
-completion as a premise. It proves that a hint row runs no React
-render, commit or scheduling inside a client step, touches no chunk
-and writes outside the container, under host premises for the React
-DOM dispatcher, and so lifts the input with admitted hints of those
-families for the container. It has no model and adds no gate result.
+describes the candidate Q61 lift for positional boundary renderers.
+It identifies the delivery, read, retry and commit conditions and
+the extra premises for dispatcher hints. R-088 and R-095 record
+their exact quiescent-render and serviced submission bounds. R-105
+retains the open rejecting composition. The general lift remains
+open and the B30–B46 read-syntax extensions stay frozen.
 
 ### Round-wide obligation ledger
 

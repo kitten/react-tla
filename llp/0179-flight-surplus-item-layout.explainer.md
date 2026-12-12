@@ -6,21 +6,16 @@
 
 ## Intent and status
 
-[LLP 0178](0178-flight-surplus-producer-word.explainer.md) B5 maps the
-producer compositions onto an abstract producer by hand. The map needs a
-layout fact: the item entries split into the blocks of the items in
-order. LLP 0178 B6 records that the prover of tla-ts 0.0.10 could not
-load the live `EStart`, because it was a `RECURSIVE` operator.
+The live producers obtain `EStart` from `FlightItemLayout`, which
+defines the shared recurrence. B2 records a historical TLAPS run on
+that recurrence. It carries no every-size Plan 9 credit under Q69.
+B3 explains the proposed instance step.
 
-This LLP gives the layout part of that map. The live producers now take
-`EStart` from one shared module, `FlightItemLayout`, which defines it as
-a recursive function (B1). A TLAPS proof on that same module proves the
-layout for every number of items and every width of at least one entry
-(B2). B3 gives the instance step to the live producers. B4 gives the
-mutants. B5 records the Q60 review. B6 gives the limits.
-
-The rest of the LLP 0178 B5 map stays open. That includes the row of each
-entry, `DefId`, `WordNext` and the read order.
+[R-109](../docs/support/rulings.md#r-109) records the fixed
+`FlightPublicationBlocks` checks, including `BlocksInOrder`, and
+the fixed return-demand refinements. The every-size layout instance,
+the remaining live-to-abstract mapping, and the pinned-source
+correspondence remain open.
 
 ## Behaviour
 
@@ -55,12 +50,14 @@ only outside `1 .. NItems + 1`, where the old operator returned `3` for
 the result of `ItemOf`, which is in the same range. The configured models
 and mutants that load these modules pass unchanged (Verification).
 
-### B2: The layout holds for every size
+### B2: Historical TLAPS layout check
+
+<a id="b2-the-layout-holds-for-every-size"></a>
 
 Prose-only. No checker configuration names this rule.
 `pnpm check:proofs` checks it.
 
-**Claim.** `Layout` of `FlightItemLayoutProof`: assume `LayoutConsts`,
+**Historical theorem.** `Layout` of `FlightItemLayoutProof`: assume `LayoutConsts`,
 which is `N \in Nat` and `Width(a) \in Nat /\ Width(a) >= 1` for each
 `a \in 1 .. N`. Then `LayoutLaws` holds:
 
@@ -108,8 +105,9 @@ The pinned prover does not check this step. `FlightYieldJobs` declares
 the `RECURSIVE` operator `PBefore`, so the port cannot load it (LLP 0178
 B6). A probe on 2026-12-10 gave the same load failure on tla-ts 0.0.20.
 
-With B2, this step gives these facts for `FlightReturnDemand` and
-`FlightRecordReturnDemand`, for every size:
+The proposed instance would carry these facts into
+`FlightReturnDemand` and `FlightRecordReturnDemand`. R-109 records
+fixed importing checks. The general instance remains open:
 
 - the entries `3 .. EStart(NItems + 1) - 1` split into the blocks of
   items `1 .. NItems`, in order and without overlap;
@@ -146,8 +144,8 @@ A failed proof shows only that the proof uses the edited text.
 
 Prose-only.
 
-**No cutoff is needed for B2.** The proof holds for every `N` and every
-width. It claims no bound and needs none.
+**Cutoff status.** B2 records historical TLAPS evidence. A Q60
+cutoff for model checking the live layout at every size remains open.
 
 **What an item-removing projection cannot keep.** A finite check of the
 live layout would need a projection that removes items. Such a projection
@@ -173,10 +171,10 @@ of each entry.
 
 Prose-only.
 
-**Carried.** The block partition, the order of the blocks, the block
-widths and `ItemOf` of the live `FlightReturnDemand` and
-`FlightRecordReturnDemand`, for every size, under the hand step of B3.
-The `EStart` recurrence of `FlightPublicationBlocks`.
+**Open transfer.** The proposed instance would carry the partition,
+block order, block widths and `ItemOf` into the live return models
+and the `EStart` recurrence into `FlightPublicationBlocks`.
+R-109 covers the configured profiles. The general instance remains open.
 
 **Not claimed.**
 

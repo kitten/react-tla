@@ -2,9 +2,9 @@
 \* LLP 0176 B7: the chunks of a regular entry, the client read step and the
 \* transport steps of the iterator transport. FlightIteratorHintsFlush has
 \* the same text of Chunks, Lead and the body of Read, which
-\* scripts/check-proofs.mjs pins. FlightEntryTransportProof proves the read
-\* order over the framing predicates below. No operator is RECURSIVE, so the
-\* pinned prover loads this module.
+\* scripts/check-proofs.mjs pins. FlightEntryTransportProof records a historical
+\* TLAPS result. Current credit is Transport and TransportSteps on the two
+\* FlightEntryTransportLive profiles in R-110.
 EXTENDS Naturals, Sequences
 
 CONSTANT RPair \* regular entries that are header and content pairs

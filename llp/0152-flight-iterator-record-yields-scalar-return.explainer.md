@@ -651,7 +651,8 @@ its `Y` row, or one `V` row), then the return block `W` and `C`.
 A4 replaces A4 of LLP 0153 B12, which is about `wrefs`. This word has
 no return definition, so A2 has no `xch` part.
 
-**Word lemmas.** By induction on `a`, for every admitted profile:
+**Proposed word lemmas.** The prose induction considers the following
+equalities. Its every-size extension remains open:
 
 - W1: the IDs of the item pairs are `2, …, 1 + PTotal`, in push order,
   each once. `W` is the only row at `U = 2 + PTotal = MaxId + 1`.

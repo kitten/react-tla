@@ -20,7 +20,7 @@ ASSUME Want \in 0 .. NItems + 1
 ASSUME NRoot = 2
 Stream == 1
 ItemWidth(a) == IF IsRec(a) THEN P(a) + 1 ELSE 1
-\* The layout facts of the blocks are proved in FlightItemLayoutProof.
+\* R-109 records the configured RetRefines check. The general layout instance remains open.
 Lay == INSTANCE FlightItemLayout WITH N <- NItems, Width <- ItemWidth
 EStart(a) == Lay!EStart(a)
 ELast(a) == Lay!ELast(a)

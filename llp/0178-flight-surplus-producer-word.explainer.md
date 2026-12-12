@@ -6,25 +6,15 @@
 
 ## Intent and status
 
-[LLP 0176](0176-flight-surplus-client-refinement.explainer.md) B2
-proves that `FlightSurplusClient` refines `FlightSurplusNext` under `SN`
-for every dispatched word that meets `WordNext`. LLP 0176 B5 leaves
-open a link from a producer to that premise.
+This LLP records the historical TLAPS check of an abstract job producer
+with idle dispatch in push order and its relation to the client of
+LLP 0176. B5 explains a candidate mapping from live producer models.
+The historical check did not load those models, and it gives no
+every-size Plan 9 credit under Q69.
 
-This LLP gives one part of that link. It states one abstract job
-producer for all four writer kinds (B1). For every constant that meets
-`SurplusConsts` and every writer reference pair that meets
-`WriterConsts`, the producer, with idle dispatch in push order, refines
-`CSpec` of LLP 0176 and so `Spec` of `FlightSurplusNext` under `SN`
-(B2). B3 gives the mutants. B4 records the Q60 review. B5 maps the
-producer compositions of
-[LLP 0155](0155-flight-iterator-surplus-next.explainer.md) B11 and B12
-onto the abstract producer, by hand. B6 isolates why that map is not
-checked with the pinned prover. B7 gives the limits.
-
-The result is a checked proof about abstract models. No live producer
-model is loaded by the proof. The link from the live producer models
-to the abstract producer stays open.
+The finite `SurplusRefines` checks of LLP 0155 B11–B12 apply to their
+fixed profiles. The general live-to-abstract mapping, read order and
+transport assumptions remain open.
 
 ## Behaviour
 
@@ -125,9 +115,8 @@ Prose-only.
 
 **The abstract step.** `WordNext` reads the prefix only through the
 item count, the presence of `W` and `C`, and the references of `W`. The
-proof of B2 summarizes the prefix by exactly these values and is
-checked for every size. So no cutoff is needed for B2, and none is
-claimed.
+historical TLAPS argument in B2 summarized the prefix by those values.
+No Q60 cutoff is claimed. The every-size model-checking claim remains open.
 
 **The live layout.** No justified finite bound was found for the map
 of B5. At entry `k` of item `a`, the step needs the count of item rows
@@ -181,9 +170,9 @@ The map needs two facts that are not checked for every size:
 - **Read order.** `dec` is `1 .. Len(dec)`: the decoder reads the
   entries in push order, each once, and hint chunks add no entry. This
   is the relation R1 and R2 of LLP 0153 B13, carried by LLP 0155 B12
-  and B16. It is a hand argument with bounded checks. The every-size extension remains open. LLP 0176 B7 proves
-  it for every size over the shared transport, if each live step is a
-  transport step. That premise is checked only at finite profiles.
+  and B16. It is a hand argument with bounded checks. The every-size extension remains open. LLP 0176 B7 records the
+  historical result under a transport-step premise. R-110 records
+  the finite configurations that check the premise.
 
 The bounded checks of LLP 0155 B11 and B12 check `SurplusRefines` at
 their fixed profiles. They do not check the map for every size.
@@ -262,13 +251,10 @@ here.
 
 Prose-only.
 
-**Carried.** For every `M`, `Recs`, writer kind, call bound and writer
-reference pair that meet the hypotheses, the abstract producer gives a
-word that meets `WordNext` at each dispatch. The proof keeps item order
-and the job ordinal, the exact `V` and `Y` placement, `W` before `C`,
-the writer references and idle dispatch. With LLP 0176 B5, the B13
-laws of LLP 0155 hold on the image under the same hand instantiation
-step.
+**Historical scope.** The abstract result concerned `WordNext`, item
+order, job ordinals, exact writer rows and idle dispatch. Applying
+the LLP 0176 image laws also needs the proposed instantiation. No
+Q69 credit follows for the general producer or that instantiation.
 
 **Not claimed.**
 

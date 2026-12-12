@@ -139,3 +139,52 @@ proofs concern historical checker results or open obligations.
 - [FlightSurplusWordRelation.tla](../../tree/l4/flight-wire/FlightSurplusWordRelation.tla)
 
 </details>
+
+## Every-size credit follow-up
+
+The support narratives and LLP bodies now identify the remaining
+general refinement, transport and liveness claims as open. Historical
+TLAPS results remain recorded separately. R-110 rules the two
+`FlightEntryTransportLive` checks. Both configurations and all four
+named controls passed on Everystate 0.4.7. Reference and pairing checks
+also passed. All six TLA edits are comment-only.
+
+The multiline search covered proof verbs near `for every`, `at every`,
+`by hand` and `in prose`, along with `holds by induction`,
+`no cutoff is needed` and `uses no finite check as a premise`.
+The remaining matches were search examples, historical proof files or
+open obligations. None assigns the current every-size guarantee to
+prose or TLAPS.
+
+<details>
+<summary>Files changed in this follow-up</summary>
+
+- [flight-wire-all-orders.md](flight-wire-all-orders.md)
+- [flight-wire-coverage-matrix.md](flight-wire-coverage-matrix.md)
+- [flight-wire-round-3-burndown.md](flight-wire-round-3-burndown.md)
+- [rulings.md](rulings.md)
+- [0108-flight-lifecycle.explainer.md](../../llp/0108-flight-lifecycle.explainer.md)
+- [0143-flight-iterator-hints.explainer.md](../../llp/0143-flight-iterator-hints.explainer.md)
+- [0151-flight-iterator-record-yields.explainer.md](../../llp/0151-flight-iterator-record-yields.explainer.md)
+- [0152-flight-iterator-record-yields-scalar-return.explainer.md](../../llp/0152-flight-iterator-record-yields-scalar-return.explainer.md)
+- [0153-flight-iterator-record-yields-record-return.explainer.md](../../llp/0153-flight-iterator-record-yields-record-return.explainer.md)
+- [0155-flight-iterator-surplus-next.explainer.md](../../llp/0155-flight-iterator-surplus-next.explainer.md)
+- [0156-flight-multiple-iterator-fields.explainer.md](../../llp/0156-flight-multiple-iterator-fields.explainer.md)
+- [0158-flight-blob-leaves-mixed-root.explainer.md](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md)
+- [0159-flight-blob-root-fields.explainer.md](../../llp/0159-flight-blob-root-fields.explainer.md)
+- [0161-flight-chunk-callback-delivery.explainer.md](../../llp/0161-flight-chunk-callback-delivery.explainer.md)
+- [0162-flight-final-tree-lift.explainer.md](../../llp/0162-flight-final-tree-lift.explainer.md)
+- [0163-flight-stream-ready-successors.explainer.md](../../llp/0163-flight-stream-ready-successors.explainer.md)
+- [0164-flight-same-holder-shared-promise.explainer.md](../../llp/0164-flight-same-holder-shared-promise.explainer.md)
+- [0176-flight-surplus-client-refinement.explainer.md](../../llp/0176-flight-surplus-client-refinement.explainer.md)
+- [0178-flight-surplus-producer-word.explainer.md](../../llp/0178-flight-surplus-producer-word.explainer.md)
+- [0179-flight-surplus-item-layout.explainer.md](../../llp/0179-flight-surplus-item-layout.explainer.md)
+- [FlightEntryTransport.tla](../../tree/l4/flight-wire/FlightEntryTransport.tla)
+- [FlightItemLayout.tla](../../tree/l4/flight-wire/FlightItemLayout.tla)
+- [FlightPublicationBlocks.tla](../../tree/l4/flight-wire/FlightPublicationBlocks.tla)
+- [FlightRecordReturnDemand.tla](../../tree/l4/flight-wire/FlightRecordReturnDemand.tla)
+- [FlightReturnDemand.tla](../../tree/l4/flight-wire/FlightReturnDemand.tla)
+- [FlightSurplusEntryRows.tla](../../tree/l4/flight-wire/FlightSurplusEntryRows.tla)
+- [flight-plan-9-post-completion.md](flight-plan-9-post-completion.md)
+
+</details>

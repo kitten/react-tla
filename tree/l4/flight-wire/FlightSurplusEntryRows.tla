@@ -2,7 +2,7 @@
 \* LLP 0176 B6: the entry layout, the definition IDs and the certificate row
 \* of each entry of a surplus producer with a return, over its constants.
 \* FlightRecordReturnDemand takes its layout, IDs and CRow from here.
-\* FlightSurplusLiveRowProof proves that EntryRow is the entry row map of
+\* FlightSurplusLiveRowProof records the historical TLAPS link from EntryRow to the row map of
 \* FlightSurplusLayoutWordProof. No operator is RECURSIVE, so the pinned
 \* prover loads this module.
 EXTENDS Naturals, FiniteSets

@@ -226,10 +226,11 @@ and 76 iterator cells remain open, with two exact counted FAILs.
 
 ### Independent surplus-client induction
 
-LLP 0155 B13 now has a checked TLAPS proof on the live surplus client
-using the pinned tla-ts checker. It proves the ten B10 safety laws
-for every admitted constant, with 1,236 proved obligations and ten
-proof mutants backed by finite law violations. Audited in `090fbe4`.
+LLP 0155 B13 records a historical TLAPS check of the ten B10 safety
+laws over the admitted constants. The audit at `090fbe4` recorded
+1,236 checked obligations and ten proof mutants backed by finite law
+violations. Under Q69, current credit is limited to the finite model
+checks, including the R-109 step profiles.
 The runner checks the goal, law list and local dependency assumptions;
 an injected assumption in the live dependency is rejected. No Q60
 cutoff for the surplus laws is established. The source refinement

@@ -28,8 +28,8 @@ ASSUME NRoot = 2
 Stream == 1
 U == 2 + PTotal
 \* The layout, the definition IDs and the certificate rows are those of
-\* FlightSurplusEntryRows (LLP 0176 B6). FlightItemLayoutProof proves the
-\* layout facts.
+\* FlightSurplusEntryRows (LLP 0176 B6). R-109 records fixed QRefines and
+\* readiness checks. The every-size layout instance remains open.
 ER == INSTANCE FlightSurplusEntryRows WITH
         M <- NItems, Recs <- {a \in 1 .. NItems : IsRec(a)},
         Ret <- IF RetText THEN "text" ELSE "ref", PW <- P, RetP <- RetP, U <- U,

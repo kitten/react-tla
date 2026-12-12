@@ -425,7 +425,8 @@ runs after the enqueues that precede it, and the cascade enqueues
 `C` was dispatched. After the cascade, nothing is owed. The tail is the
 INITIALIZED head if `k = 0` and not closed, and null otherwise.
 
-Each case keeps B4, so B4 holds by induction over any finite word.
+These cases motivate the B4 invariant. The every-word extension
+remains open beyond the finite evidence in B8.
 Every enqueue appends `v(e+1)`, so B5 holds. Close runs only with
 `e = d = n`.
 

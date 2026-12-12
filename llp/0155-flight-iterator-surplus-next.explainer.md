@@ -28,33 +28,22 @@ leave calls past the terminal ordinal `M + 1` open.
 
 This LLP describes one reusable law for those five families from the
 pinned client source at React
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. It is a source explanation for every finite program and every finite `M`, under the
-premises of B1. It adds no fixture, probe or ruling. B10 adds one
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The source explanation motivates the outcome law under B1.
+The extension to arbitrary finite programs and `M` remains open. B10 adds one
 bounded abstract model of the controller and its reader as finite
 evidence. B11 composes a client over the dispatched rows with the
 producer models of LLPs 0151, 0152 and 0153, and checks a refinement
 to the B10 model with calls past `M + 1`. B12 adds the text writer of
-LLP 0154 as its own writer kind and composition, and explains the proposed induction from the record and text
-compositions to the B10 model. The refinement at every size remains open. B13 describes the
-safety laws of the B10 model by checked induction for every size, and
-carries them through that refinement to the record compositions with
-`p ≥ 1` and the text compositions. The demand and split models of
-LLPs 0151 and 0153 stay bounded through `M + 1` (B9). B14 projects the
-record and text compositions onto the split certificate of LLP 0153
-B11, which has no call past `M + 1`. The safety refinement for every admitted profile remains open. Under four fairness obligations
-and a program of at least `M + 1` calls, its image reaches
-`STerminates` of LLP 0153 B11 for every admitted profile, by hand
-explanation. B15 describes the open claim for the same compositions and every admitted
-profile, that a finite owed program of calls and attachments completes,
-surplus calls and their sites included, under per-obligation fairness.
-It claims no callback delivery. B16 describes row dispatch safety,
-transport progress and the same owed completion for the yield and
-plain-writer compositions of B11, for every admitted profile, with no
-split projection. B17 projects the plain-writer composition onto the
-split certificate of LLP 0152 B11, as B14 does for the record and text
-compositions: a safety refinement for every admitted profile and, under
-the four obligations of B14 and at least `M + 1` calls, `STerminates`
-of LLP 0152 B11 on the image, by prose argument.
+LLP 0154 as its own writer kind and composition. It explains the
+proposed induction from the record and text compositions to B10.
+B13 records historical TLAPS work and two finite step profiles.
+Current credit for `SurplusInd` and `SafetyLaws` is limited to the
+[R-109](../docs/support/rulings.md#r-109) configurations. B14–B17
+describe the candidate split mappings, liveness on their images and
+owed-call service. B14 and B17 discuss demand through at least
+`M + 1` calls. B15 and B16 discuss settled model sites, including
+surplus. The every-size safety, refinement and liveness claims remain
+open. B18 rules the exact completed-program bounds.
 
 B1 fixes the families and the premises. B2 gives the index equations
 while the controller is open. B3 gives the terminal at `M + 1` and the
@@ -586,8 +575,9 @@ its initialization (`WakeReady`). **Call between close steps**: `next`
 is enabled outside a wake while the loop is still owed
 (`CloseMicrostep`).
 
-**Limits.** These are checks of finite profiles, not a Q60 bound. B13
-proves the laws, without `ExcludeWitness`, for every size of the model.
+**Limits.** B10 checks finite profiles. B13 records historical TLAPS
+evidence and the separate finite step checks in R-109. Under Q69 the
+every-size laws remain open.
 The model is a new abstract model. Its rows are an assumed
 word; B11 derives that word from producer steps at fixed profiles. No
 refinement links the bounded clients of `FlightYieldDemand` or of the
@@ -2400,26 +2390,14 @@ terminal, callback, fairness or composition claim.
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
 and listeners. P7 for path N. P8 for the observation equality. At the
 finite profiles of B11 and B12, the row word of P1 comes from the
-producer model steps and is checked, not assumed. For every admitted
-profile of the record compositions with `p ≥ 1` and of the text
-compositions, B12 derives it by induction from R1 and R2 of LLP 0153
-B13, and B13 gives the safety laws of B10 on it. Both are prose arguments
-about models, safety only. B14 maps those compositions to the split
-certificate of LLP 0153 B11 for every such profile. Under the four
-obligations of B14 and `Calls ≥ NItems + 1`, the image reaches
-`STerminates`. That is a prose argument of completion on the image only.
-B15 gives, under the transport and controller obligations of B14 and
-an obligation for each owed call and `then`, that a finite owed
-program completes on the compositions, with each owed site settled.
-That is a prose argument of model states, not of callback delivery. B16
-gives the row word, transport progress and the same owed completion
-for the yield and plain-writer compositions, by prose argument. B17 maps
-the plain-writer composition to the split certificate of LLP 0152 B11
-for every admitted profile, and under the four obligations of B14 and
-`Calls ≥ NItems + 1` its image reaches `STerminates`. That is a hand
-explanation of completion on the image only. The general claim remains open.
+producer model and is checked. B12–B17 describe candidate extensions
+to other writer and demand profiles, including stability, the
+split-certificate mapping, image completion and owed-site service.
+R-109 records the two finite step profiles. B18 records the ruled
+completed programs. General safety transfer, progress and callback
+delivery remain open.
 
-**Guarantee.** Call `k` of the single reader gets item `k` for
+**Outcome rule at the checked profiles.** Call `k` of the single reader gets item `k` for
 `k ≤ M`, the terminal for `k = M + 1`, and done with `undefined` for
 `k ≥ M + 2`, in every order of rows, calls and attachments. A surplus
 call before the latch gets its reserved extra, and a surplus call at
@@ -2480,7 +2458,7 @@ of LLPs 0151, 0152 and 0153 and refine to `FlightSurplusNext`.
 LLP 0154. `FlightSurplusRecordRelation` states the relation of the
 induction of B12. `FlightSurplusNextInduction` (B13) states the
 strengthened invariant of the B10 laws and checks one step from it at
-two small profiles. `FlightSurplusNextProof` (B13) proves the B10 laws
+two small profiles. The historical `FlightSurplusNextProof` run (B13) checked the B10 laws
 on `FlightSurplusNext` for every admitted constant with TLAPS. The demand and split models of LLPs 0151 and 0153
 stay bounded through `M + 1` (B9), and no refinement links their
 clients to `FlightSurplusNext`. `FlightSurplusSplitProjection` (B14)

@@ -3,7 +3,8 @@
 \* a of 1 .. N takes Width(a) entries, EStart(a) .. ELast(a); item 1 starts
 \* at entry 3, after the start and root model rows. FlightPublicationBlocks,
 \* FlightReturnDemand and FlightSurplusEntryRows instance it with the item
-\* count and widths. FlightItemLayoutProof proves the layout for every N.
+\* count and widths. R-109 records fixed importing checks. The historical
+\* TLAPS result in FlightItemLayoutProof carries no broader Plan 9 credit.
 EXTENDS Naturals
 
 CONSTANTS

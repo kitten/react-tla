@@ -1353,3 +1353,20 @@ The LLP derivations explain the candidate extensions to other block
 lengths, words, return profiles and demand programs. Those every-size
 claims stay open. This ruling gives no Q60 cutoff, no new runtime or
 callback correspondence and no Q62 pass.
+
+## R-110
+
+Plan 9 round 3, Q69. FINITE ENTRY TRANSPORT CHECKS. Credit
+`Transport` and `TransportSteps` in
+[FlightEntryTransportLive.cfg](../../tree/l4/flight-wire/FlightEntryTransportLive.cfg)
+and its [alternate](../../tree/l4/flight-wire/FlightEntryTransportLive.alt.cfg).
+The first profile admits four hint calls and five regular entries under
+pressure. The alternate uses three calls, four entries, direct rows,
+an accepting writable and a generator gap of two. Everystate 0.4.7
+exhausted 795 and 145 distinct states respectively.
+
+This ruling covers the transport predicates on those live model
+profiles. The general layout instance, read-order transfer to other
+profiles and source correspondence remain open. LLPs 0176, 0178 and
+0179 preserve historical TLAPS evidence without extending this bound.
+Q62 remains unmet.

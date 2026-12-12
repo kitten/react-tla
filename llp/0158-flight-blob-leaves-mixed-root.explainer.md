@@ -3469,7 +3469,7 @@ conditions:
    getter of `%Symbol.prototype%` are unmodified. On the client
    `Symbol.for` and string `slice` are unmodified.
 4. **Bases.** Three runs are inputs of classes that are already
-   proved:
+   described above:
    - **(a) The Blob run.** With each new Date and each new symbol
      replaced by `null` at its own slot, the input is an input of
      `MBT` or `MB1+T` with the same fields, reader counts, Blob leaves,
@@ -3947,7 +3947,7 @@ Promise `pj`, under these conditions:
    `g1`, every `pi`, every node of the ordinary part, every node of
    every `Ti` with `i ≠ j`, every outcome node, every outcome Date,
    every Blob leaf and every window view of B1 item 5.
-5. **Bases.** Two runs are inputs of classes that are already proved:
+5. **Bases.** Two runs are inputs of classes covered by the preceding source description:
    - **(a) The `MB1+T` run.** With each `pj` replaced by `null` at
      `ej`, the input is an input of `MB1+T` of B20 with the same
      ordinary part, reader count, Blob leaves, windows, outcome Dates,
@@ -4515,7 +4515,7 @@ Promise `pj`, under these conditions:
    field kinds, readers and call programs of base item 1, the
    placements of base item 3 and the Date placements and premises of
    input items 1–2. No outcome holds a Promise.
-4. **Bases.** Two runs are inputs of classes that are already proved:
+4. **Bases.** Two runs are inputs of classes covered by the preceding source description:
    - **(a) The `MBT` run.** With each `pj` replaced by `null` at `ej`,
      the input is an input of `MBT` of B19 with the same fields, reader
      counts, Blob leaves, windows, outcome Dates, outcomes and call
@@ -4925,7 +4925,7 @@ additions:
 3. **Handles.** The guards of B19 or B20 hold for each handle,
    unchanged. No outcome holds a Promise or a symbol.
 4. **Bases.** Three projections are inputs of classes that are
-   already proved:
+   described above:
    - **(a) The Promise projection.** With each `pj` replaced by `null`
      at `ej`, the input is an input of `MBSDT` or `MB1+SDT` of B21
      with the same fields, reader counts, ordinary Dates, symbols, Blob
@@ -5378,7 +5378,7 @@ added, and item 3 below replaces input item 5 of B22:
    ordinary part, every outcome node, every outcome Date, every Blob
    leaf and every window view of B1 item 5.
 3. **Bases.** Two projections are inputs of classes that are already
-   proved:
+   described above:
    - **(a) The result-Date projection.** With each result Date replaced
      by `null` at its own slot, the input is an input of `MB1+TP` of
      B22 with the same ordinary part, Promise fields, reader count,
@@ -5694,7 +5694,7 @@ identity of the three kinds of client Date.
    disjoint from every result Date. An ordinary Date is not in a result
    (B24 input item 1).
 3. **Bases.** These projections are inputs of classes that are already
-   proved:
+   described above:
    - **`MBTPD`.** (a) With each result Date replaced by `null`, an
      input of `MBTP` of B23. (b) With each Blob leaf replaced by
      `null`, an input of `MET` of LLP 0156 B37 when `x = 0`, and of
@@ -5874,7 +5874,7 @@ added, and item 3 below replaces input item 5 of B22:
    B22 state. No result holds a Date. So `MB1+TPS` has no root symbol,
    no ordinary Date and no result Date.
 4. **Bases.** Two projections are inputs of classes that are already
-   proved:
+   described above:
    - **(a) The symbol projection.** With each result symbol replaced by
      `null` at its own slot, the input is an input of `MB1+TP` of B22
      with the same ordinary part, Promise fields, reader count, Blob
@@ -6516,7 +6516,7 @@ of B22:
    item 2 of B20, B22). So `MB1+TPDS` has no root symbol and no
    ordinary Date.
 4. **Bases.** Three projections are inputs of classes that are already
-   proved:
+   described above:
    - **(a) The Date projection.** With each result Date replaced by
      `null` at its own slot, the input is an input of `MB1+TPS` of B27
      with the same ordinary part, Promise fields, result symbols, reader
@@ -6996,7 +6996,7 @@ chunk 0.
    B25, read for every handle as in B26 input item 1. So `MBTPDS` has
    no root symbol and no ordinary Date.
 3. **Bases.** These projections are inputs of classes that are already
-   proved:
+   described above:
    - **`MBTPS`.** (a) With each result symbol replaced by `null` at its
      own slot, an input of `MBTP` of B23 with the same fields, reader
      counts, ordinary part, Promise fields, Blob leaves, windows,
@@ -8126,7 +8126,7 @@ replace input items 3–5 of B22:
    Blob leaf and every window view of B1 item 5. Two `Dj` can have
    equal time values.
 3. **Bases.** Two projections are inputs of classes that are already
-   proved:
+   described above:
    - **(a) The Promise projection.** With each `pj` replaced by `null`
      at `ej`, the input is an input of `MB1+T` of B20 with the same
      ordinary part, reader count, Blob leaves, windows, outcome Dates,
@@ -8601,7 +8601,7 @@ replace input items 3–5 of B22:
    `description` getter of `%Symbol.prototype%` are unmodified. On the
    client `Symbol.for` and string `slice` are unmodified.
 3. **Bases.** Two projections are inputs of classes that are already
-   proved:
+   described above:
    - **(a) The Promise projection.** With each `pj` replaced by `null`
      at `ej`, the input is an input of `MB1+T` of B20 with the same
      ordinary part, reader count, Blob leaves, windows, outcome Dates,
@@ -9378,7 +9378,7 @@ sections derive, and nothing more.
   in the order that the waits added them
   (`Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:2083@f732f2ad70f3`).
-  This is the one shared wake. Its proved configurations are the
+  This is the one shared wake. Its described configurations are the
   references of the parses of the `qj` only (B27 client items 5–7, B29,
   B32 client items 4–5), the references of chunk 0 only (B21), and
   both in one dispatch, where chunk 0 waits only on root keys and each
@@ -9422,12 +9422,12 @@ different owners.
 **Use for a new class.** A new class `C'` follows from Lemma F only when
 all three of these hold:
 
-1. Each leaf of `C'` is in a proved cell, with the premises of the
+1. Each leaf of `C'` is in a described cell, with the premises of the
    section of that cell.
-2. Its base projections are in proved classes. Lemma F does not supply
+2. Its base projections are in described classes. Lemma F does not supply
    this admission. It comes from the family LLPs, as in B25–B32.
 3. For each shared location of Table 4 that two owner kinds of `C'`
-   meet at, a proved class derives that meet for the same owner kinds and
+   meet at, the described class proposes that meet for the same owner kinds and
    multiplicities, or the new class must discharge the changed case.
    In particular, B34 checks the one-handle premise against every
    handle of the multi-handle base.
