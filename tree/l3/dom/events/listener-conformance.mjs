@@ -37,8 +37,9 @@ NeverAccepted == cursor < 4
   return true;
 }
 
-for (const source of ['main', 'release']) {
-  for (const mode of ['development', 'production']) {
+const [build, variant] = process.argv.slice(2);
+for (const source of build ? [build] : ['main', 'release']) {
+  for (const mode of variant ? [variant] : ['development', 'production']) {
     const observed = JSON.parse(execFileSync(process.execPath, [
       fileURLToPath(new URL('observe-listeners.mjs', import.meta.url)), source, mode,
     ], {env: {...process.env, NODE_ENV: mode}, encoding: 'utf8', timeout: 15000}));

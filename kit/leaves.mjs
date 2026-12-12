@@ -3,6 +3,7 @@ import { gradeFizz } from '../tree/l4/fizz/conformance.mjs';
 import { gradeHydration } from '../tree/l3/dom/hydration-conformance.mjs';
 import { gradeDOMSingletons } from '../tree/l3/dom/singletons-conformance.mjs';
 import { gradeDOMResources } from '../tree/l3/dom/resources-conformance.mjs';
+import { gradeDOMEvents } from '../tree/l3/dom/events/conformance.mjs';
 import { gradeDOMHost } from '../tree/l3/dom/conformance.mjs';
 import { gradeTestHost } from '../tree/l3/test/conformance.mjs';
 import { gradeNoop } from '../tree/l3/noop/conformance.mjs';
@@ -147,7 +148,10 @@ export async function gradeLeaves(variant, leaves = null) {
   if (want('hydration')) checks.push(...await gradeHydration(variant));
   if (want('dom-singletons')) checks.push(...await gradeDOMSingletons(variant));
   if (want('dom-resources')) checks.push(...await gradeDOMResources(variant));
-  if (want('dom-host')) checks.push(...await gradeDOMHost(variant));
+  if (want('dom-host')) {
+    checks.push(...await gradeDOMHost(variant));
+    checks.push(...await gradeDOMEvents(variant));
+  }
   if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));
   if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));
   if (want('external-store')) checks.push(...await gradeExternalStores(variant));

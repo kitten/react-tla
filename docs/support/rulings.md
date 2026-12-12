@@ -1555,3 +1555,21 @@ The early continuous flush control is rejected in all four builds.
 An initial load fixture on an input element did not dispatch: the pin
 attaches that direct listener on image elements, and the fixture now
 uses an image.
+
+## R-119
+
+Plan 10a, Q69. FINITE DOM HYDRATION EVENT HANDOFF. Everystate 0.4.7
+exhausted 886 primary, 98 alternate and five fixed caller states
+for LLP 0310. The primary checks up to three events in the mouse
+and click profile for one committed Suspense target and one container.
+The alternate checks two events and omits mousemove. The fixed
+caller uses zero event budget. The handoff uses the Plan 8 host
+finish action. Five isolated mutants were rejected.
+
+Pinned and release development and production each replay four
+cases: replacing the mouse slot, clearing it, a blocked click
+without deferred delivery, and synchronous capture hydration with
+original-event delivery. Substituting a stale mouse replay identity
+is rejected. The scope includes successful retained boundaries. It
+does not establish a cutoff for multiple blockers, portal replay,
+other replay families or replaced server markup.
