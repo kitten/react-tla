@@ -72,8 +72,8 @@ reproduced finite lockstep and mutant checks. It remains F evidence:
 the arbitrary-size parametric lift and pinned-source transfer are open.
 No producer row or iterator cell closes in this batch.
 
-LLP 0166 records an independently audited Q60 reduction for three
-abstract Date–Blob composition safety properties. All 17 mutants were
+LLP 0166 records an audited candidate reduction and finite checks
+for three abstract Date–Blob composition safety properties. All 17 mutants were
 caught in the focused rerun. The MB1YT source refinement and base
 agreement remain open. Producer and iterator closure counts are unchanged.
 
@@ -217,9 +217,8 @@ load the scheduler's recursive `Perms` operator. No local `tlapm`
 binary was found. Independently, the decoder's fixed ID domain cannot
 represent an arbitrary number of distinct keys.
 
-The next general proof needs a compatible prover or a proof-oriented
-decomposition with a checked link to the live model, plus an open ID
-domain. An alternative is a sound Q60 projection that explicitly
+This was a historical prover obstruction. Under Q69 the live link
+needs a finite model check and a justified or explicitly ruled bound. An alternative is a sound Q60 projection that explicitly
 preserves release and terminal violations without the unproved padding
 step. Do not add fixed shapes as a substitute. The 35 producer rows
 and 76 iterator cells remain open, with two exact counted FAILs.
@@ -239,8 +238,8 @@ This closes no iterator cell and leaves the two counted FAILs unchanged.
 
 ### Independent length-row framing
 
-LLP 0175 records an audited local framing step and its Q60 argument
-for valid representable length rows. The checked model compares
+LLP 0175 records an audited local framing step and a candidate Q60
+argument for valid representable length rows. The checked model compares
 each step with an independent digit table and the pinned dispatch
 timing. The integration adds nonzero length-prefix witnesses and
 catches a length-branch-specific fold mutant. Both configurations and
@@ -248,16 +247,16 @@ all 13 mutants passed offline. The JS transcription, transport,
 revival and definition-before-use obligations remain open. No
 producer row or iterator cell closes.
 
-LLP 0177 adds an audited three-ID step reduction for own-slot
-definition publication and install-before-lookup, with five reproduced
-mutant detections. Its modeled invariants are reusable for successful
+LLP 0177 adds an audited three-ID step check for own-slot definition
+publication and install-before-lookup, with five reproduced mutant
+detections. The broader reduction is proposed. Its modeled invariants are reusable for successful
 ordinary outlined text and binary definitions. The source
 transcription, FIFO and other definition roles remain open.
 No producer row or iterator cell closes.
 
 LLP 0176 adds the audited, word-conditional FlightSurplusClient to
-FlightSurplusNext refinement. The pinned tla-ts checker proves 1,397
-obligations and rejects each of 13 named proof mutants. The runner
+FlightSurplusNext refinement. The archived tla-ts run recorded 1,397 obligations and rejected
+13 named historical controls. Those results add no current Q69 credit. The runner
 pins the row-word premise and its helpers; a changed HasK is rejected.
 The linked producer word, pinned-source transfer and liveness remain
 open. Instantiation of the surplus laws on the image is by hand.
@@ -281,8 +280,8 @@ ID-to-key correspondence and Quiet/Done. No all-size deletion bound
 or WakeExact reduction is established. This is not a lane-wide
 blocker; independent Plan 9 obligations continue.
 
-LLP 0178 checks the abstract producer-to-client word contract for all
-four writer kinds. The audit reproduced 259 proof obligations and 16
+The historical LLP 0178 run addressed the abstract
+producer-to-client word contract for four writer kinds. The audit reproduced 259 proof obligations and 16
 proof controls. The runner now pins the producer spec bodies and
 rejects a vacuous initializer; the documented command rechecks the
 dependency proofs. The live producer layout and read-order links are
@@ -336,7 +335,9 @@ independent obligations. All pnpm commands remain offline.
 
 ### Shared surplus layout and remaining runtime obstructions
 
-LLP 0179 checks the shared item layout for arbitrary positive widths.
+The historical LLP 0179 run addressed the shared item layout for
+arbitrary positive widths. Current credit is limited to the recorded
+finite evidence.
 The audit of `d52027f` reproduced 155 proof obligations and six proof
 controls, and found no defect in the live call domains or the LET
 rewrites. Focused regression checks passed. The live instance transfer,
@@ -558,9 +559,8 @@ and follower totality. Neither cut reachability nor released-value
 or completion preservation is proved. Coverage remains 35 open
 producer rows, 76 open iterator cells and two counted failures.
 
-The audited surplus transport lemma `c49843f` proves read order
-for arbitrary abstract transport sizes under the transport-step
-premise. The audit reproduced 472 obligations and nine proof
+The historical surplus transport audit at `c49843f` addressed read
+order for arbitrary abstract transport sizes under its step premise. The audit reproduced 472 obligations and nine proof
 controls. The live step relation is checked only at two profiles
 (795 and 145 distinct states, with four mutant detections), and the
 live read definitions are linked by text pins. The all-size live
@@ -595,7 +595,7 @@ join.
 
 The audited temporal join from `fe7e4b9` supersedes the earlier
 hand join. The two proof modules extend the same live H context,
-and `RASpecCP` proves root accounting on every such run under CP.
+and the historical `RASpecCP` result addresses root accounting under CP.
 The audit reproduced 13 join obligations, the 21-item runner
 (including RootAccount itself) and the separately staged 46
 RootAccountLink obligations after the rename. It also confirmed
@@ -663,8 +663,8 @@ because the delegated provider exhausted its weekly quota. The
 obligation stays open. This is a tooling interruption for that
 task, not evidence against the proof or a lane-wide blocker.
 
-The focused async parse-end follow-up proves four live P1237 step
-lemmas for either run committing first. RootReleaseValue now has
+The historical async parse-end follow-up addressed four live P1237
+step lemmas for either run committing first. RootReleaseValue now has
 247 checked obligations and two new named failure controls.
 The intermediate relation compares one committed object with
 the other run's parsed values. Preservation between those steps
@@ -792,8 +792,8 @@ matching outcomes and recorded counts on focused runs. Full
 sweep verification and remaining runtime targets are distinct
 from those focused results. No Q62 change.
 
-The audited text certificate application from `9c3cc88` proves
-65 obligations and catches seven controls. Under the live text
+The historical text certificate audit at `9c3cc88` discharged 65
+obligations and caught seven controls. Under the live text
 constants and count premises, the projected text CSpec satisfies
 the producer invariant on the submitted prefix and the live
 CRows(dec). The certificate result alone does not imply the
@@ -1451,8 +1451,8 @@ kept driver write. The audit reproduced 15 obligations and three
 controls. Summary counts 14 without the module support check. No step
 is scheduled by this proof, and no coverage unit closes.
 
-The audited conditional sample provenance in `910314d` proves the
-authored symbol at an idle released slot under its FieldHistory.
+The historical audit at `910314d` addressed the authored symbol at
+an idle released slot under its FieldHistory.
 The live accounting excludes outstanding waits at that sample.
 The P2357 and WakeRet step lemmas check exact wait attachment and
 restoration. The audit reproduced 89 obligations. The A!Order to
@@ -1604,17 +1604,17 @@ full saved caller abstraction still needs the regular queue constructor
 and fieldwise record assembly. The exact tuple converse and deleted
 follower walk extension remain open. No coverage unit closes.
 
-The audited record assembly in `0ca169b` proves the full startup
-caller abstraction equality. It gives the exact BeginWalk equivalence
+The historical audit at `0ca169b` addressed startup caller
+abstraction equality. It gives the exact BeginWalk equivalence
 from the RetryRoot tuple and extends the deleted-input tuple witness
 through R3668 entry. The audit closed all 135 emitted obligations
 (summary 136). A root row with the wrong ID left one of 135 open in
 the regular-queue equality. Earlier forward endpoints are unchanged.
 There is no temporal extension, scheduler match or coverage closure.
 
-The audited startup arrival diamond in `2fd4415` proves the four
-exact live-edge equivalences for BeginRead and RunFirst from Init
-and their two intermediate tuples. Both orders reach the same full
+The historical audit at `2fd4415` addressed four exact live-edge
+equivalences for BeginRead and RunFirst at Init and two intermediate
+tuples. Both orders reach the same full
 tuple, including the caller and decoder snapshots and the latched
 demand. The audit closed 54 obligations and left one open when the
 live decoder snapshot was corrupted. This is a local tuple witness,
