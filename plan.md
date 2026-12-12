@@ -567,6 +567,12 @@ a different first slice.
 | 11. API coverage | every public export mapped to nodes; gaps closed or recorded | coverage table complete |
 | 12. Bound review and cleanup (required, after Plan 6) | Full-repo Q68 review. Use Everystate checks with Q60 justified bounds or explicit finite-bound rulings under Q69. | Each property records its justified bound or checked-bound ruling |
 | 13. Class components (after Plan 6) | parity branch: class update queue against the same contracts | |
+| 14a. Core React API backlog and DOM sweep (Q56, Q72) | Core Plan 11 API gaps, legacy roots, and export inventories for `react-dom`, `react-dom/client`, `react-dom/server`, and `react-reconciler` | Named core gaps modeled or ruled and four export tables complete |
+| 14b. Remaining package surfaces and bounds (Q56, Q69, Q72) | Sweep the remaining React packages at the pin, with a final Q58/Q69 audit | Each surface and checked bound has a disposition |
+| 14c. Pin and release refresh (Q72) | Refresh the React pin and recheck releases | Strict gate passes with discrepancies ruled |
+| 15. Optional DevTools add-on (Q57) | DevTools behavior at the existing global hook | Core contracts have no DevTools dependency |
+| 16. Library-contract validation (Q72) | Verify at least two realistic downstream library patterns against public React contracts | Both models verify and any contract gaps are addressed |
+| 17. Rulings review and bug triage (Q4, Q23, Q72) | Prepare a categorized rulings digest and upstream drafts | Digest and drafts ready for Phil's review |
 
 Order (Q16): the reconciler and renderers come first because Phil named
 them most important and every other branch depends on them; then Fizz with

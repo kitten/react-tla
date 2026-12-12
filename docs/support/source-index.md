@@ -1064,3 +1064,9 @@
 - `Source packages/shared/shallowEqual.js:13@f732f2ad70f3` — [Own enumerable key comparison](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/shared/shallowEqual.js#L13-L51)
 - `Source packages/shared/objectIs.js:14@f732f2ad70f3` — [Object.is semantics](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/shared/objectIs.js#L14-L22)
 - `Source packages/react-reconciler/src/ReactFiberClassComponent.js:245@f732f2ad70f3` — [PureComponent fallback decision](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react-reconciler/src/ReactFiberClassComponent.js#L245-L298)
+
+## Children traversal
+
+- `Source packages/react/src/ReactChildren.js:155@f732f2ad70f3` — [ReactChildren.js:155](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactChildren.js#L155)
+- `Source packages/react/src/ReactChildren.js:437@f732f2ad70f3` — [ReactChildren.js:437](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactChildren.js#L437)
+- `Source packages/react/src/ReactChildren.js:455@f732f2ad70f3` — [ReactChildren.js:455](https://github.com/facebook/react/blob/f732f2ad70f3334c7631b4cf7da413b0471521ea/packages/react/src/ReactChildren.js#L455)

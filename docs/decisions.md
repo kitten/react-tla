@@ -168,3 +168,26 @@ permitted. Plan 10a lands the reviewed and strictly verified exact commit
 on both branches atomically. Routine Q69 bound rulings without open bugs
 or correspondence gaps can proceed under Q69/Q70. The other hard stops
 still apply. The next free question is Q72.
+
+## Q72 Plan 14 split and follow-on work
+
+Phil, 2026-12-12 18:04 GMT:
+
+> Fold these into the existing phases, plans, or a new plan, then continue
+
+Plan 14a covers the core React backlog, the four DOM and reconciler
+export tables, and legacy roots. Plan 14b sweeps remaining React
+packages and completes the Q58/Q69 bounds audit. Plan 14c refreshes
+the React pin and checks releases. Plan 15 remains optional under Q57.
+Plan 16 validates at least two realistic downstream library patterns
+against the public contracts. Plan 17 prepares the rulings digest and
+upstream drafts for Phil's review under Q4 and Q23.
+
+## Q73 Common Flight and RSC surface
+
+Phil, 2026-12-12 18:05 GMT:
+
+> Bundler-specific bindings are likely not needed as there's a common surface that can be checked for RSC
+
+Q18's exclusion still applies. The common Flight/RSC surface is in
+scope. The next free question is Q74.

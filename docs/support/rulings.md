@@ -1766,3 +1766,17 @@ render window before sealing. The isolated reintroduced late-write
 mutant reproduces the failure. The profiles check one class lifetime,
 one logical root, and the publication and layout projections used
 here. They supply no cutoff for larger trees or arbitrary interleavings.
+
+## R-134
+
+Plan 14a, Q69. CHILDREN TRAVERSAL AND IDENTITY MAP. Everystate
+exhausted 9 primary, 3 alternate and 3 zero-budget caller states.
+The primary allows two observations over four fixed inputs, and the
+alternate one observation over two of those inputs. The caller
+supplies the nested and wrapped input in sequence. Six isolated mutants
+were rejected. Four observations each replay at the pin and on
+React 19.3.1 in development and production. The replay also rejects
+a dropped nested path segment. This ruling credits the recorded
+identity-map profiles. Arbitrary child trees, callback-supplied
+replacements, lazy and iterable resolution, and string key escaping
+are outside these profiles.
