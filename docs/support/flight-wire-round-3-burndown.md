@@ -3040,3 +3040,9 @@ The four open Ordinary Rejecting X iterator cells are:
 [R-103](rulings.md#r-103) records the exact checked bounds and
 named remaining obstructions for rows 59, 61, 64, 73 and 74.
 The closure counts are unchanged.
+
+### Stream drain and terminal dispositions
+
+[R-104](rulings.md#r-104) records the checked bounds and named
+obstructions on rows 65, 66, 69 and 70. R-100, R-101 and R-102
+remain in force. The closure counts are unchanged.
