@@ -1247,3 +1247,44 @@ This ruling leaves all four rows open.
 The disposition checks passed nine selected offline configurations
 and all 34 selected faults. No cutoff, full-suite grade or Q62 pass
 follows. Exact report allowances retain their existing scope.
+
+
+## R-107
+
+Plan 9 round 4 coordinator, Q18 and Q69. ORDINARY REPLIES, ACTION
+INVOCATION AND FORM STATE. Credit the following finite scopes.
+
+- [LLP 0294](../../llp/0294-flight-ordinary-reply.explainer.md) covers four
+  pinned production complete-string replies, two stock decodes per
+  body, and the ordered value projection of the authored argument lists.
+  Everystate 0.4.7 exhausted 20 states and caught both named controls.
+- [LLP 0296](../../llp/0296-flight-ordinary-multipart.explainer.md) covers
+  the original encoder-produced FormData for one record on React 19.3.1
+  production, preserving the label, Blob type and five bytes. The
+  direct API projection has four states and three caught controls.
+- [LLP 0295](../../llp/0295-flight-server-actions.explainer.md) covers
+  three successful invocation slots with trusted pre-resolved ordinary
+  handlers. One effect per issued invocation, reply correlation, stable
+  results and weakly fair completion hold on 1,183 states. All four
+  named controls triggered.
+- [LLP 0297](../../llp/0297-form-progressive-enhancement.explainer.md)
+  covers two forms with at most one successful submission each and a
+  trusted pre-resolved callable. The 3,600-state check preserves authored
+  argument order, matches state by destination, key and signature,
+  retains independence and gives plain actions no reusable state. All
+  twelve named controls triggered.
+- The [data-only result replay](flight-actions-round-4.md#data-only-result-delivery)
+  covers two records from an already selected local callable. Eight
+  captures and 16 replays on the four build variants preserve field
+  order and value through normal EOF for complete-write and one-byte
+  FIFO delivery.
+
+**Public Node form correspondence.** The form-state check assumes
+resolution, and the reviewed React form fixtures use Browser or Edge
+bindings. The audited data-only Node check begins with an already
+selected callable. A concrete claim under Q18 still needs a valid
+React-produced pre-hydration form with the selected application action
+supplied through a Q18-compatible fixture, and observation of the
+invocation and destination render. The result replay alone does not
+supply that bridge. The listed checks establish finite bounds and give
+no Q60 cutoff or Round 3 Q62 credit.
