@@ -354,16 +354,13 @@ state the host keeps, and the INV-HOST and INV-ATOMIC obligations.
   security placeholder. Bundler integration is out of scope (Q18).
   See [LLP 0090](llp/0090-flight.explainer.md) for round order.
 
-### Optional later phase: unbounded proofs
+### Bound review and cleanup (Q58, Q60, Q69)
 
-Bounded model checking covers small fixtures. For key leaf properties, a
-proof removes the bound: the rebase lemma (any queue length, any lane
-sequence), lane-set algebra (bitmask operations implement set operations),
-effect ordering over trees of any size, Flight round-trip for the value
-grammar. Candidates: TLAPS proofs checked by tla-ts (its README says it
-checks TLAPS proofs) so specs and proofs share one toolchain, or Lean 4 for
-proofs that need richer data types. Decided (Q20): TLAPS checked by tla-ts
-first, then Lean 4; the phase is optional and starts after Plan 6.
+Formal guarantees use TLA+ model checking with Everystate. Use a Q60
+justification when the checked bound preserves the verdict at every size.
+Where no such cutoff exists, check a meaningful finite bound and record
+that bound as an explicit ruling. Q69 supersedes the earlier TLAPS
+requirement. Plan 12 is required and feeds the Plan 14 review.
 
 ## 4. Implementation approach
 
@@ -425,6 +422,14 @@ tree nodes, and the TLA for one LLP may span many modules.
 - A behaviour change updates the LLP rule and the TLA property in the same
   change; a ruling updates both and links the R-id.
 
+- LLPs are guidance, not proofs (Q67, Q68). An LLP rule marked `prose-only`
+  states no guarantee; every guarantee is a TLA property, model-checked
+  under Q69. The independent full-repo review phases (Plan 12, Plan 14)
+  re-sweep all earlier plans, and each plan's post-completion pass sweeps
+  only its own work, for prose-only guarantees, per-cell enumeration
+  that a general lemma would replace, and optional lifts that added
+  no guarantee.
+
 ## 5. Conformance (forwards checks against real builds)
 
 - **Harness**: a Node process in the react-tla repository (pnpm only). It
@@ -483,7 +488,7 @@ tree nodes, and the TLA for one LLP may span many modules.
 | L2 reconciler | compositions of L1 contracts only; exhaustive with constraints, plus random simulation for depth (tla-ts has a simulator; CLI support UNVERIFIED) | small fixed trees |
 | L3 renderers | host contract × L2 contract; host-call grammar checked on traces | per mode |
 | L4 branches | own leaves (Flight server, client, wire) composed like L1; React Native modelled as an environment contract | chunk counts ≤4, ≤2 actions |
-| Proofs (optional) | unbounded for selected leaf lemmas | none |
+| Bound review (Q69) | Everystate checks with Q60 justified bounds or explicit checked-bound rulings | per property |
 
 Full exhaustive runs of all levels run on a schedule; per-change runs check
 changed nodes and their parents.
@@ -560,7 +565,7 @@ a different first slice.
 | 9. Flight / RSC (L4) | server, client, wire leaves over one binding; streaming; server actions; INV-WIRE | |
 | 10. React Native (L4) | read facebook/react-native first; Fabric persistence contract, React Native environment contract, imperative-path ownership, native event priorities | |
 | 11. API coverage | every public export mapped to nodes; gaps closed or recorded | coverage table complete |
-| 12. Proofs (optional, after Plan 6) | TLAPS checked by tla-ts, then Lean 4, for selected leaf lemmas | |
+| 12. Bound review and cleanup (required, after Plan 6) | Full-repo Q68 review. Use Everystate checks with Q60 justified bounds or explicit finite-bound rulings under Q69. | Each property records its justified bound or checked-bound ruling |
 | 13. Class components (after Plan 6) | parity branch: class update queue against the same contracts | |
 
 Order (Q16): the reconciler and renderers come first because Phil named
