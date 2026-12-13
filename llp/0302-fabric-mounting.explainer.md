@@ -129,8 +129,14 @@ This requires all four JavaScript mode and policy combinations.
 
 The runner validates the observed completed mounts for two children,
 their reversal and an empty root, in both JavaScript modes and event
-policies. In the replay each publication is followed by one offer, one
-pull and one mount. Reordering, coalescing and an outstanding pulled
-queue are model cases. Platform diff correctness, layout, inter-mutation
-observations and the separate React revision branch require further
-evidence.
+policies. With React Native `f10676275fa7b6e0c56632e6b0fe6742b1887c09`,
+the historical React pin and the refreshed pin
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` each passed all 20 fixture
+cases and 24 positive and 24 negative trace checks. The 20 logged
+observations were identical across the two React pins for these cases.
+
+In the surface replay each publication is followed by one offer,
+one pull and one mount. Reordering, coalescing and an outstanding
+pulled queue are model cases. Platform diff correctness, layout,
+inter-mutation observations and the separate React revision branch
+require further evidence.
