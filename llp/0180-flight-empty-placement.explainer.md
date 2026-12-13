@@ -2,12 +2,11 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Plan 9 round 3, pinned webpack Node main production server walk, object streams, regular queue and client parser (Q18)
+**Systems:** pinned webpack Node main production server walk, object streams, regular queue and client parser (Q18)
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)

@@ -2,12 +2,11 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Extend [LLP 0126](0126-flight-iterator-producer.explainer.md) and
@@ -287,8 +286,8 @@ remain outside this source explanation.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures.
 
 ## Verification and completion
 

@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Plan 9 round 1 covers one normal render request, a root result, and strong
+The server leaf covers one normal render request, a root result, and strong
 asynchronous values that can finish independently. It checks terminal
 delivery, not the entire serialisable value grammar or the client.
 The supported transport has one functioning destination. Prerender/halt,

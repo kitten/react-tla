@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Compose [LLP 0120](0120-flight-split-writable.explainer.md)'s sampled
@@ -233,10 +232,10 @@ See B5. No implementation simulation or runtime correspondence probe.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures. This source explanation is not a Q60 cutoff or round-wide convergence claim.
-A byte-level witness reaching sampled pressure with the same diagnostic
-construction would need its own source-derived word and capacity
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures. This source explanation is not a Q60 cutoff or round-wide
+convergence claim. A byte-level witness reaching sampled pressure with the same
+diagnostic construction would need its own source-derived word and capacity
 argument.
 
 ## Verification and completion

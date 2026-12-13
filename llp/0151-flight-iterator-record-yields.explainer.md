@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0150](0150-flight-iterator-record-yield.explainer.md) describes one
 fresh record yield with long text fields. Its B10 leaves two or more
@@ -1235,7 +1234,7 @@ profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 [R-109](../docs/support/rulings.md#r-109) records the configured
 `FlightPublicationBlocks` checks. The every-size extension remains open.
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+Q64 and Q65 each remain one exact
 counted FAIL. The Q62 coverage requirement is still unmet, with no
 qualified pass. No Q60 cutoff and no Q66 claim.
 

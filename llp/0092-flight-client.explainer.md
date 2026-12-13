@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Plan 9 round 2 models one live response, the root thenable and individual
+The client leaf models one live response, the root thenable and individual
 model and error rows. It follows ordinary close without a debug channel
 or partial-stream mode. It does not compose the server and client models.
 
@@ -96,8 +96,8 @@ strings supplied to the model for parsing.
 
 The server contract's last output entry is the seam for a future adapter.
 That adapter must choose a client row representation from the server
-payload, correlate IDs and map terminal errors. Round 2 neither assumes
-that the two contracts agree nor supplies the adapter. In particular the
+payload, correlate IDs and map terminal errors. Correspondence between
+the two contracts still needs that adapter. In particular the
 server's cancellation record is not a client row.
 
 ## Sources

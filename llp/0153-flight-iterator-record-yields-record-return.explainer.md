@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0152](0152-flight-iterator-record-yields-scalar-return.explainer.md)
 proves the record yields of
@@ -1446,10 +1445,9 @@ for the exact owed programs in its runbook. This adds finite terminal,
 surplus and completion evidence only, not callback delivery, arbitrary
 wire slicing or composition coverage.
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
-counted FAIL. The Q62 coverage requirement is still unmet, with no
-qualified pass. No Q60 cutoff and no Q66 claim. The
-[decision index](../docs/decisions.md) names the next question.
+Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
+still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
+[decision index](../docs/decisions.md) records the applicable decisions.
 
 ## Verification and completion
 

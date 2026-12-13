@@ -199,7 +199,7 @@ only the named data:
 
 ## Rulings
 
-Q1–Q65 and R-088 are unchanged. Q62 has no qualified pass, and this LLP
+Q62 has no qualified pass, and this LLP
 gives no Q60 cutoff for it. Q64 and Q65 each remain one exact counted
 FAIL. The model bounds and profiles are in the configs only (Q48).
 

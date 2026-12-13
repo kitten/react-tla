@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0156](0156-flight-multiple-iterator-fields.explainer.md) B10
 composes single-shot iterator fields with the Promise, collection, Date
@@ -2872,7 +2871,7 @@ reader and writer correspondence open.
 
 [R-105](../docs/support/rulings.md#r-105) records the checked repeatable-reader profiles. The general mixed-root and reader-count claims remain open.
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
+Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
 the exact dependency. B13–B22 make no ruling. The

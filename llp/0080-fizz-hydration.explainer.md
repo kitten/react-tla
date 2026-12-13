@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Plan 8 round 3 composes [Fizz streaming](0077-fizz-streaming.explainer.md)
+This contract composes [Fizz streaming](0077-fizz-streaming.explainer.md)
 with [hydration and its DOM host](0076-hydration.explainer.md) for independent
 sibling Suspense regions. A library may assume the rules below without
 assuming when bytes arrive, when a region is selected, or how React

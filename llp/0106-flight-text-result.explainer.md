@@ -113,12 +113,10 @@ nor EOF supplies the text.
 
 ## Rulings
 
-Q1–Q61 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
-The prior local-reduction SHA256SUMS digest is
-`e032415457d5e3b686ed8755612abc192729dbc98c2a9750eeb5f3af9489cb4a`.
-This unit adds neither a direct ordinary result instance nor a
-completion counterexample.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures. The prior local-reduction SHA256SUMS digest is
+`e032415457d5e3b686ed8755612abc192729dbc98c2a9750eeb5f3af9489cb4a`. This unit
+adds neither a direct ordinary result instance nor a completion counterexample.
 
 ## Verification and completion
 

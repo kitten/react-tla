@@ -2,12 +2,11 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Extend the ordinary DAG of [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
@@ -395,10 +394,9 @@ shared-shell family and supplies no general Q60 cutoff.
 
 ## Rulings
 
-R-092 applies standing Q53 to the scoped authored Date round trip.
-Q1–Q64 and prior rulings are unchanged. Q64 remains a counted FAIL with
-its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
+R-092 applies standing Q53 to the scoped authored Date round trip. Q64 remains a
+counted FAIL with its exact allowance. Q62 is open without a qualified pass. The
+[decision index](../docs/decisions.md) records the counted failures.
 
 The existing B5 ruling accepts the checked seam at the six exact B5
 profiles without closing the row by itself.

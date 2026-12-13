@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) describes
 benign public Blob leaves in the successful outcomes of the iterator
@@ -6745,7 +6744,7 @@ per-handle comparison would use the base classes. No model run checks the full c
 
 ## Rulings
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
+Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains unmet, with no qualified pass. No Q66: B7
 applies the Blob observation of LLP 0128 B1 to each new Blob, and the
 Promise result observation of LLP 0134 B1 item 5 to each

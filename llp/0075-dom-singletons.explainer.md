@@ -156,4 +156,3 @@ react-dom 19.3.1 with React 19.3.1, react-reconciler 0.34.0 and scheduler
 0.28.0 installed. jsdom is 26.1.0. The release client embeds its
 reconciler and exposes no host hooks. All fixtures run against its
 public DOM/effect surface; only the pin replays host calls and bindings.
-Plan 7 exit review and hydration remain separate.

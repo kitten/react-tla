@@ -7,10 +7,9 @@
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0101](0101-flight-ordered-completion.explainer.md) B2 describes the
 object-stream prefix for one model item that can wait, followed by one

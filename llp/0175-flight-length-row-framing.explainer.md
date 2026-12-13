@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Plan 9 round 3, pinned webpack Node client byte parser (Q18)
+**Systems:** pinned webpack Node client byte parser (Q18)
 
 ## Intent and status
 

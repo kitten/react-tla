@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Plan 9 round 3, row 52, pinned webpack Node main production
+**Systems:** row 52, pinned webpack Node main production
 
 ## Intent and status
 

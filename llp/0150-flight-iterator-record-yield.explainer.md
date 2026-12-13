@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0146](0146-flight-publication-block.explainer.md) B7 and
 [LLP 0148](0148-flight-iterator-long-text-return.explainer.md) B10 record
@@ -509,7 +508,7 @@ dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
+Q64 and Q65 each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 

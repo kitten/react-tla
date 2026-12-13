@@ -2,13 +2,12 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React Flight round 4, abstract server action calls and replies
+**Systems:** React Flight, abstract server action calls and replies
 
 ## Intent and status
 
-LLP 0090 places server actions and replies in Flight round 4. This leaf
-checks a bounded successful invocation contract for ordinary valid
-caller arguments.
+This leaf checks bounded successful Flight invocations with ordinary
+valid caller arguments. LLP 0090 gives the overall Flight scope.
 
 ## Behaviour
 

@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Plan 8 round 2 specifies the server output stream for independent sibling
+This contract orders the server output stream for independent sibling
 Suspense boundaries. The opening part of the response is called the shell
 in the Node API. A library may assume this contract about the order of
 server output without assuming when a write happens or when a client uses

@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Plan 9 round 3, pinned production Flight client decoder
+**Systems:** pinned production Flight client decoder
 
 ## Intent and status
 

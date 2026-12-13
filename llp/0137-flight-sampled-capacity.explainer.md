@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main transport (Q18), Node v24.12.0 writable source
+**Systems:** pinned webpack Node main transport (Q18), Node v24.12.0 writable source
 
 ## Intent and status
 
@@ -243,9 +243,9 @@ its traces remains open.
 
 ## Rulings
 
-Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
-exact allowance. Q62 remains open with no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
+Q64 remains one counted FAIL with its exact allowance. Q62 remains open with no
+qualified pass. The [decision index](../docs/decisions.md) records the counted
+failures.
 
 ## Verification and completion
 

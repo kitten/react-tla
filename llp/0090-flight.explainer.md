@@ -7,10 +7,10 @@
 
 ## Intent and status
 
-Plan 9 builds bottom-up in this order:
+Flight coverage includes:
 
-1. [Server serialisation](0091-flight-server.explainer.md) (round 1).
-2. [Client consumption and response resolution](0092-flight-client.explainer.md) (round 2).
+1. [Server serialisation](0091-flight-server.explainer.md).
+2. [Client consumption and response resolution](0092-flight-client.explainer.md).
 3. [Wire, streaming and Suspense](0093-flight-wire.explainer.md) across the boundary.
 4. [Server actions, replies and progressive enhancement](../docs/support/flight-actions-round-4.md).
 
@@ -18,7 +18,7 @@ Q18 selects the webpack Node transport with an empty stub manifest for
 fixtures that do not resolve modules. No bundler integration is modelled.
 The intended conformance runs server and client in the same Node process
 and controls fragment boundaries and permitted row arrival schedules.
-Round 1 uses a controlled sink in place of the client.
+The server-only replay uses a controlled sink.
 
 ## Behaviour
 

@@ -6,10 +6,9 @@
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 The proposed correspondence maps ordinary root and strong Promise
 models to one authored result instance across legal generated words. This is a source explanation
@@ -391,16 +390,14 @@ pairs to smaller legal completing pairs.
 
 ## Rulings
 
-Q1–Q61 remain unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
-The resource configurations and public fixtures supply bounded evidence.
-The whole-family comparison remains open. The preceding
-public accepted-abort SHA256SUMS digest is
-`32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`.
-That evidence concerns a fixed `request.abort` cut and Promise
-subscribers, not ordinary reservation accounting. The prior
-exact text-result SHA256SUMS digest is
-`798283931ccc4cce3b0646b79ee80be7dd24c0ff49ce3951c25d1fdff417989c`.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures. The resource configurations and public fixtures supply
+bounded evidence. The whole-family comparison remains open. The preceding public
+accepted-abort SHA256SUMS digest is
+`32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`. That
+evidence concerns a fixed `request.abort` cut and Promise subscribers, not
+ordinary reservation accounting. The prior exact text-result SHA256SUMS digest
+is `798283931ccc4cce3b0646b79ee80be7dd24c0ff49ce3951c25d1fdff417989c`.
 
 ## Verification and completion
 

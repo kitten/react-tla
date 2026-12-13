@@ -6,10 +6,9 @@
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 Refine LLP 0095's two-endpoint graph for a synchronous, owned host
 greeting with one authored console entry. The same owner outline feeds
@@ -269,12 +268,11 @@ the four reachable cuts in B5.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
-Q48 profiles are in the configs. Primary is profiled with the empty
-argument, alt varies both independently, and zero retains only the
-mandatory owner/host/log transport skeleton, without timing, optional
-argument or replay.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures. Q48 profiles are in the configs. Primary is profiled with
+the empty argument, alt varies both independently, and zero retains only the
+mandatory owner/host/log transport skeleton, without timing, optional argument
+or replay.
 
 ## Verification and completion
 

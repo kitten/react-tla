@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0127](0127-flight-iterator-blob-return.explainer.md) and
 [LLP 0128](0128-flight-iterator-blob-yields.explainer.md) describe the source cases for native Blob leaves in the outcomes of
@@ -10025,7 +10024,7 @@ evidence and mutants.
 
 [R-105](../docs/support/rulings.md#r-105) records the fixed successful sequence profiles, including the two root-Blob cases. The wider Blob leaf compositions remain open.
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
+Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7
 applies the Blob observation of LLP 0128 B1 as it stands, and B12–B14
 use it for each leaf with no new observation. B15–B20 apply the

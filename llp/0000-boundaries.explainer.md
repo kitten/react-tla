@@ -49,7 +49,7 @@ applicable tree levels.
 
 ## Model
 
-The tree starts empty in Plan 1. See @ref LLP 0005#model for the module boundary.
+See @ref LLP 0005#model for the module boundary.
 
 ## Rulings
 

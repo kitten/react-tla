@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19 admits exact
 native Promises in fresh trees, each at one position. Its B29 names a
@@ -1737,7 +1736,7 @@ No model. No model run checks the class of this LLP.
 
 The same-holder composition is a source explanation. General producer-to-observation correspondence for these shared-Promise programs remains open.
 
-Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 each remain one
+Q64 and Q65 each remain one
 exact counted FAIL. Q62 is closed with no qualified pass, and its
 coverage requirement is not met. No Q60 cutoff and no Q66. B7 applies
 the Promise handle identity of LLP 0107 B1 and the observation of

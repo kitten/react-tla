@@ -6,10 +6,9 @@
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 Compose result ownership with complete delivery and observation without
 identifying producer settlement, server publication, client receipt, local
@@ -760,10 +759,9 @@ chosen terminal.
 
 ## Rulings
 
-Q1–Q61 and R-088 remain unchanged. Q62's round-wide quantifier is
-unrelaxed and there is no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures. This is neither
-a new scope restriction nor a cutoff based on graph, item, word or
+Q62's round-wide quantifier is unrelaxed and there is no qualified pass. The
+[decision index](../docs/decisions.md) records the counted failures. This is
+neither a new scope restriction nor a cutoff based on graph, item, word or
 partition size.
 
 ## Verification and completion

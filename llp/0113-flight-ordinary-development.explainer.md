@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 At React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, derive the
@@ -205,12 +204,10 @@ ordinary graph to the authored destinations of LLP 0107.
 
 ## Rulings
 
-Q1–Q61 and R-088 are unchanged. Q62 is unrelaxed. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
-This profile does not cover other roots of diagnostic work,
-replay-enabled service, profiling, ledgers or split routing. The
-inline timing extension in LLP 0114 does not cover general
-async-sequence forwarding.
+Q62 is unrelaxed. The [decision index](../docs/decisions.md) records the counted
+failures. This profile does not cover other roots of diagnostic work,
+replay-enabled service, profiling, ledgers or split routing. The inline timing
+extension in LLP 0114 does not cover general async-sequence forwarding.
 
 ## Verification and completion
 

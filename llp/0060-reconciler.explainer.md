@@ -8,8 +8,8 @@
 ## Intent and status
 
 Compose the existing public contracts on one published tree and one
-in-progress attempt. This is the bounded L2 composition, not a Plan 6 exit
-review or a renderer contract.
+in-progress attempt. This bounded L2 check composes the shared contracts.
+Each renderer has its own contract.
 
 The checked tree has a fixed provider with two nested readers and an ordered
 keyed list under the same root. The model includes a removable two-node

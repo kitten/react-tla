@@ -7,11 +7,10 @@
 
 ## Intent and status
 
-Plan 8 round 1. Start with existing markup and make it interactive.
 The L0 library contract models reuse, replacement and independent readiness
 of named regions. This LLP also owns the L3 hydration host grammar because
 the two checks use the same markup and publication observations. Fizz
-streaming and the L4 server/client pairing are not part of this round.
+streaming and the L4 server/client pairing have separate contracts.
 
 ## Behaviour
 

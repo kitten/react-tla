@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 Extend [LLP 0143](0143-flight-iterator-hints.explainer.md) at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` to public hint calls made
@@ -301,9 +300,9 @@ context. B2–B5 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-Q1–Q65 and R-088 are unchanged. Q64 and Q65 each remain one exact
-counted FAIL. Q62 remains open with no qualified pass. The
-[decision index](../docs/decisions.md) names the next question.
+Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
+qualified pass. The [decision index](../docs/decisions.md) records the
+applicable decisions.
 
 ## Verification and completion
 

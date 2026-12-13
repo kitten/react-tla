@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, certify an
 unkeyed synchronous iterable whose selected iterator is a different
@@ -283,9 +282,9 @@ and does not give first-seen object yields a home or extend B1–B5.
 Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer.md#b6-exhaust-the-finite-synchronous-iterator-pair)
 only. Both broader producer rows stay open.
 
-Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with
-its exact allowance. Q62 is open without a qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
+Q64 remains a counted FAIL with its exact allowance. Q62 is open without a
+qualified pass. The [decision index](../docs/decisions.md) records the counted
+failures.
 
 ## Verification and completion
 

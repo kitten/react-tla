@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Plan 9 round 3 composes the [server](0091-flight-server.explainer.md) and
+The wire contract composes the [server](0091-flight-server.explainer.md) and
 [client](0092-flight-client.explainer.md) leaves for successful strong
 thenable delivery over Q18. It distinguishes the full-grammar contract
 from the checked slice and records the round-trip qualifications under Q52–Q54. No bundler lookup or server actions. The

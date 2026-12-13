@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production client (Q18) and pinned React DOM production client (Q61)
+**Systems:** pinned webpack Node main production client (Q18) and pinned React DOM production client (Q61)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 Q61 requires equal final rendered trees with fixed render inputs only
 for renderers that do not retain delivery history
@@ -14107,7 +14106,7 @@ optional B30–B46 syntax, remains open.
 
 ## Rulings
 
-Q1–Q65 and R-088 are unchanged. Q61 is applied as ruled: the lift
+Q61 is applied as ruled: the lift
 covers only renderers that do not retain delivery history. Q64 and Q65
 each remain one exact counted FAIL. Q62 is closed with no qualified
 pass, and its coverage requirement is not met. No Q60 cutoff is

@@ -9,8 +9,7 @@
 
 Specify what a renderer may assume of calls it receives and what a library
 may assume of the published tree. The boundary is the supplied host config,
-not the reconciler's internal work representation. This round checks the
-shared rules on noop only. Renderer-specific construction and lifetime
+not the reconciler's internal work representation. The shared checks here use noop. Renderer-specific construction and lifetime
 details are in LLP 0071.
 
 ## Behaviour
@@ -71,7 +70,7 @@ L3 starts at `tree/l3/noop/`. The shared rules are stated here and
 checked against the noop machine, not duplicated as a second generic
 renderer model. LLP 0071 defines the host actions and importer interface.
 Test renderer and DOM may implement different capability-specific parts
-of the grammar. Neither is modeled in this round.
+of the grammar. Both are outside the checked host grammar.
 
 ## Rulings
 

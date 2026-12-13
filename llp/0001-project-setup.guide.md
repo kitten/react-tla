@@ -7,8 +7,7 @@
 
 ## Intent and status
 
-Plan 1 establishes the checker, build and adapter entry points. Plan 2
-starts the update-queue model.
+Set up the checker, React builds and adapter entry points.
 
 ## Workspace
 

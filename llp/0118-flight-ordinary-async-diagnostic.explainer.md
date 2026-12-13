@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Extend LLPs 0114 and 0116 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`
@@ -261,10 +260,9 @@ argument above justify which edges this graph omits.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
-Q48 bounds and profiles are in the configs. Primary checks a scalar
-result. Alternate uses two prerequisite milestones, absent or empty
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures. Q48 bounds and profiles are in the configs. Primary checks
+a scalar result. Alternate uses two prerequisite milestones, absent or empty
 result, and either replay setting. Zero has no forwarded sequence.
 
 ## Verification and completion

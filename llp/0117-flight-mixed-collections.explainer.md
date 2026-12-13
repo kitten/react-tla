@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 The **closed-outline mixed DAG** family extends the production ordinary
@@ -384,10 +383,10 @@ iteration. The failed premise is retained registration at the first
 constructor occurrence. The written admission test and observed alias
 partition stay in force for this case.
 
-Q1–Q61 and R-088 are unchanged. Q62 still has no qualified pass. The source explanation describes all completing
-schedules for the named family and neither changes what is legal under
-Q62 nor supplies a cutoff or qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
+Q62 still has no qualified pass. The source explanation describes all completing
+schedules for the named family and neither changes what is legal under Q62 nor
+supplies a cutoff or qualified pass. The [decision index](../docs/decisions.md)
+records the counted failures.
 
 ## Verification and completion
 

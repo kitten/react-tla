@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, production webpack Node Flight and React DOM
+**Systems:** production webpack Node Flight and React DOM
 
 ## Intent and status
 

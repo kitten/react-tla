@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Extend LLP 0120 to real debug producer debt at main exhaustion. One
@@ -194,12 +193,11 @@ See the [checker](../scripts/flight/split-late-debug.mjs) and
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
-This is neither round-wide convergence nor a Q60 cutoff. A next
-independent obligation is the split output and client handle lifecycle
-when the halt job wins, including how a halted handle relates to normal
-second EOF. Sampled detachment remains a separate obligation.
+Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+the counted failures. This is neither round-wide convergence nor a Q60 cutoff. A
+next independent obligation is the split output and client handle lifecycle when
+the halt job wins, including how a halted handle relates to normal second EOF.
+Sampled detachment remains a separate obligation.
 
 ## Verification and completion
 

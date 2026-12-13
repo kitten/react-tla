@@ -2,12 +2,11 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18), Node v24.12.0 writable source
+**Systems:** pinned webpack Node main production transport and client (Q18), Node v24.12.0 writable source
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, discharge the
@@ -360,7 +359,7 @@ not check them.
 
 ## Rulings
 
-Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
+Q64 remains one counted FAIL with its
 exact allowance. [Q65](../docs/decisions.md) (Phil, 2026-12-06 17:18
 GMT) puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited

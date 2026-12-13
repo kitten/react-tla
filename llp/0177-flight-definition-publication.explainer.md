@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Plan 9 round 3, pinned webpack Node main production server walk, regular queue and client chunk table (Q18)
+**Systems:** pinned webpack Node main production server walk, regular queue and client chunk table (Q18)
 
 ## Intent and status
 

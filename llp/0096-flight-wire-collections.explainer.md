@@ -7,8 +7,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 This supplement to [LLP 0093](0093-flight-wire.explainer.md) explains the proposed native Map and Set constructor step for complete ordinary input lists, and the proposed producer and decoder correspondence for the addressable acyclic fragment below. The source argument applies to the Q18 pin

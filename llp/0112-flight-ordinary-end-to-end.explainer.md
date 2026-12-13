@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 The source explanation describes the proposed ordinary end-to-end
@@ -1829,10 +1828,9 @@ written again without bound. The ledger bypass also violates
 
 ## Rulings
 
-Q1–Q64 and R-088 are unchanged. Q64 remains a counted FAIL with its
-exact allowance. Q62 remains open without a qualified pass or round-wide
-cutoff. The [decision index](../docs/decisions.md) names the next question
-and the counted failures. Proof priorities and possible observation
+Q64 remains a counted FAIL with its exact allowance. Q62 remains open without a
+qualified pass or round-wide cutoff. The [decision index](../docs/decisions.md)
+records the counted failures. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 
 ## Verification and completion

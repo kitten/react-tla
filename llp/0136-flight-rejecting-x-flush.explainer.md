@@ -2,12 +2,11 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, compose the flush
@@ -388,7 +387,7 @@ claimed concretely reachable.
 
 ## Rulings
 
-Q1–Q64 and R-088 are unchanged. Q64 remains one counted FAIL with its
+Q64 remains one counted FAIL with its
 exact allowance. [Q65](../docs/decisions.md) rules only the LLP 0138
 pair a React bug and allows only that case as one counted FAIL. Q62
 remains open with no qualified pass. Q66 is next. B6 records

@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production client (Q18)
+**Systems:** pinned webpack Node main production client (Q18)
 
 ## Intent and status
 

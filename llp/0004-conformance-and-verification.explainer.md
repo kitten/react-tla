@@ -109,16 +109,14 @@ its own counter position, so the split does not change a publication. The genera
 positions are unchanged. A release configuration is compared with the
 pinned main run of the same mode and host.
 
-Do not sit idle on a long script. A full strict gate, or any command
-expected to take more than about two minutes, runs in the background
-with its output in a file. Keep working and read that file every few
-minutes. Between full gates, the fast check is `--per-change`. It grades
+Run the full gate and commands expected to take more than about two
+minutes in the background. Log output to a file and check it every few
+minutes while continuing work. Between full gates, `--per-change` grades
 the leaves whose files changed, plus each one's parent: lanes to the
 update queue, root schedule to the scheduler, render to lanes, commit to
 render, and effects, refs, and context to the phase that runs them.
-A clean
-checkout changes nothing, so that run compares an empty selection and
-passes. It compares only the checks it regenerated.
+It compares the checks it regenerates. A clean checkout passes with
+an empty selection.
 The full strict gate still runs in the background after the changes
 and before the result is reported. When a gate, a generator, a build,
 or a self-test gets slow, profile it and speed it up before waiting on

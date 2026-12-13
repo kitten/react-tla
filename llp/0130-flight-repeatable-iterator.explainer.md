@@ -2,14 +2,13 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Plan 9 round 3, pinned webpack Node main production transport and client (Q18)
+**Systems:** pinned webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
-**Coverage.** The source and hand arguments below explain the proposed
-behaviour. Model-checked credit is limited to the properties and bounds
-identified in the cited model evidence and rulings. Claims beyond those
-bounds, including every-size claims, remain open under Q67–Q69.
+**Coverage.** Checked credit covers the properties and bounds named in
+the cited model evidence and rulings. Broader claims, including every-size
+claims, remain open under Q67–Q69.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, extend the
 successful ordinary producer of [LLP 0126](0126-flight-iterator-producer.explainer.md)
@@ -1379,13 +1378,12 @@ analysis. This does not establish general INV-WIRE.
 
 [R-105](../docs/support/rulings.md#r-105) records the exact successful and archived rejecting bounds. The extensions described here remain open outside that checked scope.
 
-Q1–Q63 and R-088 are unchanged. Q63 retains the serviced surplus outcome
-in completed decoded equality. [Q64](../docs/decisions.md) classifies the
-audited pair as a pinned React bug and allow-lists only its gate failure.
-See the [local draft and seals](../docs/support/react-bug-q64-draft.md).
-B12–B17 make no ruling and leave Q1–Q65, R-087 and R-088 unchanged.
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) names the next question
-and the counted failures.
+Q63 retains the serviced surplus outcome in completed decoded equality.
+[Q64](../docs/decisions.md) classifies the audited pair as a pinned React bug
+and allow-lists only its gate failure. See the [local draft and
+seals](../docs/support/react-bug-q64-draft.md). B12–B17 make no ruling and leave
+Q1–Q65, R-087 and R-088 unchanged. Q62 has no qualified pass. The [decision
+index](../docs/decisions.md) records the counted failures.
 
 ## Verification and completion
 

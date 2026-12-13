@@ -6,8 +6,7 @@
 
 ## Intent and status
 
-The source correspondence explains the proposed behavior. Checked
-credit is limited to the cited model configurations and rulings.
+Checked credit covers the cited model configurations and rulings.
 Broader claims remain open under Q67–Q69.
 
 Extend [LLP 0119](0119-flight-split-greeting.explainer.md) without changing
@@ -188,9 +187,8 @@ varies all four dimensions.
 
 ## Rulings
 
-Q1–Q62 and R-088 are unchanged. Q62 allows no qualified pass or push.
-The [decision index](../docs/decisions.md) names the next question
-and the counted failures. This is not a Q60 cutoff or round-wide convergence
+Q62 allows no qualified pass or push. The [decision index](../docs/decisions.md)
+records the counted failures. This is not a Q60 cutoff or round-wide convergence
 claim. LLP 0121 separately treats one late debug reservation at main exhaustion.
 
 ## Verification and completion

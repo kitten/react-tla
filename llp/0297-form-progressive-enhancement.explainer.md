@@ -7,8 +7,8 @@
 
 ## Intent and status
 
-Check the finite authored-form program in Plan 9's fourth round. Two
-forms can each submit once before hydration. The environment supplies
+The finite authored-form program lets two forms each submit once
+before hydration. The environment supplies
 trusted, already resolved, authorized server actions, valid bound
 arguments and ordinary user form data. Actions settle successfully in
 this program. The model begins at submission and ends at server render.
