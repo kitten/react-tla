@@ -91,12 +91,15 @@ TLA tree/l4/ordered-sequence/OrderedSequenceAdapter.tla#AdapterDrains
 The first waits for writer A, and the second waits for the first and
 writer B. The model enumerates the six permutations of A, B and a
 direct item D, each followed by terminal C. A terminal arriving before
-either writer is outside this successful-close envelope. The configured byte widths restrict
-framing, and a zero cap removes the bound on one advance. Each
+either writer is outside this successful-close envelope. The widths
+of A, B, D and C are respectively 3, 2, 4 and 1 in main, with a slice
+cap of 2. Alt uses widths 3, 2, 3 and 1 with a cap of 1. The standalone
+zero profile keeps the main widths and removes the slice cap. Each
 nonstuttering step either advances the byte cursor or dispatches a row.
 Under weak fairness of their combined transition the four rows drain.
 The rank oracle predicts whether D bypasses the second model and
-requires C to stay last.
+requires C to stay last. A–D–B–C and A–B–D–C reach the two sides of
+the oracle once all four rows are dispatched.
 Everystate 0.4.7 exhausted 108, 84 and 162 distinct states in the
 primary, alternate and zero-cap profiles. Named controls detect early
 dispatch, ignoring a writer, retaining the old tail, losing detached
@@ -256,9 +259,12 @@ equal payloads at different ordinals but does not model native allocations.
 The terminal is represented by a distinguished ordinal and has its own
 observation field.
 
-Under Q48, the main and alternate configs vary the maximum item count
-and readiness batch cap. The standalone zero-budget config removes the
-batch cap, not the readiness gate. Every config includes n = 0. Each
+Under Q48, the main profile uses up to three items and a readiness
+batch cap of one. Alt uses up to two items and a cap of two. Both
+use tokens `"a"` and `"b"`. The standalone zero-budget profile keeps
+the three-item bound and allows any eligible batch size. Every profile
+includes n = 0, where granting and publishing the terminal on both
+sides reaches the guard of `CompletedAgreement` without item steps. Each
 positive step increases the sum of ready-set sizes and log lengths across
 the two copies. This sum is bounded, and a step is enabled while either
 copy is incomplete. Weak fairness of the combined transition therefore
@@ -272,9 +278,11 @@ indirect read. The terminal observes the shared leaf even when there
 are no items. The independent oracle expands the rank recursion for
 this graph. Checks compare each committed token, grant and published
 prefix to that oracle, with names inside nested tokens so cross-value
-alias errors cannot hide behind per-value structural equality. The same
-Q48 main, alternate and zero-budget bounds apply to ordinal count and
-grant batching. Receipt and commit can interleave independently on both
+alias errors cannot hide behind per-value structural equality. The
+adapter main profile uses up to two items and grant batches of up to
+two. Adapter alt uses up to three items and one grant per step.
+Adapter zero keeps the three-item bound and removes the batch cap.
+Receipt and commit can interleave independently on both
 sides. Every nonstuttering step increases the total counts of
 completions, commits, grants or publications. Before drain a missing
 receipt, a minimal-rank pending commit, a pending grant, or the next
@@ -309,10 +317,31 @@ terminal publication. It preserves the safety checks but fails the sole
 temporal property, `FixtureDrains`. The adapter's copied-alias control
 fails the grant check even though the payload is unchanged.
 
-`pnpm check` runs main and alt for both modules and the controls in
-`tree/l4/ordered-sequence/ordered-sequence.mutants.mjs`. They make each
+`pnpm check` runs main and alt for both ordered sequence modules and
+the controls in `tree/l4/ordered-sequence/ordered-sequence.mutants.mjs`.
+They make each
 failing focused fault unconditional. The passing agreement control runs
 only in the focused checker. An added adapter control withholds the
 terminal and fails `AdapterDrains`. Run
 `pnpm check llp-refs`, `pnpm check pairing` and
 `pnpm exec vitest run scripts/pairing.test.mjs` on the exact snapshot.
+
+Replay B8's model with a fresh report directory. The standalone driver
+runs main, alt and zero and checks four safety counterexamples. The
+ordinary checker registry also tests removal of service fairness against
+`Finishes`.
+
+```sh
+pnpm flight stream-successor -- "$stream_report_dir"
+```
+
+Replay the public Node cases with the Q18 Flight build for `pin` and
+the workspace's 19.3.1 dependency for `release`.
+
+```sh
+for target in pin release; do
+  for mode in development production; do
+    NODE_ENV=$mode pnpm exec node --conditions=react-server harness/flight-stream-successor.mjs "$target"
+  done
+done
+```
