@@ -458,8 +458,9 @@ the pin.
 
 ### B11: A fixed-ordinal defense has a schedule-independent observation
 
-Prose-only. Specify a different abstract machine, not a patch or a
-claim about the pin. Give each reader a logical invocation ordinal
+Prose-only. The fixed-ordinal machine is a proposal. The B10 checks and
+archived B8 replay use the receipt-time frontier. The proposed machine
+gives each reader a logical invocation ordinal
 that advances even on late done. Give each ordinal one canonical
 cell, irrespective of which reader creates it or when. Keep normal
 item assignment, readiness, result identities and decoded aliases for

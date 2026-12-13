@@ -39,8 +39,9 @@ pinned failure. Under Q65, late and prompt `pipe()` are both admitted
 schedules. The audited LLP 0138 pair disagrees on an authored item, and
 Q65 allow-lists only that pinned failure. R-093 records two exact pinned
 Map/Set arrival-order failures. Their alias partitions remain observable.
-Q62 coverage remains open. With fixed
-render inputs, final rendered trees must also agree if the renderer does not
+Q70 accepts the checked bounds for Round 3 landing. General arrival-order
+coverage under Q62 remains open. With fixed render inputs, final rendered
+trees must also agree if the renderer does not
 retain delivery history (Q61, R-088). R-095 admits a serviced later
 submission of the completed immutable call list for exact programs with
 pinned React correspondence and unchanged renderer read syntax. Under Q52, the value comparison alone

@@ -382,8 +382,10 @@ grant on a fragment, wrong digest, grant at close, missing grant
 fairness, and missing service fairness. Preparation, publication,
 receipt, demand and close can stop in this model. The liveness checks
 start when a subscription is pending and its row has arrived, or when
-a subscription is pending after close. The replay exercises both
-antecedents with actual public subscriptions.
+a subscription is pending after close. The replay checks service for a
+subscription issued before its complete E row and for subscriptions
+first issued after EOF. It drains the pre-EOF callbacks before closing.
+The model also admits an earlier subscription still pending at close.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
