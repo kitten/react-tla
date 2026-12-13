@@ -28,7 +28,7 @@ try {
       console.log(`REJECT ${mode}/${name}`);
     }
   }
-  execFileSync('sh', ['scripts/build-dom.sh', 'drop-resource-acquire-count', scratch],
+  execFileSync('sh', ['scripts/build.sh', 'dom', 'drop-resource-acquire-count', scratch],
     { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
     const variant = { source: 'main', mode };

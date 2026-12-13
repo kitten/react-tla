@@ -9,7 +9,7 @@ import { accept, observeDOMHost } from './conformance.mjs';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'rtla-dom-mutant-'));
 try {
-  execFileSync('sh', ['scripts/build-dom.sh', 'reveal-keeps-text-empty', scratch],
+  execFileSync('sh', ['scripts/build.sh', 'dom', 'reveal-keeps-text-empty', scratch],
     { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
     const variant = { source: 'main', mode };

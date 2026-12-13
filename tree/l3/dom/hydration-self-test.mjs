@@ -114,7 +114,7 @@ for (const mode of ['development','production']) {
 }
 
 const [mutantDirectory] = process.argv.slice(2);
-assert.ok(mutantDirectory,'Pass the output directory from scripts/build-dom.sh reject-matching-hydration-text');
+assert.ok(mutantDirectory,'Pass the output directory from pnpm build dom reject-matching-hydration-text');
 for (const mode of ['development','production']) {
   const variant = {...development,mode};
   assert.equal((await gradeHydration(variant,['match']))[0].status,'PASS');

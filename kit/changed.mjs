@@ -44,6 +44,7 @@ const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf 
 export function selectLeaves(paths) {
   const found = new Set();
   for (const path of paths) {
+    const sharedBuild = path === 'scripts/build.sh';
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
@@ -51,15 +52,15 @@ export function selectLeaves(paths) {
         /^llp\/(?:031[5-9]|032[0-6])-/.test(path) || path === 'kit/core-api.mjs') found.add('core-api');
     if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||
         /^llp\/031[1-4]-/.test(path)) found.add('class-components');
-    if (path.startsWith('tree/l3/dom/') || path === 'scripts/build-dom.sh') {
+    if (path.startsWith('tree/l3/dom/') || sharedBuild || path === 'scripts/build/dom.sh') {
       found.add('dom-host');
       found.add('dom-resources');
       found.add('dom-singletons');
       found.add('hydration');
     }
-    if (path === 'scripts/build-fizz.sh' || path.startsWith('llp/0077-')) found.add('fizz');
+    if (sharedBuild || path === 'scripts/build/fizz.sh' || path.startsWith('llp/0077-')) found.add('fizz');
     if (path.startsWith('llp/0076-') || path.startsWith('llp/0080-')) found.add('fizz-hydration');
-    if (path === 'scripts/build-test-renderer.sh') found.add('test-renderer');
+    if (sharedBuild || path === 'scripts/build/test-renderer.sh') found.add('test-renderer');
     if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs'].includes(path)) {
       for (const leaf of Object.keys(leafParents)) found.add(leaf);
     }

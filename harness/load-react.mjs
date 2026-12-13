@@ -18,7 +18,7 @@ export function loadReact(source, mode, hostConfig, { keyedChildren = false, bin
   if (main) {
     const pin = readFileSync(new URL('react.sha', root), 'utf8');
     if (readFileSync(new URL('.react/built.sha', root), 'utf8') !== pin) {
-      throw new Error('Run pnpm build:react for the current pin');
+      throw new Error('Run pnpm build react for the current pin');
     }
   }
   if (!main) {

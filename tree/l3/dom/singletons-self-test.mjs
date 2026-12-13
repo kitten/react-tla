@@ -9,7 +9,7 @@ import { observeSingletons, replaySingletons } from './singletons-conformance.mj
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'rtla-singleton-mutant-'));
 try {
-  execFileSync('sh', ['scripts/build-dom.sh', 'keep-singleton-binding-on-release', scratch],
+  execFileSync('sh', ['scripts/build.sh', 'dom', 'keep-singleton-binding-on-release', scratch],
     { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
     const variant = { source: 'main', mode };

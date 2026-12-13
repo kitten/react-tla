@@ -22,7 +22,7 @@ if (head(source) !== pin('react-native.sha') || head(reactSource) !== pin('react
 }
 execFileSync('git', ['diff', '--quiet', 'HEAD'], {cwd: source});
 const buildPin = readFileSync(join(reactSource, '../fabric.sha'), 'utf8').trim();
-if (buildPin !== pin('react.sha')) throw new Error('Run scripts/build-fabric.sh at the React pin.');
+if (buildPin !== pin('react.sha')) throw new Error('Run pnpm build fabric at the React pin.');
 
 
 const renderer = 'packages/react-native/Libraries/Renderer/implementations';

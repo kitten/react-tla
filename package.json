@@ -5,7 +5,7 @@
   "engines": { "node": ">=22" },
   "packageManager": "pnpm@12.14.0",
   "scripts": {
-    "build:react": "sh scripts/build-react.sh",
+    "build": "sh scripts/build.sh",
     "flight": "node scripts/run-flight.mjs",
     "check": "node scripts/check.mjs",
     "check:quick": "node scripts/check.mjs --quick --jobs 16 --workers 1",

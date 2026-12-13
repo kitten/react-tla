@@ -14,7 +14,7 @@ export function flightCommand(entry, args, { mode, extraNodeArgs = [] } = {}) {
     ? entry.releaseNodeArgs : entry.nodeArgs ?? [];
   return {
     executable: shell ? 'sh' : process.execPath,
-    argv: [...(shell ? [] : [...nodeArgs, ...extraNodeArgs]), script, ...args],
+    argv: [...(shell ? [] : [...nodeArgs, ...extraNodeArgs]), script, ...(entry.scriptArgs ?? []), ...args],
     cwd: root,
     env: { ...process.env, ...(mode && { NODE_ENV: mode }) },
   };

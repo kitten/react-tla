@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'rtla-test-mutant-'));
 const mutant = 'leave-text-hidden-on-reveal';
 try {
-  execFileSync('sh', ['scripts/build-test-renderer.sh', mutant, scratch], { cwd: root, stdio: 'inherit' });
+  execFileSync('sh', ['scripts/build.sh', 'test-renderer', mutant, scratch], { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
     const variant = { source: 'main', mode };
     const clean = await observeTestHost(variant, 'activity-visibility');
