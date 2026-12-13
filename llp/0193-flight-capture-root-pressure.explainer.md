@@ -129,10 +129,15 @@ keeps all Q48 checks and reaches two exact-model witnesses.
 `NoRetainedResults` fails with two results retained after their ledger
 has been offered, and `NoDetachedRetry` fails with new ledger and
 model rows queued while detached.
-Run the [pinned-source adapter](../scripts/flight/capture-family-source.mjs)
-with `NODE_ENV=production`, the verified `.react` directory, a new
-report directory, the local Everystate 0.4.7 executable and trailing
-`pressure`. The 16 native sessions give 144 focused conformance traces.
+Run the pinned-source adapter with the verified `.react` directory,
+a new report directory and the local Everystate 0.4.7 executable.
+
+```sh
+pnpm flight capture-family-source --mode production -- \
+  <verified-.react-dir> <new-report-dir> <native-everystate> pressure
+```
+
+The 16 native sessions give 144 focused conformance traces.
 The observation controls reject paid ledger debt, a lost model suffix,
 a wrong creator, a detached alias, a wrong total, total service before
 EOF, and resumption without drain.

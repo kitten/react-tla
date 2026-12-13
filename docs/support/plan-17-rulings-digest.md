@@ -73,8 +73,8 @@ coverage is claimed.
 | R-158 | Each release/host/mode generated row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. Phil signed off the release behavior as a historical bug. |
 | Q64 and Q65, confirmed by R-156 | The existing pin-refresh runner in React 19.3.1 production reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in Plan 14c. | These affect serviced outcomes, so the Q63 comparison keeps each difference. The exact decisions and allowances stand. |
 
-The fresh release checks used `NODE_ENV=production node
---conditions=react-server scripts/flight/pin-refresh.mjs release`
+The release checks can be rerun with
+`pnpm flight pin-refresh --mode production -- release`
 and the development equivalent for the text case. The refreshed Flight
 bundle was unavailable at the runner's expected path. Its confirmation
 here relies on the [pin-refresh record](plan-14c-pin-refresh.md) and the

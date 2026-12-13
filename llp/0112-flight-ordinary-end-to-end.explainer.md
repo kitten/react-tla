@@ -1904,8 +1904,9 @@ For the B13 model and the B12 and B13 corrections, use committed React
 blobs, the verified B13 seal (SHA256SUMS digest
 `453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`),
 and LLP reference and pairing checks on the exact candidate tree. Run
-`scripts/flight/capture-pressure.sh` with TLC 1.7.4 from that
-snapshot for main, alt, zero, the five witnesses and the controls. No
+`REACT_TLA_ENGINE=legacy pnpm flight capture-pressure -- <tlc-jar> <new-report-dir>`
+with the TLC 1.7.4 jar from that snapshot for main, alt, zero, the five
+witnesses and the controls. No
 runtime, wire, boundary or stopped-lane probe is run. The corrections
 state that the regular loop breaks and then splices, that a resumed
 flush can stop again after a ledger prefix, that a split can write a

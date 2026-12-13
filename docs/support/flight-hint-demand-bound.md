@@ -90,7 +90,7 @@ All source below is at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 ## Verdict and ledger disposition
 
-Run `scripts/flight/hint-demand.sh <new report dir>`. Reproduced
+Run `pnpm flight hint-demand -- <new-report-dir>`. Reproduced
 with native everystate 0.4.7 (SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`).
 All positive queues exhausted. Counts are generated / distinct, then
