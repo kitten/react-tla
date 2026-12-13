@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
+import { reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 
 const cases = [
   { id: 'resume-through-stable-provider', topology: 'foreign' },
@@ -111,20 +111,15 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
   : JSON.stringify(value);
 
 export function replay(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-context-propagation-'));
-  try {
-    for (const name of ['ContextPropagation.tla', 'ContextPropagationContract.tla',
+  return withScratch('rtla-context-propagation-', scratch => {
+    stageModelFiles(scratch, import.meta.url, ['ContextPropagation.tla', 'ContextPropagationContract.tla',
       'ContextPropagationBoundary.tla', 'ContextContract.tla', 'ConcurrentUpdatesContract.tla',
-      'RenderCommitContract.tla', 'TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg']) {
-      writeFileSync(join(scratch, name), readFileSync(new URL(name, import.meta.url)));
-    }
+      'RenderCommitContract.tla', 'TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg']);
     writeFileSync(join(scratch, 'ContextPropagationObservation.tla'),
       '---- MODULE ContextPropagationObservation ----\nSteps == ' + tla(steps) + '\n====\n');
     const { status, output } = checkModule('TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg', scratch);
-    assert.ok(status !== 0 && /Invariant NeverAccepted is violated/.test(output), output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(reachedTraceAcceptance({ status, output }), output);
+  });
 }
 
 export async function gradeContextPropagation(variant) {

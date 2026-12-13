@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 
 export function checkOffers(events) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-strict-mode-'));
-  try {
+  return withScratch('rtla-strict-mode-', scratch => {
     cpSync(new URL('StrictModeContract.tla', import.meta.url), join(scratch, 'StrictModeContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS StrictModeContract',
@@ -25,10 +24,8 @@ export function checkOffers(events) {
     writeFileSync(join(scratch, 'Replay.cfg'),
       'CONSTANTS MaxEffects = 0\nValues = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT EachOffered\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(status === 0 && output.includes('No error has been found'), 'Strict Mode contract replay failed:\n' + output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(completedModelCheck({ status, output }), 'Strict Mode contract replay failed:\n' + output);
+  });
 }
 
 function project(fixture, trace, { source, mode }) {

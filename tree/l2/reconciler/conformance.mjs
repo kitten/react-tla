@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
+import { firstCheckerError, reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 
 const mount = { op: 'mount', id: 1, context: 0, children: [['a', 'item'], ['b', 'item']] };
 const defer = { op: 'defer', id: 2, context: 1, children: [['b', 'item'], ['a', 'item']] };
@@ -24,21 +24,17 @@ const tla = value => typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE')
   : JSON.stringify(value);
 
 export async function replay(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-reconciler-'));
-  try {
-    for (const name of readdirSync(new URL('.', import.meta.url)).filter(name => name.endsWith('.tla') || name.endsWith('.trace.cfg'))) {
-      writeFileSync(join(scratch, name), readFileSync(new URL(name, import.meta.url)));
-    }
+  return withScratch('rtla-reconciler-', async scratch => {
+    const files = readdirSync(new URL('.', import.meta.url))
+      .filter(name => name.endsWith('.tla') || name.endsWith('.trace.cfg'));
+    stageModelFiles(scratch, import.meta.url, files);
     writeFileSync(join(scratch, 'ReconcilerObservation.tla'),
       '---- MODULE ReconcilerObservation ----\nSteps == ' + tla(steps) + '\n====\n');
     const { status, output } = await checkModuleAsync('TraceReconciler.tla', 'TraceReconciler.trace.cfg', scratch);
-    if (!(status !== 0 && /Invariant NeverAccepted is violated/.test(output))) {
-      const error = output.split('\n').find(line => line.startsWith('Error:'));
-      throw new Error(error ?? 'The observed composition trace did not reach acceptance');
+    if (!reachedTraceAcceptance({ status, output })) {
+      throw new Error(firstCheckerError(output) ?? 'The observed composition trace did not reach acceptance');
     }
-  } finally {
-    rmSync(scratch, { force: true, recursive: true });
-  }
+  });
 }
 
 function project(inputs, trace) {

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const empty = { view: 'empty', identity: 0 };
 const content = identity => ({ view: 'content', identity });
@@ -15,8 +15,7 @@ const tla = v => typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE')
   : JSON.stringify(v);
 
 export function checkObservations(observations) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-suspense-'));
-  try {
+  return withScratch('rtla-suspense-', scratch => {
     cpSync(new URL('SuspenseContract.tla', import.meta.url), join(scratch, 'SuspenseContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS SuspenseContract',
@@ -27,10 +26,8 @@ export function checkObservations(observations) {
     writeFileSync(join(scratch, 'Replay.cfg'),
       'CONSTANTS Identities = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    if (status !== 0 || !output.includes('No error has been found')) throw new Error(`Suspense replay failed:\n${output}`);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    if (!completedModelCheck({ status, output })) throw new Error(`Suspense replay failed:\n${output}`);
+  });
 }
 
 function screen(nodes) {

@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const tla = value => Array.isArray(value) ? `<<${value.map(tla).join(', ')}>>`
   : value instanceof Set ? `{${[...value].map(tla).join(', ')}}`
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 
 export function checkObservations(events) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-transitions-'));
-  try {
+  return withScratch('rtla-transitions-', scratch => {
     cpSync(new URL('TransitionsContract.tla', import.meta.url), join(scratch, 'TransitionsContract.tla'));
     const predicates = events.map(([kind, args]) => `  /\\ Allows(Event(${tla(kind)}, ${tla(args)}))`);
     writeFileSync(join(scratch, 'Replay.tla'), [
@@ -25,10 +24,8 @@ export function checkObservations(events) {
       'CONSTANTS Values = {}\nRequests = {}\nMaxCallbackCount = 0\nMaxOptimisticLength = 0\nWaitingQueueLength = 0\n' +
       'INIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(status === 0 && output.includes('No error has been found'), `Transitions contract replay failed:\n${output}`);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(completedModelCheck({ status, output }), `Transitions contract replay failed:\n${output}`);
+  });
 }
 
 function project(fixture, trace, grey) {

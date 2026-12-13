@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
+import { reachedTraceAcceptance, withScratch } from '../../../kit/host-replay.mjs';
 
 const leaf = 'lanes-scheduler-work-loop';
 const cases = [
@@ -102,8 +102,7 @@ function grey(test, rows, trace) {
 }
 
 export function replay(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-starvation-'));
-  try {
+  return withScratch('rtla-starvation-', scratch => {
     for (const file of ['StarvationContract.tla', 'TraceStarvation.tla', 'TraceStarvation.trace.cfg']) {
       copyFileSync(new URL(file, import.meta.url), join(scratch, file));
     }
@@ -112,10 +111,8 @@ export function replay(steps) {
     writeFileSync(join(scratch, 'StarvationObservation.tla'),
       '---- MODULE StarvationObservation ----\nSteps == <<' + rows.join(', ') + '>>\n====\n');
     const { status, output } = checkModule('TraceStarvation.tla', 'TraceStarvation.trace.cfg', scratch);
-    assert.ok(status !== 0 && /Invariant NeverAccepted is violated/.test(output), output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(reachedTraceAcceptance({ status, output }), output);
+  });
 }
 
 export async function gradeStarvation(variant) {

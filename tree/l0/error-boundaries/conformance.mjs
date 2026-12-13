@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 
 function replay(events) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-error-boundaries-'));
-  try {
+  return withScratch('rtla-error-boundaries-', scratch => {
     cpSync(new URL('ErrorBoundariesContract.tla', import.meta.url), join(scratch, 'ErrorBoundariesContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS ErrorBoundariesContract',
@@ -23,10 +22,8 @@ function replay(events) {
     writeFileSync(join(scratch, 'Replay.cfg'),
       'CONSTANTS MaxDepth = 0\nValues = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(status === 0 && output.includes('No error has been found'), 'Error-boundaries contract replay failed:\n' + output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(completedModelCheck({ status, output }), 'Error-boundaries contract replay failed:\n' + output);
+  });
 }
 
 const paths = {

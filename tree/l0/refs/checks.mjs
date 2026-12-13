@@ -1,9 +1,9 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { reachedTraceAcceptance, withScratch } from '../../../kit/host-replay.mjs';
 
 const assets = new URL('./', import.meta.url);
 const fields = ['op', 'kind', 'handle', 'attached', 'held', 'cleanup', 'registered', 'ran'];
@@ -37,8 +37,7 @@ export function observation(steps) {
 }
 
 export function checkFixture(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'react-tla-refs-'));
-  try {
+  return withScratch('react-tla-refs-', scratch => {
     for (const file of ['Refs.tla', 'TraceRefs.tla']) {
       cpSync(new URL(file, assets), join(scratch, file));
     }
@@ -48,11 +47,9 @@ export function checkFixture(steps) {
     if (/Invariant WellTyped is violated/.test(output)) {
       throw new Error(`Trace was not well typed:\n${output}`);
     }
-    const accepted = status !== 0 && /Invariant NeverAccepted is violated/.test(output);
+    const accepted = reachedTraceAcceptance({ status, output });
     return { accepted, output };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+  });
 }
 
 const main = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

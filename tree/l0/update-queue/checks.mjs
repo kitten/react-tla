@@ -1,8 +1,8 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { check } from '../../../scripts/model-check.mjs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
+import { completedModelCheck, reachedTraceAcceptance, withScratch } from '../../../kit/host-replay.mjs';
 
 const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
@@ -148,8 +148,7 @@ function tla(value) {
 }
 
 function matches(trace, steps, greyBox, callLabels) {
-  const scratch = mkdtempSync(join(tmpdir(), 'react-tla-observation-'));
-  try {
+  return withScratch('react-tla-observation-', scratch => {
     for (const file of ['UpdateQueue.tla', 'UpdateQueueContract.tla', 'UpdateQueueRefinement.tla', 'TraceUpdateQueue.tla']) {
       cpSync(new URL(file, assets), join(scratch, file));
     }
@@ -168,8 +167,8 @@ function matches(trace, steps, greyBox, callLabels) {
         '',
       ].join('\n'));
       const { status, output } = checkModule('TraceUpdateQueue.tla', 'Trace.cfg', scratch);
-      if (status !== 0 && /Invariant NeverAccepted is violated/.test(output)) return true;
-      if (status === 0 && output.includes('No error has been found')) return false;
+      if (reachedTraceAcceptance({ status, output })) return true;
+      if (completedModelCheck({ status, output })) return false;
       throw new Error(`Trace checker failed: ${output}`);
     }
 
@@ -182,9 +181,7 @@ function matches(trace, steps, greyBox, callLabels) {
       else last = middle;
     }
     return { accepted: false, counterexample: steps.slice(0, first) };
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+  });
 }
 
 export function checkQueue(trace, variant) {

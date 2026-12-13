@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
+import { reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 
 const fixtures = {
   first: 'first a b',
@@ -143,20 +143,15 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
   : typeof value === 'boolean' ? String(value).toUpperCase() : JSON.stringify(value);
 
 export function replay(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-suspense-transitions-'));
-  try {
-    for (const name of ['SuspenseTransitions.tla', 'SuspenseTransitionsContract.tla',
+  return withScratch('rtla-suspense-transitions-', scratch => {
+    stageModelFiles(scratch, import.meta.url, ['SuspenseTransitions.tla', 'SuspenseTransitionsContract.tla',
       'SuspenseTransitionBoundary.tla', 'SuspenseContract.tla', 'TransitionsContract.tla',
-      'RenderCommitContract.tla', 'TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg']) {
-      writeFileSync(join(scratch, name), readFileSync(new URL(name, import.meta.url)));
-    }
+      'RenderCommitContract.tla', 'TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg']);
     writeFileSync(join(scratch, 'SuspenseTransitionObservation.tla'),
       '---- MODULE SuspenseTransitionObservation ----\nSteps == ' + tla(steps) + '\n====\n');
     const { status, output } = checkModule('TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg', scratch);
-    assert.ok(status !== 0 && /Invariant NeverAccepted is violated/.test(output), output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(reachedTraceAcceptance({ status, output }), output);
+  });
 }
 
 export async function gradeSuspenseTransitions(variant) {

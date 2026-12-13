@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
+import { reachedTraceAcceptance, withScratch } from '../../../kit/host-replay.mjs';
 
 const start = 'dispatch start';
 const mount = start + ' r0 r1 accept publish layout subscribe';
@@ -129,8 +129,7 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
     : JSON.stringify(value);
 
 export function replay(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-store-work-'));
-  try {
+  return withScratch('rtla-store-work-', scratch => {
     for (const name of ['ExternalStores', 'ExternalStoresContract', 'StoreWorkBoundary',
       'ExternalStoreContract', 'RenderCommitContract', 'ConcurrentUpdatesContract', 'TraceExternalStores']) {
       writeFileSync(join(scratch, name + '.tla'), readFileSync(new URL(name + '.tla', import.meta.url)));
@@ -139,10 +138,8 @@ export function replay(steps) {
     writeFileSync(join(scratch, 'StoreObservation.tla'),
       '---- MODULE StoreObservation ----\nSteps == ' + tla(steps) + '\n====\n');
     const { status, output } = checkModule('TraceExternalStores.tla', 'Trace.cfg', scratch);
-    assert.ok(status !== 0 && /Invariant NeverAccepted is violated/.test(output), output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(reachedTraceAcceptance({ status, output }), output);
+  });
 }
 
 export async function gradeStoreWork(variant) {

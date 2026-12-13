@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const name = 'external-store';
 const same = (actual, expected, message) => assert.deepEqual(actual, expected, message);
@@ -19,8 +19,7 @@ function tla(value) {
 }
 
 export function checkObservations(observations) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-store-'));
-  try {
+  return withScratch('rtla-store-', scratch => {
     cpSync(new URL('ExternalStoreContract.tla', import.meta.url), join(scratch, 'ExternalStoreContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----',
@@ -32,10 +31,8 @@ export function checkObservations(observations) {
     writeFileSync(join(scratch, 'Replay.cfg'),
       'CONSTANTS Snapshots = {} Subscriptions = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    if (status !== 0 || !output.includes('No error has been found')) throw new Error(`Store replay failed:\n${output}`);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    if (!completedModelCheck({ status, output })) throw new Error(`Store replay failed:\n${output}`);
+  });
 }
 
 function project(fixture, trace, grey) {

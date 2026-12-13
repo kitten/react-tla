@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const tla = value => Array.isArray(value) ? `<<${value.map(tla).join(', ')}>>`
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 
 function checkObservations(events) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-activity-'));
-  try {
+  return withScratch('rtla-activity-', scratch => {
     cpSync(new URL('ActivityContract.tla', import.meta.url), join(scratch, 'ActivityContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS ActivityContract',
@@ -24,10 +23,8 @@ function checkObservations(events) {
       'CONSTANTS MaxDepth = 0\nMaxChanges = 0\nChanges = {}\n' +
       'INIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(status === 0 && output.includes('No error has been found'), `Activity contract replay failed:\n${output}`);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    assert.ok(completedModelCheck({ status, output }), `Activity contract replay failed:\n${output}`);
+  });
 }
 
 // ReactFiberLane.js:106 on the main pin. No lane labels are used for release.

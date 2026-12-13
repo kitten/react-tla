@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
+import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 
 const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 
 export function checkSamples(samples) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-child-reconcile-'));
-  try {
+  return withScratch('rtla-child-reconcile-', scratch => {
     for (const name of ['ChildReconcile', 'ChildReconcileContract']) {
       cpSync(new URL(name + '.tla', import.meta.url), join(scratch, name + '.tla'));
     }
@@ -43,11 +42,9 @@ export function checkSamples(samples) {
       'INVARIANTS CallerCanOffer PlanAgrees', '',
     ].join('\n'));
     const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(status === 0 && output.includes('No error has been found'),
+    assert.ok(completedModelCheck({ status, output }),
       'Child-reconcile replay failed:\n' + output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+  });
 }
 
 export function project(fixture, trace, source) {
