@@ -1,0 +1,3 @@
+{"cfg":"tree/addons/devtools/DevToolsHook.alt.cfg","verdict":"pass","status":0,"generated":315,"distinct":123,"ruling":"R-159"}
+{"cfg":"tree/addons/devtools/DevToolsHook.cfg","verdict":"pass","status":0,"generated":1943,"distinct":547,"ruling":"R-159"}
+{"cfg":"tree/addons/devtools/DevToolsHookCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-159"}

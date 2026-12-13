@@ -73,7 +73,14 @@ const gateReports = filesUnder(join(root, 'conformance/reports'))
 const sections = { profiles, properties: [...properties.values()], rules, extra, gateReports };
 
 function printBoundTable() {
-  const ledgers = ['plan-12-bound-evidence.ndjson', 'plan-13-bound-evidence.ndjson', 'plan-14a-bound-evidence.ndjson', 'plan-14b-bound-evidence.ndjson', 'plan-14c-bound-evidence.ndjson'];
+  const ledgers = [
+    'plan-12-bound-evidence.ndjson',
+    'plan-13-bound-evidence.ndjson',
+    'plan-14a-bound-evidence.ndjson',
+    'plan-14b-bound-evidence.ndjson',
+    'plan-14c-bound-evidence.ndjson',
+    'plan-15-bound-evidence.ndjson',
+  ];
   const rulings = new Set([...read(join(root, 'docs/support/rulings.md')).matchAll(/^## (R-\d+)\b/gm)]
     .map(match => match[1]));
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
