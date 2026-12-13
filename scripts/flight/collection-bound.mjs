@@ -1,11 +1,8 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0096 B3. Retain full logs and counterexamples outside the checkout.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-
-requireFlightRunner(import.meta.url);
 
 const [out, checker] = process.argv.slice(2);
 assert(out && checker, 'usage: pnpm flight collection-bound -- <new-report-dir> <native-everystate>');

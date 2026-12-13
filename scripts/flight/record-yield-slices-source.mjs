@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // Pinned production capture and public Node stream replay at model landmarks.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -7,8 +6,6 @@ import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, checker, mode] = process.argv.slice(2);
 assert(artifacts && checker,

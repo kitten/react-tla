@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0151 finite Q69 profiles. Run with a new report directory.
 import { spawnSync } from 'node:child_process';
 import {
@@ -9,8 +8,6 @@ import { fileURLToPath } from 'node:url';
 import yields from '../../tree/l4/flight-wire/yield-induction.mutants.mjs';
 import dispatch from '../../tree/l4/flight-wire/surplus-dispatch.mutants.mjs';
 import transfer from '../../tree/l4/flight-wire/surplus-transfer.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 if (process.argv.length !== 3) throw new Error('usage: pnpm flight record-yield-bound -- <new report dir>');
 const root = fileURLToPath(new URL('../../', import.meta.url));

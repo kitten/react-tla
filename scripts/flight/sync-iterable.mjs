@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import mutants from '../../tree/l4/flight-wire/sync-iterable.mutants.mjs';
 import { profiles } from '../flight-sync-iterable-profiles.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [out] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight sync-iterable -- <new report directory>');

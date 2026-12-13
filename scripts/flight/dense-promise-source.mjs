@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0188 B1. Observe the pinned server and replay its actual bytes to the pinned reader.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -10,8 +9,6 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, reports, checker, captureMode] = process.argv.slice(2);
 assert(artifacts && reports && checker,

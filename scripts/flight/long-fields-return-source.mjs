@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0149 B11–B12. Capture the pinned production word, then replay whole rows.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,8 +8,6 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { href, profiles, fieldSlots, longFieldsRows } from '../flight-long-fields-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, reports, checker, capture] = process.argv.slice(2);
 assert(artifacts && reports && checker,

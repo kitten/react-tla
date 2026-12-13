@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0166 B8. Feed the production client's actual parser bytes from the
 // pinned production server, without supplying chunks or model values.
 import assert from 'node:assert/strict';
@@ -11,8 +10,6 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight inline-date-delivery --mode production -- <local .react directory>');

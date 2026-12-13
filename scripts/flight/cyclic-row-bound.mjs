@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,8 +11,6 @@ import { checkMulticycleRows } from '../../harness/flight-wire-multicycle.mjs';
 import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
 
 import faults from '../../tree/l4/flight-wire/flight-wire.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, checker] = process.argv.slice(2);
 assert(artifacts && checker,

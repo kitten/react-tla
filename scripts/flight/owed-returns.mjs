@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -8,8 +7,6 @@ import completionMutants from '../../tree/l4/flight-wire/owed-return-completion.
 import owedMutants from '../../tree/l4/flight-wire/surplus-owed.mutants.mjs';
 import textYieldMutants from '../../tree/l4/flight-wire/text-yield-return-bound.mutants.mjs';
 import transferMutants from '../../tree/l4/flight-wire/surplus-transfer.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const models = fileURLToPath(new URL('../../tree/l4/flight-wire/', import.meta.url));
 const native = fileURLToPath(new URL('../../node_modules/everystate/native/' +

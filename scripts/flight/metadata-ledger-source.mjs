@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // @ref LLP 0251#b1
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -11,8 +10,6 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, channel, payload, bit] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development');

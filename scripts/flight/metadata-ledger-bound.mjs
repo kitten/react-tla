@@ -1,10 +1,7 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-
-requireFlightRunner(import.meta.url);
 
 const [output, checker = 'everystate'] = process.argv.slice(2);
 assert(output, 'usage: pnpm flight metadata-ledger-bound -- <new-report-dir> [everystate]');

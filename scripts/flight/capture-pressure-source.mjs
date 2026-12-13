@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // Positive public-API source evidence for the B13 pressure bound.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,8 +9,6 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, out, session, variant] = process.argv.slice(2);
 assert(artifacts && out && process.env.NODE_ENV === 'production',

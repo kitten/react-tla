@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,8 +8,6 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const [artifactArg, capture, mode, bit] = process.argv.slice(2);
 assert(artifactArg, 'usage: pnpm flight capture-before-discovery-source --mode production -- <pinned .react dir>');

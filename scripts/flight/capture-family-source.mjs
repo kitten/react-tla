@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0192 B1 and LLP 0193 B1. The production capture runs in a react-server subprocess.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -10,8 +9,6 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, out, checker, child, layout, write, schedule, instrument] = process.argv.slice(2);
 assert(artifacts && out && checker && process.env.NODE_ENV === 'production',

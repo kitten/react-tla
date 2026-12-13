@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,8 +10,6 @@ import { fileURLToPath } from 'node:url';
 import { profiles } from '../flight-mixed-iterator-fixture.mjs';
 import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { initial, lanesFor, pairs, programFor, resultFor, transition } from './mixed-site-pairs.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, bin] = process.argv.slice(2);
 assert(artifacts && bin, 'usage: pnpm flight mixed-site-pairs-source -- <pinned .react> <everystate>');

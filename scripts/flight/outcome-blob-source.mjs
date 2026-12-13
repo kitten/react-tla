@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0158 B35. Replay production bytes through the public Node client.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -11,8 +10,6 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { owners, orders, produceOutcomeBlobs } from '../flight-outcome-blob-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight outcome-blob-source --mode production -- <local .react>');

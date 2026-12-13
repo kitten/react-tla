@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0117 B4. Compare independently derived words, then use public demand.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -10,8 +9,6 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { loadProductionFlight, until } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'pass the stamped .react directory');

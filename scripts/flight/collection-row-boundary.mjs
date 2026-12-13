@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 // Positive public Flight API. Compare original words, never mutate or reorder them.
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { createHash } from 'node:crypto';
 import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight(process.argv[2]);
 const wait = () => ({ signal: AbortSignal.timeout(3000) });

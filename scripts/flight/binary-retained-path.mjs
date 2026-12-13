@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // @ref LLP 0293#b3
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -8,8 +7,6 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { loadProductionFlight, until } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const checkout = realpathSync(resolve(process.argv[2]));
 assert.equal(process.env.NODE_ENV, 'production');

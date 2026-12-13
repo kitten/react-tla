@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,8 +12,6 @@ import recordYieldMutants from '../../tree/l4/flight-wire/record-yield-callbacks
 import rootBlobMutants from '../../tree/l4/flight-wire/root-blob-callbacks.mutants.mjs';
 
 import blobMutants from '../../tree/l4/flight-wire/blob-outcome-callbacks.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const blobs = process.argv[2] === '--blob-outcomes';
 const rootBlob = process.argv[2] === '--root-blob';

@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0188 B1. Exhaust the fixed producer, delivery and observation system.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const model = fileURLToPath(new URL('../../tree/l4/flight-wire/FlightDensePromise.tla', import.meta.url));
 const [out, checker = fileURLToPath(new URL(

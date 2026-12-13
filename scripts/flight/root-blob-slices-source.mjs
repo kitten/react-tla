@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0159 B38. Replay pinned production bytes at the model's landmarks.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -11,8 +10,6 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { produceRootBlob, profiles, sourceOrders } from '../flight-root-blob-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight root-blob-slices-source -- <local .react dir>');

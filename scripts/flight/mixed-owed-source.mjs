@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -8,8 +7,6 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles as mixed } from '../flight-mixed-iterator-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, capture] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight mixed-owed-source -- <pinned .react dir>');

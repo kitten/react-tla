@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 // @ref LLP 0296#b1
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-
-requireFlightRunner(import.meta.url);
 
 const checkout = realpathSync(resolve(process.argv[2] ?? '.'));
 assert.equal(process.env.NODE_ENV, 'production');

@@ -1,9 +1,6 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { fixture, profiles } from '../flight-mixed-iterator-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 export function programFor(profile, handles) {
   return handles.flatMap(({ calls }, h) => {

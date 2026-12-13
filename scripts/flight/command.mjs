@@ -16,7 +16,7 @@ export function flightCommand(entry, args, { mode, extraNodeArgs = [] } = {}) {
     executable: shell ? 'sh' : process.execPath,
     argv: [...(shell ? [] : [...nodeArgs, ...extraNodeArgs]), script, ...args],
     cwd: root,
-    env: { ...process.env, ...(mode && { NODE_ENV: mode }), REACT_TLA_FLIGHT_DISPATCH: '1' },
+    env: { ...process.env, ...(mode && { NODE_ENV: mode }) },
   };
 }
 

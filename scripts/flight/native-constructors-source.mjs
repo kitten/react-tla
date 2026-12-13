@@ -1,10 +1,7 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { loadProductionFlight, rows } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'pass the stamped .react directory');

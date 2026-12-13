@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0166 B6. Execute the local pinned function bodies against the
 // producer/observer projection, without rebuilding or loading a bundle.
 import assert from 'node:assert/strict';
@@ -6,8 +5,6 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-
-requireFlightRunner(import.meta.url);
 
 const [repo] = process.argv.slice(2);
 assert(repo, 'usage: pnpm flight inline-date-source -- <local React checkout>');

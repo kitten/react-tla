@@ -1,9 +1,6 @@
-import { requireFlightRunner } from './worker.mjs';
 // @ref LLP 0120#b5
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-
-requireFlightRunner(import.meta.url);
 
 const bounds = JSON.parse(readFileSync(new URL('../flight-split-writable.bounds.json', import.meta.url)));
 const main = 0, debug = 1;

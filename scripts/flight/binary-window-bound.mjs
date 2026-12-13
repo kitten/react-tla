@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // @ref LLP 0242#b4
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,8 +8,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, checker, childKind, childPlacement] = process.argv.slice(2);
 assert(artifacts && checker, 'usage: pnpm flight binary-window-bound --mode production -- <local .react dir> <native-everystate>');

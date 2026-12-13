@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0126 B13–B15: pinned Node client, real direct then and native Promise jobs.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -15,8 +14,6 @@ import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { passiveObserver } from '../flight-iterator-passive-observer.mjs';
 import { recordProfiles } from '../flight-record-yield-fixture.mjs';
 import { produceOutcomeBlobs } from '../flight-outcome-blob-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const blobs = process.argv[2] === '--blob-outcomes';
 const recordYields = process.argv[2] === '--record-yields';

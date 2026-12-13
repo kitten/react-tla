@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { checkModule } from '../checker.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const report = resolve(process.argv[2] ?? '.react/flight-r3/replay');
 mkdirSync(report, { recursive: true });

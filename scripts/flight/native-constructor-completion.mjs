@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,8 +8,6 @@ import { finished } from 'node:stream/promises';
 import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight, rows } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [target, location, childProfile] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target) && location);

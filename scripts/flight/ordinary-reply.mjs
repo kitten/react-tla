@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // @ref LLP 0294#b1
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -6,8 +5,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-
-requireFlightRunner(import.meta.url);
 
 const [artifactCheckout] = process.argv.slice(2);
 assert(artifactCheckout, 'usage: pnpm flight ordinary-reply -- <artifact checkout>');

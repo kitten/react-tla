@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { profiles } from '../flight-plain-text-profiles.mjs';
 import mutants from '../../tree/l4/flight-wire/plain-text.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [out] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight plain-text -- <new report directory>');

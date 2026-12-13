@@ -1,11 +1,8 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0112 B11. Run only the Q69 everystate checks and isolated controls.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-
-requireFlightRunner(import.meta.url);
 
 const [out] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight capture-before-discovery -- <new report directory>');

@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0158 B36. Replay positive landmarks through the public production client.
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { orders, owners, produceOutcomeBlobs } from '../flight-outcome-blob-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight outcome-blob-slices-source -- <local .react dir>');

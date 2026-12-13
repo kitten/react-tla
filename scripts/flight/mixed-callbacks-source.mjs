@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,8 +7,6 @@ import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles } from '../flight-mixed-iterator-fixture.mjs';
 import { loadProductionFlight } from '../flight-production-replay.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, report, selection] = process.argv.slice(2);
 assert(artifacts && report && [undefined, '--pair'].includes(selection), 'usage: pnpm flight mixed-callbacks-source -- <pinned .react> <new report dir> [--pair]');

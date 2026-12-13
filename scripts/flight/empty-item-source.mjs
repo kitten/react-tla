@@ -1,10 +1,7 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0180 B7. Load statements from the local pinned object, never HEAD.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-
-requireFlightRunner(import.meta.url);
 
 const [repo] = process.argv.slice(2);
 assert(repo, 'usage: pnpm flight empty-item-source -- <local React checkout>');

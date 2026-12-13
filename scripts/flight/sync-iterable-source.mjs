@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -10,8 +9,6 @@ import { finished } from 'node:stream/promises';
 import { compileFunction } from 'node:vm';
 import { boundProfiles } from '../flight-sync-iterable-bound.mjs';
 import { leaves, profiles } from '../flight-sync-iterable-profiles.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [arg, mode] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight sync-iterable-source --mode production -- <pinned .react directory> [--row-bound]');

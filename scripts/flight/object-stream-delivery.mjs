@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
@@ -10,8 +9,6 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadPinnedFlight, loadProductionFlight, until } from '../flight-production-replay.mjs';
 import { scan } from '../flight-object-stream-rows.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, mode] = process.argv.slice(2);
 const requireTiming = mode === '--development-timing';

@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0192 B1. Keep baseline safety, temporal service, and mutants separate.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -6,8 +5,6 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import mutants from '../../tree/l4/flight-wire/capture-family.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [out, checker] = process.argv.slice(2);
 assert(out && checker, 'usage: pnpm flight capture-family -- <new-report-dir> <native-everystate>');

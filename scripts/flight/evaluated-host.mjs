@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -8,8 +7,6 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { compileFunction } from 'node:vm';
-
-requireFlightRunner(import.meta.url);
 
 const { JSDOM } = createRequire(new URL('../../harness/package.json', import.meta.url))('jsdom');
 

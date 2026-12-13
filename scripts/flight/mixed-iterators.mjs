@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // Q69 checks for LLPs 0156 B40 and 0157 B23.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,8 +6,6 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import multi from '../../tree/l4/flight-wire/multi-handle.mutants.mjs';
 import repeatable from '../../tree/l4/flight-wire/repeatable-readers.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const models = fileURLToPath(new URL('../../tree/l4/flight-wire/', import.meta.url));
 const [reports, checker] = process.argv.slice(2);

@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,8 +9,6 @@ import { finished } from 'node:stream/promises';
 import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
 
 import { evaluatedHostProbes } from '../flight-evaluated-host-probes.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const run = process.argv[4];
 assert([undefined, '--bridge', '--public'].includes(run));

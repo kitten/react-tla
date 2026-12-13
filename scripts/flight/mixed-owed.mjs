@@ -1,11 +1,8 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import mutants from '../../tree/l4/flight-wire/mixed-owed.mutants.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [reports, checker] = process.argv.slice(2);
 assert(reports && checker, 'usage: pnpm flight mixed-owed -- <new report dir> <native-everystate> [main|alt]');

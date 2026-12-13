@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -10,8 +9,6 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { dropped, kept, pear, profiles } from '../flight-error-data-profiles.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, capture] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

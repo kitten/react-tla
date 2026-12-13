@@ -1,11 +1,8 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { profiles } from '../flight-error-data-profiles.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [out, runner = 'everystate'] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight error-data-bound -- <new report directory> [everystate binary]');

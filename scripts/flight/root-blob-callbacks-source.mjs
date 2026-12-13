@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0159 B38. Check public callback arguments before projecting them into TLA+.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -10,8 +9,6 @@ import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { produceRootBlob, value } from '../flight-root-blob-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight root-blob-callbacks-source --mode production -- <local .react directory>');

@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -10,8 +9,6 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { compileFunction } from 'node:vm';
 import { profiles } from '../flight-plain-text-profiles.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [arg] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight plain-text-source --mode production -- <pinned .react directory>');

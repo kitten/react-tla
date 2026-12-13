@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const [checker, workers = '1'] = process.argv.slice(2);
 assert(checker, 'usage: pnpm flight mixed-site-pairs-tla -- <everystate> [workers]');

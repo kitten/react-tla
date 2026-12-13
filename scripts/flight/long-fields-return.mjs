@@ -1,12 +1,9 @@
-import { requireFlightRunner } from './worker.mjs';
 // LLP 0149 finite Q69 checks. No pressure-cut probes or reachability witnesses.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-requireFlightRunner(import.meta.url);
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const [out, checker = join(root, 'node_modules/everystate/native',

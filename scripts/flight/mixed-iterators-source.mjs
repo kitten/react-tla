@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // Exact pinned words and step-boundary client traces for LLPs 0156 B40 and 0157 B23.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,8 +8,6 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles } from '../flight-mixed-iterator-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, reports, bin, capture] = process.argv.slice(2);
 assert(artifacts && reports && bin,

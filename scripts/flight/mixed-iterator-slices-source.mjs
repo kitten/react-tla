@@ -1,4 +1,3 @@
-import { requireFlightRunner } from './worker.mjs';
 // Replay the exact successful main words through the pinned public Node client.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -9,8 +8,6 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles } from '../flight-mixed-iterator-fixture.mjs';
-
-requireFlightRunner(import.meta.url);
 
 const [artifacts, reports, checker] = process.argv.slice(2);
 assert(artifacts && reports && checker,

@@ -1,10 +1,7 @@
-import { requireFlightRunner } from './worker.mjs';
 import assert from 'node:assert/strict';
 
 // LLP 0107 abstract producer roles only. No React, rows, bytes, or parser.
 const container = (...slots) => ({kind: 'container', slots});
-requireFlightRunner(import.meta.url);
-
 const promise = value => ({kind: 'promise', value});
 const binary = bytes => ({kind: 'binary', bytes});
 const text = value => ({kind: 'text', value});
