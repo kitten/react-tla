@@ -70,8 +70,9 @@ prefix, EOF prerequisites and final ordered projection.
 ## Model
 
 An initial choice selects one of the two captured records and one of
-the two schedules at the observed byte length for each build. Build
-choices with the same length for the same record share a state.
+the two schedules at the fixed historical profile length for that
+record and build. Build choices with the same length for the same
+record share a state.
 For pear and ready respectively, the historical model lengths are
 73 and 67 in pin development, 73 and 69 in release development, and
 52 and 48 in both production builds. Offsets stand for positions in
