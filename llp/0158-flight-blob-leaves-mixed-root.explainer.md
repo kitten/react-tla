@@ -37,7 +37,7 @@ class `MB1YUT`: valid Dates beside Blob leaves in the yields and in the
 record return of one single-shot field as the only root field.
 B18 gives the `X` versions of B15–B17 for one `X` field as the only
 root field, with any finite number of readers, and separately with no
-reader and no client decode. B19 gives the separate narrow class `MBT`:
+reader and no client outcome decode. B19 gives the separate narrow class `MBT`:
 valid Dates beside Blob leaves in the outcomes of `k ≥ 2` single-shot
 and `X` fields, with the placements of B15–B18 in each handle and an
 ordinary part of the form of LLP 0156 B27. B20 gives the separate
@@ -308,9 +308,11 @@ dedupe entries, controllers and values from the Blob work.
 ### B5: IDs, pending units, close, pressure and framing
 
 Prose-only. Let `AX` be the ID bound of `MX` without Blob leaves
-(LLP 0156 B10 item 2, with the `X` handles of LLP 0157 B3). For leaf
-`β` let `hβ` be one if its type takes the long-text branch, and zero
-otherwise. The maximum ID is
+(LLP 0156 B10 item 2, with the `X` handles of LLP 0157 B3). Count
+the same base roles, including a return outline whenever the return
+is non-undefined. Removing a Blob input block from the inventory
+does not remove its holder. For leaf `β`, let `hβ` be one if its
+type takes the long-text branch, and zero otherwise. The maximum ID is
 
 `AB = AX + Σβ (1 + mβ + hβ)`.
 
@@ -9646,21 +9648,25 @@ no ruling.
 
 ### B35: Check single-shot Blob outcomes with terminal and surplus demand
 
-[LLP 0271](0271-flight-blob-render.explainer.md) checks the bounded
-Composition and Q61 cell under R-095 at these profiles.
+[LLP 0271](0271-flight-blob-render.explainer.md) separately checks
+Composition and Q61 for its bounded serviced full-list submission
+under R-095. Its retained chunks, actual registration and primary
+commit obligations belong to that program.
 
 Take the B12 single-shot class in the pinned production webpack Node
 main path without authored ledger use. The eager root is
 `{sequence: g}` with no other fields. The generator yields one whole
 native Blob and returns a second, distinct whole native Blob. Every
 Blob has a short normalized MIME type and either one positive read
-window (primary profile) or two (alternate profile), then done. The
-program owes four calls with no argument and one subscription to each
-result. Calls stay in ordinal order, but subscriptions can occur in any
-order after their own call. They can occur before the corresponding
-row or after EOF. The program does not reenter the client's controller
-during dispatch, and cannot stop short of the owed program for the
-completion property.
+window (`FlightOutcomeBlobOwed.cfg`, `Windows = 1`) or two
+(`FlightOutcomeBlobOwed.alt.cfg`, `Windows = 2`), then done. Both
+configurations select `Fair` and the same invariants and temporal
+property. Four ordered zero-argument calls are owed after root receipt.
+Each retained cell needs one attachment, before or after its recipe
+write or EOF. The abstract fast surplus is settled at issue and has
+no separate attachment action. The runtime samples observe fast
+results by attaching to the fresh chunks. The program does not
+reenter the controller during dispatch.
 
 This finite profile uses B2–B6 and B12. It uses the B8 FIFO receipt
 seam of LLP 0166, with a real return outline before `C` rather than
@@ -9679,28 +9685,38 @@ groups the terminal write and the surplus loop because there is no
 program observation inside them in this profile (B6 and B12).
 
 - TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#WireSafety checks FIFO
-  receipt, the outline before `C`, holder and definitions before Blob
-  installation, and writable close and EOF only after the applicable
-  debt and receipt obligations.
+  receipt, the outline before `C`, and holder and definitions before Blob
+  installation. `CloseWritable` requires a queued `C`, both complete
+  Blob blocks, and a fully sent word. `EOF` separately requires writable
+  close and receipt of every sent row.
 - TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#OutcomeSafety checks
   terminal and item ordinals, owner-local blocking and settlement,
-  and the done bit and symbolic payload of every initialized result.
+  and the ordinal-derived done bit and symbolic payload of every
+  initialized result. An attached yield needs its own holder and
+  model. An attached return needs `C` and its own model. A definition
+  alone cannot settle the cell.
 - TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#SurplusSafety checks
   the reserved and fast paths and the undefined surplus value even
   with an explicit return.
 - TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#OwedCompletion checks
-  that EOF and all four initialized results are eventually permanent.
-  Weak fairness is on the union of steps. Appending the finite word,
-  advancing the read, flush, receipt and call counters, setting closure
-  flags and advancing subscription or cell phases cannot form a
-  nonstuttering cycle. At a noncomplete sink, a missing writer, read,
-  retry, flush, receipt, EOF, call or subscription would still be
-  enabled. Neither closure nor receipt is a substitute for that final
-  subscription.
+  eventual permanent EOF and settlement of all four calls.
+  `WF_vars(Next)` applies to the union of actions. The finite word,
+  counters, closure flags and cell phases advance without a
+  nonstuttering cycle. Before producer finish, a missing holder,
+  read (including done), or retry has a next step. A queued suffix can
+  flush, a sent suffix can be received, and the close and EOF guards
+  then open. After clean EOF, root receipt enables any remaining call
+  and every unparsed issued buffer cell still admits its attachment.
+  A missing fast result requires its call. These enabled steps rule
+  out a fair noncomplete sink.
 - TLA tree/l4/flight-wire/FlightOutcomeBlobOwed.tla#ExcludeWitness is
-  enabled for separate reachability controls of out-of-order item and
-  terminal settlement, surplus settlement before the return Blob,
-  mixed surplus paths and a reserved extra left unparsed through EOF.
+  normally true because `Witness = "off"`. The controls exclude and
+  reach each of five target states. With calls 1 and 2 attached, delay
+  one owner model until the other result settles. With call 3 reserved
+  and attached before `C`, let its fill settle it while the attached
+  return waits. Issue call 4 after `C` to reach completed mixed
+  routes. Alternatively reserve 3, leave it unattached, and reach
+  EOF with its recipe intact and call 4 still unissued.
 
 The two profiles retain an item and an explicit return so that each can
 wait independently, and two surplus calls so that one program can use
@@ -9718,9 +9734,13 @@ for the checked results and separate runtime observations.
 
 ### B36: Check attachments and callbacks for the two Blob outcomes
 
-Use exactly the one-window and two-window B35 roots, with four
-zero-argument calls on one retained reader. Select either the yield
-(first call) or the explicit return (second call), in separate programs.
+Use the one-window and two-window B35 roots and begin the dispatch
+projection at root acquisition. Four zero-argument calls are owed
+on one retained reader. Select either the yield (first call) or the
+explicit return (second call), in separate programs. The exact words
+after root acquisition are `Y BY R C BU`, `Y R C BY BU` and
+`Y R C BU BY`, where `Y` is the yield holder, `R` the return outline,
+and `BY` and `BU` the ordered definitions followed by each owner’s model.
 Only the selected result participates in the callback program. Use the
 LLP 0126 B13 registrations `f, marker, f`, with one nested same-cell
 registration during the first `f` and one native Promise assimilation
@@ -9747,25 +9767,47 @@ joined the same waiting list.
 - TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobOrder checks
   nested delivery, per-registration multiplicity and native reaction ordering.
 - TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobCallbacksCompleted
-  checks completion of this callback program under weak fairness. Once
-  the rows and calls finish, outstanding registrations and jobs remain
-  enabled until they are served.
+  checks EOF, all four calls and the selected program’s complete
+  delivery log. `Fair` applies weak fairness individually to root,
+  issue, fill, the three direct registrations, native subscription,
+  assimilation, reaction and end. Issuing the selected call enables
+  the first registration and native subscription. Each direct
+  registration enables the next. Assimilation either grants inline
+  or waits for the selected write and model. Once granted, the native
+  reaction remains enabled even after EOF.
 - TLA tree/l4/flight-wire/FlightBlobOutcomeCallbacks.tla#BlobWitness is
-  enabled in separate controls for a blocked list, unparsed recipe with
-  its model already present, post-EOF reaction and split delivery.
+  normally true with `Witness = "off"`. Each exclusion control has
+  a reachable target. Attach all registrations before the selected
+  model to reach the blocked list. Dispatch the model with the
+  selected call issued but no registration for the unparsed case.
+  Delay the enabled reaction until after EOF and all calls for the
+  late case, or run it between the first and later direct
+  registrations for the split case.
 
-This is finite evidence for the **Attachments and callbacks** cell
-only, with every permitted cut of this program over the three B35
-logical words. Each run selects one ordinal, never two simultaneous
-callback programs. The parse and wake are atomic except for the
-specified same-cell nested attachment. The source samples check actual
-outcomes and object identity, which the model represents symbolically.
+The ordinary safety config selects `Profile = "blob-1-uy"` and
+`Focus = 1` with `Spec`. The alternate selects `"blob-2-yu"` and
+`Focus = 2` with `Fair` and `BlobCallbacksCompleted`. The
+`iterator-callbacks --blob-outcomes` batch checks safety and fair
+completion at all twelve word/ordinal pairs. It runs the controls at
+both window counts on the yield with `BU` first and the return with
+`BY` first, with each selected recipe written before its model.
+
+The evidence covers **Attachments and callbacks** for a single
+selected ordinal. The atomic parse and wake include the specified
+same-cell nested attachment. Model labels carry done and owner,
+while production samples check actual Blob outcomes, MIME types,
+bytes, result identity across registrations and distinct Blobs at
+the two owners.
 See the [verification record](../docs/support/flight-blob-outcome-callback-evidence.md)
 for the profiles and limits.
+
 ### B37: Check the fixed Blob outcome words at positive FIFO cuts
 
 Use the B35 producer with the two fixed read profiles and the three
-captured schedules. The yield's Blob block may precede the return
+captured schedules. The fixtures use MIME types `text/x-y` and
+`text/x-u` with bytes `[58, 10, 0, 250]` and `[58, 10, 0, 251]`,
+respectively. Each owner supplies either one four-byte window or
+two two-byte windows split after byte two, then done. The yield's Blob block may precede the return
 writer, or the writer and `C` may precede both Blob blocks in either
 block order. This is evidence for that word/blocks/slicing cell only.
 
@@ -9783,22 +9825,34 @@ for newline delimiters.
 
 - TLA tree/l4/flight-wire/FlightOutcomeBlobSlices.tla#SlicePrefix
   checks dispatch order, binary bytes and framing across all modeled
-  positive FIFO slices and all whole-row availability advances.
+  positive FIFO slices up to the availability watermark. `Publish`
+  advances that watermark by one whole row of the fixed word.
+  `Receive` advances to any later available landmark. `EOF` requires
+  every row published and every atom received. The parser checks
+  literal binary data and counted newline-body widths at the chosen
+  cuts. `Spec` checks these safety guards with no fairness premise.
 - TLA tree/l4/flight-wire/FlightOutcomeBlobSlices.tla#OwnerOrder
   checks the owner holder and ordered definitions before its model
   and the outline writer immediately before `C`.
 - TLA tree/l4/flight-wire/FlightOutcomeBlobSlices.tla#ExcludeSliceWitness
-  supplies separate controls for partial headers and payloads, cuts
-  between definitions and models and between writer and `C`, receipt
-  of multiple rows in a slice, and EOF.
+  supplies separate controls for a parsed length digit before the
+  comma, a nonempty partial payload, a received prefix ending exactly
+  at its currently published definition or return writer, receipt
+  of multiple rows in a slice, and EOF. Choose those row or interior
+  landmarks after publishing enough rows. For EOF, publish and
+  consume the whole word before taking its action.
 
 See the [verification record](../docs/support/flight-outcome-blob-slices.md)
 for the exact landmarks, source witnesses and model scope. The word
 check does not model arbitrary byte endpoints, unobserved producer
 schedules, pressure, or other window sizes and counts. Its replay
-uses stable input slices with separate backing allocations. This
-check is independent of callback delivery, completion and composition
-claims.
+uses stable input slices with separate backing allocations. It
+exercises each increasing landmark pair with its contiguous prefix
+and suffix, plus the all-cuts path. It observes line dispatch and EOF
+through the probe and checks public result availability and Blob
+bytes and MIME type. Binary dispatch at the exact row boundary is a
+model observation. The replay samples the framing seam, independently
+of callback delivery, jointly owed completion and renderer composition.
 
 ## Boundary contract
 
@@ -10040,7 +10094,12 @@ input blocks following their task creation jobs, keys and rows owned
 by one leaf of one handle, and grants confined to cells of that handle.
 The proposed repeatable-reader transfer would share a designated
 cell’s Blob across readers. B35–B37 check the listed finite single-shot
-profiles and receipt or callback cuts.
+profiles and receipt or callback cuts. B35 checks symbolic library
+safety and owed settlement. B36 adds selected delivery safety and
+native-reaction service. B37 checks the FIFO dispatch prefix under
+whole-row availability. Their formal subjects are the TLA+ transition
+systems. Relating the React library to them requires the producer,
+parser and callback correspondences at the observation points they use.
 
 ## Model
 
@@ -10090,12 +10149,116 @@ counted failures.
 
 ## Verification and completion
 
-Keep three results apart.
+### Current checkout
 
-1. **Checked abstract rules.** B35 at its two finite profiles and B36 at
-   its selected-ordinal callback programs. B37 checks the six exact words
-   at the stated FIFO landmarks.
-2. **Proposed source correspondence.** B2–B9 and B12–B34 with the cited source lines
-   and family LLPs, with separate pinned replay for B35–B37. Run `pnpm check llp-refs` and
-   `pnpm check pairing` on the exact committed archive.
-3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
+Use the workspace dependencies and the actual built webpack Node Flight
+bundles whose `built.sha`, `flight.sha` and React source HEAD match
+[react.sha](../react.sha). The Flight client needs the row and close probes
+from the project build for the callback and slicing replays. Set
+`s36_artifacts` to the absolute path to that stamped `.react` directory.
+Use a fresh report directory for each batch.
+
+```sh
+s36_reports=$(mktemp -d)
+pnpm check llp-refs
+pnpm check pairing
+pnpm check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt \
+  --only FlightBlobOutcomeCallbacks --only FlightBlobOutcomeCallbacks.alt \
+  --only FlightOutcomeBlobSlices --timings
+pnpm flight iterator-callbacks -- --blob-outcomes "$s36_reports/callback-model"
+pnpm flight outcome-blob-source --mode production -- "$s36_artifacts"
+pnpm flight iterator-callbacks-source --mode production -- \
+  --blob-outcomes "$s36_artifacts" "$s36_reports/callback-source"
+pnpm flight outcome-blob-slices-source --mode production -- "$s36_artifacts"
+```
+
+The model selectors include registered mutants for their configurations.
+All five configurations disable checker deadlock reporting. B35 and
+the temporal B36 profile check progress with their explicit fairness
+and completion predicates. The callback batch covers the twelve
+pairs in B36. [R-128](../docs/support/rulings.md#r-128) credits each
+configured operator at the passing profiles in the property table. For edge behavior,
+the model controls separately witness delayed owner release, late
+attachments, mixed surplus routes, and the framing cuts of B37.
+Expected failures of an exclusion property establish that its target
+is reachable. Fault-control failures establish detection of the
+named model change.
+
+The positive production replays exercise pinned library behavior.
+B35 checks 48 runs, of which 24 fragmented traces conform with zero
+hidden steps. The trace projection reconstructs writer and read
+steps from fixture cuts. B36 checks 60 traces with zero hidden steps
+and the public outcome and identity observations. B37 checks six
+words, each of their 1,431 or 2,016 landmark edges and the all-cuts
+path. The B35 premature-result trace and B36's sixteen altered traces
+are expected rejections. These controls exercise the conformance
+oracle on edited observations. The replays can detect a React defect
+when a real observation violates one of the sampled assertions.
+The original records use the historical React revision below.
+
+### Historical reproduction
+
+For the original observations set `s36_historical_artifacts` to the
+absolute path to stamped `.react` artifacts for
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, with the built Flight
+bundles and probes. Extract the evidence trees from the current
+checkout. Use their lock-matched dependencies with Everystate 0.4.7
+and run from each archive root. The following setup reuses the
+current install only when its lockfile matches each extracted tree.
+
+```sh
+s36_archive=$(mktemp -d)
+for s36_rev in 3b052d83 be844e8e e370a16f; do
+  mkdir "$s36_archive/$s36_rev"
+  git archive "$s36_rev" | tar -x -C "$s36_archive/$s36_rev"
+  cmp pnpm-lock.yaml "$s36_archive/$s36_rev/pnpm-lock.yaml" || break
+  ln -s "$PWD/node_modules" "$s36_archive/$s36_rev/node_modules"
+done
+```
+
+With all three archives and their dependencies present, run the
+original entry points directly. The historical B35 launcher calls
+`pnpm exec everystate` from the archive's model directory. B36's
+`--blob-outcomes` selects the full Blob batch. Omit the optional
+fourth argument to its source launcher. That position is an internal
+capture-child selector for other fixture paths, and supplying it
+bypasses the callback replay. B35 and B37 take just the artifact
+directory and write their summaries to standard output.
+
+```sh
+(
+  cd "$s36_archive/3b052d83"
+  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-outcome-blob-source.mjs "$s36_historical_artifacts"
+)
+(
+  cd "$s36_archive/be844e8e"
+  pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-iterator-callbacks.mjs --blob-outcomes "$s36_archive/callback-model"
+  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-iterator-callbacks-source.mjs --blob-outcomes \
+    "$s36_historical_artifacts" "$s36_archive/callback-source"
+)
+(
+  cd "$s36_archive/e370a16f"
+  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-outcome-blob-slices-source.mjs "$s36_historical_artifacts"
+)
+```
+
+Use the audited B37 archive `e370a16f`. The initial `8e488018`
+launcher imports `produce`, while its fixture exports
+`produceOutcomeBlobs`. For the separate historical renderer replay,
+[LLP 0271](0271-flight-blob-render.explainer.md#verification-and-completion)
+uses evidence commit `7f3295c9`. Its two arguments are the offline
+worktree root containing the lockfile, dependencies and stamped
+`.react` with DOM and Flight bundles, and a new report directory.
+
+For a wider library verification or a rewrite claim, the next
+obligations are stable byte availability through construction,
+owner-local installation and alias preservation, and a common run
+that reaches the required results and EOF under the proposed caller
+and host service. Composing B35–B37 additionally requires a
+correspondence across symbolic owner labels, framed byte prefixes,
+and actual callback and submission events. The separate checks do
+not supply that correspondence or a gate result.
