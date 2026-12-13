@@ -537,12 +537,16 @@ matrix premise needs a checked link from the JavaScript to the
 operators, the other configurations of B6, and the success and
 transport premises.
 
-The scoped B7 source check used a local React object store. The separate
-proof run remains historical under Q69.
+The scoped B7 source check extracts fixed line ranges from React
+`f732f2ad70f3`. Use the repository archive before the pin refresh
+(`d5a96215^`) and a local React object store containing that commit:
 
 ```sh
-pnpm flight empty-item-source -- <local-react-checkout>
+pnpm exec node scripts/check-flight-empty-item-source.mjs <local-react-checkout>
 ```
+
+The same ranges select different statements at the newer pin.
+The separate proof run remains historical under Q69.
 
 
 For B8, use the local pinned React build (with matching `built.sha`)

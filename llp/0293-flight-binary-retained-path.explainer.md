@@ -129,13 +129,19 @@ Row 52 and Q62 remain open.
 
 The [runner](../scripts/flight/binary-retained-path.mjs) checks
 the lockfile, the [existing artifact manifest](../docs/support/flight-date-roundtrip/pin.json),
-the two build stamps and the pinned source checkout.
+the two build stamps and the pinned source checkout. The manifest
+requires React `f732f2ad70f3`. Reproduce the recorded replay from the
+repository archive before the pin refresh (`d5a96215^`) with a
+lock- and manifest-matching build:
 
 ```sh
-pnpm flight binary-retained-path --mode production -- <lock-matched-artifact-checkout>
-NODE_PATH=<lock-matched-node_modules> node scripts/check-llp-refs.mjs
-NODE_PATH=<lock-matched-node_modules> node scripts/check-pairing.mjs
+NODE_ENV=production pnpm exec node --conditions=react-server \
+  scripts/check-flight-binary-retained-path.mjs <lock-matched-artifact-checkout>
 ```
+
+The current `binary-retained-path` launcher stops before capture when
+the repository pin and manifest disagree. Run the static checks from
+the current checkout with `pnpm check llp-refs` and `pnpm check pairing`.
 
 Node v24.22.3 on Darwin arm64 matched the 93-byte word and completed
 285 stock replays and three instrumented replays.

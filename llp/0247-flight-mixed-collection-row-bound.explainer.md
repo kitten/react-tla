@@ -85,7 +85,10 @@ Eight dependency graphs retain append positions, strong reads, binary
 installation, the Set writer, and the grant exposing the two key handles.
 The key-first words share the append-position graphs of their member-first
 counterparts. The replay checks complete producer bytes, ordered native
-values and allocation identity on the pinned public APIs.
+values and allocation identity on the pinned public APIs. `Alias`
+checks the retained destination row and its readiness when the alias
+grants. The alias-first replay checks that the revived Set itself is
+shared even when the writer results have had no public demand.
 
 ## Rulings
 
@@ -96,4 +99,16 @@ continues to record both enrolled failures.
 ## Verification and completion
 
 The [verification record](../docs/support/flight-mixed-collection-row.md#verification)
-records the exhaustive model run, faults and public replays.
+records the exhaustive model run, faults and public replays. Run the
+separate R-093 registration control with
+`pnpm exec sh docs/support/flight-collection-row-boundary/check.sh`.
+That model checks publication and completion with the unregistered
+placement, demonstrates the identity counterexample, then checks
+identity with registration enabled.
+
+The public runner requires the
+[historical artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+for React `f732f2ad70f3`. Reproduce the recorded replay from the
+repository archive before the pin refresh (`d5a96215^`) with a
+manifest-matching build. The focused model check runs from the current
+checkout independently of that build.

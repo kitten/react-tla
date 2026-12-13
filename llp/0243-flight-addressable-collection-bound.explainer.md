@@ -70,7 +70,9 @@ Five dependency graphs preserve row position, strong dependency edges,
 binary receipt roles, and public result roles. The projection allows eager
 initialization of received, dependency-ready rows to represent the possible
 initialization orders. The replay supplies byte equality, iteration, window
-and allocation observations for the full producer family.
+and allocation observations for the full producer family. `DemandRoles`
+checks dependency closures in each initial graph. Its early-grant and
+alias-first cases are exercised by the concrete grant observations.
 
 ## Rulings
 
@@ -83,3 +85,10 @@ normal EOF and fair service.
 The [evidence report](../docs/support/flight-addressable-collection-row.md#completion-check)
 records the configured model run, independent fault controls and positive
 replays with observation controls.
+
+The public runner requires the
+[historical artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+for React `f732f2ad70f3`. Reproduce the recorded replay from the
+repository archive before the pin refresh (`d5a96215^`) with a
+manifest-matching build. The focused model check runs from the current
+checkout independently of that build.

@@ -417,7 +417,22 @@ these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
 
-Audit committed React blobs and run static LLP reference and pairing
-checks on the scoped repository archive. The
+Run the bounded model profiles together:
+
+```sh
+pnpm check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
+  --only l4/flight-wire/FlightOrdinaryDateSymbol.alt.cfg \
+  --only l4/flight-wire/FlightOrdinaryProfiles.cfg \
+  --only l4/flight-wire/FlightDateSymbolRow.cfg
+```
+
+The B5–B7 evidence reports give the witness and replay commands. The
+B6 and B7 public runners require the historical
+[artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+for React `f732f2ad70f3`. To reproduce those runs, use a repository
+archive before the pin refresh (`d5a96215^`) with manifest-matching
+artifacts. The runners stop before capture if the repository pin and
+manifest disagree. Audit the cited React blobs and run static LLP
+reference and pairing checks on the scoped repository archive. The
 [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
 records the remaining producer, decoder, round-trip and renderer work.
