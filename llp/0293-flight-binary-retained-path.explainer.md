@@ -132,10 +132,12 @@ the lockfile, the [existing artifact manifest](../docs/support/flight-date-round
 the two build stamps and the pinned source checkout. The manifest
 requires React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a
-lock- and manifest-matching build:
+lock- and manifest-matching build. From the archived repository root,
+run its original launcher:
 
 ```sh
-pnpm flight binary-retained-path --mode production -- "$lock_matched_artifact_checkout"
+NODE_ENV=production pnpm exec node --conditions=react-server \
+  scripts/check-flight-binary-retained-path.mjs "$lock_matched_artifact_checkout"
 ```
 
 The current `binary-retained-path` launcher stops before capture when

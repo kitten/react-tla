@@ -541,10 +541,11 @@ transport premises.
 
 The scoped B7 source check extracts fixed line ranges from React
 `f732f2ad70f3`. Use the repository archive before the pin refresh
-(`d5a96215^`) and a local React object store containing that commit:
+(`d5a96215^`) and a local React object store containing that commit.
+From the archived repository root, run its original launcher:
 
 ```sh
-pnpm flight empty-item-source -- "$local_react_checkout"
+pnpm exec node scripts/check-flight-empty-item-source.mjs "$local_react_checkout"
 ```
 
 The same ranges select different statements at the newer pin.

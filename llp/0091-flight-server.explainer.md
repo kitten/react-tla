@@ -148,7 +148,7 @@ slots, nine visible events, three attempts per task and the tokens
 `"root"`, `"done"` and `"err"`. The negative controls truncate the word
 before end and replace the prepared and emitted value with the empty
 string. The event alphabet admits that string, but the grey replay
-rejects the preparation step because `Finish` requires a member of
-`Values`. Run the four model profiles above individually with
+rejects the preparation step because the public `Offer` guard requires
+the prepared value to be a member of `Values`. Run the four model profiles above individually with
 `pnpm check --only <profile-name-without-.cfg>`.
 See [round evidence](../docs/support/flight-server-round-1.md).
