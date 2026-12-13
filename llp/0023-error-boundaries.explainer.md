@@ -106,9 +106,19 @@ also fails. It projects completed failure and recovery to the public
 contract. `ErrorBoundariesContract` models settled observations, including
 a caller replacing a latched boundary. An enclosing model can apply
 `Allows(Event(kind, args))` as a pure relation or record a witness with
-`Offer`. Only the explorer uses `MaxDepth` and `Values`. The primary and
-alternate configurations vary both, and replay uses zero depth and an
-empty sample alphabet while checking deeper paths and other values.
+`Offer`. For a fault, supply the nearest-first ancestor path, published
+child list and report. For recovery, supply the expected successful child
+value, the list and the report. For reset, supply the key-change flag,
+prior fallback, fresh initial value, resulting view and report. The
+caller establishes the path, successful value and prior fallback.
+
+The work profile uses exactly two ancestor positions with three roles per
+position. It explores optional recovery and success or failure of the
+single retry. Its failure and recovery checks compare completed observations
+with the public relation. The key-reset rule is checked by the public
+contract and host replay. The contract profiles sample path lengths zero
+through two with values `{0, 1}`, and zero through four with
+`{3, 7, 11}` (R-127).
 
 ## Rulings
 
@@ -122,7 +132,10 @@ stale retry state, premature publication, skipped and repeated retry,
 wrong report routing and permissive public checks. Separate host replays
 cover nearest capture and key reset, a throwing fallback, an uncaught
 error followed by remount, and recovery without a visible fallback.
-The pin additionally checks both reads before the single commit, plus
-render-pass markers in development.
+Replay checks each projected fault, recovery and reset with
+`ENABLED Offer` at zero explorer depth and with an empty value alphabet.
+Every leaf observation belongs to one fixture step. Reports and boundary
+notifications follow publication. The pin additionally checks both reads
+before the single commit, plus render-pass markers in development.
 The React bundle mutant bypasses class capture. Both hosts and both
 builds must reject it.

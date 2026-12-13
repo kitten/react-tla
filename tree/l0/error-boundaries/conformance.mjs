@@ -10,13 +10,14 @@ import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
 const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
 
-function replay(events) {
+export function checkOffers(events) {
   return withScratch('rtla-error-boundaries-', scratch => {
     cpSync(new URL('ErrorBoundariesContract.tla', import.meta.url), join(scratch, 'ErrorBoundariesContract.tla'));
+    const offers = events.map(([kind, args]) => 'Offer(Event(' + tla(kind) + ', ' + tla(args) + '))');
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS ErrorBoundariesContract',
-      "ReplayNext == UNCHANGED observation", 'Agrees ==',
-      ...events.map(([kind, args]) => '  /\\ Allows(Event(' + tla(kind) + ', ' + tla(args) + '))'),
+      'ReplayNext ==', ...offers.map(offer => '  \\/ ' + offer),
+      'Agrees ==', ...offers.map(offer => '  /\\ ENABLED ' + offer),
       '====', '',
     ].join('\n'));
     writeFileSync(join(scratch, 'Replay.cfg'),
@@ -32,7 +33,7 @@ const paths = {
   'uncaught-and-remount': [],
 };
 
-function project(fixture, trace, { source, mode }) {
+export function project(fixture, trace, { source, mode }) {
   const grey = source === 'main';
   const raw = trace.filter(e => e.event === 'host:error-boundaries')
     .map(({ seq, step, op, payload }) => ({ seq, step, op, value: JSON.parse(payload) }));
@@ -44,9 +45,15 @@ function project(fixture, trace, { source, mode }) {
   if (!grey) assert.ok(!trace.some(e => e.event.startsWith('react:')));
   const events = [];
   let before = ['empty', 0];
+  let consumed = 0;
   const samples = views.map(({ step, seq, value }, i) => {
     const begin = begins[i].seq;
-    const of = op => raw.filter(e => e.step === step && e.op === op && e.seq > begin && e.seq < seq);
+    assert.ok((i === 0 || views[i - 1].seq < begin) && begin < seq,
+      'Expected disjoint step windows in request order');
+    const entries = raw.filter(e => e.seq > begin && e.seq < seq);
+    consumed += entries.length + 2;
+    assert.ok(entries.every(e => e.step === step && ['publish', 'report', 'caught-by', 'throw'].includes(e.op)));
+    const of = op => entries.filter(e => e.op === op);
     const publications = of('publish');
     const reports = of('report');
     const handlers = of('caught-by');
@@ -116,7 +123,8 @@ function project(fixture, trace, { source, mode }) {
     return { step, view, notification,
       ...(report ? { error: report.cause ?? report.message } : {}), ...(grey ? { internal } : {}) };
   });
-  replay(events);
+  assert.equal(consumed, raw.length, 'Error observation outside a step window');
+  checkOffers(events);
   return samples;
 }
 
