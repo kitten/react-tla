@@ -94,8 +94,9 @@ rewrites open.
 ## Verification and completion
 
 Run `pnpm check --only ChildrenTraversal --only ChildrenTraversal.alt --only ChildrenTraversalCaller`.
-The primary allows two probes over nested, single, null and wrapped
-inputs. The alternate allows one probe over nested and null inputs.
+The primary allows two probes over `nested`, `single`, `empty` and
+`wrapped`. The alternate allows one probe over `nested` and `empty`.
+The `empty` case supplies a top-level `null`.
 The literal top-level undefined case and a direct Fragment argument
 to `only` are source/model cases outside these runs.
 
