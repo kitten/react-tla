@@ -86,8 +86,12 @@ listener over these direct children. Multiple registrations, nested
 host topology, native propagation and reentrant delivery require
 separate source and trace correspondence. Abort, focus, measurement,
 observer, portal and visibility operations remain open. The caller
-unmounts after once consumption. A replay of unmount with a live
-registration and a later dispatch on a retained node is still owed.
+unmounts after once consumption. In a separate two-child JSDOM probe,
+a live listener fired before full unmount and neither retained child
+delivered a later click. The ref cleared in development and production
+on the pin and React 19.3.1. The configured caller and replay retain
+their existing word. A checked correspondence for full unmount with
+live registrations remains open.
 
 ## Verification and completion
 
