@@ -9,7 +9,8 @@
 
 Check the successful fixed-window producer and demanded observation slice
 of the [native byte ReadableStream matrix row](../docs/support/flight-wire-coverage-matrix.md).
-This is not closure of the row's error or cancellation obligations.
+Use [LLP 0257](0257-flight-native-byte-row-bound.explainer.md) for the
+four-profile bound and the remaining row obligations.
 
 ## Behaviour
 
@@ -23,7 +24,7 @@ the authored nonempty windows through its default reader, writing one
 `b` row for each resolved window with exactly the view's bytes. The same
 handle owns a single empty `C` row after the producer's done. Pipe and
 FIFO transport service may lag production but do not reorder the word.
-The two positive authors use a fresh native byte stream with offset
+Each author uses a fresh native byte stream with offset
 views, one controller enqueue per pull and a separately released close.
 
 ### B2: Partitions change read chunks but not the ordered bytes
@@ -70,10 +71,11 @@ slice when more input shares its backing buffer.
 
 ## Model
 
-The five logical rows are `r`, root, two `b` rows and `C`. Production
-abstracts each successful pull settlement into its row append. Pipe
-can occur before or after any append, and a host offer takes any
-nonempty ready row prefix. Receive erases header-only cuts and lowers
+The logical rows are `r`, root, one `b` row per window and `C`. Both
+ordinary profiles have two windows. Production abstracts each successful
+pull settlement into its row append. Pipe can occur before or after any
+append, and a host offer takes any nonempty ready row prefix. Receive
+erases header-only cuts and lowers
 a cross-row callback to ordered row-local steps. In each payload it
 chooses any next nonempty prefix of the remaining bytes. Thus each
 projected payload partition is covered, including the unsplit and
@@ -82,14 +84,21 @@ fragment is accepted. The model also permits a read between projected
 steps that belonged to one concrete callback, so it does not assert
 that every model schedule is a concrete callback schedule.
 
-The one consumer can attach once after root receipt or not attach.
-There is at most one outstanding call. The default reader and the
-minimum-one BYOB reader (capacities 2 and 4, chosen per read) are checked
-independently. Weak fairness covers producer, pipe, offer, receipt,
-EOF, read service and the continuing caller. Attachment is optional
-and unfair. Invariants and the transition property check every
-reachable state and read step. Liveness checks EOF, repayment of
+The one consumer may attach after root receipt and keeps its reader
+mode. `Call` admits one outstanding call. For BYOB it admits a call if
+bytes remain to arrive, bytes are queued, or `C` has arrived. Each BYOB
+call independently chooses capacity 2 or 4 with minimum one. `Ready`
+holds for an outstanding call with queued data or local `C`, and while
+it holds `Receive` cannot advance. EOF can occur once `C` is received,
+independently of queued bytes and read debt.
+
+Weak fairness applies to `Produce`, `Pipe`, `Offer`, `Receive`, `End`,
+`Call` and `Service`. `Attach` is optional and has no fairness premise.
+`ReadShape` checks the length of each observation advance. `OrderedBytes`
+checks the bytes and drainage. `Complete` requires EOF, repayment of
 every admitted outstanding read, and eventual done after attachment.
+The model represents reader mode and done as state and leaves the public
+capability check and terminal result shape to the replay.
 
 ## Rulings
 
@@ -107,8 +116,12 @@ other renderers remain outside this ruling.
 
 ## Verification and completion
 
-[LLP 0257](0257-flight-native-byte-row-bound.explainer.md) records the
-expanded four-profile check. The table above records the original two-profile runs.
+[FlightNativeByteProducer.cfg](../tree/l4/flight-wire/FlightNativeByteProducer.cfg)
+selects `three-plus-two` and
+[FlightNativeByteProducer.alt.cfg](../tree/l4/flight-wire/FlightNativeByteProducer.alt.cfg)
+selects `one-plus-three`. The table above counts the original standalone
+cut and live controls for those authors. The current launcher also runs
+`single` and `three-windows` as described in LLP 0257.
 
 Run the standalone model check with native everystate 0.4.7 and
 the replay with stamped pinned bundles.
@@ -118,12 +131,16 @@ pnpm flight native-byte-producer -- <new-report-dir> <native-everystate>
 pnpm flight native-byte-producer-source --mode production -- <stamped-.react-dir>
 ```
 
-Both searches exhausted the finite graph and checked liveness.
-Named shared mutants reject premature producer close, partial-byte
-loss, treating BYOB like a fragment reader, and unpaid terminal
-debt. Witnesses reach production before pipe, a read inside a row,
-a BYOB request spanning queued windows, a default terminal request
-before `C`, done before EOF, and EOF before attachment.
+Both ordinary profiles exhausted their finite graphs and checked
+liveness. The four shared mutants fail `OrderedWord` on premature close,
+`OrderedBytes` on partial-byte loss, `ReadShape` on fragment-only BYOB
+service, and `Complete` on unpaid terminal debt. The shape mutant uses
+`one-plus-three`. The six standalone witnesses use `three-plus-two`.
+They reach production before pipe, a read after receipt of only the
+first payload byte, capacity 4 owed with both windows queued, a default
+read owed after all payload bytes have been read and before `C`, done
+before EOF, and EOF before attachment. In the BYOB witness, capacity 4
+can consume all three bytes of the first window and one from the second.
 
 Pinned replay checks the exact captured words for gated early pipe
 and late pipe. It uses the joined word, every single wire cut,
@@ -131,6 +148,6 @@ one-byte callbacks and every row-local payload partition with separate
 headers. Each is drained after EOF by default and by both BYOB
 capacities. Live samples issue a read before the first payload,
 inspect the result before feeding the remainder, and verify local
-done before ending the Node input. The source runs sample public
-APIs and real callback groupings. They are not exhaustive execution
-of React.
+done before ending the Node input. These controls exercise public APIs
+and the specified callback groupings. LLP 0257 records the joint programs,
+React revisions and bundle digests.

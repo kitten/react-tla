@@ -19,7 +19,8 @@ service, owned input buffers and four exact successful words.
 
 This rule is prose-only.
 
-The stream starts at handle 1 with `1:r\n`. The root row is `0:"$1"\n`.
+In each fixture the stream starts at handle 1 with `1:r\n` and the root
+row is `0:"$1"\n`.
 Each authored window is a fresh offset Uint8Array, released once by a pull
 gate. Each produces `1:b<hex length>,<bytes>` in pull order. A separate
 gate releases successful producer close, which gives one empty `1:C\n`.
@@ -93,8 +94,11 @@ is optional in the model.
 ## Model
 
 The [LLP 0211 model](../tree/l4/flight-wire/FlightNativeByteProducer.tla)
-now selects four fixed window sequences. The prefix accounting sums
-complete windows and the offset in the current window. Pipe may run
+selects four fixed window sequences. `three-plus-two` and `one-plus-three`
+are the ordinary configurations. The standalone launcher also runs
+`single` and `three-windows` by substituting `Profile` in the primary
+configuration, with the same properties and fairness. Prefix accounting
+sums complete windows and the offset in the current window. Pipe may run
 before, between or after appends, and host offers advance by any
 nonempty prefix of the unoffered rows. Receive removes header-only cuts
 and lowers a multi-row callback to ordered row-local steps. An
@@ -115,6 +119,10 @@ for extending these four instances.
 The matrix row combines success and ordinary error. Whole-row credit
 remains open for ordinary error and its observed-prefix and terminal
 behavior across cuts, cancellation and wider cross-handle effects.
+[R-102](../docs/support/rulings.md#r-102) requires a concrete comparison
+at the same fulfilled-byte offset at `E`, under the same designated read
+program, retaining every result and capability. The successful programs
+here have no `E` transition.
 Further success scope includes an empty BYOB read pending at close,
 other BYOB minima, view types or capacities, broader author shapes and
 placements, and concrete schedules pairing arbitrary header/cross-row
@@ -133,11 +141,22 @@ buffer ownership violations remain outside the checked family.
 All four everystate 0.4.7 searches exhausted their graphs and checked
 the temporal properties. The four LLP 0211 mutation controls failed
 their intended properties, and its six reachability witnesses were
-found. The source run on Node v24.22.3 passed the programs above and
-453 post-EOF cut controls and four live controls. The pinned React
-revision is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+found. The [original audit](../docs/support/flight-wire-round-3-evidence.md#q69-successful-native-byte-streams)
+used `f732f2ad70f3334c7631b4cf7da413b0471521ea`. A replay with stamped
+webpack Node production artifacts at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
+on Node v24.22.3 matched all 177,159 programs in the table, 453 post-EOF
+cut controls and four live controls. The refreshed server and client
+bundle SHA-256 digests respectively were
+`b07f962a99c111321df1ffa1401b58e15996d7057741b52ce548c6e10378cb9d` and
+`87e0c3d0c70d270a1ac85b1c65933948440d1c0ac0d748841c28a4fa9294962b`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight native-byte-producer -- <new-report-dir> <native-everystate>
-pnpm --config.verify-deps-before-run=false --offline flight native-byte-producer-source --mode production -- <stamped-.react-dir>
+pnpm flight native-byte-producer -- <new-report-dir> <native-everystate>
+pnpm flight native-byte-producer-source --mode production -- <stamped-.react-dir>
 ```
+
+The model command requires a native everystate 0.4.7 executable and a
+report directory that does not yet exist. The source command checks
+`built.sha`, `flight.sha` and the React source checkout against the
+repository's `react.sha`. For historical reproduction use the repository
+revision and stamped artifacts with the historical pin together.
