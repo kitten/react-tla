@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** webpack Node main production transport and client at the stated React revision (Q18)
 
 ## Intent and status
 
@@ -19,7 +19,10 @@ describe mixed roots with several iterator fields and no Blob leaves.
 LLP 0157 B10 names the first missing premise: isolation of the Blob
 read jobs from the jobs of other handles and of the ordinary part.
 
-This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
+The source arguments and original observations use React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The reproduction commands
+in [Verification and completion](#verification-and-completion) also cover
+the current checkout pin. The source argument describes
 a narrow class: benign public Blob leaves in the successful outcomes of
 single-shot and `X` fields of the mixed root, beside at least one other
 iterator field. B12 gives the corollary for one iterator field as the
@@ -77,15 +80,15 @@ writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
 client routing, installation, readiness and local rank. B7 gives
 outcomes and identity, B8 service and B9 the ledger flag bridge. B10
-lists open cases and B11 separates source explanation, family premises and premises.
+lists open cases and B11 records the family lemmas and the premises of their use.
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) adds Blob leaves
 at root fields and Promise results, also at the end of fresh nested
 record and array paths and in fresh Maps and Sets at root fields, at
 the end of such paths or as the whole result of a Promise.
 
 B35–B37 add checked evidence for a finite single-shot slice of B12.
-The rest is a source explanation of a proposed extension to arbitrary finite number of fields,
-readers, items, Blob leaves and windows under the premises of B1. It
+B1–B34 explain proposed extensions to finite families with the
+placement, input and service premises stated for each class. It
 supplies no additional Q62 credit beyond the checked profiles in
 B35–B37. The general correspondence and a Q60 cutoff remain open.
 
@@ -254,12 +257,12 @@ The explanation uses only these order facts:
 - **O4.** The proposed transport correspondence requires regular FIFO across flush cuts
   ([LLP 0135](0135-flight-flush-cut.explainer.md) B5).
 
-There is no other order fact. The input block of `β` can come before or
-after any block of another handle, any Promise retry block, any other
-input block and any later block of its own handle, also its `C`. This
-LLP does not claim that every order that satisfies O1–O4 is
-realizable. The proposed extension would use only O1–O4 to compare completing
-traces.
+O1–O4 leave the relative order of unrelated blocks unconstrained in
+the proposed comparison. A yield Blob can finish before or after its
+own handle’s `C`, subject to actual read, ping and batch order. A
+return Blob block always follows the done job that queued its outline
+and `C`. Justifying a source trace requires the actual job constraints
+above in addition to its projected block order.
 
 ### B4: Isolation of the Blob work
 
@@ -317,7 +320,7 @@ identity and role counts across job and retry orders. Require `AB ≤ 2^31 - 1` 
 B3, so every row ID is a lowercase hex number of at most eight digits,
 and apply the framing obligations of LLP 0100.
 
-The lifetime pending count adds `Σβ (1 + 2(mβ + hβ))` to that of `MX`:
+The lifetime pending charge adds `Σβ (1 + 2(mβ + hβ))` to that of `MX`:
 one unit for each Blob task and two for each definition (LLP 0128 B3).
 
 **No early close.** A unit is added when a task or a definition
@@ -357,12 +360,17 @@ pinged
 and the batch flushes at its end. Either way a flush writes the queue in
 order. A false write result stops the loop and detaches the
 destination, and the drain resumes it (LLP 0135). The proposed transport correspondence requires delivery of the queue
-word across cuts, pressure stops and drains.
+word across cuts, pressure stops and drains. Byte lengths count UTF-8
+bytes for text and actual window bytes for parts. Each binary pair
+is queued as a header and its exact payload. Its publication and a
+client offer ending in the header or body are separate events.
 
-**Empty rows.** An empty window is a length pair with an empty payload,
-and the model at `b` follows it in the same block. A list with no
-window gives only the model at `b`. The proposed framing transfer uses LLP 0156 B5 for a later nonempty
-row on the main endpoint and LLP 0100 to explain the partition cases.
+**Empty rows.** An empty window is a length pair with an empty payload.
+The later model at `b` provides nonempty successor bytes even when input
+stops at the empty row’s comma. A windowless Blob still has its model
+and, for a long type, a type definition. The framing transfer uses
+LLP 0156 B5 for the successor bytes and LLP 0100 for the partition
+cases. EOF supplies no bytes.
 
 **Projection.** Remove every row that is not of handle `i` or of a
 Blob of handle `i`. The result satisfies the order edges of LLP 0128
@@ -386,7 +394,12 @@ rows as described by LLP 0156 B6 and LLP 0157 B4.
 
 **Installation.** The part and type IDs occur only in the model at
 `b`, which follows them in its block. So each replacement-style row
-installs before its first lookup (LLP 0128 B4). The model at `b` can
+installs before its first lookup (LLP 0128 B4). The model carries
+the normalized type and ordered part references. Decoding relies on
+stable FIFO input, including any retained view of a part through the
+last Blob construction that reads it (LLP 0127 B3, B5 and LLP 0128
+B3, B5). A definition’s dispatch alone does not establish this
+lifetime premise. The model at `b` can
 come after the item or outline that holds `$B`. That is a late writer
 of an ordinary model, as for the symbols of LLP 0134 B8. No waiter is
 lost.
@@ -472,7 +485,7 @@ Prose-only. A single-shot handle has the outcomes of LLP 0128 B4–B5,
 renamed by the projection of B5. The proposed correspondence for an `X` handle uses the site and outcome laws of LLP 0157 B4–B5. It requires one chunk per designated cell and one initialization of that chunk, so the source argument compares each reader’s call `k` against the Blob objects created by that initialization. The model at `b` is read only through the one
 marker of its leaf. Surplus outcomes hold no Blob.
 
-The certified observation is that of LLP 0157 B5, with each Blob leaf
+The proposed observation is that of LLP 0157 B5, with each Blob leaf
 observed as a native Blob with the fixed bytes and normalized type, one
 allocation for each leaf, as in LLP 0128 B1. The window partition, the
 window views and the input array are not observed.
@@ -480,7 +493,12 @@ window views and the input array are not observed.
 **Completed agreement.** Take two completed schedules of an input of
 `MB` with any job order, batch composition, read completion order,
 flush cut, byte partition and interleaving of calls, as in LLP 0157 B7.
-The program makes the same calls. The proposed comparison requires ordinal outcomes, fixed Blob bytes and type, and the same alias partition of named allocations. Agreement on the certified observation would follow from that correspondence.
+The program makes the same calls. The proposed comparison requires ordinal outcomes, fixed Blob bytes and type, and the same alias partition of named allocations. Agreement would follow from that correspondence. A rewrite comparison
+needs legal completed runs of both implementations on the same
+authored input and demand program, and a mapping of each handle,
+ordinal and leaf path. The comparison preserves bytes, normalized
+type and alias classes at those sites while allowing part boundaries,
+IDs and readiness times to vary.
 
 ### B8: Service and completion
 
@@ -488,9 +506,23 @@ Prose-only. Assume the service of LLP 0157 B6 and, for each Blob, the
 service of every read step, its ping and its batch. Each list is
 finite, so each Blob task is pinged, retried and written. By B5 the
 response does not close before that. Under complete FIFO delivery every
-input block reaches the client. The open completion obligation uses a finite rank per subscribed call
-and asks whether service yields the B7 observation. Complete
-receipt alone gives no demand, and EOF grants nothing (LLP 0128 B5).
+input block reaches the client. For the joint completion argument,
+first establish server service of every generator, read, retry and
+queued output, including drain/resume and normal writable end. Then
+show complete stable FIFO receipt and service of each owed call and
+subscription. A rank argument must connect each demanded cell to its
+own definitions through its holder, including the outline for a
+return, and discharge every missing edge. B13 requires all missing
+Blob models of the outline to discharge. In B21–B34, include root
+imports and demanded Promise results wherever the class adds them.
+Fulfillment of the authored Promises and service of their value
+reactions, retries and output are additional premises there.
+
+These obligations concern one joint run. A producer finish, a full
+receive prefix and each separately completable projection cannot by
+themselves show that the same run serves every owed observation.
+An unrequested cell or unsubscribed recipe may remain unparsed
+through EOF. EOF grants nothing (LLP 0128 B5).
 
 ### B9: The ledger flag bridge
 
@@ -556,7 +588,8 @@ Prose-only. Each case is outside `MB`, `MB1` of B12, `MB1+` of B14,
 the widening of B13, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17,
 the classes of B18, `MBT` of B19 and `MB1+T` of B20. The second
 part names its first missing premise.
-The list is not complete.
+The placement restrictions within B21–B34 also apply to their own
+classes.
 
 - **Blob leaves outside iterator outcomes.** LLP 0159 covers a fresh
   unshared Blob held directly by a root field, and one that is the
@@ -9367,7 +9400,11 @@ requires these three premises:
    handle of the multi-handle base.
 
 When item 3 fails, the first missing fact is the derivation of that
-meet.
+meet. For a proof using the table, also lift each admitted owner
+projection to the same joint run. Check that omitted rows leave the
+required installation, consumption and demand relations intact at
+retained sites, including reentrant demand. Prove service and rank
+discharge there under B8 before comparing the completed observations.
 
 **B25–B32 and B34 as grouped examples.** The arguments stay in their sections.
 
