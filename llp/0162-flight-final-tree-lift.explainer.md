@@ -6518,7 +6518,9 @@ or any host effect of a hint.
   B41 does not admit.** L4, as in B10.
 - **The other limits of B24.**
 
-### B26: Long-text leaves: `MRL` in `D`, and `MRLH` with hints
+<a id="b26-long-text-leaves-mrl-in-d-and-mrlh-with-hints"></a>
+
+### B26: Long-text leaves: `MRL` as a candidate for `D`, and `MRLH` with hints
 
 Prose-only. B1 and B25 take `MRF`. This section widens both to the
 long-text leaves of `MRL` of LLP 0159 B20. Part 1 proposes including the hint-free
@@ -6778,7 +6780,9 @@ effect of a hint.
   inputs of `MRU` in `D` and proposes a container comparison for `MRUH` of LLP 0156 B18.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
-### B27: `undefined` slots: `MRU` in `D`, and `MRUH` with hints
+<a id="b27-undefined-slots-mru-in-d-and-mruh-with-hints"></a>
+
+### B27: `undefined` slots: `MRU` as a candidate for `D`, and `MRUH` with hints
 
 Prose-only. B26 takes `MRL`. This section widens B26 to the
 `undefined` slots of `MRU` of LLP 0159 B21. Part 1 proposes including the hint-free
@@ -7082,7 +7086,9 @@ any host effect of a hint.
   L4, as in B10.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
-### B28: Special numbers: `MRS` in `D`, and `MRSH` with hints
+<a id="b28-special-numbers-mrs-in-d-and-mrsh-with-hints"></a>
+
+### B28: Special numbers: `MRS` as a candidate for `D`, and `MRSH` with hints
 
 Prose-only. B27 takes `MRU`. This section widens B27 to the special
 numbers of `MRS` of LLP 0159 B22: negative zero, `NaN`, `Infinity` and
@@ -7357,7 +7363,9 @@ hint.
   the reads of L4 of B10.
 - **Other hint sites and the other limits.** As in the limits of B25.
 
-### B29: Special-number keys and members: `MRK` in `D`, and `MRKH` with hints
+<a id="b29-special-number-keys-and-members-mrk-in-d-and-mrkh-with-hints"></a>
+
+### B29: Special-number keys and members: `MRK` as a candidate for `D`, and `MRKH` with hints
 
 Prose-only. B28 takes `MRS`. This section widens B28 to `NaN`,
 `Infinity` and `-Infinity` as Map keys and Set members, the class
@@ -7926,7 +7934,9 @@ Map are distinct. B30 adds no grammar of B2 and no ruling.
   prototype are changed needs a premise other than IN and A3.
 - **The other limits.** As in the limits of B29.
 
-### B31: BigInt values: `MRI` in `D`, and `MRIH` with hints
+<a id="b31-bigint-values-mri-in-d-and-mrih-with-hints"></a>
+
+### B31: BigInt values: `MRI` as a candidate for `D`, and `MRIH` with hints
 
 Prose-only. B29 takes `MRK`, and B30 adds the lookups. This section
 widens B29 and B30 to the BigInt values of `MRI` of LLP 0159 B24: a
@@ -8176,7 +8186,9 @@ a hint.
   forms.
 - **Lookups and the other limits.** As in the limits of B29 and B30.
 
-### B32: BigInt keys and members: `MRG` in `D`, `MRGH` with hints, and BigInt comparisons
+<a id="b32-bigint-keys-and-members-mrg-in-d-mrgh-with-hints-and-bigint-comparisons"></a>
+
+### B32: BigInt keys and members: `MRG` as a candidate for `D`, `MRGH` with hints, and BigInt comparisons
 
 Prose-only. B31 takes `MRI`. This section widens B31 to BigInt Map
 keys and Set members, the class `MRG` of LLP 0159 B25. Part 1 describes the proposed membership of the hint-free `MRG`
@@ -14282,13 +14294,16 @@ claimed. Q66 keeps the optional B30–B46 lifts frozen.
    and the respective rulings. Sampled fallback, wake and final
    commit observations corroborate the corresponding source paths.
    They do not count every actual React registration or establish
-   the general `RJ`, `EX`, `RW`, `WS` or L1–L6 obligations. At the
-   refreshed workspace pin, the six replay modes for base composition,
-   record yields, long fields, text-yield returns, record-yield returns
-   and B12 callbacks passed 69, 36, 36, 108, 72 and 36 production
-   replays, respectively, on Node 24.22.3 and jsdom 26.1.0 with
-   matching build, Flight and DOM stamps. These sampled replays
-   leave the full source transfer to the refreshed pin open.
+   the general `RJ`, `EX`, `RW`, `WS` or L1–L6 obligations. The paired
+   replay record describes the historical React pin `f732f2ad70f3`.
+   The archive `9637fccc` supplies the replay entry point for base
+   composition, record yields, long fields, text-yield returns and
+   record-yield returns. LLP 0289 records the B12 callback evidence at
+   `04437cff`. Those modes record 69, 36, 36, 108, 72 and 36 production
+   replays, respectively. A separate rerun of those six modes at the
+   refreshed workspace pin `bd1b10d8245d` passed the same 357 sampled
+   replays with matching build, Flight and DOM stamps. This rerun
+   leaves the full source transfer to the refreshed pin open.
 3. **Historical evidence.** The R-088 source and live pair in LLP
    0111 B5 refer to the
    [Q54 archive](../docs/support/flight-wire-round-3.md#q54-replay).
