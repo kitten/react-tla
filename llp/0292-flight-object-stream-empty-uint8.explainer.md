@@ -60,7 +60,7 @@ combinations yields a reachable counterexample in the model.
 
 ## Sources
 
-- Archived React object at the [pin](../react.sha). On the producer side,
+- Archived React object at `f732f2ad70f3`. On the producer side,
   `serializeReadableStream` uses the same task for the object items and C.
   See `Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:7562@f732f2ad70f3`
@@ -85,7 +85,8 @@ combinations yields a reachable counterexample in the model.
 
 `RegistrationAndCursor` checks the comma, the one empty registration,
 and the successor cursor. `FifoDrain` checks effect and read prefixes
-and the demand and EOF guards.
+and the retained-demand gate. Its EOF implication checks C
+receipt. The separate `End` action also requires head readiness.
 
 ## Model
 
@@ -122,10 +123,10 @@ end, offset 4367 in production and 4387 in development. The later Blob
 outline wakes the live head read. The live head is unsettled at both
 the comma and C checkpoints. These are archived observations.
 
-Run `node scripts/check.mjs --only FlightObjectStreamEmptyUint8 --workers 1`
+Run `pnpm check --only FlightObjectStreamEmptyUint8 --workers 1`
 with lock-matched Everystate 0.4.7. The model explored 221 reachable
 states. The named controls detected comma dispatch, trigger consumption,
 duplicate registration, head overtaking, done before drain and removal of
 fair progress. Four exclusion controls witnessed completed runs. Run
-`node scripts/check-llp-refs.mjs` and `node scripts/check-pairing.mjs`
+`pnpm check llp-refs` and `pnpm check pairing`
 for the references.

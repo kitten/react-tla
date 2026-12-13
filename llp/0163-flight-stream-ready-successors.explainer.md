@@ -573,7 +573,10 @@ granted ordinals and reader results with the controller prefix. The
 reader can demand at any cut after the root, with at most one
 outstanding read. The completion property assumes fair progress of
 publication, delivery, EOF and demand/service. EOF cannot satisfy a
-grant or create a controller effect.
+grant or create a controller effect. `Completes` requires both EOF
+and the done read, and allows either to occur first. The control
+witness reaches done before EOF by reading after text and C and
+before taking the enabled end step.
 
 The public check classifies unmodified server bytes by their handle
 and definition destinations and checks native read settlement at
@@ -598,7 +601,7 @@ a final tree under Q61.
 Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
 snapshot. B8 is registered in the shared model and mutant discovery
 through its config and mutant list. With the lock-matched local tools
-and the previously built pinned artifacts, run:
+and matching artifacts for the checkout's React revision, run:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --jobs 4 --workers 1
@@ -606,6 +609,11 @@ pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 
 pnpm flight object-stream-witnesses -- <new-report-directory>
 pnpm flight object-stream-delivery --mode production -- <pinned-.react-directory>
 ```
+
+The recorded production captures use React `f732f2ad70f3`. To
+reproduce the historical replay at `526f396d`, use that revision's
+artifacts and its original entry point:
+`NODE_ENV=production pnpm exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts"`.
 
 Everystate 0.4.7 exhausts the three profiles with 1,270 generated and
 644 distinct states. Five mutants detect Blob publication before the

@@ -85,7 +85,12 @@ no grant, enqueue or close. All nonstuttering transitions advance a
 bounded publication, receipt or reader frontier, or set EOF. Weak
 fairness of their union rules out stopping with service enabled. It
 assumes successful host reads, writes and delivery and reader demand
-through done.
+through done. `Completes` requires all seven reads and EOF in the
+same eventual state. After C and Blob dispatch, the reader can
+finish before taking the enabled end step, or delay its first
+demand until after EOF. If Blob dispatch is delayed until after C,
+the head and all later ordinals have registered while its wake
+is still outstanding.
 
 The abstraction collapses byte prefixes that complete no row and
 permits scheduling between rows within a concrete delivery. The source
@@ -108,7 +113,11 @@ the separate B7 development evidence and the remaining cases.
 
 ## Verification and completion
 
-With stamped artifacts and lock-matched offline tools:
+The recorded replay used React `f732f2ad70f3`. The implementation
+tree `5fddc001` ran it with
+`NODE_ENV=production pnpm exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts" --ready-models`.
+For the current entry points, use artifacts matching the checkout's
+React revision and lock-matched offline tools:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStreamModels --jobs 4 --workers 1

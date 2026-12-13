@@ -71,7 +71,13 @@ head's already registered wrappers in the FIFO. It has no controller
 effect. Debug work on other initialized chunks and jobs having no
 controller or pending-count effect are erased. Debug state records
 attachment at the modeled boundary, independent of debug payload
-identity or later retention of the response.
+identity or later retention of the response. In `Boundary`, the Blob
+debug bit is equivalent to receipt of D. The handle debug condition
+is an implication from attachment to started I/O and receipt of R.
+The `StartIO` action can run before R to exercise attachment, or after
+R to leave the bit unset. In the placement with the Blob block after
+C, the tail clears and the stream unit is released while the Blob
+unit is still pending.
 
 A ready prefix enqueues immediately. The head sets the tail and
 registers a wrapped callback. A direct successor or C registers on
@@ -82,7 +88,8 @@ row dispatches. The stream closes when its job runs. The invariant
 compares effects, queued jobs and waiting wrappers with the registered
 ordinal prefix. Reads must be a prefix of effects. EOF adds no effect.
 Weak fairness of the finite progress relation gives full drain to done
-and service of all modeled jobs. It assumes normal FIFO delivery,
+and service of all modeled jobs. `Completes` requires EOF, all five
+reads and an empty job queue. It assumes normal FIFO delivery,
 successful native operations and reader demand through done.
 
 The runtime trace observes complete rows and public reads, including
@@ -181,8 +188,9 @@ The bounded credit changes neither a Q60 cutoff nor a Q62 outcome.
 
 ## Verification and completion
 
-From the exact base with the pinned artifacts and lock-matched offline
-tools, run:
+The recorded development digests below use React `f732f2ad70f3`.
+Use the checkout's matching artifacts and lock-matched offline tools
+for the current commands:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --jobs 4 --workers 1
@@ -257,7 +265,7 @@ From the coordinator checkout, with lock-matched Everystate 0.4.7
 available on PATH, the probe exited zero:
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode development -- "$artifacts" --development-timing
+NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts" --development-timing
 ```
 
 ```text

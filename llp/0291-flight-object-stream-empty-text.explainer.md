@@ -86,8 +86,11 @@ these steps are consecutive. For the empty row, finishing its bytes
 only completes the header. The following row's first receipt
 registers the empty ordinal. The expected sequence independently
 tests whether the cursor has advanced past the empty header and
-whether other item rows have finished. The registered sequence equals
-the concatenation of served effects, queued jobs and callbacks
+whether other item rows have finished. In the early word, receipt
+through Blob input enables the head effect before the empty header.
+In the late word, receipt through C registers all ordinals while the
+head still waits. The registered sequence equals the concatenation
+of served effects, queued jobs and callbacks
 waiting on the Blob. The read sequence is a prefix of served effects.
 
 The model selects production or development and the Blob placement.
@@ -110,9 +113,12 @@ authored suffixes above.
 
 ## Verification and completion
 
-Use the existing pin-checked production and patched development
-artifacts and the timing-on artifact whose bundle digests are listed
-in LLP 0263. With lock-matched tools available offline:
+The recorded captures use React `f732f2ad70f3`. The implementation
+tree `5595bb02` used `pnpm exec node scripts/check-flight-object-stream-empty-text.mjs`
+with `NODE_ENV` selecting the mode and the same positional arguments
+shown below. The timing-on capture uses the LLP 0263 artifact for
+that revision. For the current commands, use artifacts matching the
+checkout's React revision and the lock-matched checker:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --only FlightObjectStreamEmptyText --jobs 4 --workers 1
