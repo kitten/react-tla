@@ -2272,3 +2272,6 @@ same pinned write and publication and is rejected by ReplaySelectors.
   Phil accepted it as a reasonable boundary and an assumption of data
   ownership in JavaScript state. The historical correspondence evidence
   retains its recorded scope.
+
+See the [end-review evidence digest](plan-17-rulings-digest.md#end-review-evidence)
+for the cross-checks and broader-check follow-up.
