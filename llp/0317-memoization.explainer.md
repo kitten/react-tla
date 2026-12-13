@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React client hooks and memo components at the pin
+**Systems:** React client hooks and memo components
 
 ## Intent and status
 
@@ -15,28 +15,35 @@ hot reload.
 
 ### B1: Reuse a hook result with matching dependencies
 
-With a dependency list on both renders, equal entries at the same
-positions permit reuse. The model uses symbolic Object.is classes
-and admits equal list lengths. Two empty lists match. Omitting the list
-makes the hook use the new result. In the runtime fixtures, repeated
-NaN is stable while a change from positive to negative zero is visible.
+In the two-render fixtures with both lists present and of the same
+length, the hook reuses the result when entries match positionally
+under `Object.is`. The model uses symbolic identity classes and
+checks empty lists and singleton lists. Two empty lists match.
+The absent-list case omits the list on both renders and uses a new
+result. Repeated NaN is stable while a change from positive to
+negative zero is visible.
 
 TLA tree/l0/memoization/Memoization.tla#Dependencies
 
 ### B2: Bail out of a memo component only when its update can be skipped
 
 The default props comparison uses the same shallow identity relation
-as LLP 0313. A custom comparator supplies its own verdict. Changed ref
-identity and selected state or context work can require a render even
-when the comparator reports equality. The checked work case uses a
-local state update.
+as LLP 0313 on the projected props. A custom comparator supplies
+its own verdict. A changed ref with an equal custom comparator
+requires a render in the `ref` fixture. The `missing` case models
+selected work with otherwise equal default props and an unchanged
+ref. The replay dispatches a local state update before the second
+root render. The source work check also considers context, which
+has no dedicated witness here.
 
 TLA tree/l0/memoization/Memoization.tla#ComponentDecision
 
 ### B3: Supply the comparisons from the caller
 
-The caller provides comparisons with empty and absent lists at zero
-exploration budget.
+The caller uses `Probe` with `empty` and then `missing` at zero
+exploration budget and an empty case alphabet. `CallerProgress`
+checks enabledness at positions 0 and 1. `CallerResults` requires
+both decisions true at position 1 and both false at position 2.
 
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerProgress
 TLA tree/l0/memoization/MemoizationCaller.tla#CallerResults
@@ -50,21 +57,50 @@ TLA tree/l0/memoization/MemoizationCaller.tla#CallerResults
 
 ## Invariants
 
-The finite search checks both reuse and bailout decisions in each
-admitted profile.
+The two decision predicates are guarded by `profile # "none"`.
+Every case in the positive-budget alphabet can be reached on the
+first `Next`. The primary includes all positive and negative decision
+cases. The alternate includes hook reuse through `ref` and component
+bailout through `custom`. The fixed caller advances independently of
+`Next` and the budget. Both specifications allow stuttering without
+fairness.
 
 ## Model
 
-`Memoization` imports the shallow comparison from `ClassComparison`.
-The profiles project intended render decisions and stable identity
-classes. They leave scheduling and cache lifetime outside this slice.
+`Reuse` checks presence of both lists before comparing tuples.
+`CanBailOut` checks the work and ref gates before the chosen comparator.
+The imported `Shallow` from `ClassComparison` checks the enumerable own-key
+projection with equality of identity tokens. Here props have just
+one modeled scalar field. Neither the number nor the order of
+comparator calls is observed.
 
 ## Rulings
 
-R-136 records the checked Q69 bounds.
+R-136 records the checked Q69 bounds. Unequal list lengths, changing
+list presence, cache lifetime across discarded work, StrictMode,
+hot reload, and comparator effects remain open. These checks can
+detect an inverted reuse or render decision at the fixture boundary.
+A library must establish functional equivalence independently of
+memoization and justify any identity or render-count dependency with
+the relevant cache, purity and scheduling premises. A formal
+contextual equivalence proof for adding or removing memoization would
+need those premises and an observation relation beyond these pairs.
 
 ## Verification and completion
 
-Check the primary, alternate, caller, and isolated mutants. Replay
-hook result identity and render observations across both builds and
-modes. The replay rejects each inverted decision.
+Run `pnpm check --only Memoization --only Memoization.alt --only MemoizationCaller`.
+The primary allows two probes over `same`, `empty`, `missing`,
+`changed`, `ref`, `custom` and `customDifferent`. The alternate
+allows one probe over `missing`, `changed`, `ref` and `custom`.
+
+Run `NODE_ENV=development pnpm exec node kit/core-api.mjs memoization main development mutation`.
+Repeat for `release`, both modes, and the persistence host setting.
+Each of the seven cases checks agreement between callback and value
+identity, computation count, and the memoized component render count
+in a separate root. Each inverted model decision disables the replay
+transition. The work case observes the render over the combined
+dispatch and root update window, with no separate work-lane trace.
+
+R-136's historical main run uses the archive and matching React
+build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
+The same command in the current checkout uses the SHA from `react.sha`.
