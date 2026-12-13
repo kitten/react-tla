@@ -111,7 +111,14 @@ submission, and joint callback and primary completion.
 [FlightDemandCallbacks](../tree/l4/flight-wire/FlightDemandCallbacks.tla)
 uses the existing callback and renderer modules. It shares call,
 dispatch and EOF steps and checks that both modules select the same
-write boundary. The callback model tracks readiness of the recipe,
+write boundary. `JointDelivery` checks the selected ordinal's writer and pending state
+across the two modules. `CaptureAndReads` checks the full capture and
+primary reads, with the shorter root cuts preserving their call count
+until EOF and submitting afterward. `StableCapture` preserves the
+submission once made. `ExcludeJointCompletionWitness` uses a cut of
+`-1` in ordinary checks, outside the initialized cut set. The witness
+controls set it to one reachable cut at a time.
+The callback model tracks readiness of the recipe,
 while the renderer model abstracts readable recipes to result
 tokens. A renderer read can initialize a recipe before the first
 application registration. This projects to the same observable
@@ -129,13 +136,14 @@ and rejecting-program obligations remain open.
 
 ## Verification and completion
 
-Run with the byte-identical offline lockfile, pinned React artifacts
-and Everystate 0.4.7.
+At evidence commit `04437cff`, use the lock-matched offline worktree
+and stamped artifacts from LLP 0270. Run the commands from the evidence
+checkout with its dependencies resolved.
 
 ```sh
-NODE_PATH=<offline-worktree>/node_modules node scripts/check.mjs \
+pnpm check \
   --only FlightDemandCallbacks --only FlightDemandCallbacks.alt --timings
-NODE_ENV=production node docs/support/flight-demand-render/replay.mjs \
+NODE_ENV=production pnpm exec node docs/support/flight-demand-render/replay.mjs \
   <offline-worktree> <new-replay-report> --b12-callbacks
 ```
 

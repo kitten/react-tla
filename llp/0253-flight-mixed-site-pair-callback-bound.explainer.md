@@ -96,4 +96,13 @@ composition, and Q61 lifts remain outside the proposals.
 
 The [site-pair evidence](../docs/support/flight-mixed-site-pair-evidence.md#checks)
 records the exhaustive model result, the independent controls, and the
-pinned replay. Run LLP reference and pairing checks with the model.
+pinned replay. At evidence commit `4990f804`, use the direct launchers:
+
+```sh
+pnpm exec node scripts/check-flight-mixed-site-pairs-tla.mjs "$everystate" 6
+pnpm exec node scripts/check-flight-mixed-site-pairs.mjs
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs "$artifacts" "$everystate"
+```
+
+Use Everystate 0.4.7 and a `.react` directory stamped
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Run LLP reference and pairing checks with the model.

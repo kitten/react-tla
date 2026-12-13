@@ -57,9 +57,9 @@ With prefix observers, attach each prefix site's passive callback
 before the suffix write. Item dispatch serves that item's observers.
 Local C serves its terminal and reserved surplus observers, with
 outlined returns supplied by that handle's earlier writer. A
-definition or writer has no direct iterator callback. Each row's
-service records the site designations, so shared repeatable ordinals
-still owe two deliveries when both peers are designated. The
+definition or writer has no direct iterator callback. The model records each row's service as a list of site designations.
+Shared repeatable ordinals therefore contribute two designations when
+both peers are registered. The replay observes the separate calls. The
 other schedule defers every registration. In both schedules all
 remaining sites attach after the stable primary sample and receive
 their initialized results inline.
@@ -123,18 +123,22 @@ interleavings and transport schedules remain outside this bound.
 
 [FlightServicedMain](../tree/l4/flight-wire/FlightServicedMain.tla)
 lifts the LLP 0275 observer model to the main profiles and records
-the wire prefix and per-row designation lists. It takes the captured
-row inventory as input and leaves payload values, dispatch byte spans
-and DOM observations to the concrete replay.
+the wire prefix and per-row designation lists. `ReceiveRow` and `RowService` share
+`OwnerRow` for the designation-to-row mapping. The concrete replay
+checks that mapping against observed dispatch and callbacks. The model
+takes the captured row inventory as input. The replay checks the
+successor byte, payload values, dispatch byte spans and DOM output.
 
 ## Verification and completion
 
-Use the lock-matched offline worktree and stamped production artifacts.
+At evidence commit `12758ec6`, use the lock-matched offline worktree
+and stamped artifacts from LLP 0270. Run the commands from the evidence
+checkout with its dependencies resolved.
 
 ```sh
-NODE_PATH=<offline-worktree>/node_modules node scripts/check.mjs \
+pnpm check \
   --only FlightServicedMain --only FlightServicedMain.alt
-NODE_ENV=production node docs/support/flight-demand-render/serviced-list.mjs \
+NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
   <offline-worktree> <new-replay-report> main-callbacks
 ```
 

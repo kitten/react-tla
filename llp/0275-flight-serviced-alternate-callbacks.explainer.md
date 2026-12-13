@@ -101,12 +101,14 @@ order on callback delivery during the suffix write.
 
 ## Verification and completion
 
-Use the lock-matched offline worktree and stamped artifacts from LLP 0270.
+At evidence commit `cd92d356`, use the lock-matched offline worktree
+and stamped artifacts from LLP 0270. Run the commands from the evidence
+checkout with its dependencies resolved.
 
 ```sh
-NODE_PATH=<offline-worktree>/node_modules node scripts/check.mjs \
+pnpm check \
   --only FlightServicedAlternate --only FlightServicedAlternate.alt
-NODE_ENV=production node docs/support/flight-demand-render/serviced-list.mjs \
+NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
   <offline-worktree> <new-replay-report> alternate-callbacks
 ```
 

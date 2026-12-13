@@ -139,7 +139,11 @@ projected actions.
 
 ## Verification and completion
 
-Run with the lock-matched offline worktree and everystate 0.4.7.
+Run with a lock-matched offline worktree, Everystate 0.4.7 and
+React artifacts stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+At evidence commit `dbdc9e39`, use
+`pnpm exec node scripts/check-flight-serviced-list.mjs` with the
+same arguments as the dispatcher case. The replay path is the same.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline flight serviced-list -- <new-model-report> <offline-worktree>

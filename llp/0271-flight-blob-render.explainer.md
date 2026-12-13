@@ -135,8 +135,10 @@ ordinary EOF and the fixed primary tree.
 [FlightBlobRender](../tree/l4/flight-wire/FlightBlobRender.tla) projects
 transport and controller steps to complete-row receipt, ordinal tokens
 and recipe readiness. It explores independent call and submission cuts,
-one arbitrary actual registration, native reaction service and final
-commit. It abstracts internal render attempts, object allocations and
+one selected slot and registration kind, native reaction service and
+final commit. Registration is optional in the model. Once selected,
+`OwedCommit` requires its grant, and a settle grant owes a reaction.
+The model allows a commit as soon as all captured values are readable. It abstracts internal render attempts, object allocations and
 byte offsets. B3 explains the projection for the selected registration. General
 concrete delivery across registrations remains open. A call made before C has the same abstract
 buffer route whether its cell is already written or must be reserved.
@@ -152,11 +154,14 @@ profiles above.
 
 ## Verification and completion
 
-Use the lock-matched offline artifacts and everystate 0.4.7.
+Use the lock-matched offline artifacts for the React pin above and
+Everystate 0.4.7. At evidence commit `7f3295c9`, use
+`pnpm exec sh scripts/check-flight-blob-render.sh` with the same
+arguments as the dispatcher case. The replay path is the same.
 
 ```sh
 pnpm flight blob-render -- <offline-worktree> <new-model-report-dir>
-NODE_ENV=production node docs/support/flight-blob-render/replay.mjs \
+NODE_ENV=production pnpm exec node docs/support/flight-blob-render/replay.mjs \
   <offline-worktree> <new-replay-report-dir>
 ```
 
