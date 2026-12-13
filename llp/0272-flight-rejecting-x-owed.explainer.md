@@ -7,8 +7,8 @@
 ## Intent and status
 
 Join the receipt and observation boundaries of LLPs 0140 and 0141 at
-the finite program of LLP 0138 B1–B6. The check follows both sides of
-Q65 through post-EOF delivery. Q65's differing observation is an
+the finite program of LLP 0138 B1–B6. The check follows both
+source-derived Q65 word orders through post-EOF delivery. Q65's differing observation is an
 expected model outcome and remains one exact counted FAIL.
 
 ## Behaviour
@@ -128,9 +128,14 @@ and the exact number of notifications for each reader's issued sites.
 
 `FlightRejectingXOwed` extends the receipt model. Its main
 configuration includes both pipe times of B1. Its alternate
-configuration checks the abstract residual of B3. The registered
-faults strand the owed row, omit delivery, remove program progress
-or grant final dispatch to the empty control.
+configuration checks only late pipe with the abstract residual of B3.
+Both use two items, two calls on A, one on B and free host results.
+After the modeled end step enables calls, the first call of either
+reader exercises `IssuedDelivery`. The call action records delivery
+inline, so that property checks persistence of the issued delivery
+within the projection. The registered faults strand the owed row,
+omit delivery, remove program progress or grant final dispatch to
+the empty control.
 
 ## Rulings
 
@@ -142,9 +147,12 @@ evidence for review, with no general cutoff or proposed waiver.
 Offline Everystate 0.4.7 exhausted 68 distinct states in the main
 profile and 20 in the residual control. The targeted runner caught
 all five registered faults. The reference and pairing checks passed.
+At archive commit `b33873e4` the model command is the same and the
+reference and pairing scripts are `pnpm check:llp-refs` and
+`pnpm check:pairing`.
 
 ```sh
-node scripts/check.mjs --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
-node scripts/check-llp-refs.mjs
-node scripts/check-pairing.mjs
+pnpm check --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
+pnpm check llp-refs
+pnpm check pairing
 ```

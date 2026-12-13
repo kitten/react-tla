@@ -69,9 +69,12 @@ surplus calls and late reads into retained slots.
   and the two counted FAILs. The archived evidence is indexed in the
   [wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable).
 - LLP 0100 B1 gives the complete-row dispatch rule. LLP 0138 B1–B6
-  gives the Q65 word orders. LLP 0272 B3 explains why all rows of the
-  audited Q65 words dispatch and records the separate final-empty
-  residual control.
+  gives the Q65 word orders. LLP 0130 B6–B8 supplies the shared Q64
+  word. LLP 0272 B3 explains why all rows of the Q65 words dispatch
+  and records the separate final-empty residual control. The offsets
+  describe the original source-derived evidence.
+  [Q64 evidence](../docs/support/react-bug-q64-draft.md#evidence),
+  [Q65 evidence](../docs/support/react-bug-q65-draft.md#evidence).
 
 ## Invariants
 
@@ -113,16 +116,17 @@ offsets. Stopped words and runtime observations are outside its domain.
 
 ## Verification and completion
 
-Run with the native Everystate 0.4.7 from a local offline worktree
-whose lockfile matches this checkout. Set `offline_worktree` to its path.
-The targeted check generated
-392 states and exhausted 100 distinct states across the three
-profiles. All six registered faults failed at their named property.
+With dependencies from the checkout's lockfile, the Everystate 0.4.7
+targeted check generated 392 states and exhausted 100 distinct states
+across the three profiles. All six registered faults failed at their named property.
 The LLP reference and property pairing checks passed.
 
 ```sh
-NODE_PATH="$offline_worktree/node_modules" node scripts/check.mjs \
-  --only FlightRejectingXFraming --workers 1
-NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
-NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
+pnpm check --only FlightRejectingXFraming --workers 1
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+At archive commit `754fd9f0` the model command is the same and the
+reference and pairing scripts are `pnpm check:llp-refs` and
+`pnpm check:pairing`.

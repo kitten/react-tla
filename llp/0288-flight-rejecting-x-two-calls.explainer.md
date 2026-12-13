@@ -179,20 +179,20 @@ Q64 A3 and Q65 A2, and remain counted FAILs.
 
 ## Verification and completion
 
-Use the native Everystate 0.4.7 from an offline worktree with the same
-lockfile. Set `offline_worktree` to that worktree.
+Use the checkout's lockfile to install Everystate 0.4.7 and run
 
 ```sh
-NODE_PATH="$offline_worktree/node_modules" node scripts/check.mjs \
-  --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
-  --only FlightRejectingXCallbacks --workers 1
-NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
-NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
+pnpm check --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
+  --only FlightRejectingXCallbacks --workers 1 --timings
+pnpm check llp-refs
+pnpm check pairing
 ```
 
-Before the notification log was added, the two-call model generated
-231,605 states and exhausted 63,330 distinct states. All ten original
-faults failed at their configured properties.
+The atomic-offer baseline is archived at `51249dcd`, where the model
+command is the same and the reference and pairing scripts are
+`pnpm check:llp-refs` and `pnpm check:pairing`. This baseline generated
+231,605 states and exhausted 63,330 distinct states. All ten faults
+failed at their configured properties.
 The named faults cover offers beyond publication, premature dispatch,
 omission at a complete row boundary, premature grant, item loss at E,
 collapsed reason binding, notification of a missing handler, native jobs
@@ -200,15 +200,19 @@ during an offer, and omission of fairness for calls or host checkpoints.
 The archived framing and callback models passed with all fourteen of
 their named faults detected. The LLP reference and pairing checks passed.
 
-The follow-up FIFO check and probes ran in a clean archive with
-lock-matched dependencies using
+The follow-up FIFO check and probes ran at archive commit `5b1b7761`
+with lock-matched dependencies using
 `pnpm --config.verify-deps-before-run=false --offline check --only FlightRejectingXTwoCalls --jobs 4 --workers 1 --timings`.
 Everystate generated 233,114 states, exhausting 64,140 distinct
 states. All ten existing faults were detected. The LIFO checkpoint
 mutant keeps the checkpoint guard and changes which queued job is
 serviced first. It fails `CheckpointFIFO` with 29,554 distinct states.
 The mixed-job and atomic item/error probes reached their exclusions
-with 40,725 and 50,652 distinct states, respectively. Both probe
-mutants change only the witness selector. These checks cover the
-abstract two-call program. The runtime producer and host-checkpoint
-correspondence in the Boundary contract stays open.
+with 40,725 and 50,652 distinct states, respectively. In the mixed-job
+state the queued J1 can attach to an already settled cell and append
+its J2 behind the existing J2. For the atomic offer, both J1 jobs
+first attach to pending cells at the root boundary. One offer crosses
+item and E, queuing both J2 jobs before the next checkpoint. Both probe
+mutants activate exclusions by changing only the witness selector.
+The runtime producer and host-checkpoint correspondence for the
+two-call program stays open.

@@ -144,15 +144,18 @@ schedules and passive two-registration programs described here.
 
 ## Verification and completion
 
-Run with the native Everystate 0.4.7 from a local offline worktree
-whose lockfile matches this checkout. Set `offline_worktree` to its path.
+Use the checkout's lockfile to install Everystate 0.4.7 and run
 
 ```sh
-NODE_PATH="$offline_worktree/node_modules" node scripts/check.mjs \
-  --only FlightRejectingXCallbacks --workers 1 --timings
-NODE_PATH="$offline_worktree/node_modules" node scripts/check-llp-refs.mjs
-NODE_PATH="$offline_worktree/node_modules" node scripts/check-pairing.mjs
+pnpm check --only FlightRejectingXCallbacks --workers 1 --timings
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+At archive commits `fb2cd191` (original check) and `04437cff`
+(wake order and reachability follow-up), the model command is the same.
+The reference and pairing scripts are `pnpm check:llp-refs` and
+`pnpm check:pairing`.
 
 The targeted model generated 98,580 states and exhausted 43,614
 distinct states. The named controls collapse a reserved cell, split
@@ -164,6 +167,11 @@ aliased cell, or omit fairness for J1 or J2.
 wait on reserved cells 2 and 3. The transition appends their J2 jobs in
 cell order after the existing job prefix. The order-reversal control
 keeps the wake guard and changes only the ordering comparison. A
-separate exclusion probe reaches the two-waiter state. These checks
-use the same four archived profiles and add no concrete host-checkpoint
-or reentrant-E correspondence.
+separate exclusion probe enables the otherwise disabled selector and
+reaches this guard in Q64 early. A2 and A3 are issued before the item,
+both J1 jobs attach to their pending cells, and the item dispatch
+leaves those two listeners waiting for E. The general registration
+outcomes still cover the four source-derived profiles. R-156's
+runtime corroboration covers the Q64 and Q65 call-site differences.
+Concrete checkpoint placement for the two designated registrations
+and reentrant E remain open.
