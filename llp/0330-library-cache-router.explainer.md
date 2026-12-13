@@ -82,6 +82,7 @@ successful indexed resources and no deadline on future publications.
 ## Rulings
 
 R-162 limits pending to publications. R-163 records the checked bounds.
+R-164 records the initial publication requirement.
 
 ## Verification and completion
 

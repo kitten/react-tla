@@ -29,17 +29,28 @@ function check(base, rows) {
 }
 
 const plans = [
-  ['selectors', 'SelectorStore', /Invariant ReplaySelectors is violated/, rows => {
-    rows.find(row => row.kind === 'drained').selected = [0, 0];
+  ['selectors', 'SelectorStore', 'ReplaySelectors', {
+    'stale selector drain': rows => {
+      rows.find(row => row.kind === 'drained').selected = [0, 0];
+    },
+    'stale repeated selector frame': rows => {
+      const index = rows.findIndex(row => row.kind === 'write');
+      rows.splice(index + 1, 0, structuredClone(rows[0]));
+    },
   }],
-  ['router', 'CacheRouter', /Invariant ReplayRouter is violated/, rows => {
-    const index = rows.findIndex(row => row.kind === 'settle' && row.route === 3);
-    rows.splice(index + 1, 1);
+  ['router', 'CacheRouter', 'ReplayRouter', {
+    'missing route reveal': rows => {
+      const index = rows.findIndex(row => row.kind === 'settle' && row.route === 3);
+      rows.splice(index + 1, 1);
+    },
+    'navigation before mount': rows => {
+      rows.unshift({ kind: 'navigate', route: 2 });
+    },
   }],
 ];
 
 try {
-  for (const [pattern, base, violation, forge] of plans) {
+  for (const [pattern, base, invariant, controls] of plans) {
     let witness;
     for (const mode of ['development', 'production']) {
       for (const host of ['mutation', 'persistence']) {
@@ -54,11 +65,14 @@ try {
         }
       }
     }
-    forge(witness);
-    const failed = check(base, witness);
-    assert.equal(failed.status, 12, failed.output);
-    assert.match(failed.output, violation);
-    console.log(`PASS ${base} rejects altered observations`);
+    for (const [description, forge] of Object.entries(controls)) {
+      const altered = structuredClone(witness);
+      forge(altered);
+      const failed = check(base, altered);
+      assert.equal(failed.status, 12, failed.output);
+      assert.ok(failed.output.includes(`Invariant ${invariant} is violated`), failed.output);
+      console.log(`PASS ${base} rejects ${description}`);
+    }
   }
 } finally {
   rmSync(scratch, { recursive: true, force: true });

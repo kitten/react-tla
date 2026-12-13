@@ -2226,14 +2226,36 @@ property.
 ## R-163
 
 Plan 16, Q69. Everystate 0.4.7 exhausted 110 and 24 distinct states for
-the selector store, and 727 and 45 for the cache router. The first
+the selector store, and 465 and 27 for the cache router. The first
 store profile uses four settings values and five actions. The alternate
 uses three values and three actions. The router profiles use three
 routes and eight actions, and two routes and five actions. The
 zero-exploration callers exhaust three and six distinct states. Their
 fixed operations must be enabled. Ten model or public-contract faults
 fail their named properties. The pinned replay credits four 17-event
-selector words and eight 18-event router words and rejects the two
+selector words and eight 18-event router words and rejects the four
 altered traces. The alternate and zero-budget checks exercise changes
 to the finite profile. They do not establish a cutoff for arbitrary
 sequences, reader counts or route counts.
+
+
+## R-164
+
+Plan 16, MODEL-ERROR in the initial router environment. The standalone
+candidate could navigate to route 2 before publishing any page, receive
+that result, and reveal route 2 as its first frame. In the pinned replay
+the app first reveals cached route 1 and exposes navigation during
+layout. The model now admits navigation after that first content
+publication and requires that its first publication complete the initial
+page. The replay rejects a navigation inserted before the mount frame.
+
+## R-165
+
+Plan 16, MODEL-ERROR in the initial selector matcher. After writing
+settings 1, a forged repeat of the initial [0, 0] host frame could be
+classified as stutter, even if the legitimate [1, 0] frame followed.
+The committed pinned replay observes [1, 0] at that publication.
+Every captured frame now applies the same read guard when a request is
+owed. An identical frame without an owed request must still match the
+selected pair. The altered word inserts the stale frame between the
+same pinned write and publication and is rejected by ReplaySelectors.

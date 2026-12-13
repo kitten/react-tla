@@ -69,7 +69,7 @@ outside this library model.
 
 R-161 records the domain adapter and why the same-value composition
 cannot be assumed for different selectors. R-163 records the checked
-bounds.
+bounds. R-165 records a stale repeated-frame control.
 
 ## Verification and completion
 

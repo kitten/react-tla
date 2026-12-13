@@ -27,6 +27,7 @@ Init ==
   /\ revealed = FALSE /\ waitingFrame = FALSE /\ left = Budget
 
 Navigate(route) ==
+  /\ screen.view = "content"
   /\ route \in Routes /\ route # wanted
   /\ Transition!Scope(1, TRUE, TRUE, TRUE)
   /\ wanted' = route
@@ -46,7 +47,8 @@ Present(view) ==
       before == PublicFrame(screen)
       started == IF wanted = screen.route THEN {} ELSE {wanted}
       shown == IF view.pending THEN started ELSE {}
-  IN /\ Frames!Allows(before, presentation, "transition", complete)
+  IN /\ (screen.view = "empty" => complete)
+     /\ Frames!Allows(before, presentation, "transition", complete)
      /\ (view.pending => started # {})
      /\ Transition!Pending(started, IF complete THEN {} ELSE started, shown)
      /\ IF view.view = "content"

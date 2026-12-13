@@ -8,7 +8,9 @@ TraceInit == Init /\ cursor = 0
 Receive(e) ==
   CASE e.kind = "write" -> Write(e.value)
     [] e.kind = "frame" ->
-         IF e.selected = screen THEN UNCHANGED <<source, screen, publishedSource, owed>>
+         IF owed = {}
+         THEN /\ e.selected = screen /\ e.selected = Select(source)
+              /\ UNCHANGED <<source, screen, publishedSource, owed>>
          ELSE Present(e.selected)
     [] e.kind = "drained" ->
          /\ e.selected = screen /\ screen = Select(source)
