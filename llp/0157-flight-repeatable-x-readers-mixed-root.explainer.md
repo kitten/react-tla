@@ -2984,17 +2984,141 @@ counted failures.
 
 ## Verification and completion
 
-Keep three results apart.
+### Current checkout
 
-1. **Checked abstract rules.** Run
-   `pnpm flight repeatable-readers -- <new report dir>`
-   for the main, alt and zero profiles and the three witnesses.
-   `pnpm check` runs the fault controls in
-   `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows
-   only that the finite profiles satisfy the rules.
-2. **Source correspondence.** B2–B8 and B12–B22 with the cited source
-   lines and family LLPs. No model run checks it. B13–B22 read
-   committed source only and have no runtime evidence. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive.
-3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
+Install with `pnpm install --frozen-lockfile`. Use the lockfile's
+Everystate 0.4.7. The focused selector checks both ordinary configs
+and their ten registered mutants. The shell case adds the manual zero
+config and three main witnesses. The joint case separately checks safety
+and weakly fair completion, runs the two alternate witnesses and also
+exercises the single-shot profiles and controls. Use fresh report paths.
+
+```sh
+checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
+reports=$(mktemp -d)
+pnpm check llp-refs
+pnpm check pairing
+pnpm check --only FlightRepeatableReaders --only FlightRepeatableReaders.alt
+pnpm flight repeatable-readers -- "$reports/readers"
+pnpm flight mixed-iterators -- "$reports/iterators" "$checker"
+pnpm flight mixed-owed -- "$reports/owed" "$checker"
+pnpm flight mixed-site-pairs
+pnpm flight mixed-site-pairs-tla -- "$checker"
+pnpm check --only FlightServicedAlternate --only FlightServicedAlternate.alt
+```
+
+The source cases require production Flight artifacts stamped to this
+checkout's `react.sha`, including `built.sha` and `flight.sha`, and a
+matching React source HEAD. Build with `pnpm build react` followed by
+`pnpm build flight` if the artifacts are absent. The serviced replay
+also requires `dom.sha`, the matching DOM bundle and the workspace
+harness dependencies. It takes the workspace root as its first
+argument. Runs on a refreshed pin compare behaviour on that pin.
+
+```sh
+artifacts="$PWD/.react"
+pnpm flight mixed-iterators-source --mode production -- "$artifacts" "$reports/bound" "$checker"
+pnpm flight mixed-owed-source --mode production -- "$artifacts"
+pnpm flight mixed-iterator-slices-source --mode production -- "$artifacts" "$reports/slices" "$checker"
+pnpm flight mixed-callbacks-source --mode production -- "$artifacts" "$reports/callbacks"
+pnpm flight mixed-callbacks-source --mode production -- "$artifacts" "$reports/pair" --pair
+pnpm flight mixed-site-pairs-source --mode production -- "$artifacts" "$checker"
+NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
+  "$PWD" "$reports/serviced-alternate" alternate-callbacks
+```
+
+### Historical pins
+
+For B2–B8 and B12–B22, inspect the committed source at
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` with the cited line ranges.
+For example, with a matching React checkout, read the close and reader
+paths as follows.
+
+```sh
+git -C .react/source show 'f732f2ad70f3:packages/react-client/src/ReactFlightClient.js' \
+  | sed -n '4152,4226p'
+```
+
+Repository commit `35aa168801e67a1f78ed7c452c73f271d57cc0f7` retains the
+original three abstract profiles and main witnesses. In an isolated
+checkout at that commit, install its lockfile and run
+`sh scripts/check-flight-repeatable-readers.sh <new-report-dir>`.
+It selects that checkout's tla-ts 0.0.10 directly. Its main and
+alt configs predate the two B23 invariants.
+
+Repository commit `9637fcccd3b7f5898644af5338f4bc4d245b8778` retains
+the historical React pin and direct model and source launchers for
+B23–B29. In a separate checkout at that commit, install its lockfile
+and use its stamped artifacts. If a build is needed, use
+`pnpm build:react` and `pnpm build:flight` there. The model-only
+commands require no React build. The archived shell case takes just
+an unused report directory and defaults to Everystate 0.4.7.
+
+```sh
+checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
+reports=$(mktemp -d)
+artifacts="$PWD/.react"
+pnpm check:llp-refs
+pnpm check:pairing
+sh scripts/check-flight-repeatable-readers.sh "$reports/readers"
+pnpm exec node scripts/check-flight-mixed-iterators.mjs "$reports/iterators" "$checker"
+pnpm exec node scripts/check-flight-mixed-owed.mjs "$reports/owed" "$checker"
+pnpm exec node scripts/check-flight-mixed-site-pairs.mjs
+pnpm exec node scripts/check-flight-mixed-site-pairs-tla.mjs "$checker"
+pnpm check --only FlightServicedAlternate --only FlightServicedAlternate.alt
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterators-source.mjs \
+  "$artifacts" "$reports/bound" "$checker"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-owed-source.mjs "$artifacts"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterator-slices-source.mjs \
+  "$artifacts" "$reports/slices" "$checker"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
+  "$artifacts" "$reports/callbacks"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
+  "$artifacts" "$reports/pair" --pair
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs \
+  "$artifacts" "$checker"
+NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
+  "$PWD" "$reports/serviced-alternate" alternate-callbacks
+```
+
+Omit the optional capture label on the iterator-bound and owed source
+commands. Their parent paths perform the replay and spawn their own
+`--conditions=react-server` children with the capture label supplied
+internally. Omit the callbacks selector for direct and single-adoption
+runs. Pass `--pair` for the two-adoption runs. The owed model command
+checks all four authored programs when the profile filter is omitted.
+The site-pair TLA
+launcher defaults to one worker when its optional second argument is
+absent. The serviced script's omitted mode selects a different list
+program, so pass `alternate-callbacks` for B29.
+
+### Evidence needed for a library theorem
+
+The controller is library code whose caller supplies the fixed
+no-argument program, successful allocation and service premises.
+At the B9 bounds the checked safety conditions expose defects in
+storage, selection, sharing and terminal and surplus tags. The mutants
+exercise individual violations of those conditions. The main and alt
+witnesses demonstrate when surplus identity can change with timing.
+B23–B29 add source observations of exact values, initialization,
+attachments and rendering at their declared sites and timings.
+
+A rewrite comparison needs a simulation from each allowed concrete
+step to a controller step or a stutter. It must preserve the
+handle/reader/ordinal map, the buffer and cursor laws, and the B5
+alias partition as well as the terminal and surplus observations
+credited by each replay. At a wake, track the written cell while the
+write index has yet to advance. At close, track the terminal write
+separately from the suffix loop and show that nested demand preserves
+the frozen length and each reader's cursor law. To lift service, prove
+that pending cells initialize and that each owed listener or native job
+is eventually served under its own premise. To lift production and
+development variants, discharge the writer and framing projection and
+each family's premises, including the host-dependent Blob/Promise and
+Date observations. The finite model and mutants provide regression
+evidence. Formal verification of the library and rewrite equivalence
+across those inputs require the missing simulation and service proofs.
+
+B13–B22 remain source-only proposals. The pinned native replays in
+B23–B29 concern their fixed production programs. This LLP adds no gate
+row or grade.
