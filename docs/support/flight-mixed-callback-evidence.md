@@ -80,8 +80,8 @@ artifacts.
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
 pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 Native everystate 0.4.7 exhausted the four-profile union at 9,894

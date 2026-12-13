@@ -214,8 +214,8 @@ qualified pass.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 1. **Historical layout run.** The archived tla-ts 0.0.20 run discharged all 155

@@ -372,8 +372,8 @@ with no qualified pass. Q66 is next.
 
 1. **Source correspondence.** B1–B7 with the cited React lines, LLPs
    0130, 0135, 0136 and 0137, and the sealed Node lines in the Node
-   notes. No model run checks them. Run `pnpm check:llp-refs` and
-   `pnpm check:pairing` on the exact committed archive.
+   notes. No model run checks them. Run `pnpm check llp-refs` and
+   `pnpm check pairing` on the exact committed archive.
 2. **Checked abstract witnesses.**
 
    ```sh

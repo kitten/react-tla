@@ -161,8 +161,8 @@ artifacts.
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightJointRoot --timings
 pnpm --config.verify-deps-before-run=false --offline flight joint-root-source --mode production -- <stamped-.react-dir>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 Native everystate 0.4.7 exhausted 60,767 generated and 12,192

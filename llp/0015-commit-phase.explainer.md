@@ -205,7 +205,7 @@ with TLC. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay,
 both contract bounds, and negative host traces. It checks that replacing
 the wrapper guard with `commits < 2` passes the primary config but violates
 `CommitBoundRespected` in the alternate config. Also run
-`pnpm check:pairing` and `pnpm check:llp-refs`. The host trace is
+`pnpm check pairing` and `pnpm check llp-refs`. The host trace is
 checked by `HostCommit`:
 `prepareForCommit`, `getSnapshotBeforeUpdate`, the host mutation,
 `resetAfterCommit`, the layout effect, then the passive effect. The

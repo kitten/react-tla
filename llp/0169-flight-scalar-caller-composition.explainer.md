@@ -300,8 +300,8 @@ Run:
 
 ```sh
 pnpm check --only FlightScalarCallerCompose
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 ```
 
 The first command runs the module and its 12 mutants. B3 is checked

@@ -104,6 +104,6 @@ With the lock-matched dependencies and stamp-matched artifacts:
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
 pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-source --mode production -- <local-.react>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```

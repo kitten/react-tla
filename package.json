@@ -7,19 +7,8 @@
   "scripts": {
     "build": "sh scripts/build.sh",
     "flight": "node scripts/run-flight.mjs",
-    "check": "node scripts/check.mjs",
-    "check:quick": "node scripts/check.mjs --quick --jobs 16 --workers 1",
-    "check:llp-refs": "node scripts/check-llp-refs.mjs",
-    "check:pairing": "node scripts/check-pairing.mjs",
-    "check:api-coverage": "node tree/l5/api-coverage/check.mjs",
-    "check:libraries": "node scripts/check.mjs --only SelectorStore --only SelectorStore.alt --only SelectorStoreCaller --only CacheRouter --only CacheRouter.alt --only CacheRouterCaller && node tree/l5/library-contracts/check.mjs",
-    "check:devtools": "node scripts/check.mjs --addon devtools && node tree/addons/devtools/check-traces.mjs",
-    "check:gate": "node kit/gate.mjs",
-    "conformance": "node kit/cli.mjs",
-    "generate:trace-types": "pnpm --filter react-tla-harness run generate:trace-types",
-    "test": "vitest run",
-    "check:self-test": "node kit/self-test.mjs",
-    "check:leaf-mutants": "node kit/leaf-self-test.mjs"
+    "check": "node scripts/check-suite.mjs",
+    "test": "vitest run"
   },
   "devDependencies": {
     "everystate": "0.4.7",

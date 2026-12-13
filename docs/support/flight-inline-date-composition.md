@@ -19,11 +19,11 @@ matrix, the burndown, LLP 0158, the plan or the decisions.
 Dependencies were installed offline from a copy of a local pnpm store:
 `pnpm install --frozen-lockfile --offline --trust-lockfile`.
 
-| Command | Result |
+| Current equivalent command | Recorded result |
 |---|---|
 | `pnpm check --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --timings` | Exit 0. 3 models and 17 mutants PASS. Partial check by design, not a `pnpm check` pass |
-| `pnpm check:llp-refs` | `Checked 919 LLP references across 115 LLPs` |
-| `pnpm check:pairing` | `Checked pairing for 761 properties across 115 LLPs` |
+| `pnpm check llp-refs` | `Checked 919 LLP references across 115 LLPs` |
+| `pnpm check pairing` | `Checked pairing for 761 properties across 115 LLPs` |
 
 State counts, from `pnpm exec tla-ts` on the same modules:
 

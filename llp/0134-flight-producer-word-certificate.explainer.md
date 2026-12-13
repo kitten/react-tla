@@ -566,7 +566,7 @@ Keep three results apart.
    concretely reachable.
 2. **Source correspondence.** B8 and B9 with the cited source lines
    and family LLPs. No model run checks this correspondence. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged. The Q64 input stays the one counted
    FAIL under its existing allowance, with the

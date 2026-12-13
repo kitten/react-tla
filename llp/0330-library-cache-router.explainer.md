@@ -86,6 +86,6 @@ R-164 records the initial publication requirement.
 
 ## Verification and completion
 
-`pnpm check:libraries` checks both finite profiles, the zero-budget caller,
+`pnpm check libraries` checks both finite profiles, the zero-budget caller,
 and the library and contract mutants. The pinned replay includes a
 superseded completion and a cached revisit in both build and host modes.

@@ -2428,7 +2428,7 @@ shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    of B16, with Lemma W, B12, B13, K0–K2 of B14, LLP 0153 B14 C0–C6 and
    B15. The projection of B17, with B16, B13, K0, K1 and K3 of B14
    and LLP 0152 B12–B14.
-2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
+2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
    the exact committed archive. Check `FlightSurplusNext` with both
    configurations and its mutants
    (`node scripts/check.mjs --only FlightSurplusNext --only FlightSurplusNext.alt`),
@@ -2446,7 +2446,7 @@ shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
    the projection of B17 and its mutants
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
-   and `pnpm check:quick`. B13 records the historical proof run
+   and `pnpm check quick`. B13 records the historical proof run
    and ten proof mutants. B18 adds the scoped pinned
    production source replay and Q69 checks in its runbook. B19 adds the
    normalized word and bounded byte checks, with the pinned slicing

@@ -712,8 +712,8 @@ Run:
 ```sh
 pnpm check --only FlightScalarRunJoin
 pnpm check --only FlightScalarRunWake --only FlightScalarRunWake.alt
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 ```
 
 The first command runs the F and G module and its 17 mutants. The

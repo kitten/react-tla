@@ -410,7 +410,7 @@ conditional conclusions and one proof obligation, not a ruling.
    extensions to larger finite sizes. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes
    complete receipt under fairness premises.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
-   No model run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
+   No model run checks it. Run `pnpm check llp-refs` and `pnpm check pairing` on the
    exact committed archive.
 3. **Gate grading.** Unchanged. The classification adds no pass or
    fail.

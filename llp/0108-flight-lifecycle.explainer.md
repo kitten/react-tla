@@ -816,7 +816,7 @@ only through public APIs. The pin uses the existing Flight build
 without enabling instrumentation. No TLA properties or bounds change.
 
 B7 is a source argument, with no new TLA model or Q48 configuration.
-Its static checks are `pnpm check:llp-refs` and `pnpm check:pairing`.
+Its static checks are `pnpm check llp-refs` and `pnpm check pairing`.
 It reuses the twelve ordinary public outcomes at
 `ccebfbf387bb00a5011283fdaf2939488705ed4c` (manifest SHA-256
 `32a01396b3ded37805f3132bf5e1a3466c36c443e63276736117511754531e07`).

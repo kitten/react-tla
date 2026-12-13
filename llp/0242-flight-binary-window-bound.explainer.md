@@ -186,8 +186,8 @@ pnpm --config.verify-deps-before-run=false --offline check \
   --only FlightBinaryWindowBound --only l4/flight-wire/FlightBinaryWindowBound.alt.cfg \
   --timings --workers 1
 pnpm --config.verify-deps-before-run=false --offline flight binary-window-bound --mode production -- <stamped-.react-dir> <native-everystate>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 The focused shared check passed both configurations, each with 373,359

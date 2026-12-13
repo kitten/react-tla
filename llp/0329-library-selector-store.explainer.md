@@ -73,6 +73,6 @@ bounds. R-165 records a stale repeated-frame control.
 
 ## Verification and completion
 
-`pnpm check:libraries` checks both finite profiles, the zero-budget caller,
+`pnpm check libraries` checks both finite profiles, the zero-budget caller,
 and the library and contract mutants. It replays the pinned development
 and production builds in mutation and persistence hosts.

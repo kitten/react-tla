@@ -103,8 +103,8 @@ mkdir -p "$q53/focused"
 pnpm flight wire -- "$q53/replay" > "$q53/flight-wire.log" 2>&1
 sed 's@/q52/@/q53/@g' .react/flight-wire-scope/q52/focused-check.mjs > "$q53/focused-check.mjs"
 node "$q53/focused-check.mjs" > "$q53/focused.log" 2>&1
-pnpm check:llp-refs > "$q53/llp-refs.log" 2>&1
-pnpm check:pairing > "$q53/pairing.log" 2>&1
+pnpm check llp-refs > "$q53/llp-refs.log" 2>&1
+pnpm check pairing > "$q53/pairing.log" 2>&1
 pnpm test > "$q53/test.log" 2>&1
 ```
 
@@ -166,15 +166,15 @@ each and rejected both controls. The focused model checks retain the
 q54=.react/flight-wire-scope/q54
 pnpm flight wire -- "$q54/replay-final"
 node "$q54/focused-check.mjs"
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 pnpm test
 pnpm check
-pnpm check:gate --mode both --host both
+pnpm check gate --mode both --host both
 pnpm flight server -- "$q54/server-replay"
 pnpm flight client -- "$q54/client-replay"
-pnpm check:self-test
-pnpm check:leaf-mutants
+pnpm check self-test
+pnpm check leaf-mutants
 ```
 
 Use the existing Q53 focused runner with the Q54 paths. For the TLC

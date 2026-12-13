@@ -220,7 +220,7 @@ No backwards failure is recorded for this leaf.
 Run TLC on `Context.cfg`, `ContextContract.cfg`, `ContextContract.alt.cfg`,
 `ContextRefinement.cfg`, and `TraceContext.trace.cfg` from `tree/l0/context`.
 The trace configuration is accepted when `NeverAccepted` is violated and
-`WellTyped` holds. Run the fixture checker in that directory. Run `pnpm check:pairing` and `pnpm check:llp-refs`.
+`WellTyped` holds. Run the fixture checker in that directory. Run `pnpm check pairing` and `pnpm check llp-refs`.
 The rendered readings are host-visible. The fixtures run on the pinned
 build and on React 19.3.1, in development and production, on both hosts.
 The strict gate checks each fixture against the model before that replay.

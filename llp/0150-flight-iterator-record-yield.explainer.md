@@ -524,7 +524,7 @@ and no Q66 claim.
    ```
 
    `pnpm check` runs the tree profile and the alternate profile with
-   their mutants. Run `pnpm check:llp-refs` and `pnpm check:pairing`
+   their mutants. Run `pnpm check llp-refs` and `pnpm check pairing`
    on the exact committed archive. No runtime, wire or boundary probe
    is part of this LLP.
 3. **Gate grading.** Unchanged.

@@ -271,8 +271,8 @@ result, and either replay setting. Zero has no forwarded sequence.
 Verify from an isolated archive of the commit.
 
 ```sh
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 pnpm flight async-diagnostic -- "$report_dir"
 ```
 

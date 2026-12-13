@@ -63,7 +63,7 @@ listeners as a general event emitter, bridge transport and frontend
 operations live beyond this projection. They would introduce their own
 state and version matrix. The add-on grants no Flight/backend integration
 coverage, including bundler-specific bindings. The core model runner excludes the add-on directory.
-`pnpm check:devtools` checks its models, mutants and traces separately.
+`pnpm check devtools` checks its models, mutants and traces separately.
 The strict conformance gate has no add-on dependency.
 
 Estimate one LLP, a transition module and a zero-budget caller, four to

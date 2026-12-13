@@ -280,8 +280,8 @@ or replay.
 From an isolated archive of the commit run:
 
 ```sh
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 pnpm flight split-greeting -- "$report_dir"
 ```
 

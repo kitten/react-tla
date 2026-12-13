@@ -133,10 +133,10 @@ wrapper when they are not part of the imported promise. Each alternate
 configuration rejects a mutant that hard-codes a primary bound. This
 checks the bound directly, without treating a state count as evidence.
 
-`pnpm check:gate --write-reports` runs the full strict replay and writes
+`pnpm check gate --write-reports` runs the full strict replay and writes
 reports only if there are no unexpected failures or unused exceptions.
 It does not measure drift against the files it writes. After committing
-them, `pnpm check:gate` reruns the same gate without writes and measures
+them, `pnpm check gate` reruns the same gate without writes and measures
 drift against the existing reports. The gate reports unexpected, unused,
 and drift separately, and prints queue totals per configuration.
 `--per-change` never writes reports.

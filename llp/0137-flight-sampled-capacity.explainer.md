@@ -251,6 +251,6 @@ failures.
 
 1. **Source correspondence.** B1–B4 with the cited React lines, and B5
    with the sealed Node lines in the Node notes. No model run checks
-   them. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   them. Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive.
 2. **Gate grading.** Unchanged. The lemma adds no pass or fail.

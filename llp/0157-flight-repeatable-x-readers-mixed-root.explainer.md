@@ -2892,6 +2892,6 @@ Keep three results apart.
 2. **Source correspondence.** B2–B8 and B12–B22 with the cited source
    lines and family LLPs. No model run checks it. B13–B22 read
    committed source only and have no runtime evidence. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

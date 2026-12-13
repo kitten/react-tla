@@ -83,8 +83,8 @@ done < <(node --input-type=module -e '
 ')
 pnpm --config.verify-deps-before-run=false --offline check --jobs 4 --workers 1 \
   --timings --only FlightDemandRender --only FlightDemandRender.alt "${selectors[@]}"
-pnpm --config.verify-deps-before-run=false --offline check:pairing
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
 ```
 
 The targeted run passed 2 baseline configs and 51 mutants. Pairing verified

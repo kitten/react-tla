@@ -263,8 +263,8 @@ made. Q64 and Q65 stay the two counted failures.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightLengthFrame.cfg --only l4/flight-wire/FlightLengthFrameStep.cfg
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 The first command runs both models and the 13 mutants. It is a partial

@@ -2352,7 +2352,7 @@ requirement is not met. No Q60 cutoff and no Q66.
 ## Verification and completion
 
 1. **Source explanation.** B2–B11 and B13–B29 with the cited lines and LLPs.
-2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
+2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
    the exact committed archive. No model, runtime, wire or boundary
    probe is part of this LLP.
 3. **Gate grading.** Unchanged.

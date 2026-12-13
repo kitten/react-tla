@@ -167,7 +167,7 @@ N=4 is a cost choice. In the original ten-symbol sweep the distinct
 projections per length were 1, 8, 64, 534, and 4,543. The N=5 main
 production sweep of that alphabet checked 111,111 words in 461 seconds
 with zero mismatches. Run the full fifteen-symbol N=5 sweep on the
-scheduled run with `pnpm check:gate --scheduled`. The committed reports
+scheduled run with `pnpm check gate --scheduled`. The committed reports
 describe the N=4 per-change gate.
 
 
@@ -337,8 +337,8 @@ in the strict gate.
 ## Verification and completion
 
 Run `pnpm check` for exhaustive checking, refinement and model mutants.
-Run `pnpm check:pairing` and `pnpm check:llp-refs` for the two-way mapping.
-Run `pnpm check:gate --mode both --host both` and `pnpm check:self-test`
+Run `pnpm check pairing` and `pnpm check llp-refs` for the two-way mapping.
+Run `pnpm check gate --mode both --host both` and `pnpm check self-test`
 for real traces and the staged drop-replay-copy React bundles. Regenerate
 the four committed build reports with
-`pnpm conformance --strict --mode both --host both --write-reports`.
+`pnpm check conformance --strict --mode both --host both --write-reports`.

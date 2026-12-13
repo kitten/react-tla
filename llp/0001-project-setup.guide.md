@@ -59,16 +59,26 @@ Run from a fresh local clone:
 ```sh
 pnpm install --frozen-lockfile
 pnpm build react
-pnpm generate:trace-types
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm --filter react-tla-harness run generate:trace-types
+pnpm check llp-refs
+pnpm check pairing
 pnpm check
-pnpm check:gate --mode both --host both
+pnpm check gate --mode both --host both
 pnpm test
-pnpm conformance --strict --mode both --host both
-pnpm check:self-test
-pnpm check:leaf-mutants
+pnpm check conformance --strict --mode both --host both
+pnpm check self-test
+pnpm check leaf-mutants
 ```
 
-Read the gate report for failures even when its exit status is zero. The
-conformance command fails if a handshake, mount or required observation fails.
+Run `pnpm check --help` to list suites and model options. The unqualified
+`pnpm check` runs the exhaustive model and mutant checks. Use
+`pnpm check quick` for the partial preset, or pass selectors such as
+`pnpm check --only UpdateQueue`.
+
+Read the gate report for failures even when its exit status is zero.
+The gate checks API coverage, strict conformance, and report drift.
+Use `pnpm check conformance` to run the replay with raw reports and its
+own source, mode, and host selection. Unexpected failures, including
+failed required handshakes, mounts, and observations, return a nonzero
+exit status. Report regeneration also checks for unused allowances
+across the complete report set.

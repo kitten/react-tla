@@ -89,8 +89,8 @@ network or build is required for the model checks.
 
 ```sh
 pnpm --offline --config.verify-deps-before-run=false flight long-fields-return -- <new-report-dir> [native-everystate]
-pnpm --offline --config.verify-deps-before-run=false check:llp-refs
-pnpm --offline --config.verify-deps-before-run=false check:pairing
+pnpm --offline --config.verify-deps-before-run=false check llp-refs
+pnpm --offline --config.verify-deps-before-run=false check pairing
 ```
 
 The checker SHA-256 for the verified run was

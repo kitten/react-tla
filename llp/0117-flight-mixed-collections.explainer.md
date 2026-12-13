@@ -395,8 +395,8 @@ Run LLP references, pairing and the abstract mixed model controls on the
 exact committed snapshot.
 
 ```sh
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 pnpm flight mixed-collections -- "$report_dir"
 ```
 

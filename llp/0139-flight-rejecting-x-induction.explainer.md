@@ -391,6 +391,6 @@ applicable decisions.
    ```
 
    The script runs both profiles. `pnpm check` runs them with the
-   mutants. Run `pnpm check:llp-refs` and `pnpm check:pairing` on the
+   mutants. Run `pnpm check llp-refs` and `pnpm check pairing` on the
    exact committed archive.
 3. **Gate grading.** Unchanged.

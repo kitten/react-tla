@@ -67,7 +67,7 @@ passed 20 controls and the existing leaf-mutant suite passed 176 checks.
 
 ## Repository gate
 
-The read-only `pnpm check:gate --source both --mode both --host both`
+The read-only `pnpm check gate --source both --mode both --host both`
 completed with 10,504 rows matching the exact round 1 gate row for row
 apart from wall time. It recorded 8,376 passes, eight expected failures
 under R-002, 2,120 skips, zero unexpected failures, zero unused allowances

@@ -624,7 +624,7 @@ and no Q66 claim.
    ```
 
    `pnpm check` runs the tree profile with its mutants. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing`
+   `pnpm check llp-refs` and `pnpm check pairing`
    on the exact committed archive. For the additional B13 model and
    pinned source runs see the callback evidence.
 3. **B14 composition.** Run the [model and pinned replay commands](../docs/support/flight-demand-render/README.md#long-field-return-composition).

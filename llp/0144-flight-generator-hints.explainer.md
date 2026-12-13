@@ -316,7 +316,7 @@ applicable decisions.
 
    For this LLP the script runs the gap profile, two witnesses and the
    control `afteryield`. `pnpm check` runs the main and alt profiles of
-   LLP 0143, where `Gap` is 0. Run `pnpm check:llp-refs` and
-   `pnpm check:pairing` on the exact committed archive. No runtime,
+   LLP 0143, where `Gap` is 0. Run `pnpm check llp-refs` and
+   `pnpm check pairing` on the exact committed archive. No runtime,
    wire or boundary probe is part of this LLP.
 3. **Gate grading.** Unchanged.

@@ -292,6 +292,6 @@ applicable decisions.
 
    The script runs main, alt and zero, three exception runs and the
    no-service control. `pnpm check` runs main and alt with the mutants.
-   Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged.

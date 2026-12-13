@@ -595,7 +595,7 @@ a final tree under Q61.
 
 ## Verification and completion
 
-Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
 snapshot. B8 is registered in the shared model and mutant discovery
 through its config and mutant list. With the lock-matched local tools
 and the previously built pinned artifacts, run:

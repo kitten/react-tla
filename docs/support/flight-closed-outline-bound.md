@@ -95,6 +95,6 @@ Use lock-matched dependencies and stamp-matched offline artifacts.
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightClosedOutline --timings
 pnpm --config.verify-deps-before-run=false --offline flight closed-outline-source --mode production -- <local-.react>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```

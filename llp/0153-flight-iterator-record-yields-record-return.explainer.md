@@ -1468,6 +1468,6 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    cfg of B12 with its four controls and two listener faults, and the
    relation cfg of B13 with its one fault. The `record` section adds the
    three cases of B14. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. LLP 0155 B18 adds the scoped pinned production replay.
 3. **Gate grading.** Unchanged.

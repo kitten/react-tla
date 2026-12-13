@@ -1,4 +1,4 @@
-// Items that `pnpm check` runs and `pnpm check:quick` does not: each took
+// Items that `pnpm check` runs and `pnpm check quick` does not: each took
 // over 60 s in the full check at 00dfa89 (tla-ts 0.0.10, four checks of four
 // workers at once; scripts/check-iteration.md). Keys are tree-relative cfg
 // paths and <mutants file>:<mutant name>.

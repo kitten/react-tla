@@ -330,8 +330,8 @@ Run:
 
 ```sh
 pnpm check --only FlightScalarDecodeCompose
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 ```
 
 The first command runs the B3 step check in its configured local

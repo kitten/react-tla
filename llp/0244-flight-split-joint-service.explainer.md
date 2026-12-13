@@ -199,8 +199,8 @@ dropped bit and stranded ordinary service. The legacy greeting's main,
 alternate and zero checks and nine controls remain in its own runner.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline run check:pairing
+pnpm --config.verify-deps-before-run=false --offline run check llp-refs
+pnpm --config.verify-deps-before-run=false --offline run check pairing
 pnpm --config.verify-deps-before-run=false --offline flight split-joint -- "$joint_report_dir"
 pnpm --config.verify-deps-before-run=false --offline flight split-greeting -- "$greeting_report_dir"
 pnpm --config.verify-deps-before-run=false --offline flight complete-endpoints-source --mode development -- "$artifact_dir"

@@ -1250,7 +1250,7 @@ qualified pass. No Q60 cutoff and no Q66 claim.
    ```
 
    `pnpm check` runs the three tree cfgs with their thirty-four mutants. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.
 3. **Gate grading.** Unchanged.

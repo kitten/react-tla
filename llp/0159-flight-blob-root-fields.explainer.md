@@ -6821,6 +6821,6 @@ Keep three results apart.
 2. **Proposed source correspondence.** B2–B9, B12–B17 and B19–B36
    explain the open extensions from the cited source lines and family
    LLPs. B37–B39 link their separate
-   replay evidence. Run `pnpm check:llp-refs` and `pnpm check:pairing`
+   replay evidence. Run `pnpm check llp-refs` and `pnpm check pairing`
    on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

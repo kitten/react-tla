@@ -221,8 +221,8 @@ pnpm check --only FlightSymbolReserveRefine \
   --only symbol-refine-hit-reserves-again --only symbol-refine-skips-pending-count \
   --only symbol-refine-row-uses-next-id --only symbol-refine-hit-returns-next-id \
   --only symbol-refine-abstract-rereserves-written-key
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 ```
 
 B3 with B4 is checked for the projection. B1 and P1–P5 are hand

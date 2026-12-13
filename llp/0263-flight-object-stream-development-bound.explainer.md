@@ -186,8 +186,8 @@ tools, run:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --jobs 4 --workers 1
-pnpm --config.verify-deps-before-run=false --offline run check:pairing
-pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline run check pairing
+pnpm --config.verify-deps-before-run=false --offline run check llp-refs
 pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode development -- <pinned-.react-directory> --development
 ```
 

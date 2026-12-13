@@ -625,6 +625,6 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    ```
 
    `pnpm check` runs the four alternate cfgs with their seven faults. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. LLP 0155 B18 adds the scoped pinned production replay.
 3. **Gate grading.** Unchanged.

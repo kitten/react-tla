@@ -14174,7 +14174,7 @@ claimed. Q66 keeps the optional B30–B46 lifts frozen.
    the cited lines, the ECMAScript specification and LLPs 0133, 0156
    and 0159–0161. B49 with B1–B8, B30, B32, B35 and B47 and LLPs
    0133, 0156 and 0159–0161.
-2. **Checks.** Run `pnpm check:llp-refs` and `pnpm check:pairing` on
+2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
    the exact committed archive. No model, build, runtime, wire or
    boundary probe is part of this LLP.
 3. **Gate grading.** Unchanged.

@@ -376,6 +376,6 @@ failures.
    mutants. A pass shows only that the finite profiles satisfy the
    rules.
 2. **Source correspondence.** B1–B6 with the cited lines. No model
-   run checks it. Run `pnpm check:llp-refs` and `pnpm check:pairing`
+   run checks it. Run `pnpm check llp-refs` and `pnpm check pairing`
    on the exact committed archive.
 3. **Gate grading.** Unchanged. The lemma adds no pass or fail.

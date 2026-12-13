@@ -197,7 +197,7 @@ B7 does not qualify INV-STARVE.
 Run TLC on `LaneSelection.cfg`, `LaneSelection.alt.cfg`, `Lanes.cfg` and
 `LanesRefinement.cfg`. Run `node tree/l0/lanes/checks.mjs` for the
 committed traces. The host projections must also match the fixture
-traces. Run `pnpm check:pairing` and `pnpm check:llp-refs`. Each non-invariant
+traces. Run `pnpm check pairing` and `pnpm check llp-refs`. Each non-invariant
 property has a mutant in `lanes.mutants.mjs`. Host conformance reads
 lane masks on the fiber root. That is grey-box only, on the pinned
 build, in development and production, on both hosts. A lane mask is not

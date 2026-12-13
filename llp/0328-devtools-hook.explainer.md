@@ -75,6 +75,6 @@ records the corrected expectation for post-commit after deletion.
 
 ## Verification and completion
 
-Run `pnpm check:devtools` for both configured profiles, the zero-budget caller and the four
+Run `pnpm check devtools` for both configured profiles, the zero-budget caller and the four
 scripted mutants. Replay the pinned hook with development and production
 React and a recording backend interface.

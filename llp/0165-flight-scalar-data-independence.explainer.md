@@ -395,6 +395,6 @@ Keep three results apart.
    argument.
 3. **Source transfer.** Open. B1 and B2 with the cited LLPs and
    indexed lines are prose premises, and no run checks them. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing`. No refinement
+   `pnpm check llp-refs` and `pnpm check pairing`. No refinement
    relates the pinned source to the model. Each family still needs its
    own shape and order argument. Q62 coverage stays unmet.

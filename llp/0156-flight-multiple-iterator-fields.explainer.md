@@ -6660,6 +6660,6 @@ Keep three results apart.
 2. **Proposed source correspondence.** B2–B7, B9–B10 and B12–B39
    explain the open extensions from the cited source lines and family
    LLPs. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

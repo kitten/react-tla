@@ -506,7 +506,7 @@ next question.
    ```
 
    `pnpm check` runs the tree profile with its two mutants. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. B9 adds the separate bounded production wire and
    controller replay.
 3. **Gate grading.** Unchanged.

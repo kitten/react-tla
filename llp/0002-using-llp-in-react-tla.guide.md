@@ -50,6 +50,6 @@ properties together.
 
 ## Verification
 
-Run `pnpm check:llp-refs` for numbered targets, anchors and evidence
-citations. Run `pnpm check:pairing` for both directions of the property
+Run `pnpm check llp-refs` for numbered targets, anchors and evidence
+citations. Run `pnpm check pairing` for both directions of the property
 mapping and the invariants listed by each LLP.

@@ -116,8 +116,8 @@ in LLP 0263. With lock-matched tools available offline:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --only FlightObjectStreamEmptyText --jobs 4 --workers 1
-pnpm --config.verify-deps-before-run=false --offline run check:pairing
-pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
+pnpm --config.verify-deps-before-run=false --offline run check pairing
+pnpm --config.verify-deps-before-run=false --offline run check llp-refs
 pnpm flight object-stream-empty-text --mode production -- "$artifacts" "$everystate"
 pnpm flight object-stream-empty-text --mode development -- "$artifacts" "$everystate"
 pnpm flight object-stream-empty-text --mode development -- "$timing_artifacts" "$everystate" --timing

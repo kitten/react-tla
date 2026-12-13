@@ -283,8 +283,8 @@ only this unit added:
 
 ```sh
 pnpm exec sh scripts/check-schedule-reduction.sh "$report_dir"
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 pnpm exec vitest run scripts/pairing.test.mjs
 ```
 

@@ -6,7 +6,7 @@ are for iteration. Each one prints a `PARTIAL` line, lists the deep items
 that it did not run, and is not a pass of the exhaustive command.
 
 ```sh
-pnpm check:quick                       # node scripts/check.mjs --quick --jobs 16 --workers 1
+pnpm check quick                       # node scripts/check.mjs --quick --jobs 16 --workers 1
 node scripts/check.mjs --only FlightRecordReturnSplitInduction   # a model and its mutants
 node scripts/check.mjs --quick --list  # run/skip and deep marks, runs nothing
 pnpm flight record-return -- <new dir> record --quick --jobs 8

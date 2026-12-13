@@ -335,8 +335,8 @@ Run:
 
 ```sh
 pnpm check --only FlightScalarSchedule --only FlightScalarSchedule.alt
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 ```
 
 B2–B8 and B10 are checked at the configured sizes. B9 is an open

@@ -314,5 +314,5 @@ fails the grant check even though the payload is unchanged.
 failing focused fault unconditional. The passing agreement control runs
 only in the focused checker. An added adapter control withholds the
 terminal and fails `AdapterDrains`. Run
-`pnpm check:llp-refs`, `pnpm check:pairing` and
+`pnpm check llp-refs`, `pnpm check pairing` and
 `pnpm exec vitest run scripts/pairing.test.mjs` on the exact snapshot.

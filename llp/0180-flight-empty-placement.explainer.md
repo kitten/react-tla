@@ -527,8 +527,8 @@ length-framing evidence.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightEmptyPlacement.cfg
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 The first command runs the model and the nine mutants in about 20 s.

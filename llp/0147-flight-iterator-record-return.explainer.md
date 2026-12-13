@@ -337,7 +337,7 @@ and no Q66 claim.
 1. **Source explanation.** B2–B7 with the cited lines and LLPs 0107, 0126, 0141,
    0143, 0145 and 0146.
 2. **Regressions.** The LLP 0146 check script. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. B9 adds the separate bounded production wire and
    controller replay.
 3. **Gate grading.** Unchanged.

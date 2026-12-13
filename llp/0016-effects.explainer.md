@@ -177,8 +177,8 @@ Run TLC on `Effects.cfg`, both `EffectsContract` configurations,
 range permits a mount with dependency 2 in the alternate config, violating
 `DependenciesWithinBound`. The trace configuration is
 accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
-fixture checker in that directory. Run `pnpm check:pairing` and
-`pnpm check:llp-refs`. The effect call lists are host-visible on the
+fixture checker in that directory. Run `pnpm check pairing` and
+`pnpm check llp-refs`. The effect call lists are host-visible on the
 pinned build and on React 19.3.1, in both modes and on both hosts.
 The strict gate checks each fixture against the model before the host
 replay. A step that names an `e` field checks that list. The call is

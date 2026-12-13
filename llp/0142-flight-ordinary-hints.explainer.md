@@ -695,7 +695,7 @@ applicable decisions.
    and five for `FlightOrdinaryHintsFlush`.
    `pnpm check` runs main and alt of both models with the eighteen
    mutants. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.
 3. **Gate grading.** Unchanged.

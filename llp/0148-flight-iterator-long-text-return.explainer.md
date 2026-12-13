@@ -659,7 +659,7 @@ and no Q66 claim.
    ```
 
    `pnpm check` runs the tree profile with its four mutants. Run
-   `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. B12 adds the separate bounded production wire and
    controller replay.
 3. **Gate grading.** Unchanged.

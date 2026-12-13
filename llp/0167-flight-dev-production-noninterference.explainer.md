@@ -206,8 +206,8 @@ FAIL. The model bounds and profiles are in the configs only (Q48).
 ## Verification and completion
 
 ```sh
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 pnpm check --only FlightDevProdNoninterference --only FlightDevProdNoninterference.alt --only FlightDevProdNoninterferenceInduction
 ```
 

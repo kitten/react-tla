@@ -1754,7 +1754,7 @@ Keep three results apart.
 
 1. **Checked abstract rules.** None. This LLP has no model.
 2. **Source correspondence.** B2–B8 and B10–B13 with the cited source lines and
-   family LLPs. Run `pnpm check:llp-refs` and `pnpm check:pairing` on
+   family LLPs. Run `pnpm check llp-refs` and `pnpm check pairing` on
    the exact committed archive. No build, model, runtime, wire or
    boundary probe is part of this LLP.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

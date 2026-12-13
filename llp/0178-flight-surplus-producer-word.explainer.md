@@ -294,8 +294,8 @@ Q62 qualified pass.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 1. **Proof.** The archived tla-ts 0.0.20 run discharged all 259 obligations of `FlightSurplusWordProof`, with no missing or omitted

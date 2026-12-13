@@ -205,8 +205,8 @@ pnpm --config.verify-deps-before-run=false --offline check \
   --timings --workers 1
 pnpm flight binary-owners --mode production -- \
   <stamped-.react-dir> <native-everystate>
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 Both focused configurations exhausted 10,519 distinct states from

@@ -10059,6 +10059,6 @@ Keep three results apart.
    its selected-ordinal callback programs. B37 checks the six exact words
    at the stated FIFO landmarks.
 2. **Proposed source correspondence.** B2–B9 and B12–B34 with the cited source lines
-   and family LLPs, with separate pinned replay for B35–B37. Run `pnpm check:llp-refs` and
-   `pnpm check:pairing` on the exact committed archive.
+   and family LLPs, with separate pinned replay for B35–B37. Run `pnpm check llp-refs` and
+   `pnpm check pairing` on the exact committed archive.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

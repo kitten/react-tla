@@ -354,8 +354,8 @@ done
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
   -config tree/l4/flight-wire/FlightAcceptedAbort.cfg tree/l4/flight-wire/FlightAcceptedAbort.tla
 pnpm --config.verify-deps-before-run=false --offline check --only FlightAcceptedAbort --workers 1
-pnpm --config.verify-deps-before-run=false --offline check:llp-refs
-pnpm --config.verify-deps-before-run=false --offline check:pairing
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
 

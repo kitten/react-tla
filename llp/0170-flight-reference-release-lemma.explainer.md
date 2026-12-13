@@ -276,8 +276,8 @@ pnpm check --only FlightRefRelease \
   --only ref-release-at-one --only ref-release-skips-last-slot \
   --only ref-release-empty-key-ignores-null-test \
   --only ref-release-no-empty-key-update
-pnpm check:llp-refs
-pnpm check:pairing
+pnpm check llp-refs
+pnpm check pairing
 ```
 
 B3 is checked for the configured projection. B1 and P1–P5 supply

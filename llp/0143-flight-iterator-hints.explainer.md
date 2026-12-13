@@ -684,7 +684,7 @@ applicable decisions.
    witness and a control. `pnpm check` runs main and alt with the
    eleven mutants, and the re-split tree profile with its four
    mutants.
-   Run `pnpm check:llp-refs` and `pnpm check:pairing` on the exact
+   Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
    committed archive. No runtime, wire or boundary probe is part of
    this LLP.
 3. **Gate grading.** Unchanged.

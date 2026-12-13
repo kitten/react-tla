@@ -88,8 +88,8 @@ Everystate 0.4.7. Crossed reply, duplicate effect, wrong result, unfair
 delivery and forgotten settlement each target their corresponding check.
 
     pnpm --offline --config.verify-deps-before-run=false check --only FlightServerActions
-    pnpm --offline --config.verify-deps-before-run=false check:llp-refs
-    pnpm --offline --config.verify-deps-before-run=false check:pairing
+    pnpm --offline --config.verify-deps-before-run=false check llp-refs
+    pnpm --offline --config.verify-deps-before-run=false check pairing
 
 Everystate exhausted 1,183 distinct states. All five controls triggered
 their designated checks. LLP references and property pairing passed.
