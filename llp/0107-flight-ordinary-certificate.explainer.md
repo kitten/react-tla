@@ -420,7 +420,7 @@ scalars, outlined text, and positive and zero-length view windows.
 The four profiles are controls, not schedule enumeration.
 
 The authored-resource check is independent of the public fixture. Run
-`pnpm exec node scripts/check-flight-ordinary-resources.mjs` for the
+`pnpm flight ordinary-resources` for the
 bounded abstract accounting checks. It does not start React, produce
 bytes, or test parser range.
 

@@ -118,9 +118,9 @@ in LLP 0263. With lock-matched tools available offline:
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --only FlightObjectStreamEmptyText --jobs 4 --workers 1
 pnpm --config.verify-deps-before-run=false --offline run check:pairing
 pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
-NODE_ENV=production node scripts/check-flight-object-stream-empty-text.mjs "$artifacts" "$everystate"
-NODE_ENV=development node scripts/check-flight-object-stream-empty-text.mjs "$artifacts" "$everystate"
-NODE_ENV=development node scripts/check-flight-object-stream-empty-text.mjs "$timing_artifacts" "$everystate" --timing
+pnpm flight object-stream-empty-text --mode production -- "$artifacts" "$everystate"
+pnpm flight object-stream-empty-text --mode development -- "$artifacts" "$everystate"
+pnpm flight object-stream-empty-text --mode development -- "$timing_artifacts" "$everystate" --timing
 ```
 
 Everystate 0.4.7 accepted 24 captures and 96 replays across production,
@@ -130,7 +130,7 @@ matched both LLP 0263 webpack Node development bundle digests. The
 selected checker run passed four configurations and all 18 declared
 controls. Reference and pairing checks passed.
 
-The [public probe](../scripts/check-flight-object-stream-empty-text.mjs)
+The [public probe](../scripts/flight/object-stream-empty-text.mjs)
 crosses the two authored suffixes, two Blob placements and Writable
 high-water marks 1 and 65,536. Each word is replayed with default
 demand from root exposure or first demand after EOF, using whole

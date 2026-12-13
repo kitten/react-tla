@@ -161,10 +161,8 @@ Use the lock-matched checkout with stamped bundles, Node 24.22.3 and
 everystate 0.4.7. Run from this checkout.
 
 ```sh
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-metadata-ledger-source.mjs <stamped-.react-dir>
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-metadata-ledger-bound.mjs <new-report-dir> <everystate-binary>
+pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-source --mode development -- <stamped-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-bound -- <new-report-dir> <everystate-binary>
 ```
 
 Eight captures passed 128 public replays with row and bytewise delivery,

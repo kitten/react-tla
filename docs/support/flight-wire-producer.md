@@ -2,7 +2,7 @@
 
 [LLP 0093 B12](../../llp/0093-flight-wire.explainer.md#b12-authored-paths-survive-changes-in-producer-placement)
 separates the relational induction, pinned-source correspondence and
-live replay. Run `pnpm check:flight-wire <report-dir>`. The checks use
+live replay. Run `pnpm flight wire -- <report-dir>`. The checks use
 webpack Node, an empty manifest and one stream transport without a
 separate debug channel. The report records artifact hashes and producer
 rows for f732f2ad70f3334c7631b4cf7da413b0471521ea and npm 19.3.1,

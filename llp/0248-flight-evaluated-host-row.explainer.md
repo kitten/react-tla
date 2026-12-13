@@ -228,7 +228,7 @@ Model fairness is conditional on those service premises.
   `createLazyChunkWrapper` supplies the initializer that reads the
   target chunk. `ReactChildFiber.js` resolves a lazy child during
   reconciliation.
-- [Public production replay](../scripts/check-flight-evaluated-host-boundary.mjs)
+- [Public production replay](../scripts/flight/evaluated-host-boundary.mjs)
   checks the stamped server, client and DOM path with ordinary FIFO
   delivery of the producer's words and normal end.
 
@@ -307,11 +307,9 @@ picture=l4/flight-wire/FlightPictureLazy
 pnpm --config.verify-deps-before-run=false --offline check \
   --only "$sync.cfg" --only "$sync.alt.cfg" \
   --only "$picture.cfg" --only "$picture.alt.cfg" --jobs 4 --workers 1
-node scripts/check-flight-evaluated-host-witnesses.mjs
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-evaluated-host.mjs <stamped-.react-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-evaluated-host-boundary.mjs <stamped-.react-dir> <everystate>
+pnpm flight evaluated-host-witnesses
+pnpm --config.verify-deps-before-run=false --offline flight evaluated-host --mode production -- <stamped-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline flight evaluated-host-boundary --mode production -- <stamped-.react-dir> <everystate>
 ```
 
 The picture checker exercises separate safety and liveness configs.
@@ -335,9 +333,9 @@ For the bridge:
 bridge=l4/flight-wire/FlightEvaluatedHostBridge
 pnpm --config.verify-deps-before-run=false --offline check \
   --only "$bridge.cfg" --only "$bridge.alt.cfg" --jobs 4 --workers 1
-NODE_ENV=production node scripts/check-flight-evaluated-host-boundary.mjs \
+pnpm flight evaluated-host-boundary --mode production -- \
   <stamped-.react-dir> <everystate> --public
-NODE_ENV=production node scripts/check-flight-evaluated-host-boundary.mjs \
+pnpm flight evaluated-host-boundary --mode production -- \
   <stamped-.react-dir> <everystate> --bridge
 ```
 

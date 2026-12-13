@@ -384,7 +384,7 @@ Keep three results apart.
 1. **Finite abstract checks.** Run:
 
    ```sh
-   sh scripts/check-flight-scalar-independence.sh <new report dir>
+   pnpm flight scalar-independence -- <new report dir>
    ```
 
    The script runs the three profiles, the step check of B6, the

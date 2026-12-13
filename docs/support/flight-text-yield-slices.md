@@ -100,10 +100,8 @@ and native everystate 0.4.7.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightTextYieldSlices
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-owed-returns.mjs --text-yield-word <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-record-yield-slices-source.mjs <pinned-.react-dir> <native-everystate> --text-yields
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --text-yield-word <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate> --text-yields
 ```
 
 All three normalized graphs exhausted. The slicing graph exhausted at

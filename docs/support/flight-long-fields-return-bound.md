@@ -88,8 +88,7 @@ native binary can be passed as the second argument. No installation,
 network or build is required for the model checks.
 
 ```sh
-pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-long-fields-return.mjs <new-report-dir> [native-everystate]
+pnpm --offline --config.verify-deps-before-run=false flight long-fields-return -- <new-report-dir> [native-everystate]
 pnpm --offline --config.verify-deps-before-run=false check:llp-refs
 pnpm --offline --config.verify-deps-before-run=false check:pairing
 ```
@@ -121,11 +120,10 @@ check or reachability witness is part of this batch.
 
 ## Pinned source replay
 
-With an existing stamped pinned `build:flight` artifact, run:
+With an existing stamped pinned `pnpm flight build` artifact, run:
 
 ```sh
-NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-long-fields-return-source.mjs <local-.react-dir> \
+pnpm --offline --config.verify-deps-before-run=false flight long-fields-return-source --mode production -- <local-.react-dir> \
   <new-report-dir> <native-everystate>
 ```
 

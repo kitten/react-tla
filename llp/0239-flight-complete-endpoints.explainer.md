@@ -122,6 +122,6 @@ are not golden values.
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline run check:pairing
-pnpm --config.verify-deps-before-run=false --offline exec sh scripts/check-flight-split-greeting.sh "$report_dir"
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
+pnpm --config.verify-deps-before-run=false --offline flight split-greeting -- "$report_dir"
+pnpm --config.verify-deps-before-run=false --offline flight complete-endpoints-source --mode development -- "$artifact_dir"
 ```

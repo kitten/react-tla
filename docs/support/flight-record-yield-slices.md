@@ -94,10 +94,8 @@ word check, and the pinned source replay.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldSlices
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-owed-returns.mjs --record-yield-word <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-record-yield-slices-source.mjs <pinned-.react-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --record-yield-word <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate>
 ```
 
 The byte state graph exhausted at 22,072 generated and 1,330 distinct

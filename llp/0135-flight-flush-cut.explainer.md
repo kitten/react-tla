@@ -368,7 +368,7 @@ and the counted failures.
 1. **Checked abstract rules.**
 
    ```sh
-   sh scripts/check-flight-flush-cut.sh <new report dir>
+   pnpm flight flush-cut -- <new report dir>
    ```
 
    The script runs main, alt, zero and debug, four witnesses, four

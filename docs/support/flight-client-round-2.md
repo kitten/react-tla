@@ -3,7 +3,7 @@
 ## Build and target
 
 The base is `8cd9c77ff807743952d07cfcb38dc8a090a337aa`.
-`pnpm build:flight` built the webpack Node client and server in
+`pnpm flight build` built the webpack Node client and server in
 development and production from
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The two instrumented
 React sources were restored. The release runner verifies React,
@@ -12,7 +12,7 @@ and scheduler at 0.28.0. Each run records hashes of its loaded bundles.
 
 ## Conformance
 
-`pnpm check:flight-client` ran the following seven fixtures on all four
+`pnpm flight client` ran the following seven fixtures on all four
 target/mode combinations. In each process the real server produces the
 rows before the Node client receives them. Both use stub manifests.
 Binary fixtures split after the ID, inside the payload and before the final newline, including
@@ -39,7 +39,7 @@ occurs. The same fixture checkpoints are replayed against the internal
 model. Each of the four public replays visits 36 distinct states, and each
 of the two internal replays visits 48. Both the repository checker and
 TLC 1.7.4 passed the six replays and rejected the missing-end and
-premature-result controls. The separate `pnpm check:flight` run passed
+premature-result controls. The separate `pnpm flight server` run passed
 the six round 1 replays and rejected its truncated control.
 
 ## Model checks

@@ -45,7 +45,7 @@ order and both ordinary results read X. The Set list can commit without
 H's result. H's owner is whichever chunk the first Set visit reserved,
 not a slot in a private input or an outer result.
 
-The [fixture](../../scripts/check-flight-closed-outline-source.mjs)
+The [fixture](../../scripts/flight/closed-outline-source.mjs)
 compares every captured byte with independently specified JSON tokens,
 headers and payloads. It replays each verified word as one complete
 row per write to a healthy Node stream followed by normal EOF. Demand
@@ -94,7 +94,7 @@ Use lock-matched dependencies and stamp-matched offline artifacts.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightClosedOutline --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-closed-outline-source.mjs <local-.react>
+pnpm --config.verify-deps-before-run=false --offline flight closed-outline-source --mode production -- <local-.react>
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```

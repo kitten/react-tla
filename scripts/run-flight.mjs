@@ -10,7 +10,7 @@ const help = `Usage:
   pnpm flight <case> [--mode development|production] [-- <case arguments>]
 
 Use --describe to see the case's inputs, expected outcomes, and artifact requirements.
-Arguments after -- retain the legacy launcher's spelling and order.
+Pass case arguments after -- in the order shown by --describe.
 For cases with a legacy TLC jar, set REACT_TLA_ENGINE=legacy and pass the jar
 before the report directory.`;
 

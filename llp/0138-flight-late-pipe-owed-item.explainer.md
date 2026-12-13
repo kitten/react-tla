@@ -377,7 +377,7 @@ with no qualified pass. Q66 is next.
 2. **Checked abstract witnesses.**
 
    ```sh
-   sh scripts/check-flight-late-pipe-witness.sh <new report dir>
+   pnpm flight late-pipe-witness -- <new report dir>
    ```
 
    The script runs the standard LLP 0136 profiles, witnesses and

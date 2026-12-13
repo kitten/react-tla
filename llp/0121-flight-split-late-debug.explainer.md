@@ -189,7 +189,7 @@ attempts and finite service. No new TLA contract.
 
 ## Model
 
-See the [checker](../scripts/check-flight-split-late-debug.mjs) and
+See the [checker](../scripts/flight/split-late-debug.mjs) and
 [external bounds](../scripts/flight-split-late-debug.bounds.json).
 
 ## Rulings
@@ -206,8 +206,8 @@ second EOF. Sampled detachment remains a separate obligation.
 Run from an exact committed archive.
 
 ```sh
-node scripts/check-flight-split-late-debug.mjs
-node scripts/check-flight-split-writable.mjs
+pnpm flight split-late-debug
+pnpm flight split-writable
 node scripts/check-llp-refs.mjs
 node scripts/check-pairing.mjs
 ```

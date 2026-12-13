@@ -276,7 +276,7 @@ Blob. The fresh-author bound does not waive that discrepancy.
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-wire-constructors.sh "$report_dir"
+pnpm flight wire-constructors -- "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs release
@@ -287,8 +287,8 @@ For the bounded ordinary root, run the standalone native checker and
 production replay with the stamped artifacts:
 
 ```sh
-node scripts/check-flight-native-constructors.mjs "$new_report_dir" "$everystate"
-NODE_ENV=production node scripts/check-flight-native-constructors-source.mjs "$react_artifacts"
+pnpm flight native-constructors -- "$new_report_dir" "$everystate"
+pnpm flight native-constructors-source --mode production -- "$react_artifacts"
 ```
 
 Everystate 0.4.7 exhausts 2,378 distinct states in the two-part

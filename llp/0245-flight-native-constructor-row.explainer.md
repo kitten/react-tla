@@ -122,11 +122,11 @@ for the receiver fields and for the authored metadata observations.
 ## Verification and completion
 
 ```sh
-NODE_ENV=production node scripts/check-flight-native-constructor-completion.mjs pin "$react_artifacts"
-NODE_ENV=production node scripts/check-flight-native-constructor-completion.mjs release "$offline_worktree"
-NODE_ENV=development node scripts/check-flight-native-constructor-completion.mjs release "$offline_worktree"
-NODE_ENV=production node scripts/check-flight-native-constructors-source.mjs "$react_artifacts"
-node scripts/check-flight-native-constructors.mjs "$new_report_dir" "$everystate"
+pnpm flight native-constructor-completion --mode production -- pin "$react_artifacts"
+pnpm flight native-constructor-completion --mode production -- release "$offline_worktree"
+pnpm flight native-constructor-completion --mode development -- release "$offline_worktree"
+pnpm flight native-constructors-source --mode production -- "$react_artifacts"
+pnpm flight native-constructors -- "$new_report_dir" "$everystate"
 ```
 
 The replay used Node 24.22.3, a byte-matching workspace lockfile, and the

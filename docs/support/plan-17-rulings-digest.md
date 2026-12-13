@@ -74,7 +74,7 @@ coverage is claimed.
 | Q64 and Q65, confirmed by R-156 | The existing pin-refresh runner in React 19.3.1 production reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in Plan 14c. | These affect serviced outcomes, so the Q63 comparison keeps each difference. The exact decisions and allowances stand. |
 
 The fresh release checks used `NODE_ENV=production node
---conditions=react-server scripts/check-flight-pin-refresh.mjs release`
+--conditions=react-server scripts/flight/pin-refresh.mjs release`
 and the development equivalent for the text case. The refreshed Flight
 bundle was unavailable at the runner's expected path. Its confirmation
 here relies on the [pin-refresh record](plan-14c-pin-refresh.md) and the

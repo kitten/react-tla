@@ -155,7 +155,7 @@ profiles above.
 Use the lock-matched offline artifacts and everystate 0.4.7.
 
 ```sh
-scripts/check-flight-blob-render.sh <offline-worktree> <new-model-report-dir>
+pnpm flight blob-render -- <offline-worktree> <new-model-report-dir>
 NODE_ENV=production node docs/support/flight-blob-render/replay.mjs \
   <offline-worktree> <new-replay-report-dir>
 ```

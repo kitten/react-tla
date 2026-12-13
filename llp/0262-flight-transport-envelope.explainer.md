@@ -142,7 +142,7 @@ remains open.
 
 ## Verification and completion
 
-Run `scripts/check-flight-transport-envelope.sh <new-report-directory>`
+Run `scripts/flight/transport-envelope.sh <new-report-directory>`
 with Everystate 0.4.7. The main spec checks the full reachable state space.
 The reachability checks expect the named invariant to fail. At receipt cut
 three, the same FIFO certificate and the same interruption answer admit

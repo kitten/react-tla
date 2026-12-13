@@ -160,8 +160,7 @@ artifacts.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightJointRoot --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-joint-root-source.mjs <stamped-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline flight joint-root-source --mode production -- <stamped-.react-dir>
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```

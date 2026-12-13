@@ -43,10 +43,13 @@ The harness resolves the exact release pins from
 
 `pnpm flight --list` lists stable case IDs. Use
 `pnpm flight --describe <case>` to see the launcher, build, modes, inputs,
-and expected checks. Pass legacy case arguments in order after `--`.
+and expected checks. Pass case arguments in order after `--`.
 For example, `pnpm flight late-pipe-witness -- <new-report-dir>`.
 Use `--mode` before the separator for cases that take a Node build mode
-from the caller.
+from the caller. The manifest identifies cases that still use their
+original launchers.
+
+- `record-return` uses its original launcher. Full legacy record and text sweeps take about 1 h 47 min and 22 min per run. Native and Java-selected parity does not establish full legacy parity.
 
 ## Verify
 

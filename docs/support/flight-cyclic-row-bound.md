@@ -100,7 +100,7 @@ to the two actual listener batches and to immediate returns.
 With the existing lock-matched build and Everystate 0.4.7:
 
 ```sh
-NODE_ENV=production node --conditions=react-server scripts/check-flight-cyclic-row-bound.mjs \
+pnpm flight cyclic-row-bound --mode production -- \
   <pinned-.react-directory> <everystate-binary>
 node scripts/check.mjs --only FlightWireCycle --only FlightWireBranchCycle \
   --only FlightWireMultiCycle --jobs 3 --workers 1

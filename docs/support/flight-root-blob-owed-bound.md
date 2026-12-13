@@ -56,7 +56,7 @@ artifacts. No install, rebuild, or fetch is needed.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobOwed --only FlightRootBlobOwed.alt --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-root-blob-source.mjs <local-.react>
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-source --mode production -- <local-.react>
 ```
 
 For action coverage run the lock-matched native everystate 0.4.7 in

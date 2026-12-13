@@ -676,7 +676,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-iterator-hints.sh <new report dir>
+   pnpm flight iterator-hints -- <new report dir>
    ```
 
    For this LLP the script runs main, alt, zero and free, nine

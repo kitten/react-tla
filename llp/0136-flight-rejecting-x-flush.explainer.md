@@ -399,7 +399,7 @@ conditional conclusions and one proof obligation, not a ruling.
 1. **Checked abstract rules.**
 
    ```sh
-   sh scripts/check-flight-rejecting-x-flush.sh <new report dir>
+   pnpm flight rejecting-x-flush -- <new report dir>
    ```
 
    The script runs main, alt and zero, two witnesses and five fault

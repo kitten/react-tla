@@ -172,7 +172,7 @@ checked cuts.
 
 ## Verification and completion
 
-[check-flight-demand-render.sh](../scripts/check-flight-demand-render.sh)
+[demand-render implementation](../scripts/flight/demand-render.sh)
 runs the finite checks with everystate 0.4.7. Use
 `--text-yield-returns` or `--record-yield-returns` for the two bounds.
 All seven graphs exhausted. Each profile reaches the mixed-route

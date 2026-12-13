@@ -185,7 +185,7 @@ readiness is independent of diagnostic demand. No new TLA contract.
 
 ## Model
 
-See the [checker](../scripts/check-flight-split-debug-halt.mjs) and
+See the [checker](../scripts/flight/split-debug-halt.mjs) and
 [external bounds](../scripts/flight-split-debug-halt.bounds.json).
 
 ## Rulings
@@ -201,9 +201,9 @@ obligation.
 Run from an exact committed archive with locked checker dependencies.
 
 ```sh
-node scripts/check-flight-split-debug-halt.mjs
-node scripts/check-flight-split-late-debug.mjs
-node scripts/check-flight-split-writable.mjs
+pnpm flight split-debug-halt
+pnpm flight split-late-debug
+pnpm flight split-writable
 node scripts/check-llp-refs.mjs
 node scripts/check-pairing.mjs
 ```

@@ -151,6 +151,6 @@ normal end. No gate allowance.
 
 ## Verification and completion
 
-Run `pnpm build:flight`, `pnpm check:flight-client` and `pnpm check`.
+Run `pnpm flight build`, `pnpm flight client` and `pnpm check`.
 See [round evidence](../docs/support/flight-client-round-2.md) and
 [audit regression evidence](../docs/support/flight-client-round-2-audit-fixes.md).

@@ -1,0 +1,28 @@
+#!/bin/sh
+# LLP 0139: main and alt profiles of FlightRejectingXInduction. Regressions
+# of the stated strengthening at two sizes, not the proof and not a Q60 bound.
+# Usage: pnpm flight rejecting-x-induction -- <new report dir>
+set -eu
+. "$(dirname -- "$0")/worker.sh"
+test "$#" = 1
+mkdir "$1"
+reports=$(cd "$1" && pwd)
+root=$flight_root
+dir=$root/tree/l4/flight-wire
+. "$root/scripts/model-engine.sh"
+engine_setup tla-ts
+cp "$dir/FlightRejectingXFlush.tla" "$dir/FlightRejectingXInduction.tla" "$reports/"
+cp "$dir/FlightRejectingXInduction.cfg" "$reports/main.cfg"
+cp "$dir/FlightRejectingXInduction.alt.cfg" "$reports/alt.cfg"
+cd "$reports"
+
+for label in main alt; do
+  status=0
+  engine_tlc 4 "" "$label.cfg" FlightRejectingXInduction.tla >"$label.log" 2>&1 || status=$?
+  printf '%s\n' "$status" >"$label.exit"
+  test "$status" = 0
+  grep -q 'Model checking completed. No error has been found' "$label.log"
+  printf '%s: pass ' "$label"
+  grep -E 'distinct states found' "$label.log" | tr '\n' ' '
+  printf '\n'
+done

@@ -171,7 +171,7 @@ profiles, or renderer observations require separate evidence.
 
 ## Verification and completion
 
-[check-flight-demand-render.sh](../scripts/check-flight-demand-render.sh)
+[demand-render implementation](../scripts/flight/demand-render.sh)
 takes a lock-matched offline worktree with everystate 0.4.7 and a new
 report directory. With four workers the zero, mixed and hinted runs
 exhausted 747 / 396, 5838 / 2546 and 2132 / 1144 generated / distinct

@@ -180,7 +180,7 @@ readiness. The finite checker is not a new TLA contract.
 
 ## Model
 
-See the [checker](../scripts/check-flight-split-writable.mjs) and
+See the [checker](../scripts/flight/split-writable.mjs) and
 [external bounds](../scripts/flight-split-writable.bounds.json).
 Zero removes timing, the optional argument, replay and sampled pressure,
 while retaining the mandatory endpoint and demand skeleton. Alternate
@@ -198,7 +198,7 @@ claim. LLP 0121 separately treats one late debug reservation at main exhaustion.
 Run from an exact archive:
 
 ```sh
-node scripts/check-flight-split-writable.mjs
+pnpm flight split-writable
 node scripts/check-llp-refs.mjs
 node scripts/check-pairing.mjs
 ```

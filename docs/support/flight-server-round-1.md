@@ -10,7 +10,7 @@ at `19.3.1`, `react-reconciler` at `0.34.0` and `scheduler` at `0.28.0`.
 optional for this transport-only harness. Existing dependency resolutions
 did not change.
 
-`pnpm build:flight` builds the Node server binding and the server-conditioned
+`pnpm flight build` builds the Node server binding and the server-conditioned
 React and React DOM bundles from
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` in development and production
 using the existing experimental React checkout. The probe is restored out
@@ -19,7 +19,7 @@ hashes. Release reports verify the complete version tuple before running.
 
 ## Conformance
 
-`pnpm check:flight` uses a fresh Node process per target and mode.
+`pnpm flight server` uses a fresh Node process per target and mode.
 Each runs the Node pipeable transport with a stub manifest and an in-process
 writable with a one-byte high-water mark and delayed write callbacks.
 Each write is fed to the fixture projector in three-byte pieces.
@@ -79,7 +79,7 @@ event, replay requires both the observed work action and the same labelled
 `Offer` transition used by release replay. See
 [projector](../../harness/flight-server.mjs),
 [replay relation](../../tree/l4/flight-server/TraceFlightServer.tla) and
-[controls](../../scripts/check-flight.mjs). The legacy work replay accepted
+[controls](../../scripts/flight/server.mjs). The legacy work replay accepted
 the new empty-token control through end.
 
 The abort frame quantifies over all reserved slots in a transition, and the
@@ -107,7 +107,7 @@ established.
 
 The scoped everystate run checked four configurations and all ten named
 model mutants. Configuration state counts matched the table above.
-`check:flight` checked four public and two pinned work replays, with 27 and
+`pnpm flight server` checked four public and two pinned work replays, with 27 and
 39 distinct states per replay respectively, plus both named replay
 controls. These runs reused lock-identical dependencies and pinned build
 artifacts. The sweep adds no runtime fixture cell.

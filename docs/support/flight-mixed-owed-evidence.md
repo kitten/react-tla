@@ -83,10 +83,8 @@ The lock-matched everystate 0.4.7 binary had SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-owed.mjs <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-owed-source.mjs <pinned-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline flight mixed-owed -- <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight mixed-owed-source --mode production -- <pinned-.react-dir>
 pnpm --config.verify-deps-before-run=false --offline check \
   --only FlightMixedOwed --only FlightMixedOwed.alt \
   --only FlightMixedOwedMain --only FlightMixedOwedMain.alt

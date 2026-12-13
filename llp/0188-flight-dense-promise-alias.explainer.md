@@ -145,10 +145,8 @@ observations and checks the traces with `everystate conform`, with no
 hidden steps.
 
 ```sh
-pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-dense-promise.mjs <new-model-report-dir> <native-everystate>
-NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-dense-promise-source.mjs <stamped-.react-dir> \
+pnpm --offline --config.verify-deps-before-run=false flight dense-promise -- <new-model-report-dir> <native-everystate>
+pnpm --offline --config.verify-deps-before-run=false flight dense-promise-source --mode production -- <stamped-.react-dir> \
   <new-source-report-dir> <native-everystate>
 pnpm --offline --config.verify-deps-before-run=false check:llp-refs
 pnpm --offline --config.verify-deps-before-run=false check:pairing

@@ -200,7 +200,7 @@ decoder correspondence.
 Run the standalone check with a new report directory.
 
 ```sh
-pnpm exec sh scripts/check-flight-development-resources.sh "$report_dir"
+pnpm flight development-resources -- "$report_dir"
 ```
 
 Prior production-resource snapshot SHA256SUMS digest

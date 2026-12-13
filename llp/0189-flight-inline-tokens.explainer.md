@@ -125,10 +125,8 @@ No change to R-087 or any shared ruling.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-inline-tokens.mjs <new-report-directory>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-inline-tokens-source.mjs <pinned-.react-directory>
+pnpm --config.verify-deps-before-run=false --offline flight inline-tokens -- <new-report-directory>
+pnpm --config.verify-deps-before-run=false --offline flight inline-tokens-source --mode production -- <pinned-.react-directory>
 ```
 
 Everystate 0.4.7 exhausted safety and fair service for all 15 profiles.

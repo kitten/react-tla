@@ -203,7 +203,7 @@ Use lock-matched stamped React artifacts and native everystate 0.4.7.
 pnpm --config.verify-deps-before-run=false --offline check \
   --only FlightBinaryOwners --only l4/flight-wire/FlightBinaryOwners.alt.cfg \
   --timings --workers 1
-NODE_ENV=production node scripts/check-flight-binary-owners.mjs \
+pnpm flight binary-owners --mode production -- \
   <stamped-.react-dir> <native-everystate>
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing

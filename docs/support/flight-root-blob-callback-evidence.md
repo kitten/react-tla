@@ -46,8 +46,8 @@ React artifacts.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt
-pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-iterator-callbacks.mjs --root-blob <new-report-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-root-blob-callbacks-source.mjs <local-.react>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --root-blob <new-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-callbacks-source --mode production -- <local-.react>
 ```
 
 Native everystate 0.4.7 exhausted safety and liveness, each at 1,252

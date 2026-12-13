@@ -2884,7 +2884,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** Run
-   `sh scripts/check-flight-repeatable-readers.sh <new report dir>`
+   `pnpm flight repeatable-readers -- <new report dir>`
    for the main, alt and zero profiles and the three witnesses.
    `pnpm check` runs the fault controls in
    `tree/l4/flight-wire/repeatable-readers.mutants.mjs`. A pass shows

@@ -105,6 +105,5 @@ schedules, pressure, composition or renderer environments.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightOutcomeBlobSlices --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-outcome-blob-slices-source.mjs <stamped-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline flight outcome-blob-slices-source --mode production -- <stamped-.react-dir>
 ```

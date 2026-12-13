@@ -79,8 +79,7 @@ artifacts.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-callbacks-source.mjs <pinned-.react> <new-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir>
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```
@@ -236,8 +235,7 @@ single-adoption traces and their four negative controls still pass.
 pnpm --config.verify-deps-before-run=false --offline check \
   --only FlightMixedCallbackPair --only FlightMixedCallbackPair.alt \
   --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-callbacks-source.mjs <pinned-.react> <new-report-dir> --pair
+pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir> --pair
 ```
 
 Residual for the broader attachments/callbacks cells includes direct

@@ -185,8 +185,7 @@ Use native everystate 0.4.7 and the lock-matched, stamped React build.
 pnpm --config.verify-deps-before-run=false --offline check \
   --only FlightBinaryWindowBound --only l4/flight-wire/FlightBinaryWindowBound.alt.cfg \
   --timings --workers 1
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-binary-window-bound.mjs <stamped-.react-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight binary-window-bound --mode production -- <stamped-.react-dir> <native-everystate>
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```

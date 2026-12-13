@@ -2109,7 +2109,7 @@ Fragment profiles cited separately.
 Plan 14c coordinator. Q64, Q65, R-093 and R-096 remain enrolled
 for the same production main observations at the refreshed React SHA
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
-The public Node Flight replays in `scripts/check-flight-pin-refresh.mjs`
+The public Node Flight replays in `scripts/flight/pin-refresh.mjs`
 retain the third-call disagreement for Q64, second-call disagreement
 for Q65, and all five Blob/FormData positions for R-096. The R-096
 delivery uses the same 243-byte digest previously sealed and checks the
@@ -2130,7 +2130,7 @@ At `bd1b10d8245d`, the `isWellFormedString` guard routes the same
 authored string through the escaped JSON payload, preserving
 `U+D800`. The short lone-surrogate and long ASCII and paired-surrogate
 controls agree with their expected routes on both builds. The release
-difference is asserted explicitly in `scripts/check-flight-pin-refresh.mjs`.
+difference is asserted explicitly in `scripts/flight/pin-refresh.mjs`.
 
 LLP 0327 checks one nested string over the four authored profiles
 through two observations, the two long-text alternate cases through

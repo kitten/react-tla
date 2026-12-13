@@ -129,10 +129,8 @@ shared matrix or ruling change is made by this batch.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-plain-text.mjs <new-report-directory>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-plain-text-source.mjs <pinned-.react-directory>
+pnpm --config.verify-deps-before-run=false --offline flight plain-text -- <new-report-directory>
+pnpm --config.verify-deps-before-run=false --offline flight plain-text-source --mode production -- <pinned-.react-directory>
 ```
 
 Everystate 0.4.7 checked all four profiles with empty queues. In table

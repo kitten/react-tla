@@ -60,12 +60,12 @@ this delivery schedule.
 
 ## Sources
 
-- The [runner](../scripts/check-flight-reply-values.mjs) checks the
+- The [runner](../scripts/flight/reply-values.mjs) checks the
   artifact checkout's lockfile, pin stamps, resolved package versions,
   and loaded bundle paths. It emits bundle hashes and completed values.
 - [Round 4 evidence](../docs/support/flight-actions-round-4.md) defines
   the client-reply observation. The
-  [artifact build recipe](../scripts/build-flight.sh) identifies the
+  [artifact build recipe](../scripts/flight/build.sh) identifies the
   existing pinned tracing patches in the separate Flight render and
   client response paths.
 
@@ -101,8 +101,7 @@ Run from this checkout.
 for target in pin release; do
   for mode in development production; do
     for profile in date map set form promise; do
-      NODE_ENV=$mode pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node \
-        --conditions=react-server "$PWD/scripts/check-flight-reply-values.mjs" \
+      pnpm --config.verify-deps-before-run=false --offline flight reply-values --mode $mode -- \
         "$target" "$artifacts" "$profile" || exit 1
     done
   done

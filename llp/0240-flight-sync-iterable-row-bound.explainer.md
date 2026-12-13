@@ -171,10 +171,8 @@ change to R-088. No abnormal or malformed input is needed.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-sync-iterable-bound.mjs <new-report-dir> <everystate-binary>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-sync-iterable-source.mjs <stamped-.react-dir> --row-bound
+pnpm --config.verify-deps-before-run=false --offline flight sync-iterable-bound -- <new-report-dir> <everystate-binary>
+pnpm --config.verify-deps-before-run=false --offline flight sync-iterable-source --mode production -- <stamped-.react-dir> --row-bound
 ```
 
 Everystate 0.4.7 generated 6,258 states and exhausted 2,260 distinct

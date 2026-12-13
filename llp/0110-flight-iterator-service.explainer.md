@@ -328,7 +328,7 @@ Run `pnpm check:llp-refs`, `pnpm check:pairing`, and the standalone model
 check with a new report directory.
 
 ```sh
-pnpm exec sh scripts/check-flight-iterator-service.sh "$report_dir"
+pnpm flight iterator-service -- "$report_dir"
 ```
 
 Use only existing normal evidence from the cited LLPs. No new React

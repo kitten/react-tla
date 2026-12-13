@@ -6652,7 +6652,7 @@ counted failures.
 Keep three results apart.
 
 1. **Checked abstract rules.** Run
-   `sh scripts/check-flight-multi-handle.sh <new report dir>` for the
+   `pnpm flight multi-handle -- <new report dir>` for the
    main, alt and zero profiles and the two witnesses. `pnpm check`
    runs the fault controls in
    `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only

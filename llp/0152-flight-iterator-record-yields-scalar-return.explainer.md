@@ -1004,8 +1004,8 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-yield-return.sh <new report dir>
-   sh scripts/check-flight-return-split.sh <new report dir>
+   pnpm flight yield-return -- <new report dir>
+   pnpm flight return-split -- <new report dir>
    ```
 
    `pnpm check` runs the two tree cfgs with their thirteen mutants, the

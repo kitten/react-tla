@@ -100,7 +100,7 @@ verified Q52 evidence as the source of the focused runner.
 ```sh
 q53=.react/flight-wire-scope/q53
 mkdir -p "$q53/focused"
-pnpm check:flight-wire "$q53/replay" > "$q53/flight-wire.log" 2>&1
+pnpm flight wire -- "$q53/replay" > "$q53/flight-wire.log" 2>&1
 sed 's@/q52/@/q53/@g' .react/flight-wire-scope/q52/focused-check.mjs > "$q53/focused-check.mjs"
 node "$q53/focused-check.mjs" > "$q53/focused.log" 2>&1
 pnpm check:llp-refs > "$q53/llp-refs.log" 2>&1
@@ -164,15 +164,15 @@ each and rejected both controls. The focused model checks retain the
 
 ```sh
 q54=.react/flight-wire-scope/q54
-pnpm check:flight-wire "$q54/replay-final"
+pnpm flight wire -- "$q54/replay-final"
 node "$q54/focused-check.mjs"
 pnpm check:llp-refs
 pnpm check:pairing
 pnpm test
 pnpm check
 pnpm check:gate --mode both --host both
-pnpm check:flight "$q54/server-replay"
-pnpm check:flight-client "$q54/client-replay"
+pnpm flight server -- "$q54/server-replay"
+pnpm flight client -- "$q54/client-replay"
 pnpm check:self-test
 pnpm check:leaf-mutants
 ```

@@ -132,7 +132,7 @@ or allowance. Post-close cancellation has its own program.
 
 ## Verification and completion
 
-Run `sh scripts/check-flight-object-error.sh <new-report-directory>` with
+Run `pnpm flight object-error -- <new-report-directory>` with
 Everystate 0.4.7. The main check explored all 35 reachable states.
 `NoPendingRejectionCut` and `NoQueuedErrorCut` are negated reachability
 goals. Each fails at its designated complete history. The named faults

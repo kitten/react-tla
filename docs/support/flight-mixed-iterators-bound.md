@@ -54,10 +54,8 @@ Use the local lockfile-matched everystate 0.4.7. The tested native binary
 had SHA-256 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-iterators.mjs <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-iterators-source.mjs <pinned-.react-dir> \
+pnpm --config.verify-deps-before-run=false --offline flight mixed-iterators -- <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight mixed-iterators-source --mode production -- <pinned-.react-dir> \
   <new-report-dir> <native-everystate>
 ```
 

@@ -56,10 +56,8 @@ writer, after C before EOF, split around the native reaction, and
 after EOF.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks.mjs --text-yield-returns <new-model-report-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks-source.mjs --text-yield-returns \
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --text-yield-returns <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --text-yield-returns \
   <pinned-instrumented-.react-dir> <new-source-report-dir>
 ```
 

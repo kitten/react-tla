@@ -603,8 +603,8 @@ and the previously built pinned artifacts, run:
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --jobs 4 --workers 1
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 tree/l4/flight-wire/FlightObjectStream.tla
-node scripts/check-flight-object-stream-witnesses.mjs <new-report-directory>
-NODE_ENV=production node scripts/check-flight-object-stream-delivery.mjs <pinned-.react-directory>
+pnpm flight object-stream-witnesses -- <new-report-directory>
+pnpm flight object-stream-delivery --mode production -- <pinned-.react-directory>
 ```
 
 Everystate 0.4.7 exhausts the three profiles with 1,270 generated and

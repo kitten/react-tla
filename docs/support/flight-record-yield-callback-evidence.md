@@ -55,10 +55,8 @@ run of every interleaving.
 ## Reproduce
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks.mjs --record-yields <new-model-report-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks-source.mjs --record-yields <pinned-.react-dir> <new-source-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --record-yields <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --record-yields <pinned-.react-dir> <new-source-report-dir>
 pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldCallbacks \
   --only FlightRecordYieldCallbacks.alt --only record-yield-callbacks-unserved-reaction
 ```

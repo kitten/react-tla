@@ -197,7 +197,7 @@ SHA-256 hashes.
 - Server `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
 - Client `a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076`
 
-Run [the native source adapter](../scripts/check-flight-capture-pressure-source.mjs)
+Run [the native source adapter](../scripts/flight/capture-pressure-source.mjs)
 with `NODE_ENV=production`, the verified `.react` directory and a new
 report directory. It records Node, source pin and bundle hashes,
 per-session write facts, the complete words, and counts. Use the

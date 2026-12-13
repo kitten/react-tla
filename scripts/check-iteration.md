@@ -9,10 +9,10 @@ that it did not run, and is not a pass of the exhaustive command.
 pnpm check:quick                       # node scripts/check.mjs --quick --jobs 16 --workers 1
 node scripts/check.mjs --only FlightRecordReturnSplitInduction   # a model and its mutants
 node scripts/check.mjs --quick --list  # run/skip and deep marks, runs nothing
-sh scripts/check-flight-record-return.sh <new dir> record --quick --jobs 8
-sh scripts/check-flight-record-return.sh <new dir> text --quick --jobs 8 --java 8
-sh scripts/check-flight-record-return.sh <new dir> record split-refines-two   # one deep case
-sh scripts/check-flight-record-return.sh <new dir> record --list
+pnpm flight record-return -- <new dir> record --quick --jobs 8
+pnpm flight record-return -- <new dir> text --quick --jobs 8 --java 8
+pnpm flight record-return -- <new dir> record split-refines-two   # one deep case
+pnpm flight record-return -- <new dir> record --list
 ```
 
 `check.mjs --only` takes a model cfg name (`FlightX`, `FlightX.alt`), a

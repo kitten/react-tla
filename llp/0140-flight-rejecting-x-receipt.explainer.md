@@ -287,7 +287,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-rejecting-x-receipt.sh <new report dir>
+   pnpm flight rejecting-x-receipt -- <new report dir>
    ```
 
    The script runs main, alt and zero, three exception runs and the

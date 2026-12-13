@@ -142,7 +142,7 @@ authored graphs follow from the finite shuffle.
 ## Model
 
 The model starts with the words recognized by `cuts` in
-[scripts/check-flight-split-joint-source.mjs](../scripts/check-flight-split-joint-source.mjs).
+[scripts/flight/split-joint-source.mjs](../scripts/flight/split-joint-source.mjs).
 Its two reader cursors advance through the seven main and five debug
 milestones in B2. Early demand permits each of the 792 FIFO shuffles.
 The two late policies choose an endpoint to finish first and start app
@@ -201,8 +201,8 @@ alternate and zero checks and nine controls remain in its own runner.
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline run check:pairing
-pnpm --config.verify-deps-before-run=false --offline exec sh scripts/check-flight-split-joint.sh "$joint_report_dir"
-pnpm --config.verify-deps-before-run=false --offline exec sh scripts/check-flight-split-greeting.sh "$greeting_report_dir"
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-split-joint-source.mjs "$artifact_dir"
+pnpm --config.verify-deps-before-run=false --offline flight split-joint -- "$joint_report_dir"
+pnpm --config.verify-deps-before-run=false --offline flight split-greeting -- "$greeting_report_dir"
+pnpm --config.verify-deps-before-run=false --offline flight complete-endpoints-source --mode development -- "$artifact_dir"
+pnpm --config.verify-deps-before-run=false --offline flight split-joint-source --mode development -- "$artifact_dir"
 ```

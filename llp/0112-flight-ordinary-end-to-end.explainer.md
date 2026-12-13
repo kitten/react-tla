@@ -296,7 +296,7 @@ a producer execution.
 **Configuration and host cut.** The Q54 script selects pinned local
 webpack Node server/client CJS artifacts, verifies the built, DOM and
 Flight pin stamps and records the loaded hashes. At the archive commit,
-`scripts/build-flight.sh` uses experimental `NODE_PROD`. The pinned
+`scripts/flight/build.sh` uses experimental `NODE_PROD`. The pinned
 Rollup replacements give production, non-profiling and experimental,
 so `enableFlightLedgers = __EXPERIMENTAL__` is **on**. The local feature
 patch disables component performance tracks, not ledgers.
@@ -1412,7 +1412,7 @@ model=tree/l4/flight-wire/FlightR088
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 -config "$model.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 4 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightR088.swap.cfg "$model.tla"
-node scripts/check-flight-r088-conformance.mjs .react/flight-wire-scope/q54
+pnpm flight r088-conformance -- .react/flight-wire-scope/q54
 ```
 
 On everystate 0.4.7, safety and separate unsymmetrized liveness both
@@ -1512,7 +1512,7 @@ model=tree/l4/flight-wire/FlightCapturedReuse
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline check --only FlightCapturedReuse --only l4/flight-wire/FlightCapturedReuse.alt.cfg
-NODE_ENV=production node scripts/check-flight-captured-reuse.mjs .react
+pnpm flight captured-reuse --mode production -- .react
 ```
 
 Everystate 0.4.7 exhausted 224,665 generated / 7,310 distinct states at
@@ -1860,10 +1860,8 @@ For the B11 Q69 ruling, run the standalone checker and source adapter
 against existing dependencies and locally stamped hooked bundles:
 
 ```sh
-pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-capture-before-discovery.mjs <new-report-directory>
-NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-capture-before-discovery-source.mjs <pinned-.react-directory>
+pnpm --offline --config.verify-deps-before-run=false flight capture-before-discovery -- <new-report-directory>
+pnpm --offline --config.verify-deps-before-run=false flight capture-before-discovery-source --mode production -- <pinned-.react-directory>
 ```
 
 Everystate 0.4.7 exhausted safety (auto workers) and fair service (one
@@ -1906,7 +1904,7 @@ For the B13 model and the B12 and B13 corrections, use committed React
 blobs, the verified B13 seal (SHA256SUMS digest
 `453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`),
 and LLP reference and pairing checks on the exact candidate tree. Run
-`scripts/check-flight-capture-pressure.sh` with TLC 1.7.4 from that
+`scripts/flight/capture-pressure.sh` with TLC 1.7.4 from that
 snapshot for main, alt, zero, the five witnesses and the controls. No
 runtime, wire, boundary or stopped-lane probe is run. The corrections
 state that the regular loop breaks and then splices, that a resumed

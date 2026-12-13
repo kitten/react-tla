@@ -541,7 +541,7 @@ The scoped B7 record used these commands and a local React object store.
 The proof command is historical under Q69:
 
 ```sh
-node scripts/check-flight-empty-item-source.mjs <local-react-checkout>
+pnpm flight empty-item-source -- <local-react-checkout>
 pnpm --config.verify-deps-before-run=false --offline check:proofs --only FlightEmptyItemProof
 ```
 
@@ -550,11 +550,11 @@ For B8, use the local pinned React build (with matching `built.sha`)
 and everystate 0.4.7:
 
 ```sh
-sh scripts/check-flight-empty-demand.sh
+pnpm flight empty-demand
 pnpm --config.verify-deps-before-run=false --offline check \
   --only l4/flight-wire/FlightEmptyItemDemand.cfg \
   --only l4/flight-wire/FlightEmptyItemDemand.alt.cfg
-NODE_ENV=production node scripts/check-flight-empty-demand-source.mjs <local-.react-dir> <everystate>
+pnpm flight empty-demand-source --mode production -- <local-.react-dir> <everystate>
 ```
 
 Each run exhausted its queue, including final liveness, in under a

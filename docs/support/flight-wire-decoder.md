@@ -16,7 +16,7 @@ FlightWireContract, alternate and zero-budget FlightWireCaller still
 check 10,912, 376 and 1,364 distinct states respectively. FlightWireOps
 retains 1,236. The ten earlier mutants remain in the same focused run.
 
-Run `pnpm check:flight-wire <report-dir>` for the Node evidence. The
+Run `pnpm flight wire -- <report-dir>` for the Node evidence. The
 ordered fixture takes the actual newline rows from the webpack Node
 producer. The first item reuses the nested object of a previously
 serialized Promise fulfillment. The second is an independent array

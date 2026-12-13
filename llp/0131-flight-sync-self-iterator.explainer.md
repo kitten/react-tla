@@ -351,10 +351,8 @@ for the remaining producer, decoder and renderer obligations.
 For B6, run the baseline and targeted controls with:
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-sync-iterable.mjs <new-report-directory>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-sync-iterable-source.mjs <pinned-.react-directory>
+pnpm --config.verify-deps-before-run=false --offline flight sync-iterable -- <new-report-directory>
+pnpm --config.verify-deps-before-run=false --offline flight sync-iterable-source --mode production -- <pinned-.react-directory>
 ```
 
 Everystate 0.4.7 generated 28,283 states, with 986 distinct and none

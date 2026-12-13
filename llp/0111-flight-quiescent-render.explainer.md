@@ -309,7 +309,7 @@ check with a fresh report directory. No runtime or wire probes are
 needed.
 
 ```sh
-pnpm exec sh scripts/check-flight-quiescent-render.sh "$report_dir"
+pnpm flight quiescent-render -- "$report_dir"
 ```
 
 `pnpm check` runs main and alt and the mutants in

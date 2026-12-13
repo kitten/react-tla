@@ -73,8 +73,8 @@ coverage is inferred from the callback model.
 ## Reproduction and results
 
 ```sh
-node scripts/check-flight-iterator-callbacks.mjs <new model report dir>
-NODE_ENV=production node scripts/check-flight-iterator-callbacks-source.mjs <pinned instrumented .react dir> <new source report dir>
+pnpm flight iterator-callbacks -- <new model report dir>
+pnpm flight iterator-callbacks-source --mode production -- <pinned instrumented .react dir> <new source report dir>
 ```
 
 Everystate 0.4.7, native SHA-256

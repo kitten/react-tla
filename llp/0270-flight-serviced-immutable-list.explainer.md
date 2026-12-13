@@ -142,8 +142,7 @@ projected actions.
 Run with the lock-matched offline worktree and everystate 0.4.7.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-serviced-list.mjs <new-model-report> <offline-worktree>
+pnpm --config.verify-deps-before-run=false --offline flight serviced-list -- <new-model-report> <offline-worktree>
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
   docs/support/flight-demand-render/serviced-list.mjs <offline-worktree> <new-replay-report>
 ```

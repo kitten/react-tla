@@ -27,6 +27,6 @@ outside the root-package inventory. FB root-fork exports with those
 names are still recorded.
 
 Run `pnpm run check:api-coverage` after building the pinned React
-client and server bundles with `pnpm build:react` and `pnpm build:flight`. The command compares the source object
+client and server bundles with `pnpm build:react` and `pnpm flight build`. The command compares the source object
 named by `react.sha`, the built package under both conditions, and
 the checked map. The strict gate runs this check before conformance.

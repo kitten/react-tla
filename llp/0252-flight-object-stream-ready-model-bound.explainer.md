@@ -54,7 +54,7 @@ the same six values and done.
 [LLP 0163 B1–B6](0163-flight-stream-ready-successors.explainer.md#b1-the-producer-queues-each-item-before-the-next-read)
 gives the production producer, dispatch and listener-chain correspondence
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-The [public probe](../scripts/check-flight-object-stream-delivery.mjs)
+The [public probe](../scripts/flight/object-stream-delivery.mjs)
 uses the existing B8 pinned loader, writable capture, framing scan and
 conformance runner. Both producer and replay use public Flight and
 native stream APIs.
@@ -112,8 +112,8 @@ With stamped artifacts and lock-matched offline tools:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStreamModels --jobs 4 --workers 1
-pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-witnesses.mjs <new-report-directory> --ready-models
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-delivery.mjs <pinned-.react-directory> --ready-models
+pnpm --config.verify-deps-before-run=false --offline flight object-stream-witnesses -- <new-report-directory> --ready-models
+pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode production -- <pinned-.react-directory> --ready-models
 ```
 
 Everystate 0.4.7 generated 8,030 states and exhausted 3,304 distinct

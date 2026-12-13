@@ -30,10 +30,8 @@ selected callbacks, not settlement or delivery at the other two cells.
 ## Verification
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks.mjs --long-fields <new-model-report-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks-source.mjs --long-fields \
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --long-fields <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --long-fields \
   <pinned-instrumented-.react-dir> <new-source-report-dir>
 ```
 

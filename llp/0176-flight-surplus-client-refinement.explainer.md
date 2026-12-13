@@ -807,15 +807,15 @@ with the same verdicts and distinct state counts:
 
 - `pnpm check`: the 36 models of these modules and their 204 mutants,
   including the 3 deep models and the 6 deep mutants;
-- `check-flight-record-return.sh`: the quick record section (99 cases)
+- `pnpm flight record-return`: the quick record section (99 cases)
   and the quick text section (56 cases), and the deep cases `fair` and
   `resplit-short`.
 
 These runs were not made and stay unverified: the deep record cases
 `two-records`, `split-refines-two`, `split-fair` and `split-service`;
 the deep text cases `text-two-records` and `text-fair`; and the
-scripts `check-flight-yield-return.sh`, `check-flight-return-split.sh`
-and `check-flight-yield-induction.sh`. The last three have no case
+scripts `pnpm flight yield-return`, `pnpm flight return-split`
+and `pnpm flight yield-induction`. The last three have no case
 selection. Their models are checked above, and the agreement of
 `PBefore` covers their profiles.
 
@@ -975,7 +975,7 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    2026-12-10, tla-ts 0.0.20 took about 53 seconds for the nine items
    with `--jobs 4`. The finite checks of the live module did not change:
    the quick record and text sections of
-   `check-flight-record-return.sh` (99 and 56 cases) and the 12 models
+   `pnpm flight record-return` (99 and 56 cases) and the 12 models
    and 61 mutants of `pnpm check` that depend on
    `FlightRecordReturnDemand` gave the same verdicts and state counts as
    at the base commit. The deep cases were not run. With the tables,

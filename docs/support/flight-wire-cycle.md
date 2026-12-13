@@ -8,7 +8,7 @@ checks the generated ring shape before replaying it. No row is edited
 or synthesized. The only accepted non-model row is the leading
 development time prelude.
 
-`pnpm check:flight-wire <report-directory>` runs pin
+`pnpm flight wire -- <report-directory>` runs pin
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` and release 19.3.1 in
 development and production. Each profile checks the original byte
 sequence and every logical row permutation of two-, three-, and

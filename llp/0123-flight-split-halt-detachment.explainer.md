@@ -149,7 +149,7 @@ selected demand service without service of P's settlement.
 
 ### B5: Check the finite composition
 
-Prose-only. The [checker](../scripts/check-flight-split-halt-detachment.mjs)
+Prose-only. The [checker](../scripts/flight/split-halt-detachment.mjs)
 uses external [Q48 profiles](../scripts/flight-split-halt-detachment.bounds.json).
 Track FIFO prefixes by submission and dispatch indices into fixed
 words, not as byte arrays. The first-pass boundary folds initial render
@@ -244,10 +244,10 @@ argument.
 From an exact commit archive with locked checker dependencies:
 
 ```sh
-node scripts/check-flight-split-halt-detachment.mjs
-node scripts/check-flight-split-debug-halt.mjs
-node scripts/check-flight-split-late-debug.mjs
-node scripts/check-flight-split-writable.mjs
+pnpm flight split-halt-detachment
+pnpm flight split-debug-halt
+pnpm flight split-late-debug
+pnpm flight split-writable
 node scripts/check-llp-refs.mjs
 node scripts/check-pairing.mjs
 ```

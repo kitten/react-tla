@@ -502,7 +502,7 @@ next question.
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-iterator-return.sh <new report dir>
+   pnpm flight iterator-return -- <new report dir>
    ```
 
    `pnpm check` runs the tree profile with its two mutants. Run

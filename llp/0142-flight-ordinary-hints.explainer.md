@@ -687,7 +687,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-ordinary-hints.sh <new report dir>
+   pnpm flight ordinary-hints -- <new report dir>
    ```
 
    For each model the script runs main, alt, zero and free, then its

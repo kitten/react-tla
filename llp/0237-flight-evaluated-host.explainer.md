@@ -118,7 +118,7 @@ TLA tree/l4/flight-wire/FlightEvaluatedHost.tla#Service
   `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6535@f732f2ad70f3`
   cover escaping and positional element revival.
-- [Public production replay](../scripts/check-flight-evaluated-host.mjs)
+- [Public production replay](../scripts/flight/evaluated-host.mjs)
   uses pinned `renderToPipeableStream`, `createFromNodeStream`,
   `createRoot` and `flushSync` without instrumenting those bundles.
 
@@ -157,8 +157,8 @@ With the lock-matched tools and stamped pin already available:
 model=l4/flight-wire/FlightEvaluatedHost
 pnpm --config.verify-deps-before-run=false --offline check \
   --only "$model.cfg" --only "$model.alt.cfg" --jobs 4 --workers 1
-node scripts/check-flight-evaluated-host-witnesses.mjs
-NODE_ENV=production node scripts/check-flight-evaluated-host.mjs <pinned-.react>
+pnpm flight evaluated-host-witnesses
+pnpm flight evaluated-host --mode production -- <pinned-.react>
 ```
 
 Everystate 0.4.7 exhausted safety and separate liveness, each with

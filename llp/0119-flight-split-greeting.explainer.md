@@ -283,7 +283,7 @@ From an isolated archive of the commit run:
 ```sh
 pnpm check:llp-refs
 pnpm check:pairing
-pnpm exec sh scripts/check-flight-split-greeting.sh "$report_dir"
+pnpm flight split-greeting -- "$report_dir"
 ```
 
 Prior LLP 0118 and LLP 0095 SHA256SUMS digests, respectively:

@@ -1462,7 +1462,7 @@ qualified pass. No Q60 cutoff and no Q66 claim. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-record-return.sh <new report dir> record
+   pnpm flight record-return -- <new report dir> record
    ```
 
    `pnpm check` runs the two tree cfgs with their eighteen faults, the

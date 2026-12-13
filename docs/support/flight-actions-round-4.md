@@ -73,7 +73,7 @@ public Node correspondence.
 
 ## Data-only result delivery
 
-The [action-result replay](../../scripts/check-flight-action-result.mjs)
+The [action-result replay](../../scripts/flight/action-result.mjs)
 calls a local, already selected handler for each of two inputs. It sends
 each returned record through `renderToPipeableStream` and
 `createFromNodeStream` with empty manifests. Each replay verifies the
@@ -92,8 +92,7 @@ It also checked settlement permanence for LLP 0295 and the concrete
 label, media type and byte projection in the abstract LLP 0296 model.
 All six Round 4 configurations and 32 controls passed.
 
-Run `NODE_ENV=<mode> node --conditions=react-server
-scripts/check-flight-action-result.mjs <target> <artifact-checkout>`
+Run `pnpm flight action-result --mode <mode> -- <target> <artifact-checkout>`
 with `pin` and `release` in each of `development` and `production`.
 
 ## Verification

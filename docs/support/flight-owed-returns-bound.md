@@ -83,10 +83,8 @@ binary had SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
 
 ```sh
-pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-owed-returns.mjs <new-report-dir> [native-everystate]
-NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-owed-returns-source.mjs <pinned-.react-dir> \
+pnpm --offline --config.verify-deps-before-run=false flight owed-returns -- <new-report-dir> [native-everystate]
+pnpm --offline --config.verify-deps-before-run=false flight owed-returns-source --mode production -- <pinned-.react-dir> \
   <new-report-dir> <native-everystate>
 ```
 

@@ -71,10 +71,8 @@ not cover the shared text-yield return row of LLPs 0145/0147/0148.
 ## Reproduction and results
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks.mjs --returns <new-model-report-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks-source.mjs --returns \
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --returns <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --returns \
   <pinned-instrumented-.react-dir> <new-source-report-dir>
 ```
 

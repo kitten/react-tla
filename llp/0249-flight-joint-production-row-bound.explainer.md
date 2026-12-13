@@ -261,7 +261,7 @@ On base `04267da`, use lock-matched offline dependencies, native
 everystate 0.4.7 and stamp-matched artifacts for [react.sha](../react.sha).
 
 ```sh
-NODE_ENV=production node scripts/check-flight-joint-production-source.mjs \
+pnpm flight joint-production-source --mode production -- \
   <stamped-.react-dir> /tmp/JointProductionWords.tla
 cmp /tmp/JointProductionWords.tla tree/l4/flight-wire/JointProductionWords.tla
 node scripts/check.mjs --only FlightJointProduction --timings

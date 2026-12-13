@@ -54,7 +54,7 @@ The observation ends with decoded arguments.
 
 ## Sources
 
-- The [reply runner](../scripts/check-flight-ordinary-reply.mjs) calls
+- The [reply runner](../scripts/flight/ordinary-reply.mjs) calls
   both public entry points and records body lengths and fingerprints.
 - The [artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
   identifies the matching Node wrappers and loaded production bundles.
@@ -96,8 +96,7 @@ From the evidence checkout, set `artifacts` to the lock-matched
 checkout with the existing stamped bundles.
 
 ```sh
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node \
-  --conditions=react-server "$PWD/scripts/check-flight-ordinary-reply.mjs" "$artifacts"
+pnpm --config.verify-deps-before-run=false --offline flight ordinary-reply --mode production -- "$artifacts"
 NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node \
   "$PWD/scripts/check.mjs" --only FlightOrdinaryReply --workers 1 --timings
 NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node "$PWD/scripts/check-llp-refs.mjs"

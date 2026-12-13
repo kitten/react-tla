@@ -103,7 +103,7 @@ With the lock-matched dependencies and stamp-matched artifacts:
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-root-blob-slices-source.mjs <local-.react>
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-source --mode production -- <local-.react>
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```

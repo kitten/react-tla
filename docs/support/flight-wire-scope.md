@@ -6,7 +6,7 @@ in R-082 and an ordinary record alias loss outside Q52, recorded in
 R-083. The existing Suspense fallback, partial reveal and bounded schedule
 checks are unchanged.
 
-Run `pnpm check:flight-wire .react/flight-wire-scope/q52/replay`. For each
+Run `pnpm flight wire -- .react/flight-wire-scope/q52/replay`. For each
 target and mode the JSON report contains the captured main-stream bytes
 in `scope.binary[*].wireBase64` and the authored and two decoded
 observations. The pin is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.

@@ -124,8 +124,8 @@ abort. No allow-list entry.
 
 ## Verification and completion
 
-Run `pnpm build:flight` after the pinned React build, then
-`pnpm check:flight`. The checker starts a process for each target/mode and
+Run `pnpm flight build` after the pinned React build, then
+`pnpm flight server`. The checker starts a process for each target/mode and
 runs the server and sink together. Writable backpressure and 3-byte feed
 fragments are controlled separately from deferred promise settlement. The
 fixtures exercise delayed attachment, two suspensions in one task,

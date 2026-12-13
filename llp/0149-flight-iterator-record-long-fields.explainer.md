@@ -594,7 +594,7 @@ observation of `r`.
 ## Model
 
 The original profiles of B9 are in
-[`scripts/check-flight-publication-block.sh`](../scripts/check-flight-publication-block.sh). The model omits row content, IDs, the text, the client cells
+[`scripts/flight/publication-block.sh`](../scripts/flight/publication-block.sh). The model omits row content, IDs, the text, the client cells
 and the dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
 B11–B12, for the finite transport, demand and service checks. The every-size extension remains open. B11–B12 add the finite transport and
 row-boundary checks described in the
@@ -620,7 +620,7 @@ and no Q66 claim.
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-publication-block.sh <new report dir>
+   pnpm flight publication-block -- <new report dir>
    ```
 
    `pnpm check` runs the tree profile with its mutants. Run

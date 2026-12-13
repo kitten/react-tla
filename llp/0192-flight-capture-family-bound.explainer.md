@@ -182,8 +182,8 @@ observations at the changed step: detached alias, extra reuse debt,
 wrong creator and total served before EOF. Finite conformance is
 source correspondence. Temporal service is established at the checked profiles.
 
-Run [the model and mutant check](../scripts/check-flight-capture-family.mjs)
-and [the pinned-source check](../scripts/check-flight-capture-family-source.mjs)
+Run [the model and mutant check](../scripts/flight/capture-family.mjs)
+and [the pinned-source check](../scripts/flight/capture-family-source.mjs)
 with separate new report directories and the existing native checker
 from a workspace with the same lockfile. The production source script
 also takes the pinned `.react` artifacts. Check LLP refs and pairing

@@ -124,12 +124,12 @@ four registered model mutants detect paid ledger debt, paying result
 rows past the stop, a foreign bit in a total, and missing drain.
 Select `l4/flight-wire/FlightCaptureRootPressure.cfg` and
 `l4/flight-wire/FlightCaptureRootPressure.alt.cfg` with `pnpm check --only`.
-The [pressure checker](../scripts/check-flight-capture-pressure.sh)
+The [pressure checker](../scripts/flight/capture-pressure.sh)
 keeps all Q48 checks and reaches two exact-model witnesses.
 `NoRetainedResults` fails with two results retained after their ledger
 has been offered, and `NoDetachedRetry` fails with new ledger and
 model rows queued while detached.
-Run the [pinned-source adapter](../scripts/check-flight-capture-family-source.mjs)
+Run the [pinned-source adapter](../scripts/flight/capture-family-source.mjs)
 with `NODE_ENV=production`, the verified `.react` directory, a new
 report directory, the local Everystate 0.4.7 executable and trailing
 `pressure`. The 16 native sessions give 144 focused conformance traces.

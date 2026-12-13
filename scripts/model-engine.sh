@@ -6,7 +6,7 @@
 # engine_setup tla-ts, and Java TLC from the jar the caller passes for
 # engine_jar_args.
 
-engine_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+engine_root=${flight_root:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}
 
 case ${REACT_TLA_ENGINE:-everystate} in
   everystate) engine_kind=everystate ;;

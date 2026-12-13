@@ -1,6 +1,6 @@
 # Flight multi-cycle row evidence
 
-Run `pnpm check:flight-wire .react/flight-wire-scope/multicycle/replay`.
+Run `pnpm flight wire -- .react/flight-wire-scope/multicycle/replay`.
 The harness uses Q18 webpack Node at the source pin and React 19.3.1 as
 a release black box, both in development and production. The JSON records
 bundle provenance, original rows, producer order and delivery observations.

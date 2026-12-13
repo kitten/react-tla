@@ -95,10 +95,8 @@ The verified native binary SHA-256 was
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-owed-returns.mjs --text-yields <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-owed-returns-source.mjs <pinned-.react-dir> \
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --text-yields <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns-source --mode production -- <pinned-.react-dir> \
   <new-report-dir> <native-everystate> --text-yields
 ```
 

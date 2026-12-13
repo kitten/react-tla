@@ -79,8 +79,7 @@ React production artifacts.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedIteratorSlices
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-mixed-iterator-slices-source.mjs <pinned-.react-dir> \
+pnpm --config.verify-deps-before-run=false --offline flight mixed-iterator-slices-source --mode production -- <pinned-.react-dir> \
   <new-report-dir> <native-everystate>
 ```
 

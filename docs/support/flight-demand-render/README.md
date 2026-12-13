@@ -143,7 +143,7 @@ That placement exercises the admitted client re-split, independently
 of the author's captured flush placement.
 
 ```sh
-scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir>
+pnpm flight demand-render -- <offline-worktree> <new-model-report-dir>
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
   node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --composition
 ```
@@ -172,7 +172,7 @@ container checks every position, including both fields of the first
 adjacent record.
 
 ```sh
-scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir> --record-yields
+pnpm flight demand-render -- <offline-worktree> <new-model-report-dir> --record-yields
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
   node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --record-yields
 ```
@@ -187,7 +187,7 @@ programs at the complete-row boundary. Use the lock-matched pinned
 offline worktree and everystate 0.4.7.
 
 ```sh
-scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir> --long-fields
+pnpm flight demand-render -- <offline-worktree> <new-model-report-dir> --long-fields
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
   node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --long-fields
 ```
@@ -219,7 +219,7 @@ EOF. Each mode checks full and prefix captures, both surplus routes,
 actual wake paths and stable primary commits.
 
 ```sh
-scripts/check-flight-demand-render.sh <offline-worktree> <new-model-report-dir> --text-yield-returns
+pnpm flight demand-render -- <offline-worktree> <new-model-report-dir> --text-yield-returns
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
   node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --text-yield-returns
 ```

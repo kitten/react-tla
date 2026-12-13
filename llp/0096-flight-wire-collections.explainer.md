@@ -267,7 +267,7 @@ fragment. Q1–Q54 are unchanged. Q61 governs the separate final-tree implicatio
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-wire-collections.sh "$report_dir"
+pnpm flight wire-collections -- "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-wire-collections.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs release
@@ -303,7 +303,7 @@ For B3, use an existing lock-matched native everystate 0.4.7 and a
 stamped pinned production build. Both commands are offline.
 
 ```sh
-node scripts/check-flight-collection-bound.mjs "$report_dir/model" "$everystate"
+pnpm flight collection-bound -- "$report_dir/model" "$everystate"
 FLIGHT_ARTIFACTS="$artifacts" FLIGHT_COLLECTION_BOUND=1 NODE_ENV=production \
   node harness/flight-wire-collections.mjs pin > "$report_dir/native.json"
 ```

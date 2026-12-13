@@ -140,10 +140,8 @@ does not observe internal task counters or model host microtasks.
 ## Verification and completion
 
 ```sh
-pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-addressable-dag.mjs <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --offline --config.verify-deps-before-run=false exec node \
-  scripts/check-flight-addressable-dag-source.mjs <stamped-.react-dir>
+pnpm --offline --config.verify-deps-before-run=false flight addressable-dag -- <new-report-dir> <native-everystate>
+pnpm --offline --config.verify-deps-before-run=false flight addressable-dag-source --mode production -- <stamped-.react-dir>
 pnpm --offline --config.verify-deps-before-run=false check:llp-refs
 pnpm --offline --config.verify-deps-before-run=false check:pairing
 pnpm --offline --config.verify-deps-before-run=false check --only FlightAddressableDAG

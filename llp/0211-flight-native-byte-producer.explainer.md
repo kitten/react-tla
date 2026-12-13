@@ -114,8 +114,8 @@ Run the standalone model check with native everystate 0.4.7 and
 the replay with stamped pinned bundles.
 
 ```sh
-node scripts/check-flight-native-byte-producer.mjs <new-report-dir> <native-everystate>
-NODE_ENV=production node scripts/check-flight-native-byte-producer-source.mjs <stamped-.react-dir>
+pnpm flight native-byte-producer -- <new-report-dir> <native-everystate>
+pnpm flight native-byte-producer-source --mode production -- <stamped-.react-dir>
 ```
 
 Both searches exhausted the finite graph and checked liveness.

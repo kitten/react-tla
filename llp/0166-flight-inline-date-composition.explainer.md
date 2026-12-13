@@ -192,7 +192,7 @@ execution reaches those interfaces.
 ### B6: Executable pinned item and cell interfaces
 
 Prose-only as a TLA rule. The source-side check is
-`scripts/check-flight-inline-date-source.mjs`. It loads the local Git
+`scripts/flight/inline-date-source.mjs`. It loads the local Git
 object at the React pin and uses React's build-time Flow stripper. It
 runs the pinned item reservation and frame through the recursive model
 walk and regular row append. It checks the leaf markers, ID and pending
@@ -411,8 +411,8 @@ counted failures.
 3. **Abstract completed cell agreement.** B7, by
    `pnpm check --only FlightInlineDateObserve` and its three mutants.
 4. **Source correspondence.** B1 by the audited LLP 0158 B15, with B6
-   checked locally by `node scripts/check-flight-inline-date-source.mjs <local-react-checkout>`.
+   checked locally by `pnpm flight inline-date-source -- <local-react-checkout>`.
 5. **Bounded delivery.** B8, by `pnpm check --only FlightInlineDateDelivery
    --only FlightInlineDateDelivery.alt` and
-   `NODE_ENV=production node scripts/check-flight-inline-date-delivery.mjs <local-.react-directory>`.
+   `pnpm flight inline-date-delivery --mode production -- <local-.react-directory>`.
 6. **Gate grading.** Unchanged. No gate row and no pass.

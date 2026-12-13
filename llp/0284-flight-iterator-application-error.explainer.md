@@ -135,7 +135,7 @@ Run the standalone check with the lock-matched Everystate 0.4.7
 binary and a new report directory.
 
 ```sh
-node scripts/check-flight-iterator-application-error.mjs "$report_dir" "$everystate"
+pnpm flight iterator-application-error -- "$report_dir" "$everystate"
 ```
 
 With one worker, the reserved configuration exhausted 19 distinct

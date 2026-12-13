@@ -382,7 +382,7 @@ and no Q66 claim.
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-publication-block.sh <new report dir>
+   pnpm flight publication-block -- <new report dir>
    ```
 
    `pnpm check` runs the tree profile with its four mutants. Run

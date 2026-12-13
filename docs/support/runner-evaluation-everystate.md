@@ -7,13 +7,15 @@ Darwin 27.0.0, Node 24.22.3.
 
 ## Engines in the repo at 8a1611d
 
+Flight launchers are identified by their current case IDs.
+
 | Script | Kind | Engine |
 | --- | --- | --- |
-| `check` (`check.mjs`), `check:flight`, `check:flight-wire`, `check:flight-client` | model checking | `scripts/checker.mjs`: pinned tla-ts 0.0.10 (`dist/cli.js`, prints `TLC2 Version 0.0.10 (rev: tla-ts)`); `TLA_CHECKER` can substitute TLC |
-| `check-flight-{flush-cut,iterator-hints,iterator-return,late-pipe-witness,multi-handle,observation-service,ordinary-hints,publication-block,rejecting-x-flush,rejecting-x-induction,rejecting-x-receipt,repeatable-readers,return-split,scalar-independence,word-certificate,yield-induction,yield-return}.sh` | model checking | pinned tla-ts 0.0.10, `-workers 4` |
-| `check-flight-record-return.sh` | model checking | pinned tla-ts 0.0.10, `-workers 4`; `--java W` runs the three `java_ok` cases on Nix `nixpkgs#tlaplus` (TLC 2.19, not pinned) |
-| `check-flight-{async-diagnostic,byte-stream,capture-pressure,debug-sideband,development-resources,iterator-service,lifecycle,mixed-collections,ordered-completion,ordered-terminal,ordinary-identity,quiescent-render,rejecting-x,row-completion,split-greeting,warning-replay,wire-binary,wire-collections,wire-constructors,wire-value-eof}.sh` | model checking | Java TLC from a jar the caller passes (`$tlc_jar`, not pinned). The jar present locally is TLA+ Tools `2.0 2026-11-28` rev 40a7882; `/usr/bin/java` is Zulu 17.0.21.1 |
-| `check-flight-ordinary-resources.mjs`, `check-flight-split-{debug-halt,halt-detachment,late-debug,writable}.mjs` | neither | Node assertions only; no checker |
+| `check` (`check.mjs`), `pnpm flight server`, `pnpm flight wire`, `pnpm flight client` | model checking | `scripts/checker.mjs`: pinned tla-ts 0.0.10 (`dist/cli.js`, prints `TLC2 Version 0.0.10 (rev: tla-ts)`); `TLA_CHECKER` can substitute TLC |
+| `flush-cut`, `iterator-hints`, `iterator-return`, `late-pipe-witness`, `multi-handle`, `observation-service`, `ordinary-hints`, `publication-block`, `rejecting-x-flush`, `rejecting-x-induction`, `rejecting-x-receipt`, `repeatable-readers`, `return-split`, `scalar-independence`, `word-certificate`, `yield-induction`, `yield-return` | model checking | pinned tla-ts 0.0.10, `-workers 4` |
+| `pnpm flight record-return` | model checking | pinned tla-ts 0.0.10, `-workers 4`; `--java W` runs the three `java_ok` cases on Nix `nixpkgs#tlaplus` (TLC 2.19, not pinned) |
+| `async-diagnostic`, `byte-stream`, `capture-pressure`, `debug-sideband`, `development-resources`, `iterator-service`, `lifecycle`, `mixed-collections`, `ordered-completion`, `ordered-terminal`, `ordinary-identity`, `quiescent-render`, `rejecting-x`, `row-completion`, `split-greeting`, `warning-replay`, `wire-binary`, `wire-collections`, `wire-constructors`, `wire-value-eof` | model checking | Java TLC from a jar the caller passes (`$tlc_jar`, not pinned). The jar present locally is TLA+ Tools `2.0 2026-11-28` rev 40a7882; `/usr/bin/java` is Zulu 17.0.21.1 |
+| `ordinary-resources`, `split-debug-halt`, `split-halt-detachment`, `split-late-debug`, `split-writable` | neither | Node assertions only; no checker |
 | `check:proofs` (`check-proofs.mjs`) | proof checking | the prover bundled in pinned tla-ts 0.0.10 (`cli.js tlapm`, reports `9ed0376`); no model checker. No `tlapm`, `z3` or `zenon` is on PATH. Not a candidate for this evaluation |
 
 Only model checking was compared. Proof checking stays on the pinned
@@ -43,9 +45,9 @@ checkout's offline install.
 ## Method
 
 Each case config was made by the unchanged script:
-`sh scripts/check-flight-record-return.sh <dir> record --list` writes
+`pnpm flight record-return -- <dir> record --list` writes
 every record `<label>.cfg` and module. `demand-fair` was staged with the
-same `with` edit as `check-flight-yield-induction.sh` (base
+same `with` edit as `pnpm flight yield-induction` (base
 `FlightYieldDemand.cfg`, `SPECIFICATION DFairSpec`, properties
 `DCompletes DDemandFair DDrained DProducerFair DTerminates DDoneFair`).
 Each run copied the staged files into a new directory and ran, one at a

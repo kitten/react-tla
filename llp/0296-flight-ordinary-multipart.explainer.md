@@ -42,7 +42,7 @@ input is already FormData at the decoder API boundary.
 ## Sources
 
 The [workspace lockfile](../pnpm-lock.yaml) pins the webpack package and
-its React peers to 19.3.1. The [runner](../scripts/check-flight-ordinary-multipart.mjs)
+its React peers to 19.3.1. The [runner](../scripts/flight/ordinary-multipart.mjs)
 checks the two public entry files and their production bundle digests
 before exercising those entry points.
 
@@ -74,8 +74,7 @@ and loaded production bundles, including the React and React DOM server
 peers, against the [release artifact record](../docs/support/flight-date-roundtrip/release.json).
 
 ```sh
-NODE_ENV=production node --conditions=react-server \
-  scripts/check-flight-ordinary-multipart.mjs <lock-matched-artifact-checkout>
+pnpm flight ordinary-multipart --mode production -- <lock-matched-artifact-checkout>
 "$everystate" -workers 1 \
   -config tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.cfg \
   tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.tla

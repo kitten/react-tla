@@ -32,7 +32,7 @@ installing or rebuilding.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightOutcomeBlobOwed --only FlightOutcomeBlobOwed.alt --timings
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-outcome-blob-source.mjs <local-.react>
+pnpm --config.verify-deps-before-run=false --offline flight outcome-blob-source --mode production -- <local-.react>
 ```
 
 Native everystate 0.4.7 exhausted both configurations with all invariants

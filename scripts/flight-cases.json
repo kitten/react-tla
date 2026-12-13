@@ -2,7 +2,7 @@
   "cases": [
     {
       "id": "action-result",
-      "script": "check-flight-action-result.mjs",
+      "script": "flight/action-result.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
       "modes": ["development", "production"],
       "host": "Node streams",
@@ -15,7 +15,7 @@
     },
     {
       "id": "addressable-dag",
-      "script": "check-flight-addressable-dag.mjs",
+      "script": "flight/addressable-dag.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -28,7 +28,7 @@
     },
     {
       "id": "addressable-dag-source",
-      "script": "check-flight-addressable-dag-source.mjs",
+      "script": "flight/addressable-dag-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -40,7 +40,7 @@
     },
     {
       "id": "async-diagnostic",
-      "script": "check-flight-async-diagnostic.sh",
+      "script": "flight/async-diagnostic.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -54,7 +54,7 @@
     },
     {
       "id": "binary-definition-source",
-      "script": "check-flight-binary-definition-source.mjs",
+      "script": "flight/binary-definition-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -66,7 +66,7 @@
     },
     {
       "id": "binary-owners",
-      "script": "check-flight-binary-owners.mjs",
+      "script": "flight/binary-owners.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -78,7 +78,7 @@
     },
     {
       "id": "binary-retained-path",
-      "script": "check-flight-binary-retained-path.mjs",
+      "script": "flight/binary-retained-path.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -91,7 +91,7 @@
     },
     {
       "id": "binary-window-bound",
-      "script": "check-flight-binary-window-bound.mjs",
+      "script": "flight/binary-window-bound.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -103,7 +103,7 @@
     },
     {
       "id": "blob-render",
-      "script": "check-flight-blob-render.sh",
+      "script": "flight/blob-render.sh",
       "build": "Model only, everystate 0.4.7 from the lock-matched offline worktree",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -116,7 +116,7 @@
     },
     {
       "id": "build",
-      "script": "build-flight.sh",
+      "script": "flight/build.sh",
       "build": "Pinned React experimental, instrumented Flight client and server",
       "modes": ["development", "production"],
       "host": "Webpack Node Flight, including the React server bundles",
@@ -127,7 +127,7 @@
     },
     {
       "id": "byte-stream",
-      "script": "check-flight-byte-stream.sh",
+      "script": "flight/byte-stream.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -140,7 +140,7 @@
     },
     {
       "id": "capture-before-discovery",
-      "script": "check-flight-capture-before-discovery.mjs",
+      "script": "flight/capture-before-discovery.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -152,7 +152,7 @@
     },
     {
       "id": "capture-before-discovery-source",
-      "script": "check-flight-capture-before-discovery-source.mjs",
+      "script": "flight/capture-before-discovery-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -165,7 +165,7 @@
     },
     {
       "id": "capture-family",
-      "script": "check-flight-capture-family.mjs",
+      "script": "flight/capture-family.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -177,7 +177,7 @@
     },
     {
       "id": "capture-family-source",
-      "script": "check-flight-capture-family-source.mjs",
+      "script": "flight/capture-family-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -190,7 +190,7 @@
     },
     {
       "id": "capture-pressure",
-      "script": "check-flight-capture-pressure.sh",
+      "script": "flight/capture-pressure.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -204,7 +204,7 @@
     },
     {
       "id": "capture-pressure-source",
-      "script": "check-flight-capture-pressure-source.mjs",
+      "script": "flight/capture-pressure-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -217,7 +217,7 @@
     },
     {
       "id": "captured-reuse",
-      "script": "check-flight-captured-reuse.mjs",
+      "script": "flight/captured-reuse.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -230,7 +230,7 @@
     },
     {
       "id": "client",
-      "script": "check-flight-client.mjs",
+      "script": "flight/client.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
       "modes": ["development", "production"],
       "host": "Node streams",
@@ -242,7 +242,7 @@
     },
     {
       "id": "closed-outline-source",
-      "script": "check-flight-closed-outline-source.mjs",
+      "script": "flight/closed-outline-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -254,7 +254,7 @@
     },
     {
       "id": "collection-bound",
-      "script": "check-flight-collection-bound.mjs",
+      "script": "flight/collection-bound.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -266,7 +266,7 @@
     },
     {
       "id": "collection-row-boundary",
-      "script": "check-flight-collection-row-boundary.mjs",
+      "script": "flight/collection-row-boundary.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -278,7 +278,7 @@
     },
     {
       "id": "complete-endpoints-source",
-      "script": "check-flight-complete-endpoints-source.mjs",
+      "script": "flight/complete-endpoints-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["development"],
       "host": "Node streams with split debug sideband",
@@ -290,7 +290,7 @@
     },
     {
       "id": "cyclic-row-bound",
-      "script": "check-flight-cyclic-row-bound.mjs",
+      "script": "flight/cyclic-row-bound.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -305,7 +305,7 @@
     },
     {
       "id": "debug-sideband",
-      "script": "check-flight-debug-sideband.sh",
+      "script": "flight/debug-sideband.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -319,7 +319,7 @@
     },
     {
       "id": "demand-render",
-      "script": "check-flight-demand-render.sh",
+      "script": "flight/demand-render.sh",
       "build": "Model only, everystate 0.4.7 from the lock-matched offline worktree",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -332,7 +332,7 @@
     },
     {
       "id": "dense-promise",
-      "script": "check-flight-dense-promise.mjs",
+      "script": "flight/dense-promise.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -344,7 +344,7 @@
     },
     {
       "id": "dense-promise-source",
-      "script": "check-flight-dense-promise-source.mjs",
+      "script": "flight/dense-promise-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -357,7 +357,7 @@
     },
     {
       "id": "development-resources",
-      "script": "check-flight-development-resources.sh",
+      "script": "flight/development-resources.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -370,7 +370,7 @@
     },
     {
       "id": "empty-demand",
-      "script": "check-flight-empty-demand.sh",
+      "script": "flight/empty-demand.sh",
       "build": "Model only, everystate 0.4.7",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -381,7 +381,7 @@
     },
     {
       "id": "empty-demand-source",
-      "script": "check-flight-empty-demand-source.mjs",
+      "script": "flight/empty-demand-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -393,7 +393,7 @@
     },
     {
       "id": "empty-item-source",
-      "script": "check-flight-empty-item-source.mjs",
+      "script": "flight/empty-item-source.mjs",
       "build": "Pinned React source at react.sha",
       "modes": [],
       "host": "Source slice in Node",
@@ -405,7 +405,7 @@
     },
     {
       "id": "error-data-bound",
-      "script": "check-flight-error-data-bound.mjs",
+      "script": "flight/error-data-bound.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -418,7 +418,7 @@
     },
     {
       "id": "error-data-source",
-      "script": "check-flight-error-data-source.mjs",
+      "script": "flight/error-data-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["development", "production"],
       "host": "Node streams",
@@ -430,7 +430,7 @@
     },
     {
       "id": "evaluated-host",
-      "script": "check-flight-evaluated-host.mjs",
+      "script": "flight/evaluated-host.mjs",
       "build": "Pinned webpack Flight Node bundles and pinned React DOM client",
       "modes": ["production"],
       "host": "jsdom and Node streams",
@@ -442,7 +442,7 @@
     },
     {
       "id": "evaluated-host-boundary",
-      "script": "check-flight-evaluated-host-boundary.mjs",
+      "script": "flight/evaluated-host-boundary.mjs",
       "build": "Pinned webpack Flight Node bundles and pinned React DOM client",
       "modes": ["production"],
       "host": "jsdom and Node streams",
@@ -455,7 +455,7 @@
     },
     {
       "id": "evaluated-host-witnesses",
-      "script": "check-flight-evaluated-host-witnesses.mjs",
+      "script": "flight/evaluated-host-witnesses.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -466,7 +466,7 @@
     },
     {
       "id": "flush-cut",
-      "script": "check-flight-flush-cut.sh",
+      "script": "flight/flush-cut.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -479,7 +479,7 @@
     },
     {
       "id": "hint-demand",
-      "script": "check-flight-hint-demand.sh",
+      "script": "flight/hint-demand.sh",
       "build": "Model only, everystate 0.4.7",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -492,7 +492,7 @@
     },
     {
       "id": "inline-date-delivery",
-      "script": "check-flight-inline-date-delivery.mjs",
+      "script": "flight/inline-date-delivery.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -505,7 +505,7 @@
     },
     {
       "id": "inline-date-source",
-      "script": "check-flight-inline-date-source.mjs",
+      "script": "flight/inline-date-source.mjs",
       "build": "Pinned React source at react.sha",
       "modes": [],
       "host": "Source slices in Node",
@@ -517,7 +517,7 @@
     },
     {
       "id": "inline-tokens",
-      "script": "check-flight-inline-tokens.mjs",
+      "script": "flight/inline-tokens.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -530,7 +530,7 @@
     },
     {
       "id": "inline-tokens-source",
-      "script": "check-flight-inline-tokens-source.mjs",
+      "script": "flight/inline-tokens-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -543,7 +543,7 @@
     },
     {
       "id": "iterator-application-error",
-      "script": "check-flight-iterator-application-error.mjs",
+      "script": "flight/iterator-application-error.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -555,7 +555,7 @@
     },
     {
       "id": "iterator-callbacks",
-      "script": "check-flight-iterator-callbacks.mjs",
+      "script": "flight/iterator-callbacks.mjs",
       "build": "Repository TLA+ models",
       "modes": [],
       "host": "Abstract model",
@@ -568,7 +568,7 @@
     },
     {
       "id": "iterator-callbacks-source",
-      "script": "check-flight-iterator-callbacks-source.mjs",
+      "script": "flight/iterator-callbacks-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": ["production"],
       "host": "Node streams",
@@ -581,7 +581,7 @@
     },
     {
       "id": "iterator-hints",
-      "script": "check-flight-iterator-hints.sh",
+      "script": "flight/iterator-hints.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -594,7 +594,7 @@
     },
     {
       "id": "iterator-return",
-      "script": "check-flight-iterator-return.sh",
+      "script": "flight/iterator-return.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -607,7 +607,7 @@
     },
     {
       "id": "iterator-service",
-      "script": "check-flight-iterator-service.sh",
+      "script": "flight/iterator-service.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -620,7 +620,7 @@
     },
     {
       "id": "joint-production-source",
-      "script": "check-flight-joint-production-source.mjs",
+      "script": "flight/joint-production-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -633,7 +633,7 @@
     },
     {
       "id": "joint-root-source",
-      "script": "check-flight-joint-root-source.mjs",
+      "script": "flight/joint-root-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -645,7 +645,7 @@
     },
     {
       "id": "late-pipe-witness",
-      "script": "check-flight-late-pipe-witness.sh",
+      "script": "flight/late-pipe-witness.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -658,7 +658,7 @@
     },
     {
       "id": "lifecycle",
-      "script": "check-flight-lifecycle.sh",
+      "script": "flight/lifecycle.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -671,7 +671,7 @@
     },
     {
       "id": "long-fields-return",
-      "script": "check-flight-long-fields-return.mjs",
+      "script": "flight/long-fields-return.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -683,7 +683,7 @@
     },
     {
       "id": "long-fields-return-source",
-      "script": "check-flight-long-fields-return-source.mjs",
+      "script": "flight/long-fields-return-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -695,7 +695,7 @@
     },
     {
       "id": "metadata-ledger-bound",
-      "script": "check-flight-metadata-ledger-bound.mjs",
+      "script": "flight/metadata-ledger-bound.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -708,7 +708,7 @@
     },
     {
       "id": "metadata-ledger-source",
-      "script": "check-flight-metadata-ledger-source.mjs",
+      "script": "flight/metadata-ledger-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["development"],
       "host": "Node Flight main and debug endpoints",
@@ -721,7 +721,7 @@
     },
     {
       "id": "mixed-callbacks-source",
-      "script": "check-flight-mixed-callbacks-source.mjs",
+      "script": "flight/mixed-callbacks-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -734,7 +734,7 @@
     },
     {
       "id": "mixed-collections",
-      "script": "check-flight-mixed-collections.sh",
+      "script": "flight/mixed-collections.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -747,7 +747,7 @@
     },
     {
       "id": "mixed-iterator-slices-source",
-      "script": "check-flight-mixed-iterator-slices-source.mjs",
+      "script": "flight/mixed-iterator-slices-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -759,7 +759,7 @@
     },
     {
       "id": "mixed-iterators",
-      "script": "check-flight-mixed-iterators.mjs",
+      "script": "flight/mixed-iterators.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -771,7 +771,7 @@
     },
     {
       "id": "mixed-iterators-source",
-      "script": "check-flight-mixed-iterators-source.mjs",
+      "script": "flight/mixed-iterators-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -783,7 +783,7 @@
     },
     {
       "id": "mixed-owed",
-      "script": "check-flight-mixed-owed.mjs",
+      "script": "flight/mixed-owed.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -796,7 +796,7 @@
     },
     {
       "id": "mixed-owed-source",
-      "script": "check-flight-mixed-owed-source.mjs",
+      "script": "flight/mixed-owed-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -808,7 +808,7 @@
     },
     {
       "id": "mixed-site-pairs",
-      "script": "check-flight-mixed-site-pairs.mjs",
+      "script": "flight/mixed-site-pairs.mjs",
       "build": "React-independent JavaScript explorer",
       "modes": [],
       "host": "Abstract iterator callback and reaction queue",
@@ -821,7 +821,7 @@
     },
     {
       "id": "mixed-site-pairs-source",
-      "script": "check-flight-mixed-site-pairs-source.mjs",
+      "script": "flight/mixed-site-pairs-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -833,7 +833,7 @@
     },
     {
       "id": "mixed-site-pairs-tla",
-      "script": "check-flight-mixed-site-pairs-tla.mjs",
+      "script": "flight/mixed-site-pairs-tla.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -845,7 +845,7 @@
     },
     {
       "id": "multi-handle",
-      "script": "check-flight-multi-handle.sh",
+      "script": "flight/multi-handle.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -857,7 +857,7 @@
     },
     {
       "id": "native-byte-producer",
-      "script": "check-flight-native-byte-producer.mjs",
+      "script": "flight/native-byte-producer.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -870,7 +870,7 @@
     },
     {
       "id": "native-byte-producer-source",
-      "script": "check-flight-native-byte-producer-source.mjs",
+      "script": "flight/native-byte-producer-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -883,7 +883,7 @@
     },
     {
       "id": "native-constructor-completion",
-      "script": "check-flight-native-constructor-completion.mjs",
+      "script": "flight/native-constructor-completion.mjs",
       "build": "Pinned Flight build or lock-matched React 19.3.1 release",
       "modes": ["development", "production"],
       "host": "Node Flight server and public stream client",
@@ -896,7 +896,7 @@
     },
     {
       "id": "native-constructors",
-      "script": "check-flight-native-constructors.mjs",
+      "script": "flight/native-constructors.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -909,7 +909,7 @@
     },
     {
       "id": "native-constructors-source",
-      "script": "check-flight-native-constructors-source.mjs",
+      "script": "flight/native-constructors-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -922,7 +922,7 @@
     },
     {
       "id": "object-error",
-      "script": "check-flight-object-error.sh",
+      "script": "flight/object-error.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -936,7 +936,7 @@
     },
     {
       "id": "object-stream-delivery",
-      "script": "check-flight-object-stream-delivery.mjs",
+      "script": "flight/object-stream-delivery.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["development", "production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -950,7 +950,7 @@
     },
     {
       "id": "object-stream-empty-text",
-      "script": "check-flight-object-stream-empty-text.mjs",
+      "script": "flight/object-stream-empty-text.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["development", "production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -962,7 +962,7 @@
     },
     {
       "id": "object-stream-witnesses",
-      "script": "check-flight-object-stream-witnesses.mjs",
+      "script": "flight/object-stream-witnesses.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -973,7 +973,7 @@
     },
     {
       "id": "observation-service",
-      "script": "check-flight-observation-service.sh",
+      "script": "flight/observation-service.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -986,7 +986,7 @@
     },
     {
       "id": "ordered-completion",
-      "script": "check-flight-ordered-completion.sh",
+      "script": "flight/ordered-completion.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -999,7 +999,7 @@
     },
     {
       "id": "ordered-terminal",
-      "script": "check-flight-ordered-terminal.sh",
+      "script": "flight/ordered-terminal.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1012,7 +1012,7 @@
     },
     {
       "id": "ordinary-hints",
-      "script": "check-flight-ordinary-hints.sh",
+      "script": "flight/ordinary-hints.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1025,7 +1025,7 @@
     },
     {
       "id": "ordinary-identity",
-      "script": "check-flight-ordinary-identity.sh",
+      "script": "flight/ordinary-identity.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1038,7 +1038,7 @@
     },
     {
       "id": "ordinary-multipart",
-      "script": "check-flight-ordinary-multipart.mjs",
+      "script": "flight/ordinary-multipart.mjs",
       "build": "Lock-matched React 19.3.1 release",
       "modes": ["production"],
       "host": "Node Flight reply encoder and decoder",
@@ -1051,7 +1051,7 @@
     },
     {
       "id": "ordinary-reply",
-      "script": "check-flight-ordinary-reply.mjs",
+      "script": "flight/ordinary-reply.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight reply encoder and decoder",
@@ -1064,7 +1064,7 @@
     },
     {
       "id": "ordinary-resources",
-      "script": "check-flight-ordinary-resources.mjs",
+      "script": "flight/ordinary-resources.mjs",
       "build": "React-independent JavaScript explorer",
       "modes": [],
       "host": "Abstract producer inventories and task orders",
@@ -1076,7 +1076,7 @@
     },
     {
       "id": "outcome-blob-slices-source",
-      "script": "check-flight-outcome-blob-slices-source.mjs",
+      "script": "flight/outcome-blob-slices-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -1088,7 +1088,7 @@
     },
     {
       "id": "outcome-blob-source",
-      "script": "check-flight-outcome-blob-source.mjs",
+      "script": "flight/outcome-blob-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1101,7 +1101,7 @@
     },
     {
       "id": "owed-returns",
-      "script": "check-flight-owed-returns.mjs",
+      "script": "flight/owed-returns.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -1113,7 +1113,7 @@
     },
     {
       "id": "owed-returns-source",
-      "script": "check-flight-owed-returns-source.mjs",
+      "script": "flight/owed-returns-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1125,7 +1125,7 @@
     },
     {
       "id": "pin-refresh",
-      "script": "check-flight-pin-refresh.mjs",
+      "script": "flight/pin-refresh.mjs",
       "build": "Pinned Flight build or harness React 19.3.1 release",
       "modes": ["development", "production"],
       "host": "Node Flight server and public stream client",
@@ -1139,7 +1139,7 @@
     },
     {
       "id": "plain-text",
-      "script": "check-flight-plain-text.mjs",
+      "script": "flight/plain-text.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -1152,7 +1152,7 @@
     },
     {
       "id": "plain-text-source",
-      "script": "check-flight-plain-text-source.mjs",
+      "script": "flight/plain-text-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -1165,7 +1165,7 @@
     },
     {
       "id": "publication-block",
-      "script": "check-flight-publication-block.sh",
+      "script": "flight/publication-block.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1178,7 +1178,7 @@
     },
     {
       "id": "quiescent-render",
-      "script": "check-flight-quiescent-render.sh",
+      "script": "flight/quiescent-render.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1191,7 +1191,7 @@
     },
     {
       "id": "r088-conformance",
-      "script": "check-flight-r088-conformance.mjs",
+      "script": "flight/r088-conformance.mjs",
       "build": "Sealed Q54 artifact archive",
       "modes": ["production"],
       "host": "Archived production Node Flight traces and renderer observations",
@@ -1205,6 +1205,7 @@
     {
       "id": "record-return",
       "script": "check-flight-record-return.sh",
+      "retainedLauncher": true,
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10, with optional Java TLC 2.19 for selected labels",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1224,7 +1225,7 @@
     },
     {
       "id": "record-yield-bound",
-      "script": "check-flight-record-yield-bound.mjs",
+      "script": "flight/record-yield-bound.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -1237,7 +1238,7 @@
     },
     {
       "id": "record-yield-slices-source",
-      "script": "check-flight-record-yield-slices-source.mjs",
+      "script": "flight/record-yield-slices-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1249,7 +1250,7 @@
     },
     {
       "id": "rejecting-x",
-      "script": "check-flight-rejecting-x.sh",
+      "script": "flight/rejecting-x.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1263,7 +1264,7 @@
     },
     {
       "id": "rejecting-x-flush",
-      "script": "check-flight-rejecting-x-flush.sh",
+      "script": "flight/rejecting-x-flush.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1276,7 +1277,7 @@
     },
     {
       "id": "rejecting-x-induction",
-      "script": "check-flight-rejecting-x-induction.sh",
+      "script": "flight/rejecting-x-induction.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1287,7 +1288,7 @@
     },
     {
       "id": "rejecting-x-receipt",
-      "script": "check-flight-rejecting-x-receipt.sh",
+      "script": "flight/rejecting-x-receipt.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1299,7 +1300,7 @@
     },
     {
       "id": "repeatable-readers",
-      "script": "check-flight-repeatable-readers.sh",
+      "script": "flight/repeatable-readers.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1311,7 +1312,7 @@
     },
     {
       "id": "reply-values",
-      "script": "check-flight-reply-values.mjs",
+      "script": "flight/reply-values.mjs",
       "build": "Pinned Flight build or lock-matched React 19.3.1 release",
       "modes": ["development", "production"],
       "host": "Node Flight reply encoder and decoder",
@@ -1337,7 +1338,7 @@
     },
     {
       "id": "root-blob-callbacks-source",
-      "script": "check-flight-root-blob-callbacks-source.mjs",
+      "script": "flight/root-blob-callbacks-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1350,7 +1351,7 @@
     },
     {
       "id": "root-blob-slices-source",
-      "script": "check-flight-root-blob-slices-source.mjs",
+      "script": "flight/root-blob-slices-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1362,7 +1363,7 @@
     },
     {
       "id": "root-blob-source",
-      "script": "check-flight-root-blob-source.mjs",
+      "script": "flight/root-blob-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1375,7 +1376,7 @@
     },
     {
       "id": "row-completion",
-      "script": "check-flight-row-completion.sh",
+      "script": "flight/row-completion.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1401,7 +1402,7 @@
     },
     {
       "id": "scalar-record-return",
-      "script": "check-flight-scalar-record-return.sh",
+      "script": "flight/scalar-record-return.sh",
       "build": "Model only, everystate 0.4.7 or tla-ts 0.0.20",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1413,7 +1414,7 @@
     },
     {
       "id": "server",
-      "script": "check-flight.mjs",
+      "script": "flight/server.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
       "modes": ["development", "production"],
       "host": "Node streams",
@@ -1425,7 +1426,7 @@
     },
     {
       "id": "serviced-list",
-      "script": "check-flight-serviced-list.mjs",
+      "script": "flight/serviced-list.mjs",
       "build": "React-independent model with everystate from a lock-matched worktree",
       "modes": [],
       "host": "TLA+ model checker",
@@ -1437,7 +1438,7 @@
     },
     {
       "id": "single-shot",
-      "script": "check-flight-single-shot.sh",
+      "script": "flight/single-shot.sh",
       "build": "Model only, everystate 0.4.7",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1450,7 +1451,7 @@
     },
     {
       "id": "single-shot-source",
-      "script": "check-flight-single-shot-source.mjs",
+      "script": "flight/single-shot-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server, public stream client and TLA+ trace checker",
@@ -1463,7 +1464,7 @@
     },
     {
       "id": "split-debug-halt",
-      "script": "check-flight-split-debug-halt.mjs",
+      "script": "flight/split-debug-halt.mjs",
       "build": "React-independent JavaScript explorer",
       "modes": [],
       "host": "Abstract split main and debug endpoints",
@@ -1476,7 +1477,7 @@
     },
     {
       "id": "split-greeting",
-      "script": "check-flight-split-greeting.sh",
+      "script": "flight/split-greeting.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1490,7 +1491,7 @@
     },
     {
       "id": "split-halt-detachment",
-      "script": "check-flight-split-halt-detachment.mjs",
+      "script": "flight/split-halt-detachment.mjs",
       "build": "React-independent JavaScript explorer",
       "modes": [],
       "host": "Abstract split writable with backpressure",
@@ -1503,7 +1504,7 @@
     },
     {
       "id": "split-joint",
-      "script": "check-flight-split-joint.sh",
+      "script": "flight/split-joint.sh",
       "build": "Model only, everystate 0.4.7",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1515,7 +1516,7 @@
     },
     {
       "id": "split-joint-source",
-      "script": "check-flight-split-joint-source.mjs",
+      "script": "flight/split-joint-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["development"],
       "host": "Node Flight split main and debug endpoints",
@@ -1528,7 +1529,7 @@
     },
     {
       "id": "split-late-debug",
-      "script": "check-flight-split-late-debug.mjs",
+      "script": "flight/split-late-debug.mjs",
       "build": "React-independent JavaScript explorer",
       "modes": [],
       "host": "Abstract split main and debug endpoints",
@@ -1541,7 +1542,7 @@
     },
     {
       "id": "split-writable",
-      "script": "check-flight-split-writable.mjs",
+      "script": "flight/split-writable.mjs",
       "build": "React-independent JavaScript explorer",
       "modes": [],
       "host": "Abstract split main and debug endpoints",
@@ -1554,7 +1555,7 @@
     },
     {
       "id": "stream-successor",
-      "script": "check-flight-stream-successor.sh",
+      "script": "flight/stream-successor.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1567,7 +1568,7 @@
     },
     {
       "id": "sync-iterable",
-      "script": "check-flight-sync-iterable.mjs",
+      "script": "flight/sync-iterable.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -1580,7 +1581,7 @@
     },
     {
       "id": "sync-iterable-bound",
-      "script": "check-flight-sync-iterable-bound.mjs",
+      "script": "flight/sync-iterable-bound.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
       "modes": [],
       "host": "TLA+ model checker",
@@ -1593,7 +1594,7 @@
     },
     {
       "id": "sync-iterable-source",
-      "script": "check-flight-sync-iterable-source.mjs",
+      "script": "flight/sync-iterable-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
       "modes": ["production"],
       "host": "Node Flight server and public stream client",
@@ -1605,7 +1606,7 @@
     },
     {
       "id": "transport-envelope",
-      "script": "check-flight-transport-envelope.sh",
+      "script": "flight/transport-envelope.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1619,7 +1620,7 @@
     },
     {
       "id": "warning-replay",
-      "script": "check-flight-warning-replay.sh",
+      "script": "flight/warning-replay.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1632,7 +1633,7 @@
     },
     {
       "id": "wire",
-      "script": "check-flight-wire.mjs",
+      "script": "flight/wire.mjs",
       "build": "Pinned Flight and lockfile release",
       "modes": ["development", "production"],
       "host": "Node Flight server and client with TLA+ wire trace replay",
@@ -1645,7 +1646,7 @@
     },
     {
       "id": "wire-binary",
-      "script": "check-flight-wire-binary.sh",
+      "script": "flight/wire-binary.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1658,7 +1659,7 @@
     },
     {
       "id": "wire-collections",
-      "script": "check-flight-wire-collections.sh",
+      "script": "flight/wire-collections.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1671,7 +1672,7 @@
     },
     {
       "id": "wire-constructors",
-      "script": "check-flight-wire-constructors.sh",
+      "script": "flight/wire-constructors.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1684,7 +1685,7 @@
     },
     {
       "id": "wire-value-eof",
-      "script": "check-flight-wire-value-eof.sh",
+      "script": "flight/wire-value-eof.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1697,7 +1698,7 @@
     },
     {
       "id": "word-certificate",
-      "script": "check-flight-word-certificate.sh",
+      "script": "flight/word-certificate.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",

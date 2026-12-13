@@ -90,7 +90,7 @@ round-trip, which `r` does not need (B7).
 
 Prose-only. LLPs 0142–0147 describe their profile as production with
 "Flight ledgers off". That is not the pinned build.
-[`scripts/build-flight.sh`](../scripts/build-flight.sh) builds with
+[`scripts/flight/build.sh`](../scripts/flight/build.sh) builds with
 `RELEASE_CHANNEL=experimental`, and `enableFlightLedgers` is
 `__EXPERIMENTAL__`. So the flag is **on**, as
 [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md) B7 records.
@@ -655,7 +655,7 @@ and no Q66 claim.
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-publication-block.sh <new report dir>
+   pnpm flight publication-block -- <new report dir>
    ```
 
    `pnpm check` runs the tree profile with its four mutants. Run

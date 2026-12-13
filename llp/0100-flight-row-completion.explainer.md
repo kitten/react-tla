@@ -282,7 +282,7 @@ waiver is used for File name or lastModified. Q61 governs the separate final-tre
 Run the standalone checker and harness only:
 
 ```sh
-pnpm exec sh scripts/check-flight-row-completion.sh "$report_dir"
+pnpm flight row-completion -- "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-row-completion.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-row-completion.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-row-completion.mjs release

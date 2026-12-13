@@ -138,8 +138,6 @@ found. The source run on Node v24.22.3 passed the programs above and
 revision is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-native-byte-producer.mjs <new-report-dir> <native-everystate>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-native-byte-producer-source.mjs <stamped-.react-dir>
+pnpm --config.verify-deps-before-run=false --offline flight native-byte-producer -- <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight native-byte-producer-source --mode production -- <stamped-.react-dir>
 ```

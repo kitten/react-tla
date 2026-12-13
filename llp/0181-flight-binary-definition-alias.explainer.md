@@ -177,7 +177,7 @@ Uint8Array extraction, row 52's overall status, or Q62.
 pnpm --config.verify-deps-before-run=false --offline check \
   --only l4/flight-wire/FlightBinaryDefinitionAlias.cfg \
   --only l4/flight-wire/FlightBinaryDefinitionAlias.alt.cfg
-NODE_ENV=production node scripts/check-flight-binary-definition-source.mjs <local-.react-dir> <everystate>
+pnpm flight binary-definition-source --mode production -- <local-.react-dir> <everystate>
 ```
 
 On native everystate 0.4.7 both exhaustive searches finished in under a

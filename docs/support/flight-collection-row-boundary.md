@@ -14,7 +14,7 @@ native Promises. The fixed results are the collection itself for `p`
 and `{collection: sameCollection}` for `q`. Entries are ordered exact
 short scalars. Pipe on an accepting Node writable, wait for root,
 settle either Promise, wait for its batch, then settle the other.
-The [public replay](../../scripts/check-flight-collection-row-boundary.mjs)
+The [public replay](../../scripts/flight/collection-row-boundary.mjs)
 compares all actual bytes to independent recipes. In particular:
 
 | First outcome | Physical model order | Final collection identity |
@@ -164,8 +164,8 @@ evidence checkout and `artifacts` set to the existing stamped
 
 ```sh
 sh "$repo/docs/support/flight-collection-row-boundary/check.sh"
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node "$repo/scripts/check-flight-collection-row-boundary.mjs" "$artifacts"
+pnpm --dir "$repo" --config.verify-deps-before-run=false --offline flight collection-row-boundary \
+  --mode production -- "$artifacts"
 ```
 
 The pinned production webpack Node server and client bundle SHA-256

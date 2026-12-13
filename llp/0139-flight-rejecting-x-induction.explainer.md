@@ -387,7 +387,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-rejecting-x-induction.sh <new report dir>
+   pnpm flight rejecting-x-induction -- <new report dir>
    ```
 
    The script runs both profiles. `pnpm check` runs them with the

@@ -75,8 +75,8 @@ array holding 1, not a wrapper or identity observation.
 ## Reproduction
 
 ```sh
-scripts/check-flight-single-shot.sh <new model report dir>
-NODE_ENV=production node scripts/check-flight-single-shot-source.mjs <pinned instrumented .react dir> <new trace report dir>
+pnpm flight single-shot -- <new model report dir>
+pnpm flight single-shot-source --mode production -- <pinned instrumented .react dir> <new trace report dir>
 ```
 
 Use existing dependencies with everystate 0.4.7. The adapter checks

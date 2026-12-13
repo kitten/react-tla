@@ -23,10 +23,8 @@ steps. It labels all grants with the ordinal's symbolic result
 ## Reproduce
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks.mjs --blob-outcomes <new-model-report-dir>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-iterator-callbacks-source.mjs --blob-outcomes <pinned-.react-dir> <new-source-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --blob-outcomes <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --blob-outcomes <pinned-.react-dir> <new-source-report-dir>
 pnpm --config.verify-deps-before-run=false --offline check --only FlightBlobOutcomeCallbacks \
   --only FlightBlobOutcomeCallbacks.alt --only blob-outcome-callbacks-unserved-reaction
 ```

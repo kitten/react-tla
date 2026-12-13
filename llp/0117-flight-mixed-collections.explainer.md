@@ -397,7 +397,7 @@ exact committed snapshot.
 ```sh
 pnpm check:llp-refs
 pnpm check:pairing
-pnpm exec sh scripts/check-flight-mixed-collections.sh "$report_dir"
+pnpm flight mixed-collections -- "$report_dir"
 ```
 
 For B1–B3 there were no mixed runtime or wire probes. B4 adds the

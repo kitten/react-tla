@@ -127,13 +127,12 @@ Row 52 and Q62 remain open.
 
 ## Verification and completion
 
-The [runner](../scripts/check-flight-binary-retained-path.mjs) checks
+The [runner](../scripts/flight/binary-retained-path.mjs) checks
 the lockfile, the [existing artifact manifest](../docs/support/flight-date-roundtrip/pin.json),
 the two build stamps and the pinned source checkout.
 
 ```sh
-NODE_ENV=production node --conditions=react-server \
-  scripts/check-flight-binary-retained-path.mjs <lock-matched-artifact-checkout>
+pnpm flight binary-retained-path --mode production -- <lock-matched-artifact-checkout>
 NODE_PATH=<lock-matched-node_modules> node scripts/check-llp-refs.mjs
 NODE_PATH=<lock-matched-node_modules> node scripts/check-pairing.mjs
 ```

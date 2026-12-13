@@ -627,7 +627,7 @@ counted FAIL. Q62 remains open with no qualified pass. The
 2. **Regressions.**
 
    ```sh
-   sh scripts/check-flight-observation-service.sh <new report dir>
+   pnpm flight observation-service -- <new report dir>
    ```
 
    The script runs main, alt, zero and text, the eight witnesses and

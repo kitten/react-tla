@@ -44,7 +44,7 @@ give the source correspondence at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
 [performance-track patch](../patches/0001-enable-scheduling-profiler.patch)
 accounts for the observed absence of timing D. The
-[public probe](../scripts/check-flight-object-stream-delivery.mjs)
+[public probe](../scripts/flight/object-stream-delivery.mjs)
 uses only authored native values and public Flight APIs for capture
 and replays captured bytes in order.
 
@@ -188,7 +188,7 @@ tools, run:
 pnpm --config.verify-deps-before-run=false --offline run check --only FlightObjectStream --only FlightObjectStreamModels --only FlightObjectStreamDevelopment --jobs 4 --workers 1
 pnpm --config.verify-deps-before-run=false --offline run check:pairing
 pnpm --config.verify-deps-before-run=false --offline run check:llp-refs
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-delivery.mjs <pinned-.react-directory> --development
+pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode development -- <pinned-.react-directory> --development
 ```
 
 The shared checker discovered the three configurations and their
@@ -257,7 +257,7 @@ From the coordinator checkout, with lock-matched Everystate 0.4.7
 available on PATH, the probe exited zero:
 
 ```sh
-NODE_ENV=development pnpm --config.verify-deps-before-run=false --offline exec node scripts/check-flight-object-stream-delivery.mjs "$artifacts" --development-timing
+pnpm --config.verify-deps-before-run=false --offline flight object-stream-delivery --mode development -- "$artifacts" --development-timing
 ```
 
 ```text

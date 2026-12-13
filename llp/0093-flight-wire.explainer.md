@@ -1521,8 +1521,8 @@ rulings are unchanged.
 
 ## Verification and completion
 
-Run `pnpm check:flight-wire` after `pnpm build:react` and
-`pnpm build:flight`. Run `pnpm check` for exhaustive configs and
+Run `pnpm flight wire` after `pnpm build:react` and
+`pnpm flight build`. Run `pnpm check` for exhaustive configs and
 mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). See also
 [ordered decoder evidence](../docs/support/flight-wire-decoder.md) and

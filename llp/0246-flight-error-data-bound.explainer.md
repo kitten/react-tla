@@ -122,7 +122,7 @@ an Error destination. All model prerequisites occur before root
 dispatch and every row in the inventory is needed for the specified
 production and diagnostic comparison.
 
-The [checker driver](../scripts/check-flight-error-data-bound.mjs)
+The [checker driver](../scripts/flight/error-data-bound.mjs)
 walks the expected ordered row recipes, registers each constructor site,
 and follows only references to already materialized destinations. It
 checks the secondary diagnostic dependencies and derives the symbolic
@@ -164,11 +164,9 @@ script launches the producer with the Node `react-server` condition
 and the consumer with the ordinary Node conditions.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-error-data-bound.mjs <new-report-dir> <everystate-binary>
+pnpm --config.verify-deps-before-run=false --offline flight error-data-bound -- <new-report-dir> <everystate-binary>
 for mode in production development; do
-  NODE_ENV=$mode pnpm --config.verify-deps-before-run=false --offline exec node \
-    scripts/check-flight-error-data-source.mjs <stamped-.react-dir>
+  pnpm --config.verify-deps-before-run=false --offline flight error-data-source --mode $mode -- <stamped-.react-dir>
 done
 ```
 

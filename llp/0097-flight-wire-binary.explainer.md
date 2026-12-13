@@ -174,7 +174,7 @@ Q1–Q54 are unchanged. Q61 governs the separate final-tree implication.
 ## Verification and completion
 
 ```sh
-pnpm exec sh scripts/check-flight-wire-binary.sh "$report_dir"
+pnpm flight wire-binary -- "$report_dir"
 NODE_ENV=development pnpm exec node harness/flight-wire-binary.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-wire-binary.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-wire-binary.mjs release
