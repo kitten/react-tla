@@ -5,8 +5,12 @@ import {check} from '../../../scripts/model-check.mjs';
 
 const read = name => readFileSync(new URL(name + '.tla', import.meta.url), 'utf8');
 const modules = {ChildrenTraversal: read('ChildrenTraversal'), ChildrenContract: read('ChildrenContract')};
-const entryPath = key => key.slice(1).split(':').map(segment =>
-  segment.startsWith('$') ? segment.slice(1) : Number.parseInt(segment, 36));
+function entryPath(key) {
+  // The fixtures use lowercase letter keys and single-digit positions.
+  assert.equal(key.match(/^\.(?:\$[a-z]+|[0-9])(?::(?:\$[a-z]+|[0-9]))*$/)?.[0], key);
+  return key.slice(1).split(':').map(segment =>
+    segment.startsWith('$') ? segment.slice(1) : Number(segment));
+}
 
 const literal = value => Array.isArray(value) ? `<<${value.map(literal).join(', ')}>>` :
   typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
@@ -74,6 +78,8 @@ export async function observeChildren(variant) {
       const changedKey = output.map(([kind, value, path]) =>
         [kind, value, kind === 'element' ? ['k'] : path]);
       assert.equal(await accepts(name, visits, changedKey, only), false);
+      assert.throws(() => entryPath('!1:$k'), assert.AssertionError);
+      assert.throws(() => entryPath('.1!:$k'), assert.AssertionError);
     }
     results.push({name, visits, output, only});
   }
@@ -82,9 +88,11 @@ export async function observeChildren(variant) {
 
 async function acceptsMapping(name, keys) {
   function describe(key) {
-    const [first, rest] = key.split('/');
+    const [first, rest, extra] = key.split('/');
+    assert.equal(extra, undefined, `Unexpected slash in mapped key ${key}`);
     if (rest === undefined) return ['element', entryPath(first), '', []];
     if (first.startsWith('.')) return ['array', entryPath(first), '', entryPath(rest)];
+    assert.equal(first.match(/^[a-z]+$/)?.[0], first);
     return ['element', entryPath(rest), first, []];
   }
   const expected = keys.map(key => {
@@ -130,7 +138,10 @@ async function observeMapping(react) {
     assert.equal(visits, 1);
     const keys = mapped.map(element => element.key);
     assert.ok(await acceptsMapping(name, keys), `Children map rejected ${name}: ${keys.join(', ')}`);
-    if (name === 'changed') assert.equal(await acceptsMapping(name, ['.$k']), false);
+    if (name === 'changed') {
+      assert.equal(await acceptsMapping(name, ['.$k']), false);
+      await assert.rejects(acceptsMapping(name, ['new/.$k/ignored']), /Unexpected slash/);
+    }
     observations.push({name, keys});
   }
   return observations;

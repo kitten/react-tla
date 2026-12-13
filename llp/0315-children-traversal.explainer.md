@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React.Children at the pinned React build
+**Systems:** React.Children client traversal
 
 ## Intent and status
 
@@ -23,7 +23,9 @@ TLA tree/l0/children-traversal/ChildrenTraversal.tla#OrderedVisits
 
 ### B2: Filter empty results and retain the key path
 
-Identity mapping and `toArray` omit null results. The path of a
+For a non-nullish input, identity mapping and `toArray` omit null
+results. A top-level nullish input passes through `map`, while
+`toArray` returns an empty array. The path of a
 retained element includes the positional or explicit-key segment
 at each visited array level. A single keyed element and a
 one-element array containing it yield the same path. The checked
@@ -40,8 +42,11 @@ TLA tree/l0/children-traversal/ChildrenTraversal.tla#SingleElement
 
 ### B4: Allow caller-supplied observations
 
-A caller can traverse the nested and one-element profiles with an
-empty explorer alphabet and zero explorer budget.
+The caller uses `Probe` directly with the nested array and then the
+one-element array. With an empty input alphabet and zero explorer
+budget, `CallerProgress` checks that each next step is enabled.
+`CallerResults` checks four visits and three outputs at position 1,
+then failure of `only` and one output at position 2.
 
 TLA tree/l0/children-traversal/ChildrenTraversalCaller.tla#CallerProgress
 TLA tree/l0/children-traversal/ChildrenTraversalCaller.tla#CallerResults
@@ -55,24 +60,51 @@ TLA tree/l0/children-traversal/ChildrenTraversalCaller.tla#CallerResults
 
 ## Invariants
 
-The explorer checks the visited values, filtered output and
-key paths against each profile's expected result.
+`Probe` sets `selected` and the three observations together. Every
+named input in the alphabet is reachable on the first `Next` from
+positive budget. `OrderedVisits` and `FilteredWithPaths` compare the
+complete projected sequences. `SingleElement` compares the Boolean
+verdict and has a positive witness only in the primary profile
+(`single`). The caller can advance from position 0 to 1 to 2 without
+changing the budget. Both specifications admit stuttering and have
+no fairness clause.
 
 ## Model
 
 `ChildrenContract` supplies `Visit`, `ToArray`, and `Only`.
-`ChildrenTraversal` is a finite explorer of caller inputs.
-`ChildrenTraversalCaller` supplies a fixed input word.
+`WalkItems` appends one segment per array edge, recurses into that
+member and concatenates the suffix in index order. The leaf cases
+emit one entry, with a null entry for boolean and nested nullish
+slots. `ToArray` filters the resulting entries without rewriting
+their paths. The model uses the empty string as its absent-key
+sentinel, so explicit empty-string keys need a different encoding.
 
 ## Rulings
 
-R-134 records the finite profiles for this slice. Callback-supplied
-replacement elements and arrays, iterable and lazy children,
-and string key escaping need their own correspondence evidence.
+R-134 records the finite profiles for this slice. LLP 0325 supplies
+separate evidence for four callback replacement shapes. An induction
+over arbitrary finite array trees, a faithful key encoding including
+empty-string and escaped keys, and correspondence for iterable,
+lazy and thenable children remain open. The checked projection gives
+a library caller visit order and selected element paths on these
+inputs. It leaves element reference identity, generated key strings
+outside the fixture alphabet, and reconciler lifetime under tree
+rewrites open.
 
 ## Verification and completion
 
-Run the primary, alternate and zero-budget configurations and the
-isolated mutants. Replay the four observations at the pin and
-published release in development and production. A replay with
-a dropped nested key-path segment must be rejected.
+Run `pnpm check --only ChildrenTraversal --only ChildrenTraversal.alt --only ChildrenTraversalCaller`.
+The primary allows two probes over nested, single, null and wrapped
+inputs. The alternate allows one probe over nested and null inputs.
+The literal top-level undefined case and a direct Fragment argument
+to `only` are source/model cases outside these runs.
+
+Use the shared `children` fixture command in
+[LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion)
+for the four traversal inputs. The replay checks the `count` and
+`forEach` agreement, callback indexes, visit kind and value,
+`toArray` kind and value and element paths, and the `only` verdict
+and return identity. Visit paths and non-element output paths are
+model fields without runtime observations. `toArray` uses the same
+source traversal as identity mapping. A dropped nested element path
+segment disables the replay transition.
