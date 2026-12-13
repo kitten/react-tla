@@ -8,11 +8,12 @@ a runtime trace and a cutoff argument as distinct evidence.
 
 ## Audit artifacts
 
-- [Property table](plan-12-bound-table.tsv) at the Plan 12 landing SHA indexed 1,294 distinct configured
-  operators (1,285 in the tree and nine stand-alone additions) by exact module and operator, paired LLP rules, all
-  configurations and the configurations that supply evidence. A
-  configuration path points to its complete constants, overrides,
-  transition system and constraints.
+- The Plan 12 landing table indexed 1,294 distinct configured operators
+  (1,285 in the tree and nine stand-alone additions). The current
+  [property table](plan-12-bound-table.tsv) has 1,393 rows. It lists exact
+  modules and operators, paired LLP rules, all configurations and the
+  profiles that supply evidence. Configuration paths give the complete
+  constants, overrides, transition system and constraints.
 - [Search record](plan-12-bound-evidence.ndjson) records the positive
   runs of 446 tree profiles and 35 stand-alone script profiles, plus
   two intentional violations, and the three live Map/Set audit runs
@@ -31,16 +32,16 @@ a runtime trace and a cutoff argument as distinct evidence.
   invariant references, LLP rules (including prose-only rules),
   stand-alone profiles and the four committed strict report indexes.
   `node scripts/bound-inventory.mjs --table` regenerates the checked-in
-  Plan 14 handoff, including later landed evidence in its own ledgers. The standard focused model runner also accepts an
-  exact tree-relative configuration via `--only`.
+  property table from the inventory and all seven evidence ledgers. The
+  focused model runner accepts an exact tree-relative configuration
+  via `--only`.
 
-R-127 covers 382 configured properties, R-128 covers 877, and R-129
-covers 30 trace-only operators. One property has a Q60 justification,
-one operator is a stand-alone expected-violation witness, and R-093
-accounts for three Map/Set audit operators. Six other configurations
-outside the model and stand-alone script runners are historical spike
-and runner evaluation fixtures. The table separates controls from
-passing evidence. The R-110 pressure-handoff probe
+At the Plan 12 landing, R-127 covered 382 configured properties, R-128
+covered 877, and R-129 covered 30 trace-only operators. That snapshot
+included one Q60-justified property, one stand-alone expected-violation
+witness and three R-093 Map/Set audit operators. Six other configurations
+were historical spike or runner evaluation fixtures. The current table
+separates controls from passing evidence. The R-110 pressure-handoff probe
 violates `NoPressureHandoffWithUnreadPrefix` to demonstrate reachability,
 and the R-088 swapped-role control violates `Roles`.
 

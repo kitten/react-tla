@@ -1,4 +1,9 @@
 Property	LLP rules	Configured profiles	Passing profiles or fixture evidence	Controls and counterexamples	Disposition
+tree/addons/devtools/DevToolsHook.tla#Registration	0328#b1	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
+tree/addons/devtools/DevToolsHook.tla#Membership	0328#b2	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
+tree/addons/devtools/DevToolsHook.tla#Routing	0328#b3	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
+tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability	0328#b4	tree/addons/devtools/DevToolsHookCaller.cfg	tree/addons/devtools/DevToolsHookCaller.cfg		R-159
+tree/addons/devtools/DevToolsHookTrace.tla#Replay	0328#b5	tree/addons/devtools/DevToolsHookTrace.trace.cfg	tree/addons/devtools/DevToolsHookTrace.trace.cfg		R-129
 tree/l0/activity/Activity.tla#HiddenDeferral	0022#b5	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
 tree/l0/activity/Activity.tla#BackgroundResumes	0022#b5	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
 tree/l0/activity/Activity.tla#RootAdmission	0022#b6	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
@@ -1368,6 +1373,16 @@ tree/l4/use-id/UseId.tla#StableOnUpdate	0319#b2	tree/l4/use-id/UseId.alt.cfg, tr
 tree/l4/use-id/UseId.tla#ScopedTokens	0319#b3	tree/l4/use-id/UseId.alt.cfg, tree/l4/use-id/UseId.cfg	tree/l4/use-id/UseId.alt.cfg, tree/l4/use-id/UseId.cfg		R-140
 tree/l4/use-id/UseIdCaller.tla#CallerProgress	0319#b4	tree/l4/use-id/UseIdCaller.cfg	tree/l4/use-id/UseIdCaller.cfg		R-140
 tree/l4/use-id/UseIdCaller.tla#CallerUsesOwnPaths	0319#b4	tree/l4/use-id/UseIdCaller.cfg	tree/l4/use-id/UseIdCaller.cfg		R-140
+tree/l5/library-contracts/CacheRouter.tla#CacheCorrespondence	0330#b1	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg		R-163
+tree/l5/library-contracts/CacheRouter.tla#LatestAtReveal	0330#b2	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg		R-163
+tree/l5/library-contracts/CacheRouter.tla#KeepRevealed	0330#b3	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg		R-163
+tree/l5/library-contracts/CacheRouter.tla#PendingUntilReveal	0330#b4	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg	tree/l5/library-contracts/CacheRouter.alt.cfg, tree/l5/library-contracts/CacheRouter.cfg		R-163
+tree/l5/library-contracts/CacheRouterCaller.tla#CallerCanNavigate	0330#b5	tree/l5/library-contracts/CacheRouterCaller.cfg	tree/l5/library-contracts/CacheRouterCaller.cfg		R-163
+tree/l5/library-contracts/CacheRouterTrace.tla#ReplayRouter	0330#b6	tree/l5/library-contracts/CacheRouterTrace.trace.cfg	tree/l5/library-contracts/CacheRouterTrace.trace.cfg		R-129
+tree/l5/library-contracts/SelectorStore.tla#FreshSelection	0329#b1	tree/l5/library-contracts/SelectorStore.alt.cfg, tree/l5/library-contracts/SelectorStore.cfg	tree/l5/library-contracts/SelectorStore.alt.cfg, tree/l5/library-contracts/SelectorStore.cfg		R-163
+tree/l5/library-contracts/SelectorStore.tla#ChangedReadersOwed	0329#b2	tree/l5/library-contracts/SelectorStore.alt.cfg, tree/l5/library-contracts/SelectorStore.cfg	tree/l5/library-contracts/SelectorStore.alt.cfg, tree/l5/library-contracts/SelectorStore.cfg		R-163
+tree/l5/library-contracts/SelectorStoreCaller.tla#CallerCanDrain	0329#b3	tree/l5/library-contracts/SelectorStoreCaller.cfg	tree/l5/library-contracts/SelectorStoreCaller.cfg		R-163
+tree/l5/library-contracts/SelectorStoreTrace.tla#ReplaySelectors	0329#b4	tree/l5/library-contracts/SelectorStoreTrace.trace.cfg	tree/l5/library-contracts/SelectorStoreTrace.trace.cfg		R-129
 tree/l4/flight-wire/FlightEntryTransportLive.tla#NoPressureHandoffWithUnreadPrefix		tree/l4/flight-wire/manual-configs/FlightEntryTransportLive.handoff.cfg		tree/l4/flight-wire/manual-configs/FlightEntryTransportLive.handoff.cfg	R-128: expected violation
 tree/l4/flight-wire/FlightSurplusScalarRecordReturn.tla#ZRel	0155#b11	tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg	tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg		R-128
 tree/l4/flight-wire/FlightSurplusScalarRecordReturn.tla#DispatchReady	0155#b11	tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg	tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg		R-128
