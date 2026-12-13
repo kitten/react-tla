@@ -1,9 +1,7 @@
 ---------------- MODULE FlightDevProdNoninterferenceInduction ----------------
-\* LLP 0167 B6: the inductive invariant behind every size of
-\* FlightDevProdNoninterference. IndInit generates every state that
-\* satisfies Inductive at these bounds, with clocks and callback times
-\* 0, so checking Inductive on its successors checks the induction
-\* step. LLP 0167 B6 gives the reduction from any size.
+\* LLP 0167 B6 checks the induction step at finite bounds.
+\* IndInit enumerates the bounded Inductive states with clocks
+\* and callback times set to zero. The size reduction remains open.
 EXTENDS FlightDevProdNoninterference
 
 Distinct(q) == \A i, j \in DOMAIN q : i # j => q[i] # q[j]
@@ -81,8 +79,8 @@ IndInit ==
 
 IndSpec == IndInit /\ [][Next]_vars
 
-\* Every action advances one or two clocks by one. IndInit has clocks 0,
-\* so the states kept by this constraint are IndInit and its one-step
-\* successors. TLC checks invariants on both and drops later states.
+\* Each state-changing action increments its participating clocks.
+\* From zero, the constraint retains one step per run. Free mode
+\* can take an ordinary production step and a development step.
 OneStep == \A r \in Runs : clock[r] <= 1
 =============================================================================

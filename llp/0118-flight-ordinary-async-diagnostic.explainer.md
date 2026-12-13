@@ -263,8 +263,12 @@ argument above justify which edges this graph omits.
 
 Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
 the counted failures. Q48 bounds and profiles are in the configs. Primary checks
-a scalar result. Alternate uses two prerequisite milestones, absent or empty
-result, and either replay setting. Zero has no forwarded sequence.
+one prefix milestone and a scalar result with replay enabled. Alternate
+uses two prefix milestones, an absent or empty result, and either replay
+setting. Its empty branch reaches a pending suffix. the zero profile has
+no forwarded sequence or prefix. The exclusion witness in the alternate
+profile reaches publication while the empty result still needs dispatch
+and the timer is unserviced.
 
 ## Verification and completion
 

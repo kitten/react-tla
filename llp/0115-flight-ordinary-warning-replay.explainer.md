@@ -189,7 +189,7 @@ The Q48 slice consumes abstract complete dispatches from a diagnostic
 sequence. Receipt of owner and stack models stands for retention with
 synchronous initialization if their transitive prerequisites are
 present. Two ordinary steps and publication interleave independently.
-The main config compares enabled and muted replay. Alt uses three
+The main config compares enabled and muted replay for one warning. Alt uses three
 occurrences to exercise ordered replay and persistence across warnings.
 Zero has no diagnostic dispatch but still exercises ordinary progress
 with either setting. A blocked tail marks departure from the inline
@@ -210,6 +210,16 @@ committed archive. No React or transport harness is run. Prior LLP
 0114 evidence manifest SHA-256 is
 `7b6a52cea8ad866653ccea0a806d032cb197d45789d6cac5f504671ffccdb504`.
 
-`pnpm check` runs main and alt and the mutant in
+To check the ordinary profiles and registered controls in the current
+tree, run `pnpm check --only FlightWarningReplay --only FlightWarningReplay.alt`.
+Run the zero profile explicitly with Everystate 0.4.7:
+
+```sh
+pnpm exec everystate -workers 1 \
+  -config tree/l4/flight-wire/manual-configs/FlightWarningReplay.zero.cfg \
+  tree/l4/flight-wire/FlightWarningReplay.tla
+```
+
+The regular check includes the mutant in
 `tree/l4/flight-wire/warning-replay.mutants.mjs`. It makes the missing text
 control unconditional in alt and violates `InlineReplay`.

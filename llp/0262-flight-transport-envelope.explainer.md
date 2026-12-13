@@ -143,7 +143,13 @@ remains open.
 ## Verification and completion
 
 Run `pnpm flight transport-envelope -- <new-report-directory>`
-with Everystate 0.4.7. The main spec checks the full reachable state space.
+with Everystate 0.4.7. The envelope is one ordinary slot, two stream units and one
+terminal. `Serviced` checks reachable states and post-end service
+under weak fairness for demand, grant, application and service.
+Transport receipt and end have no fairness premise. The paired
+`Pair` profile checks safety over two independently scheduled runs of
+the same word and program, which is one to three reads or a loop
+through the first terminal.
 The reachability checks expect the named invariant to fail. At receipt cut
 three, the same FIFO certificate and the same interruption answer admit
 zero, one, or two consumed units. Each witness also returns the received
@@ -155,7 +161,8 @@ Fault controls return the second unit first, report done after consuming
 both units with the certified terminal absent, or serve the ordinary result
 before grant. Each violates its observation invariant. Removing only
 stream-service fairness admits an ended run with a pending stream read and
-no terminal answer.
+no terminal answer. The registered ordinary-service fairness control
+similarly fails `PostEndOrdinaryService`.
 
 The paired check explores 144,896 distinct states. At the same receipt
 cut with both payload units present and the terminal absent, the

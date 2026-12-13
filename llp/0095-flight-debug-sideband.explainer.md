@@ -233,6 +233,13 @@ a fresh report directory. Its profiles and controls are those of that archive.
 pnpm exec sh scripts/check-flight-debug-sideband.sh "$tlc_jar" "$report_dir"
 ```
 
+Main checks all five profiles at depth 1. Alternate increases depth
+to 3 and skips inline. Zero retains all five profiles at depth 0,
+where replay is inactive and the dependency graphs are empty.
+Depth counts each of the shared, value-only and notice-only chains,
+so the largest wired input has nine dependency nodes plus two main
+milestones. The publication witnesses use the depth-1 profile.
+
 The current standalone model rejects early close, either skipped prerequisite,
 coupling the publications in either direction, requiring unwired input,
 listening in production, and replaying when muted. Separate witness

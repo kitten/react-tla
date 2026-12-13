@@ -59,7 +59,7 @@ The abstract model starts with fixed registrations, queues one call
 per ready slot and does not allow callbacks to register other callbacks.
 Its checked matched profiles preserve callback order, not job times.
 
-At React pin `f732f2ad70f3`, DEV wraps ordinary `then` resolve
+At archived React revision `f732f2ad70f3`, DEV wraps ordinary `then` resolve
 callbacks in a native Promise. Production calls them synchronously.
 For example, deliver A, C and D in one event, with callbacks x on A
 and u on D. If x registers z on C, production calls x, z, u. DEV can
@@ -110,8 +110,8 @@ well formed when:
   IDs.
 
 The proposed lift uses `Inductive` to target B2–B5 (`Implied`) beyond the checked profiles. In B4, completion means every
-slot is installed with its key's reference and content, which is the
-authored projection.
+slot is installed with its key's reference and content and the callback
+queue is empty. The installed outcomes give the authored projection.
 
 **Initial states.** `IndInit` generates the well-typed states that satisfy
 `Inductive` with all clocks and callback times 0. Readiness logs come
@@ -121,9 +121,11 @@ bijection onto 1 to next − 1, so the allocation choice fixes the
 references, diagnostic IDs and heap. The `OneStep` constraint also allows a step in each copy in free
 mode. TLC checks the invariants on the retained states.
 
-**Clocks and times.** No guard and no invariant reads a clock or a
-callback time. Actions only copy a clock into a time or increment it.
-Fixing them to 0 therefore removes no violating step.
+**Clocks and times.** The transition guards and checked predicates
+ignore clock and callback-time values. Well-formedness checks the
+length of the time sequence. Initializing those values to zero retains
+the same immediate transitions and predicate evaluations. The
+`OneStep` exploration constraint itself reads the clocks.
 
 **Open size reduction.** A proposed reduction keeps the affected slot
 and one witness slot, and renumbers the relevant keys and IDs. It has
@@ -213,7 +215,14 @@ pnpm check --only FlightDevProdNoninterference --only FlightDevProdNoninterferen
 
 The main config checks matched mode at N = 3, K = 2, D = 2. The alternate
 config checks free mode at N = 2, K = 2, D = 1. The induction config
-checks both modes at N = 2, K = 2, D = 2 from every `Inductive` state.
+checks both modes at N = 2, K = 2, D = 2 from the generated
+`Inductive` states with clocks and times initially zero.
+The main and induction profiles reach matched comparisons with
+pending and ready slots. Free mode reaches completion with different
+readiness or callback orders, as the observation controls demonstrate.
+`CompletedOutcome` also requires equality to the authored projection
+in both modes. The ordinary enabledness check has a nonempty obligation
+already in the initial incomplete runs.
 The 21 mutants are in `tree/l4/flight-wire/dev-prod-noninterference.mutants.mjs`.
 The configured mutant checks target named properties. All three
 profiles are finite regression evidence. B6 records open obligations

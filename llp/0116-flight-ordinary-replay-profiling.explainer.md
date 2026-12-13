@@ -142,6 +142,9 @@ the counted failures.
 
 ## Verification and completion
 
-Check an isolated archive of the implementation commit. No React or
-transport harness is run. Prior LLP 0115 evidence manifest SHA-256 is
+This source argument uses archived React revision `f732f2ad70f3`.
+For current abstract regressions, use the development-resource case
+in LLP 0109 and the warning profiles in LLP 0115. Their checks cover
+the respective premises above. The joint source argument relies on
+the stated host service premises. Prior LLP 0115 evidence manifest SHA-256 is
 `f4fe32a750c60244e6c555fef999fc2f91c594f3b4af0e0a0fca37cf5c4db2a4`.

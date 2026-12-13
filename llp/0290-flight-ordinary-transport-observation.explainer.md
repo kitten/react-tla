@@ -169,7 +169,10 @@ EOF, inventing an authored result for an absent row, erasing the root
 callback, crediting a missing slot and omitting the missing-slot callback.
 A shape mutant leaves the receipt guard intact but defers the pending
 matching callback until EOF. `InlineService` detects that ordering.
-Five exclusion probes witness pending fulfillment and explicit E before
+The model’s default `Witness` is `"none"`, so the positive profile
+exercises the other properties. Five separate exclusion probes select
+reachability queries and expect `ExcludeWitness` to fail. They witness
+pending fulfillment and explicit E before
 EOF, pending missing-slot service at EOF, retained E service after EOF
 and late missing-slot service. Each is checked against its own
 `ExcludeWitness` configuration.

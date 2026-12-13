@@ -134,7 +134,8 @@ visitation premises for one narrow case from stated host facts.
 
 ### B5: Derive one value-less forwarded descriptor from host facts
 
-Prose-only. B5 is a conditional positive case of B4 at the pin. It
+Prose-only. B5 is a conditional positive case of B4 at archived React
+revision `f732f2ad70f3`. It
 reads committed source with `git show`. It does not use a build, a
 probe, a model run or a gate.
 

@@ -10,7 +10,7 @@ Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
 remain open under Q67–Q69.
 
-At React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, derive the
+At archived React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, derive the
 diagnostic inputs to LLP 0109 for the ordinary addressable DAG of LLP
 0107 in a fixed Node development profile. The result is a uniform
 resource and ordinary-value certificate under the host premises below,

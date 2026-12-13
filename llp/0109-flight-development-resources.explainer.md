@@ -192,7 +192,12 @@ the arrival of a later nonempty header and the next occurrence's
 length classification. Pending is the worst-case obligation if input
 stops after that occurrence, not a decoder state or a liveness
 guarantee. The environment must separately prove no such obligation
-remains at completion. The configs exercise split and inline budgets.
+remains at completion. Main has one reservation of each kind and up to two occurrences per
+endpoint. The main length cap is 2 and the debug cap is 3. Alternate
+has only main, with two ordinary and one diagnostic reservation,
+up to three occurrences and a length cap of 3. An empty row on debug
+followed by an append on main can leave debug still pending in the
+split profile. Inline has no cross-endpoint successor case.
 The ledger omission, pooled length and cross-channel successor mutations
 must fail their named invariants. The model supplies no concrete producer or
 decoder correspondence.
