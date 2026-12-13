@@ -359,7 +359,8 @@ left when E is submitted. The client dispatches accepted rows in order.
 Two readers call after root dispatch, up to `DA` and `DB` times. The
 controller follows B4.
 
-`WireShape` checks the regular FIFO prefix, one E and X before E.
+`WireShape` checks the regular FIFO prefix and permits at most one E.
+If E is present, X must precede it.
 `OwedMatchesClient` checks `w = n - owed`. `Storage` checks the cell
 law before and after the latch. `ObservationLaw` checks the call law.
 `PreservedWithoutOwed` checks the LLP 0130 B9 outcome when `owed = 0`.

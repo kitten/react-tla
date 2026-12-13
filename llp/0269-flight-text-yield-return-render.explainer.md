@@ -105,9 +105,9 @@ host's service for this one submission extends the invocation point of
 RS item 1 for these profiles. RS item 2 supplies eventual successful
 primary render and commit. The records of the submission cut and
 ordinal order are fixed once submitted. The positive profiles leave `WitnessMixed` false.
-Enabling it excludes a committed host submission made after EOF
-with exactly the first surplus call reserved. Its expected violation
-witnesses the reserved and fast routes together.
+Enabling it excludes an outlined host commit for a submission made
+after EOF whose reserved set is exactly the first surplus ordinal.
+The expected violation witnesses that commit and reservation.
 
 ### B5: Carry the four B18 record-yield programs
 
