@@ -151,11 +151,13 @@ one newly available region. `Terminal` and `Successful` separate
 finished transport from successful server rendering.
 
 `Boundaries`, `MaxChunks` and `MaxActions` are constants. The primary
-configuration explores two regions, up to three logical chunks and two
-external events. The alternate explores three regions and up to four
-logical chunks at the same event bound. Writing and final end are output
-events, not external requests. The caller configuration sets all explorer
-budgets to zero and supplies different regions through its own initial state.
+configuration explores regions `"a"` and `"b"`, up to three logical chunks
+and two external events. The alternate adds region `"c"` and explores up to four
+logical chunks at the same event bound. Each opening, content and handoff
+spends one chunk slot. Availability, opening readiness, pause, continuation
+and abort each spend one external event. Saving work, ending and failing
+spend neither. The caller configuration uses empty explorer regions and
+zero budgets and supplies different regions through its own initial state.
 
 Plan 7's host contracts and LLP 0076's L0 and L3 hydration surfaces
 remain assumptions for any later client. This leaf assumes no particular
@@ -188,9 +190,14 @@ Six real stream fixtures run in each build and mode. The grey-box
 observations compare the three boundary writers with the actual bytes.
 The release observations use the public Node APIs only. The grade does
 not depend on the unused client host mode. Reproduce replay controls with
-`node tree/l4/fizz/self-test.mjs`. To include the planted build, pass an
-existing output directory to `pnpm build fizz`, then pass that
+`pnpm exec node tree/l4/fizz/self-test.mjs`. To include the planted build,
+pass an existing output directory to `pnpm build fizz`, then pass that
 same directory to the self-test.
 
-The later server/client pairing must account for how stream output changes
-what can be claimed, recovered or made interactive. It is not started here.
+LLP 0080 composes this relation with ordered receipt and client hydration.
+For a server rewrite, project the initial stream state and each logical
+event to this relation, preserving addresses and output order. Internal
+steps can stutter on this projection. The fixtures exercise designated
+words and terminal outcomes. Comparing readiness to finish or which
+external input can be accepted at a given state also requires checking
+availability of the corresponding actions.

@@ -89,7 +89,9 @@ for queries, and `Call`, `Edit`, `Control` and `Offer` for calls.
 `Allows` is the precondition and `Step` gives the result of an allowed
 operation. The state carries resolved kinds, current associations, live
 projected surfaces, commit phase and the last published snapshot. The
-alphabet and budget constants only limit the finite explorer, not an
+published snapshot is `state.published` while `Snapshot(state)` reads
+the live surfaces and associations.
+The alphabet and budget constants only limit the finite explorer, not an
 imported call. The caller configuration uses empty alphabets and budget
 zero while running the same public relation.
 
@@ -132,8 +134,10 @@ TLA tree/l3/dom/TraceDOMSingletons.tla#NeverAccepted
 The hand-written contract is isolated from ordinary child and resource
 mechanics. The pin's observer verifies which concrete document node each
 resolution returned, tracks bindings separately from call arguments and
-replays the singleton surface including the layout tail. jsdom also
-checks actual scoped children, retained unmanaged children, attribute
+replays the singleton surface including the layout tail. It compares the
+set of true binding entries to the model's acquired set. Missing or
+extra false entries leave that set unchanged. jsdom also checks actual scoped children,
+retained unmanaged children, attribute
 cleanup and effect reads.
 
 ## Rulings
@@ -144,15 +148,21 @@ Neither ruling changes ordinary mutation or authorizes an expected FAIL.
 
 ## Verification and completion
 
-The primary, alternate and zero-budget caller configurations check the
-public relation. Named mutants exercise wrong scope, repeated acquire,
-lost node or child, incorrect attribute release, stale or premature
+The primary configuration explores tag `"body"` and attribute values
+`""` and `"a"` for up to 15 calls. The alternate explores tags
+`"html"`, `"head"`, `"body"` and `"div"` and values `""`, `"a"` and
+`"b"` for up to nine calls. Commit controls also spend one call per step.
+The zero-budget caller drives a fixed 22-call word. Named mutants
+exercise wrong scope, repeated acquire, lost node or child,
+incorrect attribute release, stale or premature
 publication and a budget guard on an imported call. The replay self-test
-also rejects malformed observations and a planted React build.
+also rejects malformed frames and a pinned build that leaves a binding
+on release. Run it with
+`pnpm exec node tree/l3/dom/singletons-self-test.mjs`.
 
 The strict reports cover four jsdom fixtures in each of development
-and production at pin f732f2ad70f3334c7631b4cf7da413b0471521ea and
-react-dom 19.3.1 with React 19.3.1, react-reconciler 0.34.0 and scheduler
+and production at the [workspace pin](../react.sha) and react-dom 19.3.1
+with React 19.3.1, react-reconciler 0.34.0 and scheduler
 0.28.0 installed. jsdom is 26.1.0. The release client embeds its
 reconciler and exposes no host hooks. All fixtures run against its
 public DOM/effect surface; only the pin replays host calls and bindings.

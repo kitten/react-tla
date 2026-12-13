@@ -65,7 +65,9 @@ TLA tree/l4/fizz-hydration/FizzHydrationContract.tla#Interactive
 
 ### B6: Explorer budgets do not govern callers
 
-The caller supplies the region set, the inputs and the action word.
+The caller supplies a finite set of nonempty region identifiers, the
+inputs and the action word. The empty identifier marks the absence of
+an active hydration attempt.
 Even with empty explorer regions and zero budgets it can consume
 multiple chunks, select, recover and deliver repeated interactions.
 
@@ -119,17 +121,19 @@ individual event replay policies or arbitrary effects of events.
 | Sent and received output, addressed region disposition | Server owns sent output. Receiver owns its received prefix. | Receiver reads sent output. Hydration reads received disposition. The server reads neither client field. | LLP 0077 appends opening, content and handoff. Receiver appends the next sent item when consumed. Neither clears the history. | Receipt is a prefix. A region's received disposition cannot be reassigned after content or handoff. |
 | Visible region and settled readiness | Hydrating client | Interaction and library observers | Before settlement the receiver makes received content available to hydrate. Hydration may retain it or replace its region during recovery and publishes the settled view. The server has no write to that view. | An already settled region cannot receive another disposition. Recovery must preserve sibling identities, and interaction sees a settled view. |
 
-The non-circular discharge is server → receipt → client. First, projection
-onto the server state either stutters or takes LLP 0077's `Offer`; it
-assumes nothing from the client. Its append-only and addressed guarantees
+The projections are `pairing.server` and `pairing.client`. `Initial` calls
+both leaf initializers with the same region set. A server action satisfies
+LLP 0077's `Offer` and leaves the client unchanged. A receipt or attachment
+step stutters on both leaves. The server's append-only and addressed guarantees
 supply `StreamReceipt` with a stable next item and a single disposition
 for each region. Starting from an empty prefix, a receipt extends it by
 exactly one item, while server append and client steps preserve it.
 Consequently an eligible region's disposition cannot change during a
-client attempt. With that assumption, client steps project to LLP 0076's
-`Offer` and other steps stutter on its state. The composition filters
-entry and outcomes, not the leaf's matching, host traversal or
-commit rules. Neither receipt nor the server depends on client progress.
+client attempt. With that assumption, client steps satisfy LLP 0076's
+`Offer` and leave the server unchanged. The composition checks eligibility
+at entry and restricts the result to reuse or replacement according to the
+received disposition and the caller-supplied mismatch set. Receipt and
+server steps require no client progress.
 
 ## Invariants
 
@@ -142,19 +146,23 @@ commit rules. Neither receipt nor the server depends on client progress.
 
 The existing L4 branch layout puts this composition next to its server
 leaf, in `tree/l4/fizz-hydration/`. Import `FizzHydrationContract` and use
-`Initial`, `ServerAction`, `Consume`, `Attach`, `ClientAction` and
+`Initial(kind, regions, available, openable, different)`,
+`ServerAction`, `Consume`, `Attach`, `ClientAction` and
 `Offer(before, action, after)`. A caller can distinguish sent from
-received histories and inspect the settled view. Its content-origin
+received histories and inspect `pairing.settled`. Its content-origin
 entries are claims only for ready regions. The public relation does
 not consult `Boundaries`, `MaxChunks` or `MaxActions`.
 
-The standalone primary explores two regions and up to three chunks.
-The alternate uses one region and up to four chunks. Both bound external
-stream actions at two, as in LLP 0077. Receipt, attachment and the finite
-client milestones do not spend that budget. The explorer samples one
-delivery per region, without limiting the imported action. Java TLC 2.19
-finds 36,856 primary, 946 alternate and 20 zero-budget caller distinct
-states, with empty queues.
+The standalone primary explores regions `"a"` and `"b"` and up to three
+chunks. The alternate uses `"single"` and sets `MaxChunks = 4`. Its only
+region can receive one disposition, so at most two chunks are reachable.
+Both bound external stream actions at two, as in LLP 0077. Receipt, attachment and
+client actions do not spend that budget. The explorer samples at most one
+delivery per region and omits the client `pause` action. The imported
+relation admits both repeated delivery and `pause` where enabled.
+Java TLC 2.19 and Everystate 0.4.7 exhaust 36,856 primary, 946 alternate
+and 20 zero-budget caller distinct states. R-127 credits those configured
+profiles.
 
 ## Rulings
 
@@ -178,6 +186,11 @@ readiness. A subsequent click must change the visible count. Pinned
 observations also check the server writer and the original boundary's
 host completion or recovery clear in the appropriate commit window.
 The 16 report rows cover the pin and published React in both modes.
+R-129 credits these words as witnesses for the observed cases. To
+establish rewrite equivalence beyond them, check both that implementation
+steps project to this relation and that every required public action
+can reach a matching projected successor under the same premises,
+allowing internal steps.
 
 There are seven named model mutants. The replay additionally rejects
 `pairing-drop-client-receipt` and `pairing-truncate-delivery`.

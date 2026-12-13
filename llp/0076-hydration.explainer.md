@@ -148,17 +148,26 @@ The public interface is `Initial(regions)`, `Request(op, region)` and
 version of each region, the selected and ready regions, the outstanding
 attempt and result, delivered events, and the last settled view. Region
 identity is opaque. Match classification and the order in which ready
-work runs are caller inputs. `Regions` and `MaxSteps` bound only the
-standalone exploration. The alternate varies both. The zero-budget caller
-supplies different region identifiers and checks the entire word can run.
+work runs are caller inputs. The primary explores `"one"` and `"two"`
+for up to six requests. The alternate explores `"a"`, `"b"` and `"c"`
+for up to seven requests. Each explorer step spends one request, including
+selection, pause and delivery. The zero-budget caller supplies different
+region identifiers and checks that each request in its fixed word is
+enabled.
 
 The DOM adapter assumes the existing ordinary mutation, resources and
 singleton contracts (LLPs 0073–0075). It checks hydration-specific
 retention and traversal, not creation of replacement subtrees, ownership
 of metadata, or acquisition of document nodes. The document scan uses
 the existing head/body nodes and traverses metadata without taking over
-resource ownership. Conformance is bounded by the eight fixtures and is
-not a general refinement proof. Release builds expose public checks only.
+resource ownership. To compare a replacement implementation, project
+layout readiness, node identity and deliveries at settlement and check
+the projected requests with `Offer`. Host traversal has a separate pinned
+replay, which also checks the evidence required before a layout or click
+is counted as settled. The eight fixtures supply finite trace evidence.
+General refinement requires an initial-state mapping and a simulation
+for every implementation step, including stuttering on internal work.
+Release builds expose public checks only.
 
 ## Rulings
 

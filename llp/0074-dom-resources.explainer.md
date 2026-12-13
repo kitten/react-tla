@@ -83,11 +83,16 @@ TLA tree/l3/dom/DOMResourcesCaller.tla#Window
 
 ### B4: Callers choose their own alphabets and bounds
 
-Instantiate with caller-selected `Keys`, `Values` and `MaxCalls`.
-Those constants only restrict the explorer. Compose via `Start`,
-`Allows`, `Offer` and `Snapshot`. A caller can use its own word,
-including names and payloads outside the explorer alphabets, even with
-both alphabets empty and a zero call budget.
+Compose via `Start`, `Allows`, `Offer` and `Snapshot`. Use
+`Call(op, key, value)` for lookup, creation and updates, `Edit(op, key)`
+for key-specific operations without a value, and `Control(op)` for
+commit and wait boundaries. Check `Allows` before using a result.
+A caller that needs the last settled view reads `state.published`.
+`Snapshot(state)` computes a projection of the live state and can
+include changes from the current commit.
+A caller supplies names, payloads and a schedule independently of
+`Keys`, `Values` and `MaxCalls`, even when the configured alphabets
+are empty and the call budget is zero.
 
 TLA tree/l3/dom/DOMResourcesCaller.tla#CallerIndependent
 
@@ -170,10 +175,15 @@ resource-specific observations that delimit the projected publication.
 
 ## Verification and completion
 
-The primary, alternate and zero-budget configurations check the named
-properties above. `dom-resources.mutants.mjs` maps each model property to
-a named perturbation. `resources-self-test.mjs` checks malformed replay
-controls and rebuilds pin bundles with `drop-resource-acquire-count`.
+The primary configuration explores key `"x"` for up to nine calls.
+The alternate explores keys `"a"` and `"b"` for up to seven calls.
+Both use metadata values `"old"` and `"new"`. Every explorer step
+spends one call, including commit and readiness controls. The zero-budget
+caller drives its own 24-call word and checks that each next call is
+enabled. `dom-resources.mutants.mjs` maps each model property to
+a named perturbation. Run `pnpm exec node tree/l3/dom/resources-self-test.mjs`
+to check malformed replay controls and rebuild pin bundles with
+`drop-resource-acquire-count`.
 This changes host ownership without changing the public head markup, so the
 pinned replay must reject in development and production.
 
