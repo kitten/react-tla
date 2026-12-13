@@ -7,6 +7,7 @@
   "scripts": {
     "build:react": "sh scripts/build-react.sh",
     "build:flight": "sh scripts/build-flight.sh",
+    "flight": "node scripts/run-flight.mjs",
     "check:flight": "node scripts/check-flight.mjs",
     "check:flight-wire": "node scripts/check-flight-wire.mjs",
     "check:flight-client": "node scripts/check-flight-client.mjs",

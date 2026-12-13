@@ -39,6 +39,15 @@ launcher and preserves Java's exit code and other stderr.
 The harness resolves the exact release pins from
 [its manifest](../harness/package.json).
 
+## Run a Flight case
+
+`pnpm flight --list` lists stable case IDs. Use
+`pnpm flight --describe <case>` to see the launcher, build, modes, inputs,
+and expected checks. Pass legacy case arguments in order after `--`.
+For example, `pnpm flight late-pipe-witness -- <new-report-dir>`.
+Use `--mode` before the separator for cases that take a Node build mode
+from the caller.
+
 ## Verify
 
 Run from a fresh local clone:
