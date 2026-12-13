@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** webpack Node main Flight at React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (Q18), with conditional development transfers
 
 ## Intent and status
 
@@ -29,7 +29,7 @@ shared slot array and the per-reader cursors from the client source for
 every number of readers. B5 separates outcomes from identity. B6 gives
 service, B7 the completed agreement and B8 the ledger flag bridge. B9
 is a finite abstract model. B10 lists the open cases and B11 separates
-source explanation, family premises and premises. B12 explains why the argument does not
+source arguments, imported lemmas and execution premises. B12 explains why the argument does not
 use the other field, and gives the corollary for one `X` as the only
 root field, with any finite number of readers, in both ledger
 profiles. B13 transfers the case of one `X` field with two readers
@@ -53,9 +53,10 @@ Blob fields of LLP 0159 B1, over `MX` beside a nonempty ordinary part
 (`MXRE1T` and `MXRE1T0`) and over `MX1` of B12 (`MX1RT` and
 `MX1RT0`), each with `r ≥ 1` and with `r = 0` readers.
 
-This is a source explanation of a proposed extension to arbitrary finite number of fields,
-readers, items and calls under the premises of B1. Its finite coverage is the three profiles in B9. The Q62 coverage requirement is still
-unmet. This LLP gives no qualified pass and no Q60 cutoff.
+B1–B22 explain proposed source transfers under the stated premises and
+representation bounds. B9 checks three abstract call programs. B23–B29
+cite fixed-program evidence with their own observation and service
+bounds. Q62 remains unmet, with no qualified pass or Q60 cutoff.
 
 ## Behaviour
 
@@ -136,9 +137,10 @@ keys of its own part, and the only hit of a handle is its return
 outline root at its own ID. The `modelRoot`, row size, task set and
 abort facts of LLP 0156 B2 items 3–5 do not depend on the start tag.
 
-The method call is authored code of the root job. It runs to its end
-inside the walk, before the serializer starts. By B1 item 4 it changes
-no Flight state.
+The method call is authored code of the root job. It returns the generator
+inside the walk before the serializer starts. The fixed-outcome and
+no-cross-effect premises in B1 items 4 and 6 account for this call in
+the server transfer.
 
 ### B3: IDs, the word and the debt on the server
 
@@ -269,11 +271,14 @@ and does not change `dρ`
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
 So `dρ = min(mρ, LC)` after the latch.
 
-**Site law.** `SiteLaw` checks the three abstract B9 profiles. The proposed source correspondence would map call ordinal `k` to cell `k - 1` if `k ≤ LC`, and to its own new fast-path chunk otherwise. A call before the
-latch has `k ≤ mρ ≤ LC`. Cell `k - 1` is item `k` for `k ≤ n`, the
-terminal for `k = t` and a surplus done cell for `k > t`. So a call
-never gets an item cell or the terminal cell by its timing. A fast-path
-call has `k > LC ≥ t`.
+**Site law.** `SiteLaw` checks the three abstract B9 profiles. The
+proposed source correspondence maps call ordinal `k` to cell `k - 1`
+if `k ≤ LC`, and to a fresh invocation-owned fast-path chunk otherwise.
+A call before the latch contributes to the maximum at the latch, so
+`k ≤ LC`. Cell `k - 1` holds item `k` for `k ≤ n`, the terminal for
+`k = t`, and a reserved surplus for `k > t`. Only a surplus ordinal
+can change its selection route with timing. A fast-path call has
+`k > LC ≥ t`. The model numbers cells from one.
 
 **Reentrant calls.** A call from a listener that a fill or the close
 loop wakes is an ordinary call of its reader at that point. Row
@@ -299,14 +304,19 @@ TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#SingleReaderNoRetainedRead
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#CursorAgrees
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#CompletedAgrees
 
-**Outcome law.** `CursorAgrees` and `CompletedAgrees` check the B9 profiles. The proposed source extension would use the site correspondence of B4 to assign item `k` of `gi` for `k ≤ n`, return `ri` at `t`, and done with value `undefined` for `k > t`. A
+**Outcome law.** `CursorAgrees` and `CompletedAgrees` check the B9 profiles.
+The proposed source extension uses the site correspondence of B4 to
+assign item `k` of `gi` for `k ≤ n`, the generator's return value at
+`t`, and done with value `undefined` for `k > t`. A
 reserved surplus cell parses its done JSON and reads no chunk
 (LLP 0155 B5). The proposed law makes the ordinal `k` the only input to this outcome choice.
 
 Three identity relations are separate:
 
 1. **Designated cells are shared.** `SharedDesignated` checks shared cell `k - 1` for calls `k ≤ t` in the three abstract B9 profiles. The proposed source extension would identify that cell across readers and schedules beyond those profiles.
-   That extension would also use single initialization and delivery of the stored result (LLP 0130 B4) to preserve the decoded item and return aliases across readers and schedules.
+   Within one run the same initialized cell supplies the same result
+   object and decoded allocations (LLP 0130 B4). Across runs compare
+   the alias partition of named allocations.
 2. **One reader never repeats a site.** Two calls of one reader get
    different cells, because the cursor advances, or a new fast-path
    chunk.
@@ -320,7 +330,7 @@ Three identity relations are separate:
 
 **Retained reads after `C`.** With two or more readers a call after
 the latch can read a surplus cell that another reader reserved before
-the latch. This happens when its cursor is below `LC`. So the
+the latch. This happens for the next ordinal `k` when `t < k ≤ LC`. So the
 statement of LLP 0155 B5 that a call at or after the latch never gets
 a reserved extra holds for a handle with one reader, where
 `LC = max(t, mρ)` and every later surplus call has `k > LC`. It does
@@ -330,9 +340,9 @@ for `X`.
 **The certified observation.** For each `X` handle the observation is
 the root and the handle, and for each reader its calls and their
 outcomes, with the alias partition of the named allocations. Surplus
-outcomes hold no named allocation. The returned chunks and the
-iterator-result wrappers are synthetic storage and iterator-result
-wrappers, which LLP 0126 B1 says are not named allocations. LLP 0145
+outcomes hold no named allocation. The chunks and iterator-result
+wrappers are synthetic allocations outside the named allocation
+partition of LLP 0126 B1. LLP 0145
 B4 and LLP 0130 B4 apply the same statement to wrapper shape and
 wrapper identity. This LLP applies these statements as they stand. It
 adds no ruling and does not use R-087 for wrappers.
@@ -349,7 +359,11 @@ past `t`. Relations 1 and 2 and the outcome law would not change.
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#EventuallyCompletes
 
 Readers are local to the client. Under the producer and transport
-service of LLP 0156 B7, every row reaches the client in FIFO order. The
+service of LLP 0156 B7, every row reaches the client in FIFO order.
+`EventuallyCompletes` checks that all fixed model calls are issued and
+their tags are nonpending under the weak fairness in B9. A handle with
+no call has no obligation in that predicate. The model can reach
+completion while rows for an uncalled handle are still outstanding. The
 root model reads only installed handles. Each designated cell is filled
 by its own row. Each reserved surplus cell is resolved by the close
 loop of its own handle. A fast-path chunk is initialized when it is
@@ -362,7 +376,9 @@ controller and returns at once, and it does not discard the retained
 cells (LLP 0130 B5). So a factory call, demand, subscription or
 observation after EOF uses the retained array and the lemmas of B4.
 Calls on one handle from a listener of another handle are the
-cross-handle calls of LLP 0156 B6.
+cross-handle calls of LLP 0156 B6. The reentrant transfer must account
+for wakes returning to the interrupted fill or close loop. A callback
+that throws or never returns falls outside this successful service argument.
 
 ### B7: Completed agreement
 
@@ -370,7 +386,9 @@ Prose-only. Take an input of `MX` and two completed schedules with any
 job order, flush cut, byte partition, interleaving of rows with
 factory calls, `next()` calls and attachments, any reentrant demand of
 B4 and EOF at any time after complete receipt. By B1 item 5 the
-program makes the same calls in both schedules. The proposed comparison requires the B5 outcomes and designated identities to agree across the two runs. It also requires the proposed LLP 0156 B6 transfer for single-shot
+program has the same reader-local call ordinals in both schedules.
+The proposed comparison matches B5 outcomes and the alias partition by
+field, reader and ordinal. It also requires the proposed LLP 0156 B6 transfer for single-shot
 handles and the LLP 0156 B10 and LLP 0134 B8 transfers for the ordinary
 root, results and alias partition. The proposed comparison would align the two schedules on the certified observation of B5 if those correspondences are discharged. They can differ in relation 3 of B5 and
 in wrapper shape, which are outside that observation.
@@ -413,35 +431,76 @@ boundary reserves one pending cell, a reader at a reserved index takes
 that cell, and a call at the closed boundary takes a fast-path chunk
 that only its invocation owns.
 
-The main profile has an `X` with one item and readers with `3`, `3`
-and `1` calls, and an `x` with one item and `3` calls. The alt profile
-has an `X` with two items and readers with `1` and `4` calls, and an
-`x` with no item and `2` calls. The zero profile has an `X` with no
-item and readers with `0` and `2` calls, and an `x` with no item and
-no call. The checked properties are `Storage` and `SiteLaw` of B4,
-`SharedDesignated`, `SingleReaderNoRetainedRead`, `CursorAgrees` and
-`CompletedAgrees` of B5, and `EventuallyCompletes` of B6. Three
-witnesses in the main profile show that a call after the latch reads a
-surplus cell that another reader reserved, that two readers can share
-one surplus cell, and that two readers can get different sites for one
-surplus ordinal.
+All three configs use `SPECIFICATION Spec` and `CHECK_DEADLOCK FALSE`.
+RootWalk enqueues both starts and the root, Emit appends the next row
+of one handle, and Dispatch consumes the next queued row. Call can run
+after root dispatch while its reader has unissued calls. Factory
+acquisition is implicit. Each handle contributes its start, its item
+rows and one terminal row.
 
-Fault controls break one fact each: a reservation for every call
-instead of a shared boundary, a fast path that advances the cursor,
-the single-shot fast-path law applied to a lagging reader, a copy of a
-designated cell for each reader, a post-latch append for the
-single-shot reader, one cursor shared by the readers of `X`, a close
-loop that copies the terminal into the extras and one that leaves an
-extra pending.
+| Profile and config under `tree/l4/flight-wire` | f1 X items / calls per reader | f2 x items / calls | Projected rows | Max buffer length f1 / f2 | Generated / distinct states |
+| --- | --- | --- | --- | --- | --- |
+| main, `FlightRepeatableReaders.cfg` | 1 / `3, 3, 1` | 1 / 3 | 7 | 3 / 3 | 113157 / 37754 |
+| alt, `FlightRepeatableReaders.alt.cfg` | 2 / `1, 4` | 0 / 2 | 7 | 4 / 2 | 8503 / 3193 |
+| zero, `manual-configs/FlightRepeatableReaders.zero.cfg` | 0 / `0, 2` | 0 / 0 | 5 | 2 / 1 | 97 / 61 |
 
-The model omits IDs, debt, definitions, framing, flush cuts and
-pressure (covered by LLP 0156 B3–B5 and its `FlightMultiHandle`
-model), the ordinary part, the method call, initialization of models,
-listeners, subscriptions, wakes and reentrant calls, factory calls as
-steps (a reader with no calls yet is a new reader), EOF and the ledger
-flag. A pass shows only that the finite profiles satisfy the rules. It
-is not a Q60 bound, and its traces are not claimed concretely
-reachable.
+The zero profile has a reader with a zero call budget. B1, B12 and B16
+also propose cases with no factory readers. The zero config lists the
+six invariants of B4–B5 and the B6 property. Main and alt additionally
+list both B23 invariants. The state counts are for Everystate 0.4.7.
+
+| Checked property | Guard and observation |
+| --- | --- |
+| `Storage` | For each open handle, length is the maximum of its write index and its readers' cursors, and each cursor is the issued count. Once latched, the length equals the saved close length, at least `T`, the write index equals that length, and each cursor is capped there. |
+| `SiteLaw` | For every issued ordinal `k`, the selection is the handle's one-based cell `k`, or its own `Fast(reader, k)` after latch with `k > lenC` and `k > T`. |
+| `SharedDesignated` | Both readers of the same handle have issued `k ≤ T`. Their selected sites agree. |
+| `SingleReaderNoRetainedRead` | A handle has exactly one reader, at an ordinal marked late by Call. Only an invocation-owned fast site or an ordinal at most `T` is allowed. The guard applies to f2, with late surplus reachable in main and alt and no f2 calls in zero. |
+| `CursorAgrees` | Each issued ordinal reads `Pend` or its exact certificate tag. |
+| `CompletedAgrees` | Once all reader budgets are issued and no issued outcome is `Pend`, every issued call reads its exact certificate tag. |
+| `EventuallyCompletes` | Under Spec every execution eventually reaches that same completion predicate. |
+| `TerminalAtClose` | Once a reader has issued `T`, its selection is the designated terminal cell, pending while open and the return tag after that handle latches. |
+| `SurplusAtClose` | For every issued `k > T`, a fast site requires latch and `k > lenC` and reads done. The retained arm selects in-bounds cell `k`, pending before latch and done afterward. |
+
+SafetySpec consists of Init and stuttering-closed Next. Spec adds weak
+fairness of the combined Producer action, Dispatch and each reader's
+Call. Each nonstuttering Producer step consumes a finite part of the
+bounded program, so the combined fairness premise suffices here without
+separate fairness per handle. The `mixed-iterators` runner checks
+invariants under SafetySpec and liveness under Spec.
+
+For the main f1 witnesses both long readers can reach ordinal 3, its
+only surplus ordinal. Issue ordinal 3 before C on one reader to
+reserve cell 3, dispatch C, then issue ordinal 3 on the other reader
+to violate `NoLateRetainedRead` and `NoSharedSurplus`. Dispatch C
+before either ordinal 3 to give both readers fresh sites and violate
+`SurplusAlwaysShared`. Both pair predicates require distinct readers
+of the same handle and issued ordinals above `T` through 4. The shell
+launcher checks the three exclusions separately under main's Spec
+with its ordinary invariant and property lists removed.
+The `mixed-iterators` runner checks exclusions under SafetySpec and
+adds two on alt. Issue f1's fourth call before C to exceed `T = 3`
+and violate `NoXReservedSurplus`, or make it after C with length 3
+to violate `NoXFastSurplus`. Only the long f1 reader reaches that
+ordinal. These violations establish reachability in the abstract programs.
+
+The ten fault controls in
+[repeatable-readers.mutants.mjs](../tree/l4/flight-wire/repeatable-readers.mutants.mjs)
+target excess reservations, fast-path cursor advance, early fast-path
+selection, per-reader cell copies, a post-latch append, a shared
+cursor, a terminal copied into surplus cells, an unfilled reserved
+cell under liveness, removal of the terminal result, and an unfilled
+alternate surplus under safety. They require the named property's
+diagnostic in the selected main or alt profile.
+
+The observation map sends a physical start to a handle, a same-handle
+item or C to its ordinal tag, and a reader's no-argument call to its
+retained cell or invocation-owned fast key. Model cell `k` maps to
+JavaScript index `k - 1`. The finite state records tags and selection
+equality. It erases physical IDs beyond the two stream IDs, scalar
+writers, bytes, pending debt, ordinary siblings, method calls, actual
+factory acquisitions, initialization, attachments, wakes, pressure,
+EOF and the ledger flag. B23 checks the projection on fixed native
+traces.
 
 ### B10: Open cases
 
@@ -453,7 +512,7 @@ missing premise. The list is not complete.
   regular rows of other handles and of the ordinary part, and a bridge
   for the error path under the flag. Q64 stays the one counted FAIL
   for its exact input.
-- **Blob leaves in `X` outcomes.** Covered by
+- **Blob leaves in `X` outcomes.** The source proposals are in
   [LLP 0158](0158-flight-blob-leaves-mixed-root.explainer.md) for
   benign public Blob leaves beside at least one other iterator field,
   by its B12 for one `X` as the only root field, and by its B14 for
@@ -518,8 +577,19 @@ Prose-only.
   LLP 0133 B1 and B4 and the Blob steps of LLP 0159 B2–B9.
 - **Assumed.** The premises of LLP 0156 B11 and B12, the array bounds
   of B4, a call program that is fixed by the author (B1 item 5), and
-  service of each reader's demand, subscription and observation. They
-  restrict the argument, not Q62's legal schedules.
+  service of each reader's demand, subscription and observation. These
+  premises restrict the source argument. Q62 retains its own legal schedules.
+
+Each class inherits the B4 representation bounds and the B6 service
+premises for its admitted calls.
+
+| Rules | Additional premises | Proposed observation |
+| --- | --- | --- |
+| B1–B8 and B12 | Plain private iterable, isolated successful jobs, fixed factory and call counts, healthy FIFO transport, and the ledger premises for the flag-on profile | B5 values and named aliases by handle, reader and ordinal, with the applicable ordinary part |
+| B13–B16 | Development profiles, DX, restricted ordinary trees, no array return, and the stated reader and handle counts | B5 and the ordinary root. A zero-reader field contributes its handle with no call outcomes. |
+| B17 | B15 or B16 with the root family premises, including NL only in the stated Promise-bearing default-development class | B5 plus the admitted Blob, Promise, Date and registry-symbol observations. DS applies to Date-text byte claims. |
+| B18–B19 | Fresh valid outcome Dates in the specified placements, with a separate native Date at each authored slot. B19 also retains B17's root family premises. | Date kind and epoch for serviced outcome slots, with proposed aliases by handle, ordinal and slot path across readers. |
+| B20–B22 | The specified production bases, ordinary part and root Blob families, fresh valid outcome Dates, and the no-array-return premise | The applicable root observations plus the Date outcome map for serviced sites. A zero-reader field contributes no outcome sites. Ordinary Date aliases retain their ordinary-family map. |
 
 ### B12: Corollary for one `X` as the only root field
 
@@ -541,8 +611,9 @@ its argument with `k = 1`:
    the dedupe map are `R`, `I1` and the objects of the return tree of
    the handle. Each lookup of the handle misses or hits its own outline
    root. No argument uses a second key set.
-2. **B3.** `MX1` is in the mixed input `M` of LLP 0156 B10 with `k = 1`
-   and an empty ordinary part, with `I1` in place of the generator.
+2. **B3.** The single-shot counterpart of `MX1` is an input of `M` in
+   LLP 0156 B10 with `k = 1` and an empty ordinary part. The transfer
+   replaces its generator key with `I1`.
    LLP 0134 admits a root with only one iterator field, and LLP 0156
    B10 admits `k ≥ 1`. The induction of LLP 0156 B3 has one handle,
    so `s1 = 1` and the maximum ID is `1 + R1 + D1`. The stop unit, the
@@ -602,8 +673,8 @@ these restrictions:
    also to the method function of `I` (B1 item 6). Item 4 covers every
    job of both handles.
 
-`MXD` does not establish coverage for the default bundle of the pin. `MXD-P` is. A
-build with the repository patch is neither profile.
+`MXD` uses the conditional development profile. `MXD-P` uses the
+unpatched default bundle under its execution premises.
 
 **Server.**
 
@@ -619,8 +690,8 @@ build with the repository patch is neither profile.
    and reaches the async branch at
    `Source packages/react-server/src/ReactFlightServer.js:5185@f732f2ad70f3`
    before the development plain-object checks at lines 5213–5243. So
-   `I` makes no capture (LLP 0130 B12 server item 1). The generators
-   are never walked (B2). Let `P` count the authored record identities
+   `I` makes no capture (LLP 0130 B12 server item 1). The generator
+   returned by its method is never walked (B2). Let `P` count the authored record identities
    in `R`, in the ordinary part, in the model items of both handles and
    in every non-undefined return, as in LLP 0156 B27 server item 2. So
    there are at most `2P` captures, and `Δ = 2P × (4S + 7)`.
@@ -833,8 +904,9 @@ checks it.
    classes are separate claims below.
 
 The production base is `MX` of B1, whose item 5 admits any finite
-`ri ≥ 0`. `r = 0` is not in B14. B16 covers it. `MXR` and `MXR1` are
-not arguments for the default bundle of the pin. `MXR-P` and `MXR1-P` are.
+`ri ≥ 0`. B14 covers positive counts and B16 supplies the zero-reader
+proposal. `MXR` and `MXR1` use the conditional profile. Their `-P`
+classes use the unpatched default bundle under the same premises as B13.
 With `r = 2`, `MXR` is `MXD` and `MXR-P` is `MXD-P`.
 
 **Server.** The proposed transfer uses server items 1–8 of B13
@@ -948,10 +1020,11 @@ these restrictions:
 
 The production base is `MX` of B1. Its item 2 admits one or more `X`
 fields beside other fields, and its item 5 admits any finite `ri ≥ 0`.
-An `X` field with `ri = 0` is not in B15. B16 covers it. With `k = 2`
-and `x = 1`, `MXF` is `MXR` or `MXR1` and `MXF-P` is `MXR-P` or
-`MXR1-P` (B14). `MXF` does not establish coverage for the default bundle of the pin.
-`MXF-P` is. A build with the repository patch is neither profile.
+B15 requires positive reader counts. B16 covers the case with a
+zero-reader field. With `k = 2` and `x = 1`, B14 supplies the
+corresponding classes, according to the reader count and development
+profile. `MXF` uses the conditional profile. `MXF-P` uses the unpatched
+default bundle under its execution premises.
 
 **Server.** The open `k`-field transfer would extend server items 1–8
 of B13. The cases draw on the `k`-field explanation in LLP 0156 B27
@@ -1152,8 +1225,8 @@ of LLP 0156 B27 items 1–3, no alias, no array return, DX for every
 `MXF` and `MXZ` together are the inputs of B15 with each `ri ≥ 0`. The
 production base is `MX` of B1, whose item 5 admits `ri = 0`. One `X`
 as the only root field with no reader is `SXR0` and `SXR0-P` of
-LLP 0130 B15. `MXZ` does not establish coverage for the default bundle of the pin.
-`MXZ-P` is. A build with the repository patch is neither profile.
+LLP 0130 B15. `MXZ` uses the conditional development profile. `MXZ-P` uses the
+unpatched default bundle under its execution premises.
 
 **Server.** The proposed zero-reader correspondence reuses B15 server
 items 1–8 because the source steps do not read a reader count. Each `X` field with no reader still has its method call
@@ -1896,7 +1969,8 @@ or of a single-shot field, under these terms:
 
 1. **Placement.** Input item 1 of LLP 0156 B35 holds for each outcome
    Date. The Blob and Promise fields, the root Dates and the symbols
-   are those of `F`, and none is in an outcome (B17 input item 4).
+   are those of `F` and remain in the ordinary part (B17 input item
+   4). Outcome Dates are separate, fresh allocations.
 2. **One occurrence for each Date of the request.** LLP 0156 B36
    input item 2 holds, with each iterable `Ii` added to the objects
    from which an outcome Date is disjoint (B18 inputs). So each Date of
@@ -2080,7 +2154,7 @@ capture, timing row, DX or NL.
 
 **Production bases.**
 
-- **`MXE`.** An input of `MX` (B1) with no return `ri` that is an
+- **`MXE`.** An input of `MX` (B1) in which no generator returns an
   array. It has `k ≥ 2` iterator fields, of which `x ≥ 1` are `X`
   fields, each with a fixed finite number `ri ≥ 0` of readers and the
   call program of B1 item 5, and at least one other admitted field
@@ -2697,10 +2771,11 @@ shape and no ruling.
 
 ### B23: Q69 bound for terminal and surplus calls at dispatch boundaries
 
-In the two fixed profiles of B9, each designated terminal call
+In the main and alt profiles of B9, each issued designated terminal call
 selects the handle's terminal cell, shared across its readers. The cell
 is pending before dispatch of that handle's `C` and owns the return
-afterward. A surplus cell is pending before `C` and done with undefined
+afterward as an abstract return tag. A retained surplus cell is pending
+before `C` and done with undefined
 afterward. A fast result is done with undefined and has its own site,
 past the frozen buffer length. A lagging reader in main can select a
 surplus cell reserved by another reader. Alt has only one surplus
@@ -2710,16 +2785,26 @@ cross-reader sharing of that ordinal.
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#TerminalAtClose
 TLA tree/l4/flight-wire/FlightRepeatableReaders.tla#SurplusAtClose
 
+The native main fixture gives f1 item 11 and return 12, and f2 item 21
+and return 22. Alt gives f1 items 11 and 12 and return 13, and f2 bare
+C with an undefined return. The replay projects out scalar writers
+and observes whole-row dispatch. It checks retained, late and early
+programs in repeatable main, and retained and late programs in alt.
+It observes the selected JavaScript chunk and initialized result,
+including the surplus wrapper's own `value` membership. This replay
+corroborates the dispatch-boundary projection for those timings.
 The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
-give the exact native fixtures, source correspondence, checks and exclusions.
-Neither this rule nor the earlier abstract completion property checks
-initialization of every owed result. The fixed-program check is separate.
+records the schedules and exclusions.
 
 [LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-four-fixed-mixed-root-programs)
 checks the exact ten-call main program and the unchanged seven-call
 alternate program, with every designated attachment served. The main
 program includes two readers reaching the shared terminal and each
 requesting a surplus result, plus a third reader of the first item.
+The owed alternate orders the long reader before the short reader, as
+in B29. It assumes a healthy nonpressured writable and independent
+service of the passive attachments. Its observation includes finish,
+EOF, initialization and service, which are outside the B9 predicate.
 Other caller programs remain outside that check.
 
 ### B24: Two reader sites on the first repeatable yield
@@ -2731,13 +2816,16 @@ uses the second reader's call site, not another call on the first
 cursor. Both sites share a cell and observe the same result because
 the cursors read the one buffer
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
-The middle registration joins the same pending list or runs inline
-on the same initialized result. It does not add a second delivery
-of the first registration. The nested callback still runs before the
-first callback resumes. This is an order on one cell only.
+If the middle registration is made while the shared cell is pending,
+it joins that cell's listener list. Once the cell is initialized, a
+new registration runs inline. The designated callback itself makes one
+nested same-cell registration, which is served before the outer callback
+resumes. Each registration is served once. The observed order is local
+to that cell and follows the first callback, nested callback, return
+marker, middle callback, then final callback.
 
 A retained surplus ordinal can also be shared by the two main
-readers, but no callback at that ordinal is in the checked program.
+readers. This direct callback program registers only at the first yield.
 Post-close calls past the frozen buffer have independent chunks and
 results. The alternate exercises both surplus routes without a
 cross-reader surplus pair. The
@@ -2746,11 +2834,12 @@ separates logical keys from observed JS chunk and result identity.
 
 ### B25: Landmark slicing of the captured main word
 
-Prose-only here. LLP 0156 B43 also checks this main capture, with the
-repeatable start on field 1 and single-shot start on field 2. Unlike
-the projected reader model, the capture and landmark model retain
-both scalar writer rows before their respective C rows. This is a
-bound on the fixed successful word, not on reader scheduling.
+Prose-only transfer to LLP 0156 B43. The main capture has the repeatable
+start on field 1 and single-shot start on field 2. The capture and
+landmark model retain both scalar writer rows before their respective C
+rows. The archived repeatable fixture checks 68 bytes, 46 landmarks,
+1,035 edges and the all-cuts trace for that word. Reader scheduling
+falls outside this slicing bound.
 
 ### B26: Native adoption at repeatable reader sites
 
@@ -2774,7 +2863,8 @@ not an order between reactions on these sites.
 ### B27: Two native adoptions at competing or aliased sites
 
 Prose-only transfer of LLP 0156 B45 to the two exact B23 repeatable
-programs. The competing variant selects f1 and f2. The alias variant
+programs. The competing variant selects the first result of f1 and f2.
+The f2 result is an item in main and the bare terminal in alt. The alias variant
 selects A1 and B1 in main, and long-1 and short-1 in the alternate.
 The retained f1 chunk and its result object are shared, but the two
 native promises and their reaction obligations are distinct.
@@ -2782,17 +2872,28 @@ native promises and their reaction obligations are distinct.
 ### B28: Q69 attachment and callback bound for the repeatable site pairs
 
 Prose-only transfer of [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md)
-to this LLP's exact main and alternate programs. The Q69 proposal uses
-two passive registrations at any issued pair of sites, including the same
-site twice. The separately checked direct and native callback programs
-keep their original scope.
+to this LLP's exact ten-site main and seven-site alternate programs.
+The Q69 proposal uses exactly two passive top-level registrations at any
+issued pair of sites, including the same site twice. Each can be a direct
+listener or a native adoption. The direct listener performs the prescribed
+nested same-cell check and issues no demand. Passivity fixes the call
+program. The model explores assignment and service order, and the native
+replay samples the timings documented in LLP 0253.
 
 ### B29: Passive callbacks and render service under the serviced relay
 
 Prose-only transfer to [LLP 0275](0275-flight-serviced-alternate-callbacks.explainer.md)
-for the exact repeatable alternate. The bounded run checks the captured
-word and every proper call cut of LLP 0270, with one passive registration
-per site and an actual stable primary render in the same replay.
+for the exact repeatable alternate. The call order is long f1 (four),
+short f1 (one), then f2 (two). The bounded replay uses the root-prefix
+and suffix writes of LLP 0270 and seven proper call cuts, from zero
+through six calls before the suffix. For each cut one schedule attaches
+at prefix sites before the suffix and at remaining sites after stable
+commit. The other attaches at every site after commit. In both, the
+post-EOF continuation issues the remaining calls and submits the
+complete ordered list. The replay checks result identity, exactly one
+delivery per designation, and stable primary DOM in the same run.
+The model assumes weak fairness of the seven relay actions and its two
+attachment actions.
 
 ## Boundary contract
 
@@ -2854,13 +2955,11 @@ cases. The list is not complete.
 
 ## Invariants
 
-At the three abstract B9 profiles, `Storage`, `SiteLaw`,
-`SharedDesignated` and `CursorAgrees` check the buffer, cursor,
-site and outcome relations. The source extension would preserve
-the open buffer length (the maximum of the largest cursor and the
-write index), its fixed length of at least `t` after `C`, the site
-at cell `k - 1` or an invocation-owned fast-path chunk, ordinal
-outcomes, and sharing of designated cells. R-105 leaves wider
+The B9 table gives each configured invariant and property guard.
+Storage safety covers the open and closed length and cursor laws at
+abstract dispatch boundaries. Ordinal safety covers retained and fast
+site selection, sharing and outcome tags. B23 adds terminal and surplus
+checks on both sides of latch for main and alt. R-105 leaves wider
 reader and writer correspondence open.
 
 
@@ -2870,7 +2969,11 @@ reader and writer correspondence open.
 
 ## Rulings
 
-[R-105](../docs/support/rulings.md#r-105) records the checked repeatable-reader profiles. The general mixed-root and reader-count claims remain open.
+[R-105](../docs/support/rulings.md#r-105) records exact successful relay
+intersections under row 68. B9 supplies the separate abstract reader
+regressions, and B23 cites the dispatch-boundary ruling for its exact
+terminal and surplus fixtures. The general mixed-root and reader-count
+claims remain open.
 
 Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
