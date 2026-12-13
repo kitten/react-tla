@@ -19,12 +19,13 @@
 # witnesses of early and late terminal demand, and controls. Regressions
 # at fixed sizes, not the proof for every number of yields, and not
 # reachability in admitted runs.
-# Usage: check-flight-yield-induction.sh <new report dir>
+# Usage: pnpm flight yield-induction -- <new report dir>
 set -eu
+. "$(dirname -- "$0")/worker.sh"
 test "$#" = 1
 mkdir "$1"
 reports=$(cd "$1" && pwd)
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$flight_root
 dir=$root/tree/l4/flight-wire
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts

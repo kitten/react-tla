@@ -508,7 +508,7 @@ row moves the ordinals of the later cells. One more is checked against
 against the demand model (B12), and five more against the terminal
 cell (B13).
 
-[`scripts/check-flight-yield-induction.sh`](../scripts/check-flight-yield-induction.sh)
+[`scripts/flight/yield-induction.sh`](../scripts/flight/yield-induction.sh)
 runs every property of LLP 0143 and the block properties on two
 adjacent records, a record first, three records, wide and direct
 contents, direct owners, an accepting writable, generator calls and

@@ -1711,7 +1711,7 @@
     },
     {
       "id": "yield-induction",
-      "script": "check-flight-yield-induction.sh",
+      "script": "flight/yield-induction.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
