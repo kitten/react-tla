@@ -16,26 +16,33 @@ delegate, and ordered transaction application by the host.
 <a id="b1"></a>
 ### B1: Keep the newest eligible offer
 
-A committed revision can be offered after another commit has already
-offered its revision. An older offer cannot replace a newer pending
-offer or recreate a revision below the pulled base.
+Publication records a revision as eligible for an offer. The offers can
+arrive in a different order. When the model has a pending revision,
+`OfferedRevision` requires it to be a published revision above the pulled
+base and at least as new as every already offered revision above that
+base. The predicate is conditional on a nonzero pending revision.
 
 TLA tree/l4/fabric/FabricSurface.tla#OfferedRevision
 
 <a id="b2"></a>
 ### B2: Pull and apply in transaction order
 
-A pull consumes the newest pending offer and advances the diff base.
-The host takes pulled transactions in order. The mount can skip revisions
-that were coalesced before a pull, but its applied revision numbers increase.
+A pull takes the pending revision, advances the diff base and appends
+that revision to the host's transaction queue. The host applies the head
+of the queue. `OrderedMount` requires a strictly increasing applied log
+and a strictly increasing concatenation of that log and the queued
+revision numbers. Revisions coalesced before pull leave gaps in the log.
 
 TLA tree/l4/fabric/FabricSurface.tla#OrderedMount
 
 <a id="b3"></a>
 ### B3: A completed mount has its target snapshot
 
-Observe at completed transaction boundaries. The direct children
-match the target revision. Other work need not have been mounted yet.
+The host starts empty. At a completed mount its direct children match
+the snapshot indexed by the last mounted revision. Later pulled or
+published revisions can coexist with that host snapshot. The fixed
+caller separately checks that its next prescribed step is enabled
+at every nonterminal position and that its final host contains `caller`.
 
 TLA tree/l4/fabric/FabricSurface.tla#MountedSnapshot
 TLA tree/l4/fabric/FabricSurfaceCaller.tla#CallerSnapshot
@@ -49,8 +56,11 @@ transactions in order. Observation is at transaction completion.
 
 ## Sources
 
-COMMENTED. See the [Fabric source index](../docs/support/react-native-source-index.md)
+See the [Fabric source index](../docs/support/react-native-source-index.md)
 for ShadowTree.cpp, MountingCoordinator.cpp and the platform pull sites.
+The native coordinator builds a diff from its pulled base. The model
+records a target revision number and makes its snapshot assignment
+directly at mount.
 
 ## Invariants
 
@@ -58,11 +68,14 @@ INV-HOST and INV-ATOMIC apply at completed transaction boundaries. TLA tree/l4/f
 
 ## Model
 
-FabricSurface composes the publication and mounting relations in
-FabricSurfaceContract. A host mount is one projected transaction
-completion. It does not model individual platform mutations. The
-zero-budget caller supplies a fixed publication and mount word independently
-of the explorer.
+`FabricSurface` composes the publication, offer and ordered mount
+relations in `FabricSurfaceContract`. Individual host mutations and
+their diff algorithm are outside the state space. The fixed caller
+uses `PrepareChildren` directly with `MaxRevisions = 0` and
+`Tags = {"caller"}`, then publishes, offers, pulls and mounts.
+Enabledness of those steps permits the word. Both specifications
+allow stuttering without fairness, so eventual offer, pull and mount
+are outside their guarantees.
 
 ## Rulings
 
@@ -70,6 +83,54 @@ of the explorer.
 
 ## Verification and completion
 
-The profiles exercise intervening, stale and coalesced revision offers.
-The infinite stream of commits, concurrent layout, platform internals
-and the separately enabled React revision branch are beyond these checks.
+Run the two `FabricSurface` profiles in LLP 0301 and
+`pnpm check --workers 1 --only FabricSurfaceCaller`.
+In either ordinary profile, publish twice and offer revision 2 before 1.
+Offering 1 before the pull leaves 2 pending, and offering 1 after
+pulling 2 leaves the base at 2. Offering and pulling each revision in
+order before mounting gives two outstanding transactions and exercises
+application in order. Pulling a nonempty snapshot and mounting it gives
+a witness for the host check. The offer, order and snapshot predicates
+reject controls that accept a stale offer, apply the newest transaction
+first or retain stale host output. The caller controls impose the zero
+explorer budget on preparation or retain the old host.
+
+For the historical Fantom observation, use an isolated checkout of
+`6cf20f7a6fe35b0196c2732baf9827aca3a1f4f7`. Its launcher validates both
+source heads and its React Fabric build stamp. The historical React pin
+is `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current launcher
+requires the current `react.sha` and a matching Fabric build.
+
+In the historical checkout, install the lockfile, run `pnpm build:react`
+and then `sh scripts/build-fabric.sh`. In the current checkout the Fabric
+target is `pnpm build fabric`. In a disposable React Native checkout under
+`TMPDIR` at `react-native.sha`, prepare the native Fantom tester and
+JavaScript dependencies following the [Fantom build notes](../docs/support/fabric-replay.md).
+If the Hermes compiler placeholder needs resolution, install the
+historical version with
+`corepack yarn workspace react-native add hermes-compiler@260318099.0.9 --exact`.
+The replay executes JavaScript directly on the native tester. Build
+the JavaScript codegen with `corepack yarn --cwd packages/react-native-codegen build`
+and the tester with `corepack yarn workspace @react-native/fantom build`.
+If dependency installation edits tracked manifests or the lockfile,
+restore those files in the disposable checkout after installing and
+building. The launcher requires a clean tracked React Native tree.
+
+From the selected react-tla checkout, with `rn_source` set to that
+disposable React Native checkout, capture the launcher output:
+
+```sh
+pnpm exec node scripts/run-fabric-fantom.mjs "$rn_source" .react/source > fabric.log
+```
+
+To recheck a saved log from either launcher with the current model,
+run `pnpm exec node scripts/replay-fabric-trace.mjs fabric.log`.
+This requires all four JavaScript mode and policy combinations.
+
+The runner validates the observed completed mounts for two children,
+their reversal and an empty root, in both JavaScript modes and event
+policies. In the replay each publication is followed by one offer, one
+pull and one mount. Reordering, coalescing and an outstanding pulled
+queue are model cases. Platform diff correctness, layout, inter-mutation
+observations and the separate React revision branch require further
+evidence.
