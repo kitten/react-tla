@@ -17,9 +17,11 @@ effects or asynchronous callbacks.
 <a id="b1"></a>
 ### B1: Resolve ordinary request priority
 
-An explicit current update priority takes precedence. Otherwise use the
-current native event priority. In the fixed mapping, discrete, start and
-end give sync. Continuous gives continuous and idle gives idle.
+When the queue shrinks and the serviced input has a value payload and
+a present target, `PriorityUpdate` checks its ordinary request class.
+An explicit current update priority takes precedence over native event
+priority. In the fixed mapping, discrete, start and end give sync.
+Continuous gives continuous and idle gives idle.
 Unspecified gives continuous in an active gesture and default otherwise.
 In the checked legacy profile, end gives sync and continuous gives
 default. Start and unspecified give default in an active gesture and
@@ -30,20 +32,26 @@ TLA tree/l4/fabric/FabricEvents.tla#PriorityUpdate
 <a id="b2"></a>
 ### B2: Carry gesture state between events
 
-End clears the gesture for both mappings. Start sets it before payload
-validation in the fixed mapping and after the native pipe in the legacy
-mapping. A missing native payload therefore leaves a legacy start inactive
-unless it was already active. A payload that the binding later cancels can
-still change the gesture state.
+End clears the gesture for both mappings, including with a missing
+payload. Start sets it before payload validation in the fixed mapping.
+With a present native payload, a normally returning native pipe leaves
+a legacy start active even when the binding canceled the JS delivery.
+A missing native payload skips that pipe and leaves a legacy start's
+gesture bit unchanged. `GestureScope` checks the resulting bit.
 
 TLA tree/l4/fabric/FabricEvents.tla#GestureScope
 
 <a id="b3"></a>
 ### B3: Admit a resolved request to the lanes contract
 
-A serviced callback contributes the resolved class to the root's
-pending class set. The absence of a view callback contributes no
-class. After enqueue, service can request the class without the explorer budget.
+The lane caller enqueues a discrete event and an idle event, then
+services both in FIFO order with zero explorer budget. Both inputs
+have a value payload, a target and no explicit override. At each
+service step the caller checks that the pending set gains the resolved
+class. A conditional branch preserves the pending set for no request.
+The caller's scripted word always makes a request on service, so that
+branch has no witness in this profile. `ServiceAvailable` checks the
+enabledness of the entire four-step script before its final position.
 
 TLA tree/l4/fabric/FabricEventLaneCaller.tla#RequestAdmission
 TLA tree/l4/fabric/FabricEventLaneCaller.tla#ServiceAvailable
@@ -57,7 +65,7 @@ root selection or render.
 
 ## Sources
 
-COMMENTED. See the [Fabric source index](../docs/support/react-native-source-index.md)
+See the [Fabric source index](../docs/support/react-native-source-index.md)
 for EventQueueProcessor.cpp, ReactFiberConfigFabric.js and the ordinary
 update lane selection in ReactFiberWorkLoop.js.
 
@@ -67,10 +75,13 @@ No additional catalogue invariant.
 
 ## Model
 
-FabricEventContract provides the mapping and FabricEvents exercises a
-bounded input queue. FabricEventLaneCaller feeds the request to the lanes
-leaf with a fixed word at zero explorer budget. Only successful targeted view callbacks request an
-update in this profile.
+`FabricEventContract` defines the priority and gesture functions.
+`FabricEvents` supplies the bounded input alphabet. The lane caller
+uses the real `LaneSelection!Request` action with `Sync = "sync"`
+and deferred classes `continuous`, `default` and `idle`. The
+projection tracks classes in a pending set and ends before lane
+selection, batching or rendering. Stuttering is allowed and neither
+specification requires eventual service.
 
 ## Rulings
 
@@ -78,5 +89,28 @@ update in this profile.
 
 ## Verification and completion
 
-Check both feature-flag policies and use an explicit-priority mutant to
-test the override precedence.
+Run `pnpm check --workers 1 --only FabricEvents --only FabricEvents.alt --only FabricEventLaneCaller`.
+Both ordinary profiles accept at most two events. Each input varies
+among missing, canceled and value payloads, target present or absent,
+and no override or idle override. The fixed profile has all six
+categories. The legacy alternate has start, end, continuous and
+unspecified.
+
+Service a valid targeted start with idle override to exercise
+override precedence over sync in either profile. Service a start
+and an unspecified input to observe the active branch, or service a
+missing or canceled start followed by a valid unspecified input to
+distinguish the gesture effects. Service a start followed by a
+missing end to check clearing without an update. The finite controls
+shadow the override, lose a start, activate on a missing legacy start
+or drop or block lane admission.
+
+The [Fantom reproduction in LLP 0302](0302-fabric-mounting.explainer.md#verification-and-completion)
+observes a successful targeted start and unspecified input with no
+override, in both policies and JavaScript modes. It records the actual
+ordinary lanes as sync then continuous for the fixed policy and sync
+then default for legacy. The fixture also checks the native priority
+inside each callback and default after the work loop. The TLA replay
+compares request classes and ordering. Explicit overrides, lost
+targets, missing or canceled payloads and direct lane-caller admission
+are model evidence.

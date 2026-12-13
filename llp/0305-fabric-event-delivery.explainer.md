@@ -16,17 +16,25 @@ The profile is one surface and one ordinary listener per event.
 <a id="b1"></a>
 ### B1: Deliver ordinary events in queue order
 
-Service processes non-coalesced accepted events in FIFO order. The
-bound counts total accepted events, including ones that are canceled.
+Whenever the ordinary-event queue shrinks, `DispatchOrder` checks
+that the serviced input was its head and that the remainder is its
+tail. Service includes inputs that will be dropped before the view
+callback. The two-event bound counts all accepted events.
 
 TLA tree/l4/fabric/FabricEvents.tla#DispatchOrder
 
 <a id="b2"></a>
 ### B2: Scope the synchronous callback to a live target
 
-A canceled payload, a missing payload or a missing view target produces
-no update from the view callback. Native priority applies inside the
-synchronous callback. The binding restores default on normal return.
+A missing native payload skips the native pipe. A present payload
+that materializes as JS null returns early from the binding. A
+missing view target yields no view update in this projection.
+For a serviced input `DispatchWindow` checks that an update appears
+exactly when the payload is a value and the target is present, and
+that the resulting binding priority is default. The model represents
+normal return with one service step. In native source the temporary
+priority is set around the event-handler call, with the default
+assignment after the call returns.
 
 TLA tree/l4/fabric/FabricEvents.tla#DispatchWindow
 
@@ -44,9 +52,19 @@ TLA tree/l4/fabric/FabricEventQueue.tla#CoalesceAtNewestTarget
 <a id="b4"></a>
 ### B4: Detach the batch before delivering its callbacks
 
-A beat detaches the native queue. Inputs can arrive while that batch
-drains and enter the fresh queue. They cannot replace a detached event.
-The callbacks consume the detached batch in order.
+A beat moves the native queue into a detached batch. The model takes
+one batch at a time. `DrainDetachedBatch` checks that admission
+preserves the batch and delivery history, growth takes the queue and
+clears it, and shrinkage takes the tail and records the prior head ID.
+Inputs accepted during a drain enter the fresh queue and cannot
+replace the detached entries.
+
+The fixed caller accepts three unique inputs, `a/move`, `b/up`,
+and `a/move`, with successive IDs 1–3. It detaches, delivers ID 3,
+accepts a new `a/move` with ID 4, and delivers ID 2. The caller
+checks the first and final delivery prefixes and requires ID 4 to
+remain queued. Every prescribed nonterminal step is enabled at zero
+explorer budget with empty target and kind alphabets.
 
 TLA tree/l4/fabric/FabricEventQueue.tla#DrainDetachedBatch
 TLA tree/l4/fabric/FabricEventQueueCaller.tla#CallerIndependent
@@ -60,8 +78,12 @@ event emitter with a null handle.
 
 ## Sources
 
-COMMENTED. See the [Fabric source index](../docs/support/react-native-source-index.md)
-for EventQueueProcessor.cpp, UIManagerBinding.cpp and ReactFabricEventEmitter.js.
+See the [Fabric source index](../docs/support/react-native-source-index.md)
+for EventQueue.cpp, EventQueueProcessor.cpp, UIManagerBinding.cpp and
+ReactFabricEventEmitter.js. The native beat flushes state updates
+before detaching events. The queue model projects only the event
+batch, with deliveries represented as consumed event IDs. Processing
+a detached input does not itself imply a live view callback.
 
 ## Invariants
 
@@ -69,11 +91,15 @@ No additional catalogue invariant.
 
 ## Model
 
-FabricEventQueue models unique-event replacement and detachment.
-FabricEvents models one normally returning callback from the selected
-delivery word. The models do not compose coalescing with listener
-priority or model throwing and reentrant callbacks, multiple plugins
-and the responder system.
+`FabricQueueContract` defines replacement at the latest queued entry
+for the target. `FabricEventQueue` enumerates finite acceptance and
+detachment schedules. `FabricEvents` independently models ordinary
+FIFO service and the projected result of one normally returning
+callback per eligible event. Stuttering is allowed without fairness.
+The checks establish step safety and fixed-word enabledness. Eventual
+delivery, overlapping beats, throwing and reentrant callbacks,
+target-retention semantics, plugin routes and coalescing composed
+with listener priority require additional contracts.
 
 ## Rulings
 
@@ -82,4 +108,27 @@ and the responder system.
 
 ## Verification and completion
 
-Check FIFO and cancellation with guard-preserving controls.
+Run `pnpm check --workers 1 --only FabricEvents --only FabricEvents.alt --only FabricEventQueue --only FabricEventQueue.alt --only FabricEventQueueCaller`.
+The ordinary FIFO bounds are listed in LLP 0304. Enqueue two distinct
+events before service to exercise order, or service a canceled
+targeted event to exercise the callback gate. The LIFO, cancellation
+and binding-priority controls exercise those checks.
+
+The primary unique-event profile has targets `a` and `b`, kinds
+`move` and `up`, and at most three inputs. The alternate has target
+`a`, the same kinds and at most two inputs. Both vary the uniqueness
+bit on every input. In the primary, accept unique `a/move`, `b/up`,
+`a/move` before take to exercise replacement across a different
+target. Change the middle target to `a` to reach the kind barrier.
+A nonunique `a/move` in the middle exercises the uniqueness barrier.
+Either profile can accept two identical unique inputs before take
+to exercise replacement, or take between them to exercise detached
+batch isolation. The controls skip a barrier or replacement,
+mutate the detached batch or break the caller word.
+
+The [Fantom reproduction in LLP 0302](0302-fabric-mounting.explainer.md#verification-and-completion)
+checks callback IDs `[3, 2]` across targets and `[1, 2, 3]` for
+the same-target kind barrier. The reversed orders are negative
+replay controls. The runtime fixture enqueues the full input word
+before draining. It leaves the nonunique barrier and arrival during
+drain to the model.
