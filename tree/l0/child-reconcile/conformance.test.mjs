@@ -22,4 +22,21 @@ test('a complete commit prefix cannot stand in for the full requested sequence',
   const settled = trace.find(e => e.event === 'host:child-reconcile' && e.op === 'settled');
   expect(project(fixture, trace, 'release')).toHaveLength(fixture.steps.length);
   expect(() => project(fixture, trace.slice(0, settled.seq + 1), 'release')).toThrow();
+  expect(() => project(fixture, [...trace, {
+    ...settled, seq: trace.at(-1).seq + 1, op: 'end', payload: '1',
+  }], 'release')).toThrow(/outside a step window/);
+});
+
+test('a removed lifetime cannot reappear in a later observation', () => {
+  const description = ['a', 'A'];
+  const child = [[description, 1]];
+  const fixture = { steps: [[description], [], [description]].map(requested => ({ requested })) };
+  const trace = [
+    [['before', []], ['publish', child], ['start', 1], ['settled', child]],
+    [['before', child], ['end', 1], ['publish', []], ['settled', []]],
+    [['before', []], ['publish', child], ['start', 1], ['settled', child]],
+  ].flatMap((entries, step) => entries.map(([op, value]) =>
+    ({ event: 'host:child-reconcile', step, op, payload: JSON.stringify(value) })))
+    .map((entry, seq) => ({ ...entry, seq }));
+  expect(() => project(fixture, trace, 'release')).toThrow(/retired state lifetime/);
 });

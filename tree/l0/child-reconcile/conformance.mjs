@@ -59,11 +59,16 @@ export function project(fixture, trace, source) {
   assert.deepEqual(ends.map(e => e.step), steps);
   if (!grey) assert.ok(!trace.some(e => e.event.startsWith('react:')));
   let previous = [];
-  return fixture.steps.map(({ requested }, i) => {
+  const seenLifetimes = new Set();
+  let consumed = 0;
+  const samples = fixture.steps.map(({ requested }, i) => {
     const begin = begins[i];
     const end = ends[i];
+    assert.ok((i === 0 || ends[i - 1].seq < begin.seq) && begin.seq < end.seq,
+      'Expected disjoint step windows in request order');
     const window = trace.filter(e => e.seq > begin.seq && e.seq < end.seq);
     const host = events.filter(e => e.seq > begin.seq && e.seq < end.seq);
+    consumed += host.length + 2;
     assert.ok(host.every(e => e.step === i && ['publish', 'start', 'end'].includes(e.op)));
     assert.deepEqual(begin.value, previous);
     const publications = host.filter(e => e.op === 'publish');
@@ -72,6 +77,12 @@ export function project(fixture, trace, source) {
     assert.deepEqual(end.value, visible);
     const ended = host.filter(e => e.op === 'end').map(e => e.value);
     const began = host.filter(e => e.op === 'start').map(e => e.value);
+    const retained = new Set(previous.map(([, lifetime]) => lifetime));
+    for (const [, lifetime] of visible) {
+      assert.ok(retained.has(lifetime) || !seenLifetimes.has(lifetime),
+        'A retired state lifetime reappeared in the visible list');
+    }
+    for (const [, lifetime] of visible) seenLifetimes.add(lifetime);
     const sample = { before: previous, requested, visible, began, ended };
     previous = visible;
 
@@ -88,6 +99,8 @@ export function project(fixture, trace, source) {
     }
     return sample;
   });
+  assert.equal(consumed, events.length, 'Child observation outside a step window');
+  return samples;
 }
 
 export async function gradeChildReconcile(variant, fixture, mutatedBundle) {

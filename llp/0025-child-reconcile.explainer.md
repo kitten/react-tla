@@ -73,27 +73,31 @@ claim scheduling progress or check the L2 INV set.
 
 ## Model
 
-`ChildReconcile` explores one transaction per sampled initial sibling list.
-The algorithm configuration uses three keys, two kinds and length at
-most three. The separate contract alternate uses four keys, one kind
-and length at most four. The algorithm abstracts prefix and map lookup
-into one match per requested key and kind. It prunes unmatched children, then walks the new list from left
-to right, moving or inserting marked children before the next stationary
-sibling or at the end. Only the completed result is compared with the
-public contract. This is the mutation edit algorithm for this shape, not
-a claim that persistence applies that edit script.
+`ChildReconcile` explores one transaction per sampled initial sibling list
+and request. It abstracts prefix and map lookup into one match per requested
+key and kind. It prunes unmatched children, then walks the request from
+left to right, moving or inserting marked children before the next
+stationary sibling or at the end. The three refinement checks apply the
+public predicates to the published host list and its lifetime notices.
+This model describes the mutation path. Persistence is checked against
+the same completed observation relation.
 
 A caller supplies a previous visible list, requested descriptions, the
 completed visible list, and lists of lifetimes begun and ended. Each
-description is a pair of key and component kind. Each visible entry pairs
-a description with an opaque identity for one state lifetime, not a host
-instance. The caller supplies the prior observation when composing requests.
-Lifetime identities denote occurrences, not recyclable keys. `Allows`
-checks the observation and `Offer` also records it. Neither consults
-`Keys`, `Kinds` or `MaxChildren`. The primary explorer uses three keys
-and two kinds, and the alternate exercises four siblings. Both enumerate
-all before/request pairs for a single observation. Replay passes
-empty alphabets and a zero explorer size while offering real lists.
+description pairs a key and component kind. Each visible entry pairs a
+description with an opaque identity for one state lifetime. When composing
+requests, carry the last visible list forward and allocate fresh lifetime
+names across the history, including after removal and reinsertion.
+`Allows` checks one observation, and `Offer` also records it. The L2
+reconciler supplies the before and after frames and applies `Allows`
+at publication.
+
+The contract profiles generate observations for every sampled before/request
+pair. Both the algorithm and primary contract sample keys `{"a", "b", "c"}`,
+kinds `{"A", "B"}` and maximum length three. The alternate contract uses
+keys `{"a", "b", "c", "d"}`, kind `{"A"}` and maximum length four (R-127).
+Replay offers each observed list at zero explorer size and with empty
+key and kind alphabets.
 
 ## Rulings
 
@@ -105,7 +109,9 @@ Q48 keeps the finite explorer settings out of caller actions.
 Five multi-update fixtures exercise insertion at each position, rotations
 and reversals, deletion and reintroduction, type replacement, and a mixed
 edit. They observe state lifetime tokens, setup and cleanup, and exactly
-one publication per request. Both renderer modes and both host modes use
+one publication per request. Replay checks that every leaf observation
+belongs to a request and that retired lifetime tokens stay retired
+throughout the fixture. Both renderer modes and both host modes use
 the same public replay. The pinned grey-box runs additionally compare old
 positions and placement decisions to the model and distinguish the
 untracked first mount from tracked updates. The release uses no internal
