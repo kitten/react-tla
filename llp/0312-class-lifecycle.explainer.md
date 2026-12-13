@@ -24,16 +24,29 @@ use this order.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#PreparedState
 
+`PreparedState` compares the prepared props and the two modeled fields
+with a recomputation from the previous state. Both sides use
+`ApplyAt` from `ClassPayload`. The props update after a derived mount uses
+an append with the incoming step and changes the derived field.
+
 ### B2: Keep the instance update and rendering decision distinct
 
 Force and a changed observed context permit rendering even when a
 custom update decision is false. A false decision can keep the host
 output while next props and state become the basis of further work.
 The pure decision compares the projected props and state. A
-no-change shortcut may skip the custom decision when the update
-leaves props, state and observed context unchanged.
+no-change shortcut in React may skip derivation and the custom
+decision when the queue leaves state identity intact, props identity
+and context are unchanged, and force is absent.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#RenderDecision
+
+The model checks render counts for mount, force, changed context,
+denial and the projected pure case. It abstracts the early shortcut
+into `Affected` and the chosen commands. It has no observation of
+the custom decision being called. Force bypasses it in the source
+and fixture. The context fixture checks the rendered result after
+veto.
 
 ### B3: Snapshot the old publication and run callbacks in layout
 
@@ -46,14 +59,31 @@ publishes the instance state and services its callback.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#EffectOrder
 
+`EffectOrder` compares event positions where both events occur,
+forbids early publish and callback events, and requires one callback
+after layout for an active command owing one. When one snapshot and
+one didUpdate occur, it compares the latter's data with the recorded
+snapshot followed by the host. The snapshot's old props, state and
+host content comes from `Seal` and the replay assertions. For
+example, replacing the snapshot contents everywhere with a constant
+still passed the lifecycle explorer and fixed caller.
+
 ### B4: Publish the visible result through the shared commit contracts
 
 Preparation and pre-mutation snapshot keep the visible host
 unchanged. The mutation publishes the whole selected host projection
-and next instance state. The fixed class lifetime uses one keyed
-child in the reconciler's public frame.
+and advances the model's published instance record. The fixed class
+lifetime uses one keyed child in the reconciler's public frame.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#AtomicHost
+
+The predicate relates the host to the commit screen, equates the
+publication IDs, and checks the mounted bit against the presence of
+the visible child. Before mutation it compares the published instance
+record with the previous record. React also writes the live instance
+fields during render work. The modeled boundary concerns the
+publication record and the host observation, with a separate instance
+update even when the host is unchanged.
 
 ### B5: Keep a request from render or layout for a later attempt
 
@@ -65,6 +95,13 @@ fixture.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#FollowUp
 
+The predicate checks the pending origin and local `ENABLED Follow`
+when idle. `Offer` requires the pending follow-up to be offered before
+another ordinary command. Discard of that attempt restores the origin.
+`Tick` additionally needs a remaining attempt to admit the next
+follow-up. Service or publication of that request depends on the
+schedule.
+
 ### B6: Order the legacy class phases
 
 A legacy mount runs willMount before render. A props update runs
@@ -75,12 +112,23 @@ inside those legacy methods.
 
 TLA tree/l1/class-lifecycle/ClassLifecycle.tla#LegacyCallbacks
 
+The predicate requires a legacy mount event and forbids all three
+legacy events when derived or modern mode is selected. The
+legacy props command produces willReceiveProps and willUpdate in order,
+and the replay checks both occur. Deleting both update hooks from
+the model still passed the primary invariants, whose ordering
+clauses allow missing events. React's suppression also applies to a
+class with getSnapshotBeforeUpdate and without derivation. The
+modeled suppression fixture enables both.
+
 ### B7: Run a caller-owned mount, bailout and force sequence
 
 The zero-budget caller mounts, commits a vetoed state change and
 forces an update with the resulting state. It preserves the first
 host value at the bailout, then observes the next snapshot and layout
-order at the forced publication.
+order at the forced publication. Positions 8 and 12 check the bailout
+state, host and callback followed by the forced host and event kinds.
+`CallerProgress` checks that each prescribed next action is enabled.
 
 TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerProgress
 TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerObserves
@@ -96,7 +144,7 @@ TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerObserves
 
 ## Invariants
 
-- INV-ATOMIC checks the published host view and class frame. TLA tree/l1/class-lifecycle/ClassLifecycle.tla#AtomicHost
+- INV-ATOMIC checks host and publication IDs, mount presence and the published instance record. TLA tree/l1/class-lifecycle/ClassLifecycle.tla#AtomicHost
 - INV-EFFECTS checks before-mutation, layout and callback order. TLA tree/l1/class-lifecycle/ClassLifecycle.tla#EffectOrder
 
 ## Model
@@ -113,6 +161,42 @@ R-131 records the checked profiles and boundaries.
 
 ## Verification and completion
 
-Run the main and alternate configurations, imported caller and
-isolated mutants. Replay public observations at the pin and the
-published release for the supported client host modes.
+Run `pnpm check --only ClassLifecycle --only ClassLifecycle.alt --only ClassLifecycleCaller`.
+The main profile permits three offers and the alternate two, counting
+discarded attempts. Both can mount a derived class, then separately
+reach the props append, deny, force, callback origin, pre-mutation
+snapshot and unmount guards. Both admit a legacy mount and the guarded
+render-created follow-up (render mount followed by `Follow`).
+Only the main profile admits the context, pure, guarded legacy and
+legacy props commands. Reach those with a modern derived mount then
+context, a render-fixture mount and its follow-up then pure, a
+guarded legacy mount, and a legacy mount then legacy props respectively.
+The pure command supplies the existing props and state fields and
+exercises an equal projection. A callback-created request is marked
+pending in both profiles, but the main profile has room for its later
+offer after mount and callback. The twelve-step caller uses zero
+budget and an empty exploration alphabet. Deadlock checking is off
+and all three specifications permit stuttering without a fairness
+premise.
+
+After `pnpm build react`, run
+`NODE_ENV=development pnpm exec node tree/l2/class-reconciler/conformance.mjs lifecycle main development mutation`.
+Repeat with the desired source (`main` or `release`), matching
+`NODE_ENV` and mode, and mutation or persistence host. The six words
+require complete trace matches through explicit actions, which use
+zero budget and bypass `Tick`. Acceptance means reaching the
+deliberately false end condition. The modified snapshot observation
+is rejected. The [current-pin](../conformance/reports/grey-box-bd1b10d8245d-development.json)
+and [release](../conformance/reports/black-box-19.3.1-development.json)
+reports pass in both modes and hosts. The cited source revision has
+separate [archived results](../conformance/reports/grey-box-f732f2ad70f3-development.json).
+
+For a library consuming these lifecycles, the checked caller and
+replayed traces support the recorded publication and callback
+observations for one visible lifetime. StrictMode replay, hidden
+subtrees, lifecycle exceptions and mixed-eligibility rebase with
+changing props need additional contracts. A rewrite proof would have
+to preserve required event occurrence and snapshot provenance as well
+as order, and establish the same enabled follow-up steps under the
+caller's schedule. The lifecycle model and queue model do not prove
+that combined behavior.
