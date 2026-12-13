@@ -19,13 +19,13 @@ function tla(value) {
   return `[${Object.entries(value).map(([key, entry]) => `${key} |-> ${tla(entry)}`).join(', ')}]`;
 }
 
-function check(base, rows) {
+function check(base, rows, directory = scratch) {
   const name = base + 'Trace';
-  const file = join(scratch, 'LibraryReplay.tla');
-  const config = join(scratch, 'LibraryReplay.cfg');
+  const file = join(directory, 'LibraryReplay.tla');
+  const config = join(directory, 'LibraryReplay.cfg');
   writeFileSync(file, `---- MODULE LibraryReplay ----\nEXTENDS ${name}\nWitness == ${tla(rows)}\n====\n`);
   writeFileSync(config, readFileSync(join(library, name + '.trace.cfg')));
-  return checkModule(file, config, scratch, 1, moduleLibraries(tree, modules, file));
+  return checkModule(file, config, directory, 1, moduleLibraries(tree, modules, file));
 }
 
 const plans = [
@@ -44,7 +44,10 @@ const plans = [
       rows.splice(index + 1, 1);
     },
     'navigation before mount': rows => {
-      rows.unshift({ kind: 'navigate', route: 2 });
+      rows.splice(0, rows.length,
+        { kind: 'navigate', route: 2 },
+        { kind: 'settle', route: 2 },
+        { kind: 'frame', screen: { view: 'content', route: 2, value: 12, pending: false } });
     },
   }],
 ];
@@ -72,6 +75,17 @@ try {
       assert.equal(failed.status, 12, failed.output);
       assert.ok(failed.output.includes(`Invariant ${invariant} is violated`), failed.output);
       console.log(`PASS ${base} rejects ${description}`);
+      if (description === 'navigation before mount') {
+        const mutant = mkdtempSync(join(scratch, 'early-navigation-'));
+        const source = readFileSync(join(library, 'CacheRouter.tla'), 'utf8');
+        const guard = 'Navigate(route) ==\n  /\\ screen.view = "content"';
+        assert.equal(source.split(guard).length, 2);
+        writeFileSync(join(mutant, 'CacheRouter.tla'), source.replace(guard, 'Navigate(route) =='));
+        writeFileSync(join(mutant, 'CacheRouterTrace.tla'), readFileSync(join(library, 'CacheRouterTrace.tla')));
+        const accepted = check(base, altered, mutant);
+        assert.equal(accepted.status, 0, accepted.output);
+        console.log('PASS premature reveal is reachable with the navigation guard removed');
+      }
     }
   }
 } finally {

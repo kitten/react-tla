@@ -47,8 +47,7 @@ Present(view) ==
       before == PublicFrame(screen)
       started == IF wanted = screen.route THEN {} ELSE {wanted}
       shown == IF view.pending THEN started ELSE {}
-  IN /\ (screen.view = "empty" => complete)
-     /\ Frames!Allows(before, presentation, "transition", complete)
+  IN /\ Frames!Allows(before, presentation, "transition", complete)
      /\ (view.pending => started # {})
      /\ Transition!Pending(started, IF complete THEN {} ELSE started, shown)
      /\ IF view.view = "content"

@@ -2246,8 +2246,9 @@ candidate could navigate to route 2 before publishing any page, receive
 that result, and reveal route 2 as its first frame. In the pinned replay
 the app first reveals cached route 1 and exposes navigation during
 layout. The model now admits navigation after that first content
-publication and requires that its first publication complete the initial
-page. The replay rejects a navigation inserted before the mount frame.
+publication. The negative word navigates to route 2, settles it and
+reveals route 2 as the first frame. It is rejected with the guard and
+accepted by a scratch mutant removing only that guard.
 
 ## R-165
 
