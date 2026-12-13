@@ -155,12 +155,10 @@ profiles above.
 ## Verification and completion
 
 Use the lock-matched offline artifacts for the React pin above and
-Everystate 0.4.7. At evidence commit `7f3295c9`, use
-`pnpm exec sh scripts/check-flight-blob-render.sh` with the same
-arguments as the dispatcher case. The replay path is the same.
+Everystate 0.4.7. Run both commands from evidence commit `7f3295c9`.
 
 ```sh
-pnpm flight blob-render -- <offline-worktree> <new-model-report-dir>
+pnpm exec sh scripts/check-flight-blob-render.sh <offline-worktree> <new-model-report-dir>
 NODE_ENV=production pnpm exec node docs/support/flight-blob-render/replay.mjs \
   <offline-worktree> <new-replay-report-dir>
 ```

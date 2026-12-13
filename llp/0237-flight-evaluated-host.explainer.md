@@ -151,21 +151,17 @@ history are outside the slice.
 
 ## Verification and completion
 
-Use Everystate 0.4.7 and React artifacts stamped
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. In the checkout with the Flight dispatcher:
+At evidence commit `3986886a`, use Everystate 0.4.7 and a
+`.react` directory stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Set `artifacts` to the path to that directory.
 
 ```sh
 model=l4/flight-wire/FlightEvaluatedHost
 pnpm --config.verify-deps-before-run=false --offline check \
   --only "$model.cfg" --only "$model.alt.cfg" --jobs 4 --workers 1
-pnpm flight evaluated-host-witnesses
-pnpm flight evaluated-host --mode production -- <pinned-.react>
+pnpm exec node scripts/check-flight-evaluated-host-witnesses.mjs
+NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host.mjs "$artifacts"
 ```
-
-At evidence commit `3986886a`, use the same focused model command.
-Run `pnpm exec node scripts/check-flight-evaluated-host-witnesses.mjs`
-and `NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host.mjs "$artifacts"`,
-where `artifacts` is the stamped `.react` directory.
 
 Everystate 0.4.7 exhausted safety and separate liveness, each with
 20,205 generated states, 306 distinct states, depth 11 and no states

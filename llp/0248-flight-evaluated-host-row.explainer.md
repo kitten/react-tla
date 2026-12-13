@@ -299,8 +299,9 @@ excludes history-retaining renderers from final-tree equality.
 
 ## Verification and completion
 
-With lock-matched dependencies, prebuilt pinned bundles and
-Everystate 0.4.7. The bundle stamp is the React pin in LLP 0237.
+At evidence commit `ebbb815c`, use the lock-matched dependencies,
+Everystate 0.4.7 and the stamped `.react` directory from LLP 0237.
+Set `artifacts` and `everystate` to their absolute paths.
 
 ```sh
 sync=l4/flight-wire/FlightEvaluatedHost
@@ -308,17 +309,10 @@ picture=l4/flight-wire/FlightPictureLazy
 pnpm --config.verify-deps-before-run=false --offline check \
   --only "$sync.cfg" --only "$sync.alt.cfg" \
   --only "$picture.cfg" --only "$picture.alt.cfg" --jobs 4 --workers 1
-pnpm flight evaluated-host-witnesses
-pnpm --config.verify-deps-before-run=false --offline flight evaluated-host --mode production -- <stamped-.react-dir>
-pnpm --config.verify-deps-before-run=false --offline flight evaluated-host-boundary --mode production -- <stamped-.react-dir> <everystate>
+pnpm exec node scripts/check-flight-evaluated-host-witnesses.mjs
+NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host.mjs "$artifacts"
+NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs "$artifacts" "$everystate"
 ```
-
-At evidence commit `ebbb815c`, use the same model selection.
-Run the witness and replay commands through `pnpm exec node` using
-`scripts/check-flight-evaluated-host-witnesses.mjs`,
-`scripts/check-flight-evaluated-host.mjs` and
-`scripts/check-flight-evaluated-host-boundary.mjs` respectively.
-Set `NODE_ENV=production` for both React replays.
 
 The picture checker exercises separate safety and liveness configs.
 Named controls detach the child target, deliver on the outline LF,
@@ -335,22 +329,18 @@ reached. The boundary replay passed 16 mounts. Six captured picture
 traces conformed and all three edited trace controls were rejected.
 The LLP reference and pairing checks passed.
 
-For the bridge:
+Run the bridge checks at evidence commit `94582d7c` with the same
+artifact and checker paths.
 
 ```sh
 bridge=l4/flight-wire/FlightEvaluatedHostBridge
 pnpm --config.verify-deps-before-run=false --offline check \
   --only "$bridge.cfg" --only "$bridge.alt.cfg" --jobs 4 --workers 1
-pnpm flight evaluated-host-boundary --mode production -- \
-  <stamped-.react-dir> <everystate> --public
-pnpm flight evaluated-host-boundary --mode production -- \
-  <stamped-.react-dir> <everystate> --bridge
+NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs \
+  "$artifacts" "$everystate" --public
+NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs \
+  "$artifacts" "$everystate" --bridge
 ```
-
-At bridge evidence commit `94582d7c`, use the same focused model
-selection. Run
-`NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs`
-with the same artifact and checker paths, once per mode flag.
 
 The shared checker discovers the named controls from
 `evaluated-host-bridge.mutants.mjs`. They perturb context capture,
