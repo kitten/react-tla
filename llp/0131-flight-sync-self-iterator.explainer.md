@@ -347,11 +347,14 @@ React pin and static LLP reference and pairing checks. See the
 for the remaining producer, decoder and renderer obligations.
 
 
-For B6, run the baseline and targeted controls with:
+The B6 counts and public Node traces are archived evidence at
+React `f732f2ad70f3`. Use the repository tree at `d5a96215^`,
+before the pin refresh. From that tree, run the original launchers
+with a new report directory and the matching stamped React artifacts:
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight sync-iterable -- <new-report-directory>
-pnpm --config.verify-deps-before-run=false --offline flight sync-iterable-source --mode production -- <pinned-.react-directory>
+pnpm exec node scripts/check-flight-sync-iterable.mjs "$report_dir"
+NODE_ENV=production pnpm exec node scripts/check-flight-sync-iterable-source.mjs "$react_artifacts"
 ```
 
 Everystate 0.4.7 generated 28,283 states, with 986 distinct and none

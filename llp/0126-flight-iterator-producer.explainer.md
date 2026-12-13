@@ -1080,8 +1080,8 @@ other limits of B8 and B9 stay.
 ### B12: Finite production word and demand profiles
 
 For the two concrete words in the [B12 Q69 bound](../docs/support/flight-single-shot-bound.md),
-the client receives exactly the authored frame prefix at each byte
-callback. The empty text row completes at the next byte, including
+the parser projection at each slice callback contains exactly the
+authored frames whose dispatch boundaries the slice has reached. The empty text row completes at the next byte, including
 when its comma ends a slice.
 TLA tree/l4/flight-wire/FlightSingleShot.tla#FramePrefix.
 
@@ -1131,6 +1131,8 @@ TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#Order.
 
 Under weak service fairness for the modeled host and program steps,
 including both native jobs, all these callbacks are owed and delivered.
+`OwedCallbacks` requires completion of the focused listener program.
+It leaves EOF and the full demand vector to the separate B12 check.
 TLA tree/l4/flight-wire/FlightIteratorCallbacks.tla#OwedCallbacks.
 This is a bounded attachment/callback check, not a new result about
 terminal routing, surplus settlement, parsing, or renderer behaviour.
@@ -1162,8 +1164,10 @@ run. This projection does not recheck transport liveness or settlement
 at unobserved sites.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#CompletedCallbacks.
 
-Negative reachability controls distinguish a pending list after the
-writer from an unattached recipe after C and before EOF.
+The standalone controls enable the writer and deferred witness
+guards separately. The expected counterexamples reach a pending list
+after the writer and an unattached recipe after C and before EOF.
+The ordinary profile disables both guards.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoWriterPendingList.
 TLA tree/l4/flight-wire/FlightReturnCallbacks.tla#NoDeferredRecipe.
 See the [bounded evidence](../docs/support/flight-return-callback-evidence.md).
@@ -1193,8 +1197,9 @@ Under the projected weak fairness of B14, EOF, all five calls and
 every selected callback complete. This does not recheck transport
 liveness or unobserved sites' settlement.
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldCompleted.
-The witnesses distinguish a pending list after the writer from a
-reserved but unread recipe after C and before EOF.
+The standalone writer and deferred controls reach a pending list
+after the writer and a reserved, unread recipe after C and before EOF.
+The ordinary profile disables both witness guards.
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldWriterWitness.
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldDeferredWitness.
 See the [bounded evidence](../docs/support/flight-text-yield-return-callback-evidence.md).
@@ -1271,7 +1276,24 @@ Seal that archive, the scoped pinned React source and the check logs.
 The LLP 0126 evidence manifest preceding B9 was verified separately
 and is not bundled with B9. Its SHA256SUMS digest is
 `41f311c7ee8782f79bfcdf0fac6caed39528e84551de9dc6fee298efa06e1662`.
-No runtime or wire probes, builds, models or gates are part of this
-proof. B10 and B11 are sealed in the same way, with the scoped pinned
-source read from committed blobs. B12 has separate finite checks and
-native replay, with commands and verdicts in its bound.
+B1–B11 use the scoped source from committed blobs. For B12–B15,
+run the finite model suites with separate new report directories:
+
+```sh
+pnpm flight single-shot -- "$single_report"
+pnpm flight iterator-callbacks -- "$callback_report"
+pnpm flight iterator-callbacks -- --returns "$return_report"
+pnpm flight iterator-callbacks -- --text-yield-returns "$text_return_report"
+```
+
+The native production traces for those bounds use archived React
+`f732f2ad70f3` and its instrumented Flight artifacts. From the
+pre-refresh repository tree at `d5a96215^`, run the original source
+launchers with those artifacts and new report directories:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-single-shot-source.mjs "$react_artifacts" "$single_trace"
+NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs "$react_artifacts" "$callback_trace"
+NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs --returns "$react_artifacts" "$return_trace"
+NODE_ENV=production pnpm exec node scripts/check-flight-iterator-callbacks-source.mjs --text-yield-returns "$react_artifacts" "$text_return_trace"
+```
