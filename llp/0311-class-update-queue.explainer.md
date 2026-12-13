@@ -26,6 +26,13 @@ ordered fold of acknowledged and newly eligible requests.
 
 TLA tree/l0/class-queue/ClassQueue.tla#CandidateMatches
 
+`CandidateMatches` compares the ready candidate's state with a fold
+over entries below its cutoff that are acknowledged or eligible for
+the selected classes. Preservation on discard comes from the
+`Discard` action, which clears only the candidate. The predicate
+compares state results and leaves submission and publication
+enabledness to the action guards.
+
 ### B2: Carry force requests without a state write
 
 An applied force request sets the force flag for that attempt and
@@ -34,6 +41,10 @@ suffix still sets the flag when it is read again. A skipped force
 request has no effect on the current attempt.
 
 TLA tree/l0/class-queue/ClassQueue.tla#ForceMatches
+
+The check counts selected force requests in the scanned suffix. A
+force request already absorbed into the saved base is outside that
+suffix and contributes no flag.
 
 ### B3: Retire callbacks at the commit that selects their requests
 
@@ -46,16 +57,27 @@ once, even if the render decision is a bailout.
 TLA tree/l0/class-queue/ClassQueue.tla#CallbackPlan
 TLA tree/l0/class-queue/ClassQueue.tla#CallbackDelivery
 
+`CallbackPlan` checks the exact sequence of selected, unacknowledged
+callback IDs in the ready candidate. `Publish` copies that sequence
+to layout and `Layout` appends it to the delivered log.
+`CallbackDelivery` checks uniqueness and set equality on
+`delivered \o layout`. This leaves intra-batch delivery order to the
+actions and exact replay observations. The queue leaf has no render
+decision. LLP 0312 checks the bailout case.
+
 ### B4: Publish the merged or replaced state at commit
 
-An object payload merges its own fields. A function payload consumes
+An object payload merges its own enumerable fields. A function payload consumes
 the accumulating state and next props, with the same merge rule. A
 nullish partial result preserves state. An internal replacement payload
 supplies the whole next state. An internal replacement function receives
-the same accumulating state and props as a merge function. The example alphabet checks an object
-field, a functional append with stable props, replacement, a nullish
-result and a force request. Publication retains the common queue
-contract's ordered result. Prepare and discard leave it intact.
+the same accumulating state and props as a merge function. `PayloadSemantics`
+checks fields and domains over three explicit input states, including one
+without an `x` field. It uses the configured arguments, keys and kinds.
+`PublicationMatches` compares the published value with the fold over all
+acknowledged requests. Prepare and discard preserve that value by their
+action definitions. Both folds use the same `ApplyAt`. The field and
+domain check supplies the separate payload expectations.
 
 TLA tree/l0/class-queue/ClassQueue.tla#PublicationMatches
 TLA tree/l0/class-queue/ClassQueue.tla#PayloadSemantics
@@ -65,7 +87,10 @@ TLA tree/l0/class-queue/ClassQueue.tla#PayloadSemantics
 The fixed caller submits a deferred functional update and a
 synchronous merge, discards an attempt, publishes the synchronous
 selection, and replays both through completion. It checks intermediate
-state and callback order with the explorer budget at zero.
+state and callback order at positions 7 and 10 with the explorer
+budget at zero. `CallerProgress` checks `ENABLED Advance` at every
+nonterminal position. The word can complete, and the specification
+also admits indefinite stuttering.
 
 TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerProgress
 TLA tree/l0/class-queue/ClassQueueCaller.tla#CallerObservesRebase
@@ -77,7 +102,9 @@ updater on the lane being processed. The scan reads that pending entry
 before publishing. This differs from scheduling from the component's
 render method after its queue processing. Development warns about the
 side effect. The model covers this one guarded same-instance submission
-under its pinned schedule.
+under its fixture schedule. `JoinedScan` checks an expanded cutoff,
+the joined merge's `y` value and inclusion of its callback ID in
+the candidate. Publication of that candidate uses the ordinary path.
 
 TLA tree/l0/class-queue/ClassQueue.tla#JoinedScan
 
@@ -94,7 +121,7 @@ TLA tree/l0/class-queue/ClassQueue.tla#JoinedScan
 
 ## Invariants
 
-- INV-UPDATES and INV-RESUME are checked at candidate construction with unchanged outstanding requests across discard. TLA tree/l0/class-queue/ClassQueue.tla#CandidateMatches
+- INV-UPDATES and INV-RESUME compare each ready candidate with the selected fold, including candidates prepared after discard. TLA tree/l0/class-queue/ClassQueue.tla#CandidateMatches
 - INV-ATOMIC applies to the publication of the class state. TLA tree/l0/class-queue/ClassQueue.tla#PublicationMatches
 - INV-EFFECTS applies to the partition of owed and delivered callbacks. TLA tree/l0/class-queue/ClassQueue.tla#CallbackDelivery
 
@@ -102,10 +129,20 @@ TLA tree/l0/class-queue/ClassQueue.tla#JoinedScan
 
 `ClassPayload` defines the payload operation. `ClassQueue` instantiates
 `UpdateQueueContract` and scans its own saved state and replay suffix.
-The class scanner separately computes the candidate state, deferred
-suffix, force flag and callback batch. The contract and class scan must
-agree at publication. The model separates layout from accepting later
-submissions so earlier callbacks stay tied to the commit that owes them.
+The proof step for the scan is to split the ordered request log at its
+first skipped entry. The saved base accounts for the prefix. The
+retained suffix includes skipped entries with their classes and
+processed entries marked for unconditional replay. Undrained requests
+follow that suffix. With fixed props, applying the selected entries of
+this representation in order recovers the selected fold. At publish,
+`drained` moves to the last entry below the cutoff, and the new
+base and retained suffix describe that processed prefix. At discard
+those fields stay fixed. A replay clone contributes its payload
+and, for a force entry, the flag. Its ID is already acknowledged,
+so it adds no callback. A normal submission can append when a
+candidate is ready or layout is pending. It stays outside that
+candidate's cutoff, and a new prepare waits for pending layout to clear.
+The same-scan action explicitly extends the cutoff.
 
 ## Rulings
 
@@ -113,8 +150,48 @@ The finite profiles and limitations are recorded in R-130.
 
 ## Verification and completion
 
-The primary has a three-request budget. The alternate has two requests
-and a wider payload-kind alphabet with replacement and nullish cases.
-The caller checks one explicit word at zero budget. The properties cover
-external submissions and discard/reprepare. Updates scheduled from
-render and lifecycle callbacks have their own composition and traces.
+Run `pnpm check --only ClassQueue --only ClassQueue.alt --only ClassQueueCaller`.
+
+- `ClassQueue.cfg` admits three requests with merge, append and force,
+  argument `1` and props step `2`. `ClassQueue.alt.cfg` admits two requests
+  and adds object replacement, functional replacement and a nullish result,
+  with argument `0` and props step `1`. Both enumerate two keys, two
+  eligibility classes and optional callbacks. The class sets for prepare
+  are sync only and sync plus defer.
+- In either profile, submit a deferred append followed by a synchronous
+  merge or force with a callback. Prepare sync only, discard, prepare
+  again, publish and lay out, then prepare both classes. This reaches
+  the retained-suffix and replay-callback guards. A synchronous force
+  in that suffix contributes the flag again, whereas a first deferred
+  force contributes no flag in a sync-only attempt. To reach
+  `JoinedScan`, submit a first synchronous append, prepare sync,
+  then take `SubmitDuringScan` while one request remains in the budget.
+- `ClassQueueCaller.cfg` imports actions for ten steps with
+  `MaxCalls = 0` and empty kind and argument sets. That budget limits
+  exploration through `Next`. Explicit submits use caller arguments.
+  All three configs disable deadlock checking and add no fairness.
+
+After `pnpm build react`, run
+`NODE_ENV=development pnpm exec node tree/l2/class-reconciler/conformance.mjs queue-and-composition main development mutation`.
+The runner also accepts `release`, `production` (matching `NODE_ENV`)
+and `persistence`. The six shared words check rebase, interruption,
+object replacement, functional replacement, same-scan submission
+and a null updater result. The runner checks exact published state and
+callback sequences, and rejects a duplicated callback history.
+It accepts a word when the deliberately false end condition is
+reached. Its steps call imported actions directly with zero explorer
+budget and fixture arguments, including arguments outside the configs.
+The checked-in [current-pin reports](../conformance/reports/grey-box-bd1b10d8245d-development.json)
+and [release reports](../conformance/reports/black-box-19.3.1-development.json)
+have passing rows for both modes and hosts. The source citation revision
+also has separate [archived reports](../conformance/reports/grey-box-f732f2ad70f3-development.json).
+
+This supports queue safety for visible fixed-props instances in the
+checked words and profiles. Hidden callbacks, changing props across
+rebase and unbounded request histories are open. For a queue rewrite or
+a library relying on eventual callback service, prove preservation of
+enabled publication and layout as well as their results. For example,
+locally blocking publication whenever the retained suffix is nonempty
+preserved the alternate's state invariants and failed the fixed
+caller's `CallerProgress`. A separate service premise is needed for
+eventual delivery.
