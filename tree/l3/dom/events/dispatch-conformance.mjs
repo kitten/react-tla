@@ -71,9 +71,11 @@ if (!source) {
     }
     const node = document.getElementById('target');
     node.dispatchEvent(new window.Event(kind.toLowerCase(), {bubbles: kind !== 'Scroll'}));
-    const retained = [...objects].map(([event, identity]) => ({
-      identity, target: event.target?.id ?? '', current: event.currentTarget?.id ?? '',
-    }));
+    const retained = [...objects].map(([event, identity]) => {
+      assert.equal(event.target, node);
+      assert.equal(event.currentTarget, null);
+      return {identity, target: event.target.id, current: ''};
+    });
     flushSync(() => roots.reverse().forEach(instance => instance.unmount()));
     return {topology, stop, log, retained};
   }

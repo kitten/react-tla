@@ -25,6 +25,13 @@ container wrapper skips that path. An outer root containing a nested
 root can deliver its own handlers via the related host ancestor.
 A physically separate root does not participate.
 
+`PhaseOrder` compares the observed prefix for each wrapper to the order of
+its modeled path. `RootIsolation` independently restricts portal log entries
+to wrappers 2 and 3 and separate-root entries to the target. In the nested
+case the outer host bridge is a route input. `CallerProgress` checks that
+the fixed portal fixture can step whenever another wrapper or live
+extraction remains.
+
 TLA tree/l3/dom/events/DOMDispatch.tla#PhaseOrder
 TLA tree/l3/dom/events/DOMDispatch.tla#RootIsolation
 TLA tree/l3/dom/events/DOMDispatchCaller.tla#CallerProgress
@@ -38,6 +45,11 @@ does not set the synthetic stopped flag, so the current handler list
 can continue. Calling synthetic stopPropagation also stops traversal
 to a different logical instance in that list.
 
+`Stops` keeps all log entries at or before the stopping wrapper. It checks
+that a synthetic stop leaves one invocation, and that a native-only stop
+permits the full handler count once the live extraction has finished. The
+last check applies to this fixture's stop in its first invoked handler.
+
 TLA tree/l3/dom/events/DOMDispatch.tla#Stops
 
 <a id="b3"></a>
@@ -47,6 +59,11 @@ Within one extraction, handlers share the synthetic object and each
 invocation sets its currentTarget. On return, currentTarget is cleared.
 A retained object keeps its native target and is not recycled for the
 other phase.
+
+`EventLifetime` checks that retained wrapper identities increase, each
+retained record has the fixture target and cleared `currentTarget`, and a
+live `currentTarget` agrees with the last logged invocation. Each extraction
+uses its wrapper index as identity in the model.
 
 TLA tree/l3/dom/events/DOMDispatch.tla#EventLifetime
 
@@ -61,12 +78,15 @@ Listener order, stopping scope and retained object identity.
 
 ## Model
 
-DOMDispatchContract selects the handler path from the listener and
-target containers, same-tree portal ancestry and outer-root host
-bridges. DOMDispatch supplies five finite topologies and one handler per instance
-per phase. It models a normal callback return and can stop in the
-first handler. Route inputs represent an ordinary tree, a same-tree
-portal, nested and separate roots, and target-only scroll.
+`DOMDispatchContract` selects a supplied path from container match, portal
+ancestry and outer-root host bridges. `Enter` advances in the supplied
+native wrapper order and derives the listener queue. `Invoke` logs and
+removes its head. `Return` clears `currentTarget` and records any first-handler
+stop. `Leave` retains the extraction and clears the queue once it is exhausted
+or synthetically stopped. The source checks the logical instance before
+honoring a synthetic stop, so multiple handlers on the same instance need
+another profile. Native `stopImmediatePropagation`, throwing handlers and
+reentrant dispatch also remain outside this profile.
 
 ## Rulings
 
@@ -74,4 +94,28 @@ portal, nested and separate roots, and target-only scroll.
 
 ## Verification and completion
 
-Check finite dispatch traces from managed React DOM events.
+Run `pnpm check --only DOMDispatch --only DOMDispatch.alt --only DOMDispatchCaller`.
+The primary varies plain, portal, nested, separate-root and scroll routes.
+The alternate keeps plain and portal. Both select no stop, native stop or
+synthetic stop, with at most four wrappers and two handlers per wrapper.
+In both, plain capture reaches a two-handler queue. Stop in its first
+handler and return to reach the native-only and synthetic cases. A full
+plain capture and bubble reaches two retained identities. In the portal
+case the root capture wrapper has an empty queue, and portal capture and
+bubble can both enter and log. Only the primary reaches the separate-root,
+nested and direct scroll fixtures. The caller sets the portal topology and
+no stop directly with `Cases = {}`. Its `Next` can finish all four wrappers,
+including the empty ancestor deliveries. There is no fairness, so a checked
+prefix or an enabled next action does not imply eventual completion.
+
+Run `pnpm exec node tree/l3/dom/events/dispatch-conformance.mjs` after
+workspace install and the pinned React DOM build. The fifteen fixture
+traces compare a completed model run against observed native delivery's
+logical handler phases, `currentTarget` IDs and synthetic object identities.
+The fixture checks each retained object's target by DOM identity and
+`currentTarget` for null. The replay normalizes model wrapper identities to
+the order in which distinct observed objects appeared and rejects a reversed
+portal log. This supplies complete deliveries for these fixtures beyond the
+model's order-prefix invariant. A routing proof for arbitrary trees still
+needs a relation between actual Fibers, native wrappers and the supplied
+paths.
