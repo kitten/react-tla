@@ -19,6 +19,9 @@ fixtures that do not resolve modules. No bundler integration is modelled.
 The intended conformance runs server and client in the same Node process
 and controls fragment boundaries and permitted row arrival schedules.
 The server-only replay uses a controlled sink.
+Source citations identify the revision used for the corresponding source
+argument. The server, client and wire replay commands use the current
+[React pin](../react.sha) and the lockfile release.
 
 ## Behaviour
 

@@ -68,8 +68,12 @@ TLA tree/l4/flight-wire/FlightWireContract.tla#LeafRefinement
 
 ### B4: The explorer cannot hide completion behind its bound
 
-An unfinished session has an enabled move. The shipped explorer configs
-have enough steps to finish two sessions even on their longest path.
+Before the second session completes, an offer is enabled. For a width of
+`n`, a complete pair takes exactly `6n + 8` offers. The producer reserves
+`n` slots and publishes `n + 1` rows once. Each client receives
+`n + 1` rows, reads the root, demands `n` children and ends. One `Again`
+separates the clients. The shipped budgets of 20 and 14 are reached at
+completion for widths two and one respectively.
 The zero-budget caller explores the same relation for its own fixture
 without invoking the explorer counter. Enabledness is not fairness.
 Actual completion assumes settlement, delivery, end and demand, and for
@@ -90,8 +94,12 @@ before the terminating newline, and inside the root's UTF-8 code point.
 The harness compares listener observations, DOM snapshots and pinned
 chunk stages across incomplete fragments. Replay treats fragments as
 stuttering and requires both matching projected observations and a
-complete end. DOM scheduling and stage probes are independently asserted
-in the harness, not inferred from the abstract client results.
+complete end. The launcher supplies hidden abstract reservations and
+publications. For the live case it inserts each publication at the first
+fragment for that slot, and for captured deliveries it inserts all
+publications before input. The renderer and stage assertions run in the
+harness. The replay observation consists of the root result kind, label,
+branch results and closed flag.
 
 TLA tree/l4/flight-wire/TraceFlightWire.tla#Replay
 
@@ -277,7 +285,7 @@ TLA tree/l4/flight-wire/FlightWireWriterCut.tla#CompletedCut
 | Transport | `Feed(i)`, `Finish` | Published terminal rows only, exactly once, end only after the full row set. In the model server close is collapsed into first client end. A concrete server may close earlier. |
 | Client | `ReadRoot`, `Demand(i)`, `View(s)`, `Tree(s)` | Visible handles may be demanded once. Waiting is observable. `Tree` is meaningful as a successful result only when `Complete` and `Ready`. |
 | Comparison driver | `Again` | Retain the first observation and the server's rows, reset all client state, explore a second schedule. |
-| Composition | `Offer(s,e,t)` | Pure caller-facing relation on these events. `Enabled` and `Apply` expose the executable adapter. Only the config driver counts events. |
+| Composition | `Offer(s,e,t)` | Pure caller-facing relation on these events. Use `Offer` to check event membership and the resulting step together. `Enabled` and `Apply` operate on events already in `Alphabet`. Only the config driver counts events. |
 
 This is a safety decomposition. No leaf assumes wire equivalence.
 The server supplies unique IDs and stable payloads. The adapter assumes
@@ -320,6 +328,27 @@ escaped one. It compares logical slots with stable IDs independently
 of string contents. The wait-before-row and retained-read cases explain
 the proposed componentwise agreement. The general transfer beyond the
 configured profiles remains open.
+
+The bounded profiles below are `.cfg` files in
+[`tree/l4/flight-wire`](../tree/l4/flight-wire). Use
+`pnpm check --only <profile-name-without-.cfg>` to select one profile.
+
+| Profile | Exact inputs and bounds | Reachable case exercising the rule |
+|---|---|---|
+| `FlightWireContract`, `FlightWireContract.alt` | Respectively two branches, atoms `"a"` and `"$b"` with `"$b"` escaped, budget 20, and one branch, atoms `"x"` and `"$y"` with `"$y"` escaped, budget 14 | Reserve and publish all slots. Feed a child before the root in one client and after root read and demand in the other. Both sessions end with all branches demanded. This exercises the leaf offers, both INV-WIRE guards and the exact budget boundary. |
+| `FlightWireCaller` | Two branches, `"caller"` at root and right, escaped `"$caller"` at left, budget 0 | Complete the first session and call `Again`. The caller can consume every offer in the second session and compare both completed observations at zero budget. |
+| `FlightWireOps` | Six operations, including four with the stream ID. Record `gone` is undefined and `keep` is pear or plum. Second item is a one-position array with undefined. | Receive the items and terminal before the target, install the target, initialize root, drain both items and close. End can precede drain after receipt of every operation. |
+| `FlightWireDecoder`, `FlightWireDecoder.alt` | Variant 1 has seven operations. Variant 2 has eight, adding an independent target dependency for the second item. | Deliver the stream prefix while its first target is missing. In variant 2, deliver the second target after the first item drains. Complete root, enqueue both items, close the controller and end transport. |
+| `FlightWireProducer`, `FlightWireProducer.alt` | Respectively two suspensions with ID pool `{1,2}`, and zero with `{2,3,4}`. Two handles in both. | Consume the suspension and ping pairs where configured, publish the two handles and visit either branch first. Emit the shared item and distinct copy, then close both handles. |
+| `FlightWireReservation`, `FlightWireReservation.alt` | Respectively ID pool `{1,2}` with one extra suspension and `{3,4,5}` with zero | Choose distinct reservation and definition IDs. Register a definition, consume the retry budget, forward, install, resolve the parent and visit the later alias. |
+| `FlightWireCycle`, `FlightWireCycle.alt` | Two and four ring rows with probe budgets one and zero | Demand and parse the full ring. Cut a waiting slot, patch the rest and observe after drain. |
+| `FlightWireBranchCycle`, `FlightWireBranchCycle.alt` | Two ring rows and one side row with one probe. Three ring rows and two side rows with zero probes. | Demand and drain the ring before delivering the last side row. The resulting partial drain exercises the unavailable-side guard. Finish the side waits and observe. |
+| `FlightWireMultiCycle`, `FlightWireMultiCycle.alt` | Two petals, no side row and one probe. Three petals, side owned by handler 2 and zero probes. | Demand and parse the root and arm rows, classifying detached waits and filling reachable slots. The closed fixture checks the root notice. In the alternate, hold the side row back across root notice and deliver it before the final observation. |
+| `FlightWireDeferred`, `FlightWireDeferred.alt` | Four handlers. Two references with one probe, or three with the returning inner wait and zero probes. | Receive the writer and commit the anchor. Select it before the inner handler arrives, then receive the inner handler. The returning case cuts the migrated wait. |
+| `FlightWireWriterCut` | Two first-row choices, zero probes | Take each choice through first delivery, cut and wake. Both intermediate cut footprints reach their own completed states. |
+
+The completion witnesses describe finite runs. Enabledness and rank
+checks constrain the available moves. A scheduler may still stutter.
 
 ### Q18 constructor inventory and value observations
 
@@ -1483,8 +1512,8 @@ final trees by substitution. Fixed inputs alone do not qualify the
 layout-effect fixture. Intermediate trees need not match. The renderer
 condition never restricts the decoded-model guarantee.
 
-Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` source locations for this
-argument and the inventory, in addition to the Sources above:
+The source argument and inventory also use these locations at
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 - `packages/react-server/src/ReactFlightServer.js` lines 544–577 (type
   union), 1872–2080 (stream/iterator ops), 4061–4090 (scalar markers),
@@ -1522,12 +1551,20 @@ rulings are unchanged.
 ## Verification and completion
 
 Run `pnpm flight wire` after `pnpm build react` and
-`pnpm flight build`. Run `pnpm check` for exhaustive configs and
-mutants. See [round 3 evidence](../docs/support/flight-wire-round-3.md)
+`pnpm flight build`. The two-branch trace uses zero explorer budget
+and the authored label and branch tokens from the fixture. It rejects a
+premature prefix result and a word truncated before end. The wire command
+also runs the concrete constructor, stream, placement and cycle controls.
+See [round 3 evidence](../docs/support/flight-wire-round-3.md)
 and the [scope replay](../docs/support/flight-wire-scope.md). See also
-[ordered decoder evidence](../docs/support/flight-wire-decoder.md) and
-[producer placement evidence](../docs/support/flight-wire-producer.md) and
-[cyclic row evidence](../docs/support/flight-wire-cycle.md). Full-grammar round-trip is not established. R-092 records a completed-model discrepancy. R-088 records the separate
+[ordered decoder evidence](../docs/support/flight-wire-decoder.md),
+[producer placement evidence](../docs/support/flight-wire-producer.md),
+[cyclic row evidence](../docs/support/flight-wire-cycle.md) and
+[multi-cycle and deferred-path evidence](../docs/support/flight-wire-multicycle.md).
+Full-grammar round-trip is not established. R-092 records a completed-model
+discrepancy. The deferred-path harness exercises both the ordinary path
+and the eligible cut using captured bytes. The lazy migration check uses
+the abstract cursor model. R-088 records the separate
 final DOM discrepancy for a history-dependent renderer. Q61 limits the
 rendering claim, and Q70 governs landing at the accepted checked bounds.
 General producer, decoder and final-tree correspondence remain open.
