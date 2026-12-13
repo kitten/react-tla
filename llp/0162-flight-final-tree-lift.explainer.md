@@ -370,16 +370,19 @@ keys and members add no chunk, and the declared reads of a collection
 with such keys and members are those of B32, with the comparisons
 of B34 and the text of B33.
 
-**`MRD` in `D`.** B47 checks these prerequisites for LLP 0159 B26
+**Proposed inclusion of `MRD` in `D`.** B47 examines the
+premises of LLP 0159 B26
 over the same bases, with LLP 0161 B19 for chunk delivery. Its Date
 values add no chunk. B35 gives the reads along its admitted paths.
 
-**`MRDN` in `D`.** B48 checks these prerequisites for LLP 0159 B27
+**Proposed inclusion of `MRDN` in `D`.** B48 examines the
+premises of LLP 0159 B27
 over the same bases, under its host premise DN, with LLP 0161 B20 for
 chunk delivery. Its invalid Dates add no chunk. B48 gives the reads
 that apply.
 
-**`MRDS` in `D`.** B49 checks these prerequisites for LLP 0159 B28
+**Proposed inclusion of `MRDS` in `D`.** B49 examines the
+premises of LLP 0159 B28
 over the same bases, with LLP 0161 B21 for chunk delivery. Its shared
 Dates add no chunk. B49 gives the reads at each slot.
 
@@ -639,8 +642,9 @@ admitted chunk `c` acts on `c` only in the ways of items 1–3. Items
    `Source packages/react-reconciler/src/ReactFiberCommitWork.js:1909@f732f2ad70f3`)
    attach through `attachContextPreservingListener`. With a native
    `Promise` and outside `act`, it registers `then(settle, settle)` on
-   `c`. `settle` resolves a native promise, and the listener runs in a
-   later job
+   `c`. `settle` resolves a native promise without forwarding the chunk
+   value, so that promise does not assimilate the value as a thenable.
+   The listener runs in a later job
    (`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4969@f732f2ad70f3`).
 
 **Evidence for `RW`.** The writes to a thenable in `trackUsedThenable`
@@ -722,8 +726,10 @@ loop. LLP 0160 B5 uses the same fact for promise jobs.
 **Proposed `RJ` condition.** Under `RS` item 1, the check would allow
 only `noop`, `settle`, `onResolution` and the root grant’s call to
 `render` inside a client step. It would require normal returns and
-put renders, commits, reads and registrations in jobs after `f0`
-returns, with no calls to the client in the client step.
+put React renders, commits, chunk reads and registrations in jobs
+after `f0` returns. A client step can still invoke the program at a
+grant. Calls allowed by that program must respect the controller
+boundaries in P4 and the applicable family rule.
 
 *Explanation.* `noop` is the empty function
 (`Source packages/shared/noop.js:10@f732f2ad70f3`). `settle` calls the
@@ -943,7 +949,10 @@ additions of its B12–B14, B17 and B19, and of the base class: LLP 0156
 B6 and B10 for the single-shot handles and the ordinary part,
 LLP 0157 B5 and B7 for each `X`, and LLP 0158 B7 for Blob leaves. It
 includes the outcome of every serviced call of `Π`, by (field, reader,
-ordinal). Two decoded values correspond when they have the same
+ordinal). “Certified observation” names the projection and leaf
+relations furnished by the cited family arguments. The general lift
+still requires agreement of this projection as an L1 premise.
+Two decoded values correspond when they have the same
 authored position: the same path from the root, or the same path from
 the same call site. Wrapper shape, wrapper identity and relation 3 of
 LLP 0157 B5 are outside `≈` (LLP 0157 B7). The conditional read comparison assumes agreement of the alias
@@ -959,7 +968,7 @@ transfer of B3.
 | `vs = Object.values(x)` on an ordered record `x` of B41, with `vs.length` and `vs[i]` of its list, `i` a list index of B41 item 4 less than `vs.length` (B43) | Corresponding ordered records have the same own fields in the same order, each an enumerable data property, with corresponding values (LLP 0107, LLP 0159 B12, B19 and B21), and no write changes them after the settled parse (B4, `WS`). Under SG and IN the method is the built-in. It takes the own keys in the order of `Object.keys` and reads the value of each own data property, with no getter and no prototype read. So the lists have the same length and corresponding values in the same order, and `vs[i]` goes only where `x.k` with the key at place `i` goes. The list is a new Array, read only by index below its length. No `OP` is needed, and `NC` only for a Number literal index whose value the language does not fix (B43, B44 correction 1). |
 | `es = Object.entries(x)` on an ordered record `x` of B41, with `es.length` and `es[i]` of its list, `i` a list index of B41 item 4 less than `es.length`, and `p[0]` and `p[1]` of a pair `p` of it with the literal index `0` or `1` (B44) | Corresponding ordered records have the same own fields in the same order, each an enumerable data property, with corresponding values (LLP 0107, LLP 0159 B12, B19 and B21), and no write changes them after the settled parse (B4, `WS`). Under SG and IN the method is the built-in. It takes the own keys in the order of `Object.keys` and makes a new pair of the key and the value of each own data property, with no getter and no prototype read. So the lists have the same length, `p[0]` gives the same string as `ks[i]`, and `p[1]` gives corresponding values and goes only where `x.k` with that key goes. The list and the pairs are new Arrays, read only by index below their lengths. No `OP` is needed, and `NC` only for a Number literal index whose value the language does not fix (B44). |
 | `ns = Object.getOwnPropertyNames(x)` and `ns = Reflect.ownKeys(x)` on an ordered record `x` of B41, with `ns.length` and `ns[i]` of its list, `i` a list index of B41 item 4 less than `ns.length` (B45) | Corresponding ordered records have the same own keys in the same order (LLP 0107, LLP 0159 B12, B19 and B21), and no write adds, deletes or redefines a key after the parse (B4, `WS`). Each own property is an enumerable data property with a string key, and no record has a symbol key (B45). Under SG and IN the methods are the built-ins. Both take the keys of `[[OwnPropertyKeys]]`, the first only the strings, so on these records both give the list of `Object.keys`. So the lists have the same strings in the same order. A list is a new Array, read only by index below its length. No `OP` is needed, and `NC` only for a Number literal index whose value the language does not fix (B45). |
-| `a.length` and `a[i]` on a dense array `a`, `i` a traversal index, a Number literal, a BigInt literal or a string literal whose key `T` checks to be an own index of `a` (B45 correction 1) | The same length and corresponding elements (LLP 0159 B19, LLP 0112). A decoded dense array has an own data element at each index below its `length` (B45 correction 1). A traversal index is fixed, the value of a Number literal is fixed by F1 of B40 or else the same in both runs under `NC`, and a BigInt or string literal has the same value in both runs. Before the key is made, `T` checks that the value of a traversal index, a Number literal or a BigInt literal is a nonnegative integer below `a.length`, and that a string literal is the decimal digits of such an integer with no sign and no leading zero other than `"0"`. So the key is fixed (F3) and own, and the read reads no prototype. Another index, such as one out of range or not an index, a `null` or Boolean literal or a string such as `"01"` or `"length"`, is outside, because its `[[Get]]` reads `%Array.prototype%`. |
+| `a.length` and `a[i]` on a dense array `a`, `i` a traversal index, a Number literal, a BigInt literal or a string literal whose key `T` checks to be an own index of `a` (B45 correction 1) | The same length and corresponding elements (LLP 0159 B19, LLP 0112). A decoded dense array has an own data element at each index below its `length` (B45 correction 1). A traversal index is fixed, the value of a Number literal is fixed by F1 of B40 or else the same in both runs under `NC`, and a BigInt or string literal has the same value in both runs. Before the key is made, `T` checks that the value of a traversal index, a Number literal or a BigInt literal is a nonnegative integer below `a.length`, and that a string literal is the decimal digits of such an integer with no sign and no leading zero other than `"0"`. So the key is fixed (F3) and own, and the read reads no prototype. Another index, such as one out of range or not an index, a `null` or Boolean literal or a string such as `"01"` or `"length"`, is outside this element-read rule. `"length"` is an own property covered by the separate length read. A key with no own property reaches the prototype. |
 | `a[x]` on a dense array `a`, and `ks[x]`, `vs[x]`, `es[x]` and `ns[x]` on a list of B41, B43, B44 or B45, with an index operand `x` that is a read scalar or a list element of B30 item 2, whose key `T` checks to be the decimal digits of a nonnegative integer below the length (B46) | Corresponding receivers have the same length and corresponding elements, with an own data element at each index below the length (B45 correction 1, B46). A read scalar operand is SameValue in both runs, and a list element is the same `Literal`, with the value of a Number literal fixed by F1 of B40 or the same under `NC`. `T` holds for a Number that is an integer below the length, or negative zero on a receiver that is not empty, a BigInt below the length, and a string of the decimal digits of such an integer with no sign and no leading zero other than `"0"`. Then the key is the same in both runs (F3) and names an own element, so the read reads no prototype and gives the element at that index, as the rows above do. Another operand, such as `NaN`, a fraction, a value not below the length, `undefined`, `null`, a boolean or a string such as `"01"`, `"-0"` or `"length"`, is outside. The reads of a pair keep the literal index `0` or `1`. |
 | `m.size` and the entries of a Map in iteration order | The same size and keys in the same order with corresponding values (LLP 0159 B13 and B19, LLP 0117 for the base). A key is used as text only when `typeof` gives `string`, `number` or `bigint` (B33). |
 | `s.size` and the members of a Set in iteration order | The same size and corresponding members in the same order (LLP 0159 B19, LLP 0117). A member is used as text only when `typeof` gives `string`, `number` or `bigint`, and only by the forms of B2 item 7 (B33), as for a Map key. This adds no form: a member is a read scalar of B30 item 2. |
@@ -1040,10 +1049,17 @@ and the DOM environment. The input edges are the props `v` and `C`
 and the results of `use`. The rules are the declared reads of B5,
 the deterministic operations of B2 items 6 and 7, the branch tests of
 B5 and the host constructors of B2 item 1. Delivery history, the
-fallbacks and retained render state have no rule. The evaluation is
-finite: the code is finite, each traversal is over a finite container
-or `C`, boundaries are not nested, and each boundary component has a
-fixed finite list of `use` positions. `T` makes it total.
+fallbacks and retained render state have no rule. The proposed
+certificate must show a finite, well-founded expansion of component
+calls and declared reads for the admitted input, including expansion
+through arrays and results of earlier `use` positions. Each traversal
+is over a finite container or `C` and each boundary has finitely many
+positions. These facts bound the local rules. Termination of the full
+expansion is a separate L5 obligation, since finite component
+definitions alone permit recursive calls. At each reachable rule,
+check its domain and the no-throw condition of `T`. Run the induction
+in dependency order so the relation at the operands establishes the
+next read's guard and gives its related result.
 
 Let the **derived tree** of a run be this evaluation with each
 `use(c)` replaced by the settled value of `c`. It is a tree of host
@@ -1065,9 +1081,9 @@ cases of a proposed transfer to all element trees of `PB`.
    render does not suspend at the root. Its host nodes get their text
    from settled reads and are committed in the first commit. A later
    render of a static component evaluates the same elements with the
-   same keys and text (B4, B6). Reconciliation then keeps each fiber,
-   and a text update writes the same text. The proposed static-part check would require stable placement and
-   text after the first commit, without deletions.
+   same keys and text (B4, B6). The proposed static-part check must
+   show that reconciliation preserves their placements and text after
+   the first commit.
 2. **One boundary.** For each `S`, items 1 and 2 of LLP 0111 B5 use only
    `S`, its primary Offscreen child, its fallback fragment and its
    retry listeners. B3 supplies the Flight half of item 1 for each
@@ -1087,13 +1103,17 @@ cases of a proposed transfer to all element trees of `PB`.
    `Source packages/react-reconciler/src/ReactFiberCommitHostEffects.js:268@f732f2ad70f3`).
    The proposed transfer of LLP 0111 B5 item 3 would check each host
    parent separately across counts of boundaries and static children
-   and across reveal orders. A revealed primary goes before the
-   next stable host node in fiber order, or it is appended. Boundaries
-   are not nested, so the host nodes of a revealed primary have the
-   host parent of its `S`. After the last required commit, the DOM
-   children of each host parent are the host nodes of its committed
-   fiber children in fiber order. Keys and indices make that order the
-   order of the derived tree.
+   and across reveal orders. For each placement, check the sequence
+   of host descendants up to the first host node on each path. These
+   nodes share the host parent of `S`. Host descendants below them
+   have their own parents. Check that placements insert this sequence
+   before the next stable host node in fiber order, or append it, and
+   that fallback deletion leaves no residual node in the final
+   sample. This gives a per-parent induction over placement and
+   deletion, including arrays and subtrees with several first host
+   nodes. Reconciliation must preserve the order of the derived child
+   list after the last required commit. LLP 0111 B5 supplies evidence
+   for the two-sibling shape.
 4. **Visibility and text.** As in item 3 of LLP 0111 B5: no author
    style, and the visible primary path restores the inline display
    from props, which is empty. Static nodes are not in a boundary, so
@@ -1113,13 +1133,16 @@ each run, as defined in LLP 0111 B5, with that run’s derived tree.
 
 Prose-only. **Claim.** Take an input of `D`, the program `Π` of B1,
 component code of `PB` with `T`, SG (B2 item 3) for code that reads
-the global `Array`, `String`, `Date` or `Object`, `DW` and `DI` of B35 for code
+the global `Array`, `String`, `Date`, `Object` or `Reflect`, `DW`
+and `DI` of B35 as applicable for code
 that makes a Date read, `TS` and `LE` of B36 for code that makes a
 typed-array read, IN and `TS` of B37 for code that makes a read of
 B37, the premises of B36 or B37 for code that makes a read of B38 or B39,
 `NC` of B40 for code with a numeric conversion that the language does
-not fix, and two schedules that complete and
-satisfy `RS`. The schedules can differ in job order, flush cut, byte
+not fix, `OP` of B42 for reads that reach the plain-record prototype,
+and the other read-specific premises of B5 and the Boundary contract.
+Take two schedules that complete and satisfy `RS`. The schedules can
+differ in job order, flush cut, byte
 partition, the interleaving of rows with calls and attachments, the
 grant kinds, React renders, retries, reveals and commits, and EOF at
 any time after complete receipt. The proposed comparison requires equality of the two sampled host observations.
@@ -1164,9 +1187,21 @@ would require the following checks:
   B5, which also states how a wrapper or an identity outside `≈F` is
   normalized or excluded.
 - **L5, derivation.** A finite LLP 0111 B2 certificate with only those
-  reads (B6).
-- **L6, commit.** A commit correspondence for the element shapes of the
-  renderer (B7), under render service.
+  reads (B6). Establish guard agreement before applying each read's
+  congruence, and match traversals by position and key.
+- **L6, commit.** Relate each run's sampled container to its own
+  derived tree (B7), under render service. Prove this separately
+  from equality of the two derivations. A differing sample with
+  the same derived tree under the admitted premises points to
+  this obligation. A differing declared input or outcome must
+  first be investigated at L1–L4.
+
+For a proposed library rewrite, compare the two renderer derivations
+on related completed inputs, then discharge L6 for each renderer
+shape. L1–L3 cover the existing designated consumer program. A
+rewrite that changes which calls are made, which returned chunks
+are captured, or where submission is serviced needs its own
+correspondence for those changes.
 
 This LLP describes L1–L6 for `D` and `PB` only, and B11 describes L1–L3
 again for the standalone roots `SR` from the family LLPs, and for the
@@ -3372,16 +3407,19 @@ only `v`, `C` and the results of `use`. Equal sampled host observations would re
   in a later data callback, after the first commit, the commit has
   one `li`. The write to `C` schedules no React work, and the class
   has no state, so no later render reads `C`. The final tree has one
-  `li`. Both are schedules of B8 under `RS`. This is a source
-  derivation, not an execution witness, a check or a counted FAIL.
-  The render input changes after the render in the second schedule,
-  so the program is outside the fixed render inputs of Q61
-  ([R-088](../docs/support/rulings.md#r-088)).
+  `li`. Both schedules use the service and sampling conditions of
+  `RS`. In each, the program writes the render input after submission,
+  so neither is in the B8 domain. This source example is outside the
+  fixed render inputs of Q61 ([R-088](../docs/support/rulings.md#r-088)).
+  It supplies no execution witness or counted FAIL.
 - **A render or a render input outside `f0`.** A `render` call in a
   node other than `f0` first breaks `RS` item 1, which puts the one
-  `render` in `f0`. A node that puts the chunk of its call in the
-  render input writes the render input after `render`, which is the
-  case above. With the example of the ordinals above, that chunk can
+  `render` in `f0`. [R-095](../docs/support/rulings.md#r-095) admits
+  serviced later submission for the separately checked fixed
+  programs, with the list immutable at submission. Those programs
+  use their own capture and service correspondence. A node that puts
+  the chunk of its call in the submitted list changes that list after
+  `render`, as in the preceding example. With the example of the ordinals above, that chunk can
   hold item 1 in one run and item 2 in the other, when the two items
   differ.
 - **Lists that depend on an outcome or on order.** Outside LLP 0157
@@ -3533,13 +3571,18 @@ enqueues one job J2, the reaction of the `await`, which is the only
 reaction on `P`. H3 runs J2 once. The proposed continuation check expects one execution with `o`.
 For the loop it would use the `FA` steps and the count in Lemma S.
 
-**Joint induction.** Lemma S uses Lemma NN for the result object that
-the `await` of each step gets, and Lemma NN uses Lemma S for the
-number of steps. The candidate check pairs induction cases on the depth of a
-node, and in a loop on the step `j`. Step `j` of Lemma S uses
-Lemma NN only for the `await`s of the steps `1, …, j`, and Lemma NN
-for a node of the body at step `j` uses Lemma S only for the steps
-`1, …, j`.
+**Joint induction.** Within a loop, assume the prefix through
+`j − 1` was serviced. Lemma S identifies the next call as ordinal
+`m0 + j` using that prefix and reader exclusivity. For this call
+apply just the one-registration part of Lemma NN, from J1 through
+the grant to J2, without assuming the number of loop steps. The
+outcome law fixes `done` for that ordinal. This establishes whether
+the body runs at `j` and whether a next step is owed. Apply the node
+induction to the body and its descendants after establishing that
+body execution. At the outer level, start each child proof only
+after its parent has made the triggering call or registration.
+This ordering gives the loop count and node count without taking
+either complete count as a premise of the other.
 
 **Direct delivery and promise jobs.** The two paths put the code of a
 node in different places.
@@ -4835,15 +4878,18 @@ and grants per job.
 4. **A job.** By `EL` each J1, J2 and React job starts outside every
    data callback, so it falls between two slices, and it runs to its
    end with no slice inside it. J1 and J2 act as in B20 step 4. A
-   React job reads the React state, the chunks that `use` reads and
-   the clock values of its pair. With the same program state and the
-   same clock values it makes the same renders and commits, the same
-   registrations of B3 items 2–4 on the same chunks, and the same
-   parses of a recipe inside a `then` (LLP 0161 B3), and it queues
-   the same jobs. By hint row item 3 the hint path queues none of
-   these jobs. H3 runs the promise jobs in FIFO order, and B8 takes
-   any order of the React jobs and any React renders and retries. The proposed comparison would match the paired sequence of `BH` to
-   a schedule of the client re-split.
+   React job reads the React and Scheduler state, host results,
+   chunks and clock values. The proof obligation is to preserve the
+   job's enablement, its host reads and scheduling decisions, the
+   same renders and commits, registrations on corresponding chunks,
+   any parses inside `then` (LLP 0161 B3), and the ordered jobs it
+   queues. The clock values are paired inputs to this check. The hint
+   path queues none of these jobs (hint row item 3). H3 services the
+   promise jobs in FIFO order, so the proposed schedule must also
+   respect that order. The general transfer still needs to show that
+   each paired job is legal between those slices in the client
+   re-split. B22–B29 and B31–B32 inherit this obligation through the
+   slice transfers, as do the Date cases B47–B49.
 5. **EOF.** In both runs EOF follows every row of `w0` (server
    inventory item 5) and comes after the same entries. A hint row
    after the last import or regular row changes no state (hint row
@@ -10771,10 +10817,11 @@ conforming host. These conversions are fixed:
   `ToNumber(undefined)` is `NaN`, so `IsLessThan` gives `undefined`
   and the result is `false` for each choice. No other comparison of
   B5, B31, B32 and B34 reaches `StringToNumber`. `===` and `!==`
-  convert nothing. `==` and `!=` of a String with `null` or
-  `undefined` give `false` with no conversion, and of a String with a
-  BigInt use `StringToBigInt`. A relational comparison of two Strings
-  compares code units, and of a String with a BigInt uses
+  convert nothing. `==` of a String with `null` or `undefined` gives
+  `false` with no conversion, and `!=` gives `true`. Either operator
+  with a String and a BigInt uses `StringToBigInt`. A relational
+  comparison of two Strings compares code units. A relational
+  comparison of a String with a BigInt uses
   `StringToBigInt`. The other pairs convert only a Boolean, `null` or
   `undefined` by `ToNumber`, which has no choice, or compare
   mathematical values. The String can be a read scalar or a string
@@ -10911,7 +10958,7 @@ steps that have no choice.
   conditions checked on the client. B2 item 8, the row of B5 and the
   `T` and the argument in B39 read the same gate. Under `NC` the text,
   the Number and the result of `CanonicalNumericIndexString` are the
-  the corresponding values in both runs. The proposed transfer to
+  corresponding values in both runs. The proposed transfer to
   B39 uses these values to align the `T` check. B39 does not admit a key that is not
   fixed without `NC`.
 - **B5, the record row.** The row `x.k` of B5 declares a key that the
@@ -10969,7 +11016,7 @@ key rule and no ruling.
 **Limits.** Each names its first missing obligation.
 
 - **A client without `NC`.** Code with a conversion that is not fixed
-  needs a argument that every choice gives the same final tree.
+  needs an argument that every choice gives the same final tree.
 - **Other conversions.** A conversion that this section does not list
   needs a row of B5 for that form.
 
@@ -13250,20 +13297,20 @@ B11, SIR, SI when the base input has a Blob, a program of `Π`, `ΠL` or
 `ΠN`, with H1–H3 and `FA` for `ΠN`, and the same renderer, React and
 host premises. `MRFH` is not claimed to be in `D`. For B26, an input
 of `MRL` of LLP 0159 B20 over a base of B1 with the premises of that
-section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B13. An
-input of `MRLH` of LLP 0156 B17 takes the premises of B25 with `MRL`
+section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
+0161 B13. An input of `MRLH` of LLP 0156 B17 takes the premises of B25 with `MRL`
 in place of `MRF`, and is not claimed to be in `D`. For B27, an input
 of `MRU` of LLP 0159 B21 over a base of B1 with the premises of that
-section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B14. An
-input of `MRUH` of LLP 0156 B18 takes the premises of B26 with `MRU`
+section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
+0161 B14. An input of `MRUH` of LLP 0156 B18 takes the premises of B26 with `MRU`
 in place of `MRL`, and is not claimed to be in `D`. For B28, an input
 of `MRS` of LLP 0159 B22 over a base of B1 with the premises of that
-section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B15. An
-input of `MRSH` of LLP 0156 B19 takes the premises of B27 with `MRS`
+section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
+0161 B15. An input of `MRSH` of LLP 0156 B19 takes the premises of B27 with `MRS`
 in place of `MRU`, and is not claimed to be in `D`. For B29, an input
 of `MRK` of LLP 0159 B23 over a base of B1 with the premises of that
-section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161 B16. An
-input of `MRKH` of LLP 0156 B20 takes the premises of B28 with `MRK`
+section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
+0161 B16. An input of `MRKH` of LLP 0156 B20 takes the premises of B28 with `MRK`
 in place of `MRS`, and is not claimed to be in `D`. For B30, the
 premises of the lift that it carries, with code of `PB` that can make
 the lookups of B30 under `T`, IN and A3 as stated, and SG of B2
@@ -13271,15 +13318,15 @@ item 3 for the argument forms `String(i)` and `String(n)` and the
 kind tests `Array.isArray(x)` and `x instanceof Date`, with IN for the
 function `Array.isArray`. For B31, an
 input of `MRI` of LLP 0159 B24 over a base of B1 with the premises of
-that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
-B17. An input of `MRIH` of LLP 0156 B21 takes the premises of B29 with
+that section is a candidate for `D`, with A1–A7 of LLP 0161 B1
+read by LLP 0161 B17. An input of `MRIH` of LLP 0156 B21 takes the premises of B29 with
 `MRI` in place of `MRK`, and is not claimed to be in `D`. For B32, an
 input of `MRG` of LLP 0159 B25 over a base of B1 with the premises of
-that section is in `D`, with A1–A7 of LLP 0161 B1 read by LLP 0161
-B18. An input of `MRGH` of LLP 0156 B22 takes the premises of B31 with
+that section is a candidate for `D`, with A1–A7 of LLP 0161 B1
+read by LLP 0161 B18. An input of `MRGH` of LLP 0156 B22 takes the premises of B31 with
 `MRG` in place of `MRI`, and is not claimed to be in `D`. The
-comparisons of B32 Part 3 add no premise. For B33, the premises of the
-lift that it carries, SG of B2 item 3 for each call of `String` by
+comparisons of B32 Part 3 use B40 when a conversion is unfixed. For
+B33, the premises of the lift that it carries, SG of B2 item 3 for each call of `String` by
 code of `PB`, which B2 item 7 and B30 also read, and the allocation
 premise of LLP 0126 B3 for the strings of its text forms. For B34, the
 premises of the lift that it carries, with code of `PB` that can make
