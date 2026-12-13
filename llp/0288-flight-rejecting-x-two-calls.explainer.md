@@ -188,11 +188,19 @@ pnpm check llp-refs
 pnpm check pairing
 ```
 
-The atomic-offer baseline is archived at `51249dcd`, where the model
-command is the same and the reference and pairing scripts are
-`pnpm check:llp-refs` and `pnpm check:pairing`. This baseline generated
-231,605 states and exhausted 63,330 distinct states. All ten faults
-failed at their configured properties.
+The atomic-offer baseline is archived at `51249dcd`. With that
+archive's locked dependencies available, run its checker directly from
+the archive root:
+
+```sh
+pnpm exec node scripts/check.mjs --only FlightRejectingXTwoCalls \
+  --only FlightRejectingXFraming --only FlightRejectingXCallbacks --workers 1
+pnpm exec node scripts/check-llp-refs.mjs
+pnpm exec node scripts/check-pairing.mjs
+```
+
+The archived run generated 231,605 states and exhausted 63,330 distinct
+states. All ten faults failed at their configured properties.
 The named faults cover offers beyond publication, premature dispatch,
 omission at a complete row boundary, premature grant, item loss at E,
 collapsed reason binding, notification of a missing handler, native jobs
