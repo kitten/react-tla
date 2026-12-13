@@ -45,7 +45,7 @@ for (const [llp, doc] of lp) {
 }
 
 const manualConfigs = treeFiles.filter(isManualConfig);
-const extra = manualConfigs.concat(['docs/support', 'spike'].flatMap((dir) => filesUnder(join(root, dir))))
+const extra = manualConfigs.concat(filesUnder(join(root, 'docs/support')))
   .filter((path) => path.endsWith('.cfg')).map((path) => {
     const { properties, rest } = readConfig(read(path));
     const cfg = fromRoot(path);

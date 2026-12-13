@@ -1,6 +1,0 @@
-[
-  { "fn": "markUpdateLaneFromFiberToRoot", "event": "update-scheduled", "args": ["lane"] },
-  { "fn": "performWorkOnRoot", "event": "render-start", "args": ["lanes", "forceSync"] },
-  { "fn": "commitRoot", "event": "commit", "args": ["lanes", "updatedLanes"] },
-  { "fn": "markRootUpdated", "event": "root-updated", "args": ["updateLane"], "optional": true }
-]

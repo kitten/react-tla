@@ -1,7 +1,4 @@
 node_modules/
-spike/tla/*_TTrace_*
-spike/probes/*.probed.cjs
-spike/mutants/*.cjs
 /.react/
 /.t3/
 /harness/generated/
