@@ -1,12 +1,10 @@
-import { fromWord, wordId } from './rr8-neighbourhood.mjs';
+import { repeatUpdateWord, wordFixtures } from './fixture-words.mjs';
 
 const unbegun = 'DC+P gC+1';
-const later = (prefix, count, update, tail) =>
-  [prefix, ...Array(count).fill(update), tail].join(' ');
 
 export const rr11Words = [
-  ['before-wrap', later(unbegun, 8, 'C', '+1')],
-  ['wrap', later(unbegun, 9, 'C', '+1')],
+  ['before-wrap', repeatUpdateWord(unbegun, 8, 'C', '+1')],
+  ['wrap', repeatUpdateWord(unbegun, 9, 'C', '+1')],
 ];
 
 export const rr11StaleValue = { log: 'r2:transition1', schedulerLog: 'r2:transition1' };
@@ -20,12 +18,12 @@ export function rr11SweepFamilies() {
   ]) {
     for (const count of [7, 8, 9, 10, 11]) {
       for (const tail of ['+1', '+P', '+F', '+1 +F']) {
-        words.add(later(prefix, count, update, tail));
+        words.add(repeatUpdateWord(prefix, count, update, tail));
       }
       const ordinary = update === 'C' ? ['D', 'B', 'S'] : ['d', 'b', 's'];
       for (const tail of [other + '+1', update + update + '+1', other + update + '+1',
         ...ordinary.map((lane) => lane + '+F')]) {
-        words.add(later(prefix, count, update, tail));
+        words.add(repeatUpdateWord(prefix, count, update, tail));
       }
     }
   }
@@ -81,7 +79,4 @@ export const rr11SweepWords = [
   'c+F c+1 c c c c c c c c cc+1',
 ];
 
-export const rr11Fixtures = [
-  ...rr11Words.map(([id, word]) => fromWord(id, word, 'rr11')),
-  ...rr11SweepWords.map((word) => fromWord(`w-${wordId(word)}`, word, 'rr11')),
-];
+export const rr11Fixtures = wordFixtures('rr11', rr11Words, rr11SweepWords);

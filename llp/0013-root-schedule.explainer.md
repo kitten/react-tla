@@ -698,8 +698,9 @@ callback based on the pending gesture lane alone fails
 negative controls, each removing one guard and showing it would
 otherwise accept the corresponding bad observation, including an empty flush with a runnable root task.
 
-The RR8 sweep observed 270 words of the review notation in all four
-pinned variants, twice, with no difference between variants or runs.
+The RR8 sweep observed 270
+[root-schedule words](../tree/l0/root-schedule/fixture-words.mjs) across all
+four pinned variants, twice, with no difference between variants or runs.
 It covers a window on a gesture root, an event after a paint stop,
 equal-priority tasks on both roots in both age orders, tracked ordinary
 work on a gesture root, idle and empty windows, and a transition

@@ -1,4 +1,4 @@
-import { fromWord, wordId } from './rr8-neighbourhood.mjs';
+import { repeatUpdateWord, wordFixtures } from './fixture-words.mjs';
 import { rr11SweepFamilies } from './rr11-neighbourhood.mjs';
 
 export const rr12BeforeWrap = 'c+F c+1 c c c c c c c c +1';
@@ -17,7 +17,7 @@ export function rr12SweepFamilies() {
       for (const tail of ['+1', '+P', '+F', '+1 +F', '+1 +1',
         other + '+1', same + same + '+1', other + same + '+1', same + other + '+1',
         ...ordinary.map((lane) => lane + '+F')]) {
-        words.add([prefix, ...Array(count).fill(same), tail].join(' '));
+        words.add(repeatUpdateWord(prefix, count, same, tail));
       }
     }
   }
@@ -102,7 +102,7 @@ export function rr12AuditFamily() {
       ['DC+P gC+1', 'C', ['C+1', 'C+P', 'C+F', 'C+1 +F']],
       ['c+F c+1', 'c', ['c+1', 'c+P', 'c+1 +F']],
     ]) {
-      for (const tail of tails) seeds.add([prefix, ...Array(count).fill(pad), tail].join(' '));
+      for (const tail of tails) seeds.add(repeatUpdateWord(prefix, count, pad, tail));
     }
   }
 
@@ -206,7 +206,4 @@ export const rr12AuditNeighbours = [
   'c+F c+1 c c c c c c c c c c c c+1 C +F',
 ];
 
-export const rr12Fixtures = [
-  fromWord('before-wrap', rr12BeforeWrap, 'rr12'),
-  ...[...rr12SweepWords, ...rr12AuditEdges, ...rr12AuditNeighbours].map((word) => fromWord(`w-${wordId(word)}`, word, 'rr12')),
-];
+export const rr12Fixtures = wordFixtures('rr12', [['before-wrap', rr12BeforeWrap]], [...rr12SweepWords, ...rr12AuditEdges, ...rr12AuditNeighbours]);

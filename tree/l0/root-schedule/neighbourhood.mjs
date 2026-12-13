@@ -1,5 +1,7 @@
 // RR7 seam sweep. Vary the origin of the queued work, event/drain placement,
 // the scheduler's stopping point, and one versus two prior ordinary commits.
+import { gestureFixture } from './fixture-words.mjs';
+
 const update = (lane, root = 'r1', text) => ({
   op: 'update', root, lane, ...(text === undefined ? {} : { text }),
 });
@@ -16,9 +18,7 @@ const transition2 = update('concurrent', 'r1', 'transition2');
 
 export const neighbourhoodFixtures = [];
 function add(id, steps) {
-  neighbourhoodFixtures.push({
-    id: `sweep-${id}`, gestureHost: true, gesture: steps.some(({ lane }) => lane === 'gesture'), steps,
-  });
+  neighbourhoodFixtures.push(gestureFixture(`sweep-${id}`, steps));
 }
 
 for (const [origin, initial] of [

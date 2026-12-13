@@ -1,6 +1,6 @@
 // RR10 seam sweep around the host-trace projection and later-transition value
-// check, in the word notation of rr8-neighbourhood.mjs.
-import { fromWord, wordId } from './rr8-neighbourhood.mjs';
+// check, using the shared notation in fixture-words.mjs.
+import { wordFixtures } from './fixture-words.mjs';
 
 export const rr10Words = [
   // RR10-M1: named lost-later-transition words (c+1 c+F and C+1 C+1 are in rr9Words).
@@ -103,7 +103,4 @@ export const rr10SweepWords = [
   'c+1 c d+F d c+1 c +1 g S', 'CS+F S c+1 c +1 g+P', 'cd+P d c+1 c +1 g S',
 ];
 
-export const rr10Fixtures = [
-  ...rr10Words.map(([id, word]) => fromWord(id, word, 'rr10')),
-  ...rr10SweepWords.map((word) => fromWord(`w-${wordId(word)}`, word, 'rr10')),
-];
+export const rr10Fixtures = wordFixtures('rr10', rr10Words, rr10SweepWords);

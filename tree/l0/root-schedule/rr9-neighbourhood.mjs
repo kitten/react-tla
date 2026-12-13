@@ -1,5 +1,5 @@
-// RR9 seam sweep, in the word notation of rr8-neighbourhood.mjs.
-import { fromWord, wordId } from './rr8-neighbourhood.mjs';
+// RR9 seam sweep, using the shared notation in fixture-words.mjs.
+import { wordFixtures } from './fixture-words.mjs';
 
 export const rr9Words = [
   // RR9-M1: a later transition stays pending when the render in progress resumes and commits.
@@ -195,16 +195,13 @@ export const rr9RandomWords = [
   's s s', 'S S S',
 ];
 
-export const rr9Fixtures = [
-  ...rr9Words.map(([id, word]) => fromWord(id, word, 'rr9')),
-  ...[...rr9SweepWords, ...rr9RandomWords].map((word) => fromWord(`w-${wordId(word)}`, word, 'rr9')),
-];
+export const rr9Fixtures = wordFixtures('rr9', rr9Words, [...rr9SweepWords, ...rr9RandomWords]);
 
 // Regression witnesses used by the negative and mutant tests.
-export const rr9TestFixtures = [
-  fromWord('refresh-requeue-sync-pass', 'CS+F S S D+F', 'rr9'),
-  fromWord('refresh-requeue-gesture-first', 'CS+F S S C g+F', 'rr9'),
-  fromWord('refresh-requeue-gesture-last', 'CS+F S S c C g+F', 'rr9'),
-  fromWord('requeue-replaced-default', 'D+F D+F D B D+1', 'rr9'),
-  fromWord('requeue-default-after-blocking', 'D+F D+F D B+1 b+1', 'rr9'),
-];
+export const rr9TestFixtures = wordFixtures('rr9', [
+  ['refresh-requeue-sync-pass', 'CS+F S S D+F'],
+  ['refresh-requeue-gesture-first', 'CS+F S S C g+F'],
+  ['refresh-requeue-gesture-last', 'CS+F S S c C g+F'],
+  ['requeue-replaced-default', 'D+F D+F D B D+1'],
+  ['requeue-default-after-blocking', 'D+F D+F D B+1 b+1'],
+]);
