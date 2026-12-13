@@ -74,16 +74,21 @@ TLA tree/l0/update-queue/UpdateQueueThreeClass.tla#ThreeClassUpdates
 <a id="b3"></a>
 ### B3: Publish the ordered result of included requests
 
-A publication includes exactly the available requests in the supplied
-included classes and the available requests acknowledged by earlier
-publications. Other requests remain available for later publications.
+A publication considers the requests whose IDs precede the supplied
+boundary. Within that prefix it selects requests in the included classes
+and replays every acknowledged request. The boundary must cover every
+acknowledged ID, including finished identities acknowledged by
+`AcknowledgeNoops` before publication. New requests beyond the boundary
+and unacknowledged requests in skipped classes remain available.
 The publication folds these requests in submission order. A setter can
 carry earlier adjustments from a previously calculated value, including a
 value that never appeared on the host. Apply those adjustments before the
 request, omitting any adjustment already included in the result. Apply any
 new same-component adjustments from the current attempt last. Adjustments
-made during that attempt are acknowledged when it includes all available
-requests.
+made during that attempt become durable when it includes all available
+requests. The supplied adjustments must have IDs at or above the
+boundary and fit in increasing ID order between the prefix and the
+remaining requests.
 
 TLA tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract
 
@@ -109,9 +114,13 @@ over hidden attempts and priorities within the scheduler windows opened by
 the driver, using the host publications and the fixture's inputs. Call IDs
 follow setter invocation order, even when a fixture label appears in
 multiple calls. Fixture labels identify the displayed effects on the host.
-The replay bound is the number of setter calls in the captured trace. The
-trace schema must hold and one behavior must consume the trace in full,
-witnessed by a counterexample to `NeverAccepted`.
+Replay uses the number of observed setter calls to bound the hook
+actions and the trace config's `MaxCalls = 5` to bound public
+submissions. The trace checker validates the schema and requires one
+behavior to consume the trace in full. Reaching the endpoint violates
+`NeverAccepted` and counts as acceptance. The committed fixture grader
+also compares the observed publication sequence to the fixture's
+expected sequence.
 
 TLA tree/l0/update-queue/TraceUpdateQueue.tla#WellTyped
 TLA tree/l0/update-queue/TraceUpdateQueue.tla#NeverAccepted
@@ -302,9 +311,12 @@ of `prepared` against that record at submission.
 
 Q28 leaves numeric lanes, expiration and the scheduler to Plan 3. The included-class parameter refines the lane inclusion rule in @ref LLP 0005#b3. Plan 4
 composes the queue with lanes and the render phase, including the policy
-for selecting classes. The refinement check passes the bounded hook
-attempt's chosen classes to the contract and checks the IDs actually
-applied alongside the published value. The transition counter can cause
+for selecting classes. The refinement maps the hook's request history,
+shown IDs, screen and calculation inventory to the public variables.
+The chosen classes and attempt boundary supply `Publish` inputs. Each
+projected step must be a public submission, calculation, publication,
+no-op acknowledgement or stutter. This checks the hook-to-contract
+direction for the bounded exploration. The transition counter can cause
 a later transition to render before an earlier one. That selection belongs
 to the Plan 3 lanes leaf. Plan 4 must qualify INV-ATOMIC's discard clause
 for R-003, where a later setter carries a discarded attempt's adjustment
@@ -316,6 +328,12 @@ into a host publication.
 render adjustment published while an earlier request was deferred.
 [R-003](../docs/support/rulings.md#r-003) records inheritance from an
 unpublished value.
+[R-158](../docs/support/rulings.md#r-158) records a release bug found by
+the generated comparison. In 382 word-position runs per release
+configuration, React 19.3.1 publishes one extra trailing copy of the
+final value after keeping a finished identity through interruption.
+The refreshed pin `bd1b10d8245d` retires that identity during render.
+The ruling's allowance enumerates the affected words and positions.
 [R-004 through R-006](../docs/support/rulings.md#r-004) record the model
 corrections for silent commits, setter invocation order and eligibility
 during an unchanged attempt.
