@@ -29,7 +29,6 @@ Init ==
 Navigate(route) ==
   /\ screen.view = "content"
   /\ route \in Routes /\ route # wanted
-  /\ Transition!Scope(1, TRUE, TRUE, TRUE)
   /\ wanted' = route
   /\ revealed' = FALSE /\ waitingFrame' = FALSE
   /\ UNCHANGED <<cache, screen, previous>>
@@ -65,8 +64,8 @@ Present(view) ==
 
 Presentations ==
   {Frame("content", route, cache[key], FALSE) : route, key \in Routes}
-  \cup {Frame(screen.view, screen.route, screen.value, TRUE),
-        Frame(screen.view, screen.route, screen.value, FALSE),
+  \cup {Frame(screen.view, screen.route, cache[key], TRUE) : key \in Routes}
+  \cup {Frame(screen.view, screen.route, screen.value, FALSE),
         Frame("fallback", screen.route, screen.value, TRUE)}
 
 Next ==

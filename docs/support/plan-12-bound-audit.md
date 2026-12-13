@@ -85,7 +85,7 @@ and the React correspondence have their own finite dispositions.
 
 ## Trace profiles
 
-The 25 trace templates use these runner and fixture sources. The
+The 25 baseline trace templates and later trace entries use these runner and fixture sources. The
 bound is the exact finite words the named runner builds from the
 listed fixtures or recorded runtime observations, including the
 variant settings of the committed reports. Template constants that
@@ -100,6 +100,7 @@ limit the fixture space remain visible in the property table.
 | DOMHost, DOMResources, DOMSingletons, Noop, TestHost | The respective `tree/l3` conformance runners and their fixture definitions, selected by the host and build variant. |
 | FizzStream, FizzHydration | The respective `tree/l4` fixture and conformance modules. |
 | FlightServer, FlightClient, FlightWire | `pnpm check:flight`, `pnpm check:flight-client` and `pnpm check:flight-wire`. All three focused runners passed again at the baseline pin and the release. Their generated observation modules and controls bound the credited trace checks. |
+| SelectorStore and CacheRouter (Plan 16) | `pnpm check:libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |
 
 See the [strict reports](../../conformance/reports/) for the concrete
 case IDs, status, grade and variant. Template `NeverAccepted`

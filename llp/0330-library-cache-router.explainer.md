@@ -73,8 +73,8 @@ TLA tree/l5/library-contracts/CacheRouterTrace.tla#ReplayRouter
 ## Model
 
 Suspense supplies readiness and stable identity on reveal. The
-transition and combined observation contracts supply scope, pending and
-frame observations. The library owns route intent, cache entry identity
+transition and combined observation contracts supply pending and frame
+observations. The fixture authors its update inside the transition callback. The library owns route intent, cache entry identity
 and payload selection. Promise resolution, authored route changes and
 publications remain separate actions. This profile has one boundary,
 successful indexed resources and no deadline on future publications.

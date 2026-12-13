@@ -8,7 +8,7 @@ export const tree = fileURLToPath(new URL('../../', import.meta.url));
 const contracts = {
   ExternalStoreContract: ['l0/external-store', ['Request', 'Reads']],
   SuspenseContract: ['l0/suspense', ['Content', 'ShowContent']],
-  TransitionsContract: ['l0/transitions', ['Pending', 'Scope']],
+  TransitionsContract: ['l0/transitions', ['Pending']],
   SuspenseTransitionsContract: ['l1/suspense-transitions', ['Allows', 'Frame']],
 };
 const standard = new Set(['Naturals', 'Integers', 'Sequences']);

@@ -2231,8 +2231,9 @@ store profile uses four settings values and five actions. The alternate
 uses three values and three actions. The router profiles use three
 routes and eight actions, and two routes and five actions. The
 zero-exploration callers exhaust three and six distinct states. Their
-fixed operations must be enabled. Ten model or public-contract faults
-fail their named properties. The pinned replay credits four 17-event
+fixed operations must be enabled. Eleven model or public-contract faults
+fail their named properties, including changing retained data in an
+incomplete router publication. The pinned replay credits four 17-event
 selector words and eight 18-event router words and rejects the four
 altered traces. The alternate and zero-budget checks exercise changes
 to the finite profile. They do not establish a cutoff for arbitrary
