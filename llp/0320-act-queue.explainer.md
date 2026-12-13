@@ -6,54 +6,89 @@
 
 ## Intent and status
 
-The model follows nested, properly awaited test scopes. Jobs are
-projected to observable completion in order.
+The profile follows properly nested test scopes with successful
+settlement. Jobs represent completed work in a single shared queue.
 
 ## Behaviour
 
 ### B1: Drain when the outer scope is ready
 
-A nested scope shares the enclosing queue. A nested return leaves
-the queue with the outer scope. An asynchronous outer return waits
-for settlement before starting its drain.
+Nested entry adds depth and shares the queue. Synchronous nested exit
+decreases depth without draining. Deferred exit sets `waiting` and
+keeps depth until `Resolve`. Both synchronous exit and successful
+asynchronous resolution start draining only from depth one.
+`FlushOutsideScope` requires zero scope depth and no wait whenever
+draining is active.
 
 TLA tree/l1/act-queue/ActQueue.tla#FlushOutsideScope
 
 ### B2: Carry new work through the drain
 
-The queue accounts for each job once in insertion order. An effect
-can enqueue later work before the awaited outer call settles.
+`Enqueue` appends a fresh number to both the pending and issued words,
+including while draining. `FlushOne` moves the pending head to the
+completed word. `FIFOWork` equates that completed prefix followed by
+the pending suffix with the issued word. Each abstract job accounts for
+one completion. React can resume a continuation within the same queue
+entry, so one abstract job does not count callback invocations.
 
 TLA tree/l1/act-queue/ActQueue.tla#FIFOWork
 
 ### B3: Use caller-provided work
 
-The fixed caller exercises nested admission, an outer wait, and
-a job appended during the drain with zero explorer budget.
+The zero-budget caller queues two jobs in nested scopes, exits the inner
+scope, waits for the outer result, flushes a job, appends another and
+finishes. `CallerProgress` checks next-step enabledness through position
+11. `CallerQueue` checks no completed job through position 7, depth one
+and waiting at 6, and `<<1, 2, 3>>` with draining off at 12.
 
 TLA tree/l1/act-queue/ActQueueCaller.tla#CallerProgress
 TLA tree/l1/act-queue/ActQueueCaller.tla#CallerQueue
 
 ## Sources
 
-- COMMENTED B1 and B2, `Source packages/react/src/ReactAct.js:29@f732f2ad70f3` and `Source packages/react/src/ReactAct.js:269@f732f2ad70f3`.
+- COMMENTED B1 and B2, `Source packages/react/src/ReactAct.js:29@f732f2ad70f3` and `Source packages/react/src/ReactAct.js:269@f732f2ad70f3`. The first entry begins the scope logic. The drain rereads queue length and can preserve a suspended callback or handle a throw.
 - DERIVED B3 from the imported actions.
 
 ## Invariants
 
-The checks cover queue ownership and ordering during the bounded drain.
+On each flush, moving the head from pending to completed preserves
+their concatenation. `Finish` requires an empty pending queue.
 
 ## Model
 
-`ActQueue` separates admission, scope exit and drain steps.
-The replay observes effects from three client roots.
+Both explorer profiles allow two nested entries, enqueue, synchronous
+inner exit, deferred outer exit, resolution and a flush. There is
+budget left after a single enqueue to try a further enqueue during
+drain in either profile. The caller exercises the drain append after
+two earlier admissions by using the imported actions directly.
+
+The specs admit stuttering without fairness. In particular, the model
+allows a wait to persist or a drain with pending work to stall. A
+test helper can use the FIFO completion result under nonoverlapping,
+successfully settled scopes. Proving an await eventually settles or
+that a rewrite preserves concrete task and continuation scheduling
+requires an additional correspondence and progress premise.
 
 ## Rulings
 
-R-141 records the checked bounds.
+[R-141](../docs/support/rulings.md#r-141) records 54 primary states
+(three admissions at depth at most two), 45 alternate states (two
+admissions at depth at most three) and 13 caller states. Overlap,
+rejection, diagnostics and suspended continuations remain open.
 
 ## Verification and completion
 
-Run both configurations, the zero-budget caller and the mutants.
-Replay the nested asynchronous scope on the development pin and
-release. The production entries do not expose `act`.
+```sh
+pnpm check --only ActQueue --only ActQueue.alt --only ActQueueCaller
+NODE_ENV=development node kit/core-api.mjs act main development mutation
+```
+
+The selectors include five model mutants. With the
+[project setup](0001-project-setup.guide.md), repeat for `main` and
+`release` and `mutation` and `persistence`. In development the fixture
+runs an awaited asynchronous outer scope with a synchronous nested
+scope, using three client roots. It expects empty effect logs after the
+nested return and before resolving the outer barrier, then effects
+1, 2, 3 and return value `done`. A reordered completion control is
+rejected. Run the same variants with `NODE_ENV=production` and
+`production` to check only that the public entry is absent.
