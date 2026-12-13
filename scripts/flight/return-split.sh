@@ -11,12 +11,14 @@
 # completion cases of B14 with controls. The mutants are in pnpm check.
 # Regressions at fixed sizes, not the proof, and not reachability in
 # admitted runs.
-# Usage: check-flight-return-split.sh <new report dir>
+# Usage: pnpm flight return-split -- <new report dir>
 set -eu
+. "$(dirname -- "$0")/worker.sh"
+. "$(dirname -- "$0")/model-check.sh"
 test "$#" = 1
 mkdir "$1"
 reports=$(cd "$1" && pwd)
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$flight_root
 dir=$root/tree/l4/flight-wire
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts
@@ -63,23 +65,6 @@ sed -e 's/MODULE FlightReturnSplitInduction /MODULE SplitIndNoCell /' \
   FlightReturnSplitInduction.tla >SplitIndNoCell.tla
 grep -q '^  TRUE$' SplitIndNoCell.tla
 
-run() { # label module expected
-  label=$1 module=$2 expected=$3 status=0
-  engine_tlc 4 "" "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
-}
-
 with() { # label base spec constant-edit checks...
   label=$1 base=$2 spec=$3 edit=$4
   shift 4
@@ -98,9 +83,9 @@ sall='INVARIANT RSMReservation RSMDoneCell RSMWriterReady RSMDefsReady RSMCellId
 # obligations, and SDrained under the transport alone.
 sprof() { # label constant-edit
   with "$1" split-cert SFullSpec "$2" "$sinv" 'PROPERTIES STerminates SListenerLaw'
-  run "$1" FlightReturnSplitCertificate pass
+  check_flight_model "$1" FlightReturnSplitCertificate pass
   with "$1-drained" split-cert STransportSpec "$2" 'PROPERTIES SDrained'
-  run "$1-drained" FlightReturnSplitCertificate pass
+  check_flight_model "$1-drained" FlightReturnSplitCertificate pass
 }
 sprof split-cert-main s/^//
 sprof split-cert-adjacent 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 202, 301}/'
@@ -109,11 +94,11 @@ sprof split-cert-wide 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {1
 # B14 item 2: without any one obligation STerminates fails.
 for s in SCallSpec SHandlerSpec SUntransportedSpec; do
   with split-cert-ctl-$s split-cert $s s/^// 'PROPERTIES STerminates'
-  run split-cert-ctl-$s FlightReturnSplitCertificate STerminates
+  check_flight_model split-cert-ctl-$s FlightReturnSplitCertificate STerminates
 done
 for w in NoMarkedDone NoEagerDone NoLateDone NoTerminalFirst; do
   with split-cert-witness-$w split-cert SSpec s/^// "INVARIANT $w"
-  run split-cert-witness-$w SplitCertWitness $w
+  check_flight_model split-cert-witness-$w SplitCertWitness $w
 done
 
 # B12: one SNext step from every SInd state of a finite domain, reachable
@@ -121,9 +106,9 @@ done
 # reachable states of SSpec.
 iprof() { # label constant-edit
   sed -e "$2" split-ind.cfg >"$1.cfg"
-  run "$1" FlightReturnSplitInduction pass
+  check_flight_model "$1" FlightReturnSplitInduction pass
   sed -e "$2" -e '/^INIT /d' -e 's/^NEXT .*/SPECIFICATION ReachSpec/' split-ind.cfg >"$1-reach.cfg"
-  run "$1-reach" FlightReturnSplitInduction pass
+  check_flight_model "$1-reach" FlightReturnSplitInduction pass
 }
 iprof split-ind-tree s/^//
 iprof split-ind-adjacent 's/^  Recs = .*/  Recs = {101, 202, 301}/'
@@ -134,7 +119,7 @@ iprof split-ind-wide 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {10
 sed -e 's/^  NItems = .*/  NItems = 2/' \
   -e 's/^  Recs = .*/  Recs = {101, 201}/' -e 's/^INVARIANT .*/INVARIANT SDefsReady/' \
   -e '/^PROPERT/d' split-ind.cfg >split-ind-no-cell-frame.cfg
-run split-ind-no-cell-frame SplitIndNoCell SDefsReady
+check_flight_model split-ind-no-cell-frame SplitIndNoCell SDefsReady
 
 # B13: SRel on the reachable states of SplitSpec: the tree cfg (a record
 # with one field, an empty text, the writer row at ID 3 and C, Want = 3), a
@@ -146,7 +131,7 @@ two='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {102, 301}/;s/^  PBy
 hints='s/^  NCalls = .*/  NCalls = 7/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4, 5, 6, 7}/;s/^  HBytes = .*/  HBytes = {101, 201, 301, 401, 501, 601, 701}/;s/^  Want = .*/  Want = 0/'
 srel() { # label constant-edit
   with "$1" split SplitSpec "$2" 'INVARIANT SRel'
-  run "$1" FlightReturnSplitRelation pass
+  check_flight_model "$1" FlightReturnSplitRelation pass
 }
 srel split-relation s/^//
 srel split-relation-last "$last"
@@ -158,25 +143,25 @@ srel split-relation-accepting 's/^  Accepting = .*/  Accepting = TRUE/;s/^  HDir
 # B11 and B13: RSRefines with the five mapped invariants on the tree cfg
 # and with a record last; out-of-order attachment on the tree cfg.
 with split-refines split SplitSpec s/^// "$sall" 'PROPERTY RSRefines'
-run split-refines FlightReturnSplitDemand pass
+check_flight_model split-refines FlightReturnSplitDemand pass
 with split-refines-last split SplitSpec "$last" "$sall" 'PROPERTY RSRefines'
-run split-refines-last FlightReturnSplitDemand pass
+check_flight_model split-refines-last FlightReturnSplitDemand pass
 with split-witness-NoOutOfOrder split SplitSpec s/^// 'INVARIANT NoOutOfOrder'
-run split-witness-NoOutOfOrder SplitDemandWitness NoOutOfOrder
+check_flight_model split-witness-NoOutOfOrder SplitDemandWitness NoOutOfOrder
 
 # B14 items 3-5 on the tree cfg: SFairSpec with Want = 3 gives
 # RSMTerminates and RSMFair; each pair of obligations alone fails
 # RSMTerminates; SServiceSpec gives RSMDrained and RSMTransport at Want = 3
 # and Want = 1; SFairSpec at Want = 1 fails RSMFair.
 with split-fair split SFairSpec s/^// 'PROPERTIES RSMTerminates RSMFair'
-run split-fair FlightReturnSplitDemand pass
+check_flight_model split-fair FlightReturnSplitDemand pass
 for s in SCallSpec SHandlerSpec SUnservedSpec; do
   with split-ctl-$s split $s s/^// 'PROPERTIES RSMTerminates'
-  run split-ctl-$s FlightReturnSplitDemand RSMTerminates
+  check_flight_model split-ctl-$s FlightReturnSplitDemand RSMTerminates
 done
 with split-service split SServiceSpec s/^// 'PROPERTIES RSMDrained RSMTransport'
-run split-service FlightReturnSplitDemand pass
+check_flight_model split-service FlightReturnSplitDemand pass
 with split-service-one split SServiceSpec 's/^  Want = .*/  Want = 1/' 'PROPERTIES RSMDrained RSMTransport'
-run split-service-one FlightReturnSplitDemand pass
+check_flight_model split-service-one FlightReturnSplitDemand pass
 with split-fair-low split SFairSpec 's/^  Want = .*/  Want = 1/' 'PROPERTIES RSMFair'
-run split-fair-low FlightReturnSplitDemand RSMFair
+check_flight_model split-fair-low FlightReturnSplitDemand RSMFair

@@ -12,12 +12,14 @@
 # writer row after empty text rows. The mutants are in pnpm check.
 # Regressions at fixed sizes, not the proof, and not reachability in
 # admitted runs.
-# Usage: check-flight-yield-return.sh <new report dir>
+# Usage: pnpm flight yield-return -- <new report dir>
 set -eu
+. "$(dirname -- "$0")/worker.sh"
+. "$(dirname -- "$0")/model-check.sh"
 test "$#" = 1
 mkdir "$1"
 reports=$(cd "$1" && pwd)
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$flight_root
 dir=$root/tree/l4/flight-wire
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts
@@ -98,23 +100,6 @@ NoWriterWaits == ~(closed /\ rd = Len(wire) /\ wch = "resolved")
 =============================================================================
 TLA
 
-run() { # label module expected
-  label=$1 module=$2 expected=$3 status=0
-  engine_tlc 4 "" "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
-}
-
 with() { # label base spec constant-edit checks...
   label=$1 base=$2 spec=$3 edit=$4
   shift 4
@@ -129,12 +114,12 @@ with() { # label base spec constant-edit checks...
 # three and two fields, and one record alone (U = 3). Every invariant,
 # Completes and RTerminates with the terminal call, and the demand-free
 # completion without demand.
-run cert FlightReturnCertificate pass
+check_flight_model cert FlightReturnCertificate pass
 cprof() { # label constant-edit
   with "$1" cert RDoneFairSpec "$2" "$cinv" 'PROPERTIES Completes RTerminates'
-  run "$1" FlightReturnCertificate pass
+  check_flight_model "$1" FlightReturnCertificate pass
   with "$1-drained" cert RProducerFair "$2" 'PROPERTIES Drained RDrained'
-  run "$1-drained" FlightReturnCertificate pass
+  check_flight_model "$1-drained" FlightReturnCertificate pass
 }
 cprof cert-main s/^//
 cprof cert-adjacent 's/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {101, 202, 301}/'
@@ -144,10 +129,10 @@ cprof cert-wide 's/^  NItems = .*/  NItems = 2/;s/^  Recs = .*/  Recs = {103, 20
 cprof cert-single 's/^  NItems = .*/  NItems = 1/;s/^  Recs = .*/  Recs = {101}/'
 # Control: with no fairness of the terminal call, RTerminates fails.
 with cert-done-unfair cert RFairSpec s/^// 'PROPERTIES RTerminates'
-run cert-done-unfair FlightReturnCertificate RTerminates
+check_flight_model cert-done-unfair FlightReturnCertificate RTerminates
 for w in NoPendingAtZero NoEagerDone NoLateDone NoWriterWaits; do
   with cert-witness-$w cert RFairSpec s/^// "INVARIANT $w"
-  run cert-witness-$w CertWitness $w
+  check_flight_model cert-witness-$w CertWitness $w
 done
 
 # The concrete model. The tree cfg: a record with one field (entries 3-4),
@@ -157,23 +142,23 @@ done
 # accepting writable with a direct writer row; a direct C; a generator call
 # before the first suspension.
 with tree-all tree DSpec s/^// "$all" "$refs"
-run tree-all ReturnWitness pass
+check_flight_model tree-all ReturnWitness pass
 with want-two tree DSpec 's/^  Want = .*/  Want = 2/' "$all" "$refs"
-run want-two ReturnWitness pass
+check_flight_model want-two ReturnWitness pass
 with want-zero tree DSpec 's/^  Want = .*/  Want = 0/' "$all" "$refs"
-run want-zero ReturnWitness pass
+check_flight_model want-zero ReturnWitness pass
 last='s/^  Recs = .*/  Recs = {201}/;s/^  PBytes = .*/  PBytes = {303, 403}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 404, 505, 605, 706}/'
 with record-last tree DSpec "$last" "$all" "$refs"
-run record-last ReturnWitness pass
+check_flight_model record-last ReturnWitness pass
 two='s/^  NItems = .*/  NItems = 3/;s/^  Recs = .*/  Recs = {102, 301}/;s/^  PBytes = .*/  PBytes = {303, 403, 603, 703}/;s/^  RBytes = .*/  RBytes = {102, 203, 305, 406, 505, 602, 706, 805, 905, 1006}/;s/^  Want = .*/  Want = 4/'
 with two-records tree DSpec "$two" "$all" "$refs"
-run two-records ReturnWitness pass
+check_flight_model two-records ReturnWitness pass
 with accepting tree DSpec 's/^  Accepting = .*/  Accepting = TRUE/;s/^  HDirect = .*/  HDirect = {1}/;s/^  RDirect = .*/  RDirect = {6}/' "$all" "$refs"
-run accepting ReturnWitness pass
+check_flight_model accepting ReturnWitness pass
 with direct-done tree DSpec 's/^  RDirect = .*/  RDirect = {7}/' "$all" "$refs"
-run direct-done ReturnWitness pass
+check_flight_model direct-done ReturnWitness pass
 with gap tree DSpec 's/^  Gap = .*/  Gap = 1/' "$all" "$refs"
-run gap ReturnWitness pass
+check_flight_model gap ReturnWitness pass
 
 # Witnesses on the tree cfg: the C submission, the actual close and the
 # client dispatch of C in each order; the terminal cell early, eager, late
@@ -181,14 +166,14 @@ run gap ReturnWitness pass
 for w in NoPostponedClose NoCReadOpen NoEagerOpen NoCReadAfterClose NoReservedAfterClose \
   NoResolvedDone NoLateDone NoWriterWaits NoAllDone NoCutBetween; do
   with witness-$w tree DSpec s/^// "INVARIANT $w"
-  run witness-$w ReturnWitness $w
+  check_flight_model witness-$w ReturnWitness $w
 done
 # Seven 1-byte direct hint rows and Want = 0, so hint stops can delay hint
 # rows past the empty text row and past the writer row.
 hints='s/^  NCalls = .*/  NCalls = 7/;s/^  HDirect = .*/  HDirect = {1, 2, 3, 4, 5, 6, 7}/;s/^  HBytes = .*/  HBytes = {101, 201, 301, 401, 501, 601, 701}/;s/^  Want = .*/  Want = 0/'
 for w in NoHintBetween NoEmptyHintWriter; do
   with witness-$w tree DSpec "$hints" "INVARIANT $w"
-  run witness-$w ReturnWitness $w
+  check_flight_model witness-$w ReturnWitness $w
 done
 
 # Completion on the tree cfg. Service and Demand with Want = 3: the
@@ -197,20 +182,20 @@ done
 # fail RTerminates. Service with Want = 0 keeps the demand-free completion.
 live='PROPERTIES RTerminates RDrained RProducerFair RDoneFair Completes'
 with fair tree DFairSpec s/^// "$live"
-run fair FlightReturnDemand pass
+check_flight_model fair FlightReturnDemand pass
 with fair-items tree DFairSpec 's/^  Want = .*/  Want = 2/' 'PROPERTIES RTerminates'
-run fair-items FlightReturnDemand RTerminates
+check_flight_model fair-items FlightReturnDemand RTerminates
 with fair-no-demand tree ServiceSpec s/^// 'PROPERTIES RetRefines RTerminates'
-run fair-no-demand FlightReturnDemand RTerminates
+check_flight_model fair-no-demand FlightReturnDemand RTerminates
 with fair-no-service tree DemandSpec s/^// 'PROPERTIES RetRefines RTerminates'
-run fair-no-service FlightReturnDemand RTerminates
+check_flight_model fair-no-service FlightReturnDemand RTerminates
 with fair-zero tree ServiceSpec 's/^  Want = .*/  Want = 0/' 'PROPERTIES RDrained RProducerFair Completes'
-run fair-zero FlightReturnDemand pass
+check_flight_model fair-zero FlightReturnDemand pass
 
 # LLP 0152 B5: row 3 is the writer row after two empty text rows and row 4
 # is C; then one empty row before the writer with 1-byte hints.
 r='INVARIANT ResplitPartition ResplitSameLog ResplitMinimal RowsOnce'
 with resplit resplit-base Spec 's/^  NReg = .*/  NReg = 4/;s/^  EmptyRows = .*/  EmptyRows = {1, 2}/' "$r"
-run resplit FlightHintResplit pass
+check_flight_model resplit FlightHintResplit pass
 with resplit-short resplit-base Spec 's/^  NReg = .*/  NReg = 4/;s/^  EmptyRows = .*/  EmptyRows = {2}/;s/^  NHint = .*/  NHint = 3/;s/^  HLen = .*/  HLen = 1/' "$r"
-run resplit-short FlightHintResplit pass
+check_flight_model resplit-short FlightHintResplit pass

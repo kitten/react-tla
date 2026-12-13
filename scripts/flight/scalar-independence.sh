@@ -2,12 +2,13 @@
 # LLP 0165: main, alt and wide profiles, the inductive step, witnesses,
 # fault controls and reduction controls of FlightScalarIndependence.
 # Abstract model only.
-# Usage: check-flight-scalar-independence.sh <new report dir>
+# Usage: pnpm flight scalar-independence -- <new report dir>
 set -eu
+. "$(dirname -- "$0")/worker.sh"
 test "$#" = 1
 mkdir "$1"
 reports=$(cd "$1" && pwd)
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$flight_root
 model=$root/tree/l4/flight-wire/FlightScalarIndependence
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts

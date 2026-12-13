@@ -1325,7 +1325,7 @@
     },
     {
       "id": "return-split",
-      "script": "check-flight-return-split.sh",
+      "script": "flight/return-split.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1389,7 +1389,7 @@
     },
     {
       "id": "scalar-independence",
-      "script": "check-flight-scalar-independence.sh",
+      "script": "flight/scalar-independence.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
@@ -1724,7 +1724,7 @@
     },
     {
       "id": "yield-return",
-      "script": "check-flight-yield-return.sh",
+      "script": "flight/yield-return.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
       "modes": [],
       "host": "Abstract TLA+ model",
