@@ -6,39 +6,48 @@
 
 ## Intent and status
 
-The model observes ID equality and distinctness. It represents a
-matching tree and root prefix with opaque path and occurrence tokens.
+The profile observes ID equality and distinctness for a matching tree,
+hook order and root prefix. Keep those inputs fixed when relating a Fizz
+render to a DOM hydration.
 
 ## Behaviour
 
 ### B1: Match IDs used by server output and hydration
 
-With matching tree positions, hook occurrences and root prefixes,
-the hydrated render uses the ID emitted for that occurrence on the
-server. The runtime fixture checks that the host nodes are retained.
+`HydrationMatch` compares two sequences in the same `Observe` step.
+Their constructors use the same family, prefix, opaque tree path and
+hook occurrence. In the replay, DOM layout observes the hydrated hook
+IDs and compares them with the server-emitted attributes. An independent
+assertion checks that hydration retains the original host nodes.
 
 TLA tree/l4/use-id/UseId.tla#HydrationMatch
 
 ### B2: Retain an ID during an ordinary update
 
-An update of a retained component uses its existing ID. The
-observation checks an update that changes the text surrounding
-the retained ID.
+A retained hook returns its memoized ID. `StableOnUpdate` compares
+`hydrated` with `updated`, which `Observe` copies in the same step.
+The fixture also performs a real update, checks the new surrounding text
+and compares its layout-observed IDs with the hydration IDs.
 
 TLA tree/l4/use-id/UseId.tla#StableOnUpdate
 
 ### B3: Keep the scoped IDs distinct
 
-The checked sibling paths and separate hook occurrences produce
-distinct IDs. A fresh client mount uses a separate family even with
-the same prefix. The model projects equality, not string encoding.
+`ScopedTokens` checks distinctness within each server and client word,
+the supplied prefix on every token, and disjointness of the two sets.
+The explorer requires distinct input path/occurrence pairs. The fresh
+client sequence uses its own family and observation-local serials.
+The equality projection has no cross-observation or cross-root
+uniqueness claim, and does not check the string encoder.
 
 TLA tree/l4/use-id/UseId.tla#ScopedTokens
 
 ### B4: Allow a caller to provide paths and prefix
 
-A caller supplies a prefix and two occurrences at the same tree
-position with zero exploration budget.
+`CallerProgress` is enabled before the fixed observation at zero
+exploration budget. `CallerUsesOwnPaths` then checks prefix `caller`
+and a two-element, unequal ID sequence produced for the two hook
+occurrences at one position.
 
 TLA tree/l4/use-id/UseIdCaller.tla#CallerProgress
 TLA tree/l4/use-id/UseIdCaller.tla#CallerUsesOwnPaths
@@ -50,22 +59,47 @@ TLA tree/l4/use-id/UseIdCaller.tla#CallerUsesOwnPaths
 
 ## Invariants
 
-Observe ID consistency alongside the matching-tree hydration
-and visibility contract from LLP 0080.
+The invariants compare the token sequences within an observation.
+Matching-tree hydration and visibility also use the contract in
+[LLP 0080](0080-fizz-hydration.explainer.md).
 
 ## Model
 
-`UseId` projects server, hydrated and client-only ID tokens from
-the same caller-provided path and prefix. The trace uses Fizz Node
-output and the public DOM client entry.
+In either profile, `Observe` can take the pairs `("left", 0)` and
+`("left", 1)`, producing nonempty server, hydration, update and client
+words. The primary also reaches two siblings with `("left", 0)` and
+`("right", 0)`. Tuple equality gives the matching and prefix properties.
+Injectivity over each distinct input word and the different family
+tags give distinctness and separation.
+
+The state specs admit stuttering without fairness. They check a
+constructor and action contract for a caller supplying its own path word.
+A library linking DOM IDs can use the matching-input premise. A
+correspondence from arbitrary library trees to React's tree context and
+a proof about React's complete encoding would be needed for a general
+rewrite or uniqueness guarantee.
 
 ## Rulings
 
-R-140 records the finite profiles. Different trees, large path encoding
-and other dispatchers have no checked bound here.
+[R-140](../docs/support/rulings.md#r-140) records 37 primary states (two
+observations, prefixes `a` and `b`, three available pairs) and five
+alternate states (one observation, prefix `another`, two available
+pairs), with one or two pairs per observation. The caller has two
+states. Different trees, large tree-path encodings and other dispatchers
+are outside the bound.
 
 ## Verification and completion
 
-Check both configurations, the zero-budget caller and the mutants.
-Replay two occurrences at the same position and at different sibling
-positions at the pin and on the release in both modes.
+```sh
+pnpm check --only UseId --only UseId.alt --only UseIdCaller
+NODE_ENV=development node kit/core-api.mjs use-id main development mutation
+```
+
+The selectors include six model mutants for family, prefix and occurrence
+changes, update instability and caller faults. With the
+[project setup](0001-project-setup.guide.md), replay Fizz Node into DOM
+in `main` and `release`, `development` and `production` (matching
+`NODE_ENV`), using `mutation`. The two cases cover local occurrences and
+siblings, each followed by an ordinary update and a separate client mount
+with prefix `scope`. The replay checks five equality, prefix and
+separation flags and rejects a deliberately mismatching hydration flag.
