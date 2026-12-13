@@ -6817,17 +6817,82 @@ counted failures.
 
 ## Verification and completion
 
-Keep three results apart.
+Use the lockfile-matched Everystate 0.4.7. From the current checkout, run
+the ordinary configurations and their registered controls with the
+focused selector below. `multi-handle` also selects the manual zero
+profile and expects `NoInterleave` and `NoReservedSurplus` to fail.
+`mixed-iterators` includes reserved and fast witnesses for main and alt
+and also exercises repeatable profiles. `mixed-owed` runs separate
+safety and fair passes with the bound's reachability probes. These
+configurations disable deadlock checking. The temporal properties
+provide the stated progress checks. Use unused report paths.
 
-1. **Checked abstract rules.** Run
-   `pnpm flight multi-handle -- <new report dir>` for the
-   main, alt and zero profiles and the two witnesses. `pnpm check`
-   runs the fault controls in
-   `tree/l4/flight-wire/multi-handle.mutants.mjs`. A pass shows only
-   that the finite profiles satisfy the rules.
-2. **Proposed source correspondence.** B2–B7, B9–B10 and B12–B39
-   explain the open extensions from the cited source lines and family
-   LLPs. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive.
-3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
+```sh
+checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
+mkdir -p reports
+pnpm check llp-refs
+pnpm check pairing
+pnpm check --only FlightMultiHandle --only FlightMultiHandle.alt \
+  --only FlightMixedOwed --only FlightMixedOwed.alt \
+  --only FlightMixedOwedMain --only FlightMixedOwedMain.alt \
+  --only FlightMixedCallbacks --only FlightMixedCallbacks.alt \
+  --only FlightMixedCallbackPair --only FlightMixedCallbackPair.alt \
+  --only FlightMixedIteratorSlices
+pnpm flight multi-handle -- reports/multi-handle
+pnpm flight mixed-iterators -- reports/mixed-iterators "$checker"
+pnpm flight mixed-owed -- reports/mixed-owed "$checker"
+```
+
+The named Flight source launchers check the artifact stamps and React
+source checkout against the invoking checkout's `react.sha`. Their
+success on a newer revision is a comparison on that revision. To replay
+the `f732f2ad70f3` evidence use the same lockfile and the historical
+React stamp, source checkout and Flight build. Repository commit
+`9637fcccd3b7f5898644af5338f4bc4d245b8778` retains that pin and the
+direct launchers predating `pnpm flight`. Prepare it in a separate
+checkout. Install with `pnpm install --frozen-lockfile`. If matching
+artifacts are unavailable, use that checkout's `pnpm build:react` and
+`pnpm build:flight`. B47 also needs the matching DOM build and harness
+dependencies in the historical checkout. To inspect a cited source
+line, read the committed file in that checkout's React repository.
+
+```sh
+git -C .react/source show 'f732f2ad70f3:packages/react-client/src/ReactFlightClient.js' \
+  | sed -n '4152,4219p'
+```
+
+```sh
+checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
+artifacts="$PWD/.react"
+mkdir -p reports
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterators-source.mjs \
+  "$artifacts" reports/iterators-source "$checker"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-owed-source.mjs "$artifacts"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterator-slices-source.mjs \
+  "$artifacts" reports/slices-source "$checker"
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
+  "$artifacts" reports/callbacks-source
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
+  "$artifacts" reports/pair-source --pair
+NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs \
+  "$artifacts" "$checker"
+NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
+  "$PWD" reports/alternate-callbacks alternate-callbacks
+```
+
+For a current-pin comparison, `pnpm flight --list` identifies the
+corresponding source cases. `pnpm flight --describe mixed-callbacks-source`
+shows the argument order and build mode for both the single and paired
+runs. The alternate renderer script keeps its direct path and takes
+the matching workspace root with the build and dependencies.
+
+For a source rewrite, compare the selected sites and their outcomes,
+including terminal `done`, own `value` presence, retained versus fresh
+identity, and the designated callback logs in the profiles that check
+them. B43 compares the literal producer words and observed dispatch at
+the certified cuts. B47 checks the complete submitted list, stable
+primary rendering and passive delivery within the same run. The replay
+commands can expose a mismatch on those inputs. The exhaustive model
+checks test the bounded transition systems under their stated premises.
+The source-only extensions in B2–B39 still require their own
+correspondence. This evidence adds no gate grade.
