@@ -23,8 +23,9 @@ exercises text beginning with a dollar sign. Both arrays are dense.
 Await `encodeReply` from the public webpack Node client. Each result
 is a string. Pass that same string to two independent calls to the
 public webpack Node server's `decodeReply` with an empty manifest.
-Await both decoded argument lists. For each completed result, check
-the array and record prototypes, values, dense positions, own
+Start both decodes in fixed call order and await their aggregate result.
+For each completed result, check the array and record prototypes,
+values, dense positions, own
 enumerable keys, and key order against the authored arguments. The
 runner also checks the UTF-8 length and SHA-256 of each encoder
 result before decoding it.
@@ -43,7 +44,8 @@ TLA tree/l4/flight-wire/FlightOrdinaryReply.tla#BothComplete
 
 Encoding and each enabled completion are weakly fair. After
 encoding, either reader can complete first. A completed reader
-leaves the other reader enabled.
+leaves the other reader enabled. Each of the four initial author choices
+has that same two-reader path.
 
 ## Boundary contract
 
@@ -76,9 +78,10 @@ the fixed JavaScript null field. The concrete runner checks field
 order, runtime types and body fingerprints. The model abstracts the
 full body as one encode step and each fulfilled decode as one
 completion. These transitions represent the public observation
-boundary. Concrete value preservation is measured by B1, while the
-model checks the completion and agreement conditions under B3's
-fairness premises.
+boundary. B1 measures concrete value preservation. The model installs the
+authored projection on each completion and checks it and the encoded
+flag for completed slots. The runner checks both results, without
+controlling or measuring their relative settlement order.
 
 ## Rulings
 
@@ -92,16 +95,19 @@ additional completion schedules remains open.
 
 ## Verification and completion
 
-From the evidence checkout, set `artifacts` to the lock-matched
-checkout with the existing stamped bundles.
+Run the historical replay from archived tree `9f29778a`, whose
+`react.sha` matches the recorded artifact manifest. Set `artifacts`
+to the lock-matched checkout with the stamped bundles for that pin.
+The current launcher reads the newer workspace pin, so it cannot
+replay these historical artifacts.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight ordinary-reply --mode production -- "$artifacts"
-NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node \
-  "$PWD/scripts/check.mjs" --only FlightOrdinaryReply --workers 1 --timings
-NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node "$PWD/scripts/check-llp-refs.mjs"
-NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node "$PWD/scripts/check-pairing.mjs"
+NODE_ENV=production pnpm --offline exec node --conditions=react-server \
+  scripts/check-flight-ordinary-reply.mjs "$artifacts"
 ```
+
+With workspace dependencies installed, run the current model and controls
+with `pnpm check --only FlightOrdinaryReply --workers 1`.
 
 Node v24.22.3 on Darwin arm64 matched four body fingerprints and
 eight completed projections. Everystate 0.4.7 exhausted 20 distinct

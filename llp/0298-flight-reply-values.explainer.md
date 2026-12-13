@@ -41,7 +41,8 @@ order.
 TLA tree/l4/flight-wire/FlightReplyValues.tla#SettledAtObservation
 
 The completed Promise observation includes the fulfillment value of
-the decoded thenable.
+the decoded thenable. The model checks the settlement flag at Promise
+observation and checks the payload separately in B2.
 
 ### B4: Eventually complete the observation
 
@@ -80,8 +81,11 @@ The [model](../tree/l4/flight-wire/FlightReplyValues.tla) selects one
 profile initially, then advances through encode, decode, and
 observation. For the Promise it represents the decoded fulfillment
 as an extra transition, independent of the state of the original
-already fulfilled Promise. The model uses a decimal string for the
-fixed Date epoch to fit Everystate's integer bound. Its transitions
+already fulfilled Promise. Each initial profile reaches decode.
+Date, Map, Set and FormData can then observe directly. The Promise
+first enables settlement, which enables its observation. The model
+uses a decimal string for the fixed Date epoch to fit Everystate's
+integer bound. Its transitions
 describe the public observation stages. B1 supplies concrete
 evidence for the reply implementations and B2–B4 check the finite
 projection and completion contract.
@@ -94,23 +98,24 @@ profiles, and delivery schedules remain open.
 
 ## Verification and completion
 
-Use the existing lock-matched artifact checkout as `artifacts`.
-Run from this checkout.
+Run the historical matrix from archived tree `9f29778a`. Set
+`artifacts` to a lock-matched checkout with the stamped bundles for
+the archived `react.sha` and the installed release artifacts. The
+current launcher’s `pin` target follows the newer workspace pin.
 
 ```sh
 for target in pin release; do
   for mode in development production; do
     for profile in date map set form promise; do
-      pnpm --config.verify-deps-before-run=false --offline flight reply-values --mode $mode -- \
-        "$target" "$artifacts" "$profile" || exit 1
+      NODE_ENV="$mode" pnpm --offline exec node --conditions=react-server \
+        scripts/check-flight-reply-values.mjs "$target" "$artifacts" "$profile" || exit 1
     done
   done
 done
-NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node \
-  "$PWD/scripts/check.mjs" --only FlightReplyValues --workers 1 --timings
-NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node "$PWD/scripts/check-llp-refs.mjs"
-NODE_PATH="$artifacts/node_modules" pnpm --config.verify-deps-before-run=false --offline --dir "$artifacts" exec node "$PWD/scripts/check-pairing.mjs"
 ```
+
+Run the current model and controls with workspace dependencies
+installed using `pnpm check --only FlightReplyValues --workers 1`.
 
 All 20 independent runs completed on Node v24.22.3, Darwin arm64.
 The development and production runs each covered all five profiles

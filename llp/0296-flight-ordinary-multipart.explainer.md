@@ -24,8 +24,9 @@ original label, and a Blob with the authored media type, size and bytes.
 
 TLA tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.tla#CompletionOrder
 and TLA tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.tla#PreservedValue
-check that a completed result follows encoding and handoff and has the
-authored value.
+check that any result different from the pending sentinel has both
+flags set, and that the result is either pending or exactly the
+authored label, media type and bytes.
 
 ### B3: Reach normal completion
 
@@ -57,7 +58,12 @@ The [model](../tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.tla)
 projects the public observation onto encoder fulfillment, handoff and
 decoder fulfillment. The completed record carries the label, media type
 and byte sequence, whose length supplies the Blob size. Each step is
-atomic in this projection.
+atomic in this projection. The initial pending state enables encoding,
+which enables handoff, which enables completion while the result is
+pending. The baseline completion assigns the authored record directly.
+The replay supplies evidence at the public APIs for the fulfilled
+value. Streamed multipart ingestion and partial arrival have separate
+correspondence obligations.
 
 ## Rulings
 
@@ -68,25 +74,23 @@ The named controls exercise the abstract contract only.
 
 ## Verification and completion
 
-Run on an existing checkout with a byte-identical lockfile and the
-installed pnpm artifacts. The runner verifies the webpack entrypoints
+Set `artifacts` to an existing checkout with a byte-identical lockfile
+and the installed pnpm artifacts. The runner verifies the webpack entrypoints
 and loaded production bundles, including the React and React DOM server
 peers, against the [release artifact record](../docs/support/flight-date-roundtrip/release.json).
 
 ```sh
-pnpm flight ordinary-multipart --mode production -- <lock-matched-artifact-checkout>
-"$everystate" -workers 1 \
-  -config tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.cfg \
-  tree/l4/flight-ordinary-multipart/FlightOrdinaryMultipart.tla
+pnpm flight ordinary-multipart --mode production -- "$artifacts"
+pnpm check --only FlightOrdinaryMultipart --workers 1
 ```
 
 Node 24.22.3 on Darwin arm64 completed the round trip. Everystate 0.4.7
 exhausted four distinct states at depth four and passed both invariants
 and the temporal property.
 
-Apply each substitution in
+The focused model command also runs each registered substitution in
 [ordinary-multipart.mutants.mjs](../tree/l4/flight-ordinary-multipart/ordinary-multipart.mutants.mjs)
-to a temporary copy of the module and configure only its designated
-property. Early completion violated `CompletionOrder` and a changed final byte
-violated `PreservedValue` (both exit 12). Omitted completion violated
-`NormalCompletion` (exit 13). LLP reference and pairing checks passed.
+against its designated property. Early completion violated
+`CompletionOrder` and a changed final byte violated `PreservedValue`
+(both exit 12). Omitted completion violated `NormalCompletion`
+(exit 13). LLP reference and pairing checks passed.
