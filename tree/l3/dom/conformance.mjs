@@ -1,47 +1,29 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { release } from '../../../harness/load-react.mjs';
+import { observeJson, stageModelFiles, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
-const exec = promisify(execFile);
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const releaseDOM = createRequire(import.meta.url)('../../../harness/package.json').dependencies['react-dom'];
 const jsdomVersion = createRequire(import.meta.url)('../../../harness/package.json').dependencies.jsdom;
 export const fixtures = ['ordered-edits', 'direct-and-managed-text', 'activity-visibility', 'commit-reads'];
 
-export const tla = x => Array.isArray(x) ? '<<' + x.map(tla).join(', ') + '>>'
-  : typeof x === 'object' ? '[' + Object.entries(x).map(([k,v]) => k + ' |-> ' + tla(v)).join(', ') + ']'
-  : typeof x === 'boolean' ? (x ? 'TRUE' : 'FALSE') : JSON.stringify(x);
-
 export async function accept(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-dom-host-'));
-  try {
-    for (const file of ['DOMHostContract.tla', 'TraceDOMHost.tla', 'TraceDOMHost.trace.cfg']) {
-      writeFileSync(join(scratch, file), readFileSync(new URL(file, import.meta.url)));
-    }
+  return withScratch('rtla-dom-host-', async scratch => {
+    stageModelFiles(scratch, import.meta.url, ['DOMHostContract.tla', 'TraceDOMHost.tla', 'TraceDOMHost.trace.cfg']);
     writeFileSync(join(scratch, 'DOMHostObservation.tla'),
       '---- MODULE DOMHostObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = await checkModuleAsync('TraceDOMHost.tla', 'TraceDOMHost.trace.cfg', scratch);
-    if (status === 12 && /Invariant NeverAccepted is violated/.test(output)) return true;
-    if (status === 0 && /No error has been found/.test(output)) return false;
-    throw new Error(output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    return traceAccepted(await checkModuleAsync('TraceDOMHost.tla', 'TraceDOMHost.trace.cfg', scratch));
+  });
 }
 
 export async function observeDOMHost({ source, mode }, fixture, mutant = '') {
-  const { stdout } = await exec(process.execPath, [observe, source, mode, fixture, mutant], {
-    env: { ...process.env, NODE_ENV: mode }, timeout: 15000,
-  });
-  return JSON.parse(stdout);
+  return observeJson(observe, [source, mode, fixture, mutant], mode);
 }
 
 export async function gradeDOMHost(variant) {

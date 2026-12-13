@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { observePair, replayPair, verifyPair } from './conformance.mjs';
 import { projectPair } from './wire.mjs';
+import { withScratch } from '../../../kit/host-replay.mjs';
 
-const scratch = mkdtempSync(join(tmpdir(),'rtla-pair-mutant-'));
-try {
+await withScratch('rtla-pair-mutant-', async scratch => {
   for (const mode of ['development','production']) {
     const variant = {source:'main',mode};
     const fixture = 'live-selective';
@@ -66,6 +65,4 @@ try {
     await assert.rejects(verifyPair('main',fixture,broken),/Settled pairing snapshot/);
     console.log(`PASS pairing-published-content-marked-client-only pinned React build (${mode})`);
   }
-} finally {
-  rmSync(scratch,{recursive:true,force:true});
-}
+});

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {check} from '../../../scripts/model-check.mjs';
+import {observeTextSync} from '../../../kit/host-replay.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const modules = {
@@ -52,9 +52,8 @@ NeverAccepted == pos < ${actions.length}
 }
 
 export async function observeViewTransition({source, mode}) {
-  const observation = JSON.parse(execFileSync(process.execPath,
-    [fileURLToPath(new URL('observe.mjs', import.meta.url)), source],
-    {env: {...process.env, NODE_ENV: mode}, encoding: 'utf8', timeout: 12000}));
+  const observation = JSON.parse(observeTextSync(
+    fileURLToPath(new URL('observe.mjs', import.meta.url)), [source], mode, 12000));
   assert.ok(await accepts(observation, source === 'main'), 'ViewTransition trace rejected');
   const [first, second] = observation.captured;
   const bad = {...observation, captured: [{...first, types: ['forward', 'forward', 'selected']}, second]};

@@ -1,46 +1,28 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { release } from '../../../harness/load-react.mjs';
+import { observeJson, stageModelFiles, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
-const exec = promisify(execFile);
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const releaseRenderer = createRequire(import.meta.url)('../../../harness/package.json').dependencies['react-test-renderer'];
 export const fixtures = ['ordered-edits', 'activity-visibility', 'commit-reads'];
 
-const tla = x => Array.isArray(x) ? '<<' + x.map(tla).join(', ') + '>>'
-  : typeof x === 'object' ? '[' + Object.entries(x).map(([k,v]) => k + ' |-> ' + tla(v)).join(', ') + ']'
-  : typeof x === 'boolean' ? (x ? 'TRUE' : 'FALSE') : JSON.stringify(x);
-
 export async function accept(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-test-host-'));
-  try {
-    for (const file of ['TestHostContract.tla', 'TraceTestHost.tla', 'TraceTestHost.trace.cfg']) {
-      writeFileSync(join(scratch, file), readFileSync(new URL(file, import.meta.url)));
-    }
+  return withScratch('rtla-test-host-', async scratch => {
+    stageModelFiles(scratch, import.meta.url, ['TestHostContract.tla', 'TraceTestHost.tla', 'TraceTestHost.trace.cfg']);
     writeFileSync(join(scratch, 'TestHostObservation.tla'),
       '---- MODULE TestHostObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = await checkModuleAsync('TraceTestHost.tla', 'TraceTestHost.trace.cfg', scratch);
-    if (status === 12 && /Invariant NeverAccepted is violated/.test(output)) return true;
-    if (status === 0 && /No error has been found/.test(output)) return false;
-    throw new Error(output.split('\n').find(line => line.startsWith('Error:')) ?? output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    return traceAccepted(await checkModuleAsync('TraceTestHost.tla', 'TraceTestHost.trace.cfg', scratch), { firstError: true });
+  });
 }
 
 export async function observeTestHost({ source, mode }, fixture, mutant = '') {
-  const { stdout } = await exec(process.execPath, [observe, source, mode, fixture, mutant], {
-    env: { ...process.env, NODE_ENV: mode }, timeout: 15000,
-  });
-  return JSON.parse(stdout);
+  return observeJson(observe, [source, mode, fixture, mutant], mode);
 }
 
 export async function gradeTestHost(variant) {

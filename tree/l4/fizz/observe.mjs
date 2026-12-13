@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { dirname } from 'node:path';
 import { Writable } from 'node:stream';
 import { fixtures } from './fixtures.mjs';
+import { compileHostBundle, latch } from '../../../kit/host-replay.mjs';
 
 const [source, mode, id, mutant] = process.argv.slice(2);
 assert.equal(process.env.NODE_ENV, mode);
@@ -24,12 +24,7 @@ if (source === 'main') {
   React = require('react');
   if (mutant) {
     // Resolve React and react-dom from the ordinary pinned package.
-    const Module = require('node:module');
-    const bundle = new Module(file);
-    bundle.filename = file;
-    bundle.paths = Module._nodeModulePaths(dirname(file));
-    bundle._compile(readFileSync(mutant, 'utf8'), file);
-    server = bundle.exports;
+    server = compileHostBundle(file, readFileSync(mutant, 'utf8'));
   } else server = require(file);
   staticAPI = server;
 } else {
@@ -43,11 +38,6 @@ if (source === 'main') {
 }
 
 const h = React.createElement;
-function latch() {
-  let resolve;
-  const promise = new Promise(r => { resolve = r; });
-  return {promise, resolve};
-}
 function gate() {
   const entered = latch();
   const ready = latch();

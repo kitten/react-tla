@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { release } from '../../../harness/load-react.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
-import { tla } from './conformance.mjs';
+import { observeJson, stageModelFiles, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
-const exec = promisify(execFile);
 const observe = fileURLToPath(new URL('./observe-resources.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
@@ -25,25 +21,16 @@ export const fixtures = {
 };
 
 export async function replayResources(steps) {
-  const scratch = mkdtempSync(join(tmpdir(), 'rtla-dom-resources-'));
-  try {
-    for (const file of ['DOMResourcesContract.tla', 'TraceDOMResources.tla', 'TraceDOMResources.trace.cfg'])
-      writeFileSync(join(scratch, file), readFileSync(new URL(file, import.meta.url)));
+  return withScratch('rtla-dom-resources-', async scratch => {
+    stageModelFiles(scratch, import.meta.url, ['DOMResourcesContract.tla', 'TraceDOMResources.tla', 'TraceDOMResources.trace.cfg']);
     writeFileSync(join(scratch, 'DOMResourcesObservation.tla'),
       '---- MODULE DOMResourcesObservation ----\nEXTENDS Integers\nFrames == ' + tla(steps) + '\n====\n');
-    const { status, output } = await checkModuleAsync('TraceDOMResources.tla', 'TraceDOMResources.trace.cfg', scratch);
-    if (status === 12 && /Invariant NeverAccepted is violated/.test(output)) return true;
-    if (status === 0 && /No error has been found/.test(output)) return false;
-    throw new Error(output);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+    return traceAccepted(await checkModuleAsync('TraceDOMResources.tla', 'TraceDOMResources.trace.cfg', scratch));
+  });
 }
 
 export async function observeResources({ source, mode }, fixture, mutant = '') {
-  const { stdout } = await exec(process.execPath, [observe, source, mode, fixture, mutant],
-    { env: { ...process.env, NODE_ENV: mode }, timeout: 15000 });
-  return JSON.parse(stdout);
+  return observeJson(observe, [source, mode, fixture, mutant], mode);
 }
 
 export async function gradeDOMResources(variant) {

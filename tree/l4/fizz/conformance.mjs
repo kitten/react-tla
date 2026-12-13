@@ -1,25 +1,20 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { fixtures } from './fixtures.mjs';
 import { instructions } from './instructions.mjs';
+import { observeJson, stageModelFiles, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
-const exec = promisify(execFile);
 const observer = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
 const release = Object.fromEntries(['react','react-dom','react-reconciler','scheduler'].map(k => [k,pins[k]]));
 
 export async function observeFizz({source, mode}, fixture, mutant = '') {
-  const {stdout} = await exec(process.execPath, [observer,source,mode,fixture,mutant],
-    {env:{...process.env,NODE_ENV:mode}, timeout:15000});
-  return JSON.parse(stdout);
+  return observeJson(observer, [source, mode, fixture, mutant], mode);
 }
 
 const opening = /^<main data-fizz="opening">([\s\S]*?)<footer>opening ends<\/footer><\/main>/;
@@ -117,11 +112,8 @@ export function projectFizz(id, observation) {
 const set = xs => '{' + xs.map(x => JSON.stringify(x)).join(', ') + '}';
 export async function replayFizz(id, word) {
   const fixture = fixtures[id];
-  const scratch = mkdtempSync(join(tmpdir(),'rtla-fizz-'));
-  try {
-    for (const file of ['FizzStreamContract.tla','TraceFizzStream.tla','TraceFizzStream.trace.cfg']) {
-      writeFileSync(join(scratch,file),readFileSync(new URL(file,import.meta.url)));
-    }
+  return withScratch('rtla-fizz-', async scratch => {
+    stageModelFiles(scratch, import.meta.url, ['FizzStreamContract.tla','TraceFizzStream.tla','TraceFizzStream.trace.cfg']);
     writeFileSync(join(scratch,'FizzStreamObservation.tla'), `---- MODULE FizzStreamObservation ----
 Kind == "${fixture.prelude ? 'prelude' : 'live'}"
 Regions == ${set(fixture.regions)}
@@ -130,13 +122,8 @@ InitiallyOpenable == ${fixture.blocked ? 'FALSE' : 'TRUE'}
 Word == <<${word.map(({kind,regions}) => `[kind |-> ${JSON.stringify(kind)}, regions |-> ${set(regions)}]`).join(',\n')}>>
 ====
 `);
-    const {status,output} = await checkModuleAsync('TraceFizzStream.tla','TraceFizzStream.trace.cfg',scratch);
-    if (status === 12 && /Invariant NeverAccepted is violated/.test(output)) return true;
-    if (status === 0 && /No error has been found/.test(output)) return false;
-    throw new Error(output);
-  } finally {
-    rmSync(scratch,{recursive:true,force:true});
-  }
+    return traceAccepted(await checkModuleAsync('TraceFizzStream.tla','TraceFizzStream.trace.cfg',scratch));
+  });
 }
 
 export async function verifyFizz(source, id, {observation,calls}) {

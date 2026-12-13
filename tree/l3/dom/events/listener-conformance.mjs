@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {check} from '../../../../scripts/model-check.mjs';
-import {tla} from '../conformance.mjs';
+import {observeTextSync, tlaHostValue as tla} from '../../../../kit/host-replay.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const config = read('DOMListeners.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
@@ -40,9 +39,8 @@ NeverAccepted == cursor < 4
 const [build, variant] = process.argv.slice(2);
 for (const source of build ? [build] : ['main', 'release']) {
   for (const mode of variant ? [variant] : ['development', 'production']) {
-    const observed = JSON.parse(execFileSync(process.execPath, [
-      fileURLToPath(new URL('observe-listeners.mjs', import.meta.url)), source, mode,
-    ], {env: {...process.env, NODE_ENV: mode}, encoding: 'utf8', timeout: 15000}));
+    const observed = JSON.parse(observeTextSync(
+      fileURLToPath(new URL('observe-listeners.mjs', import.meta.url)), [source, mode], mode, 15000));
     assert.ok(await accepts(observed), `${source}/${mode} listener trace rejected`);
     assert.equal(await accepts(observed.concat(observed.find(call => call.kind === 'selectionchange'))), false);
     console.log(`PASS ${source}/${mode}: ${observed.length} registrations and duplicate control`);

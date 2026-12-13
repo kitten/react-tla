@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import Module, { createRequire } from 'node:module';
-import { dirname } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { compileHostBundle } from '../../../kit/host-replay.mjs';
 
 const [source, mode, fixture, mutant] = process.argv.slice(2);
 const root = new URL('../../../', import.meta.url);
@@ -24,11 +24,7 @@ let renderer;
 if (mutant) {
   assert.ok(main);
   const filename = fileURLToPath(new URL(`.react/source/build/node_modules/react-test-renderer/cjs/react-test-renderer.${mode}.js`, root));
-  const bundle = new Module(filename);
-  bundle.filename = filename;
-  bundle.paths = Module._nodeModulePaths(dirname(filename));
-  bundle._compile(readFileSync(mutant, 'utf8'), filename);
-  renderer = bundle.exports;
+  renderer = compileHostBundle(filename, readFileSync(mutant, 'utf8'));
 } else renderer = require('react-test-renderer');
 
 const steps = [];

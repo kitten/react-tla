@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire, Module } from 'node:module';
-import { dirname } from 'node:path';
+import { createRequire } from 'node:module';
 import { Writable } from 'node:stream';
 import { fixtures } from './fixtures.mjs';
+import { compileHostBundle, latch } from '../../../kit/host-replay.mjs';
 
 const [source, mode, id, mutant] = process.argv.slice(2);
 const fixture = fixtures[id];
@@ -44,11 +44,7 @@ const serverFile = main ? req.resolve(`./cjs/react-dom-server.node.${mode}.js`) 
 let server;
 if (mutant) {
   assert.ok(main);
-  const bundle = new Module(serverFile);
-  bundle.filename = serverFile;
-  bundle.paths = Module._nodeModulePaths(dirname(serverFile));
-  bundle._compile(readFileSync(mutant,'utf8'),serverFile);
-  server = bundle.exports;
+  server = compileHostBundle(serverFile, readFileSync(mutant, 'utf8'));
 } else server = main ? req(serverFile) : req('react-dom/server.node');
 const staticAPI = main ? server : req('react-dom/static.node');
 
@@ -65,11 +61,6 @@ const delay = () => new Promise(resolve => setTimeout(resolve,5));
 async function until(predicate, message) {
   for (let i = 0; i < 240 && !predicate(); i++) await delay();
   assert.ok(predicate(),message);
-}
-function latch() {
-  let resolve;
-  const promise = new Promise(r => { resolve = r; });
-  return {promise,resolve};
 }
 const entered = latch(), available = latch();
 

@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
-import { tla } from './conformance.mjs';
+import { observeJson, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
-const exec = promisify(execFile);
 const observe = fileURLToPath(new URL('./observe-hydration.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const pins = createRequire(import.meta.url)('../../../harness/package.json').dependencies;
@@ -17,14 +13,11 @@ const release = Object.fromEntries(['react','react-dom','react-reconciler','sche
 export const fixtures = ['match','attributes','root','text','boundary','selective','activity','document'];
 
 export async function observeHydration({source, mode}, fixture, mutant = '') {
-  const { stdout } = await exec(process.execPath, [observe, source, mode, fixture, mutant],
-    { env: { ...process.env, NODE_ENV:mode }, timeout:15000 });
-  return JSON.parse(stdout);
+  return observeJson(observe, [source, mode, fixture, mutant], mode);
 }
 
 async function replay(module, model, observation, definitions, mutate = s => s) {
-  const scratch = mkdtempSync(join(tmpdir(),'rtla-hydration-'));
-  try {
+  return withScratch('rtla-hydration-', async scratch => {
     for (const file of [model, module + '.tla', module + '.trace.cfg']) {
       const source = readFileSync(new URL(file, import.meta.url),'utf8');
       writeFileSync(join(scratch,file.split('/').at(-1)), file === model ? mutate(source) : source);
@@ -33,13 +26,8 @@ async function replay(module, model, observation, definitions, mutate = s => s) 
       '---- MODULE ' + observation + ' ----\n' +
       Object.entries(definitions).map(([key, value]) => key + ' == ' + tla(value)).join('\n') + '\n====\n');
     const name = module.split('/').at(-1);
-    const { status, output } = await checkModuleAsync(name + '.tla', name + '.trace.cfg', scratch);
-    if (status === 12 && /Invariant NeverAccepted is violated/.test(output)) return true;
-    if (status === 0 && /No error has been found/.test(output)) return false;
-    throw new Error(output);
-  } finally {
-    rmSync(scratch,{recursive:true,force:true});
-  }
+    return traceAccepted(await checkModuleAsync(name + '.tla', name + '.trace.cfg', scratch));
+  });
 }
 
 function regions(fixture, initial) {

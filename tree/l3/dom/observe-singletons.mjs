@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import Module, { createRequire } from 'node:module';
-import { dirname } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { compileHostBundle } from '../../../kit/host-replay.mjs';
 
 const [source, mode, fixture, mutant] = process.argv.slice(2);
 const root = new URL('../../../', import.meta.url);
@@ -32,11 +32,7 @@ let client;
 if (mutant) {
   assert.ok(main);
   const filename = fileURLToPath(new URL(`.react/source/build/node_modules/react-dom/cjs/react-dom-client.${mode}.js`, root));
-  const bundle = new Module(filename);
-  bundle.filename = filename;
-  bundle.paths = Module._nodeModulePaths(dirname(filename));
-  bundle._compile(readFileSync(mutant, 'utf8'), filename);
-  client = bundle.exports;
+  client = compileHostBundle(filename, readFileSync(mutant, 'utf8'));
 } else client = require('react-dom/client');
 
 const nodes = { html: doc.documentElement, head: doc.head, body: doc.body };

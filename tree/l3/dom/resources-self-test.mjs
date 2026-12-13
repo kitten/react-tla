@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { observeResources, replayResources } from './resources-conformance.mjs';
+import { withScratch } from '../../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const scratch = mkdtempSync(join(tmpdir(), 'rtla-resource-mutant-'));
-try {
+await withScratch('rtla-resource-mutant-', async scratch => {
   for (const mode of ['development', 'production']) {
     const variant = { source: 'main', mode };
     const { steps } = await observeResources(variant, 'stylesheet-wait');
@@ -40,6 +38,4 @@ try {
     assert.equal(await replayResources(mutant.steps), false);
     console.log(`REJECT ${mode}/drop-resource-acquire-count (replay, unchanged public snapshots)`);
   }
-} finally {
-  rmSync(scratch, { recursive: true, force: true });
-}
+});

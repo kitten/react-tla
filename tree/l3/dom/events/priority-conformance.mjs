@@ -1,21 +1,18 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
-import Module, {createRequire} from 'node:module';
-import {dirname} from 'node:path';
+import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {setTimeout} from 'node:timers/promises';
 import {check} from '../../../../scripts/model-check.mjs';
-import {tla} from '../conformance.mjs';
+import {compileHostBundle, observeTextSync, tlaHostValue as tla} from '../../../../kit/host-replay.mjs';
 
 const [source, mode] = process.argv.slice(2);
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
 if (!source) {
   for (const build of ['main', 'release']) {
     for (const variant of ['development', 'production']) {
-      process.stdout.write(execFileSync(process.execPath,
-        [fileURLToPath(import.meta.url), build, variant],
-        {env: {...process.env, NODE_ENV: variant}, timeout: 20000, encoding: 'utf8'}));
+      process.stdout.write(observeTextSync(
+        fileURLToPath(import.meta.url), [build, variant], variant, 20000));
     }
   }
 } else {
@@ -48,11 +45,7 @@ if (!source) {
     assert.ok(begin >= 0 && end > begin, 'Missing pinned lane probe');
     const body = text.slice(begin, end);
     assert.equal(body.split(needle).length, 2, 'Lane probe anchor changed');
-    const bundle = new Module(filename);
-    bundle.filename = filename;
-    bundle.paths = Module._nodeModulePaths(dirname(filename));
-    bundle._compile(text.slice(0, begin) + body.replace(needle, replacement) + text.slice(end), filename);
-    client = bundle.exports;
+    client = compileHostBundle(filename, text.slice(0, begin) + body.replace(needle, replacement) + text.slice(end));
   } else client = require('react-dom/client');
 
   const observations = [];

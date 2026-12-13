@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {check} from '../../../../scripts/model-check.mjs';
-import {tla} from '../conformance.mjs';
+import {observeTextSync, tlaHostValue as tla} from '../../../../kit/host-replay.mjs';
 
 const [source, mode] = process.argv.slice(2);
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
 if (source === undefined) {
   for (const build of ['main', 'release']) {
     for (const variant of ['development', 'production']) {
-      process.stdout.write(execFileSync(process.execPath,
-        [fileURLToPath(import.meta.url), build, variant],
-        {env: {...process.env, NODE_ENV: variant}, timeout: 20000, encoding: 'utf8'}));
+      process.stdout.write(observeTextSync(
+        fileURLToPath(import.meta.url), [build, variant], variant, 20000));
     }
   }
 } else {

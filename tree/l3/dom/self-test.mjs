@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { accept, observeDOMHost } from './conformance.mjs';
+import { withScratch } from '../../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const scratch = mkdtempSync(join(tmpdir(), 'rtla-dom-mutant-'));
-try {
+await withScratch('rtla-dom-mutant-', async scratch => {
   execFileSync('sh', ['scripts/build.sh', 'dom', 'reveal-keeps-text-empty', scratch],
     { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
@@ -35,6 +33,4 @@ try {
     assert.equal(await accept(mutant.steps), false);
     console.log(`REJECT ${mode}/reveal-keeps-text-empty (snapshot and replay)`);
   }
-} finally {
-  rmSync(scratch, { recursive: true, force: true });
-}
+});

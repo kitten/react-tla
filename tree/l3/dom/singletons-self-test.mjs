@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { observeSingletons, replaySingletons } from './singletons-conformance.mjs';
+import { withScratch } from '../../../kit/host-replay.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const scratch = mkdtempSync(join(tmpdir(), 'rtla-singleton-mutant-'));
-try {
+await withScratch('rtla-singleton-mutant-', async scratch => {
   execFileSync('sh', ['scripts/build.sh', 'dom', 'keep-singleton-binding-on-release', scratch],
     { cwd: root, stdio: 'inherit' });
   for (const mode of ['development', 'production']) {
@@ -37,6 +35,4 @@ try {
       console.log(`REJECT ${mode}/${name}`);
     }
   }
-} finally {
-  rmSync(scratch, { recursive: true, force: true });
-}
+});
