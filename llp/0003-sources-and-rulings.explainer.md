@@ -30,8 +30,10 @@ defined in @ref LLP 0004#behaviour.
 ### B2: rule on backwards failures
 
 Prose-only. Minimise the counterexample and replay it on the pinned
-development and production builds. Record its evidence and disposition as
-specified under [Rulings](#rulings).
+development and production builds. Record the triggering inputs, mode,
+and observation boundary with each outcome. If a replay cannot exercise
+the modeled steps, record the obstruction with the disposition under
+[Rulings](#rulings).
 
 ## Sources
 

@@ -34,8 +34,10 @@ against implementation-independent invariants. Apply the ruling process in
 
 Prose-only. Write public contract modules in observable API vocabulary.
 Keep them importable without the harness, renderer builds, or concrete
-algorithm models. A library composes its own state machine with these
-contracts.
+algorithm models. A library composes its state machine with these
+contracts and checks its own properties, such as which state can become
+visible after a restart. State the library's input and scheduling premises
+so the result can be reused by callers within the same scope.
 
 ## Sources
 

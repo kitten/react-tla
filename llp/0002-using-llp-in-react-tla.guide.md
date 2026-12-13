@@ -53,3 +53,8 @@ properties together.
 Run `pnpm check llp-refs` for numbered targets, anchors and evidence
 citations. Run `pnpm check pairing` for both directions of the property
 mapping and the invariants listed by each LLP.
+
+For each check, name its passing profile or replay command and record the
+inputs and assumptions that bound the claim. For a guarded property, show
+how the triggering case is reachable in the credited profile. Distinguish
+passing checks, expected counterexamples and recorded allowances.

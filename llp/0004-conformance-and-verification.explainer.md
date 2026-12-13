@@ -43,16 +43,20 @@ Prose-only. The gate runs the kit with `--strict` and reads the resulting report
 Every failing check needs an allow-list entry with its ID, a reason, and a
 citation to a recorded ruling or decided question. The report retains
 allowed failures for review. A fixture may report SKIP only when its
-declared prerequisite is missing on that build. The gate verifies the
-absence against the selected source and mode and reports the capability
+declared prerequisite is missing on that build. The gate permits this
+for the release root-schedule gesture fixtures and checks the missing
+gesture entry in the selected mode. The skip row includes the capability
 and reason. A skip cannot consume an allow-list entry. A full run reports malformed
 fixture exception IDs even if no check used them. A fixture exception ID
 names the leaf, fixture, build source, build mode, and host mode. A
 fixture allowance with a specific finding requires both that finding
-and its cited ruling on the failure row. The Q64 and Q65 failure rows
-must also each belong to the unique main production grey-box report for
-the exact audited React commit. Missing or conflicting report provenance
-does not consume either allowance.
+and its cited ruling on the failure row. A generated update-queue
+allowance instead names its ruling and lists the exact minimized words
+and counter positions for each build and host variant it covers.
+The Q64, Q65, R-093 and R-096 Flight failure rows each need to appear
+exactly once, in the unique main production grey-box report for a React
+commit audited for that finding. These rows record source-backed
+counterexamples as listed under [R-156](../docs/support/rulings.md#r-156).
 
 The fixture report cites source-backed rules in the leaf LLPs using
 COMMENTED, or records the pinned observation using OBSERVED. The
@@ -79,8 +83,9 @@ build-specific observation stream. Model invariants apply with later slices.
 Keep generated tla-ts modules and configs beside their source in the tree.
 Run `pnpm check` on configured modules. Model checking uses the pinned
 everystate 0.4.7 by default. Set `REACT_TLA_ENGINE=legacy` to run the
-former model checker instead. The TypeScript model compiler remains on
-tla-ts 0.0.10 to preserve the generated model text.
+former model checker instead. The TypeScript model compiler uses the
+`tla-ts-legacy` dependency pinned to tla-ts 0.0.10 to preserve the generated
+model text.
 Use `TLA_CHECKER`, for example
 `java -cp /path/to/tla2tools.jar tlc2.TLC`, to substitute TLC.
 For a module imported from another tree directory, the check passes that
@@ -111,12 +116,10 @@ pinned main run of the same mode and host.
 
 Run the full gate and commands expected to take more than about two
 minutes in the background. Log output to a file and check it every few
-minutes while continuing work. Between full gates, `--per-change` grades
-the leaves whose files changed, plus each one's parent: lanes to the
-update queue, root schedule to the scheduler, render to lanes, commit to
-render, and effects, refs, and context to the phase that runs them.
-It compares only the checks it regenerates. A clean checkout changes
-nothing and passes with an empty selection.
+minutes while continuing work. Between full gates, `--per-change` uses
+[the changed-path selectors](../kit/changed.mjs) to choose changed leaves
+and their affected neighbours. It compares only the checks it regenerates.
+A clean checkout gives an empty selection.
 The full strict gate still runs in the background after the changes
 and before the result is reported. When a gate, a generator, a build,
 or a self-test gets slow, profile it and speed it up before waiting on
@@ -129,9 +132,9 @@ when that is shown to be sound.
 `pnpm check` runs the model checker with four workers inside each module
 and four modules at once. Q48 is decided: each public contract takes its bounds
 as configuration values. Exploration caps must live in the checking
-wrapper when they are not part of the imported promise. Each alternate
-configuration rejects a mutant that hard-codes a primary bound. This
-checks the bound directly, without treating a state count as evidence.
+wrapper when they are not part of the imported promise. A Q48 alternate
+profile pairs the alternate bound with a mutant that hard-codes the
+primary bound. A state count records the explored search.
 
 `pnpm check gate --write-reports` runs the full strict replay and writes
 reports only if there are no unexpected failures or unused exceptions.
