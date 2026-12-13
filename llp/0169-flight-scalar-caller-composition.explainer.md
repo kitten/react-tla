@@ -136,8 +136,9 @@ a symbol. The mapping `AbsC` sends:
 When the caller step returns:
 
 - `create`: `AbsC` is `Init0`, and `pendingChunks` is 1.
-- `walk`: under C3, `AbsC` is `Walk` of the mapped start state.
-  The root-phase guard is fixed by the model setup.
+- `walk`: the mapped start state satisfies the abstract walk guard,
+  and `AbsC` is `Walk` of that state. The local universe includes the
+  scalar field, the Promise field and the end of the walk under C3.
 - `settle`: `AbsC` is `Settle` of the mapped start state when the
   abstract settle guard holds. Otherwise the retry returns at `:7733`,
   and `AbsC` is the mapped start state.

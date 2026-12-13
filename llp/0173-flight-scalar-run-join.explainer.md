@@ -152,9 +152,10 @@ the wire, so the join lets each client statement run between any two
 producer statements. A flush cannot run during a caller step, so a row
 never enters the wire in the middle of a caller step.
 
-**Service.** Each producer action, each client action and each read is
-weakly fair. This covers the LLP 0171 B10 service premise (resolve,
-pipe and drain).
+**Service.** The fair F, G and two-field H profiles assume weak
+fairness separately for the producer disjunction, the client
+disjunction and `BeginRead`. Resolve, pipe and drain are alternatives
+inside the producer disjunction.
 
 ### B4: The run refines the response and the schedule
 
@@ -184,11 +185,12 @@ TLA tree/l4/flight-wire/FlightScalarRunJoin.tla#StepPremises
 
 At every state of every run:
 
-- `CallerRefines` of LLP 0169 holds, from the start state of the
-  current caller step. So the LLP 0169 C3 queue and phase conditions
-  are met along the run, not fixed by a universe.
-- Between client steps, `ClientWF` of LLP 0172 holds. This checks the
-  LLP 0172 B4 induction for producer steps in F.
+- `CallerRefines` of LLP 0169 holds from the mapped start state of
+  the current caller step. It checks the walk guard at a walk return,
+  the mapped return state and its pending count delta. It also rules
+  out the symbol throw during the step.
+- Between client steps, `ClientWF` of LLP 0172 holds in F and G,
+  including across producer steps.
 - `WakeAdmitted` of LLP 0172 holds at the start of each wake and
   `RefReleaseLemma` of LLP 0170 at each wake step. In F no wake is
   reached, so this conjunct is vacuous there. In G it is reached (B8).
@@ -226,7 +228,7 @@ mutant `join-flush-regular-first`). With the same change,
 `JoinRefines`, `StepPremises`, `WireAgrees`, `RunAgrees`, `WaitCovered`
 and `WakeExact` still pass.
 `SchedRefines` is left out, because the LLP 0171 text forbids that
-order. Only the mutant is in the gate. The probe was run by hand. B8
+order. The focused model suite runs the mutant. The probe was run by hand. B8
 reaches the wake without this order.
 
 ### B8: Two imports in one flush in G
@@ -375,7 +377,8 @@ view gives.
 **Checked properties.** On every run of H:
 
 - **`JoinRefines`, `SchedRefines`, `StepPremises`, `WireAgrees`,
-  `RunAgrees`, `EventuallyServed`.** These are the B4–B6 checks for H.
+  `RunAgrees`, `EventuallyServed`.** These are the B4–B6 checks for
+  the two-field H profile.
   `StepPremises` includes `CallerRefines` of LLP 0169, `WakeAdmitted`
   of LLP 0172 with the LLP 0170 lemma, the LLP 0171 `Inv` and
   `WellFormedSt`. It does not include `ClientWF`, which is stated for
