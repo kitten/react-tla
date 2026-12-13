@@ -663,9 +663,9 @@ the admitted profiles. The runs of this section are finite.
 and its states across orders of calls, rows and attachments,
 including that a written record cell with a resolve listener is
 initialized. The row and attachment actions keep an unmarked record
-cell resolved from its row until a `then`. The terminal cell is pending
-after the call before
-`C`, initialized at `C` with a resolve listener, and otherwise resolved
+cell resolved from its row until a `then`. A terminal call before `C`
+reserves a pending cell. At `C` it initializes with a resolve listener
+and otherwise becomes resolved
 until a `then` (`SDoneCell`); chunk `U` is initialized exactly when the
 terminal cell is, after the return definitions (`SWriterReady`,
 `SDefsReady`); and `o` is new and differs from each `oi`
@@ -674,7 +674,11 @@ terminal cell is, after the return definitions (`SWriterReady`,
 
 **Obligations.** Three separate weak fairness obligations. Transport:
 the producer, the flush and the client reads. Calls: every `next()`
-through ordinal `M + 1`. Attachments: a `then` on every called cell.
+through ordinal `M + 1`. Attachments: weak fairness for each cell’s
+state-changing attachment. A pending cell needs a resolve callback to
+mark it. A resolved cell initializes on a `then` with or without a
+resolve callback. A reject-only `then` while pending leaves that
+attachment obligation outstanding.
 `STerminates` is `QTerminates` under all three. Without any one of them
 it fails. `SDrained` is `QDrained` under transport alone: the
 demand-free completion, with no call or attachment assumed. `QSMFair`

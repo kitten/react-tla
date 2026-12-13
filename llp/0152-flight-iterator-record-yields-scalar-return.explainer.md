@@ -558,7 +558,9 @@ that refines `SSpec` (`RSRefines` of B13, `SplitRefines` of LLP 0155
 B17) makes no certificate object at the terminal cell.
 
 **Obligations.** As in LLP 0153 B11: transport, calls through ordinal
-`M + 1`, and a `then` on every called cell. `STerminates` is
+`M + 1`, and weak fairness for each cell’s state-changing attachment.
+A pending reject-only `then` leaves that attachment obligation
+outstanding. `STerminates` is
 `RTerminates` of B7 under all three. `SDrained` is `RDrained` under the
 transport alone. B14 gives a prose argument for both properties and their concrete
 counterparts across the admitted profiles.
