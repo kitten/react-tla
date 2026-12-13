@@ -43,12 +43,16 @@ operators were the same text with `EStart` as a `RECURSIVE` operator.
 `ItemOf` also cover the entry of `C` as item `NItems + 1`, so they stay
 local.
 
-The function has the same recursion as the old operator. The two differ
-only outside `1 .. NItems + 1`, where the old operator returned `3` for
-`a <= 1` and the function is not defined. Every live application of
-`EStart` and `ELast` takes an item of `1 .. NItems` or `NItems + 1`, or
-the result of `ItemOf`, which is in the same range. The configured models
-and mutants that load these modules pass unchanged (Verification).
+The old operator and the function both start at 3 and add the preceding
+item's width at each successive index through `NItems + 1`. The old
+operator also returned 3 for `a <= 0`. The function's domain starts at 1
+and ends at `NItems + 1`. The return modules use the shared `ELast` only
+on item ordinals through `NItems`, so its successor lookup stays in the
+domain. Their `ItemOf` calls are for entries in the item region.
+`FlightPublicationBlocks` also uses `EStart(NItems + 1)` for C, and its
+local `ELast` handles that ordinal without a successor lookup. The
+configured models and mutants that load these modules pass unchanged
+(Verification).
 
 ### B2: Historical TLAPS layout check
 
@@ -213,7 +217,8 @@ qualified pass.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check
+pnpm --config.verify-deps-before-run=false --offline check --only FlightPublicationBlocks --only FlightSurplusYield \
+  --only FlightSurplusReturn --only FlightSurplusRecordReturn --only FlightSurplusTextReturn
 pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
 ```

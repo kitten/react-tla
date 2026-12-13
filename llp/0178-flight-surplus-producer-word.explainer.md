@@ -39,8 +39,10 @@ steps are these:
   `pit = M + 1` and, for a writer kind, after `W`.
 
 `WriterConsts` relates the two reference constants to the writer kind:
-`CR` is nonempty exactly for a writer kind, and for a writer kind
-`WR \ CR` is nonempty exactly for the record and text writers.
+`CR` is nonempty exactly for a writer kind. For a writer kind,
+`WR \ CR` is nonempty exactly for the text writer and the record writer
+with `RefHasDefs = TRUE`. A record writer with `RefHasDefs = FALSE`
+has no references outside `CR`.
 
 `Dispatch` appends the next pushed row `pw[Len(drows) + 1]` to `drows`
 and runs `DispatchStep` of `FlightSurplusClient`. It is enabled only

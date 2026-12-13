@@ -41,14 +41,16 @@ and `r`. It constrains only the row kinds that change the image under
   at most once, and before `C`;
 - `C` comes once, after `M` item rows and, with a writer, after `W`.
   Its references are nonempty exactly when there is a writer. The
-  references of `W` that `C` does not name are nonempty exactly for the
-  record and text writers.
+  references of `W` that `C` does not name are nonempty exactly for text
+  writers and for record writers with `RefHasDefs = TRUE`. The scalar-only
+  record writer can still allocate an object with `RefHasDefs = FALSE`.
 
 Other rows are free: the start row, the root model row, definition
 rows, hint rows and any other kind, in any order and number. The
-premise does not read chunk IDs, except through the two reference
-conditions. Each row is a record of `RowT`, with natural IDs and
-references.
+premise checks reference sets and leaves row IDs unconstrained
+beyond their type. Each row is a record of `RowT`, with natural IDs and
+references. Definition availability and concrete chunk-ID ownership
+need separate obligations of the producer composition.
 
 The input step `Input` dispatches one such row, and only when
 `Idle` holds: no wake runs, and close is not inside its loop (P4 of
@@ -65,7 +67,7 @@ The archived proof run is historical evidence.
 `ClientConsts`, which is `SurplusConsts` of `FlightSurplusNext` as a
 theorem hypothesis. Then `CSpec => SN!Spec`.
 
-`SN` and `FlightSurplusNext` are the live modules. The proof module
+`SN` is the live instance of `FlightSurplusNext`. The proof module
 adds no assumption. Its invariant `ClientInv` has five parts:
 
 - `TypeC`: the types of `drows` and the client variables;
@@ -73,8 +75,8 @@ adds no assumption. Its invariant `ClientInv` has five parts:
   has the cell `-1` or a cell of the buffer;
 - `WordC`: the latch holds exactly when `drows` holds `C`, the writer
   chunk is `"none"` exactly when `drows` holds no `W`, `"init"` only
-  after `C`, a writer exists before `C`, and the references of `W` are
-  `qwrefs`;
+  after `C`, and the references of `W` are `qwrefs`. For a writer kind,
+  the presence of `C` requires `W`. The no-writer kind has no `W`;
 - `CellsC`: the row of each cell is the empty row, the done row of the
   loop, or a row that meets the item or `C` clauses of B1;
 - `FreshC`: with no wake, no index move is owed; the effective write
@@ -240,6 +242,12 @@ used these `LayoutWordConsts` premises:
 - `RetP \in Nat`, and `RetP = 0` exactly for `"none"` and `"plain"`;
 - `U`, each `DefId(k)` and each `Units(k)` are natural numbers;
 - `WR = RetIdSet` and `CR` is `{}` for `"none"` and `{U}` otherwise.
+
+The later scalar-record extension changed the live `LayoutWordConsts`
+premise. Positive `RetP` now corresponds to a text writer or a record
+writer with `RefHasDefs = TRUE`. A scalar-only record uses `RetP = 0`
+with `RefHasDefs = FALSE` and still has the writer row and the reference
+to it in C.
 
 The theorem targeted `WriterConsts` and the producer invariant on each prefix of length `n` in `0 .. Done`:
 `InvOf` holds with the job ordinal `ItAt(n)`, `W` pushed exactly when
@@ -485,7 +493,9 @@ handoff append. The runner isolates `TransportSteps` and detects the
 reordered publication.
 
 The standalone probe uses the same primary constants. Expect exit 12
-naming `NoPressureHandoffWithUnreadPrefix`.
+naming `NoPressureHandoffWithUnreadPrefix`. The original archive,
+`e63a6101fc91471d5df381a0f254a4dfb08b2c16`, uses
+`scripts/FlightEntryTransportLive.handoff.cfg` for the same probe.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightEntryTransportLive.handoff.cfg tree/l4/flight-wire/FlightEntryTransportLive.tla
@@ -947,7 +957,20 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 ## Verification and completion
 
 The retired proof runner and its registrations are archived in commit
-`61d552ef15b168513c66ada626cb01ae0f646449`.
+`61d552ef15b168513c66ada626cb01ae0f646449`. Invoking
+`pnpm --offline check:proofs --only FlightSurplusClientProof` there
+stops during registration validation. The no-writer blocks registration
+imports an exact-text pin that includes the former layout comment in
+`FlightPublicationBlocks`. The runner validates registrations for all
+entries before it launches any selected proof.
+
+The earlier archive `a61a888d2dc18c4ac87d41a54f8e58c688742aa0` reproduces
+the layout, producer word and image-law results with tla-ts 0.0.20:
+
+```sh
+pnpm --offline check:proofs --jobs 6 --only FlightItemLayoutProof \
+  --only FlightSurplusWordProof --only FlightSurplusClientLaws
+```
 
 1. **Historical client proof run.** The archived proof run invoked the prover
    on a copy of `FlightSurplusClientProof`, `FlightSurplusClient`
