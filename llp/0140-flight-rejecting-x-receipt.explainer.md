@@ -295,7 +295,7 @@ applicable decisions.
    pnpm flight rejecting-x-receipt -- <new report dir>
    ```
 
-   In the pre-dispatcher archive `7af62e67`, use
+   In the archive at `7af62e67`, invoke the shell launcher directly with
    `pnpm exec sh scripts/check-flight-rejecting-x-receipt.sh <new report dir>`.
 
    The script runs main, alt and zero, three exception runs and the

@@ -376,7 +376,7 @@ failures.
    pnpm flight flush-cut -- <new report dir>
    ```
 
-   In the pre-dispatcher archive `7af62e67`, use
+   In the archive at `7af62e67`, invoke the shell launcher directly with
    `pnpm exec sh scripts/check-flight-flush-cut.sh <new report dir>`.
 
    The script runs main, alt, zero and debug, four witnesses, four

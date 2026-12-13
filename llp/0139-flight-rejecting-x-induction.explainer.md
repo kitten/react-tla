@@ -394,7 +394,7 @@ applicable decisions.
    pnpm flight rejecting-x-induction -- <new report dir>
    ```
 
-   In the pre-dispatcher archive `7af62e67`, use
+   In the archive at `7af62e67`, invoke the shell launcher directly with
    `pnpm exec sh scripts/check-flight-rejecting-x-induction.sh <new report dir>`.
 
    The script runs both profiles. `pnpm check` runs them with the

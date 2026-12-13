@@ -406,7 +406,7 @@ conditional conclusions and one proof obligation, not a ruling.
    pnpm flight rejecting-x-flush -- <new report dir>
    ```
 
-   In the pre-dispatcher archive `7af62e67`, use
+   In the archive at `7af62e67`, invoke the shell launcher directly with
    `pnpm exec sh scripts/check-flight-rejecting-x-flush.sh <new report dir>`.
 
    The script runs main, alt and zero, two witnesses and five fault

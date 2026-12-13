@@ -388,7 +388,7 @@ with no qualified pass. Q66 is next.
    ```
 
    The abstract witness first appears at `92999323`. In the
-   pre-dispatcher archive `7af62e67`, use
+   archive at `7af62e67`, invoke the shell launcher directly with
    `pnpm exec sh scripts/check-flight-late-pipe-witness.sh <new report dir>`.
 
    The script runs the standard LLP 0136 profiles, witnesses and
