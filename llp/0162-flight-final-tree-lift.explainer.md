@@ -14217,11 +14217,11 @@ remains open.
 
 ## Rulings
 
-Q61 is applied as ruled: the lift
-covers only renderers that do not retain delivery history. Q64 and Q65
-each remain one exact counted FAIL. Q62 is closed with no qualified
-pass, and its coverage requirement is not met. No Q60 cutoff is
-claimed. Q66 keeps the optional B30–B46 lifts frozen.
+Q61 limits the lift to renderers that do not retain delivery history.
+Q64 and Q65 each remain one exact counted FAIL. Q70 accepts the
+recorded checked bounds and enrolled failures for Round 3 landing.
+General arrival-order coverage under Q62 remains open. This lift
+claims no Q60 cutoff. Q66 keeps the optional B30–B46 lifts frozen.
 
 ## Verification and completion
 
