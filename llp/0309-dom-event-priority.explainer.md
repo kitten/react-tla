@@ -19,10 +19,13 @@ The primary checks click for synchronous requests and mousemove for
 continuous requests. The alternate uses input and scroll respectively.
 Both profiles include load for default delivery. Keydown and pointermove
 remain outside the checked alphabets.
-These wrappers scope the event priority during dispatch. A default
-delivery preserves an explicit ambient update priority and otherwise
-resolves from the event kind. The profile excludes render-phase
-updates and transition requests initiated in the handler.
+Discrete and continuous wrappers set priority during dispatch and restore
+the previous value on exit in the source. A default delivery uses explicit
+ambient update priority when one is present and otherwise resolves from the
+current native event or the default. `PriorityAdmission` compares the class
+of every recorded request to its kind and ambient input. The profile covers
+ordinary requests. Render-phase updates, transition requests, wrapper exit
+restoration and priority reentrancy are outside this predicate.
 
 TLA tree/l3/dom/events/DOMEventPriority.tla#PriorityAdmission
 
@@ -31,18 +34,22 @@ TLA tree/l3/dom/events/DOMEventPriority.tla#PriorityAdmission
 
 A synchronous checkpoint can service synchronous work. Controlled
 state restoration can request a synchronous flush at event-batch exit.
-Both leave deferred lanes for later scheduler work. Pending synchronous
-work takes precedence when choosing a lane for this single root.
-The model takes checkpoint, restoration requirement and task
-opportunity as separate inputs.
+Both leave deferred classes pending for later scheduler work. Pending
+synchronous work takes precedence when choosing a class for this single root.
+`FlushBoundary` checks steps that extend the flush history. A task removes
+one deferred class and requires sync to be absent before the step. A
+restoration or checkpoint step removes one sync class. The three flush
+reasons are separate modeled opportunities. A real restoration flush also
+requires a pending controlled-state restore at the outermost batch exit.
 
 TLA tree/l3/dom/events/DOMEventPriority.tla#FlushBoundary
 
 <a id="b3"></a>
 ### B3: Exercise admission with a caller-supplied word
 
-A fixed caller can supply a continuous and a discrete request and
-service them at their respective boundaries with zero explorer budget.
+A fixed caller runs `mousemove`, `click`, a checkpoint and a continuous
+task with zero explorer budget. `CallerCanAdvance` checks enabledness
+at every unfinished position in that word.
 
 TLA tree/l3/dom/events/DOMEventPriorityCaller.tla#CallerCanAdvance
 
@@ -66,10 +73,40 @@ profile preserves pending synchronous work precedence.
 
 ## Model
 
-DOMEventPriority composes event classification and the LaneSelection
-request/selection actions for one root. It abstracts lane sets,
-omits event-handler reentrancy and does not schedule browser tasks.
+`Admit` uses `UpdateClass` and `LaneSelection!Request` to union the class
+into the pending set. `Flush` supplies a singleton selection with empty
+entanglement to `LaneSelection!Select`. That action requires the class to
+be pending, excludes deferred selection when sync is pending, and removes
+the selected class. The model therefore coalesces requests of the same
+class and observes class selection and removal. React's update queues, actual
+render completion, event-loop scheduling, and cross-root behavior remain
+outside this abstraction.
 
 ## Rulings
 
 [R-118](../docs/support/rulings.md#r-118) records the checked profiles.
+
+## Verification and completion
+
+Run `pnpm check --only DOMEventPriority --only DOMEventPriority.alt --only DOMEventPriorityCaller`.
+The primary has a budget of three admissions and kinds `click`, `mousemove`
+and `load`. The alternate has two admissions and kinds `input`, `scroll` and
+`load`. Both use ambient `none`, `sync` and `continuous`, with deferred
+classes `continuous` and `default`. A load with and without an ambient
+priority reaches both fallback cases. A continuous request followed by
+a discrete request reaches mixed pending work in either profile. Choose
+`Checkpoint` or `ControlledExit` to service sync and leave the deferred
+selection available. The same two admitted requests reach the caller's
+flush steps when the first two positions use `Admit` directly. Stuttering
+is allowed without fairness. The checks establish safety and explicit-step
+availability, with eventual service left to a scheduler premise.
+
+Run `pnpm exec node tree/l3/dom/events/priority-conformance.mjs` after
+workspace install and the pinned React DOM build. The fixture isolates click,
+mousemove, image load and changed controlled input, and compares each request's
+first visible commit boundary with a two-step model run. An in-memory lane
+probe provides a class observation in the pinned bundles. Release replay
+compares only the public DOM timing. The immediately visible input commit
+exercises the restoration boundary; a forced early continuous flush is
+rejected. Ambient overrides, overlapping work, and lane selection across
+roots are outside these runtime observations.
