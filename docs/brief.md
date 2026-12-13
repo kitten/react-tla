@@ -2,17 +2,17 @@
 
 Written 2026-12-01 from Phil Pluckthun's messages and his decisions in the
 grilling session of the same day, to seed the repository and the coding
-thread. The messages are kept verbatim; the requirements below are the
+thread. The message excerpts below omit internal coordination details; the requirements below are the
 structured reading, with decision ids in brackets (`decisions.md` beside this
 file lists every decision; there are no open questions, and new ones are
 numbered from the next free number in `docs/decisions.md`). See the
 [coverage tree](../llp/0000-boundaries.explainer.md), [rulings](support/rulings.md) and [pinned React source map](support/react-sources.md).
 
-## Messages (verbatim)
+## Message excerpts
 
 1. "Research what it would take to write a "react-tla" that verifies react
    itself (renderer, state transitions, etc). This would cover interactions
-   with react's APIs. Check what we learned from graphql-tla and kitten/gqqql
+   with react's APIs. Check what we learned from graphql-tla and [prior planning work]
    and plan accordingly."
 2. "Could we work forwards adopting what it does, then backwards, checking
    the TLA itself for inconsistencies?"
@@ -25,12 +25,8 @@ numbered from the next free number in `docs/decisions.md`). See the
    behaviour, correct?"
 4. "Can you capture these findings and the goal (react-tla for full API,
    interaction surfaces, e.g. with react-native, React Flight / RSC, and most
-   importantly, the renderers and reconciler)? You should then consider
-   making a specialised copy of Kitt for this task; a bot that will only
-   drive this one goal. You should check Kitt's history and its thread's
-   decisions, mistakes, successes and failures, and we should adapt based on
-   those. For the implementation itself, I reckon, the findings from
-   graphql-tla and the TLA pieces (plus LLPs) of kitten/gqqql apply. We
+   importantly, the renderers and reconciler)? […] For the implementation itself, I reckon, the findings from
+   graphql-tla and the TLA pieces (plus LLPs) of [the prior planning corpus] apply. We
    should adopt LLPs in parallel, so we can capture prose-based definitions
    of behaviour too."
 
@@ -41,10 +37,8 @@ numbered from the next free number in `docs/decisions.md`). See the
    instrumentation than what you'd add manually".
 6. On the north star: "We should also record a north star goal: (a) to formally verify react to capture bugs, (b) to be able to prove and model library behaviour that use react to be correct."
 
-The dedicated-bot part of message 4 is about how the work is run, not what
-the repository contains. It is decided: a dedicated bot, Lane, derived from
-Kitt, drives the work; push, pull request, merge and publish are hard stops
-for it; rulings are not.
+The dedicated automation coordinator can make rulings under Q4. Push,
+pull request, merge and publish require separate authorization.
 
 
 ## North star [NS]
@@ -183,8 +177,8 @@ every step.
 | facebook/react-native, https://github.com/facebook/react-native | not yet read | Fabric mounting, imperative paths (`setNativeProps`), native event priorities |
 | react.dev, https://react.dev | fetched 2026-12-01 | `DOCUMENTED` sources |
 | graphql-tla, https://github.com/JoviDeCroock/graphql-tla (`@0no-co/graphql-tla`) | `b74c41c` | kit, adapter protocol, report, mutant and self-test practice, spec-gaps practice, derived traces |
-| gqqql planning corpus (`kitten/gqqql`) | `09d9298` | LLP structure in use, TLA-beside-code rules, strict gate with allow-list (Q40), project setup as first plan |
-| kitten/linn, https://github.com/kitten/linn | `da88e09` | LLP conventions and `check-llp-refs` |
+| Historical gqqql planning corpus | `09d9298` | LLP structure in use, TLA-beside-code rules, strict gate with allow-list (Q40), project setup as first plan |
+| linn | `da88e09` | LLP conventions and `check-llp-refs` |
 | kitten/2g, https://github.com/kitten/2g (npm `2g`) | `14ab6bb` / `2g@1.0.1` | event collector, typed event schema, `typegen`, `captureEvents` [Q2a] |
 | tla-ts, https://github.com/aidenybai/tla-ts | `0.0.20` | Alternate finite checker for `pnpm flight scalar-record-return` |
 | tla-ts legacy alias | `0.0.10` | TypeScript model compiler and legacy model checking |

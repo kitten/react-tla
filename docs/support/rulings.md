@@ -731,7 +731,7 @@ steps. The contract and host trace now admit them. See LLP 0017.
 
 ## R-072
 
-Plan 4 Codex, 2026-12-03 (Q4). INTENDED. INV-ATOMIC originally ruled out
+Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-ATOMIC originally ruled out
 any partial host observation. In `render-commit/live-update`, a mounted
 two-node chain goes from `[0,0]` to `[1,1]`. The child's old layout
 cleanup reads `[0,1]` in mutation mode. In persistence it reads
@@ -747,7 +747,7 @@ LLP 0040 B3 and `AtomicAtPublication` check the publication boundary.
 
 ## R-073
 
-Plan 4 Codex, 2026-12-03 (Q4). INTENDED. INV-EFFECTS said child before
+Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-EFFECTS said child before
 parent throughout a phase. In `render-commit/delete-subtree`, remove a
 mounted parent and one child in the same commit. The layout cleanup order
 is parent, child inside mutation and passive cleanup is also parent,
