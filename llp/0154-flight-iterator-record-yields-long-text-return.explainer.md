@@ -331,7 +331,8 @@ TLA tree/l4/flight-wire/FlightRecordReturnDemand.tla#QMDoneCell
 The models are those of LLP 0153 B6 with `RetText` set and `RetP = 1`.
 No new module is needed, because the done job has the shape of a record
 return with one long field: one pair at `U + 1`, the writer row at `U`,
-which refers to it, and `C`, which refers to `U`, with three units.
+which refers to it, and `C`, which refers to `U`. The job adds three
+units. The `C` row uses the existing stop unit.
 `RetText` changes three things:
 
 - `QReturn` writes no dedupe entry. The mapping gives the dedupe map
@@ -434,8 +435,8 @@ text value and an early terminal cell that does not read chunk `U`
 `pnpm flight record-return -- <new-report-dir> text` runs:
 
 - the certificate on six profiles (the tree, three adjacent records, a
-  record first with texts between, a text last, one record alone with
-  `U = 3`, and records of three and two fields with `U = 7`) with
+  record first with texts between, one record between two texts,
+  one record alone with `U = 3`, and records of three and two fields with `U = 7`) with
   `OwnRefs`, `Reservation` and the seven invariants; `Completes` and
   `QTerminates` with the terminal call, and `Drained` and `QDrained`
   without fairness of the terminal call; a control where `QTerminates`
@@ -587,7 +588,7 @@ depend on host hint effects.
 The done job reserves `U = 2 + P` and then `U + 1`, writes no dedupe
 entry, and pushes the text pair at `U + 1`, the writer row at `U`, which
 refers to exactly `U + 1`, and `s:C`, which refers to exactly `U`, in
-one job, with three units. The client completes the pair before the
+one job that adds three units. The client completes the pair before the
 writer row and the writer row before `C`. Chunk `U` is initialized
 exactly when the terminal cell is, after the text definition, to the
 string `r`, and no object is made for it. The writable closes only

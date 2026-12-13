@@ -416,8 +416,9 @@ runs:
 - the concrete model in eight runs on six profiles (the tree at
   `Want = 3`, 2 and 0, a text then a record, two records with a text
   between at `U = 5`, an accepting writable with a direct writer row, a
-  direct `C`, and a generator call) with every property of LLP 0143, `JobsWhole`,
-  `CloseOrder`, `Refines`, `RetRefines` and nine certificate invariants
+  direct `C`, and a generator call) with the safety properties of
+  LLP 0143, `JobsWhole`, `CloseOrder`, `Refines`, `RetRefines` and nine
+  certificate invariants
   under the mapping;
 - twelve witnesses: the C submission with the writable open and the
   destination cleared; the client dispatch of `C` in that state, also
