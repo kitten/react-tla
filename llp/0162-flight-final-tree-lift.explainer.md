@@ -20,9 +20,13 @@ Item 5 of the plan for benign checks in the
 [coverage matrix](../docs/support/flight-wire-coverage-matrix.md) asks
 to lift each covered row to the final tree.
 
-This LLP describes that lift, at React
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`, production profile, for
-one class of inputs and one class of renderers:
+This LLP describes the proposed lift using production source at React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, the historical evidence
+pin. Throughout this LLP, “pinned” in the source argument refers to
+that revision. The workspace [React pin](../react.sha) is
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. Transferring the source
+argument to the workspace pin requires rechecking the cited paths and
+their premises. The proposed lift has these input and renderer classes.
 
 - the inputs are those of `MRF` of
   [LLP 0159](0159-flight-blob-root-fields.explainer.md) B19, and by
@@ -388,10 +392,12 @@ base class (LLP 0159 B7), and a late root grant only removes schedules
 LLP 0160 B1 items 2–4, with LLP 0160 B11 for `MX1`. This is the one
 composition step that this LLP adds between LLPs 0159 and 0160.
 
-**Profile.** The pinned production Flight client, the pinned
-production React DOM client, the pinned build with the ledger flag on
-and no authored ledger use. The development profile is outside `D`:
-LLPs 0160 and 0161 are production arguments.
+**Profile.** The historical production webpack Node Flight client and
+production React DOM client at the revision named in Intent and
+status, with the ledger flag on and no authored ledger use. LLPs
+0160 and 0161 give production arguments for that revision. The
+development build and the refreshed workspace pin need their own
+source correspondence.
 
 **Family premises.** The producer, transport, service and delivery
 premises of the base class, of LLP 0159 B8 and B19, P1–P5 of
@@ -2388,8 +2394,11 @@ does not decide whether Q61 or INV-WIRE includes host hint effects.
 **Remaining obligations.** Each names its first missing obligation in
 the order of B9.
 
-- **`SU` and `SUH`.** The preceding prose outlines L1–L3. The proposed L4–L6 transfer for `PB` uses B5–B7 under the premises
-  `T`, `WS`, `RS`, `RW` and `EL`.
+- **`SU` and `SUH`.** [LLP 0254](0254-flight-demand-render.explainer.md)
+  checks the two LLP 0126 B12 words and three hint-site profiles with
+  the bounded positional renderer. The preceding prose outlines the
+  general L1–L3 obligation. The proposed L4–L6 transfer for `PB`
+  uses B5–B7 under `T`, `WS`, `RS`, `RW` and `EL`.
   Other reads and renderers need L4, L5 or L6, as in B10.
 - **LLPs 0145 and 0147–0149.** B13.
 - **Other standalone roots of LLP 0126.** A root with other fields, a
@@ -2612,8 +2621,13 @@ the proposed transfer concerns all cuts admitted by those premises. B13 does not
 **Remaining obligations.** Each names its first missing obligation in
 the order of B9.
 
-- **`SW` and `SWH`.** The preceding prose outlines L1–L3. The proposed L4–L6 transfer for `PB` uses B5–B7 and premises
-  `T`, `WS`, `RS`, `RW` and `EL`.
+- **`SW` and `SWH`.** LLP 0149 B14 checks the exact three long-field
+  profiles at the complete-row boundary, and
+  [LLP 0269](0269-flight-text-yield-return-render.explainer.md) checks
+  three direct-text and four record-yield return profiles with their
+  own capture policies. The preceding prose outlines the general
+  L1–L3 obligation. The proposed L4–L6 transfer for `PB` uses
+  B5–B7 under `T`, `WS`, `RS`, `RW` and `EL`.
   Other reads and renderers need L4, L5 or L6, as in B10.
 - **Returns outside these families.** The open branches of LLP 0145
   B8, LLP 0147 B8, LLP 0148 B11 and LLP 0149 B10: L1.
@@ -14100,10 +14114,47 @@ checked profiles.
 
 ## Model
 
-[LLP 0111 B1–B4](0111-flight-quiescent-render.explainer.md) links
-`FinalTree` and `SameTree` in `FlightQuiescentRender` to the fixed
-quiescent-render profiles. The lift to `D` and `PB`, including the
-optional B30–B46 syntax, remains open.
+[LLP 0111 B1–B4](0111-flight-quiescent-render.explainer.md) owns the
+abstract `FlightQuiescentRender` profiles for two, three and zero
+slots. Both sides start with the same authored label, slot values and
+context. Each independently publishes a permutation of the slots,
+then `Complete` can mark receipt. The zero-slot profile enables
+`Complete` immediately. `Render(i)` requires receipt on that side
+and no prior commit. `FinalTree` checks each committed side and
+`SameTree` checks after both commits. `Observations` checks the
+projection after both receipts. Weak fairness of `Render(i)`
+discharges `OwedRender` once that side has received. The model
+supplies neither concrete decoding nor fairness of publication or
+receipt. The history, identity and diagnostic controls expose
+`SameTree` violations after both commits. Fixed arity loses a
+slot in the three-slot profile. Removing render fairness leaves
+an owed commit unserved.
+
+`FlightDemandRender` checks separate finite compositions owned by
+[LLP 0254](0254-flight-demand-render.explainer.md) (zero, mixed and hint),
+[LLP 0267](0267-flight-record-yield-render.explainer.md) (three
+record-yield profiles),
+[LLP 0149 B14](0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer)
+(three long-field profiles) and
+[LLP 0269](0269-flight-text-yield-return-render.explainer.md) (three
+direct-text and four record-yield return profiles). Dispatch is a
+prefix advance. A request requires the root prefix, submission
+requires the profile's capture count, and a registration may select
+any captured ordinal after submission. A selected registration can
+wait until its readiness prefix, or get its late grant when the site
+is ready. For example, in the zero profile, issue all three calls
+and submit at the root prefix, then register before the close. For
+the late case, complete the word before the registration.
+`ReadPrimaries` requires every captured site to be ready,
+and `Commit` needs those reads. Weak fairness services the prefix,
+demand, EOF, submission, reaction, reads and commit actions. There
+is no fairness requirement to select a registration, and the
+owed-grant check triggers only when the selected registration waits.
+These checks do not exhaust concrete React registration lists,
+renderer histories or the B20–B29 mixed-root transfers.
+
+The lift to `D` and `PB`, including the frozen B30–B46 syntax,
+remains open.
 
 ## Rulings
 
@@ -14175,6 +14226,38 @@ claimed. Q66 keeps the optional B30–B46 lifts frozen.
    and 0159–0161. B49 with B1–B8, B30, B32, B35 and B47 and LLPs
    0133, 0156 and 0159–0161.
 2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. No model, build, runtime, wire or
-   boundary probe is part of this LLP.
-3. **Gate grading.** Unchanged.
+   the exact committed tree. This LLP has no dedicated executable
+   check. For the shared model checks use
+   [LLP 0111](0111-flight-quiescent-render.explainer.md#verification-and-completion)
+   and the bounded profiles in Model above. For the runtime
+   boundary of those profiles see the
+   [paired replay record](../docs/support/flight-demand-render/README.md)
+   and the respective rulings. Sampled fallback, wake and final
+   commit observations corroborate the corresponding source paths.
+   They do not count every actual React registration or establish
+   the general `RJ`, `EX`, `RW`, `WS` or L1–L6 obligations. At the
+   refreshed workspace pin, the six replay modes for base composition,
+   record yields, long fields, text-yield returns, record-yield returns
+   and B12 callbacks passed 69, 36, 36, 108, 72 and 36 production
+   replays, respectively, on Node 24.22.3 and jsdom 26.1.0 with
+   matching build, Flight and DOM stamps. These sampled replays
+   leave the full source transfer to the refreshed pin open.
+3. **Historical evidence.** The R-088 source and live pair in LLP
+   0111 B5 refer to the
+   [Q54 archive](../docs/support/flight-wire-round-3.md#q54-replay).
+   A recovered copy verified all 146 entries of the sealed manifest
+   with digest
+   `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.
+   From an isolated `de1068dc` checkout with the matching lockfile,
+   historical `react.sha` and everystate 0.4.7, the
+   [LLP 0111 replay](0111-flight-quiescent-render.explainer.md#verification-and-completion)
+   accepted both production traces and rejected both edited traces.
+   This rechecks saved observations from the live pair. The launcher
+   compares the trace pin with the checkout's `react.sha`.
+   The earlier iterator manifest of LLP 0111 was also recovered and
+   all 46 entries verified. The earlier Q61 abstract manifest matching
+   `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`
+   remains unlocated. The available `q61/SHA256SUMS` has a different
+   digest. Current finite model reruns check the checkout's model and
+   profiles, without recovering that historical run.
+4. **Gate grading.** Unchanged.
