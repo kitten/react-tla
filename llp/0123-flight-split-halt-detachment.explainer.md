@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Compose [LLP 0120](0120-flight-split-writable.explainer.md)'s sampled
 main capacity guard with [LLP 0122](0122-flight-split-debug-halt.explainer.md)'s

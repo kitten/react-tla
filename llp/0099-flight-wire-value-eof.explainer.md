@@ -7,8 +7,9 @@
 
 ## Intent and status
 
-**Coverage.** Checked credit covers the properties and bounds named in
-the cited model evidence and rulings. Broader claims, including every-size
+**Coverage.** Source and hand arguments explain the proposed behaviour.
+Checked credit is limited to the properties and bounds in the cited model
+evidence and rulings. Claims outside those bounds, including every-size
 claims, remain open under Q67–Q69.
 
 This closes the normal-EOF step for a directly authored native Uint8Array

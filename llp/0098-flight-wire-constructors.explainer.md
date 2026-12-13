@@ -7,8 +7,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 This supplements [LLP 0093](0093-flight-wire.explainer.md) and uses
 [LLP 0097](0097-flight-wire-binary.explainer.md) for the Uint8Array

@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Compose [LLP 0114](0114-flight-ordinary-profiling.explainer.md)'s inline
 task timing with [LLP 0115](0115-flight-ordinary-warning-replay.explainer.md)'s

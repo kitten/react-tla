@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Extend [LLP 0113](0113-flight-ordinary-development.explainer.md) by
 switching only the matching Node client's `replayConsoleLogs` from false

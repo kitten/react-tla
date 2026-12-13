@@ -115,8 +115,8 @@ minutes while continuing work. Between full gates, `--per-change` grades
 the leaves whose files changed, plus each one's parent: lanes to the
 update queue, root schedule to the scheduler, render to lanes, commit to
 render, and effects, refs, and context to the phase that runs them.
-It compares the checks it regenerates. A clean checkout passes with
-an empty selection.
+It compares only the checks it regenerates. A clean checkout changes
+nothing and passes with an empty selection.
 The full strict gate still runs in the background after the changes
 and before the result is reported. When a gate, a generator, a build,
 or a self-test gets slow, profile it and speed it up before waiting on

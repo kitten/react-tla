@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 At React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, combine
 [LLP 0104](0104-flight-byte-object-product.explainer.md)'s byte-side

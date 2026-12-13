@@ -7,8 +7,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Lift the successful single-shot iterator of
 [LLP 0103](0103-flight-sequence-bridge.explainer.md) to a finite

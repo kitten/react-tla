@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Extend [LLP 0126](0126-flight-iterator-producer.explainer.md) and
 [LLP 0127](0127-flight-iterator-blob-return.explainer.md) at React

@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 The **closed-outline mixed DAG** family extends the production ordinary
 result argument in [LLP 0112](0112-flight-ordinary-end-to-end.explainer.md)

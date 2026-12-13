@@ -123,7 +123,8 @@ lengths (including headers and LF where applicable) are:
 
 This does not cover lone surrogates through raw UTF-8, larger or other
 strings, other placements or transports, pressure, cancellation,
-malformed data, binary, repeated subscriptions, or rendering.
+malformed data, binary, repeated subscriptions, or rendering. The
+shared matrix and rulings keep their existing scope.
 
 ## Verification and completion
 

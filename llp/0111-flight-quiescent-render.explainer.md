@@ -7,8 +7,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Discharge the renderer implication in
 [LLP 0093](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)

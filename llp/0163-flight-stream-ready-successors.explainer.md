@@ -7,8 +7,9 @@
 
 ## Intent and status
 
-**Coverage.** Checked credit covers the properties and bounds named in
-the cited model evidence and rulings. Broader claims, including every-size
+**Coverage.** Source and hand arguments explain the proposed behaviour.
+Checked credit is limited to the properties and bounds in the cited model
+evidence and rulings. Claims outside those bounds, including every-size
 claims, remain open under Q67–Q69.
 
 [LLP 0101](0101-flight-ordered-completion.explainer.md) B2 describes the

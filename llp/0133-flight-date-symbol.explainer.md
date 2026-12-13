@@ -6,8 +6,9 @@
 
 ## Intent and status
 
-Checked credit covers the cited model configurations and rulings.
-Broader claims remain open under Q67–Q69.
+Source correspondence explains the proposed behavior. Checked credit is
+limited to the cited model configurations and rulings. Broader claims
+remain open under Q67–Q69.
 
 Extend the ordinary DAG of [LLP 0107](0107-flight-ordinary-certificate.explainer.md)
 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`. For the
