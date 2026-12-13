@@ -2192,3 +2192,48 @@ onPostCommitRootDevTools at the end of the passive flush
 (ReactFiberWorkLoop.js:4874). Both roots retain the corrected replay
 expectation. The hook transition still accepts the callback schedule as
 input.
+
+## R-161
+
+Plan 16, MODEL-ERROR in the first caller embedding. An integer selector
+result sent directly to `ExternalStoreContract!Request` reaches the
+comparison to its string `Unreadable` sentinel. Everystate 0.4.7 rejected
+the first notification with “Attempted to check equality of integer 0
+with non-integer”. Map the two numeric values to `off` and `on` at the
+contract boundary. The mapping preserves equality and avoids the reserved
+sentinel. At the pin, numeric selectors work in both build and host modes.
+Writing settings 1 after 0 changes only the first selected field. The
+published pair is [1, 0], so the identical-value predicate of the L1
+same-snapshot composition cannot describe two different selectors.
+LLP 0329 uses the leaf read and notification relations and checks their
+result against the library's own two-field projection. The wrapped
+selector package remains outside this profile under R-152.
+
+## R-162
+
+Plan 16, MODEL-ERROR in the first cache-router pending invariant. After
+the first route is visible, record navigation to another route before
+any React work publishes. The initial invariant mistook the current
+request and the last published frame for a single new observation and
+demanded a pending indicator immediately. At the pin in both build and
+host modes, the visible frame stays on the initial page with pending
+false before the first drain. It shows pending true at the subsequent
+waiting publication. LLP 0330 and the TLA predicate now attach the
+pending requirement to a waiting publication. The pre-drain peek stays
+in the replay. The weakened-pending contract control fails the corrected
+property.
+
+## R-163
+
+Plan 16, Q69. Everystate 0.4.7 exhausted 110 and 24 distinct states for
+the selector store, and 727 and 45 for the cache router. The first
+store profile uses four settings values and five actions. The alternate
+uses three values and three actions. The router profiles use three
+routes and eight actions, and two routes and five actions. The
+zero-exploration callers exhaust three and six distinct states. Their
+fixed operations must be enabled. Ten model or public-contract faults
+fail their named properties. The pinned replay credits four 17-event
+selector words and eight 18-event router words and rejects the two
+altered traces. The alternate and zero-budget checks exercise changes
+to the finite profile. They do not establish a cutoff for arbitrary
+sequences, reader counts or route counts.

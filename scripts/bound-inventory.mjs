@@ -80,6 +80,7 @@ function printBoundTable() {
     'plan-14b-bound-evidence.ndjson',
     'plan-14c-bound-evidence.ndjson',
     'plan-15-bound-evidence.ndjson',
+    'plan-16-bound-evidence.ndjson',
   ];
   const rulings = new Set([...read(join(root, 'docs/support/rulings.md')).matchAll(/^## (R-\d+)\b/gm)]
     .map(match => match[1]));

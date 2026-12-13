@@ -16,6 +16,7 @@
     "check:pairing": "node scripts/check-pairing.mjs",
     "check:proofs": "node scripts/check-proofs.mjs",
     "check:api-coverage": "node tree/l5/api-coverage/check.mjs",
+    "check:libraries": "node scripts/check.mjs --only SelectorStore --only SelectorStore.alt --only SelectorStoreCaller --only CacheRouter --only CacheRouter.alt --only CacheRouterCaller && node tree/l5/library-contracts/check.mjs",
     "check:devtools": "node scripts/check.mjs --addon devtools && node tree/addons/devtools/check-traces.mjs",
     "check:gate": "node kit/gate.mjs",
     "conformance": "node kit/cli.mjs",
