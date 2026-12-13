@@ -9,8 +9,9 @@
 
 Assess the successful paired byte and two-item object stream
 [matrix row](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
-at `cda79ba`, using the audit recorded by `7ad0398`. The projection
-below is conditional on isolation at decoder delivery.
+at repository snapshot `cda79ba`, using the audit recorded by `7ad0398`
+and the unintegrated candidate `fa03a8e2`. The projection below is
+conditional on isolation at decoder delivery.
 
 ## Behaviour
 
@@ -47,7 +48,12 @@ actual row, identify the public API or admitted adapter that enforces
 it, or prove the backing allocation condition for every admitted word
 and delivery cut on the pinned path. LLP 0104's disjoint controller and
 writer roles and ownership of a whole callback buffer do not establish
-this condition.
+this condition. In the candidate's historical object-first word, the first
+145 bytes include an ordinary Uint8Array definition and end with the
+first byte payload. A replay delivered that prefix in a fresh buffer.
+Enqueue transferred the buffer, detaching the retained ordinary view.
+This is the concrete reason to check the backing allocation at the
+parser boundary even for distinct handle IDs.
 
 ### B2: Isolated delivery preserves both local prefixes
 
@@ -101,18 +107,36 @@ completion. Buffer allocations are a premise of that model.
 
 ## Model
 
-The historical finite product at `fa03a8e2` fixes one root with two byte windows and a
-two-item object stream with a Blob and retained view in the head and
-direct text second. It uses three ordered byte groups, three ordered
-object groups and one writer group after the head. There are three
-positions for that writer among the object groups and 35 interleavings
-with the byte chain, giving 105 abstract orders. Among them are the two
-captured 156-byte words. Other orders and intermediate per-byte steps
-are overapproximations of publication and receipt. A native isolated
-delivery maps to successive modeled byte receipts, with original public
-read effects only where native service actually occurs. The checker
-erases native allocation and default-read segmentation. Blob contents,
-view stability and application identity rely on the source projection
+The historical finite product at `fa03a8e2` fixes one root with `byte`
+and `object` fields in that order, stream handles 1 and 2, and byte
+windows `[58,10]` and `[0,255]`. The object head has a Blob of type
+`text/x-object-stream` with bytes `[255,0,10,58]` and a retained view
+`[58,10,0,128,255]`. Its successor is `ready:🍐` with a final LF.
+The model uses three ordered byte groups, three ordered object groups
+and one writer group after the head. There are three positions for that
+writer among the object groups and 35 interleavings with the byte chain,
+giving 105 abstract orders. Among them are the two captured 156-byte
+words. Both start with byte start, object start and root. The suffixes
+are ordered by the producer held until the other drain reaches done.
+
+| Held producer | Captured suffix in wire order |
+| --- | --- |
+| Object | byte 1, byte 2, byte C, view, head, text, object C, Blob part, Blob model |
+| Byte | view, head, Blob part, Blob model, text, object C, byte 1, byte 2, byte C |
+
+Other orders and intermediate per-byte steps overapproximate publication
+and receipt.
+
+A native isolated delivery maps to successive modeled byte receipts,
+with original public read effects only where native service occurs. The
+historical model projects a default read to the resulting prefix removal
+or done effect. `ReadByte` requires root exposure and either queued
+bytes or local close. `ReadObject` requires root exposure and an unread
+ordered effect. EOF requires a sealed word and full receipt. The model
+uses `WF_vars(Next)` over actions that advance bounded publication,
+receipt, exposure or drain state. The model erases outstanding call
+state and native default-read segmentation. Backing allocations,
+Blob contents and JavaScript identities rely on the source projection
 and B1.
 
 ## Rulings
@@ -126,8 +150,10 @@ representative executions support the source bridge for the captured
 words. They do not certify other producer orders as reachable or
 supply an isolation contract for arbitrary raw Node delivery.
 
-The matrix row stays open. Its wider author and delivery scope needs
-the B1 API contract or proof and corresponding writer, observation and
+The matrix row stays open. Closure under R-100 needs a B1 isolation
+contract or proof for an admitted public delivery path, plus a completed
+trace of both actual default drains under the same designated program.
+Wider authors and deliveries need corresponding writer, observation and
 service coverage. This bound does not extend to BYOB, shared writers
 or identities, additional endpoints, active metadata, pressure, errors,
 or cancellation. LLP 0257 supplies separate native byte-stream
@@ -136,10 +162,16 @@ evidence.
 ## Verification and completion
 
 The audit recorded 243,750 distinct states, ten fault controls and six
-witnesses with Everystate 0.4.7 under its isolation premise. This
-proposal cites those results and gives a prose projection. The landed
-corpus contains neither the historical model nor its configuration.
+witnesses with Everystate 0.4.7 under its isolation premise. A model-only
+recheck of the archived configuration reproduced that count and all 16
+targeted violations. This proposal gives a prose projection. The model
+and configuration remain in the archive.
 B1 remains an isolation assumption, and B2 remains an unchecked
-projection. The
-positive runtime evidence is historical and the audit did not
-independently rerun the native harness.
+projection. The positive runtime evidence used React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Its native harness combines
+the positive runs and the detachment control. [R-100](../docs/support/rulings.md#r-100)
+and [R-153](../docs/support/rulings.md#r-153) retain the runtime
+obstruction. No positive replay was rerun in the audit or in the
+refreshed-pin recheck of the other LLPs. The archive is inspectable
+locally with `git show fa03a8e2:llp/0238-flight-paired-stream-bound.explainer.md`,
+which records the original fixture, commands and bundle digests.
