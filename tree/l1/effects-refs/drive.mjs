@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 const step = (id, kind, dep) => ({ id, kind, dep });
 const remove = step('clear', 'none', 0);
 export const fixtures = [
@@ -64,9 +65,7 @@ export function makeEffectsRefsFixture({ react, scheduler, reconciler }, host, r
       log = [];
       reconciler.flushSyncFromReconciler(() => reconciler.updateContainer(
         input.id === 'clear' ? null : react.createElement(Owner, input), root, null, null));
-      host.drainMicrotasks();
-      scheduler.unstable_flushAllWithoutAsserting();
-      host.drainMicrotasks();
+      flushWithMicrotasks(host, scheduler);
       record('end', 0);
       emit('effects-refs', { payload: JSON.stringify(log) });
     },

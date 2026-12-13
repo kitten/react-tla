@@ -1,3 +1,4 @@
+import { driveFixture, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 import { readFileSync } from 'node:fs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
@@ -9,10 +10,8 @@ const EXPIRATION_MS = 5000;
 // React's transition counter is process-global and survives each new root.
 let transitionCursor = 0;
 
-export async function drive(exchange, fixture) {
-  await exchange({ op: 'mount', fixture: fixture.id }, 'mounted');
-  await exchange({ op: 'drain' }, 'stepped');
-  for (const step of fixture.steps) await exchange(step, 'stepped');
+export function drive(exchange, fixture) {
+  return driveFixture(exchange, fixture, { drain: true });
 }
 
 export function makeLaneFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
@@ -43,15 +42,7 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
     entangled: root.entangledLanes,
   });
   const claimedLane = (before) => root.pendingLanes & ~before;
-  const sync = (operation) => {
-    const previous = host.config.getCurrentUpdatePriority();
-    host.config.setCurrentUpdatePriority(constants.DiscreteEventPriority);
-    try {
-      operation();
-    } finally {
-      host.config.setCurrentUpdatePriority(previous);
-    }
-  };
+  const sync = operation => withUpdatePriority(host, constants.DiscreteEventPriority, operation);
   const transitionPosition = (lane) => {
     const position = Math.log2(lane) - TRANSITION_SHIFT;
     if (!Number.isInteger(position) || position < 0 || position >= TRANSITION_POSITIONS) {
@@ -162,9 +153,7 @@ export function makeLaneFixture({ react, scheduler, reconciler, constants }, hos
           break;
         }
         case 'drain':
-          host.drainMicrotasks();
-          scheduler.unstable_flushAllWithoutAsserting();
-          host.drainMicrotasks();
+          flushWithMicrotasks(host, scheduler);
           emit('lane-drain', snapshot());
           break;
         default:

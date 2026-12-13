@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 export const fixtures = [
   ['strict-both', true, true, true],
   ['strict-layout', true, true, false],
@@ -66,9 +67,7 @@ export function makeStrictModeFixture({ react, scheduler, reconciler }, host, ro
           reconciler.updateContainer(op === 'unmount' ? null : element, root, null, null);
         }
       });
-      host.drainMicrotasks();
-      scheduler.unstable_flushAllWithoutAsserting();
-      host.drainMicrotasks();
+      flushWithMicrotasks(host, scheduler);
       log('end', value());
     },
   };

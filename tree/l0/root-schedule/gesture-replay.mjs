@@ -1,3 +1,4 @@
+import { withUpdatePriority } from '../../../harness/drive.mjs';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadReact } from '../../../harness/load-react.mjs';
@@ -155,13 +156,7 @@ export function replayGesture(mode) {
 
   phase = 'second-root-update';
   const beforeDiscreteCalls = host.calls.length;
-  const previousPriority = host.config.getCurrentUpdatePriority();
-  host.config.setCurrentUpdatePriority(constants.DiscreteEventPriority);
-  try {
-    setters.r2('discrete');
-  } finally {
-    host.config.setCurrentUpdatePriority(previousPriority);
-  }
+  withUpdatePriority(host, constants.DiscreteEventPriority, () => setters.r2('discrete'));
   const beforeSecondMicrotask = snapshot('second-root-before-microtask', beforeDiscreteCalls);
 
   phase = 'second-root-microtask';

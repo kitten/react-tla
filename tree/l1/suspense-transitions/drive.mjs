@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 import { setImmediate } from 'node:timers/promises';
 
 export function makeSuspenseTransitionsFixture({ react, scheduler, reconciler }, host, root, emit) {
@@ -47,9 +48,7 @@ export function makeSuspenseTransitionsFixture({ react, scheduler, reconciler },
   });
   const sync = callback => reconciler.flushSyncFromReconciler(callback);
   const flush = () => {
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    flushWithMicrotasks(host, scheduler);
   };
   function mount(kind, initial) {
     reconciler.updateContainer(h(react.Suspense, { fallback: h('fallback') },

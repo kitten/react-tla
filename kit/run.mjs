@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { drive } from '../tree/l0/update-queue/drive.mjs';
+import { driveFixture } from '../harness/drive.mjs';
 import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
@@ -46,15 +46,11 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
     if (leafCases) {
       await exchange({ op: 'leaf-explore', leaf, cases: leafCases }, 'explored');
     } else if (leaf) {
-      await exchange({ op: 'leaf-mount', leaf }, 'mounted');
-      if (leaf === 'lanes' || leaf === 'root-schedule') {
-        await exchange({ op: 'leaf-step', step: { op: 'drain' } }, 'stepped');
-      }
-      for (const step of fixture.steps) await exchange({ op: 'leaf-step', step }, 'stepped');
+      await driveFixture(exchange, fixture, { leaf, drain: leaf === 'lanes' || leaf === 'root-schedule' });
     } else if (cases) {
       await exchange({ op: 'explore', cases }, 'explored');
     } else if (fixture) {
-      await drive(exchange, fixture);
+      await driveFixture(exchange, fixture, { drain: true });
     } else {
       await exchange({ op: 'mount', fixture: 'empty' }, 'mounted');
       idle = await exchange({ op: 'flush' }, 'idle');

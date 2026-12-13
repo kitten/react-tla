@@ -1,3 +1,4 @@
+import { flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 import { readFileSync } from 'node:fs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url), 'utf8'));
@@ -121,29 +122,20 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
     return react.createElement(Snap, null, react.createElement('commit-mark', { value: String(value) }));
   }
   reconciler.updateContainer(react.createElement(Screen), root, null, null);
-  host.drainMicrotasks();
-  scheduler.unstable_flushAllWithoutAsserting();
-  host.drainMicrotasks();
+  flushWithMicrotasks(host, scheduler);
   log.length = 0;
   emit('commit-phase', { phase: 'ready' });
-  const withPriority = (priority, run) => {
-    const previous = host.config.getCurrentUpdatePriority();
-    host.config.setCurrentUpdatePriority(priority);
-    try { run(); } finally { host.config.setCurrentUpdatePriority(previous); }
-  };
   const report = (op, fields = {}) => emit('commit-view', { op, log: log.join(','), ...fields });
   return {
     step({ op, lane = 'sync' }) {
       if (op === 'drain') {
-        host.drainMicrotasks();
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
+        flushWithMicrotasks(host, scheduler);
         log.length = 0;
         return;
       }
       if (op === 'begin') {
         log.length = 0;
-        if (lane === 'sync') withPriority(constants.DiscreteEventPriority, () => setValue((value) => value + 1));
+        if (lane === 'sync') withUpdatePriority(host, constants.DiscreteEventPriority, () => setValue((value) => value + 1));
         else react.startTransition(() => setValue((value) => value + 1));
         host.drainMicrotasks();
         report(op);
@@ -166,7 +158,7 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
         return;
       }
       if (op === 'discrete') {
-        withPriority(constants.DiscreteEventPriority, () => setValue((value) => value + 1));
+        withUpdatePriority(host, constants.DiscreteEventPriority, () => setValue((value) => value + 1));
         host.drainMicrotasks();
         report(op);
         return;
@@ -178,10 +170,8 @@ export function makeCommitFixture({ react, scheduler, reconciler, constants }, h
         return;
       }
       if (op === 'again') {
-        withPriority(constants.DiscreteEventPriority, () => setValue((value) => value + 1));
-        host.drainMicrotasks();
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
+        withUpdatePriority(host, constants.DiscreteEventPriority, () => setValue((value) => value + 1));
+        flushWithMicrotasks(host, scheduler);
         report(op);
         return;
       }

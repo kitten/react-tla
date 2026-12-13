@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 export const fixtures = Object.entries({
   'insert-at-each-position': ['b', 'ab', 'acb', 'acbd'],
   'rotate-and-reverse': ['abcd', 'bcda', 'adcb', 'bcda'],
@@ -40,9 +41,7 @@ export function makeChildReconcileFixture({ react, scheduler, reconciler }, host
       log('before', snapshot());
       reconciler.flushSyncFromReconciler(() =>
         reconciler.updateContainer(react.createElement(List, { requested }), root, null, null));
-      host.drainMicrotasks();
-      scheduler.unstable_flushAllWithoutAsserting();
-      host.drainMicrotasks();
+      flushWithMicrotasks(host, scheduler);
       log('settled', snapshot());
       step++;
     },

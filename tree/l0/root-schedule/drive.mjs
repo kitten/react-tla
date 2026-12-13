@@ -1,3 +1,4 @@
+import { driveFixture, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +42,8 @@ export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
 );
 
-export async function drive(exchange, fixture) {
-  await exchange({ op: 'mount', fixture: fixture.id }, 'mounted');
-  await exchange({ op: 'drain' }, 'stepped');
-  for (const step of fixture.steps) await exchange(step, 'stepped');
+export function drive(exchange, fixture) {
+  return driveFixture(exchange, fixture, { drain: true });
 }
 
 export function makeScheduleFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
@@ -96,37 +95,24 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
     return { pending, log };
   };
 
-  const withPriority = (priority, run) => {
-    const previous = host.config.getCurrentUpdatePriority();
-    host.config.setCurrentUpdatePriority(priority);
-    try {
-      run();
-    } finally {
-      host.config.setCurrentUpdatePriority(previous);
-    }
-  };
 
   return {
     step({ op, root = 'r1', lane = 'sync' }) {
       if (!setters[root] && op !== 'drain') {
-        host.drainMicrotasks();
-        scheduler.unstable_flushAllWithoutAsserting();
-        host.drainMicrotasks();
+        flushWithMicrotasks(host, scheduler);
         scheduler.unstable_clearLog();
       }
       switch (op) {
         case 'drain':
-          host.drainMicrotasks();
-          scheduler.unstable_flushAllWithoutAsserting();
-          host.drainMicrotasks();
+          flushWithMicrotasks(host, scheduler);
           scheduler.unstable_clearLog();
           break;
         case 'update':
           if (lane === 'blocking' || lane === 'default') inspectOrdinary = true;
           if (lane === 'gesture') throw new Error('Gesture fixtures run on the gesture host');
-          if (lane === 'sync') withPriority(constants.DiscreteEventPriority, () => setters[root](root));
-          else if (lane === 'blocking') withPriority(constants.ContinuousEventPriority, () => setters[root]('blocking'));
-          else if (lane === 'default') withPriority(constants.DefaultEventPriority, () => setters[root]('default'));
+          if (lane === 'sync') withUpdatePriority(host, constants.DiscreteEventPriority, () => setters[root](root));
+          else if (lane === 'blocking') withUpdatePriority(host, constants.ContinuousEventPriority, () => setters[root]('blocking'));
+          else if (lane === 'default') withUpdatePriority(host, constants.DefaultEventPriority, () => setters[root]('default'));
           else react.startTransition(() => setters[root](root));
           break;
         case 'microtask':
@@ -144,7 +130,7 @@ export function makeScheduleFixture({ react, scheduler, reconciler, constants },
           view(op, root);
           break;
         case 'preempt':
-          withPriority(constants.ContinuousEventPriority, () => setters.r1('preempt'));
+          withUpdatePriority(host, constants.ContinuousEventPriority, () => setters.r1('preempt'));
           host.drainMicrotasks();
           view(op, 'r1');
           break;
@@ -240,21 +226,10 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
   };
   reconciler.updateContainer(react.createElement(GestureScreen), roots.r1, null, null);
   reconciler.updateContainer(react.createElement(OtherScreen), roots.r2, null, null);
-  host.drainMicrotasks();
-  scheduler.unstable_flushAllWithoutAsserting();
-  host.drainMicrotasks();
+  flushWithMicrotasks(host, scheduler);
   scheduler.unstable_clearLog();
   mark = host.calls.length;
 
-  const withPriority = (priority, run) => {
-    const previous = host.config.getCurrentUpdatePriority();
-    host.config.setCurrentUpdatePriority(priority);
-    try {
-      run();
-    } finally {
-      host.config.setCurrentUpdatePriority(previous);
-    }
-  };
 
   for (const step of fixture.steps) {
     const root = step.root ?? 'r1';
@@ -263,10 +238,10 @@ export async function gestureTrace(mode, hostMode, fixture, source = 'main') {
         setters.gesture('gesture');
       });
     } else if (step.op === 'update' && step.lane === 'sync') {
-      withPriority(constants.DiscreteEventPriority, () => setters[root]('discrete'));
+      withUpdatePriority(host, constants.DiscreteEventPriority, () => setters[root]('discrete'));
     } else if (step.op === 'update' && (step.lane === 'default' || step.lane === 'blocking')) {
       const priority = step.lane === 'default' ? constants.DefaultEventPriority : constants.ContinuousEventPriority;
-      withPriority(priority, () => setters[root](step.lane));
+      withUpdatePriority(host, priority, () => setters[root](step.lane));
     } else if (step.op === 'update') {
       react.startTransition(() => setters[root](step.text ?? 'transition'));
     }

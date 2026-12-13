@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 const scenarios = {
   'nearest-and-reset': ['mount', 'increment', 'fail', 'repair-input', 'replace-key'],
   'fallback-throws': ['mount', 'fail'],
@@ -66,9 +67,7 @@ export function makeErrorBoundariesFixture({ react, scheduler, reconciler }, hos
       if (op === 'increment') sync(() => dispatch(9));
       else if (op === 'transient' || op === 'fail') update();
       else sync(update);
-      host.drainMicrotasks();
-      scheduler.unstable_flushAllWithoutAsserting();
-      host.drainMicrotasks();
+      flushWithMicrotasks(host, scheduler);
       log('view', snapshot());
     },
   };

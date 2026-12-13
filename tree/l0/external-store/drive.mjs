@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 export const fixtures = [
   { id: 'subscription-lifecycle', steps: ['mount', 'notify', 'bump', 'replace', 'bump', 'unmount', 'bump'] },
   { id: 'notification-between-readers', steps: ['mount', 'slice', 'bump', 'flush'] },
@@ -63,9 +64,7 @@ export function makeExternalStoreFixture({ react, scheduler, reconciler }, host,
   }
 
   function flush() {
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    flushWithMicrotasks(host, scheduler);
     scheduler.unstable_clearLog();
   }
 

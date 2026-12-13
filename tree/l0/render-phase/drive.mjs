@@ -1,3 +1,4 @@
+import { flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 import { readFileSync } from 'node:fs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
@@ -95,18 +96,11 @@ export function makeRenderFixture({ react, scheduler, reconciler, constants }, h
   const mount = () => {
     log = [];
     update();
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    flushWithMicrotasks(host, scheduler);
     log = [];
     scheduler.unstable_clearLog();
   };
   mount();
-  const withPriority = (priority, run) => {
-    const previous = host.config.getCurrentUpdatePriority();
-    host.config.setCurrentUpdatePriority(priority);
-    try { run(); } finally { host.config.setCurrentUpdatePriority(previous); }
-  };
   let slicing = false;
   const publication = () => String(host.container.children[0]?.props?.label ?? '');
   const observe = (input, run) => {
@@ -126,7 +120,7 @@ export function makeRenderFixture({ react, scheduler, reconciler, constants }, h
     host.drainMicrotasks();
   };
   const sync = () => {
-    withPriority(constants.DiscreteEventPriority, update);
+    withUpdatePriority(host, constants.DiscreteEventPriority, update);
     host.drainMicrotasks();
   };
   return {

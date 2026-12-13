@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 import { setImmediate } from 'node:timers/promises';
 
 export const fixtures = [
@@ -40,9 +41,7 @@ export function makeSuspenseFixture({ react, scheduler, reconciler }, host, root
     if (phase === 'publish') report('publish', snapshot());
   });
   function flush() {
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    flushWithMicrotasks(host, scheduler);
   }
   function render(needs) {
     reconciler.updateContainer(

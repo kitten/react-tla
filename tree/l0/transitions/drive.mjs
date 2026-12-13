@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 import { setImmediate } from 'node:timers/promises';
 
 export const fixtures = Object.entries({
@@ -54,9 +55,7 @@ export function makeTransitionsFixture({ react, scheduler, reconciler }, host, r
   });
   const sync = callback => reconciler.flushSyncFromReconciler(callback);
   function drain() {
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    flushWithMicrotasks(host, scheduler);
   }
   async function settle(id, reject = false, flush = true) {
     const deferred = waits.get(id);

@@ -1,11 +1,10 @@
+import { driveFixture, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 import { readFileSync } from 'node:fs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
 
-export async function drive(exchange, fixture) {
-  await exchange({ op: 'mount', fixture: fixture.id }, 'mounted');
-  await exchange({ op: 'drain' }, 'stepped');
-  for (const step of fixture.steps) await exchange(step, 'stepped');
+export function drive(exchange, fixture) {
+  return driveFixture(exchange, fixture, { drain: true });
 }
 
 export function makeQueueFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
@@ -39,15 +38,7 @@ export function makeQueueFixture({ react, scheduler, reconciler, constants }, ho
   const render = (adjustment) => reconciler.updateContainer(
     react.createElement(Queue, { adjustment }), root, null, null,
   );
-  const sync = (operation) => {
-    const previous = host.config.getCurrentUpdatePriority();
-    host.config.setCurrentUpdatePriority(constants.DiscreteEventPriority);
-    try {
-      operation();
-    } finally {
-      host.config.setCurrentUpdatePriority(previous);
-    }
-  };
+  const sync = operation => withUpdatePriority(host, constants.DiscreteEventPriority, operation);
   render();
 
   return {
@@ -96,9 +87,7 @@ export function makeQueueFixture({ react, scheduler, reconciler, constants }, ho
           break;
         case 'drain':
           emit('queue-run');
-          host.drainMicrotasks();
-          scheduler.unstable_flushAllWithoutAsserting();
-          host.drainMicrotasks();
+          flushWithMicrotasks(host, scheduler);
           scheduler.unstable_clearLog();
           emit('queue-drain', { value: host.container.children[0].props.value });
           break;

@@ -1,3 +1,4 @@
+import { flushWithMicrotasks } from '../../../harness/drive.mjs';
 export const fixtures = Object.entries({
   lifecycle: ['visible', 'increment', 'hide', 'hidden-increment', 'reveal'],
   prerender: ['hidden-mount', 'drain-hidden', 'reveal'],
@@ -41,9 +42,7 @@ export function makeActivityFixture({ react, scheduler, reconciler }, host, root
     if (phase === 'publish') log('publish', snapshot());
   });
   function drain() {
-    host.drainMicrotasks();
-    scheduler.unstable_flushAllWithoutAsserting();
-    host.drainMicrotasks();
+    flushWithMicrotasks(host, scheduler);
   }
   const sync = callback => reconciler.flushSyncFromReconciler(callback);
   const tree = id => h(react.Fragment, null, h(Outside),
