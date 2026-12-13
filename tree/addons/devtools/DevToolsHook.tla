@@ -44,7 +44,7 @@ Receive(e) ==
 Next == /\ left > 0 /\ left' = left - 1 /\ \E e \in Inputs(state): Receive(e)
 Spec == Init /\ [][Next]_vars
 
-\* @ref LLP 0328#b1
+\* @ref LLP 0328#b1 @invariant INV-DEVTOOLSREGISTRATION
 Registration ==
   IF input.kind = "inject"
   THEN /\ input.id = prior.count + 1 /\ state.count = input.id
@@ -55,14 +55,14 @@ Registration ==
   ELSE /\ state.count = prior.count /\ state.attached = prior.attached
        /\ state.unsupported = prior.unsupported
 
-\* @ref LLP 0328#b2
+\* @ref LLP 0328#b2 @invariant INV-DEVTOOLSMEMBERSHIP
 Membership ==
   \A id \in 1..MaxRenderers, root \in Roots:
     (root \in state.roots[id]) =
       (IF input.kind = "commit" /\ input.id = id /\ input.item = root
        THEN input.flag ELSE root \in prior.roots[id])
 
-\* @ref LLP 0328#b3
+\* @ref LLP 0328#b3 @invariant INV-DEVTOOLSROUTING
 Routing ==
   IF input.kind \in {"commit", "unmount", "post"} /\ input.id \in prior.attached
   THEN /\ dispatch.kind = input.kind /\ dispatch.id = input.id

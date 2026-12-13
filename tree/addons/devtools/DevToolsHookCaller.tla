@@ -9,7 +9,7 @@ CallerNext ==
        [] OTHER -> FALSE
 CallerSpec == Init /\ [][CallerNext]_vars
 
-\* @ref LLP 0328#b4
+\* @ref LLP 0328#b4 @invariant INV-DEVTOOLSCALLER
 CallerAvailability ==
   CASE input.kind \in {"start", "inject"} -> ENABLED CallerNext
     [] OTHER -> "a" \in dispatch.members

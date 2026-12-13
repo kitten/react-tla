@@ -8,73 +8,209 @@
 
 The DevTools hook owns a renderer registry and mounted-root index.
 A renderer's notifications can also go to an attached backend interface.
+This contract covers completed hook calls at the renderer/backend
+boundary of the pinned implementation.
 
 ## Behaviour
 
 ### B1: Register renderers and retain unsupported status
 
-Each injection gets a fresh sequential ID. The hook records the renderer
-before attachment, stores a successful interface under the same ID, and
-remembers an unsuccessful attachment across subsequent injections.
-Observers can distinguish registration and attachment events.
+Each admitted injection advances the renderer count by one and uses
+that count as its ID. It preserves all earlier attachments and adds
+the new ID to the attached set exactly when the supplied attachment
+outcome is successful. A failed attachment sets the unsupported flag,
+which later successful injections preserve. Other inputs preserve all
+three fields.
 
 TLA tree/addons/devtools/DevToolsHook.tla#Registration
 
 ### B2: Index the roots in the commit notification
 
-A commit with a non-null current element puts the root in that renderer's
-set. An absent state or null element removes the root. Other notifications
-preserve membership. Tracking also works without an attached interface.
+For the notified renderer and root token, a commit sets membership to
+the supplied mount bit. It preserves every other indexed pair. All
+other inputs preserve membership. The rule applies to both attached
+and unattached renderers. The pinned hook derives the bit from the
+committed root. It clears membership when the current memoized state
+or its element is nullish.
 
 TLA tree/addons/devtools/DevToolsHook.tla#Membership
 
 ### B3: Dispatch to the corresponding backend
 
-Commit, fiber unmount and post-commit go to the interface under the
-notification's renderer ID when present. The commit updates the mounted
-root index before dispatch, and the hook passes the received priority
-and root reference. Unmount passes the fiber reference. Post-commit
-passes the root reference.
+For commit, fiber unmount and post-commit, an attachment under the
+received ID yields one dispatch record with that ID, the received kind
+and payload token, and the resulting root membership for that renderer.
+All other cases yield `NoDispatch`. The model records membership after
+applying the operation, including removal on a deletion commit.
 
 TLA tree/addons/devtools/DevToolsHook.tla#Routing
 
 ### B4: Admit a direct caller at zero exploration budget
 
-A direct caller can register a renderer and pass a mount notification
-with zero exploration budget.
+In the caller profile, the initial state admits a successful
+registration under ID 1. The resulting state admits a mount commit for
+root `a`. The resulting dispatch shows `a` in its membership. These
+steps use `Receive` directly and leave the exploration budget at zero.
 
 TLA tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability
 
 ### B5: Accept the complete observed hook word
 
-For each captured callback, the receive action is enabled and the
-computed registry, root index and dispatch agree with the observation.
+Every proper prefix of the supplied word enables the next recorded
+receive. At every positive cursor, the computed renderer count,
+attachment set, unsupported flag, indexed root sets and dispatch equal
+the row's observations. The final row still checks state and dispatch.
 
 TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
 
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
+  The hook writes the renderer map before emitting `renderer` and calling
+  the attachment function. It writes the interface before emitting
+  `renderer-attached`, or sets the flag before emitting
+  `unsupported-renderer-version`. The JavaScript fixture checks these
+  observations. The TLA registration step projects the completed call.
 - COMMENTED B2 and OBSERVED B3, `Source packages/react-devtools-shared/src/hook.js:285@bd1b10d8245d`.
-- OBSERVED B5, the [pinned replay projection](../docs/support/plan-15-devtools-scope.md).
+  The hook changes root membership before calling the commit handler with
+  the received root and priority. The unmount handler receives the fiber
+  and the post-commit handler receives the root. The JavaScript fixture
+  checks reference identity and forwarding of the received priority.
+  The model keeps payload tokens and omits priority and the capture bit.
 - DERIVED B4 from the reusable receive action.
+- OBSERVED B5 from the [pinned replay projection](../docs/support/plan-15-devtools-scope.md).
+  The runner reads the hook with `git show` at the revision in
+  [react.sha](../react.sha) and uses the matching reconciler build.
+  The two revisions compared in the scope note have identical Git blobs
+  for `hook.js`, `attachRenderer.js` and `ReactFiberDevToolsHook.js`.
+  This comparison concerns those files at the two endpoints. Replay
+  evidence below concerns the current pin.
+
+## Invariants
+
+- INV-DEVTOOLSREGISTRATION covers ID allocation, attachments and the sticky flag. TLA tree/addons/devtools/DevToolsHook.tla#Registration
+- INV-DEVTOOLSMEMBERSHIP covers each configured renderer/token pair. TLA tree/addons/devtools/DevToolsHook.tla#Membership
+- INV-DEVTOOLSROUTING checks the projected dispatch. TLA tree/addons/devtools/DevToolsHook.tla#Routing
+- INV-DEVTOOLSCALLER checks step availability and mount dispatch membership. TLA tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability
+- INV-DEVTOOLSREPLAY checks the next recorded input and the current row. TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
+
+## Boundary contract
+
+`Receive` admits fresh sequential injections within renderer capacity
+and notifications addressed to registered IDs with configured payload
+tokens. Each input describes a single completed operation. It assumes
+stable identities, a supplied attachment result, a supplied commit bit
+and calls without throwing, reentry or external changes to the
+registries. It treats React's callback schedule as input. The hook
+source can lazily create a root set for an arbitrary ID. The model
+checks registered callers and projects an absent root set to the empty
+set. It uses one token set for roots and fibers. It neither establishes
+token provenance or root ownership nor requires a mount before an
+unmount or post-commit.
 
 ## Model
 
-The transition projects renderer identity to injection order, root and
-fiber identity to tokens, and interface compatibility to an input
-boolean. The routing property checks recipient, notification kind,
-identity and current membership. Replay separately checks the JavaScript
-argument identities and commit priority. React's root contents and
-callback schedule enter as observations from outside the model.
+Initialization gives equal empty prior and current state and
+`NoDispatch`. Every receive records the pre-state and input.
+`Register` updates only count, attachment and unsupported status.
+`Commit` takes the union or difference with one token under one ID.
+An unmount or post-commit preserves the state. This case split gives
+B1 and B2, including repeated mounts and deletions, which are
+idempotent at the membership level. `Forward` reads the post-state.
+Notifications preserve the attachment set, so B3 can use the prior
+attachment as its guard while requiring the post-state membership.
+A repeated notification may still dispatch each time.
+
+The caller's `CallerNext` first selects a fresh, in-capacity injection
+and then a commit whose ID and token are admitted. The commit inserts
+`a` and the attached ID dispatches that membership. B4 checks this
+one caller and its availability, with B3 supplying the separate
+dispatch correspondence checked by the standalone profiles.
+
+The replay starts at cursor zero. An enabled non-stuttering
+`TraceNext` advances it by one and applies the fixed input for that
+row. Repeated availability at proper prefixes therefore gives a path
+through the whole finite word. Comparison at positive cursors covers
+every row of that path. All three specifications admit stuttering
+without a fairness condition. Their configurations disable deadlock
+checking. Availability shows that a step is possible while eventual
+delivery remains unproved.
 
 ## Rulings
 
-R-159 records the finite configuration accounting under Q69. R-160
-records the corrected expectation for post-commit after deletion.
+R-159 records the finite configuration accounting under Q69. R-129
+gives finite-word credit to the trace template as instantiated by its
+runner. R-160 records a model error in the original callback
+expectation. At roots `a` and `c`, deletion of a single host child
+without a user passive effect yields unmount, commit and post-commit.
+`ChildDeletion` is included in `PassiveMask`
+(`ReactFiberFlags.js:122`), and the passive flush calls the DevTools
+post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
+`c` forwards the post-commit even though the root index is empty.
 
 ## Verification and completion
 
-Run `pnpm check devtools` for both configured profiles, the zero-budget caller and the four
-scripted mutants. Replay the pinned hook with development and production
-React and a recording backend interface.
+After the [workspace setup and pinned React build](0001-project-setup.guide.md),
+run `pnpm check devtools`, `pnpm check pairing` and `pnpm check llp-refs`.
+The add-on suite runs the three model profiles and four model controls
+before replay. The [Plan 15 evidence archive](../docs/support/plan-15-bound-evidence.ndjson)
+records the three model passes with Everystate 0.4.7.
+
+| Profile | Bound and distinct states | Reachable cases |
+| --- | --- | --- |
+| `DevToolsHook.cfg` | Four receives, two renderer IDs, tokens `a` and `b`, 547 states | A failed injection followed by a successful injection tests stickiness. Two successful injections followed by a mount under each ID exercise recipient selection and independent indices. |
+| `DevToolsHook.alt.cfg` | Three receives, one renderer ID, tokens `a`, `b`, `c`, 123 states | Inject an attached ID, then mount and delete the same token to exercise addition, removal and both resulting dispatch snapshots. Replace the deletion with unmount or post-commit to exercise membership preservation. Both profiles also allow an unattached injection followed by any notification and a deletion of an absent token. |
+| `DevToolsHookCaller.cfg` | Zero exploration budget, one renderer ID, token `a`, three states | Initial, registered and mounted states witness both enabled checks and the final dispatch membership test. |
+| `DevToolsHookTrace.trace.cfg` | Zero exploration budget, two renderer IDs, one word per build/host pair | The runner supplies all 16 rows and seven distinct payload tokens in each word. The trace reaches both attached and unattached notification paths, including a post-commit after removal. |
+
+The expected model counterexamples are clearing the unsupported flag
+on successful attachment (primary, B1), retaining a removed root
+(primary, B2), forwarding pre-update membership (alternate, B3), and
+requiring positive exploration budget in the caller (caller, B4).
+The expected replay counterexamples remove an observed dispatch or
+change the first injection to ID 2 (B5). The latter fails availability
+at cursor zero.
+
+To inspect a raw observation word, run
+`pnpm exec node tree/addons/devtools/replay.mjs development mutation`.
+Use `development` or `production` as the first argument and
+`mutation` or `persistence` as the second. The full replay step,
+`pnpm exec node tree/addons/devtools/check-traces.mjs`, runs each pair
+in a fresh process and fills the template's `Word` and `Roots`
+from the capture. Each process installs the pinned hook with settings
+pending and a recording attachment function. Renderer 1 declines
+attachment and owns root `a`. Renderer 2 attaches and owns roots
+`b` and `c`. Root `b` uses Strict Mode and a passive effect.
+The fixture asserts the callback sequence per render, observes the
+commit bit and checks install-once, descriptor, advertised capabilities,
+registration events and mode-specific Strict Mode calls separately
+from the projected word.
+
+## Open proof obligations
+
+- Library consumers can use the checked routing and membership
+  contract under the admitted-call assumptions. A safety claim across
+  extension code or arbitrary backends needs an ownership argument
+  for the mutable maps and sets, and explicit behavior for throwing
+  and reentrant listeners, attachments and handlers. A claim that
+  instrumentation leaves React behavior unaffected needs a comparison
+  of equivalent runs with and without the hook.
+- The fixture can detect missing, extra or reordered callbacks in its
+  render sequence, and the replay can detect wrong projected state or
+  forwarding for a delivered callback. An unexpected result needs
+  localization to the capture, hook, model or reconciler before a
+  React bug claim. The profile supplies no general oracle for React's
+  callback schedule or priority computation. Interleaved root work,
+  non-default priorities, capture errors, late backend connection and
+  real Fiber, Flight and legacy attachment remain open.
+- A hook rewrite needs a refinement argument with an identity mapping
+  and a matching observation at each externally visible point,
+  including registration events and the root index during dispatch.
+  Equal final sets or acceptance of the four words alone would leave
+  those observations and other reachable inputs open.
+- A formal verification of a consuming library needs its own
+  specification, proof that all its calls meet these premises and
+  proofs of its guarantees from the hook relation. An unbounded safety
+  claim needs a parameterized inductive argument and a refinement from
+  JavaScript calls beyond the finite fixtures. A progress claim needs
+  an explicit scheduler and justified fairness assumptions.

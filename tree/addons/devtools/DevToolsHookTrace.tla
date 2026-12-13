@@ -11,7 +11,7 @@ TraceNext ==
   /\ UNCHANGED left
 TraceSpec == TraceInit /\ [][TraceNext]_traceVars
 
-\* @ref LLP 0328#b5
+\* @ref LLP 0328#b5 @invariant INV-DEVTOOLSREPLAY
 Replay ==
   /\ (cursor < Len(Word) => ENABLED TraceNext)
   /\ (cursor > 0 =>
