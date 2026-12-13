@@ -10,7 +10,7 @@ long text and a Promise first discovered inside the Set.
 
 ## Exact author, delivery and source correspondence
 
-At the React pin in [react.sha](../../react.sha), root is `[A,B,A,B]`
+At the historical React pin `f732f2ad70f3`, root is `[A,B,A,B]`
 for two independently pending native Promises. X and Y are distinct
 arrays, each `[7]`. A resolves to `{map,x:X,h:H}` and B resolves to
 `{set,x:X,h:H}` in those own-field orders. The Map has ordered pairs
@@ -94,7 +94,16 @@ Use lock-matched dependencies and stamp-matched offline artifacts.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightClosedOutline --timings
-pnpm --config.verify-deps-before-run=false --offline flight closed-outline-source --mode production -- <local-.react>
 pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
+```
+
+For the recorded source replay, use the repository archive
+`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+`react_artifacts` to the stamped `.react` directory for React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Run from the archive root:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-closed-outline-source.mjs "$react_artifacts"
 ```

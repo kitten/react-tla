@@ -76,7 +76,17 @@ array holding 1, not a wrapper or identity observation.
 
 ```sh
 pnpm flight single-shot -- <new model report dir>
-pnpm flight single-shot-source --mode production -- <pinned instrumented .react dir> <new trace report dir>
+```
+
+For the recorded source replay, use the repository archive
+`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+`react_artifacts` to the stamped `.react` directory for React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Set `trace_report` to a new report directory.
+Run from the archive root:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-single-shot-source.mjs "$react_artifacts" "$trace_report"
 ```
 
 Use existing dependencies with everystate 0.4.7. The adapter checks
