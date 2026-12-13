@@ -102,6 +102,10 @@ The ordinary constructor row remains open.
 
 ## Verification and completion
 
+```sh
+pnpm check --only l4/flight-wire/FlightFreshFileMetadata.cfg
+```
+
 Everystate 0.4.7 and TLC each exhausted four distinct completed states
 with the adjacent configuration. All four invariants, LLP references,
 and property pairing passed. The source correspondence uses the

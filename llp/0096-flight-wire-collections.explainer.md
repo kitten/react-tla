@@ -252,9 +252,12 @@ split a path alias, merge equal-content keys with native overwrite
 semantics, or reverse Set iteration.
 
 Under Q48, the cfg sets the cardinality and allowable anchor origins.
-The main config has two arrays and all three origins. The alternate
-has four arrays and two origins. The zero-budget config still requires
-both empty constructors to complete. All three explore to exhaustion,
+The main config has two arrays and Map, Set and ordinary-path
+origins. The alternate has four arrays and Map and ordinary-path
+origins. The standalone zero-count config uses the ordinary-path
+origin. It still requires both empty constructors and the empty path
+to initialize. Its empty observations exercise readiness and drain.
+Iteration order and alias separation are exercised by the nonempty profiles. All three explore to exhaustion,
 including eventual drain under weak fairness of the finite abstract
 work action. They do not simulate parsing individual bytes, prove
 producer placement, or establish coverage of all collection graphs.
@@ -295,7 +298,9 @@ termination, weak references, ledger/debug interactions, and suspension
 and context-dependent reservation. These do not follow from the ordered
 list induction or from the bounded tests.
 
-`pnpm check` runs main and alt and the mutant in
+The `wire-collections` launcher runs main, alt and the manual
+zero-count profile, plus the four fault controls above.
+`pnpm check` runs main and alt and the registered mutant in
 `tree/l4/flight-wire/wire-collections.mutants.mjs`. It makes the reverse
 control unconditional in alt and violates `CollectionRoundTrip`.
 
@@ -305,7 +310,7 @@ stamped pinned production build. Both commands are offline.
 ```sh
 pnpm flight collection-bound -- "$report_dir/model" "$everystate"
 FLIGHT_ARTIFACTS="$artifacts" FLIGHT_COLLECTION_BOUND=1 NODE_ENV=production \
-  node harness/flight-wire-collections.mjs pin > "$report_dir/native.json"
+  pnpm exec node harness/flight-wire-collections.mjs pin > "$report_dir/native.json"
 ```
 
 The baseline explores 10,730 generated and 3,136 distinct states with

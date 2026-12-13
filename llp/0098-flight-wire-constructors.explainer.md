@@ -169,7 +169,13 @@ partitions of a symbolic byte word and interleaves part availability with
 the ordered append steps. The single symbolic word is used for both the
 Blob and file content. It checks ordered duplicate entries, the
 string/file distinction, MIME type and eventual publication under weak
-fairness. The profiles check 3, 6 and 0 bytes. Dropping a byte,
+fairness. The main, alternate and standalone zero-byte profiles
+use 3, 6 and 0 bytes respectively. Each crosses first entry text
+`first` or `other-first` with MIME type `text/plain` or
+`application/octet-stream`. The zero-byte profile reaches publication
+through all four appends with empty Blob and File content. Positive
+budgets exercise part receipt and the wait for complete File bytes.
+Dropping a byte,
 reordering duplicates, changing the file MIME type and reconstructing
 a file entry as a string are separate faults. This checks the abstract
 constructor step and does not implement the wire parser.
@@ -316,6 +322,8 @@ binary states beyond the LLP 0099 placements. EOF of partial ordinary
 binary values with early and late demand is not covered by the
 byte-stream runtime result. Final-tree correspondence remains separate.
 
-`pnpm check` runs main and alt and the mutant in
+The `wire-constructors` launcher runs main, alt and the manual
+zero-byte profile, plus the four fault controls above.
+`pnpm check` runs main and alt and the registered mutant in
 `tree/l4/flight-wire/wire-constructors.mutants.mjs`. It makes the byte
 control unconditional in alt and violates `BytePrefix`.
