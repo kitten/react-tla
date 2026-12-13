@@ -441,11 +441,14 @@ for every invocation. The checker checks safety and reachability, not
 liveness, byte framing, payload decoding or a simulation of every
 callback step. B9 explains the proposed extension to arbitrary finite prefixes. The bounded profiles do not establish that extension.
 
-The primary, asymmetric alternate and zero-item profiles externalize
-item and per-reader call bounds. The early and late controls negate
+The primary, asymmetric alternate and zero-item profiles use item
+and per-reader call bounds `(n, A, B) = (1, 3, 2)`, `(2, 1, 4)`
+and `(0, 3, 1)`. All three disable the `ExcludeWitness` guard.
+The standalone run enables it separately for each witness. The early and late controls negate
 reachability of the two completed observations from B8, respectively
 at latch counts (3,0) and (0,0). Both negations must fail, with
-A's third outcome rejected and fulfilled, respectively. The separate
+A's third outcome rejected and fulfilled with done/undefined,
+respectively. The separate
 nested control reaches B's third demand into the pending third cell
 during a terminal listener, followed by B observing that same cell's
 rejection. Closed growth must break storage and a distinct surplus
@@ -1414,6 +1417,12 @@ The mutants make the closed growth control (in alt), the distinct
 surplus reason control and the early witness control unconditional.
 They violate `Storage`, `Observations` and `ExcludeWitness`. This is
 not a whole-tree `pnpm check` result.
+
+Run the standalone B10 model profiles and controls with a new report
+directory using `pnpm flight rejecting-x -- "$report_dir"`. This run
+includes the zero-item baseline and the three targeted reachability
+controls. The wire and application observations in B6–B8 refer to
+the archived production pin `f732f2ad70f3`.
 
 B12–B17 are a source explanation only. Run the LLP reference and
 pairing checks on the exact committed archive, and seal that archive,

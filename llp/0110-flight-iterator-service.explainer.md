@@ -296,16 +296,19 @@ from settled results. The fairness assumption covers only combined
 service. Each service step permanently removes one member of a finite
 set of possible commits, settlements or appends, so one enabled
 owed step cannot be postponed forever by other service steps.
-Receipt and demand are not fair. The temporal properties condition
-on complete receipt and already issued calls, including calls
-issued after EOF. End may occur before any grant or call.
+Receipt, demand and EOF have no fairness premise. The temporal
+properties condition on complete receipt and already issued calls.
+EOF can occur before any grant or call, and demands issued after
+EOF are included.
 
 The model uses site tokens, not a parser, native allocations, result
 recipes, or implementation callbacks. Its graphs and call bounds are
 checking profiles, not restrictions on the finite proof. The main
 profile exercises multiple queued extras and a transitive shared
 writer, the alternate changes the item, writer and extra counts,
-and zero items still has a return and extras. Controls check grant
+and zero items still has a return and extras. The respective
+`(Items, Extras, Writers)` bounds are `(3, 2, 3)`, `(4, 1, 2)` and
+`(0, 2, 1)`. Controls check grant
 at C receipt, a return value leaking to an extra, skipping an
 observation hole, hard-coding the primary return ordinal in the
 alternate profile, an EOF-generated grant, and removing service

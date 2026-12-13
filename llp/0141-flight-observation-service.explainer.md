@@ -579,11 +579,15 @@ The profiles are:
 
 - **Main.** `Out = "ful"`, `Form = "model"`, all eight registrations.
   A recipe is reachable, and a later registration initializes it.
+  Both matching path D and path N can trigger the notification checks.
 - **Alt.** `Out = "rej"`, all eight registrations. The error loop
   calls the reject list, and `catch` is notified.
 - **Zero.** `Out = "ful"`, `Form = "text"`, only the `catch`
   registration and the registration with no functions. No matching
-  function is present, so nothing is notified.
+  function is present, so nothing is notified. This profile exercises
+  `AbsentSilent`. It has no matching registration to trigger
+  `ExactlyOnce` and no path-N registration to trigger
+  `NativeContinuation`.
 
 The script also runs a fulfilled text profile with all eight
 registrations. It runs eight witnesses, each a reachability check: a
@@ -627,12 +631,12 @@ applicable decisions.
 2. **Regressions.**
 
    ```sh
-   pnpm flight observation-service -- <new report dir>
+   pnpm flight observation-service -- "$report_dir"
    ```
 
-   The script runs main, alt, zero and text, the eight witnesses and
-   the three controls. `pnpm check` runs main and alt with the
-   mutants. Run `pnpm check llp-refs` and `pnpm check pairing` on the
+   Use a new report directory. The script runs main, alt, zero and text,
+   the eight witnesses and the three controls. `pnpm check` runs main and
+   alt with the mutants. Run `pnpm check llp-refs` and `pnpm check pairing` on the
    exact committed archive. No runtime, wire or boundary probe is part
    of this LLP.
 3. **Gate grading.** Unchanged.
