@@ -357,6 +357,10 @@ The profile has two direct-to-stream text yields, one nonempty and one
 empty. The third call is terminal, and initialization of its cell reads
 the return writer at ID 2.
 Neither item nor either surplus cell reads a return chunk.
+The read-set guard applies once a cell initializes. The primary
+profile explores up to five calls and state-changing resolve
+attachments without fairness. The alternate owes all five calls
+and attachments with transport and controller service.
 `BoundedOwnership` checks the mapped controller laws.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
@@ -379,7 +383,14 @@ The [slicing evidence](../docs/support/flight-text-yield-slices.md)
 defines the landmarks and witnesses. The latter cover a partial
 header, each nonempty text body role, a pending empty row and both
 successor roles, coalesced dispatch and receipt of the full word.
-These are transport checks only.
+The two empty-row offsets are 4193 (pending) and 4194 (dispatched),
+with successor ID 2 for scalar and record, and ID 3 for long text.
+`ExcludeSliceWitness` deliberately fails only in the corresponding
+witness profiles; the default witness setting disables those guards.
+The model exhausts paths over landmarks. The production replay
+checks each landmark edge with a prefix and suffix and an all-cuts
+path. This evidence covers framing and dispatch at the given byte
+bound.
 
 - TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#SlicePrefix
 - TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#ExcludeSliceWitness
@@ -505,8 +516,33 @@ next question.
    pnpm flight iterator-return -- <new report dir>
    ```
 
-   `pnpm check` runs the tree profile with its two mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. B9 adds the separate bounded production wire and
+   For the `9637fccc` archive, use
+   `pnpm exec sh scripts/check-flight-iterator-return.sh <new report dir>`.
+   The six-entry tree checks that the done row is queued before writer
+   submission and decoded after its writer. The writer-cut witness
+   submits the writer with the done row still queued. The split-job
+   control submits the writer before the done push.
+   `pnpm check` runs the tree profile with its two mutants. Run the LLP
+   reference and pairing checks listed in LLP 0142. B9 adds the separate bounded production wire and
    controller replay.
-3. **Gate grading.** Unchanged.
+3. **Pinned return evidence for LLPs 0145, 0147 and 0148.** In the
+   `9637fccc` archive, with lock-matched dependencies and the instrumented
+   production build whose source HEAD, `built.sha` and `flight.sha`
+   all match that archive's `react.sha`, use the following entry points.
+   Each model run takes a fresh report directory.
+
+   ```sh
+   pnpm exec node scripts/check-flight-owed-returns.mjs --text-yields "$s17_model_reports" "$s17_everystate"
+   NODE_ENV=production pnpm exec node scripts/check-flight-owed-returns-source.mjs "$s17_artifacts" "$s17_replay_reports" "$s17_everystate" --text-yields
+   pnpm check --only FlightTextYieldSlices
+   pnpm exec node scripts/check-flight-owed-returns.mjs --text-yield-word "$s17_word_reports" "$s17_everystate"
+   NODE_ENV=production pnpm exec node scripts/check-flight-record-yield-slices-source.mjs "$s17_artifacts" "$s17_everystate" --text-yields
+   ```
+
+   Here `s17_artifacts` is the stamped `.react` directory and
+   `s17_everystate` is the native everystate 0.4.7 executable. The shared
+   evidence links in B9 and B10 identify the inputs and expected verdicts.
+   The native controller traces cover reservation, post-EOF calls and
+   delayed attachment. The ownership invariant checks modeled read sets;
+   the replay checks bytes, results and projected controller actions.
+4. **Gate grading.** Unchanged.

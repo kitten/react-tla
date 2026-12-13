@@ -556,6 +556,9 @@ The profile has two direct-to-stream text yields, one nonempty and one
 empty. The third call is terminal, and initialization of its cell reads
 the return writer at ID 2, then its text definition at ID 3.
 Neither item nor either surplus cell reads a return chunk.
+The safety and fairness bounds are the same as in LLP 0145 B9, with
+the additional return text pair at regular entry 5. LLP 0145 gives
+the historical model and production commands.
 `BoundedOwnership` checks the mapped controller laws.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
@@ -658,8 +661,7 @@ and no Q66 claim.
    pnpm flight publication-block -- <new report dir>
    ```
 
-   `pnpm check` runs the tree profile with its four mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. B12 adds the separate bounded production wire and
-   controller replay.
+   LLP 0146 gives the archive invocation and the model and mutant
+   scope. Run the LLP reference and pairing checks listed in LLP 0142.
+   B12 adds the bounded production wire and controller replay.
 3. **Gate grading.** Unchanged.

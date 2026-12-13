@@ -335,6 +335,16 @@ text return of LLP 0148. It checks `BlockWhole`, `InteriorPressure`,
 `block-split-job`, `block-interior-stop` (a flush that stops with
 `true`), `block-close-without-destination` and `block-early-owner`.
 
+The tree and alternate both set `BlockStart = 4` and `BlockEnd = 6`.
+The tree ends at the owner. The alternate has two more regular entries.
+`InteriorPressure` applies specifically at flush end when some block
+entry was submitted and another is still queued. The cut witnesses
+exercise that state after each of the two interior boundaries.
+`BlockNoClose` also applies during the enqueue job, while
+`OwnerAfterDefs` applies on the owner's decoded position. The split-job
+and named mutants test the modeled guards. Source admission of a block
+shape needs the separate producer derivation in B1–B6.
+
 After the tree profile, the check script runs every property of
 LLP 0143 and the four block properties under `BlockFairSpec` on
 fourteen profiles: blocks of one, two and three entries, a writer row
@@ -350,8 +360,8 @@ the block that a later row follows: a pressure cut after its first and
 after its second entry, and, at the boundary after the owner, a flush
 that ends with an empty queue and one that ends with a pressure cut.
 The controls `splitjob` and `splitjob-later` show that `BlockWhole`
-fails under `FairSpec`. The script then runs the four named mutants and
-`FlightHintResplit` with a block of two after two empty text rows,
+fails under `FairSpec`. The script then runs four main and two alternate
+mutants, then checks `FlightHintResplit` with a block of two after two empty text rows,
 and after one empty text row with three 1-byte hint rows. The
 re-split model has abstract rows, so a block there is only the rows
 after the empty rows.
@@ -385,8 +395,8 @@ and no Q66 claim.
    pnpm flight publication-block -- <new report dir>
    ```
 
-   `pnpm check` runs the tree profile with its four mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
-   this LLP.
+   For the `9637fccc` archive, use
+   `pnpm exec sh scripts/check-flight-publication-block.sh <new report dir>`.
+   `pnpm check` runs the main and alternate profiles with six mutants.
+   Run the LLP reference and pairing checks listed in LLP 0142.
 3. **Gate grading.** Unchanged.

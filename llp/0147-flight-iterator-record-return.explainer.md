@@ -257,6 +257,8 @@ The profile has two direct-to-stream text yields, one nonempty and one
 empty. The third call is terminal, and initialization of its cell reads
 the return writer at ID 2.
 Neither item nor either surplus cell reads a return chunk.
+The safety and fairness bounds are the same as in LLP 0145 B9.
+LLP 0145 gives the historical model and production commands.
 `BoundedOwnership` checks the mapped controller laws.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
@@ -336,8 +338,7 @@ and no Q66 claim.
 
 1. **Source explanation.** B2–B7 with the cited lines and LLPs 0107, 0126, 0141,
    0143, 0145 and 0146.
-2. **Regressions.** The LLP 0146 check script. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. B9 adds the separate bounded production wire and
-   controller replay.
+2. **Regressions.** The LLP 0146 check script and the LLP reference and
+   pairing checks listed in LLP 0142. B9 adds the bounded production
+   wire and controller replay.
 3. **Gate grading.** Unchanged.
