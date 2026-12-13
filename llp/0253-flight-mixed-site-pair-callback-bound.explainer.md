@@ -67,9 +67,13 @@ TLA tree/l4/flight-wire/FlightMixedSitePairs.tla#Complete
 `FlightMixedSitePairs` ranges over both site/kind assignments and
 schedules. The row lock keeps each writer/definition block contiguous.
 Issue and registration may interleave with dispatch and projected native
-jobs. The model records delivery route and order at the logical-cell
-boundary. Pinned replay checks payload, own-property shape, and JavaScript
-chunk and result identity.
+jobs. On each row step the order oracle checks the direct delivery
+sequence and the appended native jobs as separate projections of the
+released listeners. The ordering between a synchronous direct call and
+an internal native resolve within that write uses the source argument.
+The replay compares direct delivery and native reaction at their
+observable boundaries, along with payload, own-property shape, and
+JavaScript chunk and result identity.
 
 ## Rulings
 
