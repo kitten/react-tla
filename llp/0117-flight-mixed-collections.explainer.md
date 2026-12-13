@@ -401,7 +401,20 @@ pnpm flight mixed-collections -- "$report_dir"
 ```
 
 For B1–B3 there were no mixed runtime or wire probes. B4 adds the
-separate fixed-word check and public replay linked above. Existing ordinary
+separate fixed-word check and public replay. From the repository root
+check the fixed model with `pnpm check --only FlightClosedOutline`.
+For the public replay, use lock-matched dependencies in the
+pre-refresh repository archive (`d5a96215^`) and set `pinned_artifacts`
+to the historical stamped `.react` directory. Run from the archive root:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-closed-outline-source.mjs "$pinned_artifacts"
+```
+
+Each word uses 2,281 bytes and whole-row writes. Each of the two
+publication orders exercises early root demand and root demand after EOF.
+The exclusion controls witness both outer results before H's row,
+retention and late service. Existing ordinary
 identity and collection evidence are provenance, not mixed-run evidence.
 Their SHA256SUMS SHA-256 digests are respectively
 `af864775dc955527ae33bf9ad9e5b23e064aa596200ceb1605768505c4870b65`

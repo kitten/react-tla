@@ -129,8 +129,16 @@ shared matrix and rulings keep their existing scope.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight plain-text -- <new-report-directory>
-pnpm --config.verify-deps-before-run=false --offline flight plain-text-source --mode production -- <pinned-.react-directory>
+pnpm flight plain-text -- "$new_report_dir"
+```
+
+For the source replay, use the pre-refresh repository archive
+(`d5a96215^`) and lock-matched dependencies. Set `pinned_artifacts`
+to the `.react` directory containing the historical bundles, matching
+build stamps and React source checkout. From the archive root run:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-plain-text-source.mjs "$pinned_artifacts"
 ```
 
 Everystate 0.4.7 checked all four profiles with empty queues. In table

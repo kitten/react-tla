@@ -296,7 +296,7 @@ a producer execution.
 **Configuration and host cut.** The Q54 script selects pinned local
 webpack Node server/client CJS artifacts, verifies the built, DOM and
 Flight pin stamps and records the loaded hashes. At the archive commit,
-`pnpm build flight` uses experimental `NODE_PROD`. The pinned
+`pnpm build:flight` uses experimental `NODE_PROD`. The pinned
 Rollup replacements give production, non-profiling and experimental,
 so `enableFlightLedgers = __EXPERIMENTAL__` is **on**. The local feature
 patch disables component performance tracks, not ledgers.
@@ -1412,7 +1412,14 @@ model=tree/l4/flight-wire/FlightR088
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 -config "$model.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 4 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightR088.swap.cfg "$model.tla"
-pnpm flight r088-conformance -- .react/flight-wire-scope/q54
+```
+
+For the Q54 replay use the pre-refresh repository archive
+(`d5a96215^`) and lock-matched dependencies. Set `sealed_q54` to the
+verified Q54 report directory and run from the archive root:
+
+```sh
+pnpm exec node scripts/check-flight-r088-conformance.mjs "$sealed_q54"
 ```
 
 On everystate 0.4.7, safety and separate unsymmetrized liveness both
@@ -1504,15 +1511,22 @@ nested or before-discovery captures, async or cache writes, forwarded
 totals, stopped ledger lanes, abnormal close, development builds or
 renderer demand. B8 and B11–B14 are outside this ruling.
 
-**Reproduction.** Use the existing offline workspace dependencies and
-instrumented pinned Flight build.
+**Reproduction.** With lock-matched workspace dependencies, check the
+model from the repository root:
 
 ```sh
 model=tree/l4/flight-wire/FlightCapturedReuse
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline check --only FlightCapturedReuse --only l4/flight-wire/FlightCapturedReuse.alt.cfg
-pnpm flight captured-reuse --mode production -- .react
+```
+
+For the source replay use the pre-refresh repository archive
+(`d5a96215^`). From the archive root, with the stamped, instrumented
+`.react` directory at `pinned_artifacts`, run:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-captured-reuse.mjs "$pinned_artifacts"
 ```
 
 Everystate 0.4.7 exhausted 224,665 generated / 7,310 distinct states at
@@ -1855,12 +1869,19 @@ B10 notification citation from line 1807, the default thenable arm, to
 line 1849, which assigns the task model. They also replace B9's appeal
 to acceptance with the sub-4096 flush derivation.
 
-For the B11 Q69 ruling, run the standalone checker and source adapter
-against existing dependencies and locally stamped hooked bundles:
+For the B11 Q69 ruling, run the standalone checker with lock-matched
+dependencies:
 
 ```sh
-pnpm --offline --config.verify-deps-before-run=false flight capture-before-discovery -- <new-report-directory>
-pnpm --offline --config.verify-deps-before-run=false flight capture-before-discovery-source --mode production -- <pinned-.react-directory>
+pnpm flight capture-before-discovery -- "$new_report_dir"
+```
+
+Run the source adapter from the pre-refresh repository archive root
+(`d5a96215^`), with the historical stamped, instrumented `.react`
+directory at `pinned_artifacts`:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-capture-before-discovery-source.mjs "$pinned_artifacts"
 ```
 
 Everystate 0.4.7 exhausted safety (auto workers) and fair service (one
@@ -1903,10 +1924,19 @@ For the B13 model and the B12 and B13 corrections, use committed React
 blobs, the verified B13 seal (SHA256SUMS digest
 `453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`),
 and LLP reference and pairing checks on the exact candidate tree. Run
-`REACT_TLA_ENGINE=legacy pnpm flight capture-pressure -- <tlc-jar> <new-report-dir>`
-with the TLC 1.7.4 jar from that snapshot for main, alt, zero, the five
-witnesses and the controls. No
-runtime, wire, boundary or stopped-lane probe is run. The corrections
+the model driver with Everystate 0.4.7, or select TLC 1.7.4 with
+`tlc_jar` set to the historical checker jar. Use a fresh report
+directory for each run:
+
+```sh
+pnpm flight capture-pressure -- "$new_report_dir"
+REACT_TLA_ENGINE=legacy pnpm flight capture-pressure -- "$tlc_jar" "$new_legacy_report_dir"
+```
+
+The driver checks main, alt, zero, the five staging witnesses and the
+controls. It also checks two root-stop witnesses in
+`FlightCaptureRootPressure`. The commands exercise the abstract producer.
+The corrections
 state that the regular loop breaks and then splices, that a resumed
 flush can stop again after a ledger prefix, that a split can write a
 partially filled view, the explicit input and allocation scope, and

@@ -345,12 +345,9 @@ complete output. The comparison fixes authored values, preparation and
 the outcome within each mode. Development diagnostics can vary across
 requests, so the comparison uses the per-site public outcomes.
 
+Check the model and registered mutants from the repository root:
+
 ```sh
-for target in pin release; do
-  for mode in development production; do
-    NODE_ENV="$mode" node --conditions=react-server harness/flight-public-mixed-abort.mjs "$target"
-  done
-done
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
   -config tree/l4/flight-wire/FlightAcceptedAbort.cfg tree/l4/flight-wire/FlightAcceptedAbort.tla
 pnpm --config.verify-deps-before-run=false --offline check --only FlightAcceptedAbort --workers 1
@@ -358,6 +355,17 @@ pnpm --config.verify-deps-before-run=false --offline check llp-refs
 pnpm --config.verify-deps-before-run=false --offline check pairing
 ```
 
+For the public abort fixture, use the pre-refresh repository archive
+(`d5a96215^`) with lock-matched dependencies and the stamped
+`f732f2ad70f3` build under the archive root's `.react`. From that root run:
+
+```sh
+for target in pin release; do
+  for mode in development production; do
+    NODE_ENV="$mode" pnpm exec node --conditions=react-server harness/flight-public-mixed-abort.mjs "$target"
+  done
+done
+```
 
 The B6–B8 evidence uses exact local base
 `7f3295c905ac786ad244e6c55d876ff4bbca0fcf`, the existing React pin
@@ -369,17 +377,27 @@ complete E rows and ends normally. The replay reports loaded bundle
 hashes alongside its observations.
 
 The new configuration exhausted 9,702 generated and 2,696 distinct
-states at depth 20. The named controls cover foreign ownership, grant
-on a fragment, wrong digest, grant at close, missing grant fairness,
-and missing service fairness.
+states at depth 20. The six named controls cover foreign ownership,
+grant on a fragment, wrong digest, grant at close, missing grant
+fairness, and missing service fairness. Preparation, publication,
+receipt, demand and close can stop in this model. The liveness checks
+start when a subscription is pending and its row has arrived, or when
+a subscription is pending after close. The replay exercises both
+antecedents with actual public subscriptions.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 \
   -config tree/l4/flight-wire/FlightPromiseRejection.cfg tree/l4/flight-wire/FlightPromiseRejection.tla
-NODE_ENV=development node --conditions=react-server \
-  docs/support/flight-promise-rejection/replay.mjs "$artifact_checkout"
-NODE_ENV=production node --conditions=react-server \
-  docs/support/flight-promise-rejection/replay.mjs "$artifact_checkout"
+```
+
+Run the public rejection replay from the pre-refresh archive root
+(`d5a96215^`) with lock-matched dependencies:
+
+```sh
+for mode in development production; do
+  NODE_ENV="$mode" pnpm exec node --conditions=react-server \
+    docs/support/flight-promise-rejection/replay.mjs "$artifact_checkout"
+done
 ```
 
 Set `artifact_checkout` to the local checkout containing the stamped
