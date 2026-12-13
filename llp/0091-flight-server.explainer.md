@@ -58,10 +58,11 @@ TLA tree/l4/flight-server/FlightServerContract.tla#OutputAppendOnly
 The implementation refines the public response relation after hiding
 attempts, suspension and pings. A caller can instantiate that relation at
 its chosen bounds. It can advance its own state on delivery without
-assuming the renderer's attempt schedule. The example library explicitly
-composes `Offer` with its own cursor at zero harness budget. It receives a
-ready root, aborts with a separate result outstanding and reaches a closed
-stream whose output retains the root.
+assuming the renderer's attempt schedule. The example library composes
+`Offer` with its own cursor at zero explorer budget. Its fixed word
+reserves a child, prepares the root, aborts while the child is outstanding,
+emits the prepared root and child cancellation, and closes. The terminal
+observation checks that both outcomes survive in that order.
 
 TLA tree/l4/flight-server/FlightServer.tla#PublicRefinement
 TLA tree/l4/flight-server/FlightServerCaller.tla#CallerProgress
@@ -114,8 +115,20 @@ The successful wire slice is checked in [LLP 0093](0093-flight-wire.explainer.md
 the caller or config (Q48). `Offer` has no event counter. The public exhaustive
 driver counts public events, and the work driver counts visible steps
 and bounds attempts per task. Stuttering is allowed, with no fairness
-assumed. The checks establish safety and enabledness at the configured
-bounds. A general cutoff for slots, events and attempts remains open.
+assumed. A general cutoff for slots, events and attempts remains open.
+
+| Profile | Slots including root | Visible event budget | Payloads | Attempts per task |
+|---|---:|---:|---|---:|
+| `FlightServerContract.cfg` | 2 | 7 | `"ok"`, `"other"` | — |
+| `FlightServerContract.alt.cfg` | 3 | 9 | `"ok"` | — |
+| `FlightServer.cfg` | 3 | 9 | `"ok"`, `"other"` | 3 |
+| `FlightServerCaller.cfg` | 2 | 0 | `"ok"` | — |
+
+The caller word also fits both contract profile budgets and witnesses
+fresh reservation, abort after root preparation and close after emission.
+In the work profile, attempt the root, reserve a child, suspend and ping
+the root, then attempt it again. Preparing the root and rejecting the
+still-sleeping child exercises both work paths before emission and close.
 
 ## Rulings
 
@@ -130,6 +143,10 @@ runs the server and sink together. Writable backpressure and 3-byte feed
 fragments are controlled separately from deferred promise settlement. The
 fixtures exercise delayed attachment, two suspensions in one task,
 independent fulfilment and rejection, and abort with two pending results,
-a redundant abort and late notifications. `pnpm check` covers exhaustive
-configs, the alternate config, the zero-budget caller and model mutants.
+a redundant abort and late notifications. The replay template uses three
+slots, nine visible events, three attempts per task and the tokens
+`"root"`, `"done"` and `"err"`. The negative controls truncate the word
+before end and submit a value token outside the alphabet at both prepare
+and emit. Run the four model profiles above individually with
+`pnpm check --only <profile-name-without-.cfg>`.
 See [round evidence](../docs/support/flight-server-round-1.md).

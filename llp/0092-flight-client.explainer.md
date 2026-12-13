@@ -94,11 +94,11 @@ root object, not the returned thenable itself. Each slot has at most
 one row. Payload tokens represent validated fixture values, not JSON
 strings supplied to the model for parsing.
 
-The server contract's last output entry is the seam for a future adapter.
-That adapter must choose a client row representation from the server
-payload, correlate IDs and map terminal errors. Correspondence between
-the two contracts still needs that adapter. In particular the
-server's cancellation record is not a client row.
+The server contract's last output entry is the seam for a wire adapter.
+[LLP 0093 B3](0093-flight-wire.explainer.md#b3-the-bridge-respects-both-leaves)
+maps the successful root frame and child values into client row offers.
+A wider adapter must also correlate error IDs and translate cancellation
+records into client observations.
 
 ## Sources
 
@@ -138,6 +138,20 @@ finite raw token retains the escape marker or the reference ID, and
 does not attempt to formalize JSON or UTF-8. The fixture checks the
 real captured wire strings and splits a multi-byte code point.
 
+| Profile | Slots including root | Event budget | Escaped tokens | Other tokens | Max pieces |
+|---|---:|---:|---|---|---:|
+| `FlightClientContract.cfg` | 2 | 5 | `"$escaped"` | `"plain"`, `"err"` | — |
+| `FlightClientContract.alt.cfg` | 3 | 7 | `"$escaped"`, `"$other"` | `"plain"`, `"err"` | — |
+| `FlightClient.cfg` | 2 | 5 | `"$escaped"` | `"plain"`, `"err"` | 4 |
+| `FlightClientCaller.cfg` | 2 | 0 | — | `"child"` | — |
+
+In either contract profile, deliver a root reference to slot 1, close
+without the child row, then read the retained root and missing child.
+In the work profile, buffer an escaped root row, read during buffering,
+continue, and deliver the delimiter. Delivering the row before the read
+instead exercises retention at `resolved_model`. The caller supplies both
+rows and checks its completed results even when both reads follow end.
+
 Length-prefixed rows, malformed input, aliases and blocking outlined
 dependencies, repeated subscriptions, callback scheduling and reentrancy,
 transport errors other than end, GC, weak references, modules, profiling and debug
@@ -151,6 +165,13 @@ normal end. No gate allowance.
 
 ## Verification and completion
 
-Run `pnpm flight build`, `pnpm flight client` and `pnpm check`.
+Run `pnpm flight build` and `pnpm flight client` after the pinned React
+build. The replay template uses two slots, five events, four pieces and
+the tokens `"ESCAPED"` (normalized from `"$🍐"`), `"child"` and
+`"fixture-error"`. It compares results in both builds and modes and
+private chunk stages on the pin. Negative controls exercise missing end,
+premature results and initialization, and mismatched event labels.
+Run the four model profiles above individually with
+`pnpm check --only <profile-name-without-.cfg>`.
 See [round evidence](../docs/support/flight-client-round-2.md) and
 [audit regression evidence](../docs/support/flight-client-round-2-audit-fixes.md).
