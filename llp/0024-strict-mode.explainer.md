@@ -76,13 +76,22 @@ The validation cycle augments the ordinary callback lists without changing
 the underlying effect state.
 
 A caller constructs an observation with `Event`, tests it with `Allows`,
-or records it with `Offer`. The caller supplies the ordinary layout and
-passive lists, with events tagged as setup or cleanup and opaque identities
-that can include the captured value. The caller also supplies the distinction
-between a fresh mount and a retained update. `MaxEffects` and `Values` bound
-only the standalone explorer. They do not bound observations or caller
-actions. Both explorer configurations and the zero-bound replay exercise
-the same relation.
+or records it with `Offer`. Supply development and strict flags, the
+operation, the expected visible value, the ordinary layout and passive
+lists, and the observed event sequence. Derive the ordinary lists from
+the effect contract or the fixture's independently specified dependencies.
+Each callback entry pairs a setup or cleanup tag with an identity that
+can include the captured value. Mount lists contain setups, unmount lists
+contain cleanups, and retained updates can supply both groups or no work.
+
+The work profile uses two effect slots and dependency values zero and one.
+It prepares retained cases with dependency zero and compares the completed
+observation using callback lists from the imported effect actions. The
+public explorer uses up to one callback identity per group with value
+`{7}`, and up to three with values `{11, 19}` in the alternate profile
+(R-127). Replay checks each operation with `ENABLED Offer` at zero
+explorer size and with an empty value alphabet. Every fixture observation
+belongs to one operation window.
 
 ## Rulings
 

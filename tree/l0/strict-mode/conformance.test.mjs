@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { checkOffers } from './conformance.mjs';
+import { run } from '../../../kit/run.mjs';
+import { checkOffers, project } from './conformance.mjs';
+import { fixtures } from './drive.mjs';
 
 const value = 327;
 const setup = Array.from({ length: 5 }, (_, i) => ['setup', ['layout', i]]);
@@ -10,6 +12,16 @@ const trace = [...head, ...setup, ...cleanup, ...setup];
 
 test('a caller can offer a larger callback list and an unsampled value with zero explorer bounds', () => {
   expect(() => checkOffers([offer(trace)])).not.toThrow();
+});
+
+test('a cleanup after the final settled value cannot escape replay', async () => {
+  const fixture = fixtures.find(({ id }) => id === 'strict-both');
+  const variant = { source: 'release', mode: 'development', hostMode: 'mutation' };
+  const { trace } = await run({ ...variant, leaf: 'strict-mode', fixture });
+  const cleanup = trace.find(e => e.event === 'host:strict-mode' && e.op === 'cleanup');
+  expect(project(fixture, trace, variant)).toHaveLength(fixture.steps.length);
+  expect(() => project(fixture, [...trace, { ...cleanup, seq: trace.at(-1).seq + 1 }], variant))
+    .toThrow(/outside a step window/);
 });
 
 test('the replay rejects missing cleanup, lost render, and premature setup', () => {

@@ -28,7 +28,7 @@ export function checkOffers(events) {
   });
 }
 
-function project(fixture, trace, { source, mode }) {
+export function project(fixture, trace, { source, mode }) {
   const grey = source === 'main';
   const dev = mode === 'development';
   const raw = trace.filter(e => e.event === 'host:strict-mode')
@@ -40,8 +40,11 @@ function project(fixture, trace, { source, mode }) {
   assert.deepEqual(ends.map(e => e.step), steps);
   if (!grey) assert.ok(!trace.some(e => e.event.startsWith('react:')));
   const events = [];
+  let consumed = 0;
   const samples = ends.map(({ step, seq, value }, i) => {
     const begin = begins[i].seq;
+    assert.ok((i === 0 || ends[i - 1].seq < begin) && begin < seq,
+      'Expected disjoint step windows in request order');
     const before = begins[i].value;
     const mount = step === 'mount' || step === 'remount';
     const unmount = step === 'unmount';
@@ -53,6 +56,7 @@ function project(fixture, trace, { source, mode }) {
       ...(!unmount ? [['setup', [kind, expected]]] : []),
     ];
     const entries = raw.filter(e => e.seq > begin && e.seq < seq);
+    consumed += entries.length + 2;
     assert.ok(entries.every(e => e.step === step));
     const observed = entries.map(e => [e.op, e.value]);
     events.push([dev, fixture.strict, mount ? 'mount' : unmount ? 'unmount' : 'update',
@@ -78,6 +82,7 @@ function project(fixture, trace, { source, mode }) {
     }
     return { step, value, trace: observed, ...(grey ? { internal } : {}) };
   });
+  assert.equal(consumed, raw.length, 'Strict Mode observation outside a step window');
   checkOffers(events);
   return samples;
 }
