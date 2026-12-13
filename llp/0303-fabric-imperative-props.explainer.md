@@ -15,9 +15,11 @@ The family can outlive several React shadow nodes that refer to it.
 <a id="b1"></a>
 ### B1: Imperative writes enrol ownership
 
-An imperative write immediately patches the tracked value and publishes
-it on a successful native commit. An ordinary declarative update does
-not enrol a previously untracked key.
+An imperative write patches the retained family's holder. The model
+combines a successful write and its committed value in one step.
+`Ownership` checks that ownership persists and that a budget-consuming
+step leaving the candidate unchanged owns the committed value it
+produces. Declarative preparation preserves the ownership bit under B2.
 
 TLA tree/l4/fabric/FabricProp.tla#Ownership
 
@@ -27,28 +29,35 @@ TLA tree/l4/fabric/FabricProp.tla#Ownership
 On a React clone with a patch for a tracked key, the declarative value
 updates that key in the native holder before the holder is merged over
 the declarative patch. Explicit null remains a value in that merge.
-A non-empty patch for another key still overlays the owned value, even
-if an unpublished clone changed the holder. With no raw props to
-process, the clone keeps the source node's props.
+A non-empty raw patch that omits the tracked key still overlays the
+holder value, including a value from an unpublished clone. Empty raw
+props copy the source value, represented by the currently committed value.
+`CandidateValues` checks the new candidate, holder and unchanged
+committed observation when preparation makes a candidate ready.
 
 TLA tree/l4/fabric/FabricProp.tla#CandidateValues
 
 <a id="b3"></a>
 ### B3: Candidate preparation and publication are separate
 
-Preparing a clone can update the tracked value without committing a
-view change. Discard leaves that holder update in place. Publishing
-uses the prepared props. A later imperative write can update the holder
-while a candidate is pending.
+Preparing a clone can update the holder while leaving the committed
+value intact. On a transition that clears a ready candidate,
+`PublishOrDiscard` requires the holder to stay fixed. Publish copies the
+prepared value and discard preserves the previously committed value.
+An imperative write while a candidate is pending changes the holder
+and committed value while leaving the prepared value available to publish.
 
 TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
 
 <a id="b4"></a>
 ### B4: A fixed caller supplies its own operations
 
-At zero explorer budget a fixed caller may still set the prop,
-prepare and discard a reset, then prepare and publish a patch that
-omits the owned key. That publication carries the reset from the holder.
+The fixed caller operates with `MaxWrites = 0` and an empty explorer value
+set. It writes `local`, prepares a reset, discards it, prepares an
+unrelated patch and publishes the reset value carried by the holder.
+`CallerObservations` requires committed `local` at positions 1–4,
+owned reset at 2–5 and committed reset at 5. `CallerIndependent`
+checks enabledness at positions 0–4. The caller can stutter at any position.
 
 TLA tree/l4/fabric/FabricPropCaller.tla#CallerIndependent
 TLA tree/l4/fabric/FabricPropCaller.tla#CallerObservations
@@ -62,21 +71,28 @@ null patch.
 
 ## Sources
 
-COMMENTED. See the [Fabric source index](../docs/support/react-native-source-index.md)
-for UIManager.cpp and DynamicPropsUtilities.cpp.
+See the NativeDOM, UIManager.cpp and DynamicPropsUtilities.cpp entries
+in the [Fabric source index](../docs/support/react-native-source-index.md).
+In the pinned source the holder is patched before visiting the surface
+registry and attempting the imperative shadow commit. The ordinary
+profiles assume that commit succeeds. The later native batching path
+requires separate evidence about which value its flush reads.
 
 ## Invariants
 
-INV-ATOMIC separates committed observations from clone preparation. TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
+INV-ATOMIC covers the committed value at candidate resolution. TLA tree/l4/fabric/FabricProp.tla#PublishOrDiscard
+The unchanged committed observation during preparation is checked by
+`CandidateValues`.
 
 ## Model
 
-FabricPropContract exposes the patch relations. FabricProp explores a
-single normalized property with one pending candidate. It abstracts
-successful imperative commits and omits native retry, detached targets,
-prop parser defaults and the values of other keys. An unrelated raw
-update is represented explicitly. The model uses the currently committed
-value as the source prop and does not track clones of older source nodes.
+`FabricPropContract` exposes the scalar patch relations. `FabricProp`
+uses one retained family, one normalized scalar slot and at most one
+pending candidate. One budget unit buys an imperative write or a
+preparation. Publish and discard remain available at zero budget.
+Stuttering is allowed and resolution has no fairness assumption.
+Native retries, detached targets, stale source nodes, the parser's
+defaults and the values of other keys are outside this projection.
 
 ## Rulings
 
@@ -84,5 +100,24 @@ value as the source prop and does not track clones of older source nodes.
 
 ## Verification and completion
 
-The profiles compare finite write budgets and value alphabets, including
-explicit reset. Runtime comparison uses the retained native family.
+Run `pnpm check --workers 1 --only FabricProp --only FabricProp.alt --only FabricPropCaller`.
+The primary starts at `red` with values `red`, `blue` and reset and
+four budget units. Write blue, prepare and discard reset, then prepare
+an omission and publish to exercise the changed holder. To distinguish
+empty raw props from omission, prepare an empty patch after the same
+discard and observe that its candidate keeps blue. To exercise a stale
+candidate, prepare a value, write a different value and then publish.
+The alternate starts at `a` with values `a` and `null` and two units.
+It can write `a`, prepare explicit reset, and publish or discard at
+zero budget. The controls drop ownership or the holder overlay, ignore
+reset, publish on discard or break the caller's step or final observation.
+
+The [Fantom reproduction in LLP 0302](0302-fabric-mounting.explainer.md#verification-and-completion)
+checks committed `testID` across an imperative write, an unrelated
+React patch and explicit null. A second fixture discards the return
+value of a direct `cloneNodeWithNewProps` call and observes blue before
+and after the clone and reset after the unrelated patch. The replay
+rejects blue as the final observation in both words. It infers holder
+effects from those mounted values. Empty raw patches, intervening
+imperative writes with a pending candidate and native commit failure
+remain outside that runtime fixture.
