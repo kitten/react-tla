@@ -68,8 +68,9 @@ grammar with an independent digit table. At the comma of a zero-length
 row, `Ideal` stays pending until a later byte (`fl`).
 
 Take a state that matches `Ideal` at `q`. The buffered slices may split
-the pending payload in any way. Take a slice whose unparsed part starts
-at row byte `q + 1`. Then one pass of `Iter`:
+the pending payload in any way. Take a slice with at least one unparsed
+byte starting at row byte `q + 1` or, for a zero-length row pending
+dispatch, at the first byte of the next row. Then one pass of `Iter`:
 
 - consumes `K` bytes, with `K = 0` only for a pending zero-length row;
 - does not consume past the end of the row;
@@ -87,10 +88,14 @@ TLA tree/l4/flight-wire/FlightLengthFrameStep.tla#StepSquare
 
 The universe has three row families. Family I has every hexadecimal ID
 digit and the ID `f1`. Family T has every grammar tag. Family N has the
-lengths 0 to 4, `00` and `03`, with tags `T` and `A`. For each row it
-takes every state before completion, every split of the pending payload,
-0 to 2 parsed bytes before the row and 1 to 5 available bytes. The
-bytes after the row are the start of a next row.
+lengths 0 to 4, `00` and `03`, with tags `T` and `A`. Additional
+`T` rows put each hex digit in a one-digit length and after a leading
+`1`. For payload lengths up to four, the universe includes all
+uncompleted parser positions, including a zero-length row pending
+dispatch, and all splits of the pending payload. For larger lengths it
+includes only header positions. The slice has 0 to 2 already parsed
+bytes and up to 5 available bytes, with bytes after the row taken from
+the start of a next row.
 
 The proposed reduction requires a violation outside the universe to
 map to a violation inside it. The cases are:
@@ -242,6 +247,7 @@ only the live operators:
 | Mutant | Fault | Property |
 | --- | --- | --- |
 | `fold-no-shift` | The digit fold drops the shift | `StepSquare` |
+| `length-prefix-not-shifted` | The length accumulator drops the shift | `StepSquare` |
 | `hex-a-decimal` | `a` decodes on the decimal branch | `StepSquare` |
 | `v-tag-by-newline` | `V` selects a newline row | `StepSquare` |
 | `stash-at-slice-end` | A row that ends the slice is stashed | `StepSquare` |
