@@ -31,7 +31,9 @@ TLA tree/l4/flight-server-actions/FlightServerActions.tla#AuthorizedEffect
 Each reply value agrees with the deterministic result of its own
 request's handler and argument. Invocation and delivery can interleave
 across slots. Delivery updates only the destination slot and each
-settlement is permanent.
+settlement is permanent. The temporal property freezes each previously nonempty
+reply tuple. The result invariant compares a nonempty reply with its
+slot’s request when that request exists.
 TLA tree/l4/flight-server-actions/FlightServerActions.tla#CoherentResult
 and TLA tree/l4/flight-server-actions/FlightServerActions.tla#StableSettlement
 
@@ -67,8 +69,11 @@ invocation slot. The contract assumes successful handling and delivery.
 ## Model
 
 Three single-use IDs give caller A two slots and caller B one. Echo is
-available to both callers and flip is available to A. Two argument
-values exercise both equal and different requests. The model records
+available to both callers and flip is available to A. Arguments are
+0 and 1, with flip computed as 1 minus the argument. Two argument
+values exercise both equal and different requests. Any slot can reach
+all three stages by issuing echo, invoking and delivering. A’s two
+slots can issue echo with 0 and deliver in either order. The model records
 requests, handler effects and delivered replies separately. It explores
 every allowed interleaving of issuance, handling and delivery, including
 delivery in a different order from issuance. Replies carry origin IDs so
@@ -77,7 +82,11 @@ a crossed reply remains detectable even when its value happens to agree.
 ## Rulings
 
 The handler set, values, permissions and delivery assumptions are
-fixtures for the abstract contract. Concrete runtime correspondence,
+fixtures for the abstract contract. The issuance guard supplies
+authorization and baseline invocation and delivery write the modeled
+log and reply directly. These checks establish consistency of that
+state machine. A mapping from concrete requests and settlements to the
+slot IDs, including overlapping equal calls, remains open. Concrete runtime correspondence,
 transport representation, progressive enhancement and form state,
 failure, cancellation and retry are outside this slice.
 

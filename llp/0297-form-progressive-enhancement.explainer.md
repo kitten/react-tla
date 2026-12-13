@@ -32,8 +32,10 @@ TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Destinat
 ### B3: Only a stateful submission carries a reusable result
 
 The postback carries the settled result, form key, action identity and
-original bound arity. The bound state and appended user data do not
-count toward that arity. A plain action can settle successfully and
+original bound arity. The model subtracts the state and appended user data from the
+invocation argument count. The pinned decoder computes the same arity
+for this fixture by subtracting the added state from the encoded bound
+arguments, which exclude the submitted user data. A plain action can settle successfully and
 produces no reusable form state.
 TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#PostbackState.
 
@@ -42,7 +44,7 @@ TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Postback
 The destination renders the returned state in the corresponding hook
 when the form key, action identity and original bound arity match. A
 permalink supplies the key when present. Otherwise the key denotes the
-component and hook position. An authored destination variant with a
+component key path and hook index. An authored destination variant with a
 different key, action identity or arity renders its initial value.
 TLA tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#MatchingReuse.
 
@@ -86,6 +88,16 @@ renders two candidates, with a choice of match or one authored change
 for the submitted form and a stable key for the other form. The model
 checks each response against the inputs of its own submission.
 
+Each slot can submit either data choice, invoke, settle and render.
+A stateful form can render with a matching signature or each of the
+three single-field mismatches. A stateful form with a permalink and a
+plain form reach the two URL branches. Both slots can reach rendering
+on separate responses, with the other form staying initial on each.
+Distinct keys are an authored premise. The pinned Fizz source notes
+that shared permalinks with matching signatures can reuse the same
+postback in multiple hooks. The isolation check gives no claim for
+those collisions or for collisions in hashed hook keys.
+
 ## Rulings
 
 Under Q69 the checked bound is two forms, at most one successful
@@ -97,7 +109,8 @@ is no cutoff argument for larger programs.
 
 ## Verification and completion
 
-The baseline passed with 3,600 distinct states in Everystate 0.4.7.
+Run `pnpm check --only FormProgressiveEnhancement --workers 1` with
+workspace dependencies installed. The baseline passed with 3,600 distinct states in Everystate 0.4.7.
 All twelve named faults produced their expected property violations.
 They cover argument and payload loss, submission and render URLs,
 result association, postback arity, plain-action postback, result loss,
