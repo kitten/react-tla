@@ -6,7 +6,7 @@
 \* is a producer state and each entry is one producer step. The row map is
 \* the certificate row map of the live producers over abstract IDs and
 \* units. No live producer module is loaded. Checked by
-\* scripts/check-proofs.mjs.
+\* the historical TLAPS runner.
 EXTENDS FlightSurplusWordProof
 
 CONSTANTS

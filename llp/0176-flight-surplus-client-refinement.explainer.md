@@ -114,8 +114,8 @@ row initialization. The archived proof joined the step cases in
 `StepR` and used PTL for `ClientRefines`. The historical run discharged all 1397 obligations, and its summary
 reports no missing or omitted proof.
 
-**Mutants.** `surplus-client.proofs.mjs` makes 13 one-edit mutants.
-Each one must make its named theorem fail, and each one does:
+**Mutants.** The archived client proof run applied 13 one-edit mutants.
+Each made its named theorem fail:
 
 - client edits: the fast path moves the cursor (`CallR`); `then` drops
   the listener (`ThenR`); a wake end keeps the write index
@@ -176,7 +176,7 @@ through an `INSTANCE` with substitution. The cause was the missing
 hypothesis: without `SurplusConsts`, the `ASSUME` of `FlightSurplusNext`,
 step 2 fails on tla-ts 0.0.20 and 0.0.10.
 
-`surplus-client-laws.proofs.mjs` pins the statement and its inputs:
+The archived image-law registration pinned the statement and its inputs:
 
 - the goal line and the text of `SNP`, followed by the theorem;
 - the text of `ClientConsts`, of `SN`, and of `ProvedLaws`;
@@ -257,7 +257,7 @@ last entry of item `a - 1`. It uses `EStartNat`, `EStartStep`,
 `ItemOfBlock` and `Layout` of LLP 0179 through `LP`, with
 `LP!LayoutConsts` as a hypothesis. The proof has no `PICK` step.
 
-`surplus-layout-word.proofs.mjs` pins the constants, the definitions
+The archived layout-word registration pinned the constants, the definitions
 from `ItemWidth` to `DnAt`, the goal line, `PrefixOK`, and the
 definitions of `WordNextOn`, `Cert` and `InvOf` in
 `FlightSurplusWordProof`. `ProducerRefines` and `Layout` must be the
@@ -305,7 +305,7 @@ is `LayoutWordConsts` with `DefId(k) = ER!DefId(k)` for each natural
 `LayoutWord` to target `WriterConsts` and the producer invariant on prefixes of
 `[k \in 1 .. ER!Done |-> ER!EntryRow(k)]`. The historical live-row run discharged all 72 obligations without a `PICK` step.
 
-`surplus-live-row.proofs.mjs` pins the constants of
+The archived live-row registration pinned the constants of
 `FlightSurplusEntryRows`, `ER` and `LiveRowConsts`, and the statement of
 `LiveWord`. `LayoutWord` and `Layout` must be the goals of their own
 checked entries. The prover does not load `FlightRecordReturnDemand`,
@@ -373,9 +373,8 @@ transfer remains open under Q69. It does not prove symbolic reachability, livene
   producer transition, a run or a dispatch of a composition. B7 and B8 record historical TLAPS checks for conditional read order
   and the joined model relation. R-110 records the finite live checks.
 
-A full `check:proofs` run verifies these proof dependencies with
-their own entries. A focused `--only` run checks the selected entries,
-not the proofs of their imported theorems.
+The historical full proof run verified these dependencies in their own
+entries. Focused runs checked only the selected entries.
 
 ### B7: The client reads the entries in push order, each once
 
@@ -434,7 +433,7 @@ word and the uniqueness of `Last`. It uses no theorem of another module.
 pinned prover: it has `RECURSIVE` operators. `Chunks`, `Lead` and the
 body of its `Read` have the same text as in `FlightEntryTransport`.
 `Read` adds only `UNCHANGED` of the other variables.
-`entry-transport.proofs.mjs` pins the three texts in both modules, and
+The archived entry-transport registration pinned the three texts in both modules, and
 also the framing predicates, the transport steps and the goal. A
 changed pin stops the run before any proof.
 
@@ -555,7 +554,7 @@ state: each `n` with `TOK(sub, n)` gives the producer state of `Bridge`.
 The proof uses `BoundAlways`, `SubmittedBound` and `Bridge`. `SameTOK`
 shows that the two instances of the transport give the same `TOK`.
 
-`surplus-dispatch-bridge.proofs.mjs` pins the statements of `LiveWord`,
+The archived dispatch-bridge registration pinned the statements of `LiveWord`,
 `Dispatched`, `SubmittedBound` and `Joined`. It also pins the premises
 and live texts of the entries of B6, B7 and the bound. `LiveRow`,
 `TransportStep` and `BoundAlways` must be the goals of their own
@@ -652,13 +651,13 @@ and that the rest holds `NSub + 2 .. reg`.
 The first `NSub` live entry rows are the pushed word, and the rows of
 the decoded IDs are the dispatched word. The historical join applied `Joined` of B8 to `LiveBinding` and used `SameSpec` to identify the two core instances.
 
-`transport-binding.proofs.mjs` pins `RIds` to `FlightIteratorHintsFlush`,
+The archived transport-binding registration pinned `RIds` to `FlightIteratorHintsFlush`,
 and `NSub`, `Transport` and `TransportSteps` to
 `FlightEntryTransportLive`. It pins the core paragraphs and live texts
 of B8 and the premises of B7. It pins the statements of `LiveBinding`,
 `SubmittedIndex`, and of `TInit` and `LastUnique` of B7.
 `TransportStep` must be the goal of its own checked entry.
-`surplus-live-join.proofs.mjs` pins the statement of `LiveJoined` and
+The archived live-join registration pinned the statement of `LiveJoined` and
 the premises and live texts of B8 and of the binding. `Bridge` and
 `LiveBinding` must be the goals of their own checked entries. The
 archived run discharged 516 binding obligations and 14 join obligations.
@@ -724,8 +723,7 @@ the use of `LiveBinding`, shift the count, or require singleton units.
 
 ### B10: Record widths and the writer row ID of the live jobs
 
-Prose-only. No checker configuration names this rule. The archived
-`pnpm check:proofs` run is historical evidence for the symbolic
+Prose-only. No checker configuration names this rule. The archived proof run is historical evidence for the symbolic
 obligations. B10 claims no Q60 cutoff.
 
 B6 needs two facts about the constants of `FlightYieldJobs` under the
@@ -767,7 +765,7 @@ The archived derivation reused the approach of `FlightItemLayoutProof`.
 clamp. The historical run discharged all 154 obligations without a
 `PICK` step. The finite agreement below records the checked instances.
 
-`yield-jobs.proofs.mjs` stages `FlightYieldJobs` as it is. The runner
+The archived yield-jobs registration staged `FlightYieldJobs` as it is. The runner
 needs its three assumptions in order, with their exact text, and the
 definition `IsRec` after the last one. It pins the definitions of
 `RecItems` and `U` in the proof, and `JobsHold`. The prover does not
@@ -948,7 +946,10 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 
 ## Verification and completion
 
-1. **Historical client proof run.** The archived `pnpm check:proofs` run invoked the prover
+The retired proof runner and its registrations are archived in commit
+`61d552ef15b168513c66ada626cb01ae0f646449`.
+
+1. **Historical client proof run.** The archived proof run invoked the prover
    on a copy of `FlightSurplusClientProof`, `FlightSurplusClient`
    and `FlightSurplusNext`. The run on tla-ts 0.0.20 discharged all 1397 obligations, with no missing or omitted proof
    (2026-12-10). tla-ts 0.0.10, the former pin, gave the same result.
@@ -962,15 +963,15 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
 3. **Regression.** The archived B13 run also recorded the ten mutant detections. The 16
    surplus composition models of LLP 0155 B11–B17 and their 80 mutants
    pass with the named `IsItemRow` test.
-4. **Laws on the image.** The historical `pnpm check:proofs` run discharged the 11
+4. **Laws on the image.** The historical proof run discharged the 11
    obligations of `ClientLaws` of B5, and its four controls fail. On
    2026-12-10, tla-ts 0.0.20 and 0.0.10 each took about 6 seconds for the
    five items with `--jobs 4`.
-5. **Layout entry word.** The historical `pnpm check:proofs` run discharged the 443
+5. **Layout entry word.** The historical proof run discharged the 443
    obligations of `FlightSurplusLayoutWordProof` of B6, and its nine
    mutants fail. On 2026-12-10, tla-ts 0.0.20 and 0.0.10 each took
    about 84 seconds for the ten items with `--jobs 4`.
-6. **Live row link.** The historical `pnpm check:proofs` run discharged the 72 obligations of
+6. **Live row link.** The historical proof run discharged the 72 obligations of
    `FlightSurplusLiveRowProof` of B6, and its eight mutants fail. On
    2026-12-10, tla-ts 0.0.20 took about 53 seconds for the nine items
    with `--jobs 4`. The finite checks of the live module did not change:
@@ -981,14 +982,14 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    at the base commit. The deep cases were not run. With the tables,
    the quick record section took 61 seconds, not 116 seconds, and the
    `FlightSurplusRecordReturn` model took 4 seconds, not 18 seconds.
-7. **Read order.** The historical `pnpm check:proofs` run discharged the 472 obligations of
+7. **Read order.** The historical proof run discharged the 472 obligations of
    `FlightEntryTransportProof` of B7, and its nine mutants fail. On
    2026-12-10, tla-ts 0.0.20 took about 52 seconds for the ten items
    with `--jobs 4`. `pnpm check` passes the two configurations of
    `FlightEntryTransportLive` (795 and 145 distinct states) and its
    four mutants, in about one second. The live modules did not change,
    so their finite checks were not run again.
-8. **Join and bound.** The historical `pnpm check:proofs` run discharged the 236 obligations
+8. **Join and bound.** The historical proof run discharged the 236 obligations
    of `FlightSubmittedBoundProof` and the 96 obligations of
    `FlightSurplusDispatchBridgeProof` of B8, and their 19 mutants fail.
    On 2026-12-10, tla-ts 0.0.20 took about 19 seconds for the nine bound
@@ -998,19 +999,19 @@ No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
    indented line after a pinned paragraph stopped before any proof. The
    live modules did not change, so their finite checks were not run
    again.
-9. **Live binding.** The historical `pnpm check:proofs` run discharged the 516 obligations
+9. **Live binding.** The historical proof run discharged the 516 obligations
    of `FlightTransportBindingProof` and the 14 obligations of
    `FlightSurplusLiveJoinProof` of B9, and their 17 mutants fail.
    On 2026-12-10, tla-ts 0.0.20 took about 152 seconds for the 14
    binding items and about 17 seconds for the five join items, each with
    `--jobs 1`. One binding mutant alone took about 7 seconds. A full
-   `check:proofs` run of 123 items took about 527 seconds with
+   proof run of 123 items took about 527 seconds with
    `--jobs 4`. A run with an edited live `RIds`, `NSub`, `Transport` or
    `TransportSteps` stopped before any proof. The live modules did not
    change in that check. The archived text projection run discharged 19 obligations and detected its eight proof controls on tla-ts 0.0.20. Both existing
    `FlightSurplusTextReturn` model profiles pass, and all 12 selected
    model controls are caught. These profiles are regression checks.
-10. **Live jobs.** The historical `pnpm check:proofs` run discharged the 154 obligations of
+10. **Live jobs.** The historical proof run discharged the 154 obligations of
     `FlightYieldJobsProof` of B10, and its 11 mutants fail. On
     2026-12-10, tla-ts 0.0.20 took about 34 seconds for the 12 items
     with `--jobs 4`. A run with an edited live `U`, an extra assumption on its own line,

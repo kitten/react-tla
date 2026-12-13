@@ -2,7 +2,7 @@
 \* LLP 0176 B7: the chunks of a regular entry, the client read step and the
 \* transport steps of the iterator transport. FlightIteratorHintsFlush has
 \* the same text of Chunks, Lead and the body of Read, which
-\* scripts/check-proofs.mjs pins. FlightEntryTransportProof records a historical
+\* the historical TLAPS runner pinned. FlightEntryTransportProof records a historical
 \* TLAPS result. Current credit is Transport and TransportSteps on the two
 \* FlightEntryTransportLive profiles in R-110.
 EXTENDS Naturals, Sequences

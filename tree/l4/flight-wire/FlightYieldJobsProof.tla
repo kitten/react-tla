@@ -3,7 +3,7 @@
 \* FlightYieldJobs keeps its recursive equation, that each record item has a
 \* positive natural count of long fields, and that the writer row ID U of
 \* the record return compositions is natural. Checked by
-\* scripts/check-proofs.mjs.
+\* the historical TLAPS runner.
 EXTENDS FlightYieldJobs, Integers, TLAPS
 
 \* The three assumptions of FlightYieldJobs.

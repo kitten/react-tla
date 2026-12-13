@@ -3,7 +3,7 @@
 \* row hypotheses, a transport state with n submitted entries and the bound
 \* n <= Done is a producer state of LLP 0178: the first n live entry rows are
 \* the pushed word, and the rows of the decoded IDs are the dispatched word.
-\* No live module is loaded. Checked by scripts/check-proofs.mjs.
+\* No live module is loaded. Checked by the historical TLAPS runner.
 EXTENDS FlightSurplusLiveRowProof
 
 CONSTANTS NCalls, Repeats, NReg, NRoot, RPair, Accepting, View, HBytes, HDirect,

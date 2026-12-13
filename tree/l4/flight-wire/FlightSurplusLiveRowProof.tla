@@ -3,7 +3,7 @@
 \* FlightSurplusEntryRows, which FlightRecordReturnDemand uses for its CRow,
 \* are the entry rows of FlightSurplusLayoutWordProof, with the live
 \* definition IDs. So the live entry word meets the producer certificate.
-\* Checked by scripts/check-proofs.mjs.
+\* Checked by the historical TLAPS runner.
 EXTENDS FlightSurplusLayoutWordProof, FiniteSetTheorems
 
 ER == INSTANCE FlightSurplusEntryRows

@@ -55,7 +55,7 @@ and mutants that load these modules pass unchanged (Verification).
 <a id="b2-the-layout-holds-for-every-size"></a>
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+The historical proof run checked it.
 
 **Historical theorem.** `Layout` of `FlightItemLayoutProof`: assume `LayoutConsts`,
 which is `N \in Nat` and `Width(a) \in Nat /\ Width(a) >= 1` for each
@@ -123,9 +123,9 @@ local `ItemOf` is not proved.
 ### B4: Mutants
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks the mutants.
+The historical proof run checked the mutants.
 
-`item-layout.proofs.mjs` makes six one-edit mutants. Five edit the live
+The archived item-layout registration defined six one-edit mutants. Five edit the live
 core and one edits the hypothesis. Each must make its named theorem fail:
 
 - `layout-start-shift`: item 1 starts at entry 4 (`EStartStep`);
@@ -202,8 +202,7 @@ invariant.
 
 `FlightItemLayout` is the shared core of B1. It extends `Naturals` only
 and has no checker configuration. `FlightItemLayoutProof` extends it and
-`TLAPS` and holds the proof of B2. `item-layout.proofs.mjs` stages the
-two modules. The flight-wire shell checks copy the core beside the live
+`TLAPS` and holds the proof of B2. The archived item-layout registration staged both modules. The flight-wire shell checks copy the core beside the live
 producers.
 
 ## Rulings
@@ -214,7 +213,6 @@ qualified pass.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check:proofs --jobs 4
 pnpm --config.verify-deps-before-run=false --offline check
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing

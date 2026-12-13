@@ -4,7 +4,7 @@
 \* Spec of the live module FlightSurplusNext. SurplusIndP is SurplusInd of
 \* FlightSurplusNextInduction with the count clause of J6 left out: the
 \* objects stay distinct and at most objs. No law reads the count. Checked
-\* by scripts/check-proofs.mjs with the prover of the pinned tla-ts.
+\* by the historical TLAPS runner with the prover of the pinned tla-ts.
 EXTENDS FlightSurplusNext, TLAPS
 
 EffW == wi + (IF bump THEN 1 ELSE 0)

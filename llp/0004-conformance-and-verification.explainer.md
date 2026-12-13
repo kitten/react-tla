@@ -80,8 +80,7 @@ Keep generated tla-ts modules and configs beside their source in the tree.
 Run `pnpm check` on configured modules. Model checking uses the pinned
 everystate 0.4.7 by default. Set `REACT_TLA_ENGINE=legacy` to run the
 former model checker instead. The TypeScript model compiler remains on
-tla-ts 0.0.10 to preserve the generated model text. Proof checking defaults
-to tla-ts 0.0.20 and never uses everystate.
+tla-ts 0.0.10 to preserve the generated model text.
 Use `TLA_CHECKER`, for example
 `java -cp /path/to/tla2tools.jar tlc2.TLC`, to substitute TLC.
 For a module imported from another tree directory, the check passes that

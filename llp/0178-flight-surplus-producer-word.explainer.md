@@ -21,7 +21,7 @@ transport assumptions remain open.
 ### B1: One abstract job producer for every writer kind
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks the proof that uses it.
+The historical run checked the proof that uses it.
 
 `FlightSurplusWordProof` extends `FlightSurplusClientProof` of LLP 0176.
 Its producer pushes rows onto the word `pw`. The state is `pw`, the next
@@ -51,7 +51,7 @@ client. `PCSpec` is `PCInit /\ [][PCNext]_allvars`.
 ### B2: The producer refines the client premise
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks it.
+The historical proof run checked it.
 
 **Claim.** `ProducerRefines` of `FlightSurplusWordProof`: assume
 `ClientConsts` and `WriterConsts`. Then `PCSpec => SN!Spec`.
@@ -91,9 +91,9 @@ steps were not tried again.
 ### B3: Mutants
 
 Prose-only. No checker configuration names this rule.
-`pnpm check:proofs` checks the mutants.
+The historical proof run checked the mutants.
 
-`surplus-word.proofs.mjs` makes 16 one-edit mutants. Each must make
+The archived producer-word registration defined 16 one-edit mutants. Each must make
 its named theorem fail:
 
 - item edits: the ordinal skips one, a record item may be `V`, a `Y`
@@ -282,7 +282,7 @@ Prose-only. The historical B2 derivation targeted `PInv` in each state of `PCSpe
 `FlightSurplusWordProof` extends `FlightSurplusClientProof` of LLP 0176.
 It declares the producer variables and the writer reference constants,
 and holds the producer, the dispatch, the invariant and the proof. It
-has no checker configuration. `surplus-word.proofs.mjs` stages it with
+has no checker configuration. The archived producer-word registration staged it with
 `FlightSurplusClientProof`, `FlightSurplusClient` and
 `FlightSurplusNext`.
 
@@ -294,7 +294,6 @@ Q62 qualified pass.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline check:proofs --jobs 4
 pnpm --config.verify-deps-before-run=false --offline check:llp-refs
 pnpm --config.verify-deps-before-run=false --offline check:pairing
 ```

@@ -3,8 +3,8 @@
 \* Spec of the live module FlightIteratorHintsFlush is a transport state
 \* TOK(sub, NSub) of FlightEntryTransport, and each step is a transport step
 \* with the live count NSub. RIds and NSub have the text of the live modules,
-\* which scripts/check-proofs.mjs pins. The steps are those of
-\* FlightIteratorFlushCore. Checked by scripts/check-proofs.mjs.
+\* which the historical TLAPS runner pinned. The steps are those of
+\* FlightIteratorFlushCore. Checked by the historical TLAPS runner.
 EXTENDS FlightIteratorFlushCore, TLAPS
 
 TR == INSTANCE FlightEntryTransportProof

@@ -1,6 +1,6 @@
 ------------------------ MODULE FlightEntryTransportProof ------------------------
 \* LLP 0176 B7: a checked TLAPS proof of the read order of the client of the
-\* iterator transport, for every size. Checked by scripts/check-proofs.mjs.
+\* iterator transport, for every size. Checked by the historical TLAPS runner.
 EXTENDS FlightEntryTransport, TLAPS
 
 \* Last depends only on the chunks up to n.

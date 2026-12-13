@@ -5,7 +5,7 @@
 \* the next pushed row only when Idle. So the composition refines CSpec and,
 \* by ClientRefines, Spec of FlightSurplusNext under SN. No live producer
 \* model is loaded: the link from the producer models to this producer is
-\* open (LLP 0178 B4). Checked by scripts/check-proofs.mjs.
+\* open (LLP 0178 B4). Checked by the historical TLAPS runner.
 EXTENDS FlightSurplusClientProof
 
 CONSTANTS

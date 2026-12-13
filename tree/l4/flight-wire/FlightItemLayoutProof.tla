@@ -1,7 +1,7 @@
 ------------------------ MODULE FlightItemLayoutProof ------------------------
 \* LLP 0179: a checked TLAPS proof of the item layout of FlightItemLayout for
 \* every N and every width of at least one entry. Checked by
-\* scripts/check-proofs.mjs.
+\* the historical TLAPS runner.
 EXTENDS FlightItemLayout, TLAPS
 
 LayoutConsts == N \in Nat /\ \A a \in 1 .. N : Width(a) \in Nat /\ Width(a) >= 1

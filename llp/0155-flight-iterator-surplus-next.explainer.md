@@ -1230,14 +1230,13 @@ of `Next`, with a case for each branch: `RowJ`, `URowJ`, `CloseJ`,
 `LoopJ`, `EndWakeJ`, `CallJ` (fast path, reservation and read) and
 `ThenJ` (eager and lazy attachment), and `StutterJ`. `LawsJ` encoded
 the derivation of the ten laws, and `SafetyAlways` was the PTL theorem
-for `Spec ⇒ □ProvedLaws`. The historical `pnpm check:proofs` procedure
+for `Spec ⇒ □ProvedLaws`. The historical proof runner
 ran the prover on a copy of the folder and required a summary with all
 obligations discharged since tlapm can also accept an omitted proof.
 The archived run on tla-ts 0.0.10, the former pin, reported all 1236
 obligations discharged.
 
-**Historical proof mutants.** The archived run used
-`surplus-next.proofs.mjs` to apply each of the ten B10 edits and
+**Historical proof mutants.** The archived proof registration applied each of the ten B10 edits and
 reported failure of its named step theorem: advance after latch, append after
 latch, fast path reuses an object and call between close steps break
 `CallJ`; terminal past reservations and record writer makes no object
@@ -2448,7 +2447,7 @@ LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
    the projection of B17 and its mutants
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
-   and `pnpm check:quick`. B13 records the historical proof command
+   and `pnpm check:quick`. B13 records the historical proof run
    and ten proof mutants. B18 adds the scoped pinned
    production source replay and Q69 checks in its runbook. B19 adds the
    normalized word and bounded byte checks, with the pinned slicing

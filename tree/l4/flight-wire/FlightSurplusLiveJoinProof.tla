@@ -3,7 +3,7 @@
 \* count NSub in place of its transport premise. Under the live row
 \* hypotheses and NReg = Done, in every state of Spec the first NSub live
 \* entry rows are the pushed word and the rows of the decoded IDs are the
-\* dispatched word. Checked by scripts/check-proofs.mjs.
+\* dispatched word. Checked by the historical TLAPS runner.
 EXTENDS FlightSurplusDispatchBridgeProof
 
 LB == INSTANCE FlightTransportBindingProof

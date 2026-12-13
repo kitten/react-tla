@@ -3,7 +3,7 @@
 \* SurplusConsts of FlightSurplusNext, that FlightSurplusClient over any
 \* dispatched row word that meets WordNext refines Spec of FlightSurplusNext
 \* under the live mapping SN. The word is an environment premise: no producer
-\* model supplies it here. Checked by scripts/check-proofs.mjs with the
+\* model supplies it here. Checked by the historical TLAPS runner with the
 \* prover of the pinned tla-ts.
 EXTENDS FlightSurplusClient, TLAPS
 

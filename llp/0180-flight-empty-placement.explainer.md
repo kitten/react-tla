@@ -537,12 +537,11 @@ matrix premise needs a checked link from the JavaScript to the
 operators, the other configurations of B6, and the success and
 transport premises.
 
-The scoped B7 record used these commands and a local React object store.
-The proof command is historical under Q69:
+The scoped B7 source check used a local React object store. The separate
+proof run remains historical under Q69.
 
 ```sh
 pnpm flight empty-item-source -- <local-react-checkout>
-pnpm --config.verify-deps-before-run=false --offline check:proofs --only FlightEmptyItemProof
 ```
 
 

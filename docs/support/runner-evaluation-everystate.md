@@ -16,10 +16,9 @@ Flight launchers are identified by their current case IDs.
 | `pnpm flight record-return` | model checking | pinned tla-ts 0.0.10, `-workers 4`; `--java W` runs the three `java_ok` cases on Nix `nixpkgs#tlaplus` (TLC 2.19, not pinned) |
 | `async-diagnostic`, `byte-stream`, `capture-pressure`, `debug-sideband`, `development-resources`, `iterator-service`, `lifecycle`, `mixed-collections`, `ordered-completion`, `ordered-terminal`, `ordinary-identity`, `quiescent-render`, `rejecting-x`, `row-completion`, `split-greeting`, `warning-replay`, `wire-binary`, `wire-collections`, `wire-constructors`, `wire-value-eof` | model checking | Java TLC from a jar the caller passes (`$tlc_jar`, not pinned). The jar present locally is TLA+ Tools `2.0 2026-11-28` rev 40a7882; `/usr/bin/java` is Zulu 17.0.21.1 |
 | `ordinary-resources`, `split-debug-halt`, `split-halt-detachment`, `split-late-debug`, `split-writable` | neither | Node assertions only; no checker |
-| `check:proofs` (`check-proofs.mjs`) | proof checking | the prover bundled in pinned tla-ts 0.0.10 (`cli.js tlapm`, reports `9ed0376`); no model checker. No `tlapm`, `z3` or `zenon` is on PATH. Not a candidate for this evaluation |
 
-Only model checking was compared. Proof checking stays on the pinned
-tla-ts.
+The evaluation compared model checking. The separate historical proof
+runs used the bundled tla-ts prover.
 
 ## Candidates
 
@@ -430,7 +429,7 @@ after the parser fixes. The full combined checks are separate.
 
 ### Combined verification
 
-On the integrated checker code, `check:proofs` passed all 49 items
+On the integrated checker code, the historical proof runner passed all 49 items
 on tla-ts 0.0.20. The four base proofs discharged 155, 1,397, 1,236
 and 259 obligations, matching the preceding checks. The full Vitest
 invocation passed 100 of 101 tests, including all 47 root-schedule

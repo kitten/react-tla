@@ -5,7 +5,7 @@
 \* wire \o sub and in rq is at most reg. So the count n of any transport
 \* state TOK(sub, n) of FlightEntryTransport is at most reg. The steps are
 \* those of FlightIteratorFlushCore, pinned by text to the live module.
-\* Checked by scripts/check-proofs.mjs.
+\* Checked by the historical TLAPS runner.
 EXTENDS FlightIteratorFlushCore, TLAPS
 
 TR == INSTANCE FlightEntryTransport

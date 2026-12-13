@@ -2,7 +2,7 @@
 \* LLP 0176 B5: the ten B13 laws of LLP 0155 hold on the image of the
 \* client under SN. It joins ClientRefines of FlightSurplusClientProof and
 \* SafetyAlways of FlightSurplusNextProof through an instance with the
-\* substitution of SN. Checked by scripts/check-proofs.mjs.
+\* substitution of SN. Checked by the historical TLAPS runner.
 EXTENDS FlightSurplusClientProof
 
 SNP == INSTANCE FlightSurplusNextProof WITH
