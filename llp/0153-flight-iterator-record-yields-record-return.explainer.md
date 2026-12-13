@@ -532,12 +532,12 @@ at `C` (`QMDoneCell`); and chunk `U` initialized at the writer row
   then a record, two records with a text between at `U = 5`, an
   accepting writable with a direct return content and a direct writer
   row, a direct return content, a direct `C`, and a generator call)
-  with every property of LLP 0143, `QJobsWhole`, `QCloseOrder`,
-  `Refines`, `QRefines`, nine certificate invariants under the
-  mapping, and `TerminalLast`: the terminal object is made after every
-  record cell object. This is a property of the consumer program of
-  `DSpec`, whose call attaches its first `then` at once. It is not a
-  property of every program (B4);
+  with the safety properties of LLP 0143, `QJobsWhole`, `QCloseOrder`,
+  `Refines`, `QRefines` and nine certificate invariants under the
+  mapping. `TerminalLast` compares modeled allocation numbers when the
+  terminal object exists. Every item cell then has a smaller number,
+  with zero denoting no object. This ordering check uses the consumer
+  program of `DSpec`, which attaches a resolve listener in the call (B4);
 - fourteen witnesses on the concrete model: the C submission with the
   writable open and the destination cleared; the client dispatch of `C`
   in that state, also with the terminal cell initialized at `C`; the
@@ -659,10 +659,12 @@ maps as in B6, and a step that changes no mapped variable is a stutter.
 certificate invariants under the mapping. B13 gives a prose argument for `QSRefines` across
 the admitted profiles. The runs of this section are finite.
 
-**Readiness and identity.** In every order of calls, rows and
-attachments: a written record cell with a resolve listener is
-initialized, and one with no listener is resolved until a `then`
-(`SReservation`); the terminal cell is pending after the call before
+**Readiness and identity.** `SReservation` constrains the cell buffer
+and its states across orders of calls, rows and attachments,
+including that a written record cell with a resolve listener is
+initialized. The row and attachment actions keep an unmarked record
+cell resolved from its row until a `then`. The terminal cell is pending
+after the call before
 `C`, initialized at `C` with a resolve listener, and otherwise resolved
 until a `then` (`SDoneCell`); chunk `U` is initialized exactly when the
 terminal cell is, after the return definitions (`SWriterReady`,
@@ -715,12 +717,20 @@ reserved terminal cell with a resolve listener left resolved at `C`
 (`QSMCellIdentity`). The `record` section of
 the `record-return` Flight case adds the runs listed there:
 more certificate profiles, `SDrained`, the controls, witnesses of
-out-of-order attachment, `QSRefines` with the five `QSM` invariants on
-two records with a text between (`Want = 4`), and the concrete
-completion properties `QSMTerminates`, `QSMFair`, `QSMDrained` and
-`QSMTransport`, with controls. These run only in that script. B12 and B13 explain the proposed
-extensions for certificate safety, `SListenerLaw` and `QSRefines`.
+out-of-order attachment, split refinement on two records with a text
+between (`Want = 4`), and the concrete completion properties
+`QSMTerminates`, `QSMFair`, `QSMDrained` and `QSMTransport`, with controls.
+B12 and B13 explain the proposed extensions for certificate safety,
+`SListenerLaw` and `QSRefines`.
 Checked credit is limited to the listed runs and the R-109 profiles.
+
+The two-record refinement run uses `CacheSpec` and the corresponding
+`CacheRefines` and five cached invariants. The initial cache is the
+`QS` image. A step reuses the producer image only if `reg`, `Out` and
+`closed` are unchanged, and the client image only if its inputs are
+unchanged. Each image therefore equals the corresponding `QS` image
+after every step. Erasing the cache recovers `SplitSpec`, and each
+`SplitSpec` run can be extended by storing those image values.
 
 **Limits.** As in B9. A listener is a flag. Callback delivery and
 listener order are not modelled. Calls past `M + 1` are not modelled
@@ -1469,5 +1479,7 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    relation cfg of B13 with its one fault. The `record` section adds the
    three cases of B14. Run
    `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. LLP 0155 B18 adds the scoped pinned production replay.
+   committed archive. The pinned production replay of LLP 0155 B18
+   uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
+   whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.

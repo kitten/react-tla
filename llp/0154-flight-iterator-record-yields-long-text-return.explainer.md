@@ -372,7 +372,8 @@ ordinal, the debt reaches zero, every row is read, and every item cell,
 the terminal cell, chunk `U` and the text definition are initialized.
 `QDrained` states that, under service with no fairness of the terminal
 call, every row is read, the text definition is initialized, and chunk
-`U` is resolved, or initialized if the terminal call has run.
+`U` is resolved or initialized. The terminal call can still run under
+this spec and initialize the resolved writer through the terminal cell.
 
 ### B8: Empty predecessor, hint projection and delay
 
@@ -523,8 +524,8 @@ object for `r`. Checked coverage of the split invariants, `SListenerLaw`,
 `QSRefines` and the five `QSM` invariants is limited to the text
 configurations listed here and in [R-109](../docs/support/rulings.md#r-109).
 
-The finite completion checks for the text return are certificate-only.
-On the split certificate, under the transport, call and attachment obligations
+The finite completion checks **for the split consumer** use the
+certificate. Under the transport, call and attachment obligations
 every cell, chunk `U` and the text definition initialize
 (`STerminates`), and under transport alone the demand-free completion
 holds (`SDrained`). No concrete completion property (`QSMTerminates`,
@@ -624,7 +625,11 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    pnpm flight record-return -- <new report dir> text
    ```
 
-   `pnpm check` runs the four alternate cfgs with their seven faults. Run
+   `pnpm check` runs the five alternate cfgs with nine faults: five
+   in B9 and four in B11. The `text-split-relation` case uses the
+   alternate demand parameters in the standalone runner. Run
    `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. LLP 0155 B18 adds the scoped pinned production replay.
+   committed archive. The pinned production replay of LLP 0155 B18
+   uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
+   whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.

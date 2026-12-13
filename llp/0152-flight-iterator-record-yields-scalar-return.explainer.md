@@ -430,7 +430,8 @@ runs:
   between an empty text row and the writer row;
 - completion on the tree profile under `Service` and `Demand` at
   `Want = 3`: `RTerminates`, `RDrained`, `RProducerFair`, `RDoneFair`
-  and `Completes` of LLP 0143 (the actual close and EOF). Controls:
+  and `Completes` of LLP 0143 (actual writable close and consumption of
+  every modelled wire entry). Controls:
   `Want = 2`, `Service` alone and `Demand` alone each fail
   `RTerminates`. `Service` with `Want = 0` keeps `RDrained`,
   `RProducerFair` and `Completes`;
@@ -539,9 +540,11 @@ invariants under the mapping. B13 gives a prose argument for
 
 **Readiness and identity.** The following properties are checked
 in the B11 configurations. Their extension to arbitrary admitted
-profiles remains open: a written record cell with a resolve listener is
-initialized, and one with no listener is resolved until a `then`
-(`SReservation`). The terminal cell is pending after the call before
+profiles remains open. `SReservation` checks the cell buffer length,
+reservation and state constraints, including that a written record
+cell with a resolve listener is initialized. The row and attachment
+actions account for when a cell without a listener leaves the resolved
+state. The terminal cell is pending after the call before
 `C`, initialized at `C` with a resolve listener, and otherwise resolved
 until a `then` (`SDoneCell`). Chunk `U` is initialized exactly when the
 terminal cell is (`SWriterReady`, which is `WriterReady` of B4).
@@ -956,8 +959,8 @@ The writer row is the only row at `U = 2 + P`, after every definition,
 and `s:C` directly follows it and is the only row that refers to `U`.
 The done job writes no dedupe entry and adds one unit. The client
 reads the writer row before `C`, and chunk `U` is initialized exactly
-when the terminal cell is, to `{done: true, value: r}`. The writable
-closes only after the C submission, with the destination set. The
+when the terminal cell is. That cell then holds `{done: true, value: r}`.
+The writable closes only after the C submission, with the destination set. The
 terminal cell does not depend on the server completion or the actual
 close. With separate calls and `then` attachments, a reserved cell
 initializes at its row only with a resolve listener, and chunk `U` is
@@ -1012,5 +1015,7 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    of B12 with its four controls and two listener faults, and the
    relation cfg of B13 with its one fault. Run
    `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. LLP 0155 B18 adds the scoped pinned production replay.
+   committed archive. The pinned production replay of LLP 0155 B18
+   uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
+   whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.
