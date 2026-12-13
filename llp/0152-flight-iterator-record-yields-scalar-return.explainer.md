@@ -48,11 +48,11 @@ place of `undefined`, after the last item `z[M]`. The return
 expression runs no user code, makes no `react-dom` call and no Flight
 API call, and its value does not depend on flushes, delivery or demand.
 
-`r` is **independently owned**: it is a scalar, so no record yield is
-`r` or holds `r`, and `r` holds no record yield. No record field and no
-text item is outlined at the writer ID (B3). An Rscalar string is
-shorter than 1024 units, so the return makes no text definition. A
-return outside Rscalar stays open (B10).
+`r` is a primitive. It can equal a scalar field or text item by value.
+The done job serializes it at its own writer ID and reads no dedupe
+entry (B2–B3). An Rscalar string is shorter than 1024 units, so the
+return makes no text definition. A return outside Rscalar stays open
+(B10).
 
 The ID bound of LLP 0151 B1 becomes `2 + P ≤ 2^31 - 1`. This is the
 bound `1 + R + D` of
