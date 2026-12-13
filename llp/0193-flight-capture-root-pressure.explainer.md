@@ -31,8 +31,8 @@ IDs retain distinct handles.
 Use a healthy byte-mode Node Writable with high-water mark 1024.
 Defer completion of its first underlying write through the root stop,
 then release it and complete subsequent underlying writes synchronously.
-Only the root row is long enough for a direct write. Its prefix write
-is below the high-water mark and returns true. The direct root write
+Only the root row is long enough for a direct write. The staged write
+immediately before it is below the high-water mark and returns true. The direct root write
 returns false even when the complete wire word is below 4096 bytes.
 The accepted root row is paid once; exactly two models are still owed.
 If a Promise batch already ran, its ledger prefix can have been offered
@@ -90,6 +90,17 @@ suffices because each nonstuttering action permanently advances a
 finite frontier, including the one drain. No relative callback order
 is certified.
 
+The safety profile checks `Transport` and `Client` over 72
+layout, write-vector and focal-slot choices. The detached phase of
+`Transport` requires two paid models and the debt equation leaves
+exactly two outstanding. The ledger and model suffix equations also
+cover retries while detached. `Client` reuses `Graph`, `Roles` and
+`Ready` from LLP 0192, including a waiting Promise before its retained
+result arrives and a waiting total after all rows but before EOF.
+The alternate profile checks `PressureService` with drain in the
+progress disjunction. The debt can be paid after that one drain, and
+EOF still needs full receipt.
+
 ## Rulings
 
 Bounded producer and observed-role evidence for these two widened
@@ -122,8 +133,11 @@ Everystate 0.4.7 exhausted 184,878 distinct states, 520,075 generated
 from 72 initial states, in each of the safety and temporal runs. The
 four registered model mutants detect paid ledger debt, paying result
 rows past the stop, a foreign bit in a total, and missing drain.
-Select `l4/flight-wire/FlightCaptureRootPressure.cfg` and
-`l4/flight-wire/FlightCaptureRootPressure.alt.cfg` with `pnpm check --only`.
+Run the safety and alternate configs explicitly.
+
+```sh
+pnpm check --only FlightCaptureRootPressure --only FlightCaptureRootPressure.alt
+```
 The [pressure checker](../scripts/flight/capture-pressure.sh)
 keeps all Q48 checks and reaches two exact-model witnesses.
 `NoRetainedResults` fails with two results retained after their ledger
@@ -136,6 +150,11 @@ a new report directory and the local Everystate 0.4.7 executable.
 pnpm flight capture-family-source --mode production -- \
   <verified-.react-dir> <new-report-dir> <native-everystate> pressure
 ```
+
+For the original pin use
+[the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-capture-family-source.mjs` and the same trailing
+`pressure` argument.
 
 The 16 native sessions give 144 focused conformance traces.
 The observation controls reject paid ledger debt, a lost model suffix,

@@ -76,9 +76,9 @@ derives the pinned call paths and regular output word.
   positive number of offered bytes. In the exact word the only row
   ends are cumulative offsets 16 and 27. LLP 0100 and the pinned
   untagged JSON dispatch yield those same recipes under every
-  partition, including splits inside UTF-8. The state records complete
-  row effects, not parser buffers. EOF is ordered after both rows
-  and server end. This is not row permutation or a model of TCP.
+  partition, including splits inside UTF-8. The state records byte
+  progress and its effects on complete rows, with row content fixed
+  by the word. EOF is ordered after both rows and server end.
 - A root revival and result receipt both refer to map entry 1.
   The first lookup can create that entry pending. Receipt creates a
   recipe at 1 if absent or installs it in the pending entry without
@@ -124,6 +124,18 @@ has an owed successor, and waiting forever there violates fairness.
 does not pass. In the unowed control, the second indexed demand
 remains legal but is excluded from service and a stuttering suffix
 can leave that callback unfulfilled.
+
+In `FlightDensePromise.cfg`, `Ledger` and `BufferedEdge` compare the
+pre-publication and post-publication states, `Undeclared` holds at every
+step, and `Fifo` bounds the offered rows, received bytes and both ends.
+`Alias` compares equality of the two exposed handle roles.
+`Observation` also checks which role they share, the cell stage at each
+receipt frontier, and the value granted at each issued slot. A root
+demand at byte 16 reaches a pending cell, followed by receipt through
+byte 27 and initialization. With demand deferred through EOF, the same
+receipt instead reaches an undemanded recipe that can still initialize.
+The separate `FlightDensePromise.alt.cfg` checks `Complete` under
+`Fair`, including both slots and EOF.
 
 ## Rulings
 
@@ -208,5 +220,32 @@ observations use the sampled fields, not values reconstructed from
 the wire tokens. These finite traces validate the pinned seam, not
 the schedule quantification.
 
-Checker SHA-256
+### Historical source replay
+
+The commands above use the [checkout pin](../react.sha). For the
+historical `f732f2ad70f3` bundle hashes and observations, use artifacts
+whose build stamp, Flight stamp and React HEAD all match that pin.
+Extract the matching launcher into a temporary directory. Set
+`s32_artifacts` to the absolute path to those stamped artifacts.
+
+```sh
+s32_checker="$PWD/node_modules/.bin/everystate"
+s32_archive=$(mktemp -d)
+s32_report=$(mktemp -d)
+git archive 'd5a96215^' react.sha scripts tree/l4/flight-wire |
+  tar -x -C "$s32_archive"
+(
+  cd "$s32_archive"
+  NODE_ENV=production node scripts/check-flight-dense-promise-source.mjs \
+    "$s32_artifacts" "$s32_report/dense-promise" "$s32_checker"
+)
+```
+
+The archived capture, addressable DAG, joint production and metadata
+launchers use the same layout. Run `scripts/check-flight-<case>.mjs` with the
+arguments shown for that case. Set `NODE_ENV=development` for the
+metadata and ledger replay. Commands for the current pin use the
+`pnpm flight` dispatcher in the current checkout.
+
+Historical checker SHA-256
 `4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.

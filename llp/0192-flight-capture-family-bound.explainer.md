@@ -144,6 +144,23 @@ fairness of the union of progress actions suffices because enabled
 work cannot be postponed by infinitely many other genuine advances.
 The safety run imposes no fairness.
 
+The safety profile is `FlightCaptureFamily.cfg`. `Wire` checks
+allocation roles, debt, the transmitted lane projections and each
+recorded flush boundary. `Graph` compares the dispatched prefix to
+the installed type, totals, units and bits, and checks the reached
+owner sets and root-reference targets. In a write-vector `10` run,
+the reuse edge can be dispatched before the fresh Promise unit.
+After the writing retry reaches `QP(1)` and `ZP(1)`, both first-owner
+totals can reach the bit and the other total stays false. `Roles`
+checks the retained handle vector and the value of the selected slot
+when granted. `Ready` checks enabledness for the waiting root and the
+selected pending slot. A root-first flush reaches a demanded Promise
+slot before its result and a demanded total after full dispatch but
+before EOF. The result-row dispatch enables the Promise grant in the
+first case and EOF enables the total grant in the second.
+`FlightCaptureFamily.alt.cfg` checks `Service` with the same initial
+choices and the fair progress premise.
+
 ## Rulings
 
 Q69 finite ruling for the B12 producer and observed roles at **these two
@@ -191,4 +208,6 @@ pnpm flight capture-family-source --mode production -- \
   <pinned-.react-dir> <new-source-report-dir> <native-everystate>
 ```
 
+Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-capture-family-source.mjs` for the original pin.
 Check LLP refs and pairing using the project scripts.

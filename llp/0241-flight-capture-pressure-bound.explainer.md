@@ -33,9 +33,10 @@ B12–B13. Admit these two authored roots.
 
 Each Promise independently fulfills with the short string or with the
 fresh element whose synchronous function writes the bit twice and
-returns the same string. The bound allows arbitrary successful
-settlement, batching, attachment, and healthy pressure schedules, with
-arbitrary FIFO byte partitions and finite fair service. Direct root
+returns the same string. The proposed bound covers successful settlement, batching, attachment
+and healthy pressure schedules with FIFO byte delivery and finite fair
+service. The configured model exhausts projected local schedules.
+The full native workload and byte-view transfer are separate premises. Direct root
 aliases and the capture wrappers must resolve to the same handles for
 the same owner. Distinct owner and total IDs must stay distinct. For
 each group, the three total values in capture call order are
@@ -144,6 +145,29 @@ by the native view at that exact projected row. Every genuine step
 advances a finite frontier (each drain follows a new offered prefix),
 so weak fairness of progress suffices for service.
 
+Both `FlightCapturePressureRoles.cfg` and
+`FlightCapturePressureRoles.alt.cfg` check `BoundTransport` and
+`BoundClient`. A prefix ending in the ledger lane can leave models and
+ledger rows queued without paying a model. A detached retry can add
+ledger and model rows after the root has paid. A stop at the final
+payment can leave zero debt with close still disabled. In the last
+case the next drain makes close enabled. These three states are
+reachable in the positive graph. `BoundClient` reuses the capture
+family's graph, full local handle vector and focused value and
+enabledness tests. The alternate profile checks `BoundNoPostClose`
+on all transitions out of closed states, including later dispatch,
+demand and EOF, and `BoundService` under weak fairness.
+
+The accepted-byte argument specifies what a transport rewrite would
+need to preserve. The offered bytes, removed rows, debt and attachment
+must agree at every flush exit, including ignored tail writes and the
+drain after the final sampled false. A rewrite can agree on the
+eventual word while retaining an already handed row or paying it
+twice. The Q48 controls exercise such errors at their own abstract
+bounds. A native rewrite equivalence claim needs a relation that also
+preserves the actual view, sticky sample and resume events for every
+admitted run.
+
 ## Rulings
 
 **Proposed Q69 ruling.** Accept this one B13 bounded pressure row for
@@ -205,12 +229,13 @@ pnpm flight capture-pressure-source --mode production -- \
   <verified-.react-dir> <new-report-dir>
 ```
 
-It records Node, source pin and bundle hashes,
-per-session write facts, the complete words, and counts. Use the
-lock-matched workspace with `pnpm --config.verify-deps-before-run=false
---offline check --only` for each of
-`l4/flight-wire/FlightCapturePressureRoles.cfg`,
-`l4/flight-wire/FlightCapturePressureRoles.alt.cfg`,
-`l4/flight-wire/FlightCapturePressure.cfg` and
-`l4/flight-wire/FlightCapturePressure.alt.cfg`. The adapter and model
-checks do not install dependencies or rebuild React.
+The adapter records the Node version, source pin, bundle hashes,
+per-session writes and complete words. For the original pin use
+[the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-capture-pressure-source.mjs`. From the lock-matched
+workspace run the local role profiles and the separate Q48 checker.
+
+```sh
+pnpm check --only FlightCapturePressureRoles --only FlightCapturePressureRoles.alt
+pnpm flight capture-pressure -- <new-q48-report-dir>
+```
