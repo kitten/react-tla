@@ -76,16 +76,18 @@ TLA tree/l1/render-commit/RenderCommit.tla#EffectWindows
 
 ### B5: expose the cycle without fiber state
 
-Libraries can import the public actions and observe the whole published
+Libraries can compose `Begin`, `Mutation`, `Layout`, `Passive`, and
+`Paint` with `Behavior(step)` and observe the whole published
 snapshot, phase window, ordered effect events of the latest mutation and
 its subsequent phases, and paint opportunities. Callers supply an ordered
 snapshot sequence with a fresh increasing positive attempt ID at Begin.
 Event node IDs are positions on a chain, with removals from its suffix.
 The library's environment supplies legitimate effect events and whether
-passive is owed. The public contract restricts their windows and traversal,
-but it does not decide whether any particular hook is dirty. No exploration
-budget guards imported actions. The public contract does not promise that
-a render commits or that a browser paints.
+passive is owed. The actions check event kinds, traversal order for each
+applicable kind, and phase windows. The caller supplies the event identities,
+completeness and dirty-hook decisions. Imported actions have no exploration
+budget. A progress claim about eventual commit or paint needs a separate
+premise.
 
 TLA tree/l1/render-commit/RenderCommit.tla#RefinesPublicCycle
 
@@ -101,6 +103,11 @@ uses host and hook observations only. Render callbacks identify component
 work. Unlogged host work is inferred from the ensuing full publication.
 Observe mutation-callback snapshots for the ruling, but do not grade them
 as published snapshots.
+
+The driver requires the invariant violation named `NeverAccepted`, which
+occurs when the cursor advances past the word after every projected step
+has matched. A successful checker exit or a
+disabled step before the endpoint fails this replay.
 
 TLA tree/l1/render-commit/TraceCycle.tla#NeverAccepted
 
@@ -145,6 +152,16 @@ public window, and retains the already-published ticket after release.
 A checked paint action records the latest revision that reached a paint
 opportunity. It is not a browser render event.
 
+Both profiles use one deferred class alongside sync and at most two
+effect-bearing positions. The primary profile explores up to two render
+units, two slots per component (layout and passive), dependency values
+0 through 1 and three attempts. The alternate explores up to three
+render units, one layout slot, dependency values 0 through 2 and two
+attempts. Extra render units need no corresponding effect-bearing
+position. Both profiles prune states beyond the attempt cap and disable
+deadlock checking. The trace template supplies its projected actions
+directly, with no attempt state constraint.
+
 ## Rulings
 
 [R-072](../docs/support/rulings.md#r-072) sets the publication boundary for
@@ -164,7 +181,11 @@ discard. No conformance exception is needed here.
    establishes client readiness at mutation. Neither producer invariant
    assumes an effect or publication result. The two effect readers can
    then use the stable active batch until Release.
-3. Check RefinesPublicCycle in both configs.
+3. Check `RefinesPublicCycle` in both configs. It admits stutters on the
+   public tuple and checks the mapped actions taken by this composition.
+   For rewrite equivalence, compare the projected publication, callback and
+   paint observations on paired runs. Input availability or progress
+   requires evidence beyond this direction of refinement.
 4. Check both invariants in both configs, including no-passive layout in
    the alternate config. Named mutations cover the offer, reader window,
    settlement, partial publication, effect order, early paint and

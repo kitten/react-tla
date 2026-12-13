@@ -49,9 +49,21 @@ for one frame finish before the next publication. The public contract has
 no scheduling, host-operation, or fiber representation. Examples and request
 counts limit only standalone enumeration. A direct caller can submit five
 descriptions and complete the publication with an empty sample alphabet and
-zero explorer requests. That caller rejects a publication with both reading
-vectors empty, then mounts `a` with token `t`, removes it and settles, and
-checks that remounting with `t` is rejected while a fresh token works.
+zero explorer requests. The caller checks that the first publication rejects
+empty reading vectors, publishes five children including `a` with token
+`t`, removes them and settles, then tests remounting `a` with retired
+`t` and with a fresh token. `CallerEnabled` checks for an enabled next
+script step up to the final paint. The public explorer separately checks
+that each example request is enabled below its cap.
+
+For library safety, compose the public request, publication, layout,
+passive and paint actions. Publication requires a settled phase, the
+next generation, a set of submitted receipt IDs that includes all prior acknowledgements,
+and a coherent frame and lifetime assignment. The caller supplies receipt
+eligibility and callback obligations. The public action relation allows
+stuttering, so eventual settlement requires a progress premise.
+`RefinesPublic` checks the projected actions taken by the composition.
+Check choice availability and liveness separately when comparing a rewrite.
 
 TLA tree/l2/reconciler/Reconciler.tla#RefinesPublic
 TLA tree/l2/reconciler/ReconcilerContract.tla#ExplorerOffers
@@ -69,6 +81,10 @@ action. Start freezes a prefix length and one selected class. A later
 dispatch cannot change that attempt's prefix. A sync dispatch preempts a
 background attempt. A stale or blocked attempt is released without advancing
 the receipt ledger. The next start can then capture a fresh prefix.
+
+The root explorer checks each sampled offer below the cap and outside the
+sealed mutation window. This availability check complements the public
+refinement, which can still hold if an input is lost.
 
 TLA tree/l2/reconciler/Reconciler.tla#ExplorerOffers
 TLA tree/l2/reconciler/Reconciler.tla#Handoff
@@ -108,10 +124,13 @@ TLA tree/l2/reconciler/Reconciler.tla#ChildAgreement
 
 ### B4: Resume is equivalent to uninterrupted evaluation
 
-The sealed batch, including its callback obligations, must equal a fresh
-evaluation of the same admitted prefix and class from the last visible
-tree and current qualified store snapshot. A stale snapshot cannot make
-it into an accepted batch. A restart does not inherit attempt-local reads.
+In the sealed mutation window, `ResumeEquivalent` compares the entire
+ticket, including callback obligations, to a fresh evaluation of the same
+admitted prefix and class from the last visible tree, with both readers
+using the admitted context and current store version. The invariant
+applies to every sealed ticket, including those reached after a yield.
+Discard and a new capture clear attempt-local reads. B11 supplies the
+paired resumed and uninterrupted runtime comparison.
 
 TLA tree/l2/reconciler/Reconciler.tla#ResumeEquivalent
 
@@ -153,9 +172,11 @@ The model abstracts the relevant deadline crossing to a monotone clock
 event during an outstanding expiring-work interval. Weak fairness of
 servicing and strong fairness of the eligible clock event prevent an
 expiring update from time-slicing forever. The temporal check assumes
-finitely many new requests, eventually ready content, and an eventually
-stable store snapshot. Non-expiring work progresses under the additional
-condition that yielding eventually stays disabled. R-075 excludes an
+finitely many new requests, content that is eventually always ready, and
+an eventually stable store snapshot. Idle work additionally requires that
+`Yield` eventually stays disabled. Only the alternate input alphabet can
+exercise a pending idle receipt. Weak fairness applies to the union of
+service actions and strong fairness to the expiry step. R-075 excludes an
 unresolved wakeable. Readiness can change and a blocked render retains the
 previous publication.
 
@@ -191,6 +212,13 @@ acknowledgement without extra effects. Exercise a blocked transition and
 a later wakeup. Pinned grey-box runs also require the expected commit order,
 class split, and final drained root. Release runs use only host and
 public-facing observations, not internal lane or root records.
+
+The driver requires a `NeverAccepted` invariant violation at the end of
+the projected word. Each publication must match the frame, attached names
+and callback list. Layout and passive match their respective log additions.
+The uninterrupted control also compares the publication observations after
+dropping fixture step indices, so matching the endpoint alone would miss
+a different intermediate publication.
 
 TLA tree/l2/reconciler/TraceReconciler.tla#NeverAccepted
 
@@ -238,11 +266,16 @@ INV-HOST and INV-WIRE are out of scope (prose-only).
 keyed-child public contract, plus the two hand-written boundary modules.
 The imports are relative symlinks to their single source. The sampled inputs
 allow overtaking, store version changes between reads, readiness changes,
-key moves, replacements, and deletion effects. The alternate configuration
-also exercises non-expiring work and longer request sequences. Fairness
-checks use an enumerated finite environment, not a constraint cutting off
-reachable successor steps. `ReconcilerContract.tla` is independent of every
-implementation module.
+key moves, replacements, and deletion effects. The primary explorer offers
+two request samples (sync and transition), up to two total submissions
+and two combined store/readiness changes, with
+versions 0 and 1. The alternate adds idle, permits three submissions and
+one combined change, and uses versions 0 through 2. These limits guard the
+environment branches of `Next`. Service steps use their own guards
+independent of those counters. The public explorer separately enumerates two examples with at
+most one request, or three examples with at most two requests in the
+alternate. Its sample publication happens at most once per behavior.
+`ReconcilerContract.tla` is independent of every implementation module.
 
 ## Rulings
 
@@ -259,6 +292,10 @@ filing is needed.
    explorer at two sizes and the independent zero-budget caller.
 4. Check all seven applicable invariant groups in both configurations,
    named mutants, and seeded random simulation of the larger fixture.
+   The stale-store mutant targets seal-time equivalence with a store
+   change between reads. The alternate offer-count mutant targets
+   availability of a third offer, and the acknowledgement-order mutant
+   targets servicing a later sync request before earlier deferred work.
 5. Inspect the contract-only imports and replay the mixed React fixtures in
    the full strict gate. The checked modules and conformance rows are
    verification evidence, not an exit verdict.
