@@ -348,10 +348,26 @@ close and error retention controls unconditional in alt. They violate
 `EndIsSilent` and `DiscardIsFinal`. The third ends before every needed
 terminal is ready and violates `OnlyLocalTerminal`.
 
+Run the current standalone model checker from the current repository checkout:
+
 ```sh
 pnpm flight ordered-terminal -- "$report_dir"
+```
+
+Run each `pin` replay below in a repository checkout at `9e739783` with
+its locked dependencies and React artifacts stamped at
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Both the terminal and byte-stream
+harnesses check that historical pin against `react.sha`, `built.sha`,
+`flight.sha` and the React source checkout.
+
+```sh
 NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-ordered-terminal.mjs pin
+```
+
+Run the public release replay with the locked 19.3.1 packages:
+
+```sh
 NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs release
 NODE_ENV=production pnpm exec node harness/flight-ordered-terminal.mjs release
 ```
@@ -367,14 +383,24 @@ both consumed and unread items. Each report records bundle hashes. The delayed r
 tail scheduling argument is source/model evidence, not claimed as runtime
 coverage from these naturally ordered fixtures.
 
-For byte-stream verification, use the separate driver and run the
-harness in the same four target/mode combinations (pin and 19.3.1
-release, development and production).
+For byte-stream verification, run the separate model checker from the
+current repository checkout:
 
 ```sh
 pnpm flight byte-stream -- "$byte_report_dir"
+```
+
+Use the same historical checkout and stamped artifacts for the pinned
+byte-stream replay:
+
+```sh
 NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs pin
+```
+
+Use the locked 19.3.1 packages for the public byte-stream replay:
+
+```sh
 NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs release
 NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs release
 ```

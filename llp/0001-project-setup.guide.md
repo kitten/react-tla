@@ -76,7 +76,10 @@ Run `pnpm check --help` to list suites and model options. The unqualified
 `pnpm check --only UpdateQueue`.
 
 The gate checks API coverage, strict conformance, and report drift.
-Read its `unexpected`, `unused` and `drift` fields for failure details.
+Inspect the `checks` entries for allowed `FAIL` rows even when the gate
+exits successfully. The `unexpected`, `unused` and `drift` fields explain
+gate failures. [LLP 0004 B3](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+defines the report policy.
 Use `pnpm check conformance` to run the replay with raw reports and its
 own source, mode, and host selection. Unexpected failures, including
 failed required handshakes, mounts, and observations, return a nonzero

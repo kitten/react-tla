@@ -188,9 +188,13 @@ varies all four dimensions.
 
 ## Rulings
 
-Q62 allows no qualified pass or push. The [decision index](../docs/decisions.md)
-records the counted failures. This is not a Q60 cutoff or round-wide convergence
-claim. LLP 0121 separately treats one late debug reservation at main exhaustion.
+This evidence supplies no Q62 qualified pass, Q60 cutoff or round-wide
+convergence claim. [Q70](../docs/decisions.md#q70-plan-9-landing) records the
+accepted Round 3 landing at the checked bounds and its counted failures.
+[Q71](../docs/decisions.md#q71-push-completed-work-in-the-private-repository)
+allows pushing completed work and fast-forwarding main on this private
+repository. LLP 0121 separately treats one late debug reservation at main
+exhaustion.
 
 ## Verification and completion
 
