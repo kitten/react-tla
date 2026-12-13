@@ -12,7 +12,7 @@ The eager transition probe is off and the host does not expose
 
 ## Reproduction
 
-From this repository after `pnpm build:react`, the witness is:
+From this repository after `pnpm build react`, the witness is:
 
 ```sh
 NODE_ENV=development node tree/l0/root-schedule/drive.mjs gesture \

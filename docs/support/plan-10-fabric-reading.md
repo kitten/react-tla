@@ -42,7 +42,7 @@ renumbering any earlier entry.
 ## Run the pinned replay
 
 Build React at `react.sha` using the existing React build setup and run
-`sh scripts/build-fabric.sh`. In a disposable React Native checkout
+`pnpm build fabric`. In a disposable React Native checkout
 under the temporary directory, use the pin in `react-native.sha`, install
 the upstream source dependencies, and build Fantom's OSS tester with
 `corepack yarn workspace @react-native/fantom build`. Use an available

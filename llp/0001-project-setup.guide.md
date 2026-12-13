@@ -24,13 +24,18 @@ side effects in this workspace, the React checkout or temporary directories.
 
 ## Build React
 
-Run `pnpm build:react` with Corepack and Java available. The script fetches
+Run `pnpm build react` with Corepack and Java available. The script fetches
 the commit in [react.sha](../react.sha) under `.react/source`, applies the
 [profiling flag patch](../patches/0001-enable-scheduling-profiler.patch),
 and builds the targeted Node bundles for React, the reconciler and
 constants, and the scheduler and its mock. It also builds the pinned test
-renderer and DOM client with host-call probes for LLPs 0072 and 0073. It prints the Rollup time.
+renderer, DOM client, and Fizz with probes. A full React build clears
+the Flight and Fabric stamps because Rollup removes their old output.
 Corepack runs React's own Yarn 1 only inside that checkout.
+
+Use `pnpm build <target>` to rebuild `test-renderer`, `dom`, `fizz`,
+`flight`, or `fabric` against an existing pinned React build.
+`pnpm flight build` selects the same Flight target.
 
 React's Closure plugin treats any Java stderr as a failure. On macOS the
 script filters the preference-plist sandbox diagnostics emitted by the JVM
@@ -54,7 +59,7 @@ Run from a fresh local clone:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build:react
+pnpm build react
 pnpm generate:trace-types
 pnpm check:llp-refs
 pnpm check:pairing

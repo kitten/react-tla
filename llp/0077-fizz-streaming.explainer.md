@@ -189,7 +189,7 @@ observations compare the three boundary writers with the actual bytes.
 The release observations use the public Node APIs only. The grade does
 not depend on the unused client host mode. Reproduce replay controls with
 `node tree/l4/fizz/self-test.mjs`. To include the planted build, pass an
-existing output directory to `sh scripts/build-fizz.sh`, then pass that
+existing output directory to `pnpm build fizz`, then pass that
 same directory to the self-test.
 
 The later server/client pairing must account for how stream output changes

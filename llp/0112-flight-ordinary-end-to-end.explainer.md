@@ -296,7 +296,7 @@ a producer execution.
 **Configuration and host cut.** The Q54 script selects pinned local
 webpack Node server/client CJS artifacts, verifies the built, DOM and
 Flight pin stamps and records the loaded hashes. At the archive commit,
-`scripts/flight/build.sh` uses experimental `NODE_PROD`. The pinned
+`pnpm build flight` uses experimental `NODE_PROD`. The pinned
 Rollup replacements give production, non-profiling and experimental,
 so `enableFlightLedgers = __EXPERIMENTAL__` is **on**. The local feature
 patch disables component performance tracks, not ledgers.

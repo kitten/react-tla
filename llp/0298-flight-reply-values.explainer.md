@@ -65,7 +65,7 @@ this delivery schedule.
   and loaded bundle paths. It emits bundle hashes and completed values.
 - [Round 4 evidence](../docs/support/flight-actions-round-4.md) defines
   the client-reply observation. The
-  [artifact build recipe](../scripts/flight/build.sh) identifies the
+  [artifact build recipe](../scripts/build/flight.sh) identifies the
   existing pinned tracing patches in the separate Flight render and
   client response paths.
 

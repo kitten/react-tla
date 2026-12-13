@@ -180,5 +180,5 @@ after reset and before completion, replaying its full attempt after an
 intervening empty commit, moving boundary completion after delivery, and
 reversing layout and delivery in a public-only row. The same self-test rejects
 the pinned React build with `reject-matching-hydration-text` in both modes.
-Build it with `sh scripts/build-dom.sh reject-matching-hydration-text <absolute-output-directory>`
+Build it with `pnpm build dom reject-matching-hydration-text <absolute-output-directory>`
 and run `pnpm exec node tree/l3/dom/hydration-self-test.mjs <output-directory>`.
