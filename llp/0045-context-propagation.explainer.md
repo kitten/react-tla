@@ -17,7 +17,8 @@ reconciler. LLPs 0018, 0040 and 0041 own the child behaviour.
 
 ## Behaviour
 
-### B1: Capture an update prefix, not a moving end of the queue
+<a id="b1"></a>
+### B1: Capture a fixed update prefix
 
 Dispatch appends a provider and version at the same index as its lane
 receipt entry. The render captures a cut and lane set. Later dispatches
@@ -29,6 +30,7 @@ submission order, not render time.
 TLA tree/l1/context-propagation/ContextPropagation.tla#CapturedPrefix
 TLA tree/l1/context-propagation/ContextPropagation.tla#FrozenPrefix
 
+<a id="b2"></a>
 ### B2: Admit one context snapshot from that selection
 
 The admitted ticket holds the selected provider versions and all consumer
@@ -41,6 +43,7 @@ mutation step.
 TLA tree/l1/context-propagation/ContextPropagation.tla#ContextHandoff
 TLA tree/l1/context-propagation/ContextPropagation.tla#ChildAgreement
 
+<a id="b3"></a>
 ### B3: Publish the entire ticket only in mutation
 
 Capture, abort, admission and layout cannot expose a partial screen.
@@ -48,6 +51,7 @@ Mutation publishes the entire admitted screen in one step.
 
 TLA tree/l1/context-propagation/ContextPropagation.tla#Atomic
 
+<a id="b4"></a>
 ### B4: Consumers of one provider agree within each commit
 
 Compare actual host readings pairwise using nearest provider identities,
@@ -58,6 +62,7 @@ distinct replacements.
 
 TLA tree/l1/context-propagation/ContextPropagation.tla#OneProviderOneVersion
 
+<a id="b5"></a>
 ### B5: Refine a library-facing publication contract
 
 A library may import just `ContextPropagationContract` and supply its own
@@ -66,9 +71,15 @@ versions, provider identity per consumer, and consumer readings. Mount
 establishes the assignment. Each later publication keeps the assignment
 and the provider domain, and reads each assigned provider's version.
 Intervening private work stutters under this projection.
+The contract checks frame consistency and successive commit numbers
+starting from the empty frame at id 0. Queue order, lane priority and
+the derivation of nearest-provider identities come from the producer.
+When library properties depend on these facts, prove them in the client
+composition alongside the frame contract.
 
 TLA tree/l1/context-propagation/ContextPropagation.tla#RefinesPublic
 
+<a id="b6"></a>
 ### B6: Replay the public screen at every observed boundary
 
 Capture renders at the scheduler slice or at a flush, and project the
@@ -121,10 +132,15 @@ the receipts nor the published screen.
 
 ## Model
 
-`ContextPropagation` imports three public contracts only. Its finite
-explorer sets `Versions`, `Topologies` and `MaxOffers` in the configs.
-The offer budget is a TLC state constraint. No explorer bound guards the
-imported actions or the library-facing `Publish` relation. The model
+`ContextPropagation` composes three public child contracts. Both ordinary
+profiles enumerate the foreign and shadow topologies and singleton lane
+captures for sync and deferred work. The primary supplies version 1 and
+keeps at most two offers. The alternate supplies versions 1 and 2 and
+keeps at most three offers. Version 0 is the initial value. The offer
+budget constrains the explored state space. Direct replay calls
+`Offer` with fixture values, even though its template sets `MaxOffers`
+to zero. The library-facing `Publish` takes any consistent frame meeting
+the domain and sequence rules in B5. The model
 abstracts a captured render rather than replaying its entire fiber walk.
 The trace driver observes a real partial render through a Scheduler yield
 after the first consumer read.
@@ -135,12 +151,21 @@ None.
 
 ## Verification and completion
 
-1. Check `ContextRefinement`, `RenderCommit` and `ConcurrentUpdates` against their published contracts.
-2. Check prefix alignment and freezing, context handoff and agreement at mutation.
-3. Check the screen projection against `ContextPropagationContract`.
-4. Check INV-ATOMIC and the L1 provider instance of INV-TEAR on both configurations.
-5. The executable imports are `ContextContract`, `RenderCommitContract`
-   and `ConcurrentUpdatesContract`, with no full child models.
+From the workspace root, run
+`pnpm check --only ContextPropagation --only ContextPropagation.alt`
+for both profiles and their mutants. Strict conformance stages
+`TraceContextPropagation.trace.cfg` with projected host steps and checks
+that a `NeverAccepted` counterexample consumes the full sequence.
+
+The child contracts are `ContextContract`, `RenderCommitContract` and
+`ConcurrentUpdatesContract`. Their refinement checks support the child
+assumptions. At composition level, `CapturedPrefix` and
+`ContextHandoff` inspect the current state. `FrozenPrefix` checks
+successive states with a live capture. `ChildAgreement` checks initial
+context state and compares the publication's projected readings with
+the child's post-state. `Atomic` ties changes of screen to the admitted
+ticket, and `RefinesPublic` checks initialization and publication or
+stutter in the library projection.
 
 The conformance reports name React main
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1 /

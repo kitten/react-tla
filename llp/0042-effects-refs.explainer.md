@@ -48,6 +48,9 @@ Passive callbacks run after layout and see the settled ref value. A
 dependency-stable update has no effect callbacks. The effects leaf's
 local layout list is recorded at mutation, not executed in its entirety
 there. The composition exposes its cleanup and setup in separate windows.
+`EffectReader` checks event-list ordering and separation, and relates
+the effect stage to the commit's outstanding batch. The trace replay
+checks the values actual callbacks read.
 
 TLA tree/l1/effects-refs/EffectsRefs.tla#EffectReader
 
@@ -59,7 +62,10 @@ for changed identity, then layout completion with the new ref (or a
 clear ref for deletion). Before-mutation, passive work and other
 unobservable steps stutter. Library models can use this identity and
 window protocol without importing a render machine or effect slots.
-The protocol makes no progress guarantee for an unfinished commit.
+`RefinesPublic` checks projected transitions. Initialization follows
+from the child initial states. The settled public window marks layout
+completion and can coexist with an owed passive batch. A client that
+models an observation after passive work needs a separate drain premise.
 
 TLA tree/l1/effects-refs/EffectsRefs.tla#RefinesPublic
 
@@ -108,18 +114,28 @@ node starts from a completed target and has no render offer or claim.
 
 `EffectsRefs.tla` instantiates only the Effects, Refs and CommitPhase
 public contracts as children. `EffectsRefsContract.tla` is the public
-projection. Commit Begin takes caller-selected dependencies and does
-not consult the exploration bounds. The alternate uses a different
-identity set, dependency range, and commit budget, with a zero
-CommitPhase explorer tree bound. The replay also uses zero dependency
-and commit bounds while supplying nonzero dependencies and several
-commits directly.
+projection. The composition arranges one layout and one passive effect
+with the same caller-supplied dependency. The primary explorer chooses
+among identities `a` and `b` and dependencies 0 and 1, with a state
+constraint of three commits. The alternate chooses among `x`, `y`
+and `z` and dependencies 0 through 2, with a limit of four commits.
+Both explore the two host ref modes and deletion.
+The composition passes an empty or singleton target to the child
+`Begin` directly, so the alternate works with a zero CommitPhase
+explorer tree bound. The replay likewise supplies dependencies and
+commit steps directly with zero dependency and commit exploration bounds.
 
 ## Rulings
 
 None added.
 
 ## Verification and completion
+
+From the workspace root, run
+`pnpm check --only EffectsRefs --only EffectsRefs.alt`
+for both profiles and their mutants. Strict conformance stages
+`TraceEffectsRefs.trace.cfg` with the projected observations. Its
+`NeverAccepted` counterexample witnesses consumption of every step.
 
 1. Run the existing EffectsRefinement, RefsRefinement and
    CommitPhaseRefinement configs without changing the children.
