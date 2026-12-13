@@ -232,9 +232,13 @@ The children and their refinement evidence are [LLP 0040](0040-render-commit-cyc
 [LLP 0045](0045-context-propagation.explainer.md) (context),
 [LLP 0046](0046-lanes-scheduler-work-loop.explainer.md) (progress),
 and [LLP 0025](0025-child-reconcile.explainer.md) (keyed children).
-The handoffs are DERIVED from these rules. The joint observations are
-against pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1,
-reconciler 0.34.0, Scheduler 0.28.0, in both build and host modes.
+The handoffs are DERIVED from these rules. The original joint observations
+used `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
+[development](../conformance/reports/grey-box-bd1b10d8245d-development.json)
+and [production](../conformance/reports/grey-box-bd1b10d8245d-production.json)
+reports at `bd1b10d8245d` also record the joint fixtures. Both main
+revisions and React 19.3.1 with reconciler 0.34.0 and Scheduler 0.28.0
+have rows in both build and host modes.
 
 ## Boundary contract
 

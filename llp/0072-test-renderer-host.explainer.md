@@ -66,14 +66,12 @@ TLA tree/l3/test/TestHostCaller.tla#CallerIndependent
 ### B5: A replay must match the complete observed call sequence
 
 A replay accepts only a nonempty sequence that includes a reset and
-ends with the window closed. After every call, compare the exact
-ordered roots, identities, kind, label, payload, visibility, and
-ordered child edges, including unpublished construction records and
-retired records. The replay compares the set of known identities and each
-listed record. A repeated identity with the same record can satisfy those
-comparisons. For a complete matching witness the checker
-must refute `NeverAccepted`; a corrupted or incomplete sequence must
-not refute it.
+ends with the window closed. After every call it compares the ordered
+roots, the set of known identities, and each listed record's kind, label,
+payload, visibility, and ordered child edges. The set includes unpublished
+construction and retired records. A repeated identity with the same
+record can satisfy these comparisons. Refuting `NeverAccepted` witnesses
+that the supplied word meets those checks through the closing window.
 
 TLA tree/l3/test/TraceTestHost.tla#NeverAccepted
 

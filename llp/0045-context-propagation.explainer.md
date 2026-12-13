@@ -167,10 +167,13 @@ the child's post-state. `Atomic` ties changes of screen to the admitted
 ticket, and `RefinesPublic` checks initialization and publication or
 stutter in the library projection.
 
-The conformance reports name React main
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1 /
-react-reconciler 0.34.0 / scheduler 0.28.0. Both run development and
-production on mutation and persistence hosts. The fixtures distinguish
+The archived conformance reports name React main
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
+[development](../conformance/reports/grey-box-bd1b10d8245d-development.json)
+and [production](../conformance/reports/grey-box-bd1b10d8245d-production.json)
+reports at `bd1b10d8245d` also record these fixtures. Both main revisions
+and React 19.3.1 with react-reconciler 0.34.0 and scheduler 0.28.0 have
+rows in both build modes on mutation and persistence hosts. The fixtures distinguish
 resumption, same-provider rebase, an unrelated inner provider, and a
 shadowing inner provider. The named mutants cover lost payloads, a moving
 cut, stale admission, a stale context publication, early host publication,

@@ -89,9 +89,13 @@ TLA tree/l1/effects-refs/TraceEffectsRefs.tla#NeverAccepted
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:902@f732f2ad70f3` (object ref clear).
 - `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f2ad70f3` (layout cleanup).
 - `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:264@f732f2ad70f3` (stored cleanup).
-- DERIVED replays against React main `f732f2ad70f3334c7631b4cf7da413b0471521ea`
-  and React 19.3.1 / react-reconciler 0.34.0 / scheduler 0.28.0, development
-  and production, mutation and persistence.
+- The original DERIVED replays used React main
+  `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The committed reports
+  also record the fixtures on [React main development](../conformance/reports/grey-box-bd1b10d8245d-development.json)
+  and [React main production](../conformance/reports/grey-box-bd1b10d8245d-production.json)
+  at `bd1b10d8245d`. Both main revisions and React 19.3.1 with
+  react-reconciler 0.34.0 and scheduler 0.28.0 have rows for both build
+  and host modes.
 
 ## Boundary contract
 
