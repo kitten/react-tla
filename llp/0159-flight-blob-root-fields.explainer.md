@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** webpack Node main production transport and client (Q18)
 
 ## Intent and status
 
@@ -18,8 +18,13 @@ outcomes as open, with a Blob token in the induction of
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) B8 as
 the first missing premise.
 
-This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
-a narrow class: a fresh unshared benign public Blob held directly by a
+The source citations and original evidence use React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current replay commands
+use the revision in [react.sha](../react.sha),
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` at this audit.
+
+The historical source argument describes a narrow class: a fresh
+unshared benign public Blob held directly by a
 root field, and one that is the whole result of an unshared native
 Promise held directly by a root field, beside the iterator fields of
 the mixed root. B2 traces the server work. B3 separates the dependency
@@ -52,6 +57,8 @@ trees. B23 adds `NaN` and the infinities as Map keys and Set members.
 Negative zero is never a key or a member of a native Map or Set. B24
 adds BigInt values at the value positions, and B25 adds BigInt Map
 keys and Set members. B26 adds fresh valid Dates at value positions.
+B27 compares invalid Date slots under the stated host premise, and
+B28 compares shared valid Dates by slot value.
 B29 admits a record or array at several positions of the trees of B19
 when all of its positions have one holder. B30 admits one with its
 first home in the root row and its other positions in Promise rows.
@@ -118,9 +125,11 @@ of its B13. Let `MR` be the base input with these additions:
    with the new fields as part of the ordinary part.
 4. **Host reads.** The reader premise of LLP 0158 B1 item 5 holds for
    every `β`, with view identities disjoint across all Blobs of the
-   input, the new ones and those of iterator outcomes. No read
-   completion time, number of windows or order between the reads of
-   different Blobs follows from the source, and none is assumed.
+   input, the new ones and those of iterator outcomes. Each successful
+   finite read list has fresh `Uint8Array` windows whose bytes stay stable
+   until output takes them. Their concatenation and the normalized type
+   must agree with the Blob used in the comparison. Window counts and
+   timing may vary within these premises. B8 states the service assumptions.
 5. **Bounds.** For each `β` with `mβ` windows, `1 + mβ ≤ 2^32 - 1`.
    The ID bound of B5 and the length bounds of LLP 0128 B3 hold.
 6. **Ledger flag.** The premise of no authored ledger use is the
@@ -225,11 +234,12 @@ these constraints:
   read step. A Blob retry runs in a batch, never in the root job, an
   iterator job or the retry of `q` that made it.
 
-The input block of `β` can come before or after any block of any
-handle, any other Promise retry block, any other input block, and any
-`C`. Two Blob retries can share one batch, also with Promise retries,
-and then run in ping order. This LLP does not claim that every order
-that satisfies O1–O4 is realizable. The proposed extension uses only O1–O4 as its ordering premises.
+After its holder, a Blob input block can race with independent handle
+outcomes and C, independent Promise retries and independent Blob input
+blocks. Two Blob retries can share one batch, also with Promise retries,
+and then run in ping order. The candidate order includes the producer
+and holder edges in addition to the O1–O4 constraints. Realizability
+of every word consistent with those constraints remains open.
 
 ### B4: Isolation
 
@@ -337,8 +347,9 @@ results of the base class.
 
 ### B6: Client routing, rank composition and the late root grant
 
-Prose-only. All IDs are distinct (B5), so no new row has the ID of a
-handle. The rows of an input block route by ID to the response chunks
+Prose-only. Fresh reservations are distinct (B5). The start, item and
+terminal rows of an iterator reuse its handle ID. The rows of a new
+input block route by their reserved IDs to the response chunks
 (LLP 0158 B6). The proposed controller transfer uses the base-input rows at
 that controller.
 
@@ -440,7 +451,10 @@ as for the root. If it is missing, chunk `q` is blocked with one
 dependency, and the row at `b` completes it and wakes the listeners in
 its dispatch, at a step boundary of every controller. This is the
 release of a Blob that is the whole value of a chunk (LLP 0128 B4). The
-root does not wait for it.
+root does not wait for it. When row `q` and its Blob model have both
+arrived before the program subscribes, the result is available to
+initialize on demand. Receipt alone does not imply that the chunk has
+been parsed, a Blob has been allocated for this use, or a listener has run.
 
 ### B7: Outcomes, identity and completed agreement
 
@@ -449,7 +463,7 @@ one holder, so each new Blob is made once. The model at `b` is read
 only through that marker. The handles have the outcomes of the base
 class, and the ordinary part the observation of LLP 0156 B10.
 
-The certified observation is that of the base class, with these
+The proposed observation is that of the base class, with these
 additions. For a direct field `f`, the decoded root has `f` as an own
 field, and its value is a native Blob with the fixed bytes and
 normalized type of `β`. For a Promise-result field, the value at `f`
@@ -1890,11 +1904,10 @@ No model run checks `MRP`.
 
 ### B18: Obligations for further nesting
 
-Prose-only. This section states no grammar and admits no input. It
-lists the separate obligations that a argument for deeper or arbitrary
-nesting must discharge. B19 discharges each of them for the fresh
-trees of its grammar. Outside that grammar each stays open with its
-first missing premise in B10, B12–B14, B17 and B19.
+Prose-only. An argument for deeper nesting must discharge the following
+obligations. B19 gives the candidate cases for its fresh-tree grammar.
+B10, B12–B14, B17 and B19 identify the first missing premises for
+extensions beyond that grammar.
 
 - **N1: Outline sites.** For each new site of an outline, such as a
   collection in a list, in a handle outcome or in a Promise below a
@@ -1964,6 +1977,8 @@ a Map or a Set is **empty**. A tree need not hold a Blob. Let `MRF` be
    the value `W` of the grammar, a short scalar or a node, and `W` is
    not a Promise. This is a premise of the class. This LLP cites no
    source for the assimilation of a thenable by a native Promise.
+   The induction takes the eventual `W` as input and uses B8 for
+   fulfillment and retry. It gives no bound on when `W` is available.
 5. **Leaves.** Each Blob satisfies B1 items 2, 4 and 5. Each short
    scalar is an ordinary leaf of LLP 0107, with no taint registration
    (LLP 0107 boundary contract). On the server, `Object.prototype` and
@@ -5061,8 +5076,9 @@ same-row alias of LLP 0161 B11 whose path ends at that slot. The
 completion of the parse of `H` writes the collection into each alias
 slot, before `H` is `INITIALIZED`.
 
-**Byte cuts.** Every byte partition of the word is admitted. A model
-row is parsed only when it is complete (LLP 0100), and the row at `L`
+**Byte cuts.** The proposed transfer quantifies over every byte
+partition of the word. A model row is parsed only when it is complete
+(LLP 0100), and the row at `L`
 precedes the row of `H`, so at each parse of `H` the row at `L` is
 complete. Item 2 is a fact of the input, not of the schedule. The proposed readiness transfer requires the list of `Y` to be
 ready at the parse of `H` across those byte partitions, batches and
@@ -5291,8 +5307,9 @@ fields of the first-home shells of the value of chunk 0 and returns
 at `q` that is the reference alone completes in its parse with `Y′`
 as the value of `q`.
 
-**Byte cuts.** Every byte partition of the word is admitted. A model
-row is parsed only when it is complete (LLP 0100). The row at `L`
+**Byte cuts.** The proposed transfer quantifies over every byte
+partition of the word. A model row is parsed only when it is complete
+(LLP 0100). The row at `L`
 precedes row 0, and row 0 precedes each row at `q`. Item 4 is a fact
 of the input, not of the schedule. The proposed framing transfer requires the list of `Y` to be ready at the parse of row 0 and chunk 0 to be `INITIALIZED` before parsing a row at `q`. General transfer across byte cuts, batches and read orders remains open.
 
@@ -6304,19 +6321,24 @@ No model run checks `MRAMQXD`.
 ### B37: Check the root-Blob grant with a finite successful iterator program
 
 [LLP 0271](0271-flight-blob-render.explainer.md) checks the bounded
-Composition and Q61 cell under R-095 at these profiles.
+Composition and Q61 cell under R-095 for separate positional renderer
+programs with serviced later submission, using these two Blob authors.
 
 Add one direct Blob field and one exact native Promise-of-Blob field to
 the one-`X` base `MX1` of LLP 0157 B12. Use one reader, non-reentrant
 program steps, inline record items without definitions, and an absent
 return payload. Check (one item, two positive reads per Blob) and (two
 items, one positive read per Blob), followed in each Blob by a done read.
-Each program may stop at any call/attachment prefix for safety. Under
-service it owes calls through the terminal and two extras and a
-fulfillment attachment on each result. Attachments mean initialization,
-not callback delivery. The root is subscribed eagerly in this profile.
-The Promise result is tracked by availability of its two rows. It does
-not postpone the root grant.
+`FlightRootBlobOwed.cfg` selects one item and two windows.
+`FlightRootBlobOwed.alt.cfg` selects two items and one window. The
+reachable finite prefixes permit demand and attachment to stop at any
+cut. `Fair` additionally owes four or five calls respectively, through
+the terminal and two extras. Buffered results need an attachment if
+they would otherwise remain recipes. A fast surplus result is already
+settled and has no `Attach` transition. The controller records
+initialization and reservation, with no callback log. Root subscription
+is eager. `ResultReady` means receipt of the Promise holder and its
+Blob owner. There is no Promise-result subscription state in this model.
 
 - TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#HolderSafety checks
   close after all writers, FIFO receipt of Blob definitions before the
@@ -6331,17 +6353,21 @@ not postpone the root grant.
   of the reused LLP 0155 client. Only item and C rows write its cells.
   The last root dependency grants entry but does not overwrite a cell.
 - TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#OwedCompletion checks
-  joint completion under weak fairness of sender, flush, receipt, EOF,
-  close loop, wake ending, and owed program steps. The response has
+  joint completion under weak fairness of root creation, iterator
+  production, fulfillment and retry, reads and retry per Blob, flush,
+  writable close, receipt and EOF, close loop, wake ending, demand and
+  attachment per eligible site. The response has
   closed and drained, the root and Promise result are ready, and every
   owed ordinal is initialized, including surplus.
 - TLA tree/l4/flight-wire/FlightRootBlobOwed.tla#ExcludeWitness is a
-  reachability control. Its mutants require a completed run with one
-  listener-reserved surplus and one post-loop fast surplus, receipt of C
-  before root grant, and terminal settlement while the Promise-result
-  Blob is still unavailable.
+  reachability control. Each variant forbids one reachable state. Call
+  and attach one extra before C, let the close loop initialize it, then
+  take the fast extra and drain to reach `mixed`. Receive through C
+  before the direct block to reach `late`. Receive the direct block
+  and C, then call and initialize the terminal ordinal before the
+  result block to reach `promise`.
 
-This is a meaningful finite bound, not a Q60 reduction. B2–B9 supply
+This finite bound has no Q60 reduction. B2–B9 motivate
 the abstraction from pin jobs, pending tasks and receipt to the row
 model. The public Node API replays sample that link with actual pinned
 production bytes and native Blob payloads. They do not establish its
@@ -6350,7 +6376,10 @@ See [the checked profiles and replay record](../docs/support/flight-root-blob-ow
 
 ### B38: Deliver callbacks at the second yield of the bounded root
 
-Use just the two-item, one-window-per-Blob author of B37. Eagerly
+Use just the two-item, one-window-per-Blob author of B37. Both configs
+use `Profile = "root-blob-two"` and `Focus = 2`. The primary checks
+invariants on `BlobSpec`. The alternate checks `BlobCompleted` on
+`BlobFair`. Eagerly
 subscribe to the root. The single reader calls twice and retains the
 second cell. Attach callbacks to that cell only. Observe the first
 result separately, after the callback program. Direct registrations
@@ -6371,47 +6400,72 @@ registrations or re-entry are varied.
   The FIFO direct wake delivers the selected result in registration
   order.
 - TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobOrder checks
-  callback uniqueness, synchronous nested attachment, and the native
-  reaction only after assimilation has been granted. The wake runs synchronously, so a native job
-  cannot interleave with its nested callbacks.
+  callback uniqueness by registration, synchronous nested attachment,
+  and reaction only after the assimilation registration is granted.
+  The wake runs atomically with its nested callbacks. Native jobs can
+  run between separate registration steps.
 - TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobCompleted
   checks that normal EOF and all owed program steps and deliveries
-  complete under weak fairness.
+  complete under weak fairness of a receive from the finite outstanding
+  rows, EOF, demand, each of the three direct registrations, native
+  subscription, assimilation and reaction.
 - TLA tree/l4/flight-wire/FlightRootBlobCallbacks.tla#BlobWitness
   exercises root still blocked after C and the result Blob, pending
   listeners after the first item, a reaction before the result Blob,
-  an unlistened recipe, a post-EOF reaction before direct attachments,
-  and a reaction between early and late direct registrations.
+  an unlistened recipe, a post-EOF reaction that is the first callback
+  event, and a reaction between early and late direct registrations.
+  For the pending witness, receive Y1, grant root, issue twice and
+  register first, marker, second and assimilation before Y2. For the
+  recipe witness, issue the second call with Y2 received and no selected
+  registration before C. To witness the split, let Y2 release the first
+  direct registration and the assimilation, run the reaction, then
+  add the marker and second direct registration. The Promise-result
+  owner can be postponed through the reaction. For the blocked-root
+  witness both C and that owner arrive while the direct model is still
+  missing, and for the late witness all rows precede EOF and the reaction.
 
 The check begins at logical-row receipt and reuses the B37 writer
 ordering and the LLP 0126 B13 callback driver. Public pinned replay
 checks actual result and Blob identity and contents before any trace
 projection. See [the bounded check and replay evidence](../docs/support/flight-root-blob-callback-evidence.md).
-This is a candidate for the attachment/callback cell only.
+
 ### B39: Check the word, publication blocks and byte slices for B37
 
-Keep only the two exact B37 positive owned-buffer profiles. The root
+Keep only the two exact B37 positive owned-buffer profiles. Each Blob
+has four fixed bytes and a short inline type. The one-item config uses
+two two-byte windows, and the alternate uses one four-byte window.
+The fixture gives each window its own storage and the receiver gets
+fresh contiguous slices. The root
 job publishes the iterator start and row 0. The Promise retry publishes
 its marker before its Blob block. Each Blob retry publishes adjacent
 Uint8Array definitions in read order followed by its Blob model. The
 iterator publishes inline records in order and then the payload-free
 C. The direct Blob model grants the eagerly subscribed root. The
-Promise-result Blob model makes its result ready independently of that
-grant. Neither binary definition nor partial owner row releases a holder.
+Promise-result Blob model makes its rows available independently of that
+grant. The replay can observe its fulfillment only after obtaining the
+handle from the root and subscribing. A holder release requires a complete
+owner model row.
 
 - TLA tree/l4/flight-wire/FlightRootBlobSlices.tla#Publication checks
   job dependencies, adjacent definition blocks, distinct non-iterator
   IDs, and monotone FIFO availability and receipt through the full word.
+  The constraints give 30 normalized words for one item and 60 for two.
 - TLA tree/l4/flight-wire/FlightRootBlobSlices.tla#SlicePrefix checks
   independent framing, dispatch at complete rows, retained binary
   length and remaining payload, and the two distinct readiness cuts.
   Atoms preserve the framing landmarks, every positive binary byte,
-  and the first and last byte of each model body. Ending a slice
-  retains parser state. Continuing the slice can dispatch more rows.
+  and the first and last byte of each model body. An interior model
+  body run is one length-bearing atom. Ending a slice retains parser
+  state. Continuing the slice can dispatch more rows. Publication and
+  availability advance between slices.
 - TLA tree/l4/flight-wire/FlightRootBlobSlices.tla#ExcludeSliceWitness
-  checks that the length-digit and interior binary cuts, coalesced
-  dispatch, C before root grant, both owner-readiness orders, and full
-  receipt through EOF are reachable.
+  supplies expected counterexamples to separate exclusions. Cut after
+  a positive length digit or inside its payload with bytes remaining,
+  or make two rows available before consuming both in one slice.
+  Publish and consume the iterator through C before the direct block,
+  or deliver either owner block ahead of the other. After full receipt,
+  cut the final slice and take `Finish` for the EOF witness. `Spec`
+  allows prefixes and stuttering and has no progress obligation.
 
 B2–B6 supply the job and holder rules. The server pairs the binary
 header and payload in the regular queue
@@ -6436,10 +6490,13 @@ of B14, `MRP` of B17, `MRF` of B19, `MRL` of B20, `MRU` of B21,
 `MRMX` of B32, `MRAD` of B33, `MRAMX` of B34, `MRAMXD` of B35 and
 `MRAMQXD` of B36, in the pinned
 build with the ledger flag on and no authored ledger use, and in the
-ledger-off profile of LLP 0134. Every container, collection and Promise of the class is fresh and is not a
-Proxy, every array has no own property other than its indices and
-`length`, every Promise is an exact native Promise, and every Promise
-fulfills. Its proposed comparison uses the observation of B7, with the additions of B12 for nested paths, of B13 for
+ledger-off profile of LLP 0134. The fresh-tree cases use disjoint,
+single-occurrence nodes. B28–B36 relax occurrence only for their stated
+kinds of sharing, under their holder, first-home and readiness
+premises. Containers, collections and Promises are non-proxy objects
+of the stated realm. Every array has only its own dense indices and
+`length`. Each Promise is exact and native and fulfills with an
+admitted result. The proposed comparison uses the observation of B7, with the additions of B12 for nested paths, of B13 for
 collections, of B14 for collections at the end of paths, of B17 for a
 collection as a whole Promise result, of B19 for fresh trees and of
 B20 for long texts, of B21 for `undefined`, of B22 for the special
@@ -6704,7 +6761,13 @@ subscription. For a nonzero count, the proposed release is in the dispatch of th
 removes its last dependency, a row at some `b` or, for the root, a late
 writer of the base input. The proposed grouping assigns one dependency group to each holder row and list at arbitrary depth. A nested slot waits in the group of
 its holder, and a list or a Promise is an independent chunk with its
-own group. The proposed allocation invariant requires one chunk in its own alias class for each new Blob, container, collection and Promise. At the empty key the proposed release order requires setting the handler value before initializing its chunk, so listeners receive the final value. The proposed long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
+own group. The proposed allocation invariant gives separate chunk IDs
+to Promise tasks, collection lists and Blob owners. Inline record and
+array shells have no chunk ID. The alias partition tracks object identity
+at admitted slots according to the rule for each kind. At the empty key
+the proposed release order requires setting the handler value before
+initializing its chunk, so listeners receive the final value. The proposed
+long-text correspondence requires the pair to precede its holder and stay whole across flush cuts.
 The proposed long-text correspondence requires initialization
 before the holder parse, no added dependency, one ID and two pending
 units per slot. The proposed accounting assigns no reservation or
@@ -6736,8 +6799,19 @@ as one ID or a Set.
 
 ## Model
 
-B1–B36 are prose composition. B37 checks the finite grant and controller.
-B38 checks selected-yield attachments and callbacks separately. B39 checks word and slicing safety at the stated landmarks. The proposed source ordering uses O1–O4 of LLP 0158 B3 and the
+B1–B36 are prose composition. B37 checks the finite grant and controller
+by projecting item and C receipt into `FlightSurplusClient` with an
+absent return writer and no definition references. The root-grant
+dispatch sets only `qroot`. The other Blob and Promise receipts leave
+controller state unchanged. B38 starts the ordinal driver of
+`FlightIteratorCallbacks` at row 0, gates demand on direct owner receipt,
+and attaches to ordinal two only. B39 checks the normalized publisher
+and framing machine at the stated landmarks, with no application steps.
+The models use different state and observation boundaries. A proof that
+one concrete run refines all three needs a shared correspondence across
+their word, receipt, demand and callback events.
+
+The proposed source ordering uses O1–O4 of LLP 0158 B3 and the
 per-handle comparison would use the base classes. No model run checks the full classes `MR`, `MRN`, `MRC`, `MRT`, `MRP`,
 `MRF`, `MRL`, `MRU`, `MRS`, `MRK`, `MRI`, `MRG`, `MRD`, `MRDN`,
 `MRDS`, `MRA`, `MRAX`, `MRM`, `MRMX`, `MRAD`, `MRAMX`, `MRAMXD` or
