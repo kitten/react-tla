@@ -7,6 +7,7 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { captureFlight } from '../../../scripts/flight/command.mjs';
 import { fixture, owedProfiles } from '../../../scripts/flight-mixed-iterator-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
 import { mixedFraming } from './mixed-framing.mjs';
@@ -33,7 +34,6 @@ globalThis.document = dom.window.document;
 const React = load('react');
 const App = positionalRenderer(React);
 const { createRoot } = load('react-dom/client');
-const capture = fileURLToPath(new URL('../../../scripts/check-flight-mixed-owed-source.mjs', import.meta.url));
 const main = mode === 'main-callbacks';
 const mixed = mode !== undefined;
 const modelName = main ? 'FlightServicedMain' : mixed ? 'FlightServicedAlternate' : 'FlightServicedList';
@@ -270,8 +270,7 @@ for (const [name, handles] of Object.entries(owedProfiles)) {
   if (mixed && !name.endsWith(main ? '-main' : '-alt')) continue;
   const { rows, rootLength } = fixture(handles);
   const author = { 'x-alt': 'single', 'X-alt': 'repeat' }[name] ?? name;
-  const bytes = Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
-    capture, artifacts, author], { encoding: 'utf8', timeout: 8000 }), 'base64');
+  const bytes = captureFlight('mixed-owed-source', [artifacts, author]);
   assert.deepEqual(bytes, Buffer.concat(rows.map(row => row.bytes)));
   const label = (name[0] === 'X' ? 'repeat-' : 'single-') + name.slice(2);
   let replayRows = rows;

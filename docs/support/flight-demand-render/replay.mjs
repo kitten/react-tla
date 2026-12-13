@@ -1,7 +1,6 @@
 // Positive authored replays of the LLP 0162 B2 renderer over two demand policies.
 import { longFieldText, positionalRenderer } from './renderer.mjs';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Session } from 'node:inspector/promises';
 import { createRequire } from 'node:module';
@@ -9,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setTimeout } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { captureFlight } from '../../../scripts/flight/command.mjs';
 import { passiveObserver } from '../../../scripts/flight-iterator-passive-observer.mjs';
 import { recordProfiles } from '../../../scripts/flight-record-yield-fixture.mjs';
 import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
@@ -42,20 +41,14 @@ const App = positionalRenderer(React);
 const { createRoot } = load('react-dom/client');
 mkdirSync(report);
 
-function capture(runner, args) {
-  return Buffer.from(execFileSync(process.execPath, ['--conditions=react-server',
-    fileURLToPath(new URL('../../../scripts/' + runner, import.meta.url)),
-    ...args], { encoding: 'utf8', timeout: 8000 }), 'base64');
-}
-
 const longYield = 'é'.repeat(2048);
 const longReturn = 'é'.repeat(1366);
 const inputs = longFields ? Object.entries(profiles).map(([name, terminal]) => ({
   name, yields: ['item'], terminal, surplus: 1,
-  bytes: capture('check-flight-long-fields-return-source.mjs', [artifacts, report, 'capture', name]),
+  bytes: captureFlight('long-fields-return-source', [artifacts, report, 'capture', name]),
 })) : recordYields ? Object.entries(recordProfiles).map(([name, profile]) => ({
   name, yields: profile.items, surplus: 3 - profile.items.length, profile,
-  bytes: capture('check-flight-iterator-callbacks-source.mjs',
+  bytes: captureFlight('iterator-callbacks-source',
     ['--record-yields', artifacts, report, name]),
 })) : [
   ...(returns ? [] : [
@@ -63,11 +56,11 @@ const inputs = longFields ? Object.entries(profiles).map(([name, terminal]) => (
     ['hint-0', ['']], ['hint-1', ['']], ['hint-2', ['']],
   ].filter(([name]) => !joint || !name.startsWith('hint-')).map(([name, yields]) => ({ name, yields, terminal: undefined,
     surplus: name.startsWith('hint-') ? 1 : 2,
-    bytes: capture('check-flight-iterator-callbacks-source.mjs', [artifacts, report, name]) }))),
+    bytes: captureFlight('iterator-callbacks-source', [artifacts, report, name]) }))),
   ...(composition && !returns ? [] : [['scalar', 42], ['record-inline', { leaf: 42 }], ['text', longReturn],
     ...(recordReturns ? [['record-long', { leaf: longReturn }]] : [])]
     .map(([name, terminal]) => ({ name, yields: recordReturns ? [{ leaf: '$' + 'a'.repeat(1365) }] : [longYield, ''], terminal, surplus: 2,
-      bytes: capture('check-flight-owed-returns-source.mjs',
+      bytes: captureFlight('owed-returns-source',
         [artifacts, report, 'unused-in-capture', recordReturns ? 'record-yield' : '--text-yields', name]) }))),
 ];
 

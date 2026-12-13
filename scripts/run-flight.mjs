@@ -1,12 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { constants } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const manifest = JSON.parse(readFileSync(new URL('./flight-cases.json', import.meta.url), 'utf8'));
-const cases = new Map(manifest.cases.map((entry) => [entry.id, entry]));
+import { flightCases, flightCommand } from './flight/command.mjs';
+
 const help = `Usage:
   pnpm flight --list
   pnpm flight --describe <case>
@@ -91,13 +88,13 @@ function run(argv) {
     return argv.length ? 0 : 2;
   }
   if (argv.length === 1 && argv[0] === '--list') {
-    console.log([...cases.keys()].join('\n'));
+    console.log([...flightCases.keys()].join('\n'));
     return 0;
   }
 
   const describing = argv[0] === '--describe';
   const [id, ...options] = describing ? argv.slice(1) : argv;
-  const entry = cases.get(id);
+  const entry = flightCases.get(id);
   if (!entry) throw new Error(`Unknown Flight case ${JSON.stringify(id ?? '')}. Use --list to see case IDs.`);
   if (describing) {
     if (options.length) throw new Error('--describe takes exactly one case ID');
@@ -134,14 +131,8 @@ function run(argv) {
     throw new Error('The pinned native-constructor case requires production mode');
   }
 
-  const script = `scripts/${entry.script}`;
-  const isShell = entry.script.endsWith('.sh');
-  const nodeArgs = caseArgs[0] === 'release' && entry.releaseNodeArgs ? entry.releaseNodeArgs : entry.nodeArgs ?? [];
-  const { status, signal, error } = spawnSync(
-    isShell ? 'sh' : process.execPath,
-    [...(isShell ? [] : nodeArgs), script, ...caseArgs],
-    { cwd: root, env: mode ? { ...process.env, NODE_ENV: mode } : process.env, stdio: 'inherit' },
-  );
+  const { executable, argv: childArgs, cwd, env } = flightCommand(entry, caseArgs, { mode });
+  const { status, signal, error } = spawnSync(executable, childArgs, { cwd, env, stdio: 'inherit' });
   if (error) throw error;
   return status ?? 128 + (constants.signals[signal] ?? 0);
 }
