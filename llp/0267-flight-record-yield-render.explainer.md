@@ -103,10 +103,11 @@ B2–B4, LLP 0162 B1–B8 and B11, and LLP 0254 B1–B3.
 
 - INV-DEMANDRENDERRECORD TLA tree/l4/flight-wire/FlightDemandRender.tla#RecordReadiness
 
-B1 checks that the ready prefix contains the ordered definitions and
-the appropriate writer before a readable yield or a grant. The
-existing LLP 0254 position, stability, commit and fairness properties
-also run on all three profiles.
+B1 checks the order of the authored definition and writer landmarks,
+and that the prefix has reached the writer before a readable yield
+or grant. The definition table is fixed per word. It carries no
+independent decoder state. The existing LLP 0254 position, stability,
+commit and fairness properties also run on all three profiles.
 
 ## Model
 
@@ -134,8 +135,16 @@ does not cover additional words or renderer observations.
 
 ## Verification and completion
 
-Everystate 0.4.7 exhausted 2392/1136, 6134/2285 and 3384/1486
-generated/distinct states, with depths 16, 19 and 17, in table order.
+The primary config selects `hint`, which disables the record-specific
+guard. Run `pnpm flight demand-render` with the lock-matched worktree,
+a new report directory and `--record-yields` to exercise B1.
+At `2aea8b65`, the equivalent command was
+`pnpm exec sh scripts/check-flight-demand-render.sh` with the same
+arguments. Everystate 0.4.7 exhausted 2392/1136, 6134/2285 and
+3384/1486 generated/distinct states, with depths 16, 19 and 17,
+in table order. Those counts describe the original model.
+Use the replay entry point and stamped React artifacts described in
+LLP 0254 for the recorded React pin.
 The [paired replay](../docs/support/flight-demand-render/README.md#record-yield-composition-replay)
 exercised 36 positive runs. Coverage samples React's actual
 registration, settled wake path and later ping or retry. B2 explains the registration projection for the three checked words.

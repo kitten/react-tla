@@ -145,16 +145,22 @@ the parser, controller, registration, and renderer correspondence.
 
 ## Invariants
 
-The checked rules are the callback-log agreement of B1, per-position
-delivery and stability of B2, and commit correspondence and service
-of B3.
+`DispatchTransfer` compares the nonempty regular dispatch groups and
+their flattened prefix only when `Profile = "hint"`. The other words
+use the framing argument of B1. `RegistrationTransfer` checks the
+selected grant if it occurs, `StableDelivery` preserves it and each
+ready token, and `OwedCommit` requires all owed calls, ordinary
+EOF and final commit. It also owes a grant for a waiting
+registration and a reaction for a granted native settle registration.
+Neither registration nor a render attempt that suspends is a
+prerequisite for those final reads.
 
 ## Model
 
 [FlightDemandRender](../tree/l4/flight-wire/FlightDemandRender.tla)
 explores independent demand, submission, dispatch, EOF, and renderer
-jobs. It checks agreement for the erased and re-split logs before
-using their common successor relation. It gets the fixed authored
+jobs. The hinted transition uses the first log for dispatch and the
+invariant requires the second log to agree. It gets the fixed authored
 tokens from the existing demand modules and tracks readiness,
 grant, read and commit as separate transitions. Fairness owes
 neither a speculative registration nor a fallback. The model uses
@@ -173,10 +179,20 @@ profiles, or renderer observations require separate evidence.
 
 [demand-render implementation](../scripts/flight/demand-render.sh)
 takes a lock-matched offline worktree with everystate 0.4.7 and a new
-report directory. With four workers the zero, mixed and hinted runs
-exhausted 747 / 396, 5838 / 2546 and 2132 / 1144 generated / distinct
-states, with depths 13, 19 and 14. The hinted graph is common to all
-three producer gaps at the existing FIFO and client log seam.
+report directory. `pnpm flight demand-render` generates the `zero`,
+`mixed` and `hint` profiles from the primary config, which itself runs
+only `hint`. On the original `008ec584` model,
+`pnpm exec sh scripts/check-flight-demand-render.sh` with those
+arguments exhausted 747 / 396, 5838 / 2546 and 2132 / 1144 generated /
+distinct states, with depths 13, 19 and 14. Later versions track
+submission and reservations in the shared model and have different
+state counts. The hinted graph is common to all three producer gaps
+at the existing FIFO and client log seam.
+
+For the recorded React pin, use the replay entry point in archive
+`9637fccc` with that archive's lockfile and stamped React artifacts.
+The model launcher in that archive is
+`scripts/check-flight-demand-render.sh`.
 
 The [pinned replay](../docs/support/flight-demand-render/README.md#bounded-composition-replay)
 passed 69 positive runs. V8 coverage observes production `use` and

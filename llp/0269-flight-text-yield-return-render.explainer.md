@@ -104,9 +104,10 @@ be read. Actual resolve registration and delivery follow B3. The
 host's service for this one submission extends the invocation point of
 RS item 1 for these profiles. RS item 2 supplies eventual successful
 primary render and commit. The records of the submission cut and
-ordinal order are fixed once submitted. The negative reachability
-control excludes a committed post-EOF submission with one reserved
-extra and one fast extra and must fail.
+ordinal order are fixed once submitted. The positive profiles leave `WitnessMixed` false.
+Enabling it excludes a committed host submission made after EOF
+with exactly the first surplus call reserved. Its expected violation
+witnesses the reserved and fast routes together.
 
 ### B5: Carry the four B18 record-yield programs
 
@@ -141,10 +142,14 @@ LLP 0155 B2–B7, LLP 0160 B2–B4 and LLP 0162 B1–B9, B13 and B16–B18.
 
 ## Invariants
 
-B2 checks the empty item's dispatch landmark, the ordered definition,
-writer and C roles, and the reservations and readiness around close.
-The delivery, stability and final commit properties of LLP 0254 B2–B3
-use the captured positions as their renderer domain.
+`ReturnRoutes` checks the empty-item dispatch landmark for direct-text
+words, selected row tags and IDs at fixed landmarks, the set of reserved
+surplus ordinals and pending status before C. The row sequence is
+authored by the two slice models. Payload resolution and the distinct
+own-value-key forms of the surplus routes are source and replay
+observations. The final reads and commit of LLP 0254 B3 range over the
+captured positions. LLP 0254 B2 tracks ordinal tokens for all calls and
+a selected registration at a captured position.
 
 ## Model
 
@@ -173,11 +178,17 @@ checked cuts.
 ## Verification and completion
 
 [demand-render implementation](../scripts/flight/demand-render.sh)
-runs the finite checks with everystate 0.4.7. Use
+runs the finite checks with everystate 0.4.7. The alternate config
+selects only `scalar`. Use `pnpm flight demand-render` with the
+lock-matched worktree, a new report directory and
 `--text-yield-returns` or `--record-yield-returns` for the two bounds.
 All seven graphs exhausted. Each profile reaches the mixed-route
-post-EOF submission witness. The reordered-submission fault in each
-mode violates `SubmissionOrder`.
+post-EOF submission witness. The reordered-submission fault runs
+on the last profile of each mode (`text` and `b18-text`) and violates
+`SubmissionOrder`. In archive `9637fccc` invoke
+`pnpm exec sh scripts/check-flight-demand-render.sh` with the same
+arguments. For the pinned source runs use the replay from that archive
+with its matched runtime artifacts as in LLP 0254.
 
 The [pinned renderer replay](../docs/support/flight-demand-render/replay.mjs)
 passed 108 direct-text and 72 record-yield cases. The nine policies
