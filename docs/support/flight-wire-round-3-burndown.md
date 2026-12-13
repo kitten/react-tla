@@ -387,7 +387,8 @@ for proofs and remaining uses. The legacy model-checker switch is
 before/after timings as they land. A mismatch is a finding to rule,
 not a reason to revert the default. No coverage count changes.
 
-The [0.0.20 proof evaluation](runner-evaluation-tla-ts-proofs.md) matched
+The historical 0.0.20 proof evaluation, archived in commit
+`61d552ef15b168513c66ada626cb01ae0f646449`, matched
 all 42 proof items from the benchmark baseline, with no speedup for the
 whole script. It checked two live-module cardinality probes. The
 FiniteSets import blocker is gone in this version, but the live root-wake
@@ -399,18 +400,18 @@ The audited `877e645` follow-up makes the live root-wake dependency
 chain loadable in tla-ts 0.0.20 by replacing recursive Perms with onto
 maps. Schedule regression counts match. The checker reproduced 208
 release-split and 110 chain-step proof obligations and seven controls.
-The two proof modules are evaluation evidence, not yet part of
-check:proofs. They cover one run's count update, not K3, the cross-run
+The two evaluation modules were outside the historical project proof
+runner. They covered one run's count update, not K3, the cross-run
 wait relation, pending row counts, larger IDs or the full behavior
 lift. Q62 and coverage totals are unchanged.
 
-The audited `d9a5d05` [retained-wait proofs](runner-evaluation-tla-ts-proofs.md#follow-up-retained-and-removed-waits-of-one-wake)
+The audited `d9a5d05` retained-wait proofs
 check the one-wake count relation and conditional release status using
 tla-ts 0.0.20. The four modules reproduce 1325, 197, 297 and 43 proof
 obligations. The audit reproduced all 14 controls, plus a scratch
 control that shows the proof needs the K3 cut. Agreement at return
 assumes both wakes reach it and does not compare the released values.
-These are evaluation proofs, not part of `check:proofs`.
+These evaluation proofs were outside the historical project proof runner.
 
 Whole-run accounting still needs to derive the kept-list and outside
 count premises at each handoff, handle pending-row closure, and preserve
@@ -456,7 +457,7 @@ reported per-case results. Full model parity remains open alongside
 the named liveness and refinement runtime cases. Q62 is unchanged.
 
 The audited root-accounting candidate `4363ded` is integrated as
-`5ebc3f6`. The [proof record](runner-evaluation-tla-ts-proofs.md#follow-up-root-accounting-over-a-live-h-run)
+`5ebc3f6`. The proof record
 records 985 single-run and 46 two-run obligations, 13 negative controls,
 and unchanged model counts and mutant verdicts after the proof-load
 fix. One-run accounting assumes IDP. The two-run zero direction
@@ -560,7 +561,7 @@ No iterator cell or producer row closes.
 The audited retained-list projection from `4512c9c` derives
 the per-list counts and K3 mismatch criterion in a conditional
 two-run product. The audit reproduced 247 and 1,314 obligations
-and all 15 controls. The [proof record](runner-evaluation-tla-ts-proofs.md#follow-up-retained-list-projection-in-a-conditional-deletion-product)
+and all 15 controls. The proof record
 distinguishes the all-reference, fixed-ID row premise from
 actual run validity. Joint steps still need wire correspondence
 and follower totality. Neither cut reachability nor released-value
@@ -596,7 +597,7 @@ The domain enlargement, product totality and release/completion
 preservation all remain open. No Q62 or coverage change.
 
 After the RootCount rename, the combined scratch rerun of
-`check-idp.mjs` and `root-list-proj.mjs` exited zero for both
+the ID-provenance and retained-list evaluation scripts exited zero for both
 runners. This checks their proof and control sets after the rename,
 not the separately staged RootAccountLink theorem or the temporal
 join.
@@ -615,7 +616,7 @@ larger IDs and Q62 remain open.
 
 The audited kept-wire lemmas from `e4e04a3` derive a matching
 follower read when idle and the current wire projection holds.
-The [audit record](runner-evaluation-tla-ts-proofs.md#follow-up-kept-wire-matching-and-follower-reads)
+The audit record
 records 333, 373 and 457 obligations and separates the weak TLC
 evaluation-error control from proof failures. Caller key/ID
 establishment, follower flush enabledness and the removed-import
@@ -635,13 +636,13 @@ writer, remains separate. No fairness, source transfer or Q62
 closure is claimed.
 
 The audited K4 step lemmas from `0a0ec4d` reproduce 102, 75 and
-167 obligations and all 15 controls. The [K4 record](runner-evaluation-tla-ts-proofs-k4.md)
+167 obligations and all 15 controls. The K4 record
 distinguishes per-step K4W from B12's before-R guarantee. An audit
 probe reaches a drain after R with backpressure on a removed import
 while a kept import remains. The post-R path, driver frame to R,
 and follower flush availability remain open. No coverage closure.
 
-The [release-value evidence](runner-evaluation-tla-ts-proofs-release-value.md)
+The release-value evidence
 reproduces 135, 868 and 219 obligations and 17 controls. The joint
 return lemma preserves retained field values given aligned kept
 slots, renamed keys and the pre-step value relation. The root
@@ -884,7 +885,7 @@ a row. Empty driver kept debt gives empty follower delivery only with
 wire projection, decoder queue alignment and explicit active-row coverage.
 The separate close count premise is still needed for producer queues.
 Neither follower root completion nor Q62 follows. The four audit controls
-are available through `wire-cut.mjs` alongside the two delivery proofs.
+were run alongside the two delivery proofs.
 
 The audited plain composition from `78b0ed2` checks 254 obligations
 and six controls. Plain CSpec projects to the flush-core Spec, and
