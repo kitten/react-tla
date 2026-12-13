@@ -13,16 +13,7 @@ cd "$2"
 
 module=OrderedSequence
 run() {
-  label=$1 cfg=$2 expected=$3 status=0
-  engine_tlc 1 "$label.states" "$cfg" "$module" >"$label.log" 2>&1 || status=$?
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-  else
-    test "$status" != 0
-    rg -q "$expected" "$label.log"
-  fi
-  rg '(^Error:|states generated|No error has been found)' "$label.log"
+  engine_expect_tlc "$1" "$2" "$3" "$module"
 }
 
 run main OrderedSequence.cfg pass

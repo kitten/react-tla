@@ -1,21 +1,3 @@
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { checkModule } from '../../../scripts/checker.mjs';
-
-const folder = dirname(fileURLToPath(import.meta.url));
-
-function summary(output) {
-  const states = output.match(/(\d+) states generated/)?.[1] ??
-    output.match(/(\d+) distinct states/)?.[1] ?? '';
-  return { states, output };
-}
-
-export function checkScheduleModel() {
-  const result = checkModule('TraceRootSchedule.tla', 'TraceRootSchedule.cfg', folder);
-  const accepted = result.status === 0 && result.output.includes('No error has been found');
-  return { accepted, ...summary(result.output) };
-}
-
 function observation(event) {
   return {
     op: event.op,

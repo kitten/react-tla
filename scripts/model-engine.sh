@@ -71,6 +71,21 @@ engine_tlc() {
   esac
 }
 
+# Check a one-worker profile and retain its verdict and log under LABEL.
+# Args: LABEL CONFIG EXPECTED SPEC. EXPECTED is pass or a violation pattern.
+engine_expect_tlc() (
+  label=$1 cfg=$2 expected=$3 module=$4 status=0
+  engine_tlc 1 "$label.states" "$cfg" "$module" >"$label.log" 2>&1 || status=$?
+  if [ "$expected" = pass ]; then
+    test "$status" = 0
+    rg -q 'Model checking completed. No error has been found' "$label.log"
+  else
+    test "$status" != 0
+    rg -q "$expected" "$label.log"
+  fi
+  rg '(^Error:|states generated|No error has been found)' "$label.log"
+)
+
 # The sha256 of the checker that runs: the jar, or the native everystate
 # binary that the launcher selects.
 engine_sha256() {

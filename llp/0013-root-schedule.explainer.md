@@ -624,7 +624,8 @@ observation.
 
 Check `RootSchedule`, `RootScheduleContract` with both configs,
 `RootScheduleRefinement`, and `TraceRootSchedule` from
-`tree/l0/root-schedule`. Run `pnpm check pairing` and
+`tree/l0/root-schedule`. Use `pnpm check --only l0/root-schedule/TraceRootSchedule.cfg`
+for the standalone trace model profile. Run `pnpm check pairing` and
 `pnpm check llp-refs`. Run the leaf's host regressions with
 `pnpm exec vitest run tree/l0/root-schedule/root-schedule.test.mjs`.
 Each behaviour property has a mutant. The sync,
