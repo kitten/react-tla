@@ -468,8 +468,8 @@ additions. For a direct field `f`, the decoded root has `f` as an own
 field, and its value is a native Blob with the fixed bytes and
 normalized type of `β`. For a Promise-result field, the value at `f`
 is a thenable that fulfills with such a Blob. Each new Blob is one
-allocation, in its own class of the alias partition: it is not equal
-to any other value of the observation. The window partition, the
+allocation, in its own class of the alias partition, distinct from the
+allocations for other authored nodes. The window partition, the
 window views and the input array are not observed.
 
 **Proposed completed agreement.** For two completed schedules of an
@@ -4617,8 +4617,13 @@ of `H` and does not descend (3558). So:
 the proposed charge and pending accounting uses `AR` of B19 with
 one charge per node regardless of its number of positions. The rows, their IDs,
 their creators, and the facts P1–P3 of B19 are those of the input of
-`MRF` that has a short string at each later position of `X`. Only the
-text of the row of `H` changes. That row stays a model row with a newline end
+`MRF` that has a short string at each later position of `X`. This
+replacement is a candidate for comparing writer charges. It needs
+distinct placeholders at Set member positions, avoiding the existing
+members under SameValueZero, so the native list keeps its size and
+order. The replacement and actual reference rows also need their own
+length and allocation bounds. With these conditions, only the text of
+the row of `H` changes. That row stays a model row with a newline end
 and no length header, and the string is a JSON string, so it has no
 raw newline. The proposed framing transfer uses the LLP 0100 cases under FIFO
 partitions as in B5. The ID `H` in the string can change between schedules, as
@@ -5411,10 +5416,9 @@ missing obligations). Here it is still at one slot.
 
 **Reduction.** Let `ρ(I)` be the input of `MRD` that has a short
 string at each later position of each shared node of an input `I` of
-`MRAD`, as in B29. Each leaf of `I` is at the same slot in `ρ(I)`. So
-`ρ(I)` satisfies item 6 of B19 and the premises of B20–B26. The argument
-reads each step of `I` as the step of `ρ(I)` at the same slot, plus
-the later visits of B29.
+`MRAD`, under the placeholder and bound conditions of B29. Each leaf
+of `I` is at the same slot in `ρ(I)`. The argument compares the two
+walks at those slots and accounts for the later visits of B29.
 
 **Server: first home and paths.** The walk of `H` visits each slot of
 a node at the first visit of that node only (B29, first home). A leaf
@@ -5665,7 +5669,10 @@ is a model row with a newline end and no length header, and each
 reference is a JSON string with no raw newline, which is the premise for the proposed LLP 0100 framing transfer
 across FIFO partitions. Each row at `L` precedes the row of
 its holder (B19). Row 0 precedes each row at `q` (P2 and induction).
-These orders motivate the proposed requirement that a reference’s target row precede its holder.
+These orders put the root row before a cross-holder path read and the
+list row before its marker. A same-holder reference instead needs the
+intra-row patch order of B29 or B31. Receipt of an earlier row by itself
+does not establish initialization.
 
 **Ledger flag: one deduplicated dirty reference to row 0.** Take the
 unit `uq` of a Promise `q`. The only calls of `recordUnitReference`
@@ -5786,17 +5793,17 @@ each slot with this holder.
 
 **Reduction.** Let `ρ(I)` be the input of `MRD` that has a short string
 at each later position of each shared node of `I`, as in B33 and B34.
-Each leaf of `I` is at the same slot in `ρ(I)`, with the same holder.
-So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
+The proposed reduction preserves each leaf's slot and holder under
+the placeholder and bound conditions of B29.
 
 **Server: first homes and paths.** A leaf step makes no lookup, writes
 no path entry and reads no `modelRoot` (B20–B25). A nested Date is
 converted before the object branch (B26). A whole-result Date misses
 the dedupe map, because the Date is at one position, so no earlier
 visit wrote its entry. Its parent is the empty root, which has no
-entry, so the visit writes no path entry (5059, B26). So the leaf
-steps do not read or write the
-dedupe map, and the first home of each shared node, its path entry and
+entry, so the visit writes no path entry (5059, B26). Thus the leaf
+steps leave the map unchanged, including the unsuccessful lookups
+for a whole-result Date. The first home of each shared node, its path entry and
 its reference are those of B34. The proposed B34 path transfer requires that each
 parent on a path is a first-home record or array, and the last slot
 holds a record, an array or the marker of a ready list. No path goes
@@ -6014,9 +6021,10 @@ when it is read through the row of `p`.
 at each later position of each shared node and each shared Promise of
 an input `I`. Each leaf, each Blob and each Date is at the same slot in
 `ρ(I)`, with the same holder, and each node and Promise is at its first
-home. So `ρ(I)` satisfies item 6 of B19 and the premises of B20–B26.
-The explanation reads each step of `I` as the step of `ρ(I)` at the same
-slot, plus the later visits below.
+home in the proposed reduction. The placeholder and bound conditions
+of B29 apply to later Promise positions too. The explanation compares
+the walks at their corresponding authored slots, with the additional
+later visits below.
 
 **First homes.** The cited source cases motivate the proposed induction on the walk:
 
