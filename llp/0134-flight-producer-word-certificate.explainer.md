@@ -554,16 +554,20 @@ Keep three results apart.
 1. **Checked abstract invariants.** Run the model checks:
 
    ```sh
-   pnpm flight word-certificate -- <new report dir>
+   pnpm flight word-certificate -- "$new_report_dir"
    ```
 
    The script runs the main, alt, zero and single-shot profiles, the
    three witnesses, the two premise controls and one fault control per
    property, with a second `InstallBeforeRead` control for a start row
    after the root. `pnpm check` runs the repository mutants. A pass
-   shows only that the finite abstract profiles satisfy the rules.
-   The model is not a Q60 bound and its traces are not claimed
-   concretely reachable.
+   covers the four finite abstract profiles. `CompletedAgrees` is
+   guarded by full owner observation and service of every configured
+   call. `EventuallyCompletes` reaches that guard under the model's
+   fairness assumptions. `EmptySuccessor` checks a later materializing
+   model row in the closed main word, and `FramingAdmitted` checks
+   abstract ID and length limits. Byte framing and the source claim
+   for each endpoint require the separate argument below.
 2. **Source correspondence.** B8 and B9 with the cited source lines
    and family LLPs. No model run checks this correspondence. Run
    `pnpm check llp-refs` and `pnpm check pairing` on the exact

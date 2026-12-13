@@ -38,9 +38,17 @@ TLA tree/l4/flight-wire/FlightSurrogateCaller.tla#CallerRecovery
 
 ## Model
 
-The fixed nested inputs project code-unit length and the trailing
-code-unit class. The model compares the route and decoded class.
-It covers neither arbitrary malformed sequences nor debug payloads.
+The model projects code-unit length and trailing code-unit class.
+Main lets two observations choose independently among lengths 1
+(short lone unit), 1,025 (long lone unit), 1,026 (paired surrogate)
+and 1,024 (ASCII). The alternate allows one observation of either
+long surrogate case. The caller starts at zero budget with an empty
+exploration case set and can still observe the long lone unit.
+`CallerRecovery` checks enabledness initially and validates the route
+and decoded class after the action. The model abstracts UTF-8 and JSON
+encoding as route and class functions. The public replay compares full
+strings through the encoder and decoder. Arbitrary malformed sequences
+and debug payloads remain outside the checked bound.
 
 ## Rulings
 
@@ -48,6 +56,29 @@ R-157 records the release discrepancy and the checked profiles.
 
 ## Verification and completion
 
-Check both profiles, the zero-budget caller, and the three fault
-controls. Compare the code units through public Flight at the pin and
-on the published release.
+Run the main, alternate and caller profiles and their three fault
+controls:
+
+```sh
+pnpm check --only FlightSurrogate --only l4/flight-wire/FlightSurrogate.alt.cfg --only FlightSurrogateCaller
+```
+
+The profiles exhaust 9, 3 and 2 distinct states, respectively. The
+fault controls reach the long lone text route, loss of the well-formed
+text route, and disabled caller action at zero budget.
+
+With lock-matched dependencies and the stamped `bd1b10d8245d` build at
+`pinned_artifacts` (the local `.react` directory), run the public
+pin/release comparison in both build modes:
+
+```sh
+for mode in development production; do
+  pnpm flight pin-refresh --mode "$mode" -- main "$pinned_artifacts"
+  pnpm flight pin-refresh --mode "$mode" -- release
+done
+```
+
+Both modes on React 19.3.1 use the lossy text route for the long lone
+surrogate, changing the final unit from U+D800 to U+FFFD. Both modes
+at the refreshed pin preserve U+D800 through the JSON route. The
+short lone unit, paired surrogate and ASCII inputs are route controls.
