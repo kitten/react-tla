@@ -58,11 +58,14 @@ TLA tree/l1/concurrent-updates/ConcurrentUpdates.tla#SafeHandoff
 
 ### B4: interruption preserves the result for fixed inputs
 
-A publication matches an uninterrupted fold of the dispatch ledger through
-the same hook read cut with the same included classes and earlier receipts.
-The uninterrupted oracle reads the dispatch ledger rather than the
-drained queue or WIP value. Moving the cut or choosing a different class is
-a different input, not a failure of equivalence.
+At every modeled commit, `ResumeEquivalent` checks the published
+sequence against a fresh fold of the dispatch ledger through the same
+hook-read cut with the same included classes and earlier receipts.
+The oracle reads the dispatch ledger independently of the drained queue
+and WIP value. For a rewrite, compare publications at matching cuts
+with matching class selections and receipt sets. A change to any of those
+inputs requires its own comparison of scheduling and intermediate
+publications.
 
 TLA tree/l1/concurrent-updates/ConcurrentUpdates.tla#ResumeEquivalent
 
@@ -81,12 +84,16 @@ TLA tree/l1/concurrent-updates/ConcurrentUpdates.tla#ReceiptsAdvance
 
 ### B6: library-facing publication
 
-The library-facing module exposes ordered submission IDs, receipt sets and
-published ordered IDs. A library can fold its reducer over that ID sequence.
-It does not observe WIP, stage/transfer/drain, time slicing, or concrete
-exploration limits. The composed behavior projects to its dispatch and
-publication actions or stutters. Inputs to publication are the hook-read
-cut and included classes, not any guarantee of scheduler progress.
+The library-facing module exposes a ledger of submission IDs and lane
+classes, the cumulative receipt set, and the published IDs in dispatch
+order. A library can fold a pure reducer over the published IDs using
+the corresponding inputs. `Dispatch(lane)` assigns the next ID and
+`Publication(cut, included)` acknowledges the included IDs strictly
+before the cut. `RefinesConcurrentUpdates` maps `submitted`,
+`acknowledged` and `screen` to this interface. Stage transfer, hook
+drain and time slicing project to stuttering when those variables keep
+their values. The library supplies its cut, classes and any progress
+assumptions.
 
 TLA tree/l1/concurrent-updates/ConcurrentUpdates.tla#RefinesConcurrentUpdates
 
@@ -100,6 +107,14 @@ at the sampled boundaries, the retained current base queue after a slice,
 and the selected root's pre-render entanglement row. Black-box replay
 checks the same scripted dispatches, component reads and host output
 without reading instrumented reconciler state.
+
+The uninterrupted and resumed fixtures use the same single deferred
+dispatch. Both publish `[1]` after draining. The restart fixture
+first reads `[1, 2]` in a slice with no publication, then publishes
+`[3]` on sync preemption and `[1, 2, 3]` on drain. The projector supplies
+steps such as offer and prepare from the fixture and its observations.
+The trace checker requires this sequence to reach its endpoint through
+the composed actions. A violation of `NeverAccepted` witnesses that reach.
 
 TLA tree/l1/concurrent-updates/TraceUpdates.tla#NeverAccepted
 
@@ -137,8 +152,13 @@ receipt guarantee discharges the commit-side lane removal obligation.
 `ConcurrentUpdates` instantiates the three L0 public contracts by symlink.
 `FiberLanesBoundary` and `HookPendingBoundary` define the two sets of
 handoff actions. `ConcurrentUpdatesContract` is the public projection.
-The two TLC configs constrain only exploration. The trace wrapper uses
-the same transition operators as the model checker.
+Both model configs allow a walk of up to three nodes, with the hook at
+node two, and constrain exploration to three attempts and two commits.
+`ConcurrentUpdates.cfg` explores up to three submissions with two
+deferred classes. The alternate explores up to two submissions with
+one deferred class. The trace wrapper uses the same transition operators
+with a fixed three-node walk, the primary class set and the scripted
+steps as its exploration bound.
 
 ## Rulings
 
@@ -148,7 +168,9 @@ window and why it is separate from the WIP clear-to-bubble window.
 ## Verification and completion
 
 Use the configured L0 refinements, both L1 configs, the named mutants,
-and the strict conformance gate. The conformance scope is pinned main
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1, reconciler
-0.34.0 and Scheduler 0.28.0, in development and production on both host
-styles. Committed reports record the observed windows.
+and the strict conformance gate. The conformance scope is main at
+[the workspace pin](../react.sha) and React 19.3.1 with reconciler
+0.34.0 and Scheduler 0.28.0, in development and production on mutation
+and persistence hosts. The source citations and R-074 describe the
+original `f732f2ad70f3` observations. The committed conformance reports
+also record the windows on the refreshed `bd1b10d8245d` pin.
