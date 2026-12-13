@@ -46,9 +46,7 @@ rollup_node() {
 
 prepare_checkout() {
   mkdir -p "$checkout"
-  # A full Rollup build removes the old build directory.
-  rm -f "$build_state/built.sha" "$build_state/test-renderer.sha" "$build_state/dom.sha" \
-    "$build_state/fizz.sha" "$build_state/fabric.sha" "$build_state/flight.sha"
+  rm -f "$build_state/built.sha" "$build_state/test-renderer.sha" "$build_state/dom.sha"
   cd "$checkout"
   if [ ! -d .git ]; then
     git init -q
@@ -84,7 +82,7 @@ restore_build() {
     rm -rf "$package" && mv "$scratch/package" "$package" || restored=0
   fi
   if [ "$restored" -eq 1 ]; then
-    if [ "$result" -eq 0 ] && [ -z "$mutation" ]; then
+    if [ "$result" -eq 0 ] && [ "$completed" -eq 1 ] && [ -z "$mutation" ]; then
       printf '%s\n' "$pin" > "$scratch/stamp" && mv "$scratch/stamp" "$stamp" || result=1
     fi
     rm -rf "$scratch" || result=1
@@ -126,7 +124,10 @@ build_target() (
   . "$root/scripts/build/$target.sh"
   stamp=$build_state/$stamp.sha
   scratch=$(mktemp -d "$build_state/build.XXXXXXXX")
+  completed=0
   trap restore_build EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
 
   if [ -n "$mutation" ]; then
     test "$(cat "$stamp")" = "$pin"
@@ -144,7 +145,10 @@ build_target() (
   prepare_target
   if [ -n "$mutation" ]; then
     mv "$package" "$scratch/package"
-  elif [ "$target" != react ]; then
+  elif [ "$target" = react ]; then
+    # A full Rollup build removes the old build directory.
+    rm -f "$build_state/fizz.sha" "$build_state/fabric.sha" "$build_state/flight.sha"
+  else
     rm -f "$stamp"
   fi
   build_bundles
@@ -158,6 +162,7 @@ build_target() (
       cp "$bundle" "$destination"
     done
   fi
+  completed=1
 )
 
 if [ "$target" = react ]; then
