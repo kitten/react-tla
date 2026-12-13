@@ -17,7 +17,7 @@
 # concrete relation SRel of LLP 0153 B13, and the lower-Want cases and
 # the ENABLED probe of LLP 0153 B14. The text section runs the
 # long text return of LLP 0154 on the same models with RetText.
-# Usage: check-flight-record-return.sh <new report dir> [record|text]
+# Usage: pnpm flight record-return -- <new-report-dir> [record|text]
 #   [--quick] [--jobs N] [--java WORKERS] [--list] [label...]
 # With no options this runs every case of the section in order. --quick
 # leaves out the deep cases; labels select cases and fail when one names no
@@ -69,7 +69,8 @@ if test -n "$java"; then
   jvm=$(sed -n 's/^exec "\([^"]*\)".*/\1/p' "$tlaplus/bin/tlc")
   test -f "$jar" && test -x "$jvm"
 fi
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+. "$(dirname -- "$0")/worker.sh"
+root=$flight_root
 dir=$root/tree/l4/flight-wire
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts

@@ -430,8 +430,7 @@ ID (`QIdsMonotone`); an object made for the text value
 text value and an early terminal cell that does not read chunk `U`
 (`QMWriterReady`).
 
-[`scripts/check-flight-record-return.sh`](../scripts/check-flight-record-return.sh)
-with the section `text` runs:
+`pnpm flight record-return -- <new-report-dir> text` runs:
 
 - the certificate on six profiles (the tree, three adjacent records, a
   record first with texts between, a text last, one record alone with
@@ -542,7 +541,7 @@ close that initializes a reserved terminal cell with no resolve
 listener (`SListenerLaw`); a call that attaches a resolve listener
 (`QSRefines`); and, as a control of LLP 0153 B12, a step check without
 the auxiliary invariant A4 (`SInd`). The `text` section of
-`scripts/check-flight-record-return.sh` runs the split certificate with
+the `record-return` Flight case runs the split certificate with
 `STerminates`, `SDrained`, a control without the attachment obligation
 and four witnesses, the concrete split refinement, and the step check
 and the reachable `SInd` and `SIndListenerLaw` on the certificate profile

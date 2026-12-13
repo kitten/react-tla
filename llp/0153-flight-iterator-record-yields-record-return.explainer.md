@@ -516,8 +516,7 @@ object made (`QMCellIdentity`); a reserved terminal cell left resolved
 at `C` (`QMDoneCell`); and chunk `U` initialized at the writer row
 (`QRefines`).
 
-[`scripts/check-flight-record-return.sh`](../scripts/check-flight-record-return.sh)
-runs:
+`pnpm flight record-return -- <new-report-dir> record` runs:
 
 - the certificate on nine profiles (the tree, the tree items with a
   return of scalar fields only and with one long field, three adjacent
@@ -714,7 +713,7 @@ reserved terminal cell with a resolve listener left resolved at `C`
 (`QSMWriterReady`); a client that drops a return definition
 (`QSMDefsReady`); and a `then` that reuses the last object
 (`QSMCellIdentity`). The `record` section of
-`scripts/check-flight-record-return.sh` adds the runs listed there:
+the `record-return` Flight case adds the runs listed there:
 more certificate profiles, `SDrained`, the controls, witnesses of
 out-of-order attachment, `QSRefines` with the five `QSM` invariants on
 two records with a text between (`Want = 4`), and the concrete
@@ -889,7 +888,7 @@ fields, with one long return field. It checks `SInd` and
 fault, a close that initializes a reserved terminal cell with no
 resolve listener, fails `SIndListenerLaw` on the step, and so does a
 `then` that resolves a reserved record cell before its row. The
-`record` section of `scripts/check-flight-record-return.sh` runs the
+`record` section of the `record-return` Flight case runs the
 step check, and `SInd` and `SIndListenerLaw` on the reachable states,
 on the four profiles of B11, and the control of A5. The `text`
 section runs them on the text profile of LLP 0154.
@@ -1083,7 +1082,7 @@ every-size claim remains open. The bounded checks are separate: `pnpm check` run
 `FlightRecordReturnSplitRelation.cfg` (`SRel` on the 18,180 reachable
 states of the tree profile of B11) with one fault, an entry loop that
 moves one chunk of a pair (`SRel`). The `record` section of
-`scripts/check-flight-record-return.sh` runs `SRel` on six profiles
+the `record-return` Flight case runs `SRel` on six profiles
 and the `text` section on one. The bounded runs of `QSRefines` are
 those of B11. No one-step check from arbitrary `SRel` states was run, because
 the concrete state has too many variables for a finite domain in this

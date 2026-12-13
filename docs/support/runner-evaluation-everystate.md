@@ -604,7 +604,7 @@ JavaScript sweep after all changes.
 The early caps above are historical. The live model and script files
 for these comparisons are unchanged from `fc2edea`. The table uses the
 exact profiles from [yield-induction](../../scripts/flight/yield-induction.sh)
-and [record-return](../../scripts/check-flight-record-return.sh), with
+and [record-return](../../scripts/flight/record-return.sh), with
 unlisted constants and deadlock settings inherited from their base
 configs. Three current everystate profiles were rerun and agree in
 verdict and generated/distinct counts with older legacy results, not

@@ -1204,8 +1204,7 @@
     },
     {
       "id": "record-return",
-      "script": "check-flight-record-return.sh",
-      "retainedLauncher": true,
+      "script": "flight/record-return.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10, with optional Java TLC 2.19 for selected labels",
       "modes": [],
       "host": "Abstract TLA+ model",
