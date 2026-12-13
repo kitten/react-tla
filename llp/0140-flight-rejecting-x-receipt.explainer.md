@@ -264,9 +264,14 @@ profiles (Q48), so they reach the same states:
 - **Zero.** No item, two and one calls, free host result. The word is
   X, the root and E, and only the latch settles cells.
 
-The script also runs `ExceptionSpec` on main and alt, and a
-no-service control with no fairness. In that control a reader can
-reserve a cell that never settles.
+The ordinary profiles check `ReceiptToFinal` under `FairSpec`,
+where full receipt suffices. The standalone exception run on main
+checks `ReceiptToFinal` under `ExceptionSpec`. The separate
+`CompleteReceipt` counterexample reaches `FinalOwed` and leaves the
+last row undispatched. The accepting exception run checks
+`CompleteReceipt` with the original dispatch fairness effectively
+restored by zero owed. In the no-service control a reader reserves a
+cell that never settles.
 
 The checks cover the recorded profiles. B3–B5 give the general
 measure argument in prose. Each property has a mutant: a produce weight
@@ -290,8 +295,10 @@ applicable decisions.
    pnpm flight rejecting-x-receipt -- <new report dir>
    ```
 
+   In the pre-dispatcher archive `7af62e67`, use
+   `pnpm exec sh scripts/check-flight-rejecting-x-receipt.sh <new report dir>`.
+
    The script runs main, alt and zero, three exception runs and the
    no-service control. `pnpm check` runs main and alt with the mutants.
-   Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive.
+   Run `pnpm check llp-refs` and `pnpm check pairing` in this checkout.
 3. **Gate grading.** Unchanged.

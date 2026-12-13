@@ -363,7 +363,11 @@ never change.
 `Settled`. `Lifted` is the conjunction of `OwedMatchesClient`,
 `Storage` and `ObservationLaw`. Its main profile has four items, five
 calls on A, four on B and a free host result. Its alt profile has three
-items, one and five calls and an accepting writable.
+items, one and five calls and an accepting writable. Either profile
+can call after root dispatch and before item dispatch, reserving
+pending cells. Both reach the E latch with issued and unissued sites.
+Only main can dispatch items after E. Alt exercises the closed
+frontier and surplus reads with zero owed.
 
 The profiles check the strengthening only on reachable states of two
 sizes. B3–B5 give the general induction in prose. Each new
@@ -390,7 +394,10 @@ applicable decisions.
    pnpm flight rejecting-x-induction -- <new report dir>
    ```
 
+   In the pre-dispatcher archive `7af62e67`, use
+   `pnpm exec sh scripts/check-flight-rejecting-x-induction.sh <new report dir>`.
+
    The script runs both profiles. `pnpm check` runs them with the
-   mutants. Run `pnpm check llp-refs` and `pnpm check pairing` on the
-   exact committed archive.
+   mutants. Run `pnpm check llp-refs` and `pnpm check pairing` in
+   this checkout.
 3. **Gate grading.** Unchanged.

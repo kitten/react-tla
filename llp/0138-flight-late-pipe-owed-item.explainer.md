@@ -282,13 +282,17 @@ change. A flush step also fixes the rows that it appends:
   (B3, B4).
 - Both runs then dispatch the five rows in order and make the B1 calls.
 
-`Refines` checks that every driver step is a step of the instantiated
-module. `BaseRules` checks the LLP 0136 rules on both runs. `Outcomes`
-checks that at the end both runs are complete: every row is produced,
-flushed and dispatched, and every call is made. It also checks the
+`Refines` checks that each projected transition is a base step or a
+stutter in each instance. The driver fixes which instance advances.
+`BaseRules` checks the five main-profile invariants of LLP 0136 on
+both instances. At the end of the script, `Outcomes` checks that every
+row was produced, flushed and dispatched, and every call was made. It also checks the
 accepted words, `owed = 0` in Run P and `owed = 1` in Run L, and the B6
 table. A disabled script step is a deadlock, so a script that the model
-does not admit fails the check.
+does not admit fails the check. `Outcomes` is guarded by the final
+program counter. The driver check establishes the finite scripted paths
+and their endpoint outcomes. It supplies no fairness premise for the
+temporal specification's stuttering steps.
 
 The flush cuts come from B3–B5, not from a model run. The model has no
 bytes, high-water mark, sink, pipe call, framing or EOF. So these runs
@@ -373,19 +377,29 @@ with no qualified pass. Q66 is next.
 1. **Source correspondence.** B1–B7 with the cited React lines, LLPs
    0130, 0135, 0136 and 0137, and the sealed Node lines in the Node
    notes. No model run checks them. Run `pnpm check llp-refs` and
-   `pnpm check pairing` on the exact committed archive.
+   `pnpm check pairing` in this checkout.
+   The original source argument is archived at `07fdc1b8`, where the
+   checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
+   [Q65 evidence record](../docs/support/react-bug-q65-draft.md#evidence).
 2. **Checked abstract witnesses.**
 
    ```sh
    pnpm flight late-pipe-witness -- <new report dir>
    ```
 
+   The abstract witness first appears at `92999323`. In the
+   pre-dispatcher archive `7af62e67`, use
+   `pnpm exec sh scripts/check-flight-late-pipe-witness.sh <new report dir>`.
+
    The script runs the standard LLP 0136 profiles, witnesses and
    controls unchanged, then the B8 main profile, the `Agree` witness and
    four controls. `pnpm check` runs the repository mutants. A pass shows
    only that the scripted abstract runs satisfy the rules.
-3. **Gate grading.** Q65 adds one source-derived MUST/FAIL row on main
-   production at the exact pin. It is allow-listed with its finding and
-   ruling, and it must belong to the unique main production grey-box
-   report for the pin. It is not a runtime replay and it is not counted
-   as passed.
+3. **Runtime corroboration and gate grading.** Later public Node
+   Flight replays reproduce the two A2 outcomes on refreshed main and
+   React 19.3.1 production. Run
+   `pnpm flight pin-refresh --mode production -- release`, or select
+   `main` and supply the stamped React artifacts for this checkout.
+   The source-derived MUST/FAIL row remains an exact counted allowance
+   in the main production grey-box report.
+   [R-156](../docs/support/rulings.md#r-156).

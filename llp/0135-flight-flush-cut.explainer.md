@@ -335,13 +335,18 @@ only for rows queued before the closing flush, as B3 states.
 The main profile has one import, one hint and two ledger entries, one
 regular single, one regular pair and one error entry, with free host
 results. The alt profile has an accepting writable, two regular
-singles, a pair and one entry in each other queue, and also checks
-`ErrorAfterRegular`. The zero profile has no rows. The debug profile
-has one hint and one ledger entry, one debug single and one debug pair,
+singles, one regular pair and one single entry in each other queue.
+Only alt and zero check `ErrorAfterRegular`. Alt exercises the edge
+with both queues populated. In zero the edge and pair guards are
+vacuous because there are no rows. The empty flush can still close.
+The debug profile has one hint and one ledger entry, one debug single
+and one debug pair,
 one regular single, one regular pair and one error entry, with free
 host results. Witnesses show that import, hint and debug rows can
-follow a later loop's row. The debug witness runs in main and in the
-debug profile.
+follow a later loop's row. The standalone witnesses raise the import
+or hint bound to two for the corresponding counterexample. One debug
+witness uses a main-derived profile with two debug singles and no
+ledger entries. The other uses the debug profile unchanged.
 Premise controls show that `ErrorAfterRegular` fails without an
 accepting writable, that a host that drops a `false` write breaks
 `CloseComplete`, that a drain inside the write breaks
@@ -371,11 +376,14 @@ failures.
    pnpm flight flush-cut -- <new report dir>
    ```
 
+   In the pre-dispatcher archive `7af62e67`, use
+   `pnpm exec sh scripts/check-flight-flush-cut.sh <new report dir>`.
+
    The script runs main, alt, zero and debug, four witnesses, four
    premise controls and nine fault controls. `pnpm check` runs the repository
    mutants. A pass shows only that the finite profiles satisfy the
    rules.
 2. **Source correspondence.** B1–B6 with the cited lines. No model
    run checks it. Run `pnpm check llp-refs` and `pnpm check pairing`
-   on the exact committed archive.
+   in this checkout.
 3. **Gate grading.** Unchanged. The lemma adds no pass or fail.

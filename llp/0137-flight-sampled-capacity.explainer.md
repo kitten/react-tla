@@ -46,8 +46,8 @@ header and content pair with one sample after the content (LLP 0135
 B4).
 
 For a chunk, call it **direct** if it is a string with
-`3 · length > 4096` UTF-16 units, or a binary chunk with more than 4096
-bytes. Call every other nonempty chunk **staged**. An empty chunk does
+`3 · length > 4096`, where length counts UTF-16 units, or a binary
+chunk with more than 4096 bytes. Call every other nonempty chunk **staged**. An empty chunk does
 nothing
 (`Source packages/react-server/src/ReactServerStreamConfigNode.js:62@f732f2ad70f3`,
 `Source packages/react-server/src/ReactServerStreamConfigNode.js:107@f732f2ad70f3`).
@@ -238,8 +238,10 @@ sample.
 ## Model
 
 No TLA model. LLP 0135 `FlightFlushCut` lets the host take the view
-after any entry and return any result. That over-approximates the candidate in B3. Concrete realization of
-its traces remains open.
+after any entry and return any result. This includes abstract cuts
+that the source byte bound excludes, such as a stop on the short X or
+root entries in the LLP 0136 witnesses. B5's converse fixes one flush
+and its initial outstanding length. Whole-run realizability remains open.
 
 ## Rulings
 
@@ -251,6 +253,7 @@ failures.
 
 1. **Source correspondence.** B1–B4 with the cited React lines, and B5
    with the sealed Node lines in the Node notes. No model run checks
-   them. Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive.
+   them. Run `pnpm check llp-refs` and `pnpm check pairing` in this checkout.
+   The source argument first appears at `fcc41e5b`, where those scripts
+   are `pnpm check:llp-refs` and `pnpm check:pairing`.
 2. **Gate grading.** Unchanged. The lemma adds no pass or fail.

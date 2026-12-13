@@ -341,9 +341,9 @@ accepting word. The interface is the word `P · E · S` and the count
 
 ## Invariants
 
-The configured checks require regular FIFO order and one E after X,
-the projected owed item count and the cell and call observations of
-B4. They compare each bound call with its LLP 0130 B9 outcome when
+The configured checks require regular FIFO order and at most one E,
+with X preceding E whenever E is present. They also check the projected
+owed item count and the cell and call observations of B4. They compare each bound call with its LLP 0130 B9 outcome when
 `r = 0`. The abstract model can stop on X or root, so excluding
 non-item suffix entries in the concrete source requires a separate
 correspondence.
@@ -370,7 +370,11 @@ The main profile has three items, four calls on A and three on B, and
 a free host result. The alt profile has three items, two and four calls
 and an accepting writable, and also checks both witness properties.
 The zero profile has no item and a free host result, and checks both
-witness properties too. In main, both witness properties fail. Their
+witness properties too. The main and alt profiles both reach the
+E latch and the zero-owed branch. In alt every latch has zero owed.
+The zero profile exercises rejection with no authored items, so its
+no-item-after-rejection check has no later item to test. Standalone
+witness runs on main violate both witness properties. Their
 traces show an item owed at E. Each holds X, the root, the items and E
 in one flush and stops on X or on the root, so E comes before the root
 or before every item. LLP 0137 B4 excludes both stops. So these traces
@@ -402,6 +406,9 @@ conditional conclusions and one proof obligation, not a ruling.
    pnpm flight rejecting-x-flush -- <new report dir>
    ```
 
+   In the pre-dispatcher archive `7af62e67`, use
+   `pnpm exec sh scripts/check-flight-rejecting-x-flush.sh <new report dir>`.
+
    The script runs main, alt and zero, two witnesses and five fault
    controls. `pnpm check` runs the repository mutants. A pass shows only
    that the finite profiles satisfy the rules.
@@ -410,7 +417,7 @@ conditional conclusions and one proof obligation, not a ruling.
    extensions to larger finite sizes. [LLP 0140](0140-flight-rejecting-x-receipt.explainer.md) describes
    complete receipt under fairness premises.
 2. **Source correspondence.** B2–B6 with the cited lines and LLP 0137.
-   No model run checks it. Run `pnpm check llp-refs` and `pnpm check pairing` on the
-   exact committed archive.
+   No model run checks it. Run `pnpm check llp-refs` and `pnpm check pairing` in
+   this checkout.
 3. **Gate grading.** Unchanged. The classification adds no pass or
    fail.
