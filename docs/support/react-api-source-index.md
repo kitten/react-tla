@@ -1,5 +1,8 @@
 # React API source index
 
+The [Plan 14a source reading](plan-14a-core-api.md) records the earlier
+pinned core and renderer API baseline.
+
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 The [export inventory](react-api-exports.json) records source names and
 actual package own-property names. The [coverage table](react-api-coverage.md)

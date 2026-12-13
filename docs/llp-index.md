@@ -267,6 +267,9 @@ Use the topic links to find an LLP by number or title.
 
 ## DevTools and library contracts
 
+See the [public contract inventory](support/plan-16-library-contracts-scope.md)
+for the caller assumptions and library examples.
+
 - [0328 · DevTools hook registration and root notifications](../llp/0328-devtools-hook.explainer.md)
 - [0329 · Selector subscribers to a settings store](../llp/0329-library-selector-store.explainer.md)
 - [0330 · Client routing through a Suspense cache](../llp/0330-library-cache-router.explainer.md)

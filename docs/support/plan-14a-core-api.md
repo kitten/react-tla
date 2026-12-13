@@ -10,7 +10,7 @@ R-121–R-124 and the Plan 11 table identify the open core seams. R-126
 already gives the DOM event profiles. Plan 13 supplies a reusable
 shallow comparison for plain prop records.
 
-| Surface | Pinned entry or relevant implementation | Current coverage and next boundary |
+| Surface | Pinned entry or relevant implementation | Coverage and next boundary at the baseline |
 | --- | --- | --- |
 | Children | `react/src/ReactChildren.js:155–472`, `react/src/__tests__/ReactChildren-test.js` | Missing. Separate the callback traversal from its filtered output. Array nesting changes the traversal key, while elements, including Fragment elements, are opaque leaves. The tests exercise nested callback order, key retention under maps, portals, iterables and nullish input. |
 | Fragment | `react-reconciler/src/ReactChildFiber.js:655,1851`, `react-reconciler/src/__tests__/ReactTopLevelFragment-test.js:37,69,138` | Partial through the keyed-sibling contract after normalization. Unkeyed, unrefed top-level wrappers can be unwrapped once. Keyed groups and nested boundaries affect state identity. Fragment refs follow a separate DOM instance path at `react-dom-bindings/src/client/ReactFiberConfigDOM.js:3875`. |
@@ -24,10 +24,6 @@ shallow comparison for plain prop records.
 | Compiler runtime | `react/src/ReactCompilerRuntime.js`, `react-reconciler/src/ReactFiberHooks.js:1169` | Missing. The `c` entry forwards to the dispatcher. The slots and their sentinel, reuse and render-attempt behavior belong at that boundary. |
 | Legacy roots | `react-dom/src/client/ReactDOMRootFB.js:140–185`, `shared/ReactFeatureFlags.js:61` | Partial through scheduler and DOM commit contracts. The public OSS entries and FB source expose different surfaces. The FB `render` and `unmountComponentAtNode` names exist as throwing stubs. The event compatibility flag and any renderer-level legacy mode are separate from these entry points. |
 | Renderer exports | `react-dom/index.js`, `react-dom/client.js`, `react-dom/server*.js`, `react-dom/package.json`, `react-reconciler/index.js`, `react-reconciler/npm/index.js` | Partial through the existing DOM, Fizz, hydration, root and reconciler contracts. Include condition-specific server inventories. The reconciler bundle exports a host-config factory. Record the factory's returned interface as distinct from the module entry. |
-
-Start with the Children traversal and Fragment normalization boundary.
-Use the same source and built-entry inventories for later coverage
-updates so the export discovery is independent of model completion.
 
 ## Checked coverage
 

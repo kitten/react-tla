@@ -64,3 +64,6 @@ and publication counts configured by the caller.
 The primary and alternate profiles and duplicate-child and partial-publication
 controls exercise the publisher. Nested topology and host allocation are
 outside this direct-child profile.
+
+The [pinned Fantom replay](../docs/support/fabric-replay.md) checks the
+publication boundary on the React Native tester.

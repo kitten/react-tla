@@ -1,20 +1,9 @@
-# Plan 10 Fabric reading and checklist
+# Fabric replay and observation boundaries
 
-Read the React Native pin in `react-native.sha` before introducing any
-Plan 10 model. The workspace began at landed Plan 9 commit
-`bbb73a6b8ff2d2c86ab8cf27999e932ffc270e38`. Both remote refs matched and the
-worktree was clean. See the [source index](react-native-source-index.md)
-for the exact source locations.
+See the [pinned source index](react-native-source-index.md) for the React
+and React Native source locations.
 
-- [x] Read the React Native commit, native mount, imperative and event seams.
-- [x] Pair the Fabric persistence model and LLP, and check the React host seam.
-- [x] Compose the React Native revision and mount environment.
-- [x] Model and trace imperative ownership.
-- [x] Model and trace priority selection and Fabric event dispatch.
-- [x] Record checked scopes in R-111–R-114.
-- [ ] Resolve findings in exact-commit reviews.
-
-Follow the suggested bottom-up order. The persistence seam is completeRoot:
+The persistence seam is completeRoot:
 React supplies a whole child set. The native side may retry a competing shadow
 commit and coalesce offers before pulling a transaction. The pulled diff base
 can advance before the corresponding host application. Keep those three
@@ -34,10 +23,6 @@ the mapped priority to the binding during JS dispatch. The React host config
 reads it when there is no explicit update-priority override. Trace this seam
 separately from transitions and render-phase updates, which have other lane
 selection branches. A native target or payload may disappear before delivery.
-
-LLP 0100 is already assigned to Flight at the landed baseline. Allocate the
-Fabric LLPs starting at 0301, after the last assigned identifier, without
-renumbering any earlier entry.
 
 ## Run the pinned replay
 

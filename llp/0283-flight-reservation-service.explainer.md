@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Extend the historical [LLP 0093 B13 certificate](0093-flight-wire.explainer.md#b13)
+Extend the historical [LLP 0093 B13 certificate](0093-flight-wire.explainer.md#b13-a-nested-strong-reservation-can-forward-after-suspension)
 from registration and forwarding to abstract decoder service. The input
 premise supplies one original strong reference to a reserved ID and a
 winning ordinary definition of the same array. The winner's registered
@@ -70,7 +70,7 @@ reuse and copy observations.
 
 ## Sources
 
-- [LLP 0093 B13](0093-flight-wire.explainer.md#b13) supplies the historical
+- [LLP 0093 B13](0093-flight-wire.explainer.md#b13-a-nested-strong-reservation-can-forward-after-suspension) supplies the historical
   reservation, winner and forwarding premises.
 - [Flight wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
   records row 59.
