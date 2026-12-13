@@ -69,7 +69,9 @@ A replay accepts only a nonempty sequence that includes a reset and
 ends with the window closed. After every call, compare the exact
 ordered roots, identities, kind, label, payload, visibility, and
 ordered child edges, including unpublished construction records and
-observed retired records. For a complete matching witness the checker
+retired records. The replay compares the set of known identities and each
+listed record. A repeated identity with the same record can satisfy those
+comparisons. For a complete matching witness the checker
 must refute `NeverAccepted`; a corrupted or incomplete sequence must
 not refute it.
 
@@ -131,14 +133,23 @@ settled read is `[1,1]`. No new ruling.
 
 ## Verification and completion
 
-The primary and alternate configs check the shape, lifetime, window and
-settled snapshot. The direct caller tests invalid lifetime operations,
-visibility and caller independence. Run `pnpm check` for the model
-mutants. Run `pnpm exec node tree/l3/test/self-test.mjs` for replay
-mutants and the pinned build mutant that leaves text hidden on reveal.
+Under R-127, `TestHostContract.cfg` explores mutation with objects
+`{"a","b"}`, values `{"zero","one"}` and at most 10 calls.
+`TestHostContract.alt.cfg` uses objects `{"a","b","c"}`, values
+`{"other"}` and at most 9 calls. Both use the explorer's kind-derived
+labels and count all calls, including prepare and reset.
+`TestHostCaller.cfg` checks a fixed 16-call word for invalid lifetime
+operations, text visibility and caller independence. The Activity fixture
+also exercises element visibility.
 
-The reports contain three fixtures in dev and prod on the pin
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` and on the published
+Run `pnpm check --only TestHostContract --only TestHostContract.alt --only TestHostCaller`
+for those profiles and the named model mutants. Run
+`pnpm exec node tree/l3/test/self-test.mjs` for malformed replay controls,
+and the pinned build mutant that
+leaves text hidden on reveal.
+
+The reports contain three fixtures in dev and prod on the
+[React pin](../react.sha) and on the published
 `react-test-renderer@19.3.1` with React 19.3.1 and Scheduler 0.28.0.
 The pinned build has passive host-call/frame probes. The published
 renderer embeds its own reconciler, so the separately resolved release

@@ -9,8 +9,8 @@
 
 Specify what a renderer may assume of calls it receives and what a library
 may assume of the published tree. The boundary is the supplied host config,
-not the reconciler's internal work representation. The shared checks here use noop. Renderer-specific construction and lifetime
-details are in LLP 0071.
+not the reconciler's internal work representation. The shared checks here
+use noop. LLPs 0071–0073 define the renderer-specific call grammars.
 
 ## Behaviour
 
@@ -66,11 +66,25 @@ lifetimes and grammar are checked in LLP 0071.
 
 ## Model
 
-L3 starts at `tree/l3/noop/`. The shared rules are stated here and
-checked against the noop machine, not duplicated as a second generic
-renderer model. LLP 0071 defines the host actions and importer interface.
-Test renderer and DOM may implement different capability-specific parts
-of the grammar. Both are outside the checked host grammar.
+L3 checks the shared rules against the noop machine. Test renderer and DOM
+check the same publication boundary with their own mutation grammars and
+projections in LLPs 0072 and 0073.
+
+A library that promises a settled tree can use the contract's `published`
+value at reset or at a closed boundary. A library that reads during a
+mutation cleanup must account for the raw tree under R-072. The host
+checker does not establish when a particular library callback executes.
+
+To compare a rewrite at this boundary, fix the host capability and map
+each implementation's object identities consistently through moves,
+clones and removals. Match projected calls with `Offer` from `Start` and
+compare ordered raw views at the observed calls and settled snapshots at
+reset. Include allocation, retirement and pending child-set state in the
+mapping wherever they determine whether a later call is legal. Two runs
+can share an end tree while disagreeing about an intermediate publication
+or which identities remain usable. The checked fixture words establish
+conformance for those observations under R-129. A general refinement
+needs a step simulation over the rewrite's supported inputs.
 
 ## Rulings
 
@@ -84,3 +98,7 @@ The noop explorers check the window and settled snapshot together. The named
 mutants `write-live-value-before-prepare` and
 `reset-publishes-old-snapshot` violate them respectively. See LLP 0071
 for concrete conformance, including the cleanup and superseded attempt.
+LLPs 0071–0073 give the exact explorer settings and direct caller words.
+The [bound audit](../docs/support/plan-12-bound-audit.md) records their
+profile evidence under R-127 and the separate finite replay evidence
+under R-129.

@@ -8,8 +8,8 @@
 ## Intent and status
 
 Specify ordinary mutations in one HTML element container. The reconciler
-uses the host config and its capability shims. At the pin the DOM advertises
-mutation at line 884. There is no persistence branch in this contract.
+uses the host config and its capability shims. The DOM advertises mutation.
+There is no persistence branch in this contract.
 Resources, singletons, hydration, portals, special root containers and
 optional animation and gesture operations are outside this projection.
 
@@ -55,13 +55,14 @@ TLA tree/l3/dom/DOMHostCaller.tla#ContentAndVisibility
 
 ### B4: The caller chooses its own domains
 
-Import the initial state, the call constructors, and the permission and
-transition relations. Use the result function only for permitted calls.
+Import `Start`, the call constructors, `Allows` and `Offer`. Use
+`Result` only for permitted calls.
 Identities are nonempty strings and the empty string denotes the container
 or absent anchor. Values are strings in the projected surface. The
 contract keeps ordered edges, identity history, completed construction,
-the live edit window and a settled snapshot. The imported actions are defined apart from the explorer's identity
-alphabet, values and step budget. The caller checks one fixed word.
+the live edit window and a settled snapshot. The imported actions are
+defined apart from the explorer's identity alphabet, values and step
+budget. The caller checks one fixed word.
 Display arguments describe the projected write, not the raw React prop.
 The adapter trims display strings from props for finish, surface updates
 and reveal, matching React's style assignment and reveal. It reads
@@ -141,18 +142,28 @@ post-commit DOM see `[1,1]`. No new ruling.
 
 ## Verification and completion
 
-The primary and alternate configurations check shape, lifetime, window
-and settlement. The direct caller uses empty explorer domains and zero
-budget. Run `pnpm check` for the named model mutants and
+Under R-127, `DOMHostContract.cfg` explores mutation with objects
+`{"a","b"}`, values `{"zero","one"}` and at most 8 calls.
+`DOMHostContract.alt.cfg` uses objects `{"a","b","c"}`, values
+`{"other"}` and at most 7 calls. In both, element creation uses the
+label `"box"`, finish and surface writes vary inline text with a blank
+attribute and no display write, and reveal takes an empty value.
+`DOMHostCaller.cfg` checks a 20-call word with zero explorer budget and
+empty identity and value alphabets. It uses a nonempty attribute and
+display at finish, then restores a nonempty display and managed text.
+The observed Activity trace also tests display projection on reveal.
+
+Run `pnpm check --only DOMHostContract --only DOMHostContract.alt --only DOMHostCaller`
+for those profiles and the named model mutants. Run
 `pnpm exec node tree/l3/dom/self-test.mjs` for malformed replay controls
 and the pinned React build mutant that leaves text empty on reveal.
 
-Four fixtures run in dev and prod under jsdom 26.1.0 against pin
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` and the published
+Four fixtures run in dev and prod under jsdom 26.1.0 against the
+[React pin](../react.sha) and the published
 `react-dom@19.3.1` with React 19.3.1 and Scheduler 0.28.0. The release
 checks public DOM snapshots, identity, focus and effect reads as applicable.
 The Activity fixture supplies `' inline-block '` and checks the trimmed
 display on mount and reveal. At the pin this is also a positive replay
-control for both writes.
-It uses its embedded reconciler, not the separately resolved and verified
-`react-reconciler@0.34.0`. No release fixture replays private host calls.
+control for both writes. The published DOM build uses its embedded
+reconciler. The separately resolved `react-reconciler@0.34.0` is verified
+alongside it. Release fixtures observe the public DOM surface.

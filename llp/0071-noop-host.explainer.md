@@ -65,25 +65,29 @@ TLA tree/l3/noop/NoopContract.tla#WholeReplacement
 
 ### B4: The contract is not limited by its example alphabet
 
-Import `Start`, `Call`, `Allows`, `Result` or `Offer` for any
-caller-supplied set of fresh object identities and values. Reserve the
+Import `Start`, `Call`, `Allows`, `Result` or `Offer`. Pass the selected
+mode to `Allows` and `Offer`. Use `Result` only after `Allows` accepts the
+call for that mode and state. Reserve the
 empty string as the container identity and absent anchor. The stable
 view is `published` in the state returned by a call. `Modes`,
 `Objects`, `Values` and `MaxCalls` limit only the checked explorer.
-The direct caller exercises three objects, commits, removal,
-and hide, reveal and unmount even with all explorer alphabets empty and
-`MaxCalls = 0`. The checked caller property covers this fixed word.
+The direct caller exercises three objects, commits and removal in mutation,
+and hide, reveal and unmount in persistence even with all explorer alphabets
+empty and `MaxCalls = 0`. The checked caller property covers those fixed
+words.
 
 TLA tree/l3/noop/NoopCaller.tla#CallerIndependent
 
 ### B5: Conformance requires a complete matching execution
 
-A nonempty host word must replay to a closed boundary. The frame read
-from noop after each projected call must match the exact modeled tree
-by identity, order, children and value, not just the end text.
-An incomplete or corrupt prefix is not success. The invariant
-`NeverAccepted` is deliberately refuted only by reaching that complete
-matching execution.
+Every supplied call must step through `Offer`, and every frame must match
+the raw rooted tree by identity, order, children and value. Detached
+objects and retained hidden sources affect which later calls are legal.
+The frame lists roots and their descendants in preorder. `NeverAccepted`
+is refuted when a nonempty word is fully consumed with the window closed.
+The replay predicate also accepts a matching closed construction-only word.
+The fixture grader separately checks the prepare/reset sequence against
+the observed commit endpoints.
 
 TLA tree/l3/noop/TraceNoop.tla#NeverAccepted
 
@@ -133,15 +137,20 @@ R-072 applies to cleanup reads. No new ruling or upstream filing.
 
 ## Verification and completion
 
-The primary explorer checks both modes. The alternate uses three objects
-instead of two and checks a different value alphabet and call budget in
-persistence mode. The direct caller tests disabling duplicate allocation,
+Under R-127, `NoopContract.cfg` explores mutation and persistence with
+objects `{"a","b"}`, values `{"zero","one"}` and at most 10 calls.
+`NoopContract.alt.cfg` explores persistence with objects `{"a","b","c"}`,
+values `{"zero"}` and at most 9 calls. The call budget counts every
+explorer transition, including preparation and reset.
+`NoopCaller.cfg` follows an 11-call mutation word and a 32-call
+persistence word. The direct caller checks duplicate allocation,
 use before insertion, repeated removal and use after retirement. The
 persistence caller republishes the original after hiding, then unmounts
 while hidden and rejects reuse of the source and both hidden copies.
 
-Run `pnpm check` for the explorers, direct caller and the named model
-mutants in `noop.mutants.mjs`. Run `pnpm exec node tree/l3/noop/self-test.mjs`
+Run `pnpm check --only NoopContract --only NoopContract.alt --only NoopCaller`
+for the explorers, direct caller and the named model mutants in
+`noop.mutants.mjs`. Run `pnpm exec node tree/l3/noop/self-test.mjs`
 for the replay and planted-build checks.
 The replay self-test rejects corrupted frames and truncated, extended and
 empty words. A planted pinned reconciler passes a partial instead of a whole
@@ -149,9 +158,9 @@ child set in both builds and is rejected by the real-host observation.
 
 The committed reports cover 28 rows. Three fixtures cover both modes,
 with an additional persistence fixture for Activity hide and reveal.
-Each runs in both builds at the pin and on the release stack. The pin
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` is grey-box with render/commit
-probes. The black-box rows use the uninstrumented published React 19.3.1,
+Each runs in both builds at the [React pin](../react.sha) and on the
+release stack. The pinned rows use grey-box render and commit probes.
+The black-box rows use the uninstrumented published React 19.3.1,
 reconciler 0.34.0 and scheduler 0.28.0 with the private noop factory built
 from pinned source. There is no published noop release artifact. The
 observations check keyed moves, replacement, subtree retirement, text
