@@ -667,15 +667,14 @@ close conjunct has content. `YDefsReady` covers only a reused ID.
 part has content: the order in which the client reads the item rows.
 One concrete mutant of the loop model fails each of them (B9).
 
-**Fairness.** `YieldFair` is `Y!ProducerFair`: the safety spec with
-weak fairness of `Yield`, `Return`, `Flush` and `Read`. In it,
-`ENABLED` is that of the certificate. An action is enabled when some
-valuation of the primed certificate variables satisfies it from the
-mapped state. It does not quantify over the concrete successors. A pass
-explains how the proposed transfer from `BlocksFairSpec` would meet this weak fairness
-under the mapping. That is an obligation that the per-action fairness
-of `BlocksFairSpec` must discharge. No check assumes the mapped
-fairness. Demand has no fairness here.
+**Fairness.** `YieldFair` is `Y!FiniteProducerFair`, which conjoins
+the mapped safety spec with eventual permanent producer quiescence.
+On the finite certificate every nonstuttering transition advances
+one bounded counter. On the resulting constant suffix, weak fairness
+of `Yield`, `Return`, `Flush` and `Read` requires each action to be
+disabled. The quiescence guards use the certificate's own enabledness
+from the mapped state. This is checked under `BlocksFairSpec`.
+Demand is erased in this mapping.
 
 **Demand-free completion.** `YDrained` is `Y!Drained`. Eventually the
 mapped request is closed, the client has read every accepted row, and
@@ -773,7 +772,7 @@ sets how many calls the program makes, and `Demand` says that each of
 these calls occurs. The script checks, on the tree cfg:
 
 - with `Service`, `Demand` and `Want = NItems` or `Want = NItems + 1`:
-  `DCompletes` (`YD!Completes`), `DDemandFair` (`YD!FairSpec`, the
+  `DCompletes` (`YD!Completes`), `DDemandFair` (`YD!FiniteFairSpec`, the
   mapped fairness of the item calls), `DDrained` and `DProducerFair`;
 - with `Service`, `Demand` and `Want = 2`: `DDrained` and
   `DProducerFair` hold, and `DCompletes` and `DDemandFair` each fail;
@@ -781,9 +780,12 @@ these calls occurs. The script checks, on the tree cfg:
 - with `Service` and no `Demand`, and with `Demand` and no `Service`:
   `DCompletes` fails while `DemandRefines` holds.
 
-As in B11, `ENABLED` in `DDemandFair` and `DProducerFair` is that of
-the certificate, and a pass is a checked obligation of the concrete
-fairness, not an assumption.
+As in B11, `DProducerFair` uses the mapped finite producer quiescence
+predicate. `DDemandFair` uses `YD!FiniteFairSpec`, which adds
+`ri >= NItems` on the constant suffix to disable mapped item demand.
+`DDoneFair` adds the stronger `ri > NItems` condition for terminal
+demand. These guards express enabledness in the abstract certificate
+even when the concrete program has already issued all its calls.
 
 **Witnesses.** Each is a reachable model state of the tree cfg: a
 reserved record cell, an eager and a lazy record initialization, a
@@ -919,18 +921,12 @@ certificate profiles check `Completes` and `Terminates`. Under
 **Demand and service.** These are the premises of B12. The script
 checks:
 
-- three items: with `Service`, `Demand` and `Want = 4`, `DCompletes`,
-  `DDemandFair`, `DDrained`, `DProducerFair`, `DTerminates`
-  (`YD!Terminates`) and `DDoneFair` (`YD!DoneFairSpec`) hold;
-  the check splits `DDoneFair` into `DemandRefines` and its six
-  weak fairness conjuncts `DFairYield`, `DFairReturn`, `DFairFlush`,
-  `DFairRead`, `DFairDemand` and `DFairDone`, and `DDemandFair` and
-  `DProducerFair` are conjunctions of some of these. A behaviour meets a
-  conjunction exactly when it meets each conjunct.
-  `DemandRefines` is safety and `DFairSpec` implies `DSpec`, so the
-  `DSpec` check on the same constants covers it; the script checks that
-  the constants are equal. So the run checks each conjunct once and
-  does not check `YD!Spec` three times;
+- three items: with `Service`, `Demand` and `Want = 4`, the script
+  checks `DCompletes`, `DDrained`, `DTerminates` and `DDoneFair`.
+  The finite-suffix predicate of `DDoneFair` implies the weaker
+  suffix predicates of `DDemandFair` and `DProducerFair`.
+  `DDoneFair` also includes mapped safety. The script checks that its
+  constants match the independent `DemandRefines` check under `DSpec`.
 - three items: with `Service`, `Demand` and `Want = 3`, `DCompletes`,
   `DDemandFair`, `DDrained` and `DProducerFair` hold, and `DTerminates`
   and `DDoneFair` each fail;
@@ -1020,9 +1016,15 @@ TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordOrder.
 Under weak service for the modeled actions, the bounded calls and
 EOF occur and the selected callback program finishes.
 TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordCallbacksCompleted.
-Exclusion controls witness the pending list at the last definition,
-a written unattached recipe, a native reaction after EOF, and a
-native reaction between the first direct wake and later attachments.
+The default safety profile is `one-record` at ordinal one. The
+alternate service profile is `adjacent-records` at ordinal two.
+The standalone callback runner checks safety and fair completion
+for both words and `record-text` at ordinal one. It activates four
+exclusion controls per profile. The expected violations witness a
+pending list at the last definition, a written unattached recipe,
+a native reaction after EOF, and a native reaction between the
+first direct wake and later attachments. The ordinary safety
+config leaves `Witness = "off"` through the module definition.
 TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordWitness.
 
 ## Q69 bounded evidence for record yields
@@ -1074,8 +1076,11 @@ chunk arrivals during a wake. The two client products are separate
 checks over the producer model, not a refinement between the products.
 Neither product directly checks runtime source traces.
 
-**Fairness scope.** `BlocksFairSpec` gives `Completes`, `YieldFair`
-and `YDrained` without demand. `DFairSpec` keeps both weak transport
+**Fairness scope.** The Q69 runner checks the transport model's
+`Completes` (server close and receipt of the full submitted word),
+`YieldFair` and `YDrained` under `BlocksFairSpec` without demand.
+The certificate's separate `Completes` also requires initialized
+item cells, under its own demand premise. `DFairSpec` keeps both weak transport
 service and weak fairness of the bounded call. It gives
 `DCompletes`, `DDrained`, `DTerminates` and `DDoneFair`. The last
 checks the existing finite-suffix formulation of the mapped weak
@@ -1152,8 +1157,10 @@ stop, and the three terminal cases listed below. Removing transport
 service, demand service or the terminal call fails `DTerminates` on
 the adjacent-record profile. None of these runs use simulation.
 
-**Disposition.** Propose four bounded ledger cells, with no credit
-outside these profiles.
+**Disposition.** The Q69 transport and controller evidence proposes
+four bounded ledger cells, with no credit outside these profiles.
+The exact callback and renderer programs have separate evidence in
+B14 and LLP 0267.
 
 - **Word, blocks and slicing** at the submitted row/pair seam only.
   Arbitrary receipt partitions, empty-row re-splitting and raw bytes
@@ -1249,8 +1256,17 @@ qualified pass. No Q60 cutoff and no Q66 claim.
    pnpm flight yield-induction -- <new report dir>
    ```
 
-   `pnpm check` runs the three tree cfgs with their thirty-four mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
-   this LLP.
+   `pnpm check` runs the three induction tree cfgs with their
+   thirty-four mutants. The archived equivalents at `9637fccc`
+   use `pnpm exec sh scripts/check-flight-yield-induction.sh` and
+   `pnpm exec node scripts/check-flight-record-yield-bound.mjs` with
+   fresh report directories, plus `pnpm check:llp-refs` and
+   `pnpm check:pairing`. For B14 in that archive run the direct
+   `scripts/check-flight-iterator-callbacks.mjs` and
+   `scripts/check-flight-iterator-callbacks-source.mjs` entry points
+   with `pnpm exec node` and `--record-yields` before the positional
+   arguments. The source launcher needs `NODE_ENV=production` and
+   the matching React artifacts described in the callback evidence.
+   The induction and Q69 transport verdicts are model checks. The
+   B14 production samples observe the separate callback boundary.
 3. **Gate grading.** Unchanged.

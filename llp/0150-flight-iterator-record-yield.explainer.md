@@ -524,7 +524,11 @@ and no Q66 claim.
    ```
 
    `pnpm check` runs the tree profile and the alternate profile with
-   their mutants. Run `pnpm check llp-refs` and `pnpm check pairing`
-   on the exact committed archive. No runtime, wire or boundary probe
-   is part of this LLP.
+   their mutants. The historical publication regression in archive
+   `9637fccc` runs via
+   `pnpm exec sh scripts/check-flight-publication-block.sh` with a new
+   report directory. In that archive use `pnpm check:llp-refs` and
+   `pnpm check:pairing`. The publication checks model the block shape.
+   LLP 0151 B14 records the separate shared callback replay for the
+   exact one-record word and two additional profiles.
 3. **Gate grading.** Unchanged.

@@ -595,11 +595,19 @@ observation of `r`.
 
 The original profiles of B9 are in
 [`scripts/flight/publication-block.sh`](../scripts/flight/publication-block.sh). The model omits row content, IDs, the text, the client cells
-and the dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
-B11–B12, for the finite transport, demand and service checks. The every-size extension remains open. B11–B12 add the finite transport and
-row-boundary checks described in the
-[Q69 runbook](../docs/support/flight-long-fields-return-bound.md).
-B13 is a separate bounded check with [callback evidence](../docs/support/flight-long-fields-callback-evidence.md).
+and the dispatcher. B2–B8 explain the source behavior. Those source arguments leave the every-size extension open.
+B11–B12 add the finite transport and row-boundary checks described in
+the [Q69 runbook](../docs/support/flight-long-fields-return-bound.md).
+The ordinary transport and row-boundary configs both select one long
+field. Their alternate configs add service at the same bound. The
+standalone runner covers the two-field cases. In the transport model
+`Want = 0` disables consumption. The row-boundary model instead owes
+three calls under `Fair` and observes payload labels.
+B13 has separate [callback evidence](../docs/support/flight-long-fields-callback-evidence.md).
+The ordinary and alternate callback configs select the distinct
+two-field profile at ordinal two. The standalone runner checks all
+three profiles and activates the writer-pending and deferred-recipe
+exclusions to witness their named states.
 
 ## Rulings
 
@@ -623,9 +631,25 @@ and no Q66 claim.
    pnpm flight publication-block -- <new report dir>
    ```
 
-   `pnpm check` runs the tree profile with its mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing`
-   on the exact committed archive. For the additional B13 model and
-   pinned source runs see the callback evidence.
-3. **B14 composition.** Run the [model and pinned replay commands](../docs/support/flight-demand-render/README.md#long-field-return-composition).
+   `pnpm check` runs the configured profiles with their mutants.
+   Use `pnpm check llp-refs` and `pnpm check pairing` in the current
+   tree. At `9637fccc`, use
+   `pnpm exec sh scripts/check-flight-publication-block.sh` with a new
+   report directory, plus `pnpm check:llp-refs` and `pnpm check:pairing`.
+   For the additional B13 model and pinned source runs see the callback
+   evidence.
+3. **B14 composition.** Use the [model and pinned replay commands](../docs/support/flight-demand-render/README.md#long-field-return-composition).
+   The ordinary render config selects `hint`. The `--long-fields`
+   runner activates `LongFieldReadiness` on all three row layouts,
+   and swapped definitions fail it on the distinct word.
+   For the recorded React pin, use archive `9637fccc` as in LLP 0254.
+   That archive exposes the direct model and source launchers
+   `scripts/check-flight-long-fields-return.mjs`,
+   `scripts/check-flight-long-fields-return-source.mjs`,
+   `scripts/check-flight-iterator-callbacks.mjs` and
+   `scripts/check-flight-iterator-callbacks-source.mjs`.
+   Invoke the callback launchers with `--long-fields` before the
+   positional arguments. The row source launcher also takes the native
+   checker path after the report directory. Use `NODE_ENV=production`
+   for the source launches.
 4. **Gate grading.** Unchanged.
