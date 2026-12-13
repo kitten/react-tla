@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {check} from './model-check.mjs';
 
 const modelDirectory = new URL('../tree/l4/fabric/', import.meta.url);
@@ -122,4 +124,12 @@ async function replayProfile(observations, fixed) {
     await replay('FabricEventQueue', steps(delivered), true);
     await replay('FabricEventQueue', steps(delivered.toReversed()), false);
   }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [log, extra] = process.argv.slice(2);
+  if (!log || extra !== undefined) {
+    throw new Error('Usage: node scripts/replay-fabric-trace.mjs <Fantom log>');
+  }
+  await replayFabricTrace(readFileSync(log, 'utf8'));
 }
