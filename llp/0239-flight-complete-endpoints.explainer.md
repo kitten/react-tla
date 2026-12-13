@@ -114,6 +114,9 @@ iterator and a bit ledger.
 
 ## Verification and completion
 
+This section owns the shared `complete-endpoints-source` recipe. Keep the
+historical greeting and joint-service runs tied to their recorded revisions.
+
 The twelve source deliveries are from archive `5e7a773b`, with
 lock-matched dependencies and a Flight build stamped at that archive’s
 React pin `f732f2ad70f3`. From that archive, run:

@@ -198,6 +198,9 @@ exhaustion.
 
 ## Verification and completion
 
+This section owns the shared `split-writable` model recipe. Keep each
+split-debug evidence run tied to the archive recorded for that run.
+
 In the current tree, with its locked dependencies:
 
 ```sh

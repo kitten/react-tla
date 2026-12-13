@@ -387,6 +387,9 @@ and no Q66 claim.
 
 ## Verification and completion
 
+This section owns the shared `publication-block` model recipe for the
+iterator return and yield LLPs.
+
 1. **Source explanation.** B2–B6 with the cited lines and LLPs 0126, 0135, 0143
    and 0145.
 2. **Regressions.**

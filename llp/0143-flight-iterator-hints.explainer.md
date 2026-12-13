@@ -682,6 +682,9 @@ applicable decisions.
 
 ## Verification and completion
 
+This section owns the shared `iterator-hints` model recipe for the
+component and generator hint cases.
+
 1. **Source explanation.** B2–B8 with the cited lines and LLPs 0100, 0126, 0135,
    0137, 0141 and 0142.
 2. **Regressions.**

@@ -151,6 +151,9 @@ history are outside the slice.
 
 ## Verification and completion
 
+This section owns the synchronous evaluated-host witness and source
+replay recipes at the evidence revision cited below.
+
 At evidence commit `3986886a`, use Everystate 0.4.7 and a
 `.react` directory stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Set `artifacts` to the path to that directory.

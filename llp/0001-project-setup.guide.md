@@ -54,6 +54,9 @@ from the caller.
 
 ## Verify
 
+This guide owns the workspace-wide reference and pairing commands. Use
+the owning LLP for model selectors and commands specific to an archive.
+
 Run from a fresh local clone:
 
 ```sh

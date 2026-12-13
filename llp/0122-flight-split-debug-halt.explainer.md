@@ -197,6 +197,9 @@ independent obligation.
 
 ## Verification and completion
 
+This section owns the shared `split-debug-halt` model recipe, including
+the direct archive launcher at the revision cited below.
+
 In the current tree, with its locked dependencies:
 
 ```sh

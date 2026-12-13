@@ -131,6 +131,9 @@ buffer ownership violations remain outside the checked family.
 
 ## Verification and completion
 
+This section owns the shared `native-byte-producer` model and
+`native-byte-producer-source` replay recipes.
+
 | Authored windows (decimal) | Wire bytes | Pipe positions | Payload partitions | Distinct model states | Default programs | BYOB programs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `[145,0,10] [254,58]` | 30 | 4 | 8 | 1,199 | 2,190 | 27,284 |

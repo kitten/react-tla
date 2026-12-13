@@ -222,6 +222,9 @@ the schedule quantification.
 
 ### Historical source replay
 
+This section owns the historical capture-family source recipe, including
+the separate invocation with the trailing `pressure` argument.
+
 The commands above use the [checkout pin](../react.sha). For the
 historical `f732f2ad70f3` bundle hashes and observations, use artifacts
 whose build stamp, Flight stamp and React HEAD all match that pin.

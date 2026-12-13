@@ -116,6 +116,9 @@ check.
 
 ## Verification and completion
 
+This section owns the current `capture-family-source` recipe with the
+trailing `pressure` argument.
+
 The source adapter runs the original and read-only probed pinned
 production bundles, comparing host write results, chunks, task events,
 dispatched rows, handle identities and callbacks. It checks each

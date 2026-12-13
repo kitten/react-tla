@@ -2987,6 +2987,10 @@ counted failures.
 
 ## Verification and completion
 
+This section owns the shared mixed-iterator, owed-read, slicing and
+callback source recipes, including the distinct `--pair` invocation
+and the historical versions below.
+
 ### Current checkout
 
 Install with `pnpm install --frozen-lockfile`. Use the lockfile's

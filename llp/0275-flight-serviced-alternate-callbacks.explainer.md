@@ -101,6 +101,9 @@ order on callback delivery during the suffix write.
 
 ## Verification and completion
 
+This section owns the `FlightServicedAlternate` model recipe and the
+`serviced-list.mjs alternate-callbacks` replay recipe.
+
 At evidence commit `cd92d356`, use the lock-matched offline worktree
 and stamped artifacts from LLP 0270. Run the commands from the evidence
 checkout with its dependencies resolved.

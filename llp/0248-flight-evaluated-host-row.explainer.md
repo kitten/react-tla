@@ -299,6 +299,10 @@ excludes history-retaining renderers from final-tree equality.
 
 ## Verification and completion
 
+This section owns the evaluated-host boundary replay recipes for the
+picture, public and bridge profiles. Each invocation keeps its own
+arguments and evidence revision.
+
 At evidence commit `ebbb815c`, use the lock-matched dependencies,
 Everystate 0.4.7 and the stamped `.react` directory from LLP 0237.
 Set `artifacts` and `everystate` to their absolute paths.

@@ -98,6 +98,9 @@ composition, and Q61 lifts remain outside the proposals.
 
 ## Verification and completion
 
+This section owns the shared mixed-site-pair model and source replay
+recipes. Keep each run tied to its recorded archive and worker arguments.
+
 The [site-pair evidence](../docs/support/flight-mixed-site-pair-evidence.md#checks)
 records the exhaustive model result, the independent controls, and the
 pinned replay. At evidence commit `4990f804`, use the direct launchers:

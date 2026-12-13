@@ -121,6 +121,9 @@ for the receiver fields and for the authored metadata observations.
 
 ## Verification and completion
 
+This section owns the shared `native-constructors` model and
+`native-constructors-source` replay recipes.
+
 ```sh
 pnpm flight native-constructor-completion --mode production -- pin "$react_artifacts"
 pnpm flight native-constructor-completion --mode production -- release "$offline_worktree"

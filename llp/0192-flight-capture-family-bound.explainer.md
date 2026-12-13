@@ -179,6 +179,9 @@ family argument outside the explicit bound stays source-only.
 
 ## Verification and completion
 
+This section owns the current `capture-family-source` recipe for the
+ordinary capture family.
+
 Everystate 0.4.7, exhaustive split safety and temporal checks, each
 generated 345,676 states and exhausted 139,144 distinct states. There
 were 72 initial states covering layout, write vector and focal position.
