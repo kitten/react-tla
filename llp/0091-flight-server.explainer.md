@@ -146,7 +146,9 @@ independent fulfilment and rejection, and abort with two pending results,
 a redundant abort and late notifications. The replay template uses three
 slots, nine visible events, three attempts per task and the tokens
 `"root"`, `"done"` and `"err"`. The negative controls truncate the word
-before end and submit a value token outside the alphabet at both prepare
-and emit. Run the four model profiles above individually with
+before end and replace the prepared and emitted value with the empty
+string. The event alphabet admits that string, but the grey replay
+rejects the preparation step because `Finish` requires a member of
+`Values`. Run the four model profiles above individually with
 `pnpm check --only <profile-name-without-.cfg>`.
 See [round evidence](../docs/support/flight-server-round-1.md).

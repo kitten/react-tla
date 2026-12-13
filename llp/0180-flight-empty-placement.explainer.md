@@ -544,7 +544,7 @@ The scoped B7 source check extracts fixed line ranges from React
 (`d5a96215^`) and a local React object store containing that commit:
 
 ```sh
-pnpm exec node scripts/check-flight-empty-item-source.mjs <local-react-checkout>
+pnpm flight empty-item-source -- "$local_react_checkout"
 ```
 
 The same ranges select different statements at the newer pin.

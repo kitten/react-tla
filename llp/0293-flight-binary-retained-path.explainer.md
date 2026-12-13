@@ -135,8 +135,7 @@ repository archive before the pin refresh (`d5a96215^`) with a
 lock- and manifest-matching build:
 
 ```sh
-NODE_ENV=production pnpm exec node --conditions=react-server \
-  scripts/check-flight-binary-retained-path.mjs <lock-matched-artifact-checkout>
+pnpm flight binary-retained-path --mode production -- "$lock_matched_artifact_checkout"
 ```
 
 The current `binary-retained-path` launcher stops before capture when
