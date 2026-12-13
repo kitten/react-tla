@@ -76,11 +76,18 @@ TLA tree/l0/commit-phase/CommitPhaseContractCaller.tla#EnumeratedTreeWithinBound
 ### B6: Publish the phase machine
 
 `CommitPhaseContract` is the machine a library imports. `Begin`, `Mutate`,
-`Layout`, and `Flush` are its steps. `Behavior(step)` is the assumption.
-The algorithm refines that contract at the primary bounds. `Begin` has no
+`Layout`, and `Flush` are its steps. Supply an ordered sequence of distinct
+node IDs (possibly empty) and a Boolean passive flag to `Begin`.
+Use `Behavior(step)` with the caller's relation over these actions. It
+permits stuttering, so eventual layout or passive service needs a separate
+progress premise. The refinement checks initial and step agreement under
+the projection in B5, with two commits and three node IDs, and permits
+steps that stutter on that projection. `Begin` has no
 commit-count limit. The checking wrapper permits a new begin below
-`MaxCommits` and not at the cap. At the cap it still allows layout and
-any owed flush to finish, then stutters without changing contract state.
+`MaxCommits` and not at the cap. In settled idle states
+`CommitBoundRespected` checks that `BeginAny` is enabled and that
+`CheckedBegin` is enabled exactly below the cap. At the cap the wrapper
+still allows layout and any owed flush to finish, then stutters.
 
 TLA tree/l0/commit-phase/CommitPhaseRefinement.tla#RefinesCommitContract
 TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#CommitBoundRespected
@@ -91,9 +98,12 @@ TLA tree/l0/commit-phase/CommitPhaseContractChecked.tla#CommitBoundRespected
 Four fixtures each start from a fresh machine. One commit finishes at
 layout. A passive flush is scheduled and has not run at mutation. Two
 commits run the first flush before the second mutation. A commit that stops
-in mutation is not finished. The trace is well typed, and each fixture
-reaches its observation in order. Stalling before the last observation,
-or omitting any observation, does not complete the replay.
+in mutation is not finished. The trace check validates the operation names,
+and each fixture reaches its observation in order. Stalling before the last observation,
+or omitting any observation, does not complete the replay. The replay uses
+weak fairness of its scripted successor and requires both the final cursor
+and the exact observation sequence. The acceptance flag checks the values
+at those observations.
 
 TLA tree/l0/commit-phase/TraceCommitPhase.tla#WellTyped
 TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceAccepted
@@ -167,7 +177,8 @@ INV-EFFECTS is prose-only here. Cleanup before setup, layout before paint, and c
 
 ## Model
 
-The public contract takes `MaxTreeSize` and `NodeIds` as constants.
+The public contract takes a finite `NodeIds` and a `MaxTreeSize` from zero
+through its cardinality.
 `CommitPhaseContractChecked` adds `MaxCommits`. Its primary config checks
 two commits, a maximum tree size of
 three, and the model values `n1`, `n2`, and `n3`. The alternate checks
@@ -201,7 +212,7 @@ Q39 is decided: this leaf may observe the gap between mutation and layout.
 
 Replay `fixtures.json` through `drive.mjs`. Check `CommitPhase`,
 `CommitPhaseContractChecked`, `CommitPhaseRefinement`, and `TraceCommitPhase`
-with TLC. `node tree/l0/commit-phase/checks.mjs` runs the fixture replay,
+with TLC. `pnpm exec node tree/l0/commit-phase/checks.mjs` runs the fixture replay,
 both contract bounds, and negative host traces. It checks that replacing
 the wrapper guard with `commits < 2` passes the primary config but violates
 `CommitBoundRespected` in the alternate config. Also run

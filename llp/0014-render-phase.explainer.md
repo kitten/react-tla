@@ -89,16 +89,22 @@ TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#ClassIsAnInput
 <a id="b7"></a>
 ### B7: The walk refines the public contract
 
-Every step of the bounded walk is a step of `RenderPhaseContract`, or a
-stutter. A library imports the contract. It does not import the algorithm.
+The generated walk starts in the public initial state and each step maps
+to a public step or a stutter on the same variables. This is bounded
+forward refinement. For a rewrite, check the new walk against the same
+projection and check input availability separately if callers must retain
+the same choices.
 
 TLA tree/l0/render-phase/RenderPhaseRefinement.tla#RefinesRenderContract
 
 <a id="b8"></a>
 ### B8: Fixture traces are behaviours of the walk
 
-The scripts are well typed. Each expectation matches the walk, so the
-acceptance flag stays set. The scripts are a finished chain, a yield that
+The fixture checker validates the step fields and keeps an acceptance flag
+that becomes false when a reached expectation disagrees. The profile also
+checks deadlock, so disabling a required step before the final cursor fails
+even if the flag is still true. At the goal the trace can stutter.
+The scripts are a finished chain, a yield that
 resumes the same walk, a yield that restarts on another class, an unwind
 before complete, and a sync chain that finishes while the yield flag is
 set. The gate also replays the host fixtures and checks those views with `HostRender`.
@@ -142,8 +148,10 @@ TLA tree/l0/render-phase/TraceRenderPhase.tla#WalkAccepted
 
 The checked wrapper admits start and restart up to the configured
 `MaxAttempts`. The underlying actions have no attempt cap. The bound
-check verifies that the wrapper admits an otherwise legal attempt
-exactly when there is room for it.
+check compares enabledness of the enumerated attempt actions and of an
+attempt increment through the actual checked successor relation, both
+against the public attempt actions below the cap. These are existential
+enabledness checks over the enumerated sizes and classes.
 
 TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#AttemptBoundIsExact
 
@@ -205,8 +213,12 @@ of this leaf.
 
 ## Model
 
-`RenderPhaseContract` is the assumption a library imports. It is parameterized
-by `MaxSize` and `DeferredClasses`. `RenderPhaseContractChecked` alone
+`RenderPhaseContract` is the assumption a library imports. Supply a positive integer
+`MaxSize` and a finite set of deferred classes excluding `sync` and `none`.
+Direct calls to `Start` and `Restart` must supply a class in `Classes` and a
+size in `Sizes`. The public enumeration supplies those arguments itself.
+Supply a Boolean to `SetYield`. The flag cannot change while paused.
+`RenderPhaseContractChecked` alone
 takes `MaxAttempts`. The primary cfg checks length up to four, up to
 two attempts, and two deferred model values. The alternate cfg checks
 length up to four, up to three attempts, and three deferred model values.
@@ -250,8 +262,8 @@ Run TLC on `RenderPhase.cfg`, `RenderPhaseContractChecked.cfg`,
 `RenderPhaseContractChecked.alt.cfg` as well. The alternate attempt-bound
 mutant hard-codes the primary cap, so it fails when the third attempt is
 incorrectly disabled.
-Run `node tree/l0/render-phase/checks.mjs`. Run `pnpm check pairing` and
-`pnpm check llp-refs`. Every checked property has a mutant in
+Run `pnpm exec node tree/l0/render-phase/checks.mjs`, `pnpm check pairing`
+and `pnpm check llp-refs`. Every checked property has a mutant in
 `renderPhase.mutants.mjs`. The host checker runs on the pinned build and on
 React 19.3.1, in development and production, with mutation and
 persistence hosts. Generated words use begin, complete, yield, unwind,
