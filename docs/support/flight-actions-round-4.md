@@ -3,7 +3,7 @@
 Round 4 covers client replies, server action invocation, and progressive
 form state. Round 3 remains local with Q62 unmet. Its checked bounds,
 retained failures, and named obstructions are in the
-[Round 3 burndown](flight-wire-round-3-burndown.md).
+[Round 3 evidence](flight-wire-round-3-evidence.md).
 
 ## Correspondence to establish
 

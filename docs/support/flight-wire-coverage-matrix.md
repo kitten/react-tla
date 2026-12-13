@@ -275,7 +275,7 @@ the Q62 pair quantifier and the Q63 observation, which counts every
 serviced `next()` outcome, surplus and late calls included. Other roles
 stay in the table above. The evidence grades below describe the
 scope of each cited argument. The
-[burndown inventory](flight-wire-round-3-burndown.md#round-3-end-review-inventory)
+[evidence inventory](flight-wire-round-3-evidence.md#round-3-end-review-inventory)
 records the bounded Q69 closures. Broader source or prose arguments still
 need checked evidence and their stated correspondence before they can
 close a Q62 obligation.
@@ -805,7 +805,7 @@ scope. In particular:
 **Status:** 20 bounded producer closures and 15 open producer rows,
 72 bounded iterator cells and four open iterator cells. The five exact
 FAILs stay enrolled. Q62 remains unmet with no qualified pass. See the
-[burndown inventory](flight-wire-round-3-burndown.md#round-3-end-review-inventory).
+[evidence inventory](flight-wire-round-3-evidence.md#round-3-end-review-inventory).
 
 
 ### Q69 bounded owed-return cells

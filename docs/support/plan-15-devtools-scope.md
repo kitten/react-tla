@@ -3,8 +3,7 @@
 Baseline react-tla `6c377cf12de2427096f8bc613cf3feb631a0e70a`.
 React pin `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 
-The [Plan 14b audit](plan-14b-audit.md) and its [package coverage](react-package-coverage.md)
-defer nine DevTools workspaces under Q57. The [bound audit](plan-12-bound-audit.md),
+The [Plan 14b package coverage](react-package-coverage.md) defers nine DevTools workspaces under Q57. The [bound audit](plan-12-bound-audit.md),
 [configured property table](plan-12-bound-table.tsv) and [rulings](rulings.md)
 distinguish finite checked profiles from correspondence claims. R-153
 retains Row 70 for end review. The Plan 11 core and Plan 14a renderer

@@ -89,7 +89,7 @@ object values and their retained identities, and both done results.
   distinguish the copied and transferable byte fragments.
   `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
   supplies the retained definition case.
-- The [paired audit entry](../docs/support/flight-wire-round-3-burndown.md)
+- The [paired audit entry](../docs/support/flight-wire-round-3-evidence.md#paired-stream-audit)
   records independent model verification. The explainer at `fa03a8e`
   records the candidate's existing positive source evidence.
 

@@ -143,7 +143,7 @@ audited authored-item disagreement under late versus prompt pipe.
 Their exact allowances remain in force. Q62 still has no qualified
 pass. These bounds supply no Q60 cutoff. Composition and optional
 Q61 renderer read-syntax lifts remain outside these rulings, with
-the [Q61 freeze](../docs/support/flight-wire-round-3-burndown.md)
+the [Q61 freeze](../docs/support/flight-wire-round-3-evidence.md)
 in force.
 
 ## Verification and completion

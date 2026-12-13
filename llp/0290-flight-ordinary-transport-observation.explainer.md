@@ -7,7 +7,7 @@
 ## Intent and status
 
 Check the ordinary-only slice of [coverage matrix row 74](../docs/support/flight-wire-coverage-matrix.md)
-and the [burndown observation](../docs/support/flight-wire-round-3-burndown.md#q69-ordinary-only-incomplete-transport).
+and the [transport evidence](../docs/support/flight-wire-round-3-evidence.md#q69-ordinary-only-incomplete-transport).
 The input starts with a complete root recipe exposing one ordinary
 Promise child. The designated program observes the fulfilled root and
 then observes the result of one subscription to that child, ending
@@ -95,7 +95,7 @@ remain separate obligations.
   separates row availability from observation. Its ordinary close
   policy preserves complete results and rejects a missing child. The
   omitted-E comparison applies that policy to the root-only receipt
-  and is source-derived in the burndown. The archive directly checks
+  and is source-derived in the Round 3 evidence. The archive directly checks
   the delivered E and the root-only cut of a fulfillment.
 
 ## Invariants

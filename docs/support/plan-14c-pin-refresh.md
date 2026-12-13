@@ -15,7 +15,7 @@ unused allowances, or report drift. The old React pin was
 
 Q1a requires an isolated pin change with a report diff. The build scripts
 consume `react.sha` and stamp each built surface. The API coverage,
-package inventory, and [bound audit](plan-14b-audit.md) provide the
+package inventory, and [bound table](plan-12-bound-table.tsv) provide the
 comparison baseline. Historical source anchors name the revision at which
 their observations were made. The [Flight review](plan-14b-flight-review.md)
 retains Row 70 for Q70 end review.

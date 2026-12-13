@@ -2,13 +2,6 @@
 
 Baseline `59ea39d2059772037b3c490b3513999f51d6443e`.
 
-- [x] Inventory configured checks, LLP links, stand-alone profiles and gate reports.
-- [x] Classify property bounds from checked evidence and stated assumptions.
-- [x] Revisit R-103–R-107 and audit R-108–R-126.
-- [ ] Record or resolve Q68 findings across Plans 1–11.
-- [x] Correct current guidance under Q69.
-- [ ] Pass exact-commit review and the strict gate, then land both refs.
-
 Start with the configuration inventory so every reviewed argument can name a
 specific property and profile. Treat a configuration, an exhausted search,
 a runtime trace and a cutoff argument as distinct evidence.
@@ -28,7 +21,8 @@ a runtime trace and a cutoff argument as distinct evidence.
   ran on an archive of the baseline. The audit changed no model or
   configuration. Selected reruns used four workers after the longer
   profiles reached the single-worker time cap.
-- [Q68 sweep](plan-12-q68-sweep.md) records the corpus review findings.
+- The historical Q68 corpus sweep is in react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`. Its
+  scope limits are recorded in the paired LLPs and rulings.
 - [Ruling review](plan-12-ruling-review.md) preserves the boundaries on
   the earlier evidence, including the distinction between checked
   profiles, historical results and Plan 11 coverage dispositions.

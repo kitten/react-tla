@@ -5,14 +5,10 @@ Ready for Phil’s Q4 review. The review baseline is react-tla
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The original pin cited in
 historical entries is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
-The [inventory](plan-17-rulings-inventory.ndjson) has one record per ledger
-heading with surface, attribution, build scope, exact ledger pointer,
-first reference per tracked path at baseline, matching allow-list IDs,
-and links to existing drafts. Its reference scan includes LLPs, TLA+,
-support records, the allow-list, and plan or conformance reports wherever
-they name a ruling ID. A reference records provenance; it does not by
-itself prove the ruling. The [allow-list](../../conformance/allowed.json)
-is the authority for exact variants and scoped allowances.
+The baseline inventory is archived at react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`.
+The [ruling ledger](rulings.md) records the dispositions, and the
+[allow-list](../../conformance/allowed.json) defines exact variants and
+scoped allowances.
 
 All 125 distinct ruling IDs in the baseline reference scan match ledger
 headings. Gaps in the numbering are unused in the audited corpus.
@@ -47,10 +43,15 @@ See the [ledger sign-off](rulings.md#phils-q4-review-sign-off-13-dec-2026).
   reader program. Phil accepted the boundary for Q70 end review. See the
   [Plan 14b Row 70 review](plan-14b-flight-review.md#r-104-row-70) and
   [LLP 0259](../../llp/0259-flight-paired-stream-isolation.explainer.md).
-- **Broader checks.** The five root-scheduling failures, one StrictMode
-  injection failure and two generated queue mutant survivors reproduce
-  on the baseline. The follow-up records the check fixes and verification. See the
-  [recheck record](plan-17-broader-checks.md).
+- **Broader checks.** The baseline reproduced five root-scheduling
+  failures, a StrictMode injection failure and two queue mutant survivors.
+  The follow-up restored distinct forged frames in all four RR9 variants,
+  used the release trace for the unclaimed-walk control, and corrected the
+  pinned StrictMode and dropped-lane plant sites. It checked early
+  acknowledgement and submission-history equality against
+  `convergesToInsertionOrder`, rejecting them after 107,883 and 105,759
+  distinct states respectively. The original recheck commands, results and
+  follow-up record are archived at react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`.
 - **Historical classification questions.** The evidence check below identifies a
   narrower source basis for R-039 and a public-contract question for
   R-158. Phil resolved both questions in the sign-off above.

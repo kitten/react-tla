@@ -3,14 +3,6 @@
 Baseline: react-tla `5c11a6012fcf315f133db41a51b08f261598e2cb`.
 React source: `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
-- [x] Read the pinned entry points, implementation paths and upstream tests.
-- [x] Check Children traversal, mapped keys, and Fragment normalization and listeners.
-- [x] Check memo and hook identity, publication, and hydration IDs.
-- [x] Check act, Profiler, Compiler cache, view transitions and gestures.
-- [x] Cover legacy roots and finish the four export tables.
-- [x] Record the checked profiles and add pin and release conformance to the strict gate.
-- [ ] Verify the exact landing commit and both remote refs.
-
 ## Pinned source reading
 
 Paths in this table are relative to React's `packages/` directory.
