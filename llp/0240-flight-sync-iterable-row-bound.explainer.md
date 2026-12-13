@@ -29,14 +29,17 @@ uses the following orders, where adjacency means successive yields.
 | Object tokens | `a` and `b` distinct equal-content records, `e` empty Uint8Array, `f` a three-byte Uint8Array subwindow |
 | Self layout | All nine orders, first root field is the iterator. Objects have later ordinary fields. |
 | Distinct homed layout | All nine orders, all object homes before the iterable. |
-| Distinct fresh and mixed layouts | Fresh covers the six orders containing a record and gives neither record an earlier home. Mixed covers the four orders containing both records and gives only `b` an earlier home. Non-prefix objects have later ordinary fields. Binary objects in these layouts remain prefix-homed. |
+| Distinct fresh layout | `ab`, `aba`, `baa`, `ubuab`, `tata`, `efafe`. Records have later ordinary fields. Binary objects, when present, have earlier homes. |
+| Distinct mixed layout | `ab`, `aba`, `baa`, `ubuab`. Record `b` has an earlier home and `a` has a later ordinary field. |
 
 Every root has a later direct iterable alias and a fresh one-byte tail
-definition. Every producer has a nonempty discarded return. Require the
-exact factory/self-call sequence followed by n+1 next calls, including the
-first done. Require the self outline at ID 1 and its constructor marker in
-root ID 0. The distinct branch embeds the array at root ID 0 with no
-outline. Both branches emit the ordinary alias to the root field. Binary
+definition. Every producer discards the return string `UNENCODED_SYNC_RETURN`.
+Require two iterator method calls for the self branch, or the iterable
+factory followed by the iterator method for the distinct branch, then n+1
+`next` calls including the first done. Require the self outline at ID 1 and
+its constructor marker in root ID 0. The distinct branch embeds the array
+at root ID 0 without an outline. Both branches emit the ordinary alias to
+the root field. Binary
 headers and bytes and long UTF-8 text definitions must match exactly, not
 just the decoded payload. In particular the repeated long scalar consumes
 two text slots. The self tail definition follows the outline even though
@@ -69,7 +72,9 @@ Prose-only for repository pairing. The standalone model checks
 `Completes`. Offer the derived word in one producer job. Allow pipe before
 or after offer, demand before or after receipt and EOF, and drain before
 or after EOF. No publication is possible with a partial root or missing
-definition. Close cannot substitute for root service or a read. The
+definition. In the model `Revive` requires demand and the complete
+installed recipe sequence. `Read` requires publication. `End` requires
+the final dispatch frontier and supplies neither operation. The
 bounded programs finish only after normal EOF and all designated reads.
 For distinct the two cursor orders may interleave, with each cursor
 advancing independently. For self the extra exhausted read follows the
@@ -112,16 +117,17 @@ changes a completed observation. End requires all rows. The checker
 can interleave at abstract boundaries inside one concrete callback,
 so some checked interleavings need not be concretely realizable.
 
-The word oracle supplies row IDs and symbolic slot recipes to the model.
-The latter compares slot identities with the independent expected role
-partition. It does not execute the pinned serializer, parse JSON or
-prove concrete flush accounting. Public replay compares bytes, parser
+The standalone launcher instantiates 28 initial profiles with ordered
+row IDs, symbolic slot recipes and expected role partitions. The recipe
+maps wire paths and inline materializations to roles. `Publication`
+compares it with the expected partition derived from the layout and
+yield order. `Reads` detects an unexpected step through a cursor value
+beyond its program bound. Public replay checks serialization, parser
 publication and actual JS identities. Whole words are 58–3535 bytes
-under accepting Node service. There is no pressure stop or resume in
-the bound. In the model every nonstuttering step advances a bounded
-frontier, one-shot flag or cursor. Weak fairness of their union rules
-out stopping with a successor enabled. This abstracts successful
-service, not Node scheduler fairness.
+under accepting Node service without pressure stops or resumes. On the
+positive graph every nonstuttering step advances a bounded frontier,
+one-shot flag or cursor. `WF_vars(Next)` rules out stopping with a
+successor enabled, under the modeled service premises.
 
 **Reduction and limit.** The ordered snapshot reduces locally to an
 append step or the first done, and the native reader to a present index
@@ -171,8 +177,8 @@ change to R-088. No abnormal or malformed input is needed.
 ## Verification and completion
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline flight sync-iterable-bound -- <new-report-dir> <everystate-binary>
-pnpm --config.verify-deps-before-run=false --offline flight sync-iterable-source --mode production -- <stamped-.react-dir> --row-bound
+pnpm flight sync-iterable-bound -- <new-report-dir> <native-everystate>
+pnpm flight sync-iterable-source --mode production -- <stamped-.react-dir> --row-bound
 ```
 
 Everystate 0.4.7 generated 6,258 states and exhausted 2,260 distinct
@@ -185,8 +191,18 @@ before EOF, first distinct demand after EOF, first distinct read after
 EOF, and a second cursor advancing ahead of the first.
 
 The stamped production server and reader matched 56 productions and
-1,092 decoded replays. Pipe timing crosses early drain, post-EOF demand
-and post-EOF drain for each sampled split. Coalesced, bytewise, and
-selected cuts on and around row boundaries include the zero-body comma.
-The bundle digests match LLP 0131 B6. Replays are samples, not
-exhaustive executions of the JS implementation.
+1,092 decoded replays. For each sampled split and both pipe timings, the
+client drains before EOF, first demands after EOF, or demands early and
+drains after EOF. Coalesced, bytewise, and selected cuts on and around
+row boundaries include the zero-body comma. The native distinct replay
+advances both cursors in lockstep. Unequal cursor advancement and demand
+interleaved with partial receipt are exercised in the model.
+
+The [original audit](../docs/support/flight-wire-round-3-evidence.md#q69-synchronous-iterable-producer-rows)
+at `f732f2ad70f3334c7631b4cf7da413b0471521ea` used the
+[LLP 0131 bundle digests](0131-flight-sync-self-iterator.explainer.md#verification-and-completion).
+The same 28 authors and 1,092 replays passed at
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` on Node v24.22.3 with the
+[LLP 0257 refreshed bundle digests](0257-flight-native-byte-row-bound.explainer.md#verification-and-completion).
+The source launcher verifies both build stamps and the React source
+checkout against the invoking repository's `react.sha`.
