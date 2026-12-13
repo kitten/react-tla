@@ -170,19 +170,24 @@ Suspense, dehydrated fragments, host transitions, and lanes are not either.
 `ContextContract` is the assumption a library imports. Decided Q48: the
 configuration sets `MaxFibers`, `Contexts`, `InitialContext`, `Values`, and
 `DefaultValue`. The initial context and default value must belong to their
-respective finite sets. For each id in `1..MaxFibers`, `Place` chooses no
-parent or a lower id as its parent and follows those links to collect all
-ancestors. `Publish(values)` takes one value per id, publishes the provider
-values together, and sets each consumer's reading from the nearest provider
-of its context.
+respective finite sets, and `MaxFibers` is a positive natural number.
+When using the parameterized actions directly, supply one role, context
+and parent per id to `Place`, using parent 0 or a lower id. The parent
+order makes the ancestor walk terminate and lets the greatest matching
+ancestor id identify the nearest provider. Supply one value from `Values`
+per id to `Publish(values)`. It publishes the provider values together
+and sets each consumer's reading from the nearest provider of its context.
 
 The primary configuration keeps all six three-node placements, contexts
 `a` and `b` (initially `a`), and values 0, 1, and 2 (default 0).
 `ContextContract.alt.cfg` checks four nodes with values 0 and 1, including
 placements with three ancestors. It checks the public contract only.
-`ContextRefinement` checks each step of the three-fiber algorithm against
-the primary contract bounds. Contract ids 1, 2, and 3 map to fibers 0, 1,
-and 2. INV-TEAR for stores, INV-STARVE, and INV-ATOMIC's R-003 qualification
+`ContextRefinement` checks contract initialization and each mapped step
+or stutter at the primary bounds. It maps fibers 0, 1 and 2 to contract
+ids 1, 2 and 3 and expands parent links into ancestor sets. An `offer`
+changes only pending values, so it stutters in the projection. A
+`commit` maps to the joint `Publish` of the provider values and consumer
+readings. INV-TEAR for stores, INV-STARVE, and INV-ATOMIC's R-003 qualification
 are other plans.
 
 The trace alphabet is arrange, offer, and commit. Fixtures: `happy-path`,
@@ -217,10 +222,13 @@ No backwards failure is recorded for this leaf.
 
 ## Verification and completion
 
-Run TLC on `Context.cfg`, `ContextContract.cfg`, `ContextContract.alt.cfg`,
-`ContextRefinement.cfg`, and `TraceContext.trace.cfg` from `tree/l0/context`.
-The trace configuration is accepted when `NeverAccepted` is violated and
-`WellTyped` holds. Run the fixture checker in that directory. Run `pnpm check pairing` and `pnpm check llp-refs`.
+From the workspace root, run
+`pnpm check --only Context --only ContextContract --only ContextContract.alt --only ContextRefinement`
+for the ordinary profiles and their mutants. Run
+`pnpm exec node tree/l0/context/checks.mjs` to stage fixture steps for
+`TraceContext.trace.cfg`. An accepted trace reaches the end, violating
+`NeverAccepted` with `WellTyped` intact. Run `pnpm check pairing` and
+`pnpm check llp-refs`.
 The rendered readings are host-visible. The fixtures run on the pinned
 build and on React 19.3.1, in development and production, on both hosts.
 The strict gate checks each fixture against the model before that replay.

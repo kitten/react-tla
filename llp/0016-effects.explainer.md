@@ -29,8 +29,10 @@ TLA tree/l0/effects/EffectsContract.tla#MountRunsSetup
 
 An update whose dependency is identical does not run cleanup or setup for
 that effect. The cleanup installed by the earlier setup stays installed.
-CONSTANT MaxDep bounds each dependency. It is assumed to be a natural
-number. Mount and update store dependencies in 0 through MaxDep.
+The standalone explorer supplies a dependency per slot in `0..MaxDep`.
+Direct callers of `Mount(values)` and `Update(values)` supply that vector
+themselves. The actions normalize absent slots to zero and store the
+supplied values for present slots.
 The primary config admits 0, 1, and 2. The alternate config admits only 0
 and 1. Equality is identity, which agrees with Object.is for these values.
 An omitted dependency list never compares equal. Decided Q43: that
@@ -145,16 +147,21 @@ set. Changed deps clear it and set it again. Unmount clears it. After the
 passive list of an unmount, the component is gone, so deadlock checking is
 off for that end.
 
-`EffectsContract` is the assumption a library imports. Decided Q48:
-`MaxSlots` and `MaxDep` bound the public contract. Its actions use
-vectors indexed by slot. A slot's cleanup code is its one-based index
+`EffectsContract` is the assumption a library imports. Under Q48,
+`MaxSlots` and `MaxDep` are natural numbers. Supply one legal kind per
+slot to `Place` and one dependency token per slot at mount or update.
+Use `Passive` after each of mount, update and unmount, including an empty
+passive list, to discharge the layout stage.
+A slot's cleanup code is its one-based index
 and its setup code is that index plus `MaxSlots`. Each event list is
 padded with zeroes to twice `MaxSlots`. The primary config keeps three
 slots and a maximum dependency of two. The alternate checks four slots
-and a maximum dependency of one. `EffectsRefinement` instantiates the
-contract at the concrete model's bounds and collects its scalar slots
-and event codes into vectors, without changing the concrete model or
-trace alphabet.
+and a maximum dependency of one. `EffectsRefinement` collects the three
+concrete slots and event codes into contract vectors. The property checks
+the contract's initial state and every concrete transition against its
+next-state relation with stuttering on the concrete tuple. This gives a
+one-way safety check at three slots and dependency tokens 0 through 2.
+The alternate explores the public contract independently.
 Children before parents, mutation before layout, layout before paint, and
 passive effects of commit N before commit N+1 are Plan 4 (INV-EFFECTS).
 This leaf does not implement INV-STARVE or the R-003 qualification of
@@ -171,13 +178,14 @@ R-061 records the omitted-empty-list model error.
 
 ## Verification and completion
 
-Run TLC on `Effects.cfg`, both `EffectsContract` configurations,
-`EffectsRefinement.cfg`, and `TraceEffects.trace.cfg` from
-`tree/l0/effects`. Hardcoding the public dependency domain to the primary
+From the workspace root, run
+`pnpm check --only Effects --only EffectsContract --only EffectsContract.alt --only EffectsRefinement`
+for the ordinary profiles and their mutants. Hardcoding the public dependency domain to the primary
 range permits a mount with dependency 2 in the alternate config, violating
-`DependenciesWithinBound`. The trace configuration is
-accepted when `NeverAccepted` is violated and `WellTyped` holds. Run the
-fixture checker in that directory. Run `pnpm check pairing` and
+`DependenciesWithinBound`. Run `pnpm exec node tree/l0/effects/checks.mjs`
+to stage the fixtures against `TraceEffects.trace.cfg`. A witness reaches
+the end of the supplied steps and violates `NeverAccepted` while preserving
+`WellTyped`. Run `pnpm check pairing` and
 `pnpm check llp-refs`. The effect call lists are host-visible on the
 pinned build and on React 19.3.1, in both modes and on both hosts.
 The strict gate checks each fixture against the model before the host
