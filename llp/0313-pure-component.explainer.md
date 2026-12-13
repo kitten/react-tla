@@ -13,20 +13,45 @@ uses that decision.
 
 ## Behaviour
 
-### B1: Compare own enumerable string keys and value identity
+### B1: Compare projected keys and value identity
 
-The projected objects must have the same own enumerable string keys.
-Values compare by Object.is. The model represents values by identity
-classes, which distinguish equal-looking object copies and signed
-zeros. Repeated NaN is one class. A shared object token compares
-equal. Key iteration order does not alter the result.
+For the modeled records, the projected own enumerable string keys
+must match, and values compare by `Object.is`. The model represents
+values by identity classes. Equal-looking object copies and signed
+zeros have separate tokens, repeated NaN has one token, and a shared
+object reference uses the same token. Key iteration order does not
+alter the result for these records.
+
+React first compares the inputs themselves by `Object.is`. If that
+fails and either input is null or a non-object, it returns false.
+For objects, it compares the lengths of their enumerable string key
+lists. For each key of the first object it then tests own-property
+presence on the second and compares values. The presence test can
+succeed for a nonenumerable own property of the second object.
+For example, consider previous state `{x: 1}` and next state
+`Object.defineProperty({y: 2}, "x", {value: 1})`. Both key lists
+have length one and the second object has its own `x` with value
+`1`. The comparison accepts that direction. In reverse, it rejects
+because the second object lacks `y`. An isolated PureComponent
+state-replacement probe observed the corresponding bailout and
+render in both modes and hosts at the current pin and on React
+19.3.1. The model projects away the nonenumerable property and
+therefore has no case for this result.
 
 TLA tree/l1/class-lifecycle/ClassShallow.tla#SameOwnKeysAndIdentity
 
+The predicate looks up the expected answer for the selected pair.
+Each configured pair can be chosen on the first comparison, which
+reaches the guard `tested # "none"`. The labels and expected answers
+are fixed, with no enumeration of arbitrary object pairs.
+
 ### B2: Keep the comparison usable by a caller
 
-A caller compares a pair that shares a reference and a pair that
-contains a copy under zero exploration budget.
+A caller directly compares the shared-reference pair and the
+distinct-copy pair under zero exploration budget. Before position
+two, `CallerProgress` checks that the next explicit comparison is
+enabled. `CallerIdentity` checks true at position one and false at
+position two. The specification permits stuttering at either step.
 
 TLA tree/l1/class-lifecycle/ClassShallowCaller.tla#CallerProgress
 TLA tree/l1/class-lifecycle/ClassShallowCaller.tla#CallerIdentity
@@ -56,5 +81,35 @@ R-132 records the finite comparison profiles.
 
 ## Verification and completion
 
-Run both configuration profiles, the zero-budget caller and the
-isolated mutants. Replay the public render decisions on both builds.
+Run `pnpm check --only ClassShallow --only ClassShallow.alt --only ClassShallowCaller`.
+The main profile permits two comparisons over equal keys in a
+different order, NaN, signed zeros, shared reference, copied object,
+missing key, extra key and changed value. The alternate permits one
+comparison over equal, signed zeros, copied object and extra key.
+The caller uses an empty profile set and calls `Compare` directly.
+These checks disable deadlock checking and have no fairness premise.
+
+After `pnpm build react`, run
+`NODE_ENV=development pnpm exec node tree/l2/class-reconciler/conformance.mjs pure-comparison main development mutation`.
+Select `release` for the installed release, `production` with matching
+`NODE_ENV`, and `persistence` for the other host. The runner checks
+the eight fixed pairs first as props and then as internal state
+replacements, observing whether the component renders. Reaching
+the deliberately false end condition witnesses acceptance of a
+comparison. The copy-as-equal observation is rejected. The
+[current-pin](../conformance/reports/grey-box-bd1b10d8245d-development.json)
+and [release](../conformance/reports/black-box-19.3.1-development.json)
+reports pass for both modes and hosts. The source citation revision
+has separate [archived results](../conformance/reports/grey-box-f732f2ad70f3-development.json).
+
+For a library using the model's predicate to stand for React, a
+proof can start with stable data records whose own string properties
+are enumerable and whose values project consistently to
+`Object.is` classes. In that domain, equal size and inclusion of
+all first-record keys imply equal key sets, so the remaining
+comparison is pointwise equality. A rewrite that claims parity on
+general JavaScript inputs must also preserve the input-identity
+and type checks and the actual enumeration, own-property and access
+behavior. The nonenumerable case remains an open modeling and
+regression-test obligation. The finite profiles and replays give
+no general equivalence result for JavaScript object shapes.
