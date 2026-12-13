@@ -306,7 +306,11 @@ B5 uses the Q54 archive `SHA256SUMS` digest
 and the pinned source. Verify the digest and the entries in
 `SHA256SUMS` under `.react/flight-wire-scope/q54/` as described in
 [the Q54 evidence](../docs/support/flight-wire-round-3.md). Run the
-reference and pairing checks on the tracked checkout.
+reference and pairing checks on the tracked checkout. The matching
+R-088 projection can be replayed at `de1068dc` with
+`pnpm exec node scripts/check-flight-r088-conformance.mjs "$q54"`,
+where `q54` is the sealed directory. It checks the two live traces
+and expects rejection of the two edited traces.
 
 For the earlier abstract check, the prior evidence manifest
 SHA256 is `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`.

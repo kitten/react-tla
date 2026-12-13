@@ -150,6 +150,8 @@ NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec no
   docs/support/flight-demand-render/serviced-list.mjs <offline-worktree> <new-replay-report>
 ```
 
+The ordinary config uses single-shot main. The standalone launcher
+checks all four profiles, each under a safety and a weakly fair spec.
 Safety and fair completion each exhaust 98 states for single-shot main,
 single-shot alternate and repeatable alternate, and 170 for repeatable
 main. The 26 model controls detect truncated submission, omitted primary

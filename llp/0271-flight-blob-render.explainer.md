@@ -170,7 +170,9 @@ NODE_ENV=production pnpm exec node docs/support/flight-blob-render/replay.mjs \
 | Root, one item and two windows | 960,581 | 504,083 | 22 |
 | Root, two items and one window | 4,030,624 | 2,115,554 | 22 |
 
-All queues exhaust. Two reachability controls exhibit a mixed surplus
+The ordinary configs select outcome with one window and root with two
+items and one window. The standalone launcher uses all four profiles
+above. All queues exhaust. Two reachability controls exhibit a mixed surplus
 commit, and four fault controls violate their named properties. The
 [positive replay](../docs/support/flight-blob-render/replay.mjs) checks
 54 production runs across the existing source fixture words. The
