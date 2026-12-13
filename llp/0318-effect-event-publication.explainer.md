@@ -7,39 +7,52 @@
 ## Intent and status
 
 An Effect Event wrapper dispatches through a shared implementation
-binding. This profile follows one mounted hook across later render
-attempts and mutation publication.
+binding. This profile starts with one mounted hook and follows later
+render attempts through mutation publication.
 
 ## Behaviour
 
 ### B1: Install an implementation through commit
 
-Preparing a later implementation leaves the currently callable body
-in place. A canceled attempt preserves that body. The new body
-is available to an insertion effect in the checked mutation commit.
+Preparing, canceling, and sealing an update preserve the installed body.
+`Publish` advances the screen and installs the proposed body in one
+model step. `InstalledAtPublication` equates the installed body with
+the screen value, using body 1 for the initial screen. In React the
+mutation walk installs the event payload before the same component's
+insertion effects. The replay invokes the retained wrapper from insertion
+setup on the update that resolves.
 
 TLA tree/l1/effect-event/EffectEvent.tla#InstalledAtPublication
 
 ### B2: Reject invocation during render
 
-An existing wrapper throws when called in render. Outside render,
-it returns the result of the body installed at the time of the call.
+`Invoke(TRUE)` requires a proposal in the idle commit window and records
+the rejection sentinel 0. `Invoke(FALSE)` records the installed body.
+`Invocation` compares the last result with the body sampled by that call
+or with the sentinel for render. The replay checks the diagnostic on
+every recorded render-time call, including retries, and normalizes
+development text and production error 440.
 
 TLA tree/l1/effect-event/EffectEvent.tla#Invocation
 
 ### B3: Distinguish the wrapper from the shared body
 
-In the checked rerender a fresh wrapper is produced and the retained
-wrapper calls the new body. The model uses attempt numbers to name
-wrappers for each publication.
+`Prepare` increases the attempt number and `Publish` copies it to the
+published wrapper token. `WrapperPublication` bounds that token by the
+publication and attempt numbers and equates it to the attempt at layout.
+The replay separately compares two JavaScript wrapper references and calls
+the original after publication. The token has no identity for a returned
+wrapper from an abandoned attempt.
 
 TLA tree/l1/effect-event/EffectEvent.tla#WrapperPublication
 
 ### B4: Admit a fixed caller word
 
-An explicit caller prepares and cancels one body, then prepares and
-publishes another. It checks render rejection and the old and new
-results with zero exploration budget.
+At zero exploration budget the caller prepares body 2, samples a render
+rejection and the old body, cancels, then prepares and publishes body 3.
+`CallerProgress` requires the next action to be enabled at positions 0–7.
+`CallerResults` checks rejection at position 2, body 1 at position 3 and
+body 3 with wrapper token 2 at position 8.
 
 TLA tree/l1/effect-event/EffectEventCaller.tla#CallerProgress
 TLA tree/l1/effect-event/EffectEventCaller.tla#CallerResults
@@ -47,7 +60,7 @@ TLA tree/l1/effect-event/EffectEventCaller.tla#CallerResults
 ## Sources
 
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2025@f732f2ad70f3`.
-- COMMENTED B2 and B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:2716@f732f2ad70f3`.
+- COMMENTED B2 and B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:2716@f732f2ad70f3`, covering `mountEvent`, `useEffectEventImpl` and `updateEvent`.
 - TESTED B1, `Test packages/react-reconciler/src/__tests__/useEffectEvent-test.js "event handlers always see the latest committed value"`.
 - DERIVED B4 from the imported actions.
 
@@ -57,16 +70,40 @@ TLA tree/l1/effect-event/EffectEventCaller.tla#CallerResults
 
 ## Model
 
-`EffectEvent` composes its pending implementation with
-`RenderCommitContract`. The runtime replay waits on a suspended
-descendant to observe an unfinished update.
+`EffectEvent` uses `RenderCommitContract` for the idle, mutation and
+layout windows. In both explorer profiles, prepare body 2 from the
+initial state to reach the render guard and invoke the old body. Cancel
+returns to idle with that same installed body. Alternatively seal and
+publish to reach layout with the new body and wrapper token.
+
+Both specs admit stuttering and have no fairness clauses. A stalled
+render or an enabled caller action may remain pending. The candidate
+safety contract for a library is the callable binding of one retained
+hook across these windows. A concrete library using several hooks or
+allowing wrappers to escape render needs its own lifetime and invocation
+proof. Two implementations agreeing on this projection can still differ
+in wrapper identity or commit order outside the fixture.
 
 ## Rulings
 
-R-137 records the finite profiles.
+[R-137](../docs/support/rulings.md#r-137) records 319 primary states
+(three preparations over bodies 1 and 2), 142 alternate states (two
+preparations over 2 and 3) and nine caller states. Activity topology and
+multiple hooks are outside the profiles.
 
 ## Verification and completion
 
-Check both budgets, the caller, and the isolated mutants. Replay
-the suspended update at the pin and the release and reject premature
-installation. The production diagnostic is React error 440.
+```sh
+pnpm check --only EffectEvent --only EffectEvent.alt --only EffectEventCaller
+NODE_ENV=development node kit/core-api.mjs effect-event main development mutation
+```
+
+The selectors include six model mutants for early or stale installation,
+render invocation, wrapper reuse and caller faults. With the
+[project setup](0001-project-setup.guide.md), repeat the replay for
+`main` and `release`, `development` and `production` (setting
+`NODE_ENV` to match), and `mutation` and `persistence`. The controlled
+promise holds the update so the fixture sees 1 before commit and 2
+during insertion and after commit. The replay completes that update.
+Cancellation is exercised by the model and caller word. The replay also
+requires a fresh wrapper and rejects a control with a premature body 2.

@@ -45,7 +45,8 @@ export async function observeEffectEvent(variant) {
   const {createElement: h, useEffectEvent, useInsertionEffect, Suspense, use} = react;
   let release;
   const blocker = new Promise(resolve => {release = resolve;});
-  let original, latest, duringRender, insertion;
+  let original, latest, insertion;
+  const renderCalls = [];
   const observed = [];
   function HostChild({value}) {
     if (value === 2) use(blocker);
@@ -54,10 +55,11 @@ export async function observeEffectEvent(variant) {
   function Subject({value}) {
     const event = useEffectEvent(() => value);
     if (original) {
-      try {original();}
-      catch (error) {
-        assert.match(error.message, /useEffectEvent can't be called during rendering|Minified React error #440/);
-        duringRender = 'throw';
+      try {
+        original();
+        renderCalls.push(null);
+      } catch (error) {
+        renderCalls.push(error);
       }
     }
     useInsertionEffect(() => {
@@ -76,12 +78,15 @@ export async function observeEffectEvent(variant) {
   flush();
   await new Promise(resolve => setImmediate(resolve));
   flush();
-  assert.equal(duringRender, 'throw');
+  assert.ok(renderCalls.length > 0, 'Expected an invocation during the suspended render');
   const beforeCommit = original();
   release();
   await new Promise(resolve => setImmediate(resolve));
   flush();
-  observed.push({duringRender, beforeCommit, insertion, afterCommit: original(), freshWrapper: latest !== original});
+  for (const error of renderCalls) {
+    assert.match(error?.message ?? '', /useEffectEvent can't be called during rendering|Minified React error #440\b/);
+  }
+  observed.push({duringRender: 'throw', beforeCommit, insertion, afterCommit: original(), freshWrapper: latest !== original});
   for (const entry of observed) {
     assert.ok(await accepts(entry), `EffectEvent trace rejected ${JSON.stringify(entry)}`);
     assert.equal(await accepts({...entry, beforeCommit: 2}), false);
