@@ -7,85 +7,175 @@
 ## Intent and status
 
 One router writes its latest requested route in a transition. One stable
-boundary shows the page. Each cache entry owns a stable promise until
-it resolves, and the cached result belongs to its route. A second
-navigation may arrive before the first result. Both results can still
-populate the cache.
+boundary shows the page. Each unresolved cache entry owns a stable promise
+and the result belongs to that entry's route. A second navigation may arrive
+before the first result. Both results can still populate the cache.
 
 ## Behaviour
 
-### B1: A revealed page uses its own ready cache entry
+### B1: A displayed page uses its own ready cache entry
 
-A rendered result is tied to its displayed route. An unresolved cache
-entry cannot supply a displayed result.
+`CacheCorrespondence` requires a content frame's value to equal its own
+route's ready cache entry. On a completed publication `ShowContent`
+checks readiness and `Present` checks the key's value. An incomplete
+content publication keeps the previous route and value. Cache entries
+move once from missing to ready, so a later settlement leaves the displayed
+route's ready entry unchanged.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#CacheCorrespondence
 
-### B2: A completed reveal is for the latest route
+### B2: A completed publication is for the latest route
 
-Finishing an older request may populate the cache, including for a later
-visit. It does not overwrite the current navigation target.
+`LatestAtReveal` compares `screen.route` with `wanted` when
+`revealed` marks a completed publication. `Present` admits that
+publication only for `wanted`. `Navigate` changes `wanted` without
+changing the screen. `Settle` writes only the resolved route's entry in
+the cache. Both actions clear the `revealed` marker, so an older page can
+remain visible between publications.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#LatestAtReveal
 
-### B3: Keep the previous page while a new page waits
+### B3: Retain published content on this stable boundary
 
-A transition in this already revealed stable boundary keeps a content
-view while it waits. The guarantee concerns the one retained boundary.
-New boundaries and urgent navigation are outside this profile.
+`KeepRevealed` requires content whenever the preceding published frame
+was content. `Present` records the old screen in `previous` and always
+supplies transition work to `Allows`, which bars fallback from content
+for this work class. An incomplete content frame retains the old route
+and value. The identity is fixed by construction.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#KeepRevealed
 
-### B4: A waiting publication keeps the pending indicator
+### B4: An incomplete publication with outstanding route work shows pending
 
-A publication that leaves started work waiting shows a pending marker.
-Starting navigation may leave the last frame visible before React next
-publishes. A cache resolution alone does not publish a new frame.
+`Present` represents started work by `{wanted}` when `wanted` differs
+from the displayed route, and by the empty set otherwise. An incomplete
+publication leaves this set unfinished. If it is nonempty, `Pending`
+requires that it be shown and `waitingFrame` records that the guard
+applied. This also admits a pending publication for a ready destination
+that has yet to reveal. Navigation and settlement leave the screen
+unchanged and clear the publication marker. A frame can therefore still
+show pending false just after navigation or pending true after settlement.
+A completed publication clears pending through `Allows`.
 
 TLA tree/l5/library-contracts/CacheRouter.tla#PendingUntilReveal
 
 ### B5: A caller can navigate at zero exploration budget
 
-The caller reveals the initial page, requests another page, observes
-pending on the retained view, resolves the new page, and reveals it
-without consuming exploration budget.
+The fixed caller publishes route 1, navigates to 2, publishes the retained
+route 1 with pending true, settles 2, and publishes route 2 with pending
+false. `CallerCanNavigate` checks that each action is enabled at its stage
+and that the final frame is content on route 2 with value 12 and pending
+false. The caller invokes the actions directly and leaves `left = 0`.
 
 TLA tree/l5/library-contracts/CacheRouterCaller.tla#CallerCanNavigate
 
-### B6: Replay the observed navigation and cache schedule
+### B6: Replay the captured navigation and cache schedule
 
-Replay the actual frames, pre-drain observations and final observation
-after each controlled drain. The selected replay keeps a retained view
-when the current route is unresolved and observes the current result
-after draining a ready route. These are fixture checkpoints.
+`ReplayRouter` checks B1–B4 on every accepted prefix and requires the
+next row to be enabled while rows remain. Inputs apply `Navigate` or
+`Settle`; each captured frame applies `Present`. A `peek` after
+navigation must equal the last frame. A `drained` row must equal that
+frame and additionally show retained content with pending true while
+`cache[wanted]` is missing, or exactly the ready target with pending false
+otherwise. The latter requirements apply at the chosen drain checkpoints.
 
 TLA tree/l5/library-contracts/CacheRouterTrace.tla#ReplayRouter
 
 ## Sources
 
-- B1 and B2 are derived from the cache and navigation logic and
-  @ref LLP 0020#b5.
+- B1 and B2 use cache and navigation ownership plus the reveal relation
+  of @ref LLP 0020#b5.
 - B3 uses the frame relation of @ref LLP 0044#b5.
-- B4 uses @ref LLP 0021#b2 and @ref LLP 0044#b5.
-- B5 is a derived caller availability check.
-- B6 is observed at the React pin in the library replay.
+- B4 uses the publication relation of @ref LLP 0021#b2 with the frame
+  relation of @ref LLP 0044#b5. The router supplies its own started and
+  unfinished sets.
+- B5 is a model-derived availability check.
+- B6 uses the [library fixture](../tree/l5/library-contracts/replay.mjs) at
+  the [React pin](../react.sha). It records authored navigation,
+  settlement, visible host page and hook indicator. It also peeks
+  immediately after each navigation, before the drain. Boundary identity
+  comes from the fixture's stable tree shape and the model's projection.
 
-## Model
+## Invariants
 
-Suspense supplies readiness and stable identity on reveal. The
-transition and combined observation contracts supply pending and frame
-observations. The fixture authors its update inside the transition callback. The library owns route intent, cache entry identity
-and payload selection. Promise resolution, authored route changes and
-publications remain separate actions. This profile has one boundary,
-successful indexed resources and no deadline on future publications.
+Initially the screen is empty, route 1 is ready and all four guards in
+B1–B4 are false. The first content frame must complete for route 1.
+`Navigate` needs content, and `Settle` can populate a missing entry
+before the first publication without changing route intent. Initial
+fallback is excluded by the fixed frame projection: a fallback must
+retain the empty frame's identity 0, while the projection assigns it
+identity 1. From content, transitions exclude fallback through B3.
+
+Both exploration profiles admit publishing home, navigating to 2, and
+publishing home with pending true. This exercises the content, retention
+and waiting guards. Settling 2 and publishing it exercises the reveal
+guard for a changed target. The same prefix through settlement can
+publish the retained pending frame before revealing 2. Only the
+three-route profile can navigate from home to two successive unresolved
+destinations without returning to the displayed route.
+
+## Boundary contract
+
+The router authors the route setter inside the transition callback and
+owns intent, cache key and payload selection. Settlement can change
+readiness independently of publication. The model has one immutable
+successful result per route and supplies a fixed boundary identity to the
+imported relations. It infers completion from the new and old frames and
+current intent. A content frame without pending is complete when its
+route changes or matches `wanted`. Completion requires a ready matching
+entry.
+
+To verify a router, project its effective navigation updates, cache
+entries and actual host frames to these actions. Independently justify
+readiness and completion from the router's request and dependency state,
+and show that each settlement writes the entry it owns. Preserve the
+boundary identity and derive the actual work class from the call site.
+With multiple requests per key, track request generations and show that
+a late completion cannot authorize a stale reveal or replace a newer
+entry. Cache invalidation, rejection, new or nested boundaries and urgent
+navigation require a wider model. Widened route and schedule coverage
+needs new bounds or a proved reduction. An eventual-reveal claim also
+needs explicit assumptions for resource settlement and retry service.
 
 ## Rulings
 
-R-162 limits pending to publications. R-163 records the checked bounds.
-R-164 records the initial publication requirement.
+[R-162](../docs/support/rulings.md#r-162) limits the pending guard to
+publications. [R-163](../docs/support/rulings.md#r-163) records the bounds.
+[R-164](../docs/support/rulings.md#r-164) records why navigation is enabled
+only after the first content publication.
 
 ## Verification and completion
 
-`pnpm check libraries` checks both finite profiles, the zero-budget caller,
-and the library and contract mutants. The pinned replay includes a
-superseded completion and a cached revisit in both build and host modes.
+| Profile | Bounds | Distinct states |
+| --- | --- | ---: |
+| `CacheRouter.cfg` | Routes `{1,2,3}`, up to eight navigation, settlement or publication steps | 465 |
+| `CacheRouter.alt.cfg` | Routes `{1,2}`, up to five navigation, settlement or publication steps | 27 |
+| `CacheRouterCaller.cfg` | Routes `{1,2}`, zero explorer budget, five caller steps | 6 |
+
+The counts match the [Plan 16 evidence](../docs/support/plan-16-bound-evidence.ndjson)
+on everystate 0.4.7. Deadlock checking is disabled. Both the explorer and
+the caller admit stuttering and impose no fairness. The caller checks
+availability and the replay checks observed drains, so neither supplies
+a progress guarantee.
+
+Follow the [setup guide](0001-project-setup.guide.md) for the pinned React
+build, then run `pnpm check libraries` for the profiles, public import check,
+mutants and trace matching. To see one raw router word, run the following
+from the repository root.
+
+```sh
+pnpm exec node tree/l5/library-contracts/replay.mjs development mutation router obsolete-first
+```
+
+Repeat with `latest-first`, `production` and `persistence` for the full
+matrix of eight 18-row words. Both orders publish home, navigate to 2
+then 3, settle both entries, and revisit 2. The retained home frame is
+pending at the unresolved-target drains. Route 3 appears when its
+settlement is drained; settlement of 2 alone emits no frame. The cached
+revisit first shows route 3 pending and then shows route 2 with value 12
+and pending false. The trace config uses routes `{1,2,3}` and zero
+explorer budget. Its cursor checks the supplied word, including rejection
+of a missing settlement and of navigation before mount. The pre-mount
+control is accepted by the scratch variant that removes the navigation
+guard. A valid prefix can pass. The fixture supplies the schedule and
+capture completeness.
