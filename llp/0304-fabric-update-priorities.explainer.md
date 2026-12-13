@@ -114,3 +114,10 @@ inside each callback and default after the work loop. The TLA replay
 compares request classes and ordering. Explicit overrides, lost
 targets, missing or canceled payloads and direct lane-caller admission
 are model evidence.
+
+A runtime control changed the native continuous case of
+`resolveUpdatePriority` to return the default class in temporary
+development and production bundles of React `bd1b10d8245d`.
+The fixed-policy priority fixture failed in both modes when the second
+event requested default. The legacy-policy pair and the other
+fixtures passed.
