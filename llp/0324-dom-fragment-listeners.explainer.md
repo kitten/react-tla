@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React DOM Fragment instances at the pin
+**Systems:** React DOM Fragment instances with Fragment refs enabled
 
 ## Intent and status
 
@@ -23,17 +23,24 @@ TLA tree/l3/fragment-refs/FragmentListeners.tla#LiveAttachment
 
 ### B2: Account for delivery at the current binding
 
-An event at a bound host child delivers once per dispatch. An event
-on a detached child delivers nothing. The caller also checks that
-a Fragment-scoped once listener is removed from sibling children
-after its first delivery.
+For the single registration and direct dispatch in this model,
+`Click(child)` sets `called'` from membership in `bound`.
+`ClickAccounting` checks that the delivered count increases by one
+when `called` is true and stays at `prior` otherwise. A detached
+child is absent from `bound`. The fixed caller also covers
+consuming a Fragment-scoped once listener before the next sibling
+dispatch.
 
 TLA tree/l3/fragment-refs/FragmentListeners.tla#ClickAccounting
 
 ### B3: Use caller-supplied children
 
-The caller exercises registration, insertion, deletion, delivery,
-once removal and unmount at zero exploration budget.
+The fixed caller exercises registration, insertion, deletion, explicit
+removal, once delivery and unmount at zero exploration budget with
+empty child and option alphabets. `CallerProgress` checks that the
+next word step is enabled while `pos < 13`. `CallerOutcome` checks
+cumulative counts at positions 4, 6, 7, 11 and 12, checks registration
+is cleared at position 11, and checks the ref is cleared at position 13.
 
 TLA tree/l3/fragment-refs/FragmentListenersCaller.tla#CallerProgress
 TLA tree/l3/fragment-refs/FragmentListenersCaller.tla#CallerOutcome
@@ -46,20 +53,59 @@ TLA tree/l3/fragment-refs/FragmentListenersCaller.tla#CallerOutcome
 
 ## Invariants
 
-- INV-REFS checks attachment and cleared ref state. TLA tree/l3/fragment-refs/FragmentListeners.tla#LiveAttachment
+- INV-REFS checks the bound child set equals the live set while registered and is empty otherwise. It also checks the held token while attached, and empty live children, no registration and a cleared token while detached. TLA tree/l3/fragment-refs/FragmentListeners.tla#LiveAttachment
 
 ## Model
 
-`FragmentListeners` uses `RefsContract` for attachment and
-detachment and tracks the listener's bound host children.
+`Mount` and `Unmount` use the object-ref actions of `RefsContract`
+with a single abstract instance. Other steps preserve the ref variables.
+`Register` sets `bound` to `live`; `Insert` and `Delete` update the
+sets in parallel while registered. `Remove`, once delivery and
+`Unmount` clear `bound` and registration. The click count predicate
+depends on `called` and `prior`; the action definition supplies the
+link from `called'` to membership in the pre-state bound set.
+
+The primary reaches both delivery branches with
+`Mount(a), Register(FALSE), Click(a), Delete(a), Click(a)`. It can
+also insert a second child and click it in four steps. In the
+alternate, `Mount(other), Register(TRUE), Click(other), Click(other)`
+reaches consumption and then no delivery, and a separate
+mount/register/delete trace reaches deletion while registered.
+The alternate's single child cannot witness sibling removal.
+The caller mounts a, registers, inserts b, and dispatches on b;
+it then deletes a and dispatches on the retained a node and live b.
+After explicit removal it inserts a again, registers once, dispatches
+on b and then a, and unmounts. The abstract name a is reused for the
+new node. Both specifications permit stuttering with no fairness.
 
 ## Rulings
 
-R-145 records the finite profiles. The profile leaves focus,
-measurement, observer, portal and visibility operations outside
-the checked listener word.
+R-145 records the finite profiles. A library can use the checked
+binding and count outcomes for a stable object ref and one native
+listener over these direct children. Multiple registrations, nested
+host topology, native propagation and reentrant delivery require
+separate source and trace correspondence. Abort, focus, measurement,
+observer, portal and visibility operations remain open. The caller
+unmounts after once consumption. A replay of unmount with a live
+registration and a later dispatch on a retained node is still owed.
 
 ## Verification and completion
 
-Check both configurations, the zero-budget caller and the mutants.
-Replay on the pinned and published DOM build in both modes.
+Run `pnpm check --only FragmentListeners --only FragmentListeners.alt --only FragmentListenersCaller`.
+The primary admits six operations over a and b, with either normal
+or once registration. The alternate admits four operations over
+other with once registration. The caller selects all thirteen actions
+directly.
+
+Run `NODE_ENV=development pnpm exec node kit/core-api.mjs fragment-listeners main development mutation`.
+Repeat for `release` and both modes. The fixture uses JSDOM and a
+direct native event, checks object ref identity during insertion and
+deletion, and constrains the five dispatch counts and final ref at
+caller positions. A changed detached-node count disables completion
+of the replay word. The replay observes the sibling dispatch after
+once consumption, while the registration flag itself is a model field.
+
+R-145's historical main run uses the archive and matching React
+build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
+The current build uses the SHA from `react.sha`. Build the matching
+DOM target before replay if the full React build has not run.

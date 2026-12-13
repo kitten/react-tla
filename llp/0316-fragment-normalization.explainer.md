@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React client reconciliation at the pin
+**Systems:** React client reconciliation
 
 ## Intent and status
 
@@ -14,10 +14,12 @@ has one keyed stateful child.
 
 ### B1: Unwrap one unkeyed Fragment without a ref at the top
 
-The top-level wrapper is transparent when its key is absent and its
-ref prop is undefined. This step runs once. The inner wrapper of
-a nested pair of Fragments remains an outer sibling group. A keyed
-or refed Fragment also remains a group.
+The top-level Fragment wrapper is transparent when its element key
+is null and its ref prop is undefined. This step runs once at the
+current reconciliation boundary. The inner wrapper of a nested
+pair remains an outer sibling group. A keyed Fragment or one with a
+defined ref prop also remains a group, including the explicit null ref
+case in the source guard. The model uses a Boolean for this guard.
 
 TLA tree/l0/fragment/FragmentNormalization.tla#OuterShape
 
@@ -34,7 +36,10 @@ TLA tree/l0/fragment/FragmentNormalization.tla#Continuity
 ### B3: Allow independent callers
 
 An explicit caller checks the transparent and nested cases at zero
-exploration budget.
+exploration budget with an empty case alphabet. `CallerProgress`
+checks that the next action is enabled at positions 0 and 1.
+`CallerContinuity` compares the lifetime tokens, expecting equality
+at position 1 and inequality at position 2.
 
 TLA tree/l0/fragment/FragmentNormalizationCaller.tla#CallerProgress
 TLA tree/l0/fragment/FragmentNormalizationCaller.tla#CallerContinuity
@@ -47,21 +52,50 @@ TLA tree/l0/fragment/FragmentNormalizationCaller.tla#CallerContinuity
 
 ## Invariants
 
-The normalized profiles refine the existing sibling observation contract.
+`OuterShape` compares the single requested description and
+`Continuity` compares the old and new outer lifetime tokens.
+Each named pair is reachable on the first positive-budget `Next`;
+the two caller steps use `Probe` directly. Both specifications permit
+stuttering without fairness.
 
 ## Model
 
-`FragmentNormalization` supplies the outer sibling description to
-`ChildReconcileContract`. The fixed caller uses the same actions.
+`Normalize` removes at most one wrapper. `OuterDescriptions` projects
+one key and type pair. `Sibling!Numbered` gives the old description a
+lifetime token and `Sibling!Example` offers the requested description
+through `Sibling!Allows`. Both sibling lists meet the unique-key
+premise because each has one entry. The equal descriptions in
+`transparent` and `stable` retain the old token. The changed descriptions
+in `nested`, `keyed` and `refed` receive a fresh token. These are
+outer lifetime checks. The runtime replay separately observes the
+descendant's state token.
 
 ## Rulings
 
 R-135 records finite checks for these profiles. The ref case models
-wrapper retention at this boundary. Fragment instance operations
-and attachment need separate DOM correspondence.
+wrapper retention at this boundary. The replay leaves refed
+continuity open. LLP 0324 checks a separate DOM ref and listener word.
+A library rewrite inserting one transparent wrapper has a state
+preservation witness for the matched singleton pair. A rewrite theorem
+needs a relation from outer lifetimes to descendant state, in both
+directions of the rewrite and across larger, ordered, potentially
+mixed sibling lists. The empty string is a model sentinel for the
+absent key, so the explicit empty-string key also needs a distinct
+encoding and fixture.
 
 ## Verification and completion
 
-Check the primary, alternate, caller and isolated mutants.
-Replay the four unrefed state-continuity pairs at the pin and
-release, and reject the opposite observation for each pair.
+Run `pnpm check --only FragmentNormalization --only FragmentNormalization.alt --only FragmentNormalizationCaller`.
+The primary allows two probes over the five pairs described above.
+The alternate allows one probe over `nested`, `keyed` and `refed`.
+
+Run `NODE_ENV=development pnpm exec node kit/core-api.mjs fragment main development mutation`.
+Repeat for `release`, both modes, and the persistence host setting.
+Each fixture renders one pair in a fresh root, reads the committed
+child state token before and after, and rejects the opposite verdict.
+The runtime observes continuity for four unrefed pairs. Outer
+descriptions and the refed pair are model observations.
+
+R-135's historical main run uses the archive and matching React
+build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
+The same command in the current checkout uses the SHA from `react.sha`.
