@@ -2,14 +2,15 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** pinned webpack Node main production transport and client (Q18)
+**Systems:** webpack Node main Flight transport and client at React `f732f2ad70f3` (Q18)
 
 ## Intent and status
 
-**Coverage.** Source and hand arguments explain the proposed behaviour.
-Checked credit is limited to the properties and bounds in the cited model
-evidence and rulings. Claims outside those bounds, including every-size
-claims, remain open under Q67–Q69.
+The source arguments below refer to React `f732f2ad70f3`. The executable
+evidence covers fixed authors, caller programs and service assumptions.
+Claims outside those bounds, including every-size claims, remain open
+under Q67–Q69. The runbook identifies the matching historical checkout
+and the model checks available in the current checkout.
 
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) admits
 at most one iterator field in its joint root. This LLP describes a
@@ -28,8 +29,8 @@ shared counters, the word, the flush, the client and service. B8 gives
 an abstract model with fault controls. B9 states which results of
 LLPs 0151–0155 carry over to a handle, and with which change. B10
 states which other families of the LLP 0134 joint root compose with
-this class and which stay open. B11 separates source explanation, family premises and
-premises. B12 bridges the pinned ledger flag for the mixed input of
+this class and which stay open. B11 gives the source arguments, imported
+lemmas and execution premises. B12 proposes a ledger flag bridge for the mixed input of
 B10. [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
 extends B10 and B12 to successful repeatable `X` fields. B13 admits
 public hint calls that the generators make before they first suspend,
@@ -103,9 +104,9 @@ across fields:
    holds `R`, a generator, a Promise or another handle.
 2. **Fixed outcomes.** The outcome list of each `gi` is fixed by the
    author. It does not depend on flushes, delivery, client demand or
-   the progress of another generator. A generator can wait between its
-   steps on anything, so the order of the jobs of different handles is
-   free.
+   the progress of another generator. A generator may wait for service
+   between steps. B7 requires producer service, and the model ranges
+   over job merges that preserve each generator's own order.
 3. **No cross-field effects.** The code of `gi` reads and writes no
    outcome of `gj`, calls no method of `gj` and of no handle, makes no
    `react-dom` call, no hint and no Flight API call. Only the producer
@@ -117,7 +118,9 @@ across fields:
    the handle of `fi`, all on its one cursor. `ci` can exceed
    `ti = ni + 1`. A call can come from a listener of any handle,
    including from a listener of another handle while that handle fills
-   a slot.
+   a slot. The caller supplies and services those calls after acquiring
+   the root and reader. The observed result belongs to the site that made
+   the call, regardless of which handle's listener issued it.
 5. **Profile and bounds.** Use the main-only production profile of
    LLP 0126 B1: no debug destination, tee, temporary references,
    registrations, taint entries, contextual work, custom hooks or other
@@ -130,8 +133,9 @@ across fields:
    do the LLP 0126 B4 array bounds for each handle.
 
 Two readers of one handle, a repeatable `X`, a rejecting generator, a
-shared or aliased identity across fields or items, a first-seen object
-in a yield and any other root field are outside the class (B10).
+shared or aliased identity across fields or items, an identity first
+introduced by a yield and then read by reference, and any other root
+field are outside the class (B10). Fresh yielded trees are in the class.
 
 ### B2: The jobs of different handles are isolated
 
@@ -163,8 +167,10 @@ The shared server state that a job can read or write is this:
    by-value entry of `gi` at its own ID
    (`Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`,
    `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`).
-   An item job walks the wrapper `{'': v}`, which is new, so it writes
-   no entry (LLP 0151 B3). A done job with a non-undefined return
+   A model item walks its value with a fresh serializer holder
+   (LLP 0151 B3). On this route a fresh container has no ordinary
+   address to reuse. Direct text and binary items skip that walk.
+   A done job with a non-undefined return
    creates an outline task, which writes the entry of `ri` if it is an
    object, and the walk of `ri` writes path entries for its children.
    Every key of the map is therefore `R`, a generator or an object of
@@ -247,6 +253,13 @@ By B2 the count of reservations of a job depends only on its own
 outcome. So handle `i` makes `Ri + Di` reservations in all, with `Ri`
 and `Di` as in LLP 0126 B3 for `gi`.
 
+`IdsFresh` compares reserving row records in the queue and written word.
+If two installer records carry the same ID, they must be equal. The set
+of written or queued reservation IDs is contiguous after the root
+walk, stays within `A`, and reaches `A` when every producer job is done.
+The equality test is on row records. Counting duplicate identical
+occurrences would require a separate position-based predicate.
+
 The proposed accounting uses the reservation step that takes and
 advances the shared counter. It requires the reserved IDs to be
 exactly `1, …, nextChunkId - 1`, without reuse. The order of jobs decides which handle gets which ID, but not
@@ -292,6 +305,12 @@ The proposed word projection uses the regular FIFO cases of
    the single-field run of `gi` without its root model, with the IDs
    renamed by the increasing map of B3.
 
+`InstallBeforeRead` tests references of written rows. `OrdinalOwned`
+counts written item and terminal rows with the same stream ID up to and
+including the checked row. These checks use the fixed whole-row FIFO
+transition. They leave the per-handle source projection as a separate
+correspondence obligation.
+
 ### B5: Pending units, close, pressure and framing
 
 TLA tree/l4/flight-wire/FlightMultiHandle.tla#NoEarlyClose
@@ -318,7 +337,9 @@ closes and the cache signal aborts only at a flush end with
 `pendingChunks = 0`
 (`Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`).
 That is after the last `C` of every handle is written. In particular
-no abort listener of a pending handle runs.
+no abort listener of a pending handle runs. `NoEarlyClose` tests
+nonnegative debt and, at modeled close, an empty queue and no producer
+job owed. The full pending-account equation above is a source argument.
 
 **Pressure.** Every job calls `enqueueFlush`
 (`Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`).
@@ -334,8 +355,11 @@ pair with an empty payload. The `C` of the same handle is later in the
 word and is not empty. An empty binary definition has its referring
 model later in the same block. So every empty row has a later nonempty
 row on the main endpoint. The proposed framing transfer applies the empty-successor cases of
-LLP 0100 and LLP 0126 B3. Rows of other handles between
-them change nothing.
+LLP 0100 and LLP 0126 B3. `EmptySuccessor` covers the empty direct text
+item in main and alternate. Once it enters the written word, the same
+handle either owes `C` or has that `C` queued or written later. The
+manual zero profile contains no empty length pair. B43 checks actual
+empty-text dispatch for the fixed main word at byte landmarks.
 
 ### B6: The client controllers and cursors
 
@@ -377,20 +401,32 @@ buffer, the latch, the write index or the read index of another.
 For a completed run the observation is the root with its `k` handles,
 and for each reader its calls and their outcomes. The proposed comparison takes its observation from the author and program and compares completed runs with it.
 
+`CursorAgrees` permits a pending selection and otherwise requires the
+certified outcome tag at every issued ordinal. `CompletedAgrees`
+requires that tag at every designated site once all prescribed calls
+have issued and none is pending. Main and alternate reach the checks on
+reserved and fast surplus selections. In zero, the first reader issues
+no calls and the second reader reaches both its terminal and surplus.
+
 ### B7: Demand, service and completion
 
 TLA tree/l4/flight-wire/FlightMultiHandle.tla#EventuallyCompletes
 
-Under complete FIFO delivery, the producer runs every job, because each
-generator has a finite outcome list and B1 item 2 makes its steps
-independent of the client. Each flush writes what is queued, and the
-drain service resumes a detached destination. So every row reaches the
-client. The root model reads only installed handles. Each reader's
-calls are served, and each reserved slot is filled by its item or by
-the close loop of its own handle. `EventuallyCompletes` checks completion in the configured profiles
-under the modeled service conditions. The broader transfer to the
-B6 observation remains open. Complete
-receipt alone gives no demand, and EOF grants nothing (LLP 0126 B4).
+Assume service of each finite producer computation and of flush and
+drain, complete FIFO delivery, and service of the specified caller
+program. Independence from client demand makes producer progress
+possible under those premises. Complete receipt supplies no call or
+grant. A source-level observation of a lazy model also needs its
+initializer or observer (LLP 0126 B4 and B41).
+
+`EventuallyCompletes` is `<>Completed`. `Spec` gives weak fairness to
+the aggregate producer action (root walk, some handle's reaction, or
+head write), to dispatch, and to each handle's call action. Finite
+producer work means aggregate service cannot keep choosing other
+advances indefinitely. The completion predicate requires the bounded
+calls and nonpending outcome tags. Its formula contains no test for
+writable finish, EOF or initialization. B41 checks those obligations
+for its own exact programs.
 
 ### B8: The abstract model
 
@@ -398,9 +434,10 @@ Prose-only. `FlightMultiHandle` has `k` handles, one shared ID counter,
 one shared pending counter and one regular queue. The root walk
 reserves the stream IDs and queues the start rows and then the root.
 Each reaction of one handle is one atomic step that reserves and
-pushes its whole block. A write moves the queue head to the wire, and
-the close test can follow any write, which covers every flush cut and
-drain. The client dispatches the wire in order. It routes items and
+pushes its whole block. A write moves the queue head to the wire and
+tests for zero debt. The model can stop writing between any two whole
+rows. B5's source argument is needed to project physical flush cuts and
+drain onto those steps. The client dispatches the wire in order. It routes items and
 `C` by ID to a per-handle buffer with a write index and a latch, and
 each reader has its own cursor with growth reservations, the close
 loop and the fast path.
@@ -415,7 +452,12 @@ call each, and the third has none. The zero profile has two handles
 with no items and `undefined` returns, and calls `0` and `2`, so only
 the second handle has a surplus call. Witnesses show that a row of
 another handle can fall between two rows of one handle, and that a
-surplus call can reserve a slot before `C`.
+surplus call can reserve a slot before `C`. The ordered vectors are
+per-handle limits. Calls on different handles can interleave after
+the root, unlike the fixed global call order in B41–B45. The maximum
+reserved IDs after root are 6, 6 and 2 respectively. The first seven
+invariants in B3–B6 and `EventuallyCompletes` run in all three
+profiles. Only main and alt configure B40's two invariants.
 
 Fault controls break one cross-handle fact each: one shared cursor, one
 shared write index, a stream task without its own stop unit (the
@@ -458,13 +500,18 @@ LLP 0126 domain (LLP 0151 B2), so `gi` is admitted by B1.
 - **LLP 0155.** Its B2–B7 cases explain the proposed per-handle transfer in B6.
 The separate B8 delivery transfer requires the LLP 0141 B8 premises. Its B10
   model and the B11–B13 results are about one controller with abstract
-  chunk names, within their stated profiles. They apply to each handle
-  as they are and give nothing across handles.
+  chunk names, within their stated profiles. They supply local
+  evidence for each handle. Transport, mixed allocation and cross-handle
+  caller or listener schedules still need the correspondence of B4–B7.
 
 ### B10: Composition with other families of the joint root
 
-Prose-only. B2 names every shared server state. A family composes with
-this class only when its jobs touch that state in the same way.
+Prose-only. The B2 isolation argument must be re-established when a
+new family touches shared server state. For `M`, this requires ordering
+the extra producer rows and checking both directions of the identity
+partition below. Treat caller service and root readiness as separate
+premises. A fulfilled Promise or an installed handle supplies no
+iterator demand.
 
 - **Promises, collections, Dates and registry symbols of LLP 0134,
   with ledgers off.** Let the **mixed input** `M` be an input of the
@@ -529,8 +576,10 @@ this class only when its jobs touch that state in the same way.
   with one private key set per handle. Its joint DAG has outcome edges
   per handle, and the root’s readiness target requires all `k` start
   rows before the root (B4).
-  Symbols are import rows, which have no order edge with regular rows
-  in LLP 0134. There is no E.
+  Symbol definitions use the import queue. LLP 0134 imposes no
+  blanket order between import and regular rows. Any read of a
+  definition still needs its own dependency and release case. There
+  is no E.
 
   This item uses the LLP 0134 profile, which has Flight ledgers off.
   The pinned build has the flag on (B1 item 5). Without a bridge the
@@ -572,8 +621,8 @@ this class only when its jobs touch that state in the same way.
 - **Ordinary Rejecting X and rejecting generators.** Open with
   `k ≥ 2` or beside other fields. The first missing premise is an
   order fact for E against the regular rows of other handles.
-- **Shared or aliased identities across fields, and first-seen objects
-  in yields.** Open. B2 item 2 fails: a job could hit an entry that a
+- **Shared or aliased identities across fields, and objects first seen
+  in yields and subsequently referenced.** Open. B2 item 2 fails: a job could hit an entry that a
   job of another handle wrote, and read a stale `modelRoot`.
 
 ### B11: Source explanation, family lemmas and premises
@@ -864,7 +913,10 @@ The following cases describe the proposed preservation of `J`:
   ledger field, so it acts in the same way on equal fields (J5).
   Items 2, 3 and 6 name the flag code that is not reached.
 
-**Consequences to check.** If J5 is preserved, it would match the IDs, pending units and row queues across the two runs. So the flag-only bookkeeping adds no ID, no debt and no row.
+**Consequences to check.** Preserving J5 would match the IDs, pending
+units and row queues along the coupled jobs and flush decisions. The
+argument depends on J1–J4 keeping reference bookkeeping inert at
+publication and on the execution and host premises above.
 The close test reads only the pending counter, so the response closes
 at the same flush. By J2 the ledger loop is never a stop point, so a
 false write result would stop the same loop as in the ledger-off build.
@@ -916,8 +968,10 @@ Prose-only. B1 item 3 excludes every hint. This section admits one
 kind: public hint calls that each generator makes in its body before
 it first suspends, with admission D of
 [LLP 0142](0142-flight-ordinary-hints.explainer.md) B1. Each such call
-runs in the root task (step 1). This section is a source explanation of a proposed extension to arbitrary finite number `k ≥ 2` of handles and every finite
-number of calls and items. No model checks it.
+runs in the root task (step 1). The open source argument considers
+finite handle, hint and item counts under KH1–KH5. The certificate
+counts accepted new keys across the common request. A call dropped by
+the public API or deduplicated by the request adds no entry.
 
 **The class `KH`.** Take an input `R` of B1 with generators
 `g1, …, gk`. An input `RH` of `KH` has the same fields, keys and
@@ -1156,9 +1210,12 @@ ordinary part, no `X` field and no Blob leaf. The execution premise of
 B12 forbids every hint under this request. LLP 0157 B8 and LLP 0158
 B9 use the same premise. So B12 and its extensions do not apply to a
 mixed input with hints, and B13 step 6 reads only the bridge of B2.
-This section relaxes the premise of B12 for one kind of call and
-describes the proposed ledger bridge for that kind, including broader fields, calls, items and Blob
-windows. No model checks it.
+This section relaxes the premise of B12 for the admitted hint calls.
+The proposed comparison first matches ledger-on and ledger-off runs
+with hints. The separate comparison to the hint-free base uses the
+erased word and its re-split. The latter can change which flushes
+occur and how rows are grouped, so it compares completed observations
+under the same demand and service premises.
 
 **The classes `MH`, `MXH` and `MBH`.** Let `B` be an input of the
 mixed input `M` of B10, of `MX` of
@@ -1443,7 +1500,9 @@ of LLP 0157 B12, because its classes keep `k ≥ 2` for `MB` and need
 another field for `MX`. This section reads the steps of B14 against
 the arguments of those sections. It describes a proposed extension to
 arbitrary finite numbers of calls, items, readers and Blob windows. No model
-checks it.
+checks it. The one-field transfer uses the same ordered hint inventory.
+Several Blob leaves still need their own definition and completion
+dependencies. A smaller handle count supplies no Blob read service.
 
 **The classes.** Let `B` be an input of `MX1` of LLP 0157 B12, of
 `MB1` of LLP 0158 B12 or of `MB1+` of LLP 0158 B14, with the premises
@@ -1815,9 +1874,11 @@ facts of B14 and B15 for `B0`.
    B19, with step 5 for close.
 8. **The dispatch list.** The dispatch correspondence to establish is exactly one dispatch per `Hcert` entry in order, using the cases of B14 step 8.
 
-**Disjointness.** The hint path and the new work share no state that
-either one decides on. The hint path reads the size of the abortable
-set and the length of the pinged list, and it writes the flush flag.
+**Disjointness.** The hint path and the Blob work share scheduling
+state. The hint path reads the size of the abortable set and the
+length of the pinged list, and it writes the flush flag. The argument
+uses the live root task for the pending test and deferred Blob pings
+for the job boundary.
 It reads and writes no other entry of the isolation list of LLP 0159
 B4 and B19: no dedupe entry, `modelRoot`, row size, task, cache
 signal listener or context. The new work does not read the key set or
@@ -1853,6 +1914,10 @@ class `MRL` of LLP 0159 B20, whose trees can hold long texts at every
 position, Map keys and whole Promise results included. It is a source
 explanation for every finite number of fields, calls, nodes and
 long-text slots. No model checks it.
+
+The transfer needs the definition/holder order even at a pressure cut
+inside the surrounding queue. A longer payload can change a physical
+cut while preserving that dependency in the word.
 
 **The class `MRLH`.** Let `B` be an input of `MRL` of LLP 0159 B20,
 with the premises of that section. An input `BH` of `MRLH` is `B` with
@@ -2005,6 +2070,11 @@ whole result of a Promise. It is a source explanation for every
 finite number of fields, calls, nodes, long texts and `undefined`
 slots. No model checks it.
 
+Match the undefined observation at its declared slot kind. In
+particular R-087 applies at the plain-record holder. The array,
+collection and whole Promise-result cases use the corresponding
+observations of LLP 0159 B21.
+
 **The class `MRUH`.** Let `B` be an input of `MRU` of LLP 0159 B21,
 with the premises of that section. An input `BH` of `MRUH` is `B` with
 the hint programs of B16: the generator `gi` of each iterator field of
@@ -2151,6 +2221,9 @@ a special number is never a Map key or a Set member. B20 reads the
 class `MRK`, where `NaN` and the infinities can be. It is a source explanation of a proposed extension to arbitrary finite number of fields, calls, nodes, long texts,
 `undefined` slots and special numbers. No model checks it.
 
+The proposed value comparison uses SameValue, which distinguishes
+`-0` from `0` and matches `NaN` to itself.
+
 **The class `MRSH`.** Let `B` be an input of `MRS` of LLP 0159 B22,
 with the premises of that section. An input `BH` of `MRSH` is `B` with
 the hint programs of B16: the generator `gi` of each iterator field of
@@ -2296,6 +2369,10 @@ and `-Infinity`, and whose Sets can have these members. No key and no
 member is negative zero (LLP 0159 B23 item 2). It is a source explanation of a proposed extension to arbitrary finite number of fields, calls, nodes and leaves. No
 model checks it.
 
+Use the actual native Map and Set inventories. The special-number
+keys and members here are already values in those inventories, after
+native collection normalization.
+
 **The class `MRKH`.** Let `B` be an input of `MRK` of LLP 0159 B23,
 with the premises of that section. An input `BH` of `MRKH` is `B` with
 the hint programs of B16, as in B19. KH1–KH5 and KR hold as B19 reads
@@ -2371,6 +2448,10 @@ record key, an array index, a Map value and the whole result of a
 Promise. A BigInt is never a Map key or a Set member. It is a source
 explanation for every finite number of fields, calls, nodes and
 leaves. No model checks it.
+
+BigInt comparison is by the decoded value at its own holder. The
+BigInt decimal text is inline in that holder, while its length can
+affect the byte premise for priority.
 
 **The class `MRIH`.** Let `B` be an input of `MRI` of LLP 0159 B24,
 with the premises of that section. An input `BH` of `MRIH` is `B` with
@@ -2479,6 +2560,9 @@ Prose-only. B21 reads `MRI` only. This section reads B20 and B21 for
 the class `MRG` of LLP 0159 B25, whose Maps can also have BigInt keys
 and whose Sets can also have BigInt members. It is a source explanation of a proposed extension to arbitrary finite number of fields, calls, nodes and leaves. No
 model checks it.
+
+The key and member transfer also needs collection order and size, as
+in B20. Equal-looking number and BigInt keys remain different keys.
 
 **The class `MRGH`.** Let `B` be an input of `MRG` of LLP 0159 B25,
 with the premises of that section. An input `BH` of `MRGH` is `B` with
@@ -2834,9 +2918,9 @@ B16–B23.
 and the length of the pinged list, and writes the key set, the hint
 queue and the flush flag. The work of B36 reads and writes the dedupe
 map, `modelRoot`, the units and the ledger state, and reads neither
-the key set nor the hint queue. The one shared read is the ledger
-state at 6103 and 6106 in a hint completion, which is read-only
-(step 2).
+the key set nor the hint queue. In addition to the scheduling overlap,
+a hint completion can read ledger state at 6103 and 6106. The
+declaration premise in step 2 keeps that completion read-only.
 
 **Host effects and Q61.** As in B16, this section makes no claim about
 what a host does with a dispatch. No LLP 0162 lift is given for
@@ -2858,11 +2942,11 @@ and the lift stays deferred. No new observation and no ruling.
 
 ### B27: Development mixed roots `MD` and `MD-P`
 
-Prose-only. B27 transfers LLP 0126 B5–B9 to a narrow subclass of the
-mixed input `M` of B10 with `k ≥ 2`. It is a source explanation at
-the pin for every finite number of fields, items, calls and ordinary
-nodes. It reads committed source only. It uses no build, probe, model
-or gate, and it adds no runtime evidence. No model checks it.
+Prose-only. B27 proposes carrying LLP 0126 B5–B9 over to a narrow
+subclass of `M` with `k ≥ 2`. The source argument couples the main
+controller to a separate development debug inventory. This depends
+on the chosen build profile and the assumptions on diagnostics and
+main service below.
 
 **Inputs.** An input of `MD` or `MD-P` is an input `M` of B10 with
 `k ≥ 2` fields that satisfy B1 items 1–5, with these restrictions:
@@ -2891,8 +2975,9 @@ or gate, and it adds no runtime evidence. No model checks it.
    is read as the execution premise of B12 for this `k`, and item 4
    covers every job of every handle.
 
-`MD` does not establish coverage for the default bundle of the pin. `MD-P` is. A
-build with the repository patch is neither profile.
+`MD` uses a conditional flag profile. `MD-P` targets the unpatched
+default development bundle at `f732f2ad70f3` under its own premises.
+A build with the repository patch is outside both profiles.
 
 **Server.**
 
@@ -3085,7 +3170,7 @@ counters and queues. No new observation and no ruling.
 
 ### B28: Development mixed roots with direct root Blob fields, `MDB` and `MDB-P`
 
-Prose-only. B28 adds the direct root Blob fields of
+Prose-only. B28 proposes adding the direct root Blob fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 to the roots
 `MD` and `MD-P` of B27. It is a source explanation at the pin for
 every finite number of handles, Blob fields, windows, items, calls and
@@ -3439,7 +3524,7 @@ no ruling.
 
 ### B29: Development mixed roots with Promise-result Blob fields, `MDBQ` and `MDBQ-P`
 
-Prose-only. B29 adds the Promise-result fields of
+Prose-only. B29 proposes adding the Promise-result fields of
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B1 to the roots
 `MD` and `MD-P` of B27, with or without the direct root Blob fields of
 B28. It is a source explanation at the pin for
@@ -3869,12 +3954,12 @@ first `then` in the subscription form. No new observation and no ruling.
 
 ### B30: Development mixed roots with valid Date leaves, `MDD` and `MDD-P`
 
-Prose-only. B30 adds valid Dates at the ordinary record fields and
+Prose-only. B30 proposes adding valid Dates at the ordinary record fields and
 array indices of the roots `MD` and `MD-P` of B27. It explains the proposed extension to arbitrary finite counts of handles,
 Dates, items, calls and ordinary nodes. That extension remains open. It reads committed source only. It uses no
 build, probe, model or gate, and it adds no runtime evidence. No model
-checks it. B30 is separate from B28 and B29. It makes no claim about
-an input with both Dates and Blob fields. B31 makes that claim.
+checks it. B31 addresses the join of these Date slots with the Blob
+fields of B28 and B29.
 
 **Inputs.** An input of `MDD` is an input of `MD`, and an input of
 `MDD-P` is an input of `MD-P`, with one change to B27 input item 1:
@@ -4006,7 +4091,7 @@ ruling.
 
 ### B31: Development mixed roots with Blob fields and valid Date leaves, `MDBD`, `MDBD-P`, `MDBQD` and `MDBQD-P`
 
-Prose-only. B31 adds the valid Dates of B30 to the roots of B28 and
+Prose-only. B31 proposes adding the valid Dates of B30 to the roots of B28 and
 B29. It is a source explanation at the pin of a proposed extension to arbitrary finite number
 of handles, Blob fields, Promise fields, Dates, windows, items, calls
 and ordinary nodes. It reads committed source only. It uses no build,
@@ -4117,7 +4202,7 @@ differ. No new observation and no ruling.
 
 ### B32: Development mixed roots with registry symbol leaves, `MDS` and `MDS-P`
 
-Prose-only. B32 adds ordinary registry symbols at the ordinary record
+Prose-only. B32 proposes adding ordinary registry symbols at the ordinary record
 fields and array indices of the roots `MD` and `MD-P` of B27. It is a
 source explanation at the pin for every finite number of handles,
 symbols, keys, items, calls and ordinary nodes. It reads committed
@@ -4373,7 +4458,7 @@ new observation and no ruling.
 
 ### B33: Development mixed roots with registry symbols beside Blob fields and Dates, `MDSB`, `MDSB-P`, `MDSBQ` and `MDSBQ-P`
 
-Prose-only. B33 puts the registry symbols of B32 in the roots of B28
+Prose-only. B33 proposes putting the registry symbols of B32 in the roots of B28
 and B29, with or without the Dates of B31. It is a source explanation at the pin of a proposed extension to arbitrary finite number of handles, Blob fields,
 Promise fields, Dates, symbols, keys, windows, items, calls and
 ordinary nodes. It reads committed source only. It uses no build,
@@ -4627,7 +4712,7 @@ one client Date per Date slot. No new observation and no ruling.
 
 ### B34: Development mixed roots with registry symbols and valid Dates, `MDSD` and `MDSD-P`
 
-Prose-only. B34 puts the registry symbols of B32 and the valid Dates
+Prose-only. B34 proposes putting the registry symbols of B32 and the valid Dates
 of B30 together in the roots `MD` and `MD-P` of B27, with no Blob field
 and no Promise field. It is a source explanation at the pin for
 every finite number of handles, symbols, keys, Dates, items, calls and
@@ -4823,7 +4908,7 @@ slot. No new observation and no ruling.
 
 ### B35: Valid Dates in the outcomes of several single-shot fields, `MT`, `MDT` and `MDT-P`
 
-Prose-only. B35 extends
+Prose-only. B35 proposes extending
 [LLP 0126](0126-flight-iterator-producer.explainer.md) B10 and B11
 from the root `{sequence: g}` to the mixed roots of B27 with `k ≥ 2`
 single-shot fields. It restates B10 item 3 and the job isolation of B2
@@ -5028,9 +5113,9 @@ ID, pending unit, row, readiness edge or retain depends on a Date.
 **Development, `MDT` and `MDT-P`.** An input of `MDT` is an input of
 `MD` (B27), and an input of `MDT-P` is an input of `MD-P`, with the
 Dates of `MT` input items 1–3. So each is an input of `MT` with the
-profile of B27 input item 4 or 5. `MDT` is conditional and is not a
-argument for the default bundle of the pin. `MDT-P` is. B35 adds no
-development premise.
+profile of B27 input item 4 or 5. `MDT` uses the conditional flags and
+`MDT-P` targets the default unpatched bundle at the historical pin.
+B35 inherits the corresponding development premises.
 
 1. **Server, per job.** The development steps that a Date meets are
    those of LLP 0126 B11 server items 1–4. The conversion warning of
@@ -5090,7 +5175,7 @@ development premise.
 
 ### B36: Outcome Dates beside the root families of B28–B34, the `T` classes of `MDB` to `MDSD`
 
-Prose-only. B36 joins the Date steps of B35 with the root families of
+Prose-only. B36 proposes joining the Date steps of B35 with the root families of
 B28–B34. It is a source explanation of a proposed extension at the pin to
 arbitrary finite numbers of handles, Blob fields, Promise fields, root Dates,
 symbols, keys, windows, items, outcome Dates and calls. It reads
@@ -5692,9 +5777,8 @@ flush cuts can differ. No new outcome shape and no ruling.
 
 ### B38: Outcome Dates beside an ordinary part with one single-shot field, `ME1T`
 
-Prose-only. B38 is a separate claim. It does not widen B35 or B37,
-which keep `k ≥ 2`. B38 takes the steps of B37 for `ME` and checks
-each of them again with one single-shot field beside a nonempty
+Prose-only. B38 proposes a one-field counterpart to `ME`. It reads
+the source cases of B37 with one single-shot field beside a nonempty
 ordinary part of `M` of B10, with no root Blob field. It uses
 [LLP 0126](0126-flight-iterator-producer.explainer.md) B10 as the
 local lemma for the one handle. It is a positive source explanation
@@ -6054,11 +6138,10 @@ and the flush cuts can differ. No new outcome shape and no ruling.
 
 ### B39: Outcome Dates with one single-shot field and root Blob fields, `MRE1T` and `MR1T`
 
-Prose-only. B39 gives two separate claims. It does not widen B37,
-which keeps `k ≥ 2`, or B38, which has no Blob. B39 reads B38 for the
-one handle and B37 for the root Blob fields of
-[LLP 0159](0159-flight-blob-root-fields.explainer.md) B1, and checks
-each step again with `k = 1`. It is a positive source explanation
+Prose-only. B39 proposes two one-field classes with root Blob fields.
+It reads the source cases of B38 for the one handle and B37 for the
+root Blob fields of [LLP 0159](0159-flight-blob-root-fields.explainer.md)
+B1. It is a source explanation
 at the pin for every finite number of ordinary nodes, Promises,
 collections, ordinary Dates, symbols, Blob fields, windows, items,
 outcome Dates and calls. It reads committed source with `git show`. It
@@ -6299,7 +6382,7 @@ ruling.
 
 ### B40: Q69 bound for terminal and surplus calls at dispatch boundaries
 
-In the two fixed single-shot profiles of B8, each designated terminal
+In main and alternate of B8, each designated terminal
 call selects its own handle's terminal cell. It is pending before
 dispatch of that handle's `C` and owns the return after it. A surplus
 call either takes its ordinal cell, pending before `C` and done with
@@ -6311,6 +6394,16 @@ profiles, with dispatch of whole rows and no wake reentry.
 TLA tree/l4/flight-wire/FlightMultiHandle.tla#TerminalAtClose
 TLA tree/l4/flight-wire/FlightMultiHandle.tla#SurplusAtClose
 
+In main the terminal ordinals are 3 and 2 and the surplus ordinals are
+4 and 3. In alt the terminals are at 2, 1 and 2 and the surplus calls
+are at 3 and 2 on f1 and f2. The f2 terminal in alt has no preceding
+item. Arranging a call before or after its own `C` reaches the pending
+and latched cases. `NoReservedSurplus` and `NoFastSurplus` fail as
+reachability controls in both profiles under the dedicated runner.
+`TerminalAtClose` and `SurplusAtClose` check selection codes and outcome
+tags. The concrete replay tests object identity and own-property shape,
+including retained surplus versus a fresh fast-path result.
+
 The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
 give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
@@ -6318,13 +6411,32 @@ initialization of every owed result. B41 checks that separately for fixed progra
 
 ### B41: Initialize the owed results in four fixed mixed-root programs
 
-For the exact main and alternate programs, check site and outcome accounting
-and eventual completion with writable finish, both or all three handle close
-loops complete, clean EOF, and every designated attachment served with its
-initialized result. The [finite evidence](../docs/support/flight-mixed-owed-evidence.md)
-gives the programs, including both LLP 0157 profiles, and the healthy transport
-and weak service assumptions. This is completion for those exact programs.
-It establishes neither other caller orders nor callback order.
+Use the exact main order of four f1 calls followed by three f2 calls,
+and the alternate order of three f1, two f2 and two f3 calls. One passive
+direct attachment is owed per issued site, also in issue order, through
+an independently serviced action. The two repeatable programs use the
+reader counts and order in the [finite evidence](../docs/support/flight-mixed-owed-evidence.md).
+
+`FlightMixedOwed` configures the alternate authors (`Main = FALSE`).
+`FlightMixedOwedMain` instantiates `Main = TRUE`. In each module `.cfg`
+uses `Repeatable = FALSE` and `.alt.cfg` uses `Repeatable = TRUE`.
+`OwedSafety` checks site selection and payload when initialized, recipe
+and pending exclusions at attachment and EOF, and closure conditions.
+Main also checks accepted and dispatched row counts and a set of
+served registration IDs. Alternate folds passive service into dispatch
+or attachment. `EventuallyInitialized` requires a joint state with
+writable finish, full dispatch, finished close loops, clean EOF, all
+calls and attachments, and initialized results. Main also requires
+every registration ID in the served set.
+
+Assume a nonpressured writable with sufficient capacity for the fixed
+word. `Spec` gives weak fairness separately to producer, write, finish,
+dispatch, close-loop progress, EOF, call and attachment. At a clean
+EOF, an issued result can still be a recipe until its attachment runs.
+Calls can also be delayed until after EOF. The reachability probes in
+the finite evidence cover pending listeners, ready-but-uninitialized
+recipes and retained versus fast surplus. Callback order stays outside
+this check.
 TLA tree/l4/flight-wire/FlightMixedOwed.tla#OwedSafety.
 TLA tree/l4/flight-wire/FlightMixedOwed.tla#EventuallyInitialized.
 TLA tree/l4/flight-wire/FlightMixedOwedMain.tla#OwedSafety.
@@ -6357,6 +6469,15 @@ in the pinned public traces. LLP 0157 B24 gives the repeatable sites.
 No sibling callback, native Promise job, other ordinal or broader
 completion or composition claim follows.
 
+`Selection` checks the frozen buffer length and the equality partition
+of all issued keys. `Delivery` checks the exact direct log prefix or
+its absence before the selected yield is ready. `Completed` requires
+EOF, every site issued and all five log entries. The controls reach
+three pending registrations, one delivered split registration and EOF
+before the first call. Both configs use all four caller programs. The
+`.cfg` safety run permits stuttering at any point and `.alt.cfg` adds
+weak fairness of root, dispatch, issue, attach, end, schedule, J1 and J2.
+
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Selection
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Delivery
 TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#Completed
@@ -6366,11 +6487,18 @@ TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#WitnessExcluded
 
 For the two field-gated main captures in the
 [mixed iterator slicing evidence](../docs/support/flight-mixed-iterator-slices.md),
-the dispatch prefix follows the literal word at every certified FIFO
-landmark cut. Jobs and FIFO entries are normalized, not physical Node
-writes. In the single-shot main word, the empty text item remains
+`SlicePrefix` checks logical byte offset, the row prefix including row
+ID, tag, size and dispatch offset, length-parser state at certified
+cuts, and a blank completed parser at EOF. The producer commits blocks
+in field order. The parser can receive any contiguous FIFO offer ending
+at a currently available landmark. The executable capture and replay
+check literal byte equality and actual dispatched bodies. In the
+single-shot main word, the empty text item remains
 undispatched at its comma and dispatches upon the following byte.
-The bound includes the repeatable main of LLP 0157 B25.
+The `ExcludeWitness` controls reach that comma and a split UTF-8
+character, as well as pre-dispatch starts, items and stops, multi-row
+offers and EOF. The bound includes the repeatable main of LLP 0157 B25.
+The one config checks safety on these two normalized captured words.
 
 TLA tree/l4/flight-wire/FlightMixedIteratorSlices.tla#SlicePrefix
 TLA tree/l4/flight-wire/FlightMixedIteratorSlices.tla#ExcludeWitness
@@ -6400,6 +6528,13 @@ A surplus call outside the frozen buffer instead starts with its own
 fulfilled result
 (`Source packages/react-client/src/ReactFlightClient.js:4207@f732f2ad70f3`).
 J2 is a separately queued native user reaction in all cases.
+
+`NativeDelivery` checks job phase against readiness and records the
+selected key, outcome and own-`value` bit at reaction. `NativeService`
+requires a reacted job under B42's `.alt.cfg` service assumptions.
+The witness controls reach a peer pending resolver, readiness before
+assimilation, a terminal reaction queued before EOF and both surplus
+result shapes. The model uses one selected adoption per execution.
 
 The reaction gets the exact result of the selected cell. A retained
 surplus result has no own `value` property while a fresh result has
@@ -6432,6 +6567,16 @@ impose a schedule-invariant cross-handle log. The
 [two-adoption evidence](../docs/support/flight-mixed-callback-evidence.md#two-designated-adoptions)
 records the exact sites, sampled timing and residual scope.
 
+`PairDelivery` includes the B42 key and direct log checks. It accounts
+for each queued J1 and J2, the results at the two targets and the
+order of reactions in the shared-cell variant. `PairCompleted` adds
+both native reactions to B42 completion. Both configs include all
+four authors, with the alias option only on repeatable f1. Only
+`.alt.cfg` checks liveness. It adds weak fairness for root, issue,
+attach, end, paired dispatch, scheduling and FIFO job service.
+The controls reach both sibling winners and two queued J2 jobs on
+the shared f1 cell.
+
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairDelivery
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairCompleted
 TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairWitnessExcluded
@@ -6440,16 +6585,28 @@ TLA tree/l4/flight-wire/FlightMixedCallbackPair.tla#PairWitnessExcluded
 
 Prose-only transfer of [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md)
 to this LLP's exact main and alternate programs. The Q69 proposal uses
-two passive registrations at any issued pair of sites, including the same
-site twice. The separately checked direct and native callback programs
-keep their original scope.
+two registrations at any pair among the seven issued sites of each
+program, including the same
+site twice. Each can be a direct listener or a native adoption as
+specified by LLP 0253 B1–B3. Passivity concerns the top-level program
+and its effect on demand. The direct log includes a prescribed nested
+same-cell observation. The separately checked direct and native
+programs keep their original scope.
 
 ### B47: Passive callbacks and render service under the serviced relay
 
 Prose-only transfer to [LLP 0275](0275-flight-serviced-alternate-callbacks.explainer.md)
-for the exact single-shot alternate. The bounded run checks the captured
-word and every proper call cut of LLP 0270, with one passive registration
-per site and an actual stable primary render in the same replay.
+for the exact single-shot alternate. The replay checks all seven proper
+call cuts with two registration schedules. In one, attach at the prefix
+sites before the suffix write and at the remaining sites after stable
+primary commit. In the other, attach at every site after commit. The
+host services the post-EOF continuation that issues the outstanding
+calls and submits the complete ordered list, then services render and
+commit. This uses the independent submission in LLP 0270. In particular,
+root acquisition followed by complete receipt and EOF before the first
+call is an admitted cut. The `f0`-only capture of LLP 0162 B1 supplies
+zero iterator positions on that cut. A general lift through that
+capture would need additional submission and per-site grant evidence.
 
 ## Boundary contract
 
@@ -6636,11 +6793,22 @@ transfer remains open.
 
 ## Model
 
-`FlightMultiHandle` (B8). The omissions are listed in B8.
+`FlightMultiHandle` checks producer and cursor rules at whole-row
+boundaries (B3–B8 and B40). `FlightMixedOwed` and its main instance
+check owed initialization (B41). `FlightMixedCallbacks` and
+`FlightMixedCallbackPair` check designated callbacks and native jobs
+(B42, B44 and B45). `FlightMixedIteratorSlices` uses the shared parser
+operators of `FlightRecordYieldSlices` to check the captured main
+words (B43).
 
 ## Rulings
 
 The successful mixed-sequence bounds in [R-105](../docs/support/rulings.md#r-105) apply at the profiles recorded there. The general mixed-field composition remains open.
+
+[R-128](../docs/support/rulings.md#r-128) gives the exact configured
+property scopes. [R-129](../docs/support/rulings.md#r-129) gives the
+trace rule at the words and projected steps supplied by the individual
+replay runners.
 
 The pin, Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains unmet, with no qualified pass. No Q60 cutoff and no Q66. The

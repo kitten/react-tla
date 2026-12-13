@@ -105,8 +105,9 @@ React(h) ==
                                          Row("writer", h, u, 0, {u + 1}, "line"), term>>
   /\ UNCHANGED <<rootDone, sid, wire, closed>> /\ UNCHANGED client
 
-\* Any flush cut, pressure and drain is a sequence of head writes. The end
-\* of a flush can come after any write; with no pending unit it closes.
+\* One step accepts a whole queue head. B5 supplies the source argument
+\* for projecting flush cuts and drain onto head writes. Zero debt latches
+\* the abstract close bit at this write.
 Write ==
   /\ regQ # <<>>
   /\ wire' = Append(wire, Head(regQ))
@@ -166,7 +167,8 @@ Producer == RootWalk \/ (\E h \in Handles : React(h)) \/ Write
 Consumer == Dispatch \/ (\E h \in Handles : Call(h))
 Next == Producer \/ Consumer
 
-\* Producer, delivery and call service are premises, not source facts.
+\* Producer fairness covers the aggregate action. The bounded root walk,
+\* reactions and writes leave only finitely many producer advances.
 Fairness == WF_vars(Producer) /\ WF_vars(Dispatch) /\ \A h \in Handles : WF_vars(Call(h))
 SafetySpec == Init /\ [][Next]_vars
 Spec == SafetySpec /\ Fairness
@@ -182,8 +184,8 @@ Allocated == {r.id : r \in {x \in RowsOf(regQ) \cup RowsOf(wire) : x.kind \in {"
 Installer(k, i) == wire[k].kind \in {"def", "writer", "start"} /\ wire[k].id = i
 Owed(h) == pos[h] <= N(h)
 
-\* Each reservation takes the next unused ID of the shared counter, whichever
-\* handle's job runs first; the total is the certificate total.
+\* Compare installer row records and their allocated ID set. At the end
+\* of production the counter must reach the certificate total.
 \* @ref LLP 0156#b3
 IdsFresh ==
   /\ \A r1, r2 \in RowsOf(regQ) \cup RowsOf(wire) :
@@ -209,14 +211,15 @@ OrdinalOwned ==
     /\ wire[k].id = sid[h]
     /\ Cardinality({m \in 1 .. k : wire[m].kind \in {"item", "term"} /\ wire[m].id = sid[h]}) = wire[k].ord
 
-\* The response cannot end while a handle still owes rows: each stream task
-\* holds its own stop unit until its C is written.
+\* Close implies no queued row and no producer job still owed. The
+\* source argument in B5 accounts for each task's own stop unit.
 \* @ref LLP 0156#b5
 NoEarlyClose ==
   /\ pend >= 0
   /\ closed => regQ = <<>> /\ \A h \in Handles : ~Owed(h)
 
-\* An empty row always has a later nonempty row of its own handle.
+\* A written empty pair has a same-handle terminal still owed, queued
+\* or already written later in the word.
 \* @ref LLP 0156#b5
 EmptySuccessor ==
   \A k \in 1 .. Len(wire) : wire[k].form = "emptypair" =>
