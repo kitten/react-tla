@@ -275,8 +275,15 @@ one common context. Completion and commit are separate. All reveal
 permutations are enabled independently, with no synchronization at
 either commit. The model does not simulate a decoder, allocate a graph,
 or compare intermediate fallback trees. The arity is a Q48 check
-parameter, with alternate and zero profiles. The fixed-arity control
-omits an authored child in the alternate profile. The history, token
+parameter, with alternate and zero profiles.
+
+The main and alternate profiles use two and three slots respectively.
+The standalone zero profile checks the empty child list. The observation
+comparison is enabled once both runs have completed receipt. Each run can
+commit independently after its own receipt. Weak fairness applies to
+render, so the liveness implication starts at receipt.
+
+The fixed-arity control omits an authored child in the alternate profile. The history, token
 and diagnostic controls violate final equality while the allowed
 observations still agree. The no-fairness control leaves a completed run
 without its owed commit. These controls test the boundary of the
@@ -294,10 +301,12 @@ correctness of stream, error, cancellation, module or sideband compositions.
 
 ## Verification and completion
 
-B5 uses the Q54 archive manifest SHA256
+B5 uses the Q54 archive `SHA256SUMS` digest
 `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`
-and the pinned source. It adds no replay or model. Verify the seal and
-run reference and pairing checks on the tracked checkout.
+and the pinned source. Verify the digest and the entries in
+`SHA256SUMS` under `.react/flight-wire-scope/q54/` as described in
+[the Q54 evidence](../docs/support/flight-wire-round-3.md). Run the
+reference and pairing checks on the tracked checkout.
 
 For the earlier abstract check, the prior evidence manifest
 SHA256 is `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`.
@@ -311,6 +320,14 @@ needed.
 ```sh
 pnpm flight quiescent-render -- "$report_dir"
 ```
+
+At original model commit `3667f2af`, run
+`pnpm exec sh scripts/check-flight-quiescent-render.sh "$tlc_jar" "$report_dir"`
+with a TLC jar and a fresh report directory. The historical launcher
+expects the plural TLC diagnostic `Temporal properties were violated`.
+A jar that prints `Temporal property OwedRender was violated` produces
+the intended counterexample but fails that launcher's diagnostic check.
+The dispatcher command above accepts both diagnostics when using TLC.
 
 `pnpm check` runs main and alt and the mutants in
 `tree/l4/flight-wire/quiescent-render.mutants.mjs`. The unfair control

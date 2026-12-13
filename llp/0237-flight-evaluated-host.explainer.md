@@ -151,7 +151,8 @@ history are outside the slice.
 
 ## Verification and completion
 
-With the lock-matched tools and stamped pin already available:
+Use Everystate 0.4.7 and React artifacts stamped
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. In the checkout with the Flight dispatcher:
 
 ```sh
 model=l4/flight-wire/FlightEvaluatedHost
@@ -160,6 +161,11 @@ pnpm --config.verify-deps-before-run=false --offline check \
 pnpm flight evaluated-host-witnesses
 pnpm flight evaluated-host --mode production -- <pinned-.react>
 ```
+
+At evidence commit `3986886a`, use the same focused model command.
+Run `pnpm exec node scripts/check-flight-evaluated-host-witnesses.mjs`
+and `NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host.mjs "$artifacts"`,
+where `artifacts` is the stamped `.react` directory.
 
 Everystate 0.4.7 exhausted safety and separate liveness, each with
 20,205 generated states, 306 distinct states, depth 11 and no states

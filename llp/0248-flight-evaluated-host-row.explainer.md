@@ -187,8 +187,9 @@ type, text or alt, data attribute and image URL. The singleton slot
 wrapper affects reconciliation but contributes no host node. Under
 render service, the final primary subtree is the parent and sibling in
 their fixed positions plus the host projection of this value in the
-designated slot. The model compares this projection against the
-authored primary subtree. Replays also check the full HTML attributes
+designated slot. `Factor` checks that each recorded commit has a
+completed read and the fixed primary tuple for its layout. The
+concrete replay checks how the child value supplies that tuple. Replays also check the full HTML attributes
 and namespace, and the exact decoded element key and properties in the
 probed runs. For each author both timings therefore reach the same
 final host tree via the existing lazy-child read. R-088 limits this
@@ -299,7 +300,7 @@ excludes history-retaining renderers from final-tree equality.
 ## Verification and completion
 
 With lock-matched dependencies, prebuilt pinned bundles and
-Everystate 0.4.7:
+Everystate 0.4.7. The bundle stamp is the React pin in LLP 0237.
 
 ```sh
 sync=l4/flight-wire/FlightEvaluatedHost
@@ -311,6 +312,13 @@ pnpm flight evaluated-host-witnesses
 pnpm --config.verify-deps-before-run=false --offline flight evaluated-host --mode production -- <stamped-.react-dir>
 pnpm --config.verify-deps-before-run=false --offline flight evaluated-host-boundary --mode production -- <stamped-.react-dir> <everystate>
 ```
+
+At evidence commit `ebbb815c`, use the same model selection.
+Run the witness and replay commands through `pnpm exec node` using
+`scripts/check-flight-evaluated-host-witnesses.mjs`,
+`scripts/check-flight-evaluated-host.mjs` and
+`scripts/check-flight-evaluated-host-boundary.mjs` respectively.
+Set `NODE_ENV=production` for both React replays.
 
 The picture checker exercises separate safety and liveness configs.
 Named controls detach the child target, deliver on the outline LF,
@@ -338,6 +346,11 @@ pnpm flight evaluated-host-boundary --mode production -- \
 pnpm flight evaluated-host-boundary --mode production -- \
   <stamped-.react-dir> <everystate> --bridge
 ```
+
+At bridge evidence commit `94582d7c`, use the same focused model
+selection. Run
+`NODE_ENV=production pnpm exec node scripts/check-flight-evaluated-host-boundary.mjs`
+with the same artifact and checker paths, once per mode flag.
 
 The shared checker discovers the named controls from
 `evaluated-host-bridge.mutants.mjs`. They perturb context capture,
