@@ -21,6 +21,12 @@ the boundary becomes ready, dispatch uses the original event. If it
 stays blocked, React stops native propagation and does not queue the
 click for replay.
 
+`BlockedDiscrete` checks that every logged click is native and its input
+disposition was `deliver` or `sync`. This rules out logging a stopped
+click. The check abstracts the synchronous attempt's result as an input.
+The source rechecks the blocker after attempting hydration and can handle
+another blocker outside this profile.
+
 TLA tree/l3/dom/events/DOMHydrationEvents.tla#BlockedDiscrete
 
 <a id="b2"></a>
@@ -32,6 +38,12 @@ after the hydration completion notification and consumes the slot
 in this single-container profile. A blocked mousemove does not
 occupy the slot.
 
+`ReplayAfterNotice` requires every replay log entry to refer to a queued
+input with no earlier delivery of its ID and a closed boundary. `LatestMouse`
+checks that an occupied slot refers to `mouseover` with no later `mouseover`
+or `mouseout` input. `Replay` takes the ID from that slot and clears it.
+Clone identity is observed in the runtime replay.
+
 TLA tree/l3/dom/events/DOMHydrationEvents.tla#ReplayAfterNotice
 TLA tree/l3/dom/events/DOMHydrationEvents.tla#LatestMouse
 
@@ -39,7 +51,9 @@ TLA tree/l3/dom/events/DOMHydrationEvents.tla#LatestMouse
 ### B3: Exercise the hydration handoff without explorer operations
 
 A fixed caller can supply blocked mouseover, boundary commitment,
-notification and replay without using an exploration budget.
+notification and replay without using an exploration budget. `CallerAvailable`
+checks that each next action in this word is enabled at its unfinished
+position.
 
 TLA tree/l3/dom/events/DOMHydrationEventsCaller.tla#CallerAvailable
 
@@ -65,11 +79,47 @@ unblocked, undelivered slot entry.
 
 ## Model
 
-DOMHydrationEvents models the retained boundary handoff with one
-possible blocker and ordinary managed handlers. Explicit targets,
-focus and pointer slots, form actions, and retries that encounter a
-second blocker are outside this profile.
+`Receive` uses membership in `host.committed` to choose the disposition.
+`Hydrate` supplies commitment for the retained marker. `Notify` imports
+the host's `commitHydratedSuspenseInstance` step for an existing committed
+marker in search phase and clears `slot.waiting`. Successful synchronous
+capture supplies commitment and applies that finish step together. `Replay`
+requires a nonempty slot, no waiting blocker and membership in `host.closed`.
+The model has one possible blocker and ordinary managed handlers. In the
+source, repeated deliveries of the same native `mouseover` can accumulate
+container information. The modeled inputs have fresh IDs and one container.
+Explicit targets, focus and pointer slots, form actions, and retries that
+encounter a second blocker are outside the profile.
 
 ## Rulings
 
 [R-119](../docs/support/rulings.md#r-119) records the checked profiles.
+
+## Verification and completion
+
+Run `pnpm check --only DOMHydrationEvents --only DOMHydrationEvents.alt --only DOMHydrationEventsCaller`.
+The primary allows three inputs over `click`, `mouseover`, `mouseout` and
+`mousemove`. The alternate allows two inputs and omits `mousemove`. Both
+can reach each blocked click result by choosing the corresponding synchronous
+success flag. `mouseover`, `mouseover`, `Hydrate`, `Notify`, `Replay` reaches
+replay of the replacement. `mouseover` followed by `mouseout` reaches the
+clear branch. A click between `Hydrate` and `Notify` can deliver natively
+while `Replay` remains disabled. The caller bypasses the input limit with
+its fixed `Receive`, `Hydrate`, `Notify`, `Replay` word. All profiles permit
+stuttering without fairness. Eventual notification and scheduler service
+remain external obligations.
+
+Run `pnpm exec node tree/l3/dom/events/hydration-events-conformance.mjs` after
+workspace install and the pinned React DOM build. The fixture compares
+the managed handler log with a fixed input and host-action word for four
+retained Suspense runs. The synchronous case has renderable content and
+dispatches before shell or boundary layout. It checks that the original
+event reaches the target and boundary layout completes within dispatch.
+In the blocked cases the fixture keeps the root mounted through a
+normal-priority scheduler callback after hydration, including when no
+replay is expected. Native object identity distinguishes replay from the
+original delivery, and substituting the first mouseover ID in the
+replacement replay is rejected. The fixture uses layout and retained node
+identity as host evidence and supplies `Hydrate` and `Notify` in the replay
+word. A direct runtime observation of the commitment-to-notification
+interval and a refinement proof for the actual replay scheduler remain open.

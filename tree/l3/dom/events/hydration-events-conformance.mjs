@@ -32,8 +32,9 @@ if (!source) {
   const {createElement: h, Suspense, useLayoutEffect} = require('react');
   const {hydrateRoot} = require('react-dom/client');
   const {flushSync} = require('react-dom');
+  const {unstable_scheduleCallback: schedule, unstable_NormalPriority: normalPriority} = require('scheduler');
 
-  async function observe(kinds, alreadyReady = false) {
+  async function observe(kinds, canHydrateSynchronously = false) {
     document.body.innerHTML = '<main><!--$--><button>target</button><!--/$--></main>';
     const container = document.querySelector('main');
     const button = document.querySelector('button');
@@ -41,7 +42,7 @@ if (!source) {
     const log = [];
     const nativeSeen = [];
     const operations = [];
-    let release, shell = false, laidOut = false, ready = alreadyReady;
+    let release, shell = false, laidOut = false, ready = canHydrateSynchronously;
     const promise = new Promise(resolve => { release = resolve; });
     const record = event => log.push({id: event.nativeEvent.detail, kind: event.type,
       stage: native.get(event.nativeEvent.detail) === event.nativeEvent ? 'native' : 'replay'});
@@ -70,12 +71,14 @@ if (!source) {
       operations.push(`Receive(${tla(kind)}, ${tla(syncSucceeds)})`);
       button.dispatchEvent(event);
     };
-    if (!alreadyReady) {
+    if (!canHydrateSynchronously) {
       for (let attempt = 0; !shell && attempt < 100; attempt++) await setTimeout(5);
       assert.ok(shell && !laidOut);
+    } else {
+      assert.ok(!shell && !laidOut, 'The fixture hydrated before the capture delivery');
     }
-    for (const kind of kinds) send(kind, alreadyReady);
-    if (!alreadyReady) {
+    for (const kind of kinds) send(kind, canHydrateSynchronously);
+    if (!canHydrateSynchronously) {
       assert.deepEqual(log, []);
       assert.deepEqual(nativeSeen, []);
       ready = true;
@@ -83,11 +86,16 @@ if (!source) {
       operations.push('Hydrate', 'Notify');
       for (let attempt = 0; !laidOut && attempt < 100; attempt++) await setTimeout(5);
       assert.ok(laidOut, 'Suspense boundary failed to hydrate');
+      // Replay can run at commit or in a normal-priority callback. Give queued
+      // work a turn even in cases where no replay is expected.
+      await new Promise(resolve => schedule(normalPriority, resolve));
       if (kinds.at(-1) === 'mouseover') {
-        for (let attempt = 0; log.length === 0 && attempt < 100; attempt++) await setTimeout(5);
         operations.push('Replay');
       }
       send('click');
+    } else {
+      assert.ok(shell && laidOut, 'The capture delivery did not hydrate synchronously');
+      assert.deepEqual(nativeSeen, [1]);
     }
     assert.equal(document.querySelector('button'), button);
     flushSync(() => root.unmount());
