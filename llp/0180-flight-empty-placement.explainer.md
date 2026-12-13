@@ -465,11 +465,13 @@ no wire cut. The field `own` is ghost. It records the owner of an
 empty definition only.
 
 `Universe` is the initial predicate of the check. Its states are not
-all reachable. `Bounded` admits no state with more than three IDs or
-more than one item for a stream, so the search checks every successor
-of the universe but expands none past the bound. With `MaxNext = 3`
-and `MaxItems = 1` the check has 147354 distinct states and 1149762
-generated states, and runs in about 15 s on everystate 0.4.7. A looser
+all reachable. With `MaxNext = 3` and `MaxItems = 1`, `Bounded`
+keeps states with `next > 3` or more than one item per stream out
+of the search queue. Everystate 0.4.7 checks invariants on those
+successors before applying the queue limit, so steps advancing the
+counter past 3 or adding a second item are still checked. The check
+has 147,354 distinct states and 1,149,762 generated states, and runs
+in about 15 seconds on Everystate 0.4.7. A looser
 bound that also expanded the successors did not finish in 180 s, and
 was not needed by B4.
 

@@ -314,9 +314,13 @@ round-trip invariant.
 
 `FlightDefinitionPublication.tla` holds the live operators, the two
 invariants, `Universe` and `RealInit`. `Universe` is the initial
-predicate of the check. Its states are not all reachable. `Bounded`
-stops the search after one more allocation. With `MaxNext = 3` the
-check has 2431 initial states and 23267 distinct states.
+predicate of the check. It includes states independently of
+reachability from `RealInit`. With `MaxNext = 3`, `Universe` starts
+with counters through 3. `Bounded` allows counters through 4 into
+the search queue, so the checker can also expand states after one
+additional allocation. Everystate 0.4.7 checks the invariants on
+generated successors before applying that queue limit. The check
+has 2,431 initial states and 23,267 distinct states.
 
 The mutants in `tree/l4/flight-wire/definition-publication.mutants.mjs`
 change only the live operators:
