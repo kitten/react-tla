@@ -45,17 +45,18 @@ export async function observeProfiler(variant) {
     useEffect(() => {seen.push(['effect']);}, [value]);
     return h('item', {value});
   }
-  const callback = kind => (id, phase, ...timing) => {
+  const callback = (kind, value) => (id, phase, ...timing) => {
     assert.equal(id, 'profile');
     assert.equal(host.container.children[0].type, 'item');
-    assert.ok(timing.every(value => Number.isFinite(value) && value >= 0));
+    assert.equal(host.container.children[0].props.value, value);
+    assert.ok(timing.every(time => Number.isFinite(time) && time >= 0));
     if (kind === 'render') assert.ok(timing[2] <= timing[3]);
     seen.push([kind, phase, timing[0]]);
   };
-  const props = {id: 'profile', onRender: callback('render'), onCommit: callback('commit'),
-    onPostCommit: callback('post')};
   const observations = [];
   for (const value of [1, 2]) {
+    const props = {id: 'profile', onRender: callback('render', value), onCommit: callback('commit', value),
+      onPostCommit: callback('post', value)};
     reconciler.updateContainer(h(Profiler, props, h(Subject, {value})), root, null, null);
     flush();
     const frame = seen.splice(0);

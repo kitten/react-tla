@@ -6,31 +6,42 @@
 
 ## Intent and status
 
-The profile exposes callback phases and an ordered, nonnegative
-timing projection on a mount and then an ordinary update.
+The profile follows one Profiler with a passive effect through a mount
+and ordinary updates. It projects callback order, phase and a simple
+render clock.
 
 ## Behaviour
 
 ### B1: Notify in commit order
 
-When profiling is enabled, publication precedes render and commit
-notifications. A passive effect setup precedes the post-commit
-notification in the checked word. Ordinary production builds in
-this profile still run effects without the profiling callbacks.
+`CallbackOrder` requires an empty log through the mutation and layout
+windows before the layout action. After that action, the passive
+window contains render and commit notifications if profiling is enabled.
+After passive work returns to idle, the log also contains effect then
+post-commit notifications. The disabled mode logs the passive effect
+alone. The pin and release's ordinary production builds exercise that
+disabled observation.
 
 TLA tree/l1/profiler/ProfilerCommit.tla#CallbackOrder
 
 ### B2: Label the phase and relate the timing fields
 
-The first publication uses the mount phase. A later publication
-uses the update phase. The reported start precedes or equals commit
-time, and the modeled render duration is nonnegative.
+The first publication uses the mount phase and subsequent publications
+use update. `Prepare` saves the starting clock and advances it by a
+natural-number duration. `PhaseAndTiming` checks each abstract log
+entry's phase, start at or before commit and nonnegative duration.
+The model uses that one render cost for every log entry. React passes
+different duration fields to `onRender`, `onCommit` and
+`onPostCommit`, including render, layout and passive timing respectively.
 
 TLA tree/l1/profiler/ProfilerCommit.tla#PhaseAndTiming
 
 ### B3: Allow a caller to supply commit attempts
 
-The fixed caller drives a mount and update at zero explorer budget.
+The zero-budget caller drives profiled commits of durations 1 and 5.
+`CallerProgress` checks enabledness through position 7, and
+`CallerPhases` checks the first log entry at positions 4 and 8 for
+mount and update respectively.
 
 TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerProgress
 TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerPhases
@@ -42,19 +53,46 @@ TLA tree/l1/profiler/ProfilerCommitCaller.tla#CallerPhases
 
 ## Invariants
 
-The profiler phase observes the shared publication and effect windows.
+The imported `RenderCommitContract` fixes the mutation, layout and
+passive windows. The checked log is scoped to a single commit because
+each prepare clears it.
 
 ## Model
 
-`ProfilerCommit` uses `RenderCommitContract` for mutation, layout
-and passive order. The runtime word induces a positive mock-clock
-render interval and captures the reported phase and callback order.
+Both explorer profiles can execute `Prepare`, `Mutation`, `Layout`
+and `Passive` with profiling enabled, then repeat to reach the update
+phase. The primary additionally reaches disabled profiling and duration
+zero. The specs admit stuttering without fairness, so the order applies
+to completed actions and does not require callbacks eventually to run.
+
+The order and phase projection can constrain a library that records
+these notifications under the fixture's assumptions. Timing attribution,
+observer callbacks that schedule nested work, or equivalence of
+profiling rewrites need additional relations over the concrete payload
+and effects.
 
 ## Rulings
 
-R-142 records the finite bounds. DevTools remains optional under Q57.
+[R-142](../docs/support/rulings.md#r-142) records 49 primary states (two
+commits, both modes and durations 0 and 1), 13 alternate states (three
+profiled commits of duration 2) and nine caller states. Nested profiler
+timing, interruptions and nested-update labels remain outside the
+bound. DevTools is optional under Q57.
 
 ## Verification and completion
 
-Check both configurations, the caller, mutants, and both modes
-on the pin and release. The replay rejects an unexpected notification.
+```sh
+pnpm check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerCommitCaller
+NODE_ENV=development node kit/core-api.mjs profiler main development mutation
+```
+
+The selectors include five model mutants for callback order, phase,
+timing and caller failures. With the
+[project setup](0001-project-setup.guide.md), replay `main` and `release`,
+`development` and `production` (matching `NODE_ENV`), and
+`mutation` and `persistence`. The mock clock advances by one during
+render. The development fixture checks the published host value at
+each callback, finite nonnegative timings, start at or before commit
+for `onRender`, positive render duration, phases and order. Production
+checks the passive-effect log without profiling notifications. The
+replay rejects a control with an extra post-commit notification.
