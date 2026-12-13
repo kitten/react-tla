@@ -49,7 +49,7 @@ export function makeLeafMutants() {
     ),
     'strict-mode-skip-passive-cleanup': plant(
       reconciler, 'react-reconciler',
-      /(function doubleInvokeEffectsOnFiber\(root, fiber\) \{[^}]*?)disconnectPassiveEffect\(fiber\)/g,
+      /(function doubleInvokeEffectsOnFiber\(root, fiber\) \{[^}]*?)disconnectPassiveEffect\(fiber, !1\)/g,
       '$1void fiber',
       '.react/mutants/strict-mode-skip-passive-cleanup/', 'js', ['development'],
     ),
@@ -91,7 +91,7 @@ export function makeLeafMutants() {
     ),
     'lanes-drop-deferred': plant(
       reconciler, 'react-reconciler',
-      /(var previouslyPendingLanes = root\.pendingLanes;\s*)root\.pendingLanes = remainingLanes;/g,
+      /(noLongerPendingLanes = previouslyPendingLanes & ~remainingLanes;\s*)root\.pendingLanes = remainingLanes;/g,
       '$1remainingLanes &= 255; root.pendingLanes = remainingLanes;',
       '.react/mutants/lanes-drop-deferred/',
     ),

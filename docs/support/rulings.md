@@ -2261,3 +2261,14 @@ Every captured frame now applies the same read guard when a request is
 owed. An identical frame without an owed request must still match the
 selected pair. The altered word inserts the stale frame between the
 same pinned write and publication and is rejected by ReplaySelectors.
+
+## Phil’s Q4 review sign-off, 13 Dec 2026
+
+- [R-039](#r-039) remains REACT-BUG. Phil confirmed the classification.
+- [R-158](#r-158) remains REACT-BUG. Phil signed off the React 19.3.1
+  publication difference as previously a bug and unintended. The exact
+  release allowance still applies.
+- [Row 70 under R-104](#r-104) is accepted for end review under Q70.
+  Phil accepted it as a reasonable boundary and an assumption of data
+  ownership in JavaScript state. The historical correspondence evidence
+  retains its recorded scope.

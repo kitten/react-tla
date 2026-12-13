@@ -9,7 +9,7 @@ import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
 import { checkScheduleScript, checkScheduleTrace, scheduleScript } from './host-trace.mjs';
 import replayMutants from './replay-mutants.mjs';
 import { hardcodedContractDepth } from './rootSchedule.mutants.mjs';
-import { rr9SweepFamilies, rr9SweepWords } from './rr9-neighbourhood.mjs';
+import { rr9SweepFamilies, rr9SweepWords, rr9TestFixtures } from './rr9-neighbourhood.mjs';
 import { rr10SweepFamilies, rr10SweepWords } from './rr10-neighbourhood.mjs';
 import { rr11StaleValue, rr11SweepFamilies, rr11SweepWords } from './rr11-neighbourhood.mjs';
 import {
@@ -231,6 +231,11 @@ for (const mode of modes) for (const hostMode of hosts) {
   }, 20_000);
 }
 
+const rr9Witnesses = [
+  ...fixtures.filter(({ id }) => id.startsWith('rr9-') && !id.startsWith('rr9-w-')),
+  ...rr9TestFixtures,
+];
+
 // Forged views for RR9 witnesses: each passes projection but not the model.
 const rr9Forged = [
   // The resumed commit also took the later transition.
@@ -259,17 +264,18 @@ const rr9Forged = [
   // A walk ran although React dropped every update.
   ['rr9-n3-dropped-alone', -1, { pending: 1 }],
   // The commit did not re-queue the dropped update.
-  ['rr9-n3-requeue-sync-pass', -1, { log: 'r2:default', schedulerLog: 'r2:default' }],
-  ['rr9-n3-requeue-continuous', -1, { lanes1: 0, task1: false, pending: 0 }],
+  ['rr9-refresh-requeue-sync-pass', -1, { log: 'r2:default', schedulerLog: 'r2:default' }],
+  ['rr9-n3-requeue-sync-pass', -1, { log: 'r2:default', schedulerLog: 'r2:default' }, 'release'],
+  ['rr9-n3-requeue-continuous', -1, { lanes1: 0, task1: false, pending: 0 }, 'release'],
   // A claimed walk re-queued the dropped discrete update and rendered again.
   ['rr9-n3-requeue-claimed-sync', -1, { log: 'r1:mounted:default|r1:mounted:default|r1:gesture:default', walks: [
     { gesture: false, log: ['r1:mounted:default', 'r1:mounted:default'], r1: { lanes: 64, task: false }, r2: { lanes: 0, task: false } },
     { gesture: true, log: ['r1:gesture:default'], r1: { lanes: 64, task: true }, r2: { lanes: 0, task: false } },
     { gesture: false, log: [], r1: { lanes: 64, task: false }, r2: { lanes: 0, task: false } }] }],
   // The re-queued lane rendered before the gesture, although its root flushed passive effects first.
-  ['rr9-n3-requeue-gesture-first', -1, { log: 'r2:transition1|r2:transition1|r1:gesture:mounted',
+  ['rr9-refresh-requeue-gesture-first', -1, { log: 'r2:transition1|r2:transition1|r1:gesture:mounted',
     schedulerLog: 'r2:transition1|r2:transition1|r1:gesture:mounted' }],
-  ['rr9-n3-requeue-gesture-last', -1, {
+  ['rr9-refresh-requeue-gesture-last', -1, {
     log: 'r2:transition2|r1:gesture:mounted|r2:transition2|r1:mounted:transition1|r1:gesture:transition1',
     schedulerLog: 'r2:transition2|r1:gesture:mounted|r2:transition2|r1:mounted:transition1|r1:gesture:transition1' }],
   // The render that yielded before its first unit was not in progress.
@@ -280,14 +286,15 @@ const rr9Forged = [
 
 for (const mode of modes) for (const hostMode of hosts) {
   test(`RR9 scheduler windows and forged results (${mode}, ${hostMode})`, async () => {
-    const traces = new Map();
+    const traces = { main: new Map(), release: new Map() };
     // The gate grades the rr9-w- sweep words; this test names the witnesses.
-    for (const fixture of fixtures.filter(({ id }) => id.startsWith('rr9-') && !id.startsWith('rr9-w-'))) {
+    for (const fixture of rr9Witnesses) {
       const trace = await observeGesture(mode, hostMode, fixture);
-      traces.set(fixture.id, trace);
+      traces.main.set(fixture.id, trace);
       assert.deepEqual(await checkScheduleTrace(fixture, trace), { accepted: true }, fixture.id);
       if (!fixture.gesture) {
         const release = await observeGesture(mode, hostMode, fixture, 'release');
+        traces.release.set(fixture.id, release);
         assert.deepEqual(await checkScheduleTrace(fixture, release, 'release'), { accepted: true }, fixture.id);
         // The builds differ on a claimed default update, and each trace fails under the other value.
         if (fixture.id.startsWith('rr9-n2-')) {
@@ -297,28 +304,34 @@ for (const mode of modes) for (const hostMode of hosts) {
         }
       }
     }
-    for (const [id, at, change] of rr9Forged) {
-      const fixture = fixtures.find((entry) => entry.id === id);
-      const views = traces.get(id).filter(({ event }) => event === 'host:schedule-view');
+    for (const [id, at, change, source = 'main'] of rr9Forged) {
+      const fixture = rr9Witnesses.find((entry) => entry.id === id);
+      const views = traces[source].get(id).filter(({ event }) => event === 'host:schedule-view');
       const index = views.length + at;
       const forged = views.map((view, i) => (i === index ? { ...view, ...change } : view));
       assert.notDeepEqual(forged[index], views[index], id);
       assert.equal(scheduleScript(fixture, forged).invalid, false, `${id} ${at}`);
-      assert.deepEqual(await checkScheduleTrace(fixture, forged), { accepted: false }, `${id} ${at}`);
+      assert.deepEqual(await checkScheduleTrace(fixture, forged, source), { accepted: false }, `${id} ${at}`);
     }
-    const last = (id) => traces.get(id).at(-1);
+    const last = (id, source = 'main') => traces[source].get(id).at(-1);
     assert.deepEqual([last('rr9-m1-second-yield').log, last('rr9-m1-second-yield').lanes1], ['r1:mounted:transition1', 512]);
     assert.deepEqual([last('rr9-m2-default-yield').log, last('rr9-m2-control').log], ['r2:transition0', '']);
     assert.deepEqual([last('rr9-m4a-order-flush').log, last('rr9-m4b-sync-yield').log],
       ['r2:transition0|r1:mounted:transition1', 'r1:mounted:transition1']);
     assert.deepEqual(last('rr9-n3-dropped-second').dropped, [1]);
     assert.deepEqual([last('rr9-n3-dropped-alone').dropped, last('rr9-n3-dropped-alone').walks], [[0], []]);
-    // The default render skips the dropped discrete update, and the commit's sync pass renders again.
-    assert.equal(last('rr9-n3-requeue-sync-pass').schedulerLog, 'r2:default|r2:default');
-    assert.deepEqual([last('rr9-n3-requeue-continuous').lanes1, last('rr9-n3-requeue-continuous').task1], [8, true]);
-    assert.equal(last('rr9-n3-requeue-gesture-first').schedulerLog, 'r2:transition1|r1:gesture:mounted|r2:transition1');
+    // A second repeat reaches the dropped discrete update on refreshed main.
+    assert.equal(last('rr9-n3-requeue-sync-pass').schedulerLog, 'r2:default');
+    assert.equal(last('rr9-n3-requeue-sync-pass', 'release').schedulerLog, 'r2:default|r2:default');
+    assert.equal(last('rr9-refresh-requeue-sync-pass').schedulerLog, 'r2:default|r2:default');
+    const continuous = last('rr9-n3-requeue-continuous', 'release');
+    assert.deepEqual([continuous.lanes1, continuous.task1], [8, true]);
+    assert.equal(last('rr9-n3-requeue-gesture-first').schedulerLog, 'r2:transition1|r1:gesture:mounted');
+    assert.equal(last('rr9-refresh-requeue-gesture-first').schedulerLog, 'r2:transition1|r1:gesture:mounted|r2:transition1');
+    assert.equal(last('rr9-refresh-requeue-gesture-last').schedulerLog,
+      'r2:transition2|r2:transition2|r1:gesture:mounted|r1:mounted:transition1|r1:gesture:transition1');
     // A dropped update that the projection treats as kept does not replay.
-    const kept = traces.get('rr9-n3-dropped-second').map(({ dropped, ...view }) => view);
+    const kept = traces.main.get('rr9-n3-dropped-second').map(({ dropped, ...view }) => view);
     assert.deepEqual(await checkScheduleTrace(fixtures.find(({ id }) => id === 'rr9-n3-dropped-second'), kept),
       { accepted: false });
   }, 60_000);
@@ -474,16 +487,19 @@ test('each replay rule of the contract and of the host queue has a mutant that r
   const sources = Object.fromEntries(['RootScheduleContract.tla', 'HostSchedule.tla']
     .map((name) => [name, readFileSync(new URL(name, import.meta.url), 'utf8')]));
   const scripts = new Map();
-  for (const { name, target, fixture: id, find, replace } of replayMutants) {
-    const fixture = fixtures.find((entry) => entry.id === id);
-    if (!scripts.has(id)) scripts.set(id, scheduleScript(fixture, await observeGesture('development', 'mutation', fixture)));
-    const script = scripts.get(id);
+  for (const { name, target, fixture: id, find, replace, source = 'main' } of replayMutants) {
+    const fixture = [...fixtures, ...rr9TestFixtures].find((entry) => entry.id === id);
+    const key = `${source}:${id}`;
+    if (!scripts.has(key)) {
+      scripts.set(key, scheduleScript(fixture, await observeGesture('development', 'mutation', fixture, source)));
+    }
+    const script = scripts.get(key);
     assert.equal(sources[target].split(find).length, 2, name);
     const changed = sources[target].replace(find, () => replace);
-    assert.deepEqual(await checkScheduleScript(script, 'main'), { accepted: true }, name);
+    assert.deepEqual(await checkScheduleScript(script, source), { accepted: true }, name);
     const mutant = target === 'HostSchedule.tla'
-      ? await checkScheduleScript(script, 'main', changed)
-      : await checkScheduleScript(script, 'main', undefined, changed);
+      ? await checkScheduleScript(script, source, changed)
+      : await checkScheduleScript(script, source, undefined, changed);
     assert.deepEqual(mutant, { accepted: false }, name);
   }
 }, 60_000);

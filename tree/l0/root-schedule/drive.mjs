@@ -6,7 +6,7 @@ import { makeGestureHost } from './gesture-host.mjs';
 import { onGestureHost } from './host-trace.mjs';
 import { neighbourhoodFixtures } from './neighbourhood.mjs';
 import { rr8Fixtures } from './rr8-neighbourhood.mjs';
-import { rr9Fixtures } from './rr9-neighbourhood.mjs';
+import { rr9Fixtures, rr9TestFixtures } from './rr9-neighbourhood.mjs';
 import { rr10Fixtures } from './rr10-neighbourhood.mjs';
 import { rr11Fixtures } from './rr11-neighbourhood.mjs';
 import { rr12Fixtures } from './rr12-neighbourhood.mjs';
@@ -344,7 +344,7 @@ const gestureMain = process.argv[1] && fileURLToPath(import.meta.url) === proces
 if (gestureMain && process.argv[2] === 'gesture') {
   const mode = process.argv[3];
   const hostMode = process.argv[4];
-  const fixture = fixtures.find((item) => item.id === process.argv[5]);
+  const fixture = [...fixtures, ...rr9TestFixtures].find((item) => item.id === process.argv[5]);
   const source = process.argv[6] ?? 'main';
   if ((mode !== 'development' && mode !== 'production') ||
       (hostMode !== 'mutation' && hostMode !== 'persistence') || !onGestureHost(fixture ?? {}) ||

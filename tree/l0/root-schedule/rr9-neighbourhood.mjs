@@ -199,3 +199,12 @@ export const rr9Fixtures = [
   ...rr9Words.map(([id, word]) => fromWord(id, word, 'rr9')),
   ...[...rr9SweepWords, ...rr9RandomWords].map((word) => fromWord(`w-${wordId(word)}`, word, 'rr9')),
 ];
+
+// Regression witnesses used by the negative and mutant tests.
+export const rr9TestFixtures = [
+  fromWord('refresh-requeue-sync-pass', 'CS+F S S D+F', 'rr9'),
+  fromWord('refresh-requeue-gesture-first', 'CS+F S S C g+F', 'rr9'),
+  fromWord('refresh-requeue-gesture-last', 'CS+F S S c C g+F', 'rr9'),
+  fromWord('requeue-replaced-default', 'D+F D+F D B D+1', 'rr9'),
+  fromWord('requeue-default-after-blocking', 'D+F D+F D B+1 b+1', 'rr9'),
+];

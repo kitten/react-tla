@@ -23,28 +23,37 @@ the 125 numbered ruling count. R-156 records their refresh evidence.
 The existing drafts and docs-gap notes are preserved under Phil's
 December 13 scope update.
 
-## For Phil's review
+## Phil’s Q4 review sign-off, 13 Dec 2026
+
+- R-039 remains REACT-BUG. Phil confirmed the classification.
+- R-158 remains REACT-BUG. Phil signed off the React 19.3.1 difference as
+  previously a bug and unintended. The exact release allowance still applies.
+- Row 70 is accepted for end review under R-104 and Q70. Phil accepted
+  the boundary and the assumption of data ownership in JavaScript state.
+  The historical correspondence evidence retains its recorded scope.
+
+See the [ledger sign-off](rulings.md#phils-q4-review-sign-off-13-dec-2026).
+
+## End-review evidence
 
 - **Row 70.** R-104 gives finite credit in its recorded scope and keeps
-  public delivery correspondence open under R-100 and R-153. The archive
+  a public delivery correspondence gap under R-100 and R-153. The archive
   has two 156-byte words, 105 abstract default-reader orders and a
   historical 243,750-state check. That executable profile is outside
   landed ancestry. The public parser path can pass a view whose backing
   allocation is still retained elsewhere, and enqueue may detach that
   allocation. The missing evidence is a supported public delivery path
   with exclusive storage and both completed default drains of the same
-  reader program. The Q70 disposition is retained. See the
+  reader program. Phil accepted the boundary for Q70 end review. See the
   [Plan 14b Row 70 review](plan-14b-flight-review.md#r-104-row-70) and
   [LLP 0259](../../llp/0259-flight-paired-stream-isolation.explainer.md).
 - **Broader checks.** The five root-scheduling failures, one StrictMode
   injection failure and two generated queue mutant survivors reproduce
-  on the baseline. The note gives the closest related rulings and the
-  exact currently unruled test failures. See the
+  on the baseline. The follow-up records the check fixes and verification. See the
   [recheck record](plan-17-broader-checks.md).
-- **Classification questions.** The evidence check below identifies a
+- **Historical classification questions.** The evidence check below identifies a
   narrower source basis for R-039 and a public-contract question for
-  R-158. These are review notes. The existing categories and allowance
-  scopes retain their recorded meaning.
+  R-158. Phil resolved both questions in the sign-off above.
 
 ## React bug evidence check
 
@@ -56,12 +65,12 @@ coverage is claimed.
 
 | Recorded finding | Cross-check | Review disposition |
 | --- | --- | --- |
-| R-039 | At the refreshed pin the archived `gesture-ordinary-keeps-detached-transition-task` fixture still reaches a null root callback with one pending callback, then logs the transition and gesture during an otherwise idle flush and leaves lane 64. Replayed in development and production with both hosts. | The symptom still reproduces. The ledger labels the violated suspension boundary COMMENTED and the replay OBSERVED. Phil can decide whether that source basis is sufficient for the experimental bug report. The rerun checks the named first trigger. |
+| R-039 | At the refreshed pin the archived `gesture-ordinary-keeps-detached-transition-task` fixture still reaches a null root callback with one pending callback, then logs the transition and gesture during an otherwise idle flush and leaves lane 64. Replayed in development and production with both hosts. | The symptom still reproduces. The ledger labels the violated suspension boundary COMMENTED and the replay OBSERVED. Phil confirmed the bug classification at Q4 end review. The rerun checks the named first trigger. |
 | R-092 | React 19.3.1 production, `harness/flight-wire.mjs release forward`. The original word loses the Map alias; eight of 24 audited orders preserve it after drain. | The result changes a Map into null, outside the ordinary identity waiver. Historical main evidence is recorded; no refreshed main R-092 replay was available in this check. |
 | R-093 | The collection admission audit holds the authored iteration fixed and changes only the two admitted delivery orders. The partition splits or stays shared. R-156 records the refreshed pin replay and the strict report retains two exact FAILs. | The completed Map and Set partition remains observable under Q53. Refreshed-pin evidence is the recorded Plan 14c replay. |
 | R-096 | React 19.3.1 production replay reproduced positions 1 and 4 as null under early demand and shared under late demand. The 243-byte word digest, surviving bytes and FormData order match. R-156 records refreshed-pin corroboration. | A missing completed value exceeds the qualified identity and metadata observations. The exact combined pair remains enrolled. |
 | R-157 | React 19.3.1 replay in both modes replaces only the long lone surrogate in the configured cases. The archived refreshed pin retains U+D800 through the JSON route. | The release changes the actual code unit on round trip. Main already corrects this witness. |
-| R-158 | Each release/host/mode generated row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. Phil can review bug versus observable implementation difference without changing the enrolled result. |
+| R-158 | Each release/host/mode generated row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. Phil signed off the release behavior as a historical bug. |
 | Q64 and Q65, confirmed by R-156 | The existing pin-refresh runner in React 19.3.1 production reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in Plan 14c. | These affect serviced outcomes, so the Q63 comparison keeps each difference. The exact decisions and allowances stand. |
 
 The fresh release checks used `NODE_ENV=production node
@@ -143,7 +152,7 @@ here relies on the [pin-refresh record](plan-14c-pin-refresh.md) and the
 | [R-098](rulings.md#r-098) | Five captured cyclic authors have bounded ownership and completed-observation correspondence. | Credit only the audited cyclic scope. |
 | [R-099](rulings.md#r-099) | Evaluated host and lazy author profiles cover synchronous and suspended cases. | Credit exactly the checked source and receiver profiles. |
 | [R-103](rulings.md#r-103) | Five reservation and lifecycle rows have exact finite witnesses and named gaps. | Q70 accepted for landing, with remaining correspondence in R-153. |
-| [R-104](rulings.md#r-104) | Four stream-drain and terminal rows have finite credit with named gaps. | Q70 accepted for landing. Row 70 is still open for Phil. |
+| [R-104](rulings.md#r-104) | Four stream-drain and terminal rows have finite credit with named gaps. | Q70 accepted for landing. Phil accepted the Row 70 ownership boundary on 13 Dec. |
 | [R-105](rulings.md#r-105) | Async sequence and rejecting iterator results apply only to listed programs and cuts. | Q64 and Q65 remain failed. The other named cells stay open. |
 | [R-106](rulings.md#r-106) | Four producer dispositions bound native definitions, constructors and joint production. | Only checked scopes have credit. Correspondence gaps remain. |
 | [R-107](rulings.md#r-107) | Ordinary replies, action invocation and form state have finite coverage. | Respect the transport and entry-point boundaries. |
@@ -178,7 +187,7 @@ here relies on the [pin-refresh record](plan-14c-pin-refresh.md) and the
 | [R-145](rulings.md#r-145) | DOM Fragment listeners check a finite child and operation alphabet. | Only the recorded profiles. |
 | [R-146](rulings.md#r-146) | Children.map replacement checks finite mapper and path profiles. | Only the recorded profiles. |
 | [R-147](rulings.md#r-147) | Element and JSX record construction check fixed input shapes. | Only the recorded profiles. |
-| [R-153](rulings.md#r-153) | Plan 14b preserves finite credit and named Flight correspondence gaps. | Row 70 remains for Phil under Q70. |
+| [R-153](rulings.md#r-153) | Plan 14b preserves finite credit and named Flight correspondence gaps. | Phil accepted the Row 70 ownership boundary at Q4 end review. |
 | [R-159](rulings.md#r-159) | DevTools renderer registration and notifications check separate finite profiles. | Primary, alternate, caller and replay evidence are distinct. |
 | [R-163](rulings.md#r-163) | Selector store and router clients pass bounded public-contract checks and replays. | Exact primary, alternate and zero-budget caller evidence only. |
 
@@ -245,7 +254,7 @@ No separately recorded ruling uses this category.
 
 | Ruling and evidence | Observation or scope | Recorded disposition |
 | --- | --- | --- |
-| [R-100](rulings.md#r-100) | The public byte-stream isolation check for Row 70 is blocked. | R-104 and R-153 preserve the obstruction for Phil. |
+| [R-100](rulings.md#r-100) | The public byte-stream isolation check for Row 70 is blocked. | R-104 and R-153 preserve the correspondence evidence. Phil accepted the ownership boundary at Q4 end review. |
 | [R-101](rulings.md#r-101) | Zero-length owned-view header cuts lack all required concrete readiness correspondences. | Still open alongside R-104 Row 65. |
 | [R-102](rulings.md#r-102) | The fulfilled-byte offset at producer error lacks a same-program concrete comparison. | Still open alongside R-104 Row 69. |
 

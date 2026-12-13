@@ -36,3 +36,31 @@ at line 69. The
 [queue mutant list](../../tree/l0/update-queue/updateQueue.mutants.mjs)
 defines the two surviving changes. A surviving mutant is evidence about
 this test's fault detection, separate from a React behavioral finding.
+
+## Fixes after end review
+
+The failures above are baseline observations. The follow-up starts from
+`cf617ca6071390d5b0b92aaa7c07428bb441c916` at the same React pin.
+
+| Check | Fix and distinguishing evidence |
+| --- | --- |
+| Four RR9 forged-frame tests | On refreshed main, the first repeated discrete update in `CS+F S D+F` renders during its own microtask. The last flush logs only one default render, which makes the old forged frame identical to the real one. Adding a second repeat in `CS+F S S D+F` reaches the eager-drop path and restores the two-render witness. All four variants check that the one-render forge differs, projects successfully and is rejected. The old word still supplies the same negative control on 19.3.1. |
+| Unclaimed-walk replay mutant | The refreshed main trace for `rr9-n3-requeue-walk-stays` no longer reaches the dropped ordinary-update path. The 19.3.1 trace for the existing word reaches it. The test first accepts the unmodified contract and then requires the planted mutation to reject that same trace. |
+| StrictMode passive cleanup mutant | The refreshed development bundle calls `disconnectPassiveEffect(fiber, !1)`. The injector matches the new call in `doubleInvokeEffectsOnFiber` and still requires exactly one site. Both development hosts reject the planted mutant. |
+| Two update-queue mutants | The generated runtime replay checks for a matching behavior, while these mutations affect the finite model's drained-order invariant. The self-test checks both with the existing model runner and requires failure of `convergesToInsertionOrder`. Early acknowledgement fails after 107,883 distinct states and submission-history equality after 105,759 distinct states. The ten other generated model mutants still use runtime replay. |
+| Additional scheduler replay controls | Release traces still distinguish dropped-work retention, re-queueing and priority faults. Two new release words distinguish replacing an earlier dropped default update and restoring default priority after a blocking commit. A second repeated discrete update on main restores the gesture-order witness for both related mutants. The release continuous-work forge still reaches a pending lane 8 and rejects the altered frame. |
+| Additional lanes plant failure | The pin now computes the removed-lane mask before assigning `root.pendingLanes`. The `lanes-drop-deferred` plant matches that assignment at its new location, and both build modes reject the mutation. |
+
+## Verification
+
+| Command | Result |
+| --- | --- |
+| `pnpm test` | 111 tests passed in 20 files, including all 47 root-scheduling tests and their 68 replay mutants. |
+| `pnpm check:leaf-mutants` | 176 passing checks, including the StrictMode cleanup and dropped-lane plants. |
+| `pnpm check:self-test` | All 12 queue model mutants rejected. The two pinned React build mutations and all existing negative trace controls passed their rejection checks. |
+| `pnpm run check:llp-refs` | 1,606 references checked across 220 LLPs. |
+| `pnpm run check:pairing` | 1,384 properties checked across 220 LLPs. |
+
+The landing gate is `pnpm check:gate --mode both --host both`, with
+the same committed strict conformance reports used for the Plan 17
+baseline.

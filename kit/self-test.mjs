@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -44,7 +45,15 @@ const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile
 const file = new URL('../tree/l0/update-queue/updateQueue.ts', import.meta.url);
 const original = readFileSync(file, 'utf8');
 const check = makeTraceChecker();
-const pending = new Map(modelMutants.map(({ name, find, replace }) => {
+// The generated trace checker decides reachability of runtime observations.
+// These faults instead violate the configured model's drained-order invariant.
+const invariantMutants = modelMutants.filter(({ selfTest }) => selfTest === 'invariant');
+const modelRunner = fileURLToPath(new URL('../scripts/check.mjs', import.meta.url));
+if (invariantMutants.length > 0) {
+  execFileSync(process.execPath, [modelRunner, '--timings',
+    ...invariantMutants.flatMap(({ name }) => ['--only', name])], { stdio: 'inherit' });
+}
+const pending = new Map(modelMutants.filter(({ selfTest }) => selfTest !== 'invariant').map(({ name, find, replace }) => {
   if (original.split(find).length !== 2) throw new Error(`Expected one mutation site for ${name}`);
   const { source } = compile(original.replace(find, () => replace), fileURLToPath(file));
   return [name, makeTraceChecker({ model: source })];

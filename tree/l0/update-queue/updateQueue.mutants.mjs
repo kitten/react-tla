@@ -15,6 +15,7 @@ export default [
   },
   {
     name: 'commit a finished identity before it is acknowledged',
+    selfTest: 'invariant',
     file: 'updateQueue.ts',
     find: '  if (history.some((item) => finishedNoops.has(item.id) && !shown.has(item.id))) return;\n',
     replace: '',
@@ -22,6 +23,7 @@ export default [
   },
   {
     name: 'require every drained screen to equal the submission history',
+    selfTest: 'invariant',
     file: 'updateQueue.ts',
     find: '    adjustments.every((item) => item.lane === "none" && item.kind === "append") &&\n',
     replace: '    false &&\n',
