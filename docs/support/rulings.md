@@ -2275,3 +2275,8 @@ same pinned write and publication and is rejected by ReplaySelectors.
 
 See the [end-review evidence digest](plan-17-rulings-digest.md#end-review-evidence)
 for the cross-checks and broader-check follow-up.
+
+## Pairing review rulings
+
+The [pairing review rulings](pairing-review-rulings.md) record the
+dispositions and evidence for the open items reported across P1–P11.
