@@ -17,9 +17,11 @@ the logical handler path when a native listener receives an event.
 <a id="b1"></a>
 ### B1: Register at the container
 
-Mounting a container installs capture listeners for delegated and
-non-delegated kinds, except selectionchange. It installs container
-bubble listeners for delegated kinds.
+Mounting an element container installs capture listeners for the modeled
+delegated and non-delegated kinds, and bubble listeners for the delegated
+kinds. React handles `selectionchange` separately under B2. `ContainerTopology`
+compares registration membership to the mounted set for every configured
+container and kind in the two classes.
 
 TLA tree/l3/dom/events/DOMListeners.tla#ContainerTopology
 
@@ -27,7 +29,9 @@ TLA tree/l3/dom/events/DOMListeners.tla#ContainerTopology
 ### B2: Register selectionchange once per document
 
 Containers that share an owner document share one native
-selectionchange registration on that document.
+`selectionchange` bubble registration on that document. `DocumentTopology`
+checks the exact set of these document registrations and requires `repeated`
+to be empty for every modeled registration.
 
 TLA tree/l3/dom/events/DOMListeners.tla#DocumentTopology
 
@@ -35,15 +39,19 @@ TLA tree/l3/dom/events/DOMListeners.tla#DocumentTopology
 ### B3: Trap non-delegated events on their target
 
 A host target that needs a non-delegated event installs that kind's
-bubble listener on the target.
+bubble listener on the target. `DirectTopology` compares the registrations
+on configured targets to the target registrations recorded by `Attach`.
+Whether a given host element needs a listener is an input to this check.
 
 TLA tree/l3/dom/events/DOMListeners.tla#DirectTopology
 
 <a id="b4"></a>
 ### B4: Let the caller supply its own installations
 
-A caller can install a root, its portal, and a direct target without
-using the explorer's operation budget.
+In the fixed word, `CallerReady` requires `Advance` to be enabled at each
+unfinished position. At position 3, `CallerDocument` requires the shared
+document listener, the child's direct `scroll` listener, and no repeated
+registrations. The word uses zero explorer budget.
 
 TLA tree/l3/dom/events/DOMListenersCaller.tla#CallerReady
 TLA tree/l3/dom/events/DOMListenersCaller.tla#CallerDocument
@@ -60,9 +68,17 @@ and shared-document deduplication.
 
 ## Model
 
-DOMListenerContract defines observable registrations. DOMListeners
-checks explorer-controlled installation on distinct element containers
-and host targets. DOMListenersCaller supplies a fixed installation word.
+`DOMListenerContract` defines the registration tuples. Initially all sets are
+empty. `Mount` adds the chosen container and its listener set. It adds the
+document listener only if that document is new. `Attach` adds a single target
+tuple. Because containers, documents and direct targets are disjoint in these
+fixtures, `Record` can detect repeated tuples by intersecting the incoming set
+with `attached`. `Mount` excludes already mounted containers, and `Attach`
+excludes an already recorded target tuple. Repeated installation calls,
+document containers, unmount, and listener callback identity or options beyond
+the capture flag are outside the model. In React, the same-target entry guards
+use a listening marker on containers and documents and a listener set on host
+targets.
 
 ## Rulings
 
@@ -70,6 +86,23 @@ and host targets. DOMListenersCaller supplies a fixed installation word.
 
 ## Verification and completion
 
-The primary profile includes containers both sharing and crossing an
-owner document. The alternate reduces the event alphabet and uses one
-document. The caller uses zero explorer budget.
+Run `pnpm check --only DOMListeners --only DOMListeners.alt --only DOMListenersCaller`.
+The primary has three containers over two documents, one direct target,
+`click` and `mousemove` delegated, `scroll` and `load` direct, and a budget
+of five operations. The alternate has two containers sharing one document,
+one direct target, `click` delegated, `scroll` direct, and budget three.
+Both profiles can mount `root` then `portal` to enter the shared-document
+case and can trap `scroll` on `child`. The primary can also mount `other`
+to add a second document. The caller uses the alternate sets and invokes
+`Mount(root)`, `Mount(portal)`, then `Attach(child, scroll)` directly, so its
+terminal check is reachable even with budget zero. The specifications allow
+stuttering and impose no fairness. Enabledness asserts availability of a
+step when the caller chooses it.
+
+Run `pnpm exec node tree/l3/dom/events/listener-conformance.mjs` after workspace
+install and the pinned React DOM build. The fixture intercepts `addEventListener`
+and projects the calls to `(target, kind, phase)` on the five configured kinds
+and the modeled nodes. A fixed four-step model word matches the final set
+and the number of calls, so a second call for the same document is rejected
+even if the browser would deduplicate it. This comparison leaves registration
+order, other kinds, and callback identity outside the observation.
