@@ -232,13 +232,16 @@ support proof. Likewise, local safety representatives do not preserve
 fair failure to drain merely because the checked models terminate.
 
 The bounded Q48 fixture enumerates topologically numbered predecessor
-graphs up to MaxSites, including zero sites. FanInBudget zero removes
-the fan-in cap, not the site bound or any guards. The fixture executes
+graphs including zero sites. Main uses up to four sites and fan-in
+one, and alt uses up to three sites and fan-in two. The standalone
+zero profile uses up to four sites with uncapped fan-in. The fixture executes
 each legal single commit, then a terminal, with symbolic key sets as
 values. The keys encode prerequisite identity for this fixture, not
 native allocations or ordered data. LocalDiamond asks about candidate
 pairs from the independent ideal rule, so a restrictive implementation
-guard cannot make that test vacuous. CertifiedCommits compares
+guard cannot make that test vacuous. In each profile a two-site graph
+with no edges supplies two eligible commits at the initial state.
+CertifiedCommits compares
 to the rank recursion rather than a second copy of the same updates.
 The history control reads unrelated consumed keys and breaks a square.
 The gate control hides one branch despite its ideal eligibility. The

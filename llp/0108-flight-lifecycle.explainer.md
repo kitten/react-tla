@@ -770,7 +770,15 @@ partition size.
 Run `pnpm flight lifecycle -- "$report_dir"`.
 The Q48 configs use one task and one stream with one and two item
 sites respectively. Both vary the certified outcomes and explore
-early and late demands. Negative controls test foreign ownership,
+early and late demands. In either profile a task can demand its result
+before close, then delivery and a grant make the demand owed. With
+all records delivered, close can occur while the demand is still
+waiting and while stream effects are unapplied. This exercises both
+service guards and the silent-close check. For the discard guard,
+apply a successful stream terminal with an unread item, cancel, then
+demand a read. The next service step leaves the read prefix fixed.
+
+Standalone negative controls test foreign ownership,
 out-of-order delivery, premature close, draining discarded data,
 removing Serve fairness, EOF applying local effects and a producer
 error returning done. The controls mutate the abstract relation only.

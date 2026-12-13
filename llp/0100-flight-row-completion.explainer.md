@@ -263,8 +263,15 @@ The cursor tests slice grouping and exact dispatch thresholds. Commit,
 end, demand and observation can interleave. Positive progress is finite
 (cursor, number of commits and one-shot bits strictly increase), making
 weak fairness of the combined next relation sufficient in this fixture.
-Under Q48 the checked widths and slice caps live in the configs. Budget
-zero removes the batch cap, including for an empty word. The readiness
+Under Q48 the main profile uses width 2 and a slice cap of 1. Alt uses
+width 5 and a cap of 4. The standalone zero profile uses width 0 and
+removes the slice cap. Here a slice ending at the binary header leaves
+the empty value undispatched. Advancing into the next row completes
+the value. In either positive-width profile the plan with an early
+root frame reaches a complete root blocked on its entries. After the
+prerequisites arrive and commit, demand can observe the root before
+`End`. `Retained` checks that an observed root stays in the ready set
+across that transition. The readiness
 interface in FlightRowReady takes a caller graph and a set of completed
 sites. It uses neither cap nor cursor. Five mutants check prefix dispatch,
 early empty dispatch, ignored dependency, copied alias and erasure at EOF.

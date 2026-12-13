@@ -310,6 +310,13 @@ the native transfer mechanics, and model successful close without a
 pending BYOB call. An error may discard an unsatisfied pending read.
 The finite model checks value and fill safety, not EOF or read liveness.
 
+The main byte profile uses payload `<<1, 2, 3, 4>>`, row ends 2 and 4,
+and capacities 1 and 3. Alt uses `<<5, 4, 3, 2, 1, 0>>`, row ends 1,
+4 and 6, and capacities 2 and 5. Both use minimums of 1 or the full
+capacity. In alt, deliver the first two rows before calling with
+capacity 5 and minimum 1. The ensuing fill crosses the row boundary
+and consumes four bytes, exercising both the prefix and fill checks.
+
 ## Rulings
 
 No change to Q1–Q54, including Q48, or to the render domain in Q61. The two configs use constants for two versus three items and
@@ -322,8 +329,16 @@ render/reveal history.
 
 ## Verification and completion
 
-Run the standalone checker with a fresh ignored report directory. The script uses only this module and its two configs.
-It also checks sensitivity to skipping a predecessor, premature stop,
+Run the standalone checker with a fresh ignored report directory. The
+ordered terminal main profile uses two items with the successful
+iterator return initially ready. Alt uses three items and requires a
+separate readiness step for the return. Both allow a stream or iterator
+and a successful or failed terminal. In alt, receive all rows and mark
+every required slot ready before applying the stream terminal. This
+enables `End` with no local close. Applying an error with published but
+unread items then exercises the discard guard.
+
+The standalone checker tests sensitivity to skipping a predecessor, premature stop,
 premature return, EOF acting as close, item retention on stream error,
 and rejection of future unreserved iterator calls.
 

@@ -164,8 +164,11 @@ after the full plan and does not erase a value. Weak fairness suffices because n
 progress is finite and at least one progress step is enabled until
 observation and EOF. This is a bounded order, readiness and retention
 check, not a model of the raw header parser or native allocation.
-Under Q48 the configs use four, eight and zero payload bytes. Sensitivity
-checks reject positive-prefix publication, premature end, forgotten
+Under Q48 main and alt use four and eight payload bytes respectively.
+The standalone zero profile uses an empty payload. In every profile,
+receiving through the model newline, then taking `End`, `Demand` and
+`Observe` in order exercises a result first observed after EOF.
+Sensitivity checks reject positive-prefix publication, premature end, forgotten
 installation at end, missed empty dispatch, empty dispatch delayed until
 model completion, and readiness at the first model byte.
 

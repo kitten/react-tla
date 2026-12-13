@@ -216,8 +216,12 @@ prove React's writer allocation by model checking. Slot assignments
 project receipt and readiness rather than concrete promise microtasks.
 Weak fairness drains the bounded projection because input advancement,
 commit, effect, call, settlement and end are finite and one-way.
-The two Q48 configs vary the direct width and slice cap. The zero
-config exercises empty completion and uncapped partitions. Sensitivity
+The Q48 main profile uses direct width 1 and slice cap 1. Alt uses
+width 3 and cap 4. The standalone zero profile sets both to 0,
+exercising empty completion and uncapped partitions. A slice can stop
+at the empty header and a later slice dispatches the value. `Drains`
+requires EOF and all five indexed observations, so a run that leaves
+all slots pending cannot satisfy the configured service check. Sensitivity
 checks break empty completion, producer placement, writer debt, stream
 effect order and iterator ordinal mapping in the abstraction only.
 
