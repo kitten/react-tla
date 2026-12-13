@@ -112,8 +112,12 @@ word and program reaches EOF and grants each designated site. Transport
 publishes and receives the complete FIFO word, attaches the late pipe
 after publication, and delivers EOF after full receipt. Service
 initializes received dependency-ready rows and grants requested sites.
-Each group performs finitely many steps. At full receipt, the backward
-dependencies of these words allow initialization in row order. Each
+Each group performs finitely many steps. For the B1–B3 words and the
+B5 extension, each initialization dependency points to an earlier
+row, so full receipt permits
+initialization in row order. The pressure words in LLP 0276 use a
+different topological order. Their independent later symbols can
+initialize before the first result that refers to them. Each
 remaining demand or grant then has a finite chain of prerequisites.
 
 ### B5: Charge a shared binary identity and outlined text slot to the first result visitor
@@ -195,7 +199,7 @@ The [word table](../tree/l4/flight-wire/JointProductionWords.tla)
 is generated from the independent recipes after matching both captures
 and checking all replay programs. Each entry records its author and
 release order, exact word SHA-256, complete-row byte endpoints, row
-kinds, physical owner IDs and backward initialization dependencies.
+kinds, physical owner IDs and directed initialization dependencies.
 The model advances one complete row at a time, the prefix quotient
 of row partitions and bytewise delivery. Incomplete rows leave that
 prefix unchanged. Initialization and grants can interleave with prefix
@@ -218,6 +222,35 @@ The first visitor depends on the two complete definition rows and the
 second visitor depends on the first visitor's model. Replay checks the
 actual shared JS record identity, binary and text, including offers cut
 inside the binary and multibyte text payloads.
+
+`FlightJointProduction.cfg` checks 58 word entries. Its 328 initial
+states cover 304 ordinary, 16 shared-definition and eight
+control/pressure word, pipe and program combinations. `Owners`
+checks the table's IDs, row endpoints and dependencies for both
+registration homes. `FIFO` checks receipt against publication and
+initialization against receipt and ready dependencies. After the
+early-root grant, a late group still cannot be asked until EOF.
+`ServiceRoles` checks that gate and requires each granted call after
+the previous call on its cursor. `Observed` checks the paired
+first-result and item owners once both sites grant, the bare result's
+Set owner, and the value assigned to each call index. `Finishes`
+uses the separately fair transport, demand and service actions.
+For `SharedDefinitions`, both visitors reach the first-visitor branch
+in different words, with the two definition rows installed before
+either result is granted. Replay checks the record identity shared
+by the two visits. The model compares dependency and reservation
+roles at that seam.
+
+A caller constrained to these authors and demand programs can use
+the checked ownership and readiness rules under the stated service
+premises. Replays can detect changes in React's actual wire,
+constructor identity or callbacks at the sampled cuts. Model faults
+show sensitivity of the finite predicates to particular changes.
+Formal verification for a library using these rules would also need
+to encode its caller, establish that every invocation satisfies the
+premises, and prove that its observation follows from the projected
+contract. The word-table checks and sampled source matches supply
+evidence for that proof at these inputs.
 
 ## Rulings
 
@@ -257,17 +290,25 @@ renderer or Q62 grade.
 
 ## Verification and completion
 
-On base `04267da`, use lock-matched offline dependencies, native
-everystate 0.4.7 and stamp-matched artifacts for [react.sha](../react.sha).
+Use lock-matched dependencies, native Everystate 0.4.7 and
+stamp-matched artifacts for [react.sha](../react.sha).
+Set `s32_artifacts` to the absolute path to those artifacts.
 
 ```sh
+s32_report=$(mktemp -d)
 pnpm flight joint-production-source --mode production -- \
-  <stamped-.react-dir> /tmp/JointProductionWords.tla
-cmp /tmp/JointProductionWords.tla tree/l4/flight-wire/JointProductionWords.tla
-node scripts/check.mjs --only FlightJointProduction --timings
-node scripts/check-llp-refs.mjs
-node scripts/check-pairing.mjs
+  "$s32_artifacts" "$s32_report/JointProductionWords.tla"
+cmp "$s32_report/JointProductionWords.tla" tree/l4/flight-wire/JointProductionWords.tla
+pnpm check --only FlightJointProduction --timings
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+The historical `f732f2ad70f3` replay regenerates the same table rows
+with an archived entry-point name in the generator comment. Use
+[the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-joint-production-source.mjs` to compare word rows,
+byte endpoints, dependencies and hashes at that pin.
 
 The four six-row words use 299–325 UTF-8 bytes and have two programs
 with 33 partitions each. The 48 ten-row words use 357–383 bytes and

@@ -17,9 +17,10 @@ not a comparison of separate family checks.
 
 ### B1: Produce three FIFO words for a fixed author
 
-Use the pinned experimental webpack Node production build in
-[react.sha](../react.sha), an accepting writable, and no authored use of
-ledgers, cache or hints. Define distinct dense arrays X and Y, each
+Use the experimental webpack Node production build at the
+historical pin `f732f2ad70f3334c7631b4cf7da413b0471521ea` or the
+[checkout pin](../react.sha), an accepting writable, and no authored
+use of ledgers, cache or hints. Define distinct dense arrays X and Y, each
 `[7]`. Make a Set containing X then Y and a Map mapping Y to `'right'`
 and X to `'left'` in that order. Define the registry symbol
 `Symbol.for('q69.joint')` and two distinct valid Dates with ISO value
@@ -62,8 +63,8 @@ and the second Map key. The root and outcome have distinct Date
 allocations with equal epochs, and both use the same registry symbol.
 The result's constructors, and the result itself on both subscriptions,
 retain identity. The sole cursor returns the projected `(done, value)`
-pairs for the fresh record, the explicit terminal value, and a
-surplus undefined, in call-index order. Presence of an own `value`
+pairs assigned by call index to the fresh record, the explicit
+terminal value, and a surplus undefined. Presence of an own `value`
 property on the surplus record is not compared.
 
 TLA tree/l4/flight-wire/FlightJointRoot.tla#Observation
@@ -135,9 +136,22 @@ An immutable slot records the assembled value. Each designated grant
 compares its projected ownership, ordered shape and contents with
 the separately written authored oracle. Iterator calls are indexed
 within the one fixed group, and the model abstracts grant timing
-without comparing callback settlement order. Weak fairness over
-changing steps is the owed-service premise, not a property of Node's
-microtask scheduler.
+without comparing callback settlement order. The source replay checks
+each indexed value and the count at every selected byte cut, then sorts
+the observed indices before checking that each occurs once. An order
+change confined to callbacks at the same cut remains an open observation.
+Weak fairness over changing steps supplies the model's service premise.
+
+`FlightJointRoot.cfg` checks `FIFO` over the three boot-and-suffix
+words. The prefix checks reach initialization of the root's definitions,
+then retained result, item and terminal recipes. `Observation` compares
+each grant with the authored projection. `Finishes` requires EOF and all
+six grants under `Spec`. In the passing config `ExcludeWitness` is
+inert because `Witness` is `"off"`. Each of the five exclusion controls
+selects a different reachable scenario. Those expected violations
+show that the opposing prerequisites can be separated, that the whole
+word can precede pipe, that EOF can precede demand, and that all grants
+can occur in the interposed-result order.
 
 ## Rulings
 
@@ -173,6 +187,9 @@ terminal value, and lost progress. Five exclusion controls witness
 both first-grant groups before the opposing rows, all publication
 before pipe, EOF before any observation, and joint service when
 the Promise result is published between the item and close.
+
+Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-joint-root-source.mjs` to replay the original pin.
 
 The public source driver produced each exact word twice, with pipe
 before and after the gated releases, and compared it byte for byte.

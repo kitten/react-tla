@@ -25,7 +25,9 @@ separate turns, also before attachment. The ordinary Writable pattern
 from [LLP 0133 B7](0133-flight-date-symbol.explainer.md#b7-close-the-bounded-producer-and-observed-role-row)
 acknowledges writes with `setImmediate` and resumes on native drain.
 
-The original shared symbol is the first import. Each new long import is
+The original shared symbol is the first import. The added array contains
+five long keys and one short key without a sequence, and six long keys
+and one short key with the repeatable sequence. Each long import is
 1,524 bytes and triggers a direct host write at high-water mark 1024.
 The import loop stops on false, and the regular loop writes one entry
 before sampling the same false. Five long imports advance the ordinary
@@ -68,11 +70,24 @@ The [word table](../tree/l4/flight-wire/JointProductionWords.tla) adds
 four byte-checked row projections. The two pressure words give the
 first result forward dependencies on the last long definition and
 the short definition. The second result's only direct dependency
-is the root. Initialization and service may interleave with
-receipt. The replay checks the actual callback counts at each cut.
-The model checks quiescent completion with full receipt and weak
-fairness. After all rows arrive, symbols can initialize independently
-and discharge the first result's outstanding dependencies.
+is the root.
+`PressureReadiness` is active only for the four extended words.
+In the pressure case it checks the positions of the two forward
+definitions, the first result's absence from `ready` at second-result
+receipt and the second result's direct initialization dependency.
+In the control it checks that all added definitions precede the root.
+The guard at second-result receipt is reachable with both subscriptions
+to the first result asked and the second result already granted.
+The first result can initialize and serve both sites once the short
+definition is dispatched. The predicate alone does not require the
+second grant to happen at that exact receipt step. The source replay
+checks its callback count at that cut after an event-loop turn.
+Initialization and service may interleave with receipt. With full
+receipt and weak fairness, the independent symbol definitions can
+initialize and discharge the first result's outstanding dependencies.
+The control and pressure replays agree on the completed observation
+for each author. They differ in row order and in when the subscribed
+results can first grant.
 
 ## Rulings
 
@@ -86,12 +101,14 @@ and pressure schedules remain open.
 Use lock-matched offline artifacts for [react.sha](../react.sha) and
 Everystate 0.4.7. Run the commands in
 [LLP 0249](0249-flight-joint-production-row-bound.explainer.md#verification-and-completion).
-On base `23078efb`, the additional evidence matches four captures
+The original pressure profile matches four captures
 and eight replays. The no-sequence words have 12 rows and 8,010 bytes.
 The sequence words have 17 rows and 9,597 bytes. The pressure captures
 observed 10 false writes and five drain events, and 12 false writes and
 six drain events, respectively. Both controls observed zero of each.
-Everystate checked 312 initial combinations and exhausted 632,051
-distinct states. PressureReadiness caught both abstract faults, which
-remove the short dependency or add a first-result dependency to the
-second result.
+The pressure-only extension of the ordinary table had 312 initial
+combinations and exhausted 632,051 distinct states. The current
+configured union also includes the two LLP 0249 B5 words and their
+16 initial combinations. It exhausts 721,345 distinct states.
+`PressureReadiness` caught both abstract faults, which remove the short
+dependency or add a first-result dependency to the second result.

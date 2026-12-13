@@ -40,8 +40,8 @@ that same result points to it, and both positions in the later result
 point to it. In the rooted author all four result positions point to
 the root site. All four complete words fit below a single 4096-byte
 Node view. The ordinary sink can offer a prefix in one flush or
-extend it by a later flush. Normal close follows all three offers and
-client EOF follows complete FIFO receipt.
+extend it by a later flush. Normal close follows the offer of all three rows and client EOF follows
+complete FIFO receipt.
 
 TLA tree/l4/flight-wire/FlightAddressableDAG.tla#FIFO
 
@@ -125,6 +125,18 @@ non-complete maximal prefix has an enabled successor in the checked
 graph. This is an owed-service premise, not a proof of Node queue
 fairness or arbitrary user callback behavior.
 
+`FlightAddressableDAG.cfg` checks `Rooted = FALSE`. The standalone
+launcher also checks `Rooted = TRUE` with the same properties.
+`FIFO` compares the receipt, offer and publication prefixes and
+requires each non-root publication to be a fresh settled task.
+`Roles` checks the root's handle vector and the owner of every grant.
+`Identity` checks the root's inline addresses and each granted result's
+two item addresses. Both result publication orders and grants before or
+after EOF are reachable. In the floating case, a later publication can
+grant first once the earlier recipe is visible. In the rooted case,
+the root supplies the shared address before either result is published.
+`Complete` requires EOF plus all five grants under `Spec`.
+
 ## Rulings
 
 Q69 records bounded producer and observed-role closure for only the two authors and four words
@@ -166,7 +178,9 @@ delivery with all demands after clean EOF. The floating words are
 EOF, callback readiness and count, ordered shape, labels, handles,
 and both outer and inner identity partitions are checked.
 
-Production bundle SHA-256 digests were
+Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-addressable-dag-source.mjs` for the following
+production bundle SHA-256 digests. They were
 `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
 for the server and
 `a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076`
