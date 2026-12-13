@@ -39,8 +39,8 @@ contracts.
 
 ## Sources
 
-[Brief](../docs/brief.md), [decisions](../docs/decisions.md) Q16–Q22 and NS,
-and [roadmap](../plan.md#8-roadmap) record the scope.
+[Brief](../docs/brief.md#goal) and [decisions](../docs/decisions.md)
+Q16–Q22, Q56–Q57, Q69, Q72 and NS record the scope.
 
 ## Invariants
 

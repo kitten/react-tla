@@ -1,7 +1,7 @@
 # Prior art (searched 2026-12-01)
 
 Background only. React-tRace is not used as a differential oracle (decision
-Q22, `../docs/decisions.md`).
+Q22 in [Decisions](../decisions.md)).
 
 ## Formal semantics of React
 
@@ -44,7 +44,7 @@ sources.
   (S ∩ T ≠ ∅), not refinement. Found mismatches in 2PC, Raft, EWD998 and CCF.
   This is the right shape for React, where lanes and yield points are hidden
   from a black-box harness.
-- graphql-tla's kit (see `lessons-from-graphql-tla-and-gqqql.md`) is the same
+- graphql-tla's kit (`docs/conformance.md` at `b74c41c`) is the same
   idea specialised to one request: the kit controls the nondeterminism, the
   reference accepts the allowed set.
 

@@ -54,10 +54,10 @@ invocation slot. The contract assumes successful handling and delivery.
 
 - LLP 0090 identifies server actions and replies as a separate Flight
   round. LLP 0092 scopes server actions outside the Flight client leaf.
-- The Flight section of the [project plan](../plan.md) names
-  processReply, the reply server and the separate form state path.
-  The [React source map](../notes/react-sources.md) records their pinned
-  source locations.
+- The [React source map](../docs/support/react-sources.md#anchors-for-the-wider-goal-added-2026-12-01-same-sha)
+  records the pinned source locations for `processReply` and the reply
+  server. It also locates the separate `decodeAction` and `decodeFormState`
+  paths for progressive enhancement.
 
 ## Invariants
 

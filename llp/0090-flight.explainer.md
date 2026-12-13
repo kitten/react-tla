@@ -51,7 +51,7 @@ completion, and all other identity comparisons still apply. Q54 expects a generi
 Error for Error data in production and retains development content subject
 to separately documented diagnostic transformations. Q54 also permits
 plain records to lose own enumerable string-keyed fields set to
-`undefined`, not array positions. None of these
-qualifications changes the arrival-order requirement. Server output alone establishes neither
-claim. LLP 0093 defines the checked slice and the remaining general
+`undefined`, not array positions. The [production Date qualification](../docs/support/flight-date-roundtrip.md)
+also applies only to round-trip identity. The arrival-order requirement
+is unchanged. LLP 0093 defines the checked slice and the remaining general
 obligation. This overview rule is prose-only.

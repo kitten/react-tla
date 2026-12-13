@@ -104,7 +104,7 @@ bound or a ruling that records the checked finite scope. The project
 conformance matrix distinguishes the pinned main build and the unmodified
 release, each in development and production. Record the runs actually
 performed and which checks entered the strict report gate. See the
-[project verification plan](../../plan.md#4-implementation-approach).
+[conformance and verification LLP](../../llp/0004-conformance-and-verification.explainer.md).
 The checked Round 4 bounds and public form correspondence gap are
 recorded in [R-107](rulings.md#r-107).
 

@@ -137,7 +137,7 @@ shapes under those hypotheses.
   audited producer roles, stream effects, iterator slots and normal EOF.
 - [LLP 0102](0102-ordered-sequence-composition.explainer.md) supplies
   the ordinal certificate, prefix proof and separate drain premises.
-- [Plan](../plan.md) supplies the contract-wide wire scope.
+- [INV-WIRE](0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice) supplies the contract-wide wire scope.
 
 ## Invariants
 
