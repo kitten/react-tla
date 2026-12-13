@@ -10,8 +10,9 @@
 Choose the lanes for one root. The public contract is the class rule in
 @ref LLP 0005#b4 and the inclusion rule in @ref LLP 0005#b3. This leaf
 keeps the pending, suspended, pinged, expired and entangled sets, and the
-transition-lane counter. A library imports `LaneSelection` and
-`ClassInclusion`. It does not import the algorithm.
+transition-lane counter. A library imports `LaneSelection` for abstract
+requests and selections, and `ClassInclusion` to translate the selected
+classes into queue eligibility.
 
 ## Behaviour
 
@@ -27,10 +28,11 @@ TLA tree/l0/lanes/Lanes.tla#syncBeforeDeferred
 <a id="b2"></a>
 ### B2: One deferred class is the root
 
-When no sync class is pending, the root is one transition lane: the
-highest pending transition lane that is not blocked. Only the root and
-its supplied entangled classes are removed from pending. An independent
-transition lane stays pending until its own selection.
+When no sync class is pending, the model chooses the highest eligible
+transition lane as its single root. B4 defines model eligibility. Only
+the root and its supplied entangled classes are removed from the model's
+pending set. An independent transition lane stays pending until its own
+selection.
 
 TLA tree/l0/lanes/Lanes.tla#oneDeferredClass
 
@@ -49,10 +51,14 @@ TLA tree/l0/lanes/Lanes.tla#laterDeferredCanWin
 <a id="b4"></a>
 ### B4: A suspended lane waits for a ping
 
-A pending lane that is suspended and not pinged is not the root. Ping
-makes it eligible again. Sync is not suspended here: on the class
-contract a pending sync class is still the root. Decided Q33: sync is not suspended in this leaf. Suspended sync belongs
-with suspense (Plan 5). `LaneSelection` is not weakened.
+A pending lane is eligible in the model when it is unsuspended or pinged.
+At the pin, `getNextLanes` first searches the unsuspended pending non-idle
+lanes, then searches pinged lanes if that set is empty. Thus a higher
+pinged transition competing with a lower unsuspended transition can win
+in the symbolic model while React prefers the fresh lane. The suspended
+fixture observes one transition resuming after a ping. The leaf gives
+sync unconditional eligibility when pending (Q33). Suspended sync belongs
+with suspense (Plan 5).
 
 TLA tree/l0/lanes/Lanes.tla#suspendedNeedsPing
 
@@ -109,10 +115,13 @@ TLA tree/l0/lanes/TraceLanes.tla#NeverAccepted
 <a id="b9"></a>
 ### B9: The algorithm refines the class contract
 
-Every step, read as pending and selected classes, is a request, a
-selection, or a stutter of @ref LLP 0005#b4. Selection removes the root
-class and supplied entangled classes from pending. The entangled set
-does not replace the root.
+The check maps the algorithm's initial state and each step to the
+`pending` and `selected` variables of @ref LLP 0005#b4. Projected steps
+are requests, selections, or stutters. A selection removes the root
+and supplied entangled classes from pending. The public action admits
+any pending deferred root when sync is absent, so this forward check
+establishes compatibility with the public action. B1–B7 supply the
+algorithm-specific checks. B8 checks particular runtime projections.
 
 TLA tree/l0/lanes/LanesRefinement.tla#RefinesLaneSelection
 
@@ -156,10 +165,13 @@ B7, not a proof that the lane commits.
 configuration supplies the sync identity and deferred identity set, whose
 size must equal `DeferredClassCount`. The primary check keeps `sync`,
 `d1` and `d2` as model values with `DeferredClassCount = 2`. The alternate
-check adds `d3` with `DeferredClassCount = 3` and checks the same properties.
+check adds `d3` with `DeferredClassCount = 3` and also checks
+`PendingRootCanBeSelected`, which requires each eligible root to have a
+selection with no entanglement.
 `ClassInclusion.tla` is the public inclusion contract.
-`lanes.ts` is the algorithm: at most four updates and three symbolic
-lanes, `sync`, `d1` and `d2`. `d1` is the higher transition lane. The
+`lanes.ts` is the algorithm: at most four requests, counting sync and
+transition claims together, and three symbolic lanes, `sync`, `d1`
+and `d2`. `d1` is the higher transition lane. The
 counter alternates `d1`, `d2`, then `d1` in the two-class model.
 The ten-lane runtime wrap is observed by a separate fixture. A third
 deferred lane pending at once would not map onto the two-deferred-class
@@ -182,7 +194,11 @@ expiration and renders. Warm-up seeks are not part of the model trace.
 
 ## Rulings
 
-R-012 records the dropped-deferred-work counterexample.
+[R-012](../docs/support/rulings.md#r-012) records the matcher correction
+found with a drop-pending mutant. A sync-only render made an independent
+deferred lane disappear in the mutant. The old matcher accepted the loss
+by inferring entanglement from the disappearance. B8 now requires
+pre-render entanglement evidence.
 
 R-011 is a model correction, not an exception. On the pinned build,
 `wrap-ten-lane-counter` and `expired-not-starvation` each select one
@@ -195,7 +211,7 @@ B7 does not qualify INV-STARVE.
 ## Verification and completion
 
 Run TLC on `LaneSelection.cfg`, `LaneSelection.alt.cfg`, `Lanes.cfg` and
-`LanesRefinement.cfg`. Run `node tree/l0/lanes/checks.mjs` for the
+`LanesRefinement.cfg`. Run `pnpm exec node tree/l0/lanes/checks.mjs` for the
 committed traces. The host projections must also match the fixture
 traces. Run `pnpm check pairing` and `pnpm check llp-refs`. Each non-invariant
 property has a mutant in `lanes.mutants.mjs`. Host conformance reads
