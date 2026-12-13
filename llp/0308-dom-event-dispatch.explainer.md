@@ -23,11 +23,11 @@ uses only the target. A same-tree portal wrapper can deliver handlers
 from both sides of the portal, while the corresponding ancestor
 container wrapper skips that path. An outer root containing a nested
 root can deliver its own handlers via the related host ancestor.
-A physically separate root does not participate.
+A physically separate root does not participate in the `sibling` case.
 
 `PhaseOrder` compares the observed prefix for each wrapper to the order of
 its modeled path. `RootIsolation` independently restricts portal log entries
-to wrappers 2 and 3 and separate-root entries to the target. In the nested
+to wrappers 2 and 3 and `sibling` entries to the target. In the nested
 case the outer host bridge is a route input. `CallerProgress` checks that
 the fixed portal fixture can step whenever another wrapper or live
 extraction remains.
@@ -95,15 +95,15 @@ reentrant dispatch also remain outside this profile.
 ## Verification and completion
 
 Run `pnpm check --only DOMDispatch --only DOMDispatch.alt --only DOMDispatchCaller`.
-The primary varies plain, portal, nested, separate-root and scroll routes.
+The primary varies `plain`, `portal`, `nested`, `sibling` and `scroll`.
 The alternate keeps plain and portal. Both select no stop, native stop or
 synthetic stop, with at most four wrappers and two handlers per wrapper.
 In both, plain capture reaches a two-handler queue. Stop in its first
 handler and return to reach the native-only and synthetic cases. A full
 plain capture and bubble reaches two retained identities. In the portal
 case the root capture wrapper has an empty queue, and portal capture and
-bubble can both enter and log. Only the primary reaches the separate-root,
-nested and direct scroll fixtures. The caller sets the portal topology and
+bubble can both enter and log. Only the primary reaches the `sibling`,
+`nested` and direct `scroll` cases. The caller sets the portal topology and
 no stop directly with `Cases = {}`. Its `Next` can finish all four wrappers,
 including the empty ancestor deliveries. There is no fairness, so a checked
 prefix or an enabled next action does not imply eventual completion.
