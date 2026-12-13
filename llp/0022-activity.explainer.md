@@ -123,20 +123,32 @@ A library may use the pure relations or `Allows(Event(kind, args))` in
 its own actions, without sharing that variable. `Offer` additionally
 records the observation for a caller that wants it. Q48 explorer bounds
 are constants set in the configurations. Only `Next` and its enumerators
-use those bounds. The alternate explores three-level nesting and
-three changes, with a different update alphabet. Replay binds all
-explorer bounds to zero and still checks real observations.
+use those bounds. The primary checks paths of length one through two
+and scripts of length zero through one over `{0, 1}`. The alternate
+checks paths of length one through three and scripts of length zero
+through three over `{0, 2, 5}`. Replay uses zero depth and change
+budgets and an empty change alphabet.
+
+For effects, supply the previous effective visibility (false before
+mount) and the two lifecycle lists after the work drains. For state,
+supply the previously observed value and the ordered updates admitted
+for the same child. `Paired` checks two values from the same observation.
+The caller establishes the update and reveal ordering in B4.
 
 `Activity` is a separate lane abstraction. The environment supplies a
 render selection, a dispatch or a lane completion. It does not promise
-that the scheduler will select a particular lane next. Later consumers
-can use the visibility, effect and retained state relations and combine
+that the scheduler will select a particular lane next. Exploration uses
+all nonempty subsets of urgent, ordinary, transition and Offscreen.
+Dispatch and completion use only the three foreground lane tokens.
+Later consumers can use the visibility, effect and retained state relations and combine
 the lane-admission model with their own queue or scheduler assumptions.
 
 ## Rulings
 
-No new ruling or exception. The paired-reveal case follows the pinned
-test's ordering. It does not reopen R-001.
+The paired-reveal case follows the pinned test's ordering.
+[R-001](../docs/support/rulings.md#r-001) qualifies the separate
+external-store agreement claim. The Activity pair assumes coordinated
+updates to its two observed values.
 
 ## Verification and completion
 

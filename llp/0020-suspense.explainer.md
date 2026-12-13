@@ -82,7 +82,9 @@ claim is discharged by this leaf.
 root watch and a boundary watch for a pending dependency. A dependency
 settling before fallback can request rendering through the root watch
 alone. Publishing fallback installs the boundary watch. Successful
-rendering and its publication are one action at this boundary.
+rendering and its publication are one action at this boundary. The leaf
+explores two wakeables, one blocked dependency per captured attempt,
+and primary identities 1 and 2.
 
 `SuspenseContract.tla` is hand-written. Library models can apply
 `Wait`, `ShowFallback` and `ShowContent` to their own before and
@@ -90,9 +92,13 @@ after views, or use `Allows` on projected events. They own the fact that
 an attempt finished and the decision to show fallback. Zero denotes
 no mounted content identity. The content and fallback views distinguish
 visible content from retained but hidden state. Neither the relations
-nor `Offer` cap caller inputs. `Identities` bounds only the standalone
-checker, and the alternate configuration exercises a larger alphabet.
-No timing or eventual-reveal guarantee is implied.
+nor `Offer` cap caller inputs. The standalone checker samples identities
+1 and 2 in the primary profile and 1, 2 and 3 in the alternate. Use a
+nonzero identity for mounted content. The caller
+classifies event kinds as `suspend`, `settle`, `try`, `fallback`, or
+`content`. `Allows` checks the relations selected by the kind. An unknown
+kind satisfies every implication vacuously. Readiness and the reason to
+retry belong to the caller. There is no timing or eventual-reveal guarantee.
 
 ## Rulings
 
@@ -106,7 +112,7 @@ The three fixtures check first mount, hiding and revealing existing
 content, and a retry that encounters a second dependency. Host
 observations replay through the public contract. The grey-box run also
 checks throw, root registration and ping, and the separate boundary retry
-at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Black-box observations use
+at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. Black-box observations use
 React 19.3.1, react-reconciler 0.34.0 and scheduler 0.28.0. Both sources
 run development and production with mutation and persistence hosts.
 

@@ -101,7 +101,10 @@ an Action from showing pending state or publishing a result. It explores
 overlap and both completion orders, optimistic base replacement,
 superseding deferred input, and successful and failed serial Actions.
 The optimistic completion action represents a publication that consumes
-the displayed changes, not settlement alone. No track depends on another leaf.
+the displayed changes, not settlement alone. The tracks use values `{0, 1, 2}` and request
+identities `{1, 2}`. Scope depth and optimistic sequence length each stop
+at two. The group can hold both requests. The serial track submits each
+identity at most once per run.
 
 `TransitionsContract.tla` is hand-written. Callers own observations and
 when they are made. Use `Scope`, `Pending`, `Optimistic`, `Deferred`,
@@ -116,12 +119,21 @@ result. No contract promises a publication, fairness, a deadline, or
 universal grouping of all transitions. Suspense visibility and
 scheduler progress remain separate decisions for future compositions.
 
+Use the pure `Optimistic` relation for a library's reducer. The
+`optimistic` event applies integer addition. For `Deferred`, use
+`"initial"` for an initial override and `"urgent"` for an established
+urgent update. All other tags select the current input. The caller
+owns this classification, the Action queue history, and the group
+membership supplied at each observation.
+
 `Values`, `Requests`, and the three sampling limits configure only the
 standalone explorer. The primary configuration samples callback counts
 from zero through two, optimistic sequences of length zero or one, and
-two-entry waiting queues. The alternate also samples two-change optimistic
-sequences, larger values, and an additional request identity. Neither the
-relations nor `Offer` impose these bounds on the caller.
+exactly two-entry waiting queues. The alternate samples optimistic
+sequences of length zero through two, with values `{0, 2, 4, 6}` and
+requests `{2, 4, 6}`. Both sample optimistic results from their configured
+value alphabet, so folds leaving that alphabet receive no standalone
+coverage. Neither the relations nor `Offer` impose these bounds on the caller.
 
 ## Rulings
 
@@ -138,7 +150,7 @@ driver also checks that the mounted `useTransition` start function
 keeps its identity across publications.
 
 Grey-box checks observe scope counts and shared lane identity at
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The release replay uses
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The release replay uses
 React 19.3.1, react-reconciler 0.34.0 and scheduler 0.28.0, without probes.
 Both sources run development and production on mutation and persistence
 hosts. Named model mutants target all configured properties. The planted

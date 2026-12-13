@@ -100,6 +100,12 @@ checker constants with two or three tokens in the `.cfg` files. The
 standalone checker enumerates up to two samples per review. The imported
 `Review` and `Offer` relations accept any caller-supplied review set.
 
+`Reads` describes a successful read. Supply `"throws"` only as a
+comparison result for notification, refresh, or review. The caller
+supplies the samples actually registered and accounts for subscription
+ordering and retry consumption. A set can collapse identical comparisons
+because rejection depends only on whether any comparison fails.
+
 For L1, the work loop must supply the actual offered samples, heed a
 retry before publication, and account for synchronous work requested
 by notified readers. Successful subset review alone says nothing about
@@ -120,8 +126,8 @@ silent case changes the ruling.
 The [model mutants](../tree/l0/external-store/external-store.mutants.mjs)
 target each checked property. A planted reconciler build skips review,
 and the first-mount replay rejects its mixed publication. All five
-fixtures run on the pin and the 19.3.1 release stack in development and
-production on both host types. The pin records review entry, samples
-that were compared, listener and refresh comparison inputs, and sync
+fixtures run on `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and the 19.3.1
+release stack in development and production on both host types. The pin
+records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations.
