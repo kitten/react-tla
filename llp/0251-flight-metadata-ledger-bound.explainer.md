@@ -60,11 +60,13 @@ supplying the next byte after a zero-byte frame.
 
 ### B2: Observe the application, ledger and argument at their own frontiers
 
-Prose-only for repository pairing. The standalone model checks
-`Inventory` and `Publication`. The application observation traverses
-the host and sees its type, null key, text and owner name, as well as
-the root's handle partition. A Promise subscription through either
-alias gets the retained result. The split case can hold the app
+Prose-only for repository pairing. The standalone model's `Inventory`
+checks installed prefixes and ledger prerequisites. `Publication`
+checks the gates and values of observations already served. The
+application observation traverses the host and sees its type, null
+key, text and owner name, as well as the root's handle partition.
+The replay subscribes through `p` and reads through `data` after EOF.
+It checks handle identity and the result obtained by each read. The split case can hold the app
 projection at the host dependency even after main EOF. Host readiness
 requires the root and host models, the host D attachment, host owner and
 host stack. The Promise result additionally needs its result model,
@@ -114,11 +116,15 @@ work has been served.
   LLP 0241 gives the separate pressure result for production capture.
 - LLP 0239 gives the split ownership baseline. LLP 0100 gives line and
   length dispatch, including the next input required at the empty comma.
-- `ReactFlightServer.js` at the pin, lines 7246 and 8001, gives console
-  emission and the debug, ledger and model flush lanes.
-  `ReactFlightClient.js` lines 4466, 5200 and 5327 give retained total
-  settlement, debug attachment and replay. `ReactFlightDOMClientNode.js`
-  lines 127–144 gives main-end settlement and the configured close gate.
+- Console emission and the debug, ledger and model flush lanes are at
+  Source packages/react-server/src/ReactFlightServer.js:7246@f732f2ad70f3
+  and Source packages/react-server/src/ReactFlightServer.js:8001@f732f2ad70f3.
+- Retained total settlement, debug attachment and replay use
+  Source packages/react-client/src/ReactFlightClient.js:4466@f732f2ad70f3,
+  Source packages/react-client/src/ReactFlightClient.js:5200@f732f2ad70f3
+  and Source packages/react-client/src/ReactFlightClient.js:5327@f732f2ad70f3.
+  The configured close gate is at
+  Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:144@f732f2ad70f3.
 
 ## Invariants
 
@@ -136,7 +142,12 @@ source adapter, with N's numeric time origin validated separately.
 The model does not execute serialization or revive JavaScript objects.
 The source adapter checks the concrete role correspondence, including
 identity, both-endpoint waits, the main-end/late-total cut and recovery
-of the Promise result when the final owner arrives.
+of the Promise result when the final owner arrives. The model abstracts
+the host observation to a readiness gate and the root's three handle
+IDs. Its result is a single projected service role. Concurrent
+registrations through both aliases remain an open observation. The
+native replay supplies the host field observations for the designated
+early and late demand programs.
 
 ## Rulings
 
@@ -165,6 +176,10 @@ pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-sour
 pnpm --config.verify-deps-before-run=false --offline flight metadata-ledger-bound -- <new-report-dir> <everystate-binary>
 ```
 
+Use [the historical launcher recipe](0188-flight-dense-promise-alias.explainer.md#historical-source-replay)
+with `check-flight-metadata-ledger-source.mjs` and
+`NODE_ENV=development` to reproduce the historical captures.
+
 Eight captures passed 128 public replays with row and bytewise delivery,
 both replay settings and early and late demand. Split cases include
 each endpoint ending first and both words delivered before either end.
@@ -174,8 +189,10 @@ and `c5b2bfd8584fcaf5dba0a356ae49ae45ef0c2f747743c58a78b4fb6ec4425d3b`
 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
 The standalone check exhausts the 16 initial configurations with
-9,980 generated states, 4,392 distinct states and zero remaining. Its
-controls test first-end close, a ledger entry moved after the result,
+9,980 generated states, 4,392 distinct states and zero remaining.
+The launcher writes the passing config with `Fault = "none"` and invokes
+`Inventory`, `Publication` and `Completes` under `Spec`. Its controls
+test first-end close, an inline ledger entry moved after the result,
 early total, split Promise identity and skipped replay. Witnesses reach
 the empty comma, log before root, main end before metadata, total
 before result after main end and demand delayed through close. The
