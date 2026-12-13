@@ -197,15 +197,27 @@ independent obligation.
 
 ## Verification and completion
 
-Run from an exact committed archive with locked checker dependencies.
+In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-debug-halt
 pnpm flight split-late-debug
 pnpm flight split-writable
-node scripts/check-llp-refs.mjs
-node scripts/check-pairing.mjs
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+In archive `a81c36da` at React pin `f732f2ad70f3`, run the original
+abstract explorers and checks:
+
+```sh
+pnpm exec node scripts/check-flight-split-debug-halt.mjs
+pnpm exec node scripts/check-flight-split-late-debug.mjs
+pnpm exec node scripts/check-flight-split-writable.mjs
+pnpm run check:llp-refs
+pnpm run check:pairing
+```
+
 
 The predecessor LLP 0121 SHA256SUMS digest is
 `f277272ee0186f43a4c63c5904bd5a405212366e8e78a5d8cd8ea4ae72ae91ff`.

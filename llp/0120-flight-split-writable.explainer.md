@@ -194,13 +194,23 @@ claim. LLP 0121 separately treats one late debug reservation at main exhaustion.
 
 ## Verification and completion
 
-Run from an exact archive:
+In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-writable
-node scripts/check-llp-refs.mjs
-node scripts/check-pairing.mjs
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+In archive `2d5290c5` at React pin `f732f2ad70f3`, run the original
+abstract explorers and checks:
+
+```sh
+pnpm exec node scripts/check-flight-split-writable.mjs
+pnpm run check:llp-refs
+pnpm run check:pairing
+```
+
 
 Prior LLP 0119 SHA256SUMS digest:
 `d21a79c35c6fce3e622ec825f8f3067f5c40e9e9f39e021d61aa8f0f5d3f5a7a`.

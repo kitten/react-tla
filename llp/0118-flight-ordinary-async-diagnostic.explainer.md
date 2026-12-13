@@ -268,12 +268,20 @@ result, and either replay setting. Zero has no forwarded sequence.
 
 ## Verification and completion
 
-Verify from an isolated archive of the commit.
+From a current commit archive with its locked dependencies, run the
+abstract checks with Everystate 0.4.7.
 
 ```sh
 pnpm check llp-refs
 pnpm check pairing
 pnpm flight async-diagnostic -- "$report_dir"
+```
+
+The original model runner in archive `54f706fe` takes a TLC jar and
+a fresh report directory. Its profiles and controls are those of that archive.
+
+```sh
+pnpm exec sh scripts/check-flight-async-diagnostic.sh "$tlc_jar" "$report_dir"
 ```
 
 Controls reject an uncharged result reservation, loss of the same-endpoint

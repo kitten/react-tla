@@ -185,8 +185,18 @@ diagnostic equality.
 
 ## Verification and completion
 
-Use lock-matched dependencies and the existing stamped Flight variants.
-The Node v24.22.3 run produced 230 and 241 main bytes respectively.
+The recorded native deliveries use archive `706f1d80` and Flight
+variants stamped at its React pin `f732f2ad70f3`. With its locked
+dependencies, run from that archive:
+
+```sh
+NODE_ENV=development pnpm exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
+NODE_ENV=development pnpm exec node scripts/check-flight-split-joint-source.mjs "$artifact_dir"
+```
+
+The current abstract cases below use the current lockfile. The current
+source cases require Flight variants stamped at the current `react.sha`.
+The archived Node v24.22.3 run produced 230 and 241 main bytes respectively.
 Debug lengths and hashes incorporate diagnostic time and source
 locations. The script prints the endpoint cuts, hashes, build hashes and
 delivery counts. The native joint adapter checked 3,176 deliveries.

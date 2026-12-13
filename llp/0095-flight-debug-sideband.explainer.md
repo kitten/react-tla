@@ -207,17 +207,35 @@ exhaust the state space without an explorer cutoff.
 
 ## Verification and completion
 
+Run the current abstract profiles and controls with Everystate 0.4.7:
+
 ```sh
 pnpm flight debug-sideband -- "$report_dir"
+```
+
+For the historical host observations with bundle hashes, use archive `186abb7d`, its locked
+dependencies and a Flight build of the archive’s React pin
+`f732f2ad70f3`. The harness’s `pin` argument resolves the adjacent
+build, so verify its provenance before running it. The `release`
+argument uses the archive’s locked React 19.3.1 packages.
+
+```sh
 NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs pin
 NODE_ENV=production pnpm exec node harness/flight-debug-sideband.mjs pin
 NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs release
 NODE_ENV=production pnpm exec node harness/flight-debug-sideband.mjs release
 ```
 
-The standalone model rejects early close, either skipped prerequisite,
+The original model runner in archive `16536c73` takes a TLC jar and
+a fresh report directory. Its profiles and controls are those of that archive.
+
+```sh
+pnpm exec sh scripts/check-flight-debug-sideband.sh "$tlc_jar" "$report_dir"
+```
+
+The current standalone model rejects early close, either skipped prerequisite,
 coupling the publications in either direction, requiring unwired input,
-listening in production, and replaying when muted. Separate TLC witness
+listening in production, and replaying when muted. Separate witness
 runs reach both publication orders before either end with the other graph
 still unready, and reach paired-muted completion without a diagnostic.
 The checker runs from exact copies of the positive configs and saves the

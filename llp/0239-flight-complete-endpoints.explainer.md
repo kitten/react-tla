@@ -114,7 +114,16 @@ iterator and a bit ledger.
 
 ## Verification and completion
 
-Use an existing stamped build at `react.sha` and lock-matched dependencies.
+The twelve source deliveries are from archive `5e7a773b`, with
+lock-matched dependencies and a Flight build stamped at that archive’s
+React pin `f732f2ad70f3`. From that archive, run:
+
+```sh
+NODE_ENV=development pnpm exec node scripts/check-flight-complete-endpoints-source.mjs "$artifact_dir"
+```
+
+For the current abstract rerun, use the commands below. The current
+source case instead requires a build stamped at the current `react.sha`.
 The script reports server and client bundle hashes and byte length and digest
 per endpoint. Capture digests include diagnostic source locations and time and
 are not golden values.

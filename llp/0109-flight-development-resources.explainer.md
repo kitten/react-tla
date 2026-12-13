@@ -197,10 +197,18 @@ The ledger omission, pooled length and cross-channel successor mutations
 must fail their named invariants. The model supplies no concrete producer or
 decoder correspondence.
 
-Run the standalone check with a new report directory.
+From the current tree, run the abstract profiles and controls with
+Everystate 0.4.7 and a fresh report directory.
 
 ```sh
 pnpm flight development-resources -- "$report_dir"
+```
+
+The original model runner in archive `54fff673` takes a TLC jar and
+a fresh report directory. Its profiles and controls are those of that archive.
+
+```sh
+pnpm exec sh scripts/check-flight-development-resources.sh "$tlc_jar" "$report_dir"
 ```
 
 Prior production-resource snapshot SHA256SUMS digest

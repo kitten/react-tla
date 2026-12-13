@@ -241,16 +241,29 @@ argument.
 
 ## Verification and completion
 
-From an exact commit archive with locked checker dependencies:
+In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-halt-detachment
 pnpm flight split-debug-halt
 pnpm flight split-late-debug
 pnpm flight split-writable
-node scripts/check-llp-refs.mjs
-node scripts/check-pairing.mjs
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+In archive `2b953bfb` at React pin `f732f2ad70f3`, run the original
+abstract explorers and checks:
+
+```sh
+pnpm exec node scripts/check-flight-split-halt-detachment.mjs
+pnpm exec node scripts/check-flight-split-debug-halt.mjs
+pnpm exec node scripts/check-flight-split-late-debug.mjs
+pnpm exec node scripts/check-flight-split-writable.mjs
+pnpm run check:llp-refs
+pnpm run check:pairing
+```
+
 
 Predecessor LLP 0122 SHA256SUMS digest:
 `c1f33bc7bd8590ddc451a3bd1f5acafb2ebdc2b20bd3c99baf0d65c9f46e758d`.

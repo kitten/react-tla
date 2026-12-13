@@ -80,7 +80,7 @@ remain separate obligations.
   [fixture assertions](../harness/flight-client.mjs) check the root
   field and thenable, child label, E digest, connection-closed error
   class and message, and single settlement at each callback.
-- The pinned production direct service paths are
+- The archived production direct service paths at React `f732f2ad70f3` are
   `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
   (settled-slot subscription),
   `Source packages/react-client/src/ReactFlightClient.js:1014@f732f2ad70f3`

@@ -202,14 +202,25 @@ Sampled detachment remains a separate obligation.
 
 ## Verification and completion
 
-Run from an exact committed archive.
+In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-late-debug
 pnpm flight split-writable
-node scripts/check-llp-refs.mjs
-node scripts/check-pairing.mjs
+pnpm check llp-refs
+pnpm check pairing
 ```
+
+In archive `a24e07d7` at React pin `f732f2ad70f3`, run the original
+abstract explorers and checks:
+
+```sh
+pnpm exec node scripts/check-flight-split-late-debug.mjs
+pnpm exec node scripts/check-flight-split-writable.mjs
+pnpm run check:llp-refs
+pnpm run check:pairing
+```
+
 
 Prior LLP 0120 SHA256SUMS digest
 `0a1138c5e038d1dddebd47a452c99ba918d18e8fd4089f2d9fc43cebdadbc2dd`.

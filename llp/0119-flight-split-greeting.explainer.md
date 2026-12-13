@@ -277,12 +277,20 @@ or replay.
 
 ## Verification and completion
 
-From an isolated archive of the commit run:
+From a current commit archive with its locked dependencies, run the
+abstract checks with Everystate 0.4.7.
 
 ```sh
 pnpm check llp-refs
 pnpm check pairing
 pnpm flight split-greeting -- "$report_dir"
+```
+
+The original model runner in archive `66bae221` takes a TLC jar and
+a fresh report directory. Its profiles and controls are those of that archive.
+
+```sh
+pnpm exec sh scripts/check-flight-split-greeting.sh "$tlc_jar" "$report_dir"
 ```
 
 Prior LLP 0118 and LLP 0095 SHA256SUMS digests, respectively:
