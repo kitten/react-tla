@@ -410,9 +410,24 @@ counted failures.
 2. **Regressions.** B4 at the two sizes of the Compose configs.
 3. **Abstract completed cell agreement.** B7, by
    `pnpm check --only FlightInlineDateObserve` and its three mutants.
-4. **Source correspondence.** B1 by the audited LLP 0158 B15, with B6
-   checked locally by `pnpm flight inline-date-source -- <local-react-checkout>`.
-5. **Bounded delivery.** B8, by `pnpm check --only FlightInlineDateDelivery
-   --only FlightInlineDateDelivery.alt` and
-   `pnpm flight inline-date-delivery --mode production -- <local-.react-directory>`.
+4. **Source correspondence.** B1 uses the audited LLP 0158 B15. For
+   B6, use the archive commands below with a React checkout that has
+   the historical pin object and its installed `flow-remove-types`.
+5. **Bounded delivery.** Run `pnpm check --only FlightInlineDateDelivery
+   --only FlightInlineDateDelivery.alt` for B8's abstract checks. For
+   the native B8 replay, use the archive commands below with
+   `built.sha`, `flight.sha`, and the React source HEAD all at the
+   historical pin.
 6. **Gate grading.** Unchanged. No gate row and no pass.
+
+Run the B6 and native B8 commands from the react-tla tree at
+`e0dcdbed`. Both scripts read that tree's `react.sha`, which is
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The current
+`pnpm flight` cases read the current checkout's pin and therefore
+exercise a different React revision.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec node scripts/check-flight-inline-date-source.mjs <local-react-checkout>
+NODE_ENV=production pnpm exec node scripts/check-flight-inline-date-delivery.mjs <local-.react-directory>
+```
