@@ -35,10 +35,12 @@ if (source === undefined) {
   const container = document.querySelector('main');
   const root = createRoot(container);
   const events = [];
+  const changeCapture = [];
   const record = event => events.push({type: event.type, phase: event.nativeEvent.eventPhase});
   flushSync(() => root.render(h('input', {
     onClick: record, onFocus: record, onScroll: record,
     onInputCapture: record, onInput: record, onChange: record,
+    onChangeCapture: event => changeCapture.push({type: event.type, phase: event.nativeEvent.eventPhase}),
   })));
   const node = container.firstChild;
   const fire = (kind, phase, {button = 0, changed = false, simpleListener = true, changeListener = false} = {}) => ({
@@ -62,7 +64,9 @@ if (source === undefined) {
   Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(node, 'edited');
   observe(new window.Event('input', {bubbles: true}),
     ['capture', 'bubble'].map(phase => fire('input', phase, {changed: true, changeListener: true})));
+  assert.deepEqual(changeCapture, [{type: 'change', phase: 3}]);
   observe(new window.Event('input', {bubbles: true}), [fire('input', 'bubble', {changeListener: true})]);
+  assert.equal(changeCapture.length, 1);
 
   async function accepts({input, output}) {
     const config = read('DOMPlugins.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
