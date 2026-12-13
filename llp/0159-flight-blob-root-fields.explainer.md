@@ -6896,13 +6896,128 @@ counted failures.
 
 ## Verification and completion
 
-Keep three results apart.
+### Current checkout
 
-1. **Checked abstract rules.** B37 at its two stated profiles and B38 at
-   its single callback profile. B39 checks the six words and their landmarks.
-2. **Proposed source correspondence.** B2–B9, B12–B17 and B19–B36
-   explain the open extensions from the cited source lines and family
-   LLPs. B37–B39 link their separate
-   replay evidence. Run `pnpm check llp-refs` and `pnpm check pairing`
-   on the exact committed archive.
-3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.
+Run from the repository root with lock-matched dependencies and
+Everystate 0.4.7. Set `s37_artifacts` to the absolute path of a `.react`
+directory built for the current `react.sha` with `pnpm build react`
+and `pnpm build flight`. Existing artifacts can be used when both
+`built.sha` and `flight.sha`, and the HEAD of `source`, match `react.sha`.
+The loader needs the built React, React DOM and webpack Node Flight
+packages in `source/build/node_modules`. B39 uses the project Flight
+client's row, stage and close probes.
+
+```sh
+s37_reports=$(mktemp -d)
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
+pnpm --config.verify-deps-before-run=false --offline check \
+  --only FlightRootBlobOwed --only FlightRootBlobOwed.alt \
+  --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt \
+  --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- \
+  --root-blob "$s37_reports/callback-model"
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-source \
+  --mode production -- "$s37_artifacts"
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-callbacks-source \
+  --mode production -- "$s37_artifacts"
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-source \
+  --mode production -- "$s37_artifacts"
+```
+
+The selectors run six profiles and 33 registered controls. All six
+disable deadlock reporting. B37 and B38 check progress only in their
+fair specifications and B39 checks prefix safety. An exclusion
+counterexample reaches its specified guard. A fault counterexample
+shows that the chosen property detects the seeded change.
+[R-128](../docs/support/rulings.md#r-128) credits the configured
+properties in their passing profiles.
+
+B37 runs 24 public replays and checks conformance of 12 fragmented
+traces. B38 checks six callback traces. B39 captures three production
+words per profile, checks 12,492 landmark edges and six all-landmarks
+runs, and conforms 12 projected traces. The source checks can detect a
+React defect that changes an asserted observation in those runs. B37's
+edited early-grant trace and B38's two edited traces exercise rejection
+by the checker. Conformance uses projected events, including inferred
+writer, availability and controller steps. Exhaustive exploration covers
+the abstract transitions and cuts. Concrete React execution covers the
+sampled words and replay paths.
+
+### Historical reproduction
+
+Use `bfff9d49` for B37, `83e78e1c` for B38 and `9dd81ad6` for B39.
+These evidence trees contain the launchers. The revisions `5baac2a`,
+`7ad0398` and `a2369cc` in the evidence records identify task bases.
+Extract whole trees to keep the relative imports, model dependencies,
+build probes and `react.sha` together. Set `s37_historical_artifacts` to
+the absolute path of the stamped `.react` output for
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. If needed, build in the
+isolated historical tree with `pnpm build:react` followed by
+`pnpm build:flight`. The same stamp, checkout, bundle and probe checks
+apply. The example reuses the already installed root dependencies
+after matching each archive's lockfile.
+
+```sh
+s37_archive=$(mktemp -d)
+(
+  set -eu
+  for s37_rev in bfff9d49 83e78e1c 9dd81ad6; do
+    mkdir "$s37_archive/$s37_rev"
+    git archive "$s37_rev" | tar -x -C "$s37_archive/$s37_rev"
+    cmp pnpm-lock.yaml "$s37_archive/$s37_rev/pnpm-lock.yaml"
+    ln -s "$PWD/node_modules" "$s37_archive/$s37_rev/node_modules"
+  done
+  cd "$s37_archive/bfff9d49"
+  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-root-blob-source.mjs "$s37_historical_artifacts"
+  cd "$s37_archive/83e78e1c"
+  pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-iterator-callbacks.mjs --root-blob "$s37_archive/callback-model"
+  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-root-blob-callbacks-source.mjs "$s37_historical_artifacts"
+  cd "$s37_archive/9dd81ad6"
+  NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
+    scripts/check-flight-root-blob-slices-source.mjs "$s37_historical_artifacts"
+)
+```
+
+`--mode production` belongs to the current `pnpm flight` parent. The
+archived source launchers take one positional artifact directory, use
+`NODE_ENV=production`, and print summaries to standard output. The
+separate model callback launcher needs `--root-blob` before a new report
+directory. It otherwise defaults to the base iterator callback fixture.
+The source launchers choose their own conform config and call
+Everystate from `tree/l4/flight-wire`, with internal timeouts of up to
+15 seconds for B37, 10 seconds for B38 and 5 seconds for B39 per trace.
+
+### Open proof obligations
+
+- **Producer and decoder.** B1–B11 need a correspondence from source
+  jobs and concrete pending units through FIFO flushing and parser
+  dispatch to the normalized states. B12–B19 also need the holder/list
+  release induction, stable host reads, and fulfillment and retry
+  service for every admitted Promise. Account for actual byte ownership,
+  definition installation before use, and parsing or delivery after
+  the matching owner arrives. Extend the framing argument before using
+  B39 for long type text, empty windows, live pressure or other endpoints.
+- **Leaves and aliases.** B20–B28 need the leaf-specific wire and
+  observation cases, including R-087's record-only deletion, Date host
+  premises and authored Date aliasing. B29–B36 additionally need the
+  first-home and patch-order arguments, in particular a ready list at
+  its marker and an initialized root at each cross-holder path read.
+  Row 0 preceding a Promise row only proves receipt order. For a
+  repin of the prose argument, recheck B20's long-text test and charges.
+  The current server tests string well-formedness before outlining large
+  text, and the bounded replay uses short inline Blob types.
+- **Library and rewrite claims.** For library safety, enforce the
+  producer and caller premises and compare the actual ordinals, values
+  and presence, identities, and required delivery events. A rewrite
+  proof needs a relation between both runs over the same admitted calls,
+  transport cuts and service, plus preservation of progress for each
+  admitted caller. Formal library verification also needs a proof
+  that concrete writer, parser, dependency and callback transitions
+  refine the checked abstractions. The executable projections can check
+  individual runs of that correspondence. Authored round
+  trip, wider schedule equivalence, Q60 and Q62 remain open. Gate
+  grading follows the existing rulings.
