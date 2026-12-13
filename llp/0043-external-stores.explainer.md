@@ -46,9 +46,10 @@ cut but acknowledges only sync receipts. Otherwise a complete deferred
 candidate reviews its registered samples. A mismatch forces a no-yield
 retry at the deferred cut. The model co-selects the configured deferred lanes.
 
-Admission through publication is a no-external-interleaving window split
-to expose the render/commit ticket and mutation actions. Mutation consumes
-the ticket and acknowledges the selected ledger prefix in one step. A
+Admission freezes the ticket, store version and receipt cut until
+mutation. A deferred submission may append to the ledger during this
+window. It falls beyond the frozen cut and remains pending. Mutation
+consumes the ticket and acknowledges the selected ledger prefix in one step. A
 write after publication but before first subscription can require repair
 without changing what was already committed.
 
@@ -111,16 +112,25 @@ Mutation consumes the result and cannot affect admission (Q7, Q8).
 ## Model
 
 The three child imports are public contracts. The initial render/commit
-screen equals the public empty observation. Each step then projects to
-public Publish or stutter. Snapshots enumerates explorer tokens only.
-MaxUpdates and MaxCommits are state constraints, not action guards.
-The alternate changes the alphabet, initial token and both budgets.
+screen equals the public empty observation by inspection of the two
+initializers. `RefinesPublic` checks the step part of the mapping
+`published <- screen`, with each step a public `Publish` or a stutter.
+The public relation accepts any nonempty coherent tuple at the next
+ordinal. The two-reader topology and correspondence to a store read
+come from B1–B4.
+
+The primary profile uses snapshots `{"0", "1"}`, starts at `"0"` and
+checks at most four submissions and three commits. The alternate uses
+`{"1", "2", "3"}`, starts at `"2"` and checks three submissions and two
+commits. Both use one subscriber pair and a single deferred lane token.
+The submission and commit limits constrain explored states. Explicit
+replay actions can exceed those limits.
 
 ## Rulings
 
-R-001 remains UNDOCUMENTED (Q6). The leaf's silent-store fixture is evidence
-outside this checked domain. A store that changes without notifying active
-readers is not covered. No new ruling.
+[R-001](../docs/support/rulings.md#r-001) classifies the leaf's observed
+silent-store tear as UNDOCUMENTED (Q6). B4 requires notification of
+active readers and the synchronous-work handoff in B1.
 
 ## Verification and completion
 
@@ -129,6 +139,9 @@ refinement, B4 for INV-TEAR and the imports for contract-only composition.
 Run both exploration configurations and the named plants. Replay a
 notifying write during a mounted transition, during first mount, in the
 subscription gap, after an unchanged notification, and two writes in one
-yielded transition. The committed reports identify the pinned main build
-and the React 19.3.1 / reconciler 0.34.0 / scheduler 0.28.0 release,
-in development and production on both hosts.
+yielded transition. A complete trace witnesses one modeled path through
+the observed interleaving. [R-129](../docs/support/rulings.md#r-129)
+
+The committed reports cover `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
+and the React 19.3.1 / reconciler 0.34.0 / scheduler 0.28.0 release in
+development and production on both hosts.

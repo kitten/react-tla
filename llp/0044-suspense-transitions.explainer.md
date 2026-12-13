@@ -72,11 +72,13 @@ TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#Atomic
 
 The empty projection is the public initial frame. Every changed frame
 is a public publication, and other steps stutter. The caller supplies
-the work class and whether the publication completes the work. The
-contract preserves the primary identity, disallows a protected hide, and
-disallows publishing a new result before completion or keeping pending
-markers on the completed frame. This contract concerns observed
-publications and does not promise that the next one will occur.
+the work class and whether the publication completes the work. A library
+derives these inputs from its request and blocker ledger. In this model,
+`Ready` gates admission and `ticketKind = "result"` supplies completion
+at mutation. The contract preserves the primary identity, disallows a
+protected hide, and disallows publishing a new result before completion
+or keeping pending markers on the completed frame. This contract concerns
+observed publications and does not promise that the next one will occur.
 
 TLA tree/l1/suspense-transitions/SuspenseTransitions.tla#RefinesPublic
 
@@ -145,10 +147,18 @@ not an update-queue ordering proof.
 checks the admitted candidates against the two leaf relations without
 using their predicates to filter candidates. The public frame and
 publication relation are in `SuspenseTransitionsContract.tla`.
-The .cfg files supply values, identities and the commit depth constraint
-for exploration only. The alternate changes all three. Trace replay
-uses empty alphabets and a zero commit budget to exercise the explicit
-actions without explorer restrictions.
+The primary profile uses target values `{1}`, identity `{1}`, and a
+four-commit state constraint. The alternate uses values `{2, 3}`,
+identity `{4}`, and a three-commit state constraint. Both explore
+subsets of two resource blockers, with two additional members for an
+async or serial Action request. Preview chooses the current base or 20
+from an initial base of 10, with a single optimistic delta of 5.
+
+Replay uses empty value and identity alphabets and a zero commit budget.
+The runner supplies explicit actions and accepts when the full projected
+word reaches the deliberately false `NeverAccepted` condition. That
+witness concerns the selected host frames and quiet checkpoints in B6.
+[R-129](../docs/support/rulings.md#r-129)
 
 ## Rulings
 
@@ -161,5 +171,5 @@ and the named plants for premature reveal, an unprotected hide, premature
 pending clear, reordered Action completion, publication before mutation
 and a completed but still-pending frame. The strict reports cover seven
 fixtures under both development and production and both host modes.
-Grey-box React is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Grey-box React is `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 Black-box is React `19.3.1`, react-reconciler `0.34.0` and scheduler `0.28.0`.
