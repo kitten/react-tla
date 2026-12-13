@@ -6,49 +6,64 @@
 
 ## Intent and status
 
-This slice checks a single DOM boundary from an empty container and
-back, against a controlled view-transition host. The gesture entry
-checks a missing timeline and a scope that schedules no work.
-Scheduled gesture work and lane selection use the existing LLP 0013.
+The profile follows a single DOM boundary with a controlled
+view-transition host. Presence is projected to nonempty text.
+Gesture entry is exercised with a missing timeline and with a valid
+scope that schedules no work. Scheduled gesture work uses
+[LLP 0013](0013-root-schedule.explainer.md).
 
 ## Behaviour
 
 ### B1: Keep transition types in first-admission order
 
-Within the checked transition scope a repeated type name does not
-create another entry. The host sees the admitted types in order.
+Within the checked transition scope, `Add` appends a type on its first
+occurrence. `TypeOrder` compares the transported sequence with the
+collected sequence, which has the same deduplication rule. In the
+fixture, the DOM host receives `forward, selected` after calls with
+`forward, forward, selected`.
 
 TLA tree/l3/view-transition/ViewTransitionCommit.tla#TypeOrder
 
 ### B2: Capture around the mutation
 
-The checked transition commit passes its mutation to the host
-view-transition update. The old content is visible before that
-update, and the destination content is visible after it. The
-sync mount in the fixture does not invoke the host transition.
+`PublishedCapture` requires a blank capture before mutation and in
+the layout window of a sync commit. For transition layout it compares
+the captured destination with the published screen and the captured
+types with the collected sequence. `Mutate` sets the old value from
+the pre-mutation screen. The replay independently samples before and
+after the host's update callback and checks no capture on sync mount.
 
 TLA tree/l3/view-transition/ViewTransitionCommit.tla#PublishedCapture
 
 ### B3: Report enter and exit when the boundary changes presence
 
-Mounting the boundary in the checked transition reports enter.
-Removing it reports exit. The simulated host completes capture
-before delivering the callbacks.
+`Finish` produces enter on an empty-to-nonempty transition and exit
+on a nonempty-to-empty transition. `CallbackPhase` requires a non-idle
+window to have no callback and constrains the direction of any
+reported enter or exit. Its implications permit an absent callback.
+The replay polls for both callbacks with the mock host; it covers an
+unpaired boundary in the viewport with default transition classes.
 
 TLA tree/l3/view-transition/ViewTransitionCommit.tla#CallbackPhase
 
 ### B4: Reject a missing gesture timeline and permit a no-work scope
 
-When the gesture entry is exported, it rejects a null timeline.
-A valid no-work scope runs once and returns a cancellation callback
-that produces no host capture. The graded release lacks that API.
+`GestureAdmission` permits only `none` and `missing` when support is
+off and excludes `missing` when support is on. The caller checks
+the valid and invalid outcomes separately. The live pin rejects null
+before invoking the scope and invokes a valid no-work scope once.
+Calling the returned cancellation callback leaves the capture count
+unchanged at the observed boundary. React 19.3.1 lacks the gesture entry.
 
 TLA tree/l3/view-transition/ViewTransitionCommit.tla#GestureAdmission
 
 ### B5: Admit a caller's transition word
 
-An explicit caller supplies one view-transition entry and both
-gesture admission cases with zero explorer budget.
+The zero-budget caller sets up one enter transition with a repeated
+type and calls both gesture cases. `CallerProgress` requires enabled
+steps through position 8. `CallerOutcome` checks enter and the
+deduplicated sequence at 7, rejection at 8 and no-op at 9, with the
+published content retained in both gesture cases.
 
 TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerProgress
 TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerOutcome
@@ -63,23 +78,48 @@ TLA tree/l3/view-transition/ViewTransitionCommitCaller.tla#CallerOutcome
 
 ## Invariants
 
-The capture uses the existing render/commit publication windows.
+The capture and callback checks use the mutation and layout windows
+of `RenderCommitContract`.
 
 ## Model
 
-`ViewTransitionCommit` uses `RenderCommitContract` at mutation
-and layout. The runtime drives the DOM public entry and captures
-its calls to a deterministic view-transition host.
+Both profiles can set up a transition, add an allowed type twice,
+seal, mutate a nonempty destination and finish to enter. Either can
+also drive a sync commit and the missing or supported gesture branch
+selected by its support constant. The primary can follow enter with
+a transition to empty content to exercise exit. The alternate has
+one commit and only nonempty destination `alt`.
+
+The specs admit stuttering without fairness. These properties constrain
+a library observing the ordered type list and published destination in
+the checked host. A library that relies on every callback, cancellation
+of scheduled gestures or native animation progression needs a
+correspondence for those observations. The host's synchronous update
+and resolved promises give a replay fixture for one schedule.
 
 ## Rulings
 
-R-144 records the finite profiles. LLP 0013 and R-127 describe
-the separately checked scheduled gesture work. CSS animation
-timing and multi-boundary captures remain outside these profiles.
+[R-144](../docs/support/rulings.md#r-144) records 417 primary states
+(two commits, types `forward` and `selected`, contents empty or
+`next`, gesture support on), 26 alternate states (one commit,
+type `selected`, content `alt`, gesture support off) and ten caller
+states. LLP 0013 and R-127 cover scheduled gesture work separately.
+Native animation timing, nested capture and animation-driven gesture
+commits are outside these profiles.
 
 ## Verification and completion
 
-Check the main, alternate and zero-budget caller models and the
-mutants. Replay the three public DOM modes in the fixture on the pin
-and release in development and production. The replay rejects a
-duplicate type at the host boundary.
+```sh
+pnpm check --only ViewTransitionCommit --only ViewTransitionCommit.alt --only ViewTransitionCommitCaller
+NODE_ENV=development node kit/core-api.mjs view-transition main development mutation
+```
+
+The selectors include six model mutants for duplicate types, sync
+capture, callback direction, missing support and caller faults. With
+the [project setup](0001-project-setup.guide.md), replay `main` and
+`release`, `development` and `production` (matching `NODE_ENV`),
+using the DOM `mutation` host. The replay drives two sync commits
+(mount and clear), then enter and exit transitions. It drives the
+actions with zero budget independently of the explorer's two-commit
+cap. The adapter supplies computed style, deterministic rectangles and
+resolved transition promises. The replay rejects a duplicate host type.
