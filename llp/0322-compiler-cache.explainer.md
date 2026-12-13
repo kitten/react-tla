@@ -6,70 +6,107 @@
 
 ## Intent and status
 
-The `c` entry uses a component's render-local sequence of cache
-rows. This profile treats a compiler cache entry as an input/result
-pair. It checks a constant row width of two and caller-selected numbers
-of rows.
+The `c` entry uses a component's render-local call positions. The
+profile uses fixed-width rows of two slots and a compiler-provided
+input/result pair for each modeled write.
 
 ## Behaviour
 
 ### B1: Read the row for the current call position
 
-Rows begin with the memo-cache sentinel. Each call reads a separate
-row in the checked render word. A later render starts its row index
-again at the first row.
+`Begin` resets the row index and records the current rows as `atStart`.
+`Read` visits the next position and reports its contents before writing
+a pair. `RowsByCallPosition` compares the last reported row with the
+corresponding start row and checks that later rows still equal their
+start rows. In React a newly allocated row starts with memo-cache
+sentinels, represented by `<<0, 0>>` here.
 
 TLA tree/l0/compiler-cache/CompilerCache.tla#RowsByCallPosition
 
 ### B2: Select the cache sharing policy by build
 
-With ordinary OSS copy-on-write, an interrupted attempt does not
-replace committed cache entries. A later attempt can still read the
-previously committed rows. The alternate models the source's shared
-policy with visibility of speculative writes after the component
-has mounted, under the paired-write precondition. An initial attempt
-has no committed rows to share.
+`CachePolicy` compares current and draft while an attempt is started.
+With ordinary OSS copy-on-write, current equals `atStart` until commit.
+With sharing and a prior mount, current equals draft even during the
+attempt. `Discard` preserves current in both cases, so a later attempt
+starts with committed rows under copy-on-write and can see speculative
+writes under sharing. The sharing policy has no current row to reuse
+before an initial commit.
 
 TLA tree/l0/compiler-cache/CompilerCache.tla#CachePolicy
 
 ### B3: Keep inputs and results paired
 
-The modeled compiler caller supplies a complete input/result pair
-with each write. The cache relation checks that the result in each
-modeled row belongs to its input.
+`PairedWrites` requires every draft row to have result equal to ten
+times its input, including the empty row's numeric sentinel projection.
+`Read` constructs a complete pair in one action. React supplies the
+row and relies on generated code to keep the pair coherent.
 
 TLA tree/l0/compiler-cache/CompilerCache.tla#PairedWrites
 
-### B4: Use caller-supplied row counts
+### B4: Use a caller-supplied row count
 
-A fixed caller discards a draft and commits a later draft at zero
-exploration budget.
+The fixed caller initializes two rows with copy-on-write independent of
+the explorer configuration. It reads and discards a draft, then reads
+and commits a later draft. `CallerProgress` checks next-step
+enabledness through position 6. `CallerCache` checks a sentinel row
+at position 5 and final pairs `<<2, 20>>` and `<<3, 30>>` at position 7.
 
 TLA tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerProgress
 TLA tree/l0/compiler-cache/CompilerCacheCaller.tla#CallerCache
 
 ## Sources
 
-- COMMENTED B1–B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:1169@f732f2ad70f3`.
+- COMMENTED B1–B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:1169@f732f2ad70f3`, including the atomic-write rationale for the alternate flag.
 - TESTED B2, `Test packages/react-reconciler/src/__tests__/useMemoCache-test.js "reuses computations from suspended/interrupted render attempts during an update"`.
 - DERIVED B4 from the imported actions.
 
 ## Invariants
 
-Rows retain the call-position discipline and the checked cache policy.
+The row and pair invariants hold during partial visits as well as at
+commit and discard. The cache-policy comparison is guarded by the
+started phase.
 
 ## Model
 
-`CompilerCache` separates the current and prepared cache values.
-The runtime observes cache rows through `react/compiler-runtime`
-and checks the copy-on-write policy with an interrupted update.
+The primary can begin, read two rows, discard, then begin again and
+read the previous current rows. The alternate can read a row before
+mount while current stays empty. To exercise mounted sharing with only
+one input value, commit an initial attempt that leaves a row empty,
+then read that row in the second attempt. The resulting write changes
+both draft and current. This branch uses the model's admitted partial
+row visits.
+
+The specs admit stuttering without fairness. The cache relation
+can support a library proof that assumes a fixed call order and
+complete input/result writes on a miss. The model writes on every
+`Read` and equates results by a pure arithmetic function. A rewrite
+that changes when computations run, the inputs they depend on, or
+the identity of their results needs its own equivalence argument.
 
 ## Rulings
 
-R-143 records the finite profiles.
+[R-143](../docs/support/rulings.md#r-143) records 166 primary states
+(two attempts, two rows and inputs 1 and 2 under copy-on-write), 53
+alternate states (two attempts, three rows and input 1 under sharing)
+and eight caller states. Sharing is source and model evidence here.
+Dynamic row sizes and hot reload are outside the profiles.
 
 ## Verification and completion
 
-Check both configurations, the zero-budget caller and the mutants.
-Replay initial rows, a suspended attempt, and its replacement on
-the pin and release.
+```sh
+pnpm check --only CompilerCache --only CompilerCache.alt --only CompilerCacheCaller
+NODE_ENV=development node kit/core-api.mjs compiler-cache main development mutation
+```
+
+The selectors include seven model mutants for wrong row, policy,
+pair and caller behavior. With the
+[project setup](0001-project-setup.guide.md), repeat for `main` and
+`release`, `development` and `production` (matching `NODE_ENV`),
+and `mutation` and `persistence`. The fixture drives the real
+`react/compiler-runtime` dispatcher, samples two rows on the mount,
+a suspended attempt and its sync replacement, and checks published
+host results 30, 30 and 40. The replay rejects a replacement that reads
+the suspended attempt's speculative first row. That fixed replay has
+three attempts and drives the actions directly with zero explorer
+budget.
