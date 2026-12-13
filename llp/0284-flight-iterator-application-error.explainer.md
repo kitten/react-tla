@@ -81,8 +81,8 @@ program under service.
 - [LLP 0094 B2 and B3](0094-flight-ordered-terminal.explainer.md#b2-iterator-promises-belong-to-indexed-calls)
   give the indexed buffer, E and normal end correspondence.
 - [LLP 0094 verification](0094-flight-ordered-terminal.explainer.md#verification-and-completion)
-  documents the archived public Node producer and decoder cases for the
-  pin and 19.3.1 release, in development and production. Its linked
+  documents the archived public Node producer and decoder cases for React
+  `f732f2ad70f3` and the 19.3.1 release, in development and production. Its linked
   harness entry point, [flight-ordered-terminal.mjs](../harness/flight-ordered-terminal.mjs),
   specifies the two call lists, releases, and assertions.
 
@@ -131,8 +131,11 @@ shared coverage and rulings untouched.
 
 ## Verification and completion
 
-Run the standalone check with the lock-matched Everystate 0.4.7
-binary and a new report directory.
+Run the standalone check from the current tree with the native
+Everystate 0.4.7 binary from the lock-matched package and a new
+report directory. The driver archived at `9e739783` is the runtime
+fixture. The standalone launcher below checks the two later abstract
+profiles.
 
 ```sh
 pnpm flight iterator-application-error -- "$report_dir" "$everystate"

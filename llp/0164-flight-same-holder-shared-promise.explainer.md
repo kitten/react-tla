@@ -6,6 +6,9 @@
 
 ## Intent and status
 
+The source argument uses React `f732f2ad70f3`, the revision named by
+the source anchors below.
+
 **Coverage.** Source and hand arguments explain the proposed behaviour.
 Checked credit is limited to the properties and bounds in the cited model
 evidence and rulings. Claims outside those bounds, including every-size

@@ -85,7 +85,11 @@ without admission qualifies through the halted observation. After
 either EOF, the probes finish even when an owed terminal result is
 missing. Notification and prefix cutting are external choices.
 An ordinary or lazy writer waiting for notification can keep a
-draining response open indefinitely.
+draining response open indefinitely. The admitted-writer service
+clause starts only when that writer is ready or already has an outcome
+queued. A weak reservation can exercise both admission branches by
+notifying while the independent task is present or by finishing that
+task before notifying.
 
 ## Sources
 
@@ -117,7 +121,8 @@ chunk retention. B3 checks qualification. B4 checks temporal service.
 One dependency-free terminal target and one independent producer task.
 A suspended node can finish in one retry with a fixed value or an
 ordinary render error. Wake kind and retry result vary independently.
-The stable gate profile and supplied-prefix schedules are source-derived
+The source comparison uses React `f732f2ad70f3`. The stable gate
+profile and supplied-prefix schedules are source-derived
 abstractions. The latter use normal receiver `end` with either
 client option. They assert no corresponding producer end schedule.
 The two probes project status and identity, including error status,
@@ -141,11 +146,12 @@ authors. Error and interrupted delivery projections here are abstract.
 
 ## Verification and completion
 
+Run `pnpm check --only FlightOutcomeSlot --workers 1`.
 Everystate 0.4.7 checked 56 initial states and 3,330 distinct states at
-depth 9 with the adjacent config and one worker. Apply each named
-substitution in `outcome-slot.mutants.mjs` to a temporary module and
-check its designated property alone. The baseline should exit 0,
-the safety controls 12, and the temporal controls 13.
+depth 9 with the adjacent config. The checker isolates the designated
+property for each substitution in `outcome-slot.mutants.mjs`. Expected
+exit codes are 0 for the baseline, 12 for the safety controls, and
+13 for the temporal controls.
 
 All seven controls violated their designated properties. The graph
 reached 712 states with both probes complete, including 32 with weak

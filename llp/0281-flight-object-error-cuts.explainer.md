@@ -12,7 +12,8 @@ cuts under one serial consumer program. The fixed authored stream enqueues
 `{part: 'first'}` and `{part: 'second'}`, then errors with
 `Error('Authored producer stopped')`. The server error callback returns
 `ordered-terminal-application-error`. The independent root tail holds Node EOF
-until its separate release. Fix the pin, binding and mode within each comparison.
+until its separate release. The archived comparisons fix the binding
+(React `f732f2ad70f3` or release 19.3.1) and the mode within each pair.
 
 ## Behaviour
 
@@ -102,7 +103,10 @@ appends to the FIFO queue. Read consumes the queue head, waits when empty
 and readable, or rejects from stored error. Error application records the
 consumed count, clears the queue and services any pending read in the same
 step. EOF follows the effect in this ready-item case. The model retains
-EOF timing on settlements as cut evidence. It represents the stored
+EOF timing on settlements as cut evidence. The history predicate checks
+the count, successful prefix, producer-error tokens, and the after-EOF
+bit on the second rejection. The standalone exclusions additionally
+select the pending and queued cuts. The model represents the stored
 reference by its producer owner within the run. The two witness traces
 start from the same initial state and use the same program transitions.
 

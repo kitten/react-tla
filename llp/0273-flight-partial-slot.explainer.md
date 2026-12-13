@@ -21,7 +21,10 @@ TLA tree/l4/flight-wire/FlightPartialSlot.tla#Retention
 Assume receipt of a complete root recipe with a direct reference to one
 target ID. First materialize the reference either before or after EOF.
 With early materialization the program retains the handle across EOF.
-After EOF the program accesses the target and probes it twice. Both
+After EOF the program accesses the target and probes it twice.
+The early materialization action can run before or after target
+receipt. The retained-pending EOF case requires it before receipt
+and a supplied-prefix cut without the target row. Both
 accesses refer to the same chunk, including when the first allocation
 happens after EOF. The equality is local to a response. The direct
 `$@id` and enabled `$wid` arms return the cached chunk. Receipt of the
@@ -123,7 +126,8 @@ B4 checks temporal service of the probes and the drained obligation.
 
 One response, one fixed already received root recipe, one target ID,
 at most one dependency-free scalar row, optional early materialization,
-and two post-EOF probes. Production main only. The stable weak flag
+and two post-EOF probes. The source comparison uses React
+`f732f2ad70f3` in production. The stable weak flag
 control is source-derived. This specializes the separation of producer
 debt and EOF in historical `FlightOutcomeSlot` at `e1b0535`. Weak
 notification admission, suspended-node retry, and lazy-wrapper identity
@@ -158,6 +162,7 @@ No Q60 cutoff or Q61 lift is asserted.
 
 ## Verification and completion
 
+Run `pnpm check --only FlightPartialSlot --workers 1`.
 Everystate 0.4.7 checked 32 initial and 240 reachable states at depth
 7. The targeted model has three safety checks and a temporal service
 check. The named faults replace the early handle at EOF, recreate the

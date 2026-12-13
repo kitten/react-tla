@@ -8,7 +8,8 @@
 ## Intent and status
 
 Coverage matrix row 66 includes the archived LLP 0094 `stream-cancel`
-program. Fix the binding, target, and mode within the comparison. One default
+program. Fix the binding, target, and mode within the comparison.
+The archived targets are React `f732f2ad70f3` and release 19.3.1. One default
 reader starts its first read before the producer publishes two ready records.
 The program awaits that first read, leaves the second record unread, awaits
 the independent root tail and normal Node EOF, and then awaits cancel and
@@ -46,7 +47,9 @@ read results, tail fulfillment, normal EOF and cancel fulfillment. The
 second item is absent from the read history because the queue is discarded.
 The model permits the tail release command before or after the client
 applies the close effect. Its completed observation is the same at both
-cuts. The archived driver uses the early send.
+cuts. The archived driver sends the tail release without waiting for
+a client close acknowledgement. It does not log the client effect
+cut at that send.
 
 ## Sources
 
@@ -57,8 +60,8 @@ cuts. The archived driver uses the early send.
   `3f7c2576` sends steps 1, 2 and 3 in order after validating the first
   read. Step 3 releases the producer's independent tail. The client
   validates the tail, awaits EOF, awaits reader cancel and validates
-  the final done read. Step 3 has no client close acknowledgement
-  prerequisite.
+  the final done read. The cancel await checks fulfillment. Its
+  undefined value comes from the native cancel contract.
 - [R-094](../docs/support/rulings.md#r-094) and
   [LLP 0262 B4](0262-flight-transport-envelope.explainer.md#b4-compare-runs-that-complete-the-same-consumer-program)
   define the comparison over complete executions of a fixed consumer program.
@@ -81,7 +84,9 @@ close effect precede client tail fulfillment and tail fulfillment precedes
 EOF. A command sent before close can therefore overlap publication or
 close without reordering the client effects. Cancel runs after EOF and
 the final read runs after cancel fulfills. The bounded check concerns
-completed observations and reachability of the two cuts.
+completed observations and reachability of the two cuts. The
+completion guard is the second observed read. `Spec` allows stuttering
+without a fairness premise, so the check compares completing executions.
 
 ## Rulings
 
