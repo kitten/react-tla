@@ -499,10 +499,16 @@ kind of B1: `"none"` for LLPs 0150–0151, `"plain"` for LLP 0152,
 `"ref"` for LLP 0153, where `U` reads its return definitions and makes
 the object `o` (`uObj`), and `"text"` for LLP 0154, where `U` reads
 its text chunk and makes no object.
+`RefHasDefs` selects whether the record writer reads return definitions
+in addition to `U`. The two B10 profiles set it to true. A zero-field
+record can allocate `o` while reading only `U` (B11 and B18).
 
 The program is any program of at most `K` calls of `next()` and
-any number of `then` calls with a resolve function. It is not fixed in
-advance, so it covers every program of P8 at these bounds. Program
+modeled first attachments of resolve functions at their sites.
+Further resolve attachments that leave the cell state unchanged are
+represented by stutters. The scheduler can choose the call and
+attachment steps as it goes, including those of a fixed program of P8
+at these bounds. Program
 code runs between client steps or inside a wake (`ProgramRuns`). A
 controller write to a cell with a resolve listener starts a **wake**.
 The program can call `next` and `then` during the wake, and the
@@ -603,10 +609,10 @@ TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#MappedLaws
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#WriterObjectMade
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#ExcludeWitness
 
-The stand-alone zero-field scalar record profile in
+The stand-alone zero-field record profile in
 `tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg` checks `ZRel`,
 `DispatchReady`, `MappedLaws`, `ScalarTerminal` and `SurplusRefines`
-with one record item and four simulated calls. In this profile the
+with one record item and a bound of four calls. In this profile the
 terminal reads only the writer, and its returned record identity is
 distinct from the writer identity. [R-128](../docs/support/rulings.md#r-128)
 records the exact passing profile.
@@ -1552,8 +1558,8 @@ obligations is needed at every admitted profile.
 | `FlightSurplusTextSplit.alt` | one record | text | `SplitTerminates` under `PFairSpec` | 14,237 |
 
 Each count is the distinct-state count of a tla-ts 0.0.10 run of the
-committed module and configuration from a `git archive` of the commit
-that added them.
+committed module and configuration archived at
+`30d52f578441dd591d4ddf423eb92929c0e5982f`.
 
 `surplus-split.mutants.mjs` has eleven faults. Projection: the fast-path
 objects counted as certificate objects (`SplitRefines`); the raw write
@@ -2002,7 +2008,7 @@ on every site:
 | `FlightSurplusReturnOwed` | plain | `SurplusRelation`, `OwedWitness`, `OwedCalls`, `OwedThens` under `OFairSpec` | 10,481 |
 
 Each count is that of a tla-ts 0.0.10 run of the committed module and
-configuration from a `git archive` of the commit that added them. Each
+configuration archived at `86b466ad19835573e2520cea45a48fd734aec1af`. Each
 check took less than 10 s.
 
 `surplus-transfer.mutants.mjs` has twelve mutants. Faults: the call
@@ -2216,7 +2222,8 @@ so one surplus call:
 | `FlightSurplusReturnSplit.alt` | `SplitTerminates` under `PFairSpec` | 10,481 |
 
 Each count is the distinct-state count of a tla-ts 0.0.10 run of the
-committed module and configuration, the count of
+committed module and configuration archived at
+`b0d52cf0381fb229bb750b8e9dd042200fc57a69`, the count of
 `FlightSurplusReturnOwed` at the same constants. Each check took about
 10 s.
 
@@ -2281,9 +2288,26 @@ or allocate a fresh, initialized fast-path result without reading the
 writer. The service check requires one joint eventual state with the
 writable closed, every row read, the client close loop finished and
 every owed site initialized. It uses the weak service, controller and
-caller fairness of B15–B16. The mixed-route control requires a
+caller fairness of B15–B16. An already initialized site satisfies the
+settlement test without a state-changing attachment. The mixed-route control requires a
 reachable completed state with the third call reserved and initialized
-by the close loop, and the fourth served after that loop finished.
+by the close loop with a listener already attached, and the fourth
+served after that loop finished. With one item, call 2 is the terminal.
+Before C dispatch, call 3 reserves the first extra. After C dispatch
+and the loop's write and wake end, call 4 is beyond the buffer and takes
+the fast path. The witness also requires every site to be settled,
+writable close and the full decoded word.
+
+The three ordinary alternate profiles use four calls and four owed
+attachments. The runbook's runner derives the inline record profile
+from the record alternate by removing the return definition while
+retaining the record writer. The historical model runner is
+`scripts/check-flight-owed-returns.mjs` at
+`b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`. The production replay at
+`95849cd9a7d3a3f224c52dc78988eeb2b5da24fc` uses the React pin of that
+archive, `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The replay checks
+observable results and the projected controller trace. Exact model read
+sets and fairness are credited to the bounded model checks.
 
 - TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#ReturnOwnership
 - TLA tree/l4/flight-wire/FlightSurplusReturnOwed.tla#CompletedProgram
@@ -2311,6 +2335,17 @@ states the landmark set and the normalization to B18. A witness can stop
 in the length header, stop in a nonempty payload, dispatch multiple rows
 from one slice, or consume the entire capture. This evidence adds no
 terminal, callback, fairness or composition claim.
+
+`Publish` makes whole entries available. `Receive` can take any
+nonempty prefix of those available atoms. It can end at a landmark
+inside the text length or after consuming part of its body, or span
+multiple row ends after several entries have been published. A
+separate return-payload control reaches a partial body of length 2732
+in one of the two profiles with a return definition.
+`SlicePrefix` compares row ID, tag, length and ending offset to the
+expected prefix and checks the partial text framing state. The source
+replay compares actual bytes and decoded bodies at the archived
+React pin recorded in B18.
 
 - TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#SlicePrefix
 - TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#ExcludeSliceWitness
@@ -2428,10 +2463,10 @@ shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    of B16, with Lemma W, B12, B13, K0–K2 of B14, LLP 0153 B14 C0–C6 and
    B15. The projection of B17, with B16, B13, K0, K1 and K3 of B14
    and LLP 0152 B12–B14.
-2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. Check `FlightSurplusNext` with both
+2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing`.
+   Use `pnpm check` with the selectors below. Check `FlightSurplusNext` with both
    configurations and its mutants
-   (`node scripts/check.mjs --only FlightSurplusNext --only FlightSurplusNext.alt`),
+   (`--only FlightSurplusNext --only FlightSurplusNext.alt`),
    the compositions of B11 and their mutants
    (`--only FlightSurplusYield --only FlightSurplusYield.alt --only FlightSurplusReturn --only FlightSurplusRecordReturn`),
    the compositions of B12 and their mutants
@@ -2446,9 +2481,16 @@ shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
    (`--only FlightSurplusYieldOwed --only FlightSurplusReturnOwed`),
    the projection of B17 and its mutants
    (`--only FlightSurplusReturnSplit --only FlightSurplusReturnSplit.alt`),
-   and `pnpm check quick`. B13 records the historical proof run
-   and ten proof mutants. B18 adds the scoped pinned
-   production source replay and Q69 checks in its runbook. B19 adds the
-   normalized word and bounded byte checks, with the pinned slicing
-   replay in its evidence note. Neither adds a callback-delivery claim.
+   the four-call configurations and their mutants in B18
+   (`--only FlightSurplusReturnOwed.alt --only FlightSurplusRecordOwed.alt --only FlightSurplusTextOwed.alt`),
+   and the byte-slice model and its mutants in B19
+   (`--only FlightRecordYieldSlices`). Run the archive commands for
+   the derived inline record case and source replays:
+
+   - B18 model archive: `pnpm --offline exec node scripts/check-flight-owed-returns.mjs <new-report-dir> <native-everystate>`.
+   - B18 and B19 source archive: set `NODE_ENV=production` for
+     `pnpm --offline exec node scripts/check-flight-owed-returns-source.mjs <pinned-.react-dir> <new-report-dir> <native-everystate>`
+     and `pnpm --offline exec node scripts/check-flight-record-yield-slices-source.mjs <pinned-.react-dir> <native-everystate>`.
+   - B19 normalized word in the same source archive:
+     `pnpm --offline exec node scripts/check-flight-owed-returns.mjs --record-yield-word <new-report-dir> <native-everystate>`.
 3. **Gate grading.** Unchanged.
