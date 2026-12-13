@@ -138,9 +138,10 @@ outline root at its own ID. The `modelRoot`, row size, task set and
 abort facts of LLP 0156 B2 items 3–5 do not depend on the start tag.
 
 The method call is authored code of the root job. It returns the generator
-inside the walk before the serializer starts. The fixed-outcome and
-no-cross-effect premises in B1 items 4 and 6 account for this call in
-the server transfer.
+inside the walk before the serializer starts. B1 item 4 supplies the
+fixed-outcome and no-cross-effect premises for the call in the server
+transfer. With the ledger flag on, B1 item 6 supplies the separate
+premise of no authored ledger use by the method.
 
 ### B3: IDs, the word and the debt on the server
 
@@ -585,7 +586,8 @@ premises for its admitted calls.
 
 | Rules | Additional premises | Proposed observation |
 | --- | --- | --- |
-| B1–B8 and B12 | Plain private iterable, isolated successful jobs, fixed factory and call counts, healthy FIFO transport, and the ledger premises for the flag-on profile | B5 values and named aliases by handle, reader and ordinal, with the applicable ordinary part |
+| B1–B8 | Plain private iterable, isolated successful jobs, fixed factory and call counts, healthy FIFO transport, and the ledger flag on with no authored ledger use | B5 values and named aliases by handle, reader and ordinal, with the applicable ordinary part |
+| B12 | One `X` field with the same isolation, call and transport premises. Use the ledger-off premises of LLP 0134 or the pinned flag-on premises of B1 item 6. | B5 values and named aliases for the single handle, by reader and ordinal |
 | B13–B16 | Development profiles, DX, restricted ordinary trees, no array return, and the stated reader and handle counts | B5 and the ordinary root. A zero-reader field contributes its handle with no call outcomes. |
 | B17 | B15 or B16 with the root family premises, including NL only in the stated Promise-bearing default-development class | B5 plus the admitted Blob, Promise, Date and registry-symbol observations. DS applies to Date-text byte claims. |
 | B18–B19 | Fresh valid outcome Dates in the specified placements, with a separate native Date at each authored slot. B19 also retains B17's root family premises. | Date kind and epoch for serviced outcome slots, with proposed aliases by handle, ordinal and slot path across readers. |
@@ -595,9 +597,10 @@ premises for its admitted calls.
 
 Prose-only. Let `MX1` be `MX` with B1 item 2 replaced by this: the root
 `R` has exactly one own field, and it holds an `X` field of B1 item 1.
-`R` has no other iterator field and no ordinary part. Items 1 and 3–6
-of B1 are unchanged. So the field has any finite number `r ≥ 0` of
-readers with fixed call counts, and its outcomes have no Blob leaf.
+`R` has no other iterator field and no ordinary part. Items 1 and 3–5
+of B1 are unchanged, and item 6 applies to the flag-on arm below.
+The field has any finite number `r ≥ 0` of readers with fixed call
+counts, and its outcomes have no Blob leaf.
 
 **Proposed transfer.** The extension would apply B2–B8 and the B5
 observation to `MX1` both with ledgers off under LLP 0134 and with the
