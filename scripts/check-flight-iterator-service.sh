@@ -10,7 +10,7 @@ model=$root/tree/l4/flight-wire/FlightIteratorService
 cp "$model.tla" "$2/"
 cp "$model.cfg" "$2/main.cfg"
 cp "$model.alt.cfg" "$2/alt.cfg"
-cp "$root/scripts/FlightIteratorService.zero.cfg" "$2/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightIteratorService.zero.cfg" "$2/zero.cfg"
 cd "$2"
 engine_sha256 > tlc.sha256
 

@@ -14,7 +14,7 @@ engine_setup tla-ts
 cp "$dir/FlightObservationService.tla" "$reports/"
 cp "$dir/FlightObservationService.cfg" "$reports/main.cfg"
 cp "$dir/FlightObservationService.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightObservationService.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightObservationService.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 # Each witness is violated when the named situation is reachable.

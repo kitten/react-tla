@@ -1411,7 +1411,7 @@ repository root:
 model=tree/l4/flight-wire/FlightR088
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers auto -coverage 1 -config "$model.cfg" "$model.tla"
 pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 4 -lncheck final -coverage 1 -config "$model.alt.cfg" "$model.tla"
-pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config scripts/FlightR088.swap.cfg "$model.tla"
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightR088.swap.cfg "$model.tla"
 node scripts/check-flight-r088-conformance.mjs .react/flight-wire-scope/q54
 ```
 

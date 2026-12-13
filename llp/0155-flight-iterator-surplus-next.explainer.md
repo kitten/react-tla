@@ -604,7 +604,7 @@ TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#WriterObjectMade
 TLA tree/l4/flight-wire/FlightSurplusRecordReturn.tla#ExcludeWitness
 
 The stand-alone zero-field scalar record profile in
-`scripts/FlightSurplusScalarRecordReturn.cfg` checks `ZRel`,
+`tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg` checks `ZRel`,
 `DispatchReady`, `MappedLaws`, `ScalarTerminal` and `SurplusRefines`
 with one record item and four simulated calls. In this profile the
 terminal reads only the writer, and its returned record identity is

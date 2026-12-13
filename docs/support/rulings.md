@@ -1358,7 +1358,7 @@ configurations already ruled in R-108 were also rerun and reproduced
 | Configurations | Checked properties and profile | States |
 | --- | --- | ---: |
 | [Hint flush](../../tree/l4/flight-wire/FlightIteratorHintsFlush.cfg), [alternate](../../tree/l4/flight-wire/FlightIteratorHintsFlush.alt.cfg) | `Refines`, `Completes`, pair atomicity and the configured hint-erasure, FIFO and close checks. Four calls and five entries under pressure, or three calls and four entries with acceptance. | 795 / 145 |
-| [Generator hint gap](../../scripts/FlightIteratorHintsFlush.gap.cfg) | The primary hint flush profile with two generator-gap calls. The same configured invariants, `Refines` and `Completes` are checked. | 795 |
+| [Generator hint gap](../../tree/l4/flight-wire/manual-configs/FlightIteratorHintsFlush.gap.cfg) | The primary hint flush profile with two generator-gap calls. The same configured invariants, `Refines` and `Completes` are checked. | 795 |
 | [Hint re-split](../../tree/l4/flight-wire/FlightHintResplit.cfg) | `ResplitPartition`, `ResplitSameLog`, `ResplitMinimal`, `RowsOnce`. Three regular rows, two empty length rows and two hints, with abstract two-byte row lengths. | 5,120 |
 | [Scalar writer and terminal](../../tree/l4/flight-wire/FlightIteratorReturn.cfg) | `WriterWithDone` and `WriterBeforeDone`. Six regular entries and four hint calls with one repeat under pressure. | 982 |
 | [One publication block](../../tree/l4/flight-wire/FlightPublicationBlock.cfg), [alternate](../../tree/l4/flight-wire/FlightPublicationBlock.alt.cfg) | `BlockWhole`, `InteriorPressure`, `BlockNoClose`, `OwnerAfterDefs`. Block at entries 4–6 in words with six or eight regular entries. | 682 / 2,255 |

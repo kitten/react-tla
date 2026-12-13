@@ -26,7 +26,7 @@ for module in "$model" FlightSurplusRecordRelation FlightSurplusClient FlightSur
   FlightYieldCertificate FlightYieldJobs FlightIteratorHintsFlush FlightOrdinaryHints; do
   cp "$dir/$module.tla" .
 done
-cp "$root/scripts/$model.cfg" .
+cp "$root/tree/l4/flight-wire/manual-configs/$model.cfg" .
 "$@" -workers 1 -config "$model.cfg" "$model.tla" >safety.log 2>&1
 grep -F 'No error has been found' safety.log
 

@@ -11,7 +11,7 @@ model=$root/tree/l4/flight-wire/FlightDebugSideband
 cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightDebugSideband.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightDebugSideband.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 run() {

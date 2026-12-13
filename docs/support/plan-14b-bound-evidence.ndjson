@@ -1,4 +1,4 @@
 {"cfg":"tree/l0/element-record/ElementRecord.alt.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-147"}
 {"cfg":"tree/l0/element-record/ElementRecord.cfg","verdict":"pass","status":0,"generated":57,"distinct":15,"ruling":"R-147"}
 {"cfg":"tree/l0/element-record/ElementRecordCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-147"}
-{"cfg":"scripts/FlightScalarIndependence.collapse.cfg","verdict":"expected-violation","status":12,"generated":11,"distinct":11,"property":"DistinguishPreserved"}
+{"cfg":"tree/l4/flight-wire/manual-configs/FlightScalarIndependence.collapse.cfg","verdict":"expected-violation","status":12,"generated":11,"distinct":11,"property":"DistinguishPreserved"}

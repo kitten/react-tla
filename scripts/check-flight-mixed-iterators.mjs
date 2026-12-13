@@ -49,7 +49,7 @@ for (const [model, controls, actions, witnesses] of [
 ]) {
   const source = readFileSync(join(models, model + '.tla'), 'utf8');
   for (const [profile, suffix] of [['main', ''], ['alt', '.alt'], ['zero', '.zero']]) {
-    const cfg = readFileSync(join(profile === 'zero' ? fileURLToPath(new URL('.', import.meta.url)) : models,
+    const cfg = readFileSync(join(profile === 'zero' ? join(models, 'manual-configs') : models,
       model + suffix + '.cfg'), 'utf8');
     const safety = cfg.replace('SPECIFICATION Spec', 'SPECIFICATION SafetySpec').replace(/^PROPERTIES.*\n/m, '');
     const fair = cfg.replace(/^INVARIANTS.*\n/m, '');

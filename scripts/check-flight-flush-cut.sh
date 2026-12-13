@@ -14,8 +14,8 @@ engine_setup tla-ts
 cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightFlushCut.zero.cfg" "$reports/zero.cfg"
-cp "$root/scripts/FlightFlushCut.debug.cfg" "$reports/debug.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightFlushCut.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightFlushCut.debug.cfg" "$reports/debug.cfg"
 cd "$reports"
 
 run() {

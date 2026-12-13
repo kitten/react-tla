@@ -60,7 +60,7 @@ R-093, and one expected violation under R-128. The single Q60 case is
 two distinct same-kind content identities to map to one. The admitted
 renamings are injective within each kind. The collapse control violates
 the predicate at initialization (11 generated and distinct states,
-exit 12). Its [configuration](../../scripts/FlightScalarIndependence.collapse.cfg)
+exit 12). Its [configuration](../../tree/l4/flight-wire/manual-configs/FlightScalarIndependence.collapse.cfg)
 and [record](plan-14b-bound-evidence.ndjson) are both indexed on that row.
 The Q60 classification stays local to the predicate. The convergence and
 step operators retain finite R-128 credit.

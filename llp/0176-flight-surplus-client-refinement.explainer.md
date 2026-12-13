@@ -489,7 +489,7 @@ The standalone probe uses the same primary constants. Expect exit 12
 naming `NoPressureHandoffWithUnreadPrefix`.
 
 ```sh
-pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config scripts/FlightEntryTransportLive.handoff.cfg tree/l4/flight-wire/FlightEntryTransportLive.tla
+pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 -config tree/l4/flight-wire/manual-configs/FlightEntryTransportLive.handoff.cfg tree/l4/flight-wire/FlightEntryTransportLive.tla
 ```
 
 Everystate 0.4.7 reached a pressure stop at state 22 with the first

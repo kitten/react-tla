@@ -6,7 +6,7 @@ set -- "$jar" "$engine_out"
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 mkdir "$2"
 cp "$root"/tree/l4/schedule-reduction/ScheduleReductionContract.* "$2/"
-cp "$root"/scripts/ScheduleReductionContract.zero.cfg "$2/"
+cp "$root"/tree/l4/schedule-reduction/manual-configs/ScheduleReductionContract.zero.cfg "$2/"
 cp "$0" "$2/check-schedule-reduction.sh"
 cd "$2"
 module=ScheduleReductionContract

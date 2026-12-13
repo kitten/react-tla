@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLLPs, llpRef, tlaRef } from './llps.mjs';
-import { annotation, configuredSpecs, filesUnder, moduleIndex, readConfig } from './specs.mjs';
+import { annotation, configuredSpecs, filesUnder, isManualConfig, readConfig } from './specs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fromRoot = (file) => relative(root, file);
@@ -13,7 +13,8 @@ const lp = loadLLPs(root);
 const profiles = [];
 const properties = new Map();
 const rules = [];
-for (const spec of configuredSpecs(tree)) {
+const treeFiles = filesUnder(tree);
+for (const spec of configuredSpecs(tree, treeFiles)) {
   const cfg = fromRoot(spec.cfg);
   const module = fromRoot(spec.tla);
   profiles.push({ cfg, module, traceTemplate: spec.trace,
@@ -43,15 +44,14 @@ for (const [llp, doc] of lp) {
   }
 }
 
-const modules = moduleIndex(tree);
-const extra = ['scripts', 'docs/support', 'spike']
-  .flatMap((dir) => filesUnder(join(root, dir)))
+const manualConfigs = treeFiles.filter(isManualConfig);
+const extra = manualConfigs.concat(['docs/support', 'spike'].flatMap((dir) => filesUnder(join(root, dir))))
   .filter((path) => path.endsWith('.cfg')).map((path) => {
     const { properties, rest } = readConfig(read(path));
     const cfg = fromRoot(path);
     const stem = basename(path, '.cfg').split('.')[0];
-    const candidates = cfg.startsWith('scripts/')
-      ? (modules.get(stem) ?? []).map((dir) => join('tree', dir, stem + '.tla'))
+    const candidates = isManualConfig(path)
+      ? treeFiles.filter((file) => file === join(dirname(dirname(path)), stem + '.tla')).map(fromRoot)
       : filesUnder(dirname(path)).filter((file) => basename(file) === stem + '.tla').map(fromRoot);
     return { cfg, candidates, directives: rest.map((line) => line.replace(/\\\*.*$/, '').trim()).filter(Boolean),
       properties: Object.fromEntries(properties) };
@@ -62,7 +62,7 @@ const boundaryConfig = rowBoundary + 'actual.cfg';
 const boundaryModel = rowBoundary + 'FlightCollectionRowBoundary.tla';
 const identityProfile = boundaryConfig + '#identity';
 const registeredProfile = boundaryConfig + '#registered';
-const scalarFixture = 'scripts/FlightSurplusScalarRecordReturn.cfg';
+const scalarFixture = 'tree/l4/flight-wire/manual-configs/FlightSurplusScalarRecordReturn.cfg';
 
 const gateReports = filesUnder(join(root, 'conformance/reports'))
   .filter((path) => path.endsWith('.json')).map((path) => {
@@ -111,7 +111,7 @@ function printBoundTable() {
     }
   }
   for (const { cfg, candidates, properties: configured } of extra) {
-    if (!cfg.startsWith('scripts/')) continue;
+    if (!isManualConfig(cfg)) continue;
     if (candidates.length !== 1) throw Error(`Unresolved standalone module: ${cfg}`);
     addStandalone(cfg, candidates[0], configured, cfg === scalarFixture ? ['0155#b11'] : []);
   }

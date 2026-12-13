@@ -11,7 +11,7 @@ model=$root/tree/l4/flight-wire/FlightWireCollections
 cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightWireCollections.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightWireCollections.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 run() {

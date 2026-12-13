@@ -7,7 +7,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 mkdir "$2"
 model=$root/tree/l4/ordered-sequence
 cp "$model"/OrderedSequence*.tla "$model"/OrderedSequence*.cfg "$2/"
-cp "$root"/scripts/OrderedSequence*.zero.cfg "$root/tree/l4/flight-wire/FlightRowReady.tla" "$2/"
+cp "$root"/tree/l4/ordered-sequence/manual-configs/OrderedSequence*.zero.cfg "$root/tree/l4/flight-wire/FlightRowReady.tla" "$2/"
 
 cd "$2"
 

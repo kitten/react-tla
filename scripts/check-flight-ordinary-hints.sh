@@ -15,7 +15,7 @@ engine_setup tla-ts
 cp "$dir/FlightOrdinaryHints.tla" "$reports/"
 cp "$dir/FlightOrdinaryHints.cfg" "$reports/main.cfg"
 cp "$dir/FlightOrdinaryHints.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightOrdinaryHints.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightOrdinaryHints.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 # Each witness is violated when the named situation is reachable.
@@ -98,7 +98,7 @@ run noservice FlightOrdinaryHints Completes
 cp "$dir/FlightOrdinaryHintsFlush.tla" "$reports/"
 cp "$dir/FlightOrdinaryHintsFlush.cfg" "$reports/flush-main.cfg"
 cp "$dir/FlightOrdinaryHintsFlush.alt.cfg" "$reports/flush-alt.cfg"
-cp "$root/scripts/FlightOrdinaryHintsFlush.zero.cfg" "$reports/flush-zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightOrdinaryHintsFlush.zero.cfg" "$reports/flush-zero.cfg"
 cat >FlushWitness.tla <<'TLA'
 --------------------------- MODULE FlushWitness ---------------------------
 EXTENDS FlightOrdinaryHintsFlush

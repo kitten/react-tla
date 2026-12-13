@@ -14,8 +14,8 @@ engine_setup tla-ts
 cp "$model.tla" "$model"Step.tla "$model"Step.cfg "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightScalarIndependence.wide.cfg" "$reports/wide.cfg"
-cp "$root/scripts/FlightScalarIndependence.collapse.cfg" "$reports/fault-collapse.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightScalarIndependence.wide.cfg" "$reports/wide.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightScalarIndependence.collapse.cfg" "$reports/fault-collapse.cfg"
 cd "$reports"
 
 run() {

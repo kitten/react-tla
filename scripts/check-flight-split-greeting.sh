@@ -10,7 +10,7 @@ model=$root/tree/l4/flight-wire/FlightSplitGreeting
 cp "$model.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightSplitGreeting.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightSplitGreeting.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 run() {

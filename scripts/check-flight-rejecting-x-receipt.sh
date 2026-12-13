@@ -14,7 +14,7 @@ engine_setup tla-ts
 cp "$dir/FlightRejectingXFlush.tla" "$dir/FlightRejectingXReceipt.tla" "$reports/"
 cp "$dir/FlightRejectingXReceipt.cfg" "$reports/main.cfg"
 cp "$dir/FlightRejectingXReceipt.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightRejectingXReceipt.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightRejectingXReceipt.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 run() {

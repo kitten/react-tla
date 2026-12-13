@@ -11,7 +11,7 @@ model=$root/tree/l4/flight-wire/FlightOrderedCompletion
 cp "$model.tla" "$(dirname "$model")/FlightRowReady.tla" "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/scripts/FlightOrderedCompletion.zero.cfg" "$reports/zero.cfg"
+cp "$root/tree/l4/flight-wire/manual-configs/FlightOrderedCompletion.zero.cfg" "$reports/zero.cfg"
 cd "$reports"
 
 run() {

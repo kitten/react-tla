@@ -27,6 +27,10 @@ only. For upstream evidence use the `Docs <page>#<anchor>`,
 and [source](../docs/support/source-index.md) indexes. Put external links in
 support files.
 
+Place standalone check profiles in the model node's `manual-configs/`
+directory. Their launchers select them explicitly, and the bound inventory
+tracks their evidence separately from ordinary model discovery.
+
 ## Pairing
 
 Choose an LLP's scope by the behaviour it describes. Several tree nodes may
