@@ -101,9 +101,11 @@ TLA tree/l0/scheduler/Scheduler.tla#FlushOnlyBetweenCallbacks
 ### B7: Accept the recorded package traces
 
 Each fixture is a sequence the package model can follow. The ids started
-along that sequence are a prefix of the fixture's expected log, and the
-sequence can be finished. The same expected logs are the ones produced by
-replaying the fixture on the published mock.
+along that sequence are a prefix of the fixture's expected log. Advancing
+to the next fixture requires an exact log for the current fixture. At the
+end of the final fixture the model permits stuttering with a proper prefix,
+so use the published mock replay to check the exact final log. A disabled
+scripted step before the final cursor fails the deadlock check.
 
 TLA tree/l0/scheduler/TraceScheduler.tla#LogPrefix
 
@@ -203,7 +205,9 @@ not use the permutation.
 Timeouts are an order-preserving scale: immediate 0, user-blocking 1, normal
 3, low 4, idle 9. Normal's 3 matches the boundary's normal timeout, and
 immediate's 0 is already expired at the start time. The contract has no sync
-gate.
+gate. The scale preserves priority ordering at a common start time.
+Fixtures with different start times check their expiration order
+explicitly against the mock's millisecond timeouts.
 
 `scheduler.ts` is the package model, compiled to `Scheduler.tla`. Two tasks.
 Three tasks at this clock passed four million states in a minute and was
@@ -225,6 +229,11 @@ behaviour. They are not a second copy of the boundary's two-task machine.
 adds the check that an expired ready task can still start while the host
 yields. `TraceScheduler.tla` replays the fixture scripts.
 
+`SchedulerContractRefinement.tla` checks the bounded package model's forward
+projection into the public queue. It projects nulled tasks to free slots.
+The separate enablement checks exercise caller delay and expired start
+availability where forward refinement alone would permit fewer steps.
+
 Clock time does not advance during a callback. The work loop promotes
 delayed tasks after the callback returns.
 
@@ -243,7 +252,7 @@ Replay `fixtures.json` through `drive.mjs`. Check `Scheduler`,
 `SchedulerRefinement`, `TraceScheduler`, `SchedulerLibrary`, and
 `ScheduleBoundary` with TLC. Run `pnpm check pairing` and
 `pnpm check llp-refs`. The exhaustive package check is bounded to two
-tasks and clock 3 so it finishes in seconds. `node tree/l0/scheduler/checks.mjs`
+tasks and clock 3 so it finishes in seconds. `pnpm exec node tree/l0/scheduler/checks.mjs`
 runs the mock replay and those TLC configs. The leaf does not render
 through a host, so mutation and persistence record the same log.
 `checking`, `rememberedId`, and `rememberedExpiration` belong to the

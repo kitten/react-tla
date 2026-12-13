@@ -154,12 +154,17 @@ and the receipts using that prefix, then clears only the completed lane.
 `tree/l1/lanes-scheduler-work-loop/` uses four unchanged public children.
 The root-scheduling leaf has no lane age or clock and is not needed in this
 fixed-root abstraction. This node does not model root-list traversal.
-The two configs supply the offer budget, abstract age window, task ID
-domain and Scheduler delay enumeration. The only checker state constraint
-prunes excess offers, never servicing or ticking at a retained state. No
-imported or caller action has an exploration budget. Finite offers is
-also explicit in the temporal formula. The traces check finite
-witnesses, not liveness by themselves.
+The primary config checks two offers and a two-tick age window. The
+alternate checks three offers and a four-tick window. Both use one
+Scheduler task identity and enumerate only zero delay. The checker
+state constraint prunes excess offers. No imported or caller action
+has an exploration budget. Finite offers is
+also explicit in the temporal formula. `TraceStarvation` uses
+`NeverAccepted` as a reachability marker. The replay runner requires
+that marker to fail after the last observation. A disabled offer or an
+unmatched receipt view prevents reaching the marker. These finite
+witnesses exercise the public safety projection. The composition's
+temporal checks cover liveness.
 
 ## Rulings
 
@@ -171,10 +176,11 @@ remains suspended. The ruling adds no gate allowance.
 1. Verify the lane, Scheduler, concurrent-updates and render/commit child refinements.
 2. Check journal/capture agreement, deadline/yield behavior and child transitions.
 3. Check projection to the public offer/receipt contract.
-4. Check INV-ATOMIC, INV-STARVE and the conditional idle guarantee with Java TLC 2.19.
+4. Run `pnpm check --only LanesSchedulerWorkLoop --only LanesSchedulerWorkLoop.alt`
+   with Java TLC 2.19 for INV-ATOMIC, INV-STARVE and the conditional idle guarantee.
 5. Import only the four child contracts, not their full models.
 
-The conformance reports name React main
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1 /
-react-reconciler 0.34.0 / scheduler 0.28.0. Each runs development and
-production in mutation and persistence modes.
+The source anchors above name the revision used to derive the model.
+Current grey-box replay uses [react.sha](../react.sha). Black-box replay
+uses React 19.3.1, react-reconciler 0.34.0 and scheduler 0.28.0. Both
+sources run development and production in mutation and persistence modes.

@@ -102,11 +102,14 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#ConfiguredStepBudget
 ### B6: Fixtures replay the schedule
 
 The trace replays the schedule from a fresh root: a sync update leaves no
-scheduler task; a concurrent root leaves one; two sync roots flush in one
-microtask; a yielded callback continues only when the task node is the
-same; a sync update and a transition on one root flush the sync update
-and leave the transition's task. Gesture fixtures separately observe the
-render walk and each root's callback node. The pin runs these fixtures
+scheduler task; a concurrent root leaves one; a shared microtask flushes
+the sync root and schedules the concurrent root. A yielded callback
+continues only when the task node is the same. A sync update and a
+transition on one root flush the sync update and leave the transition's
+task. While the acceptance flag is true, `WellTyped` checks every
+script operation against the trace alphabet. `ScheduleTraceAccepted`
+separately requires the acceptance flag to stay true. Gesture fixtures
+observe the render walk and each root's callback node. The pin runs these fixtures
 in development and production. React 19.3.1 has no gesture entry.
 
 TLA tree/l0/root-schedule/TraceRootSchedule.tla#WellTyped
@@ -642,8 +645,10 @@ Setting the eager-transition probe makes the gesture microtask hang, so
 the replay and the driver leave it off. The host does not define
 `startViewTransition`.
 
-The stepped gesture evidence uses the pinned experimental build with
-no eager-transition probe and no view-transition host hook. The
+The stepped gesture evidence below was recorded at
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. New replay uses
+the revision in [react.sha](../react.sha). The recorded runs use the
+experimental build with no eager-transition probe and no view-transition host hook. The
 scheduler-flush witnesses probe the scheduler after a modeled drain:
 
 | Fixture | Gesture render walk of final drain | Callback nodes after final drain |
