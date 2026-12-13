@@ -27,30 +27,40 @@ composition theorem where the dependence is mutual. The composition refines
 its own contract and satisfies the applicable backwards invariants. Above
 the leaves, compose child contracts.
 
+For a rewrite, map both versions to the observations the caller can make.
+Record the allowed inputs and any fairness premises. Refinement of a shared
+contract establishes that each version stays within its permitted behaviours.
+Equivalence additionally requires agreement on the projected behaviours,
+for example by proving inclusion in both directions.
+
 ### B3: included classes are the lane inclusion rule
 
 `UpdateQueueContract` keeps abstract classes, `Calculate`, and `calculations`.
-It is not weakened. A submitted request is included exactly when its class
-meets the render selection or an earlier publication acknowledged it. Real
-lane sets stay in the lanes leaf. The queue's `Publish(includedClasses,
-boundary, adjustments)` and `Submit(request, requestClass, prepared)` refine
-that inclusion rule. Adjustments and calculations are queue state; they do
-not change which submitted ids the class rule selects.
+For the submitted entries with IDs below the publication boundary, include
+an entry if its class meets the render selection or its ID is already
+acknowledged. For example, a deferred request acknowledged in a previous
+publication stays included in a later sync-only selection. Entries at or
+above the boundary are outside the selection. Real lane sets stay in the
+lanes leaf. The class check compares the acknowledged IDs after
+`Publish(includedClasses, boundary, adjustments)` with the set computed from
+the pre-publication queue by `ClassInclusion`.
 
 TLA tree/l0/update-queue/QueueClassRefinement.tla#ClassInclusionMatches
 
 ### B4: the lanes leaf chooses one root class
 
-Sync work is the root selection whenever it is pending. Otherwise the root
-selection is one pending deferred class, and that class may be a later one
-while an earlier deferred class stays pending. The transition-lane counter
-is what makes a later class eligible; it belongs to the lanes leaf. An
-entangled set may be added to the selection. This module does not choose
-that set. Numeric lane masks are not part of the update queue. The checked
-next-state relation can add any configured class not already pending, even
-when more than two deferred classes are configured. A root class remains
-selectable when every configured class is pending, both through `Select`
-and through the imported `Next` relation.
+In the class abstraction, a nonempty selection starts with sync if it is
+pending, or with one pending deferred class otherwise. When all deferred
+classes are pending and sync is absent, every deferred class is eligible as
+the root, including a later class while an earlier one remains pending.
+The lanes implementation projects transition-lane counter behaviour onto
+these abstract choices. A caller supplies the entangled set as a subset
+of deferred classes. The selected set is the union of the root and that
+set, so sync priority applies to the root choice. The enabledness checks
+for selection use an empty entangled set. The checked next-state relation
+can add any configured class that is absent. The alternate profile also
+checks each eligible unentangled selection in both `Select` and `Next`,
+including sync when all classes are pending.
 
 TLA tree/l0/lanes/LaneSelection.tla#LaterDeferredRemainsEligible
 TLA tree/l0/lanes/LaneSelection.tla#SyncRendersBeforeDeferred
@@ -59,12 +69,15 @@ TLA tree/l0/lanes/LaneSelection.tla#PendingRootCanBeSelected
 
 ### B5: scheduler tasks and root sync flush meet at one boundary
 
-The scheduler orders ready tasks by earliest expiration, does not start one
-while sync work is pending, and does not yield an expired task to the host.
-A continuation keeps the task's expiration. Root scheduling marks sync work
-and flushes it only between scheduler callbacks. Sync work is not itself a
-scheduler task. Discharge the scheduler rules first. Root scheduling then
-assumes them. The dependence is not mutual.
+At the modeled boundary, a pending sync flush blocks task start. Otherwise
+the scheduler chooses a queued task of minimum expiration. When the host
+requests a yield, the boundary permits the modeled `Yield` before
+expiration. A callback can return a continuation even after expiration.
+React then yields back to the host with the same task expiration, which
+the boundary represents with `Continue`. Root scheduling marks sync
+work and flushes it between scheduler callbacks, through a separate action
+from starting a task. Discharge the scheduler rules first, then use them as
+assumptions for root scheduling.
 
 TLA tree/l0/scheduler/ScheduleBoundary.tla#SyncBlocksStart
 TLA tree/l0/scheduler/ScheduleBoundary.tla#ExpiredDoesNotYield
@@ -115,9 +128,12 @@ Keep interface modules hand-written. Public contracts depend on observable
 behaviour only and can be imported directly by library models. Algorithm
 models, refinement checks, and trace validation import the contracts they
 check. `ClassInclusion.tla` states B3 in class vocabulary.
-`QueueClassRefinement.tla` shows the update queue meets it without changing
-`UpdateQueueContract`. `LaneSelection.tla` states B4. `ScheduleBoundary.tla`
-states B5; root scheduling imports that same module.
+`QueueClassRefinement.tla` instantiates `UpdateQueueContract` and checks the
+class projection at publication. `LaneSelection.tla` states B4. The
+concrete lanes leaf checks a separate temporal refinement of that contract
+under @ref LLP 0011#b9. `ScheduleBoundary.tla` states B5.
+`RootScheduleContract.tla` assumes the scheduler rules at the host boundary
+and abstracts the scheduler queue and clock.
 
 ## Rulings
 
@@ -128,3 +144,43 @@ that motivates them.
 
 A composed node needs each child refinement, assumption discharge, composed
 refinement, and applicable backwards invariant check before completion.
+For real-build evidence, use the lanes trace in @ref LLP 0011#verification-and-completion,
+the scheduler mock replay in @ref LLP 0012#verification-and-completion,
+and the root schedule fixtures in @ref LLP 0013#b6.
+
+Run the four configured boundary searches and their named mutants with:
+
+```sh
+pnpm check --only QueueClassRefinement --only LaneSelection --only LaneSelection.alt --only ScheduleBoundary
+```
+
+- `QueueClassRefinement.cfg` sets `MaxCalls = 5` and `MaxId = 3`, so at most
+  three requests are submitted, with IDs 1 through 3 and classes `sync`,
+  `d1` and `d2`. A publication may choose any subset of these classes and
+  uses the current queue length plus one as its boundary. Calculate and
+  Publish take empty adjustment sequences. The check covers selected and
+  previously acknowledged IDs at that boundary. Submitting a deferred
+  request, publishing its class and then publishing only sync exercises
+  the already-acknowledged case. The invariant checks the result of an
+  enabled publication. If a change disables that publication, the
+  invariant can still pass. Publication enabledness, result values,
+  partial boundaries and nonempty adjustments need their own evidence.
+- `LaneSelection.cfg` has sync and two deferred classes. The alternate
+  adds a third deferred class and checks `PendingRootCanBeSelected`.
+  Request each deferred class to exercise `LaterDeferredRemainsEligible`
+  and add sync to exercise the selection at full capacity.
+  The checks concern enabled actions over reachable states. Progress
+  requires separate fairness and scheduling arguments.
+- `ScheduleBoundary.cfg` uses two task IDs, immediate and normal timeouts
+  of 0 and 3 model ticks, a clock from 0 to 3, and a Boolean host-yield
+  request. The checks cover the start guard, the yield guard, minimum
+  expiration and the expiration of a just-continued task. The queue is
+  already ready in this abstraction. With both priorities queued at tick
+  zero, the immediate task runs first. A host-yield request at that point
+  exercises the expired-task guard, and continuing the task exercises
+  expiration retention. Equal-expiration tie order, delayed
+  admission and the root-side flush window need separate evidence.
+
+[R-127](../docs/support/rulings.md#r-127) credits the exact passing profiles.
+When importing a contract at new bounds, check the composed model at those
+bounds and record the caller premises used by the safety properties.
