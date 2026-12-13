@@ -9,10 +9,11 @@
 Propose finite credit for the successful portions of the single-shot
 async generator and repeatable async iterable rows in the
 [producer and observed-role matrix](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role).
-Use React `f732f2ad70f3334c7631b4cf7da413b0471521ea` and each cited
-profile's build, flags, fixtures and service assumptions. The scope
-is the overlap of the existing producer, framing and owed-demand
-checks for each author and program.
+The original evidence uses React `f732f2ad70f3334c7631b4cf7da413b0471521ea`
+and each cited profile's build, flags, fixtures and service assumptions.
+The scope is the overlap of the existing producer, framing and owed-demand
+checks for each author and program. The verification record below names
+the source replays repeated at the refreshed pin.
 
 ## Behaviour
 
@@ -41,6 +42,8 @@ and undefined. A call beyond the closed buffer gets a fresh fast
 result with done and undefined. Use each profile's own outcome,
 payload and identity checks. The native mixed-root traces distinguish
 the reserved and fast results by identity and own `value` presence.
+Apply those shape assertions at the observed sites in the cited trace,
+with the same call list and close boundary.
 
 For the repeatable mixed main word, the `X` has one shared slot
 array and each reader advances its own cursor. The two longer readers
@@ -62,9 +65,15 @@ direct Blob has granted root. Issue the fixed calls and attachments
 under each profile's weak fairness premises. Completion includes
 producer finish, full delivery, normal EOF and all designated
 observations, including owed initialization where the profiles
-represent attachment. Local C, EOF and the readiness of referred-to
-writers are separate events. The mixed and Blob completion checks
-include the close loop and service of the owed program.
+represent attachment. B12 owes issuance and ordinal results for all
+three or six calls. B18 checks initialized results from the four-call
+program with resolve attachments. The model owes state-changing
+attachments and treats a fast result as already initialized. The mixed
+main programs track service of each owed registration, including
+registrations sharing a cell. The Blob programs require their designated
+writer dependencies and initializations.
+Local C, the close loop, EOF and writer readiness remain distinct from
+whether the consumer has observed all its results.
 
 ## Sources
 
@@ -90,7 +99,7 @@ transport and service premises.
 
 ## Model
 
-The finite union suffices for these row bounds. B12 checks parser
+The finite union supplies the cited bounds. B12 checks parser
 slices and calls in the same state space, and its flush check meets
 that state space at the literal word. For the other profiles, the
 framing check supplies a complete ordered dispatch prefix for the
@@ -110,9 +119,10 @@ against reentry. It leaves open a joint native trace refinement over
 pipe timing, parser callbacks, host flush batches and arbitrary
 callback schedules. The pinned captures and replays sample concrete
 orders, cuts and demand programs. The model bounds quantify over
-their abstract schedules. The mixed alternates have whole-row owed
-evidence only and remain outside the proposed framing-backed row
-credit. Wider source lemmas keep their stated premises.
+their abstract schedules. Within this bound the mixed alternates have
+whole-row owed evidence. Their separate [LLP 0270 relay](0270-flight-serviced-immutable-list.explainer.md)
+uses its own root-prefix/rest delivery contract. Wider source lemmas
+keep their stated premises.
 
 ## Rulings
 
@@ -149,7 +159,26 @@ in force.
 ## Verification and completion
 
 Evidence is inherited from the cited positive model checks and
-pinned-source replays at base `746fe5b`. B1 lists their shared scope.
-The runbooks record exact fixture inputs, checker configurations,
-exhaustion counts and source replay results. The proposed rulings add
-no model. Run LLP reference and pairing checks on the new record.
+pinned-source replays at repository base `746fe5b`. B1 lists their
+shared scope. Its linked runbooks record exact inputs, configurations,
+exhaustion counts, guarded-route witnesses and source replay commands.
+[R-105](../docs/support/rulings.md#r-105) and [R-153](../docs/support/rulings.md#r-153)
+record the landed dispositions and remaining correspondence obligations.
+
+The source recheck at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
+on Node v24.22.3 used the stamped production bundles identified in
+[LLP 0257](0257-flight-native-byte-row-bound.explainer.md#verification-and-completion).
+The following landed cases passed. Run `pnpm flight --describe <case>`
+for the arguments for each invocation.
+
+| Profile family | Source cases rechecked |
+| --- | --- |
+| Single-shot B12 | `single-shot-source` |
+| Four record-yield returns | `owed-returns-source` with `record-yield` |
+| Mixed main | `mixed-owed-source`, `mixed-iterator-slices-source` |
+| Blob outcomes | `outcome-blob-source`, `outcome-blob-slices-source` |
+| Root Blobs | `root-blob-source`, `root-blob-slices-source` |
+
+The recheck reuses the same separate source cases for slicing and
+owed demand. Correlating both in a single native trace through arbitrary
+callback batches remains open.
