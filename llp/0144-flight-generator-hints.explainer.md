@@ -288,8 +288,11 @@ priority condition puts hint dispatch before the start row.
 `Gap` calls run after the start row and before the root model row.
 The gap profile is the main profile with `Gap = 2`. Call 3 is a
 generator call that repeats the key of call 1 at field `h`. It checks
-every property of LLP 0143, `Refines` included. Two witnesses show a
-generator call after the start row and a generator call deduplicated
+the flush properties of LLP 0143, `Refines` included. With `Gap = 2`,
+the certificate guard in `RenderAtomic` is reached at the root model
+row, after the gap calls. The certified byte total is still 7 in a
+view of 8, so the byte guard of `HintsFirst` is active. Two witnesses
+show a generator call after the start row and a generator call deduplicated
 against field `h`. The control `afteryield` moves the generator calls
 after the root render, into a later job after a flush, and shows that
 `HintsFirst` then fails with the byte bound. It assumes that those
@@ -314,9 +317,8 @@ applicable decisions.
    pnpm flight iterator-hints -- <new report dir>
    ```
 
-   For this LLP the script runs the gap profile, two witnesses and the
-   control `afteryield`. `pnpm check` runs the main and alt profiles of
-   LLP 0143, where `Gap` is 0. Run `pnpm check llp-refs` and
-   `pnpm check pairing` on the exact committed archive. No runtime,
-   wire or boundary probe is part of this LLP.
+   The archive invocation is given in LLP 0143. The script runs the gap
+   profile, two witnesses and the control `afteryield`. `pnpm check` runs the main and alt profiles of
+   LLP 0143, where `Gap` is 0. Run the LLP reference and pairing checks
+   listed in LLP 0142.
 3. **Gate grading.** Unchanged.

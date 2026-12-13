@@ -671,6 +671,14 @@ direct first hint row breaks the hint-first order, and that `Completes`
 fails without fairness. Nine more mutants, one on the alt profile,
 break one property each. The B10 limits apply.
 
+In the main flush profile the certified calls are 1, 2 and 4.
+All three are staged, with lengths 2, 3 and 2. This exercises the byte guard of `NoHintStop` and `HintsFirst`
+under free host results. The alternate exercises the accepting
+disjunct of `HintsFirst`; its direct hint disables `NoHintStop`.
+The free-profile ordering witness and the prefix and fairness
+controls test separate premises of the projection. They are changes
+to the model inputs or steps and supply no React failure replay.
+
 ## Rulings
 
 [R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
@@ -690,12 +698,18 @@ applicable decisions.
    pnpm flight ordinary-hints -- <new report dir>
    ```
 
+   For the `9637fccc` archive, use
+   `pnpm exec sh scripts/check-flight-ordinary-hints.sh <new report dir>`
+   with the archive's locked dependencies. The standalone cfgs live
+   under `scripts/` in that tree.
+
    For each model the script runs main, alt, zero and free, then its
    witnesses and controls: six and four for `FlightOrdinaryHints`, five
    and five for `FlightOrdinaryHintsFlush`.
    `pnpm check` runs main and alt of both models with the eighteen
    mutants. Run
-   `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
+   `pnpm check llp-refs` and `pnpm check pairing` in the current tree.
+   Their archive equivalents are `pnpm check:llp-refs` and
+   `pnpm check:pairing`. No runtime, wire or boundary probe is part of
    this LLP.
 3. **Gate grading.** Unchanged.

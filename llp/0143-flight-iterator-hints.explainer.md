@@ -507,7 +507,7 @@ TLA tree/l4/flight-wire/FlightHintDemand.tla#FrameAgreement
 TLA tree/l4/flight-wire/FlightHintDemand.tla#OrdinalResults
 TLA tree/l4/flight-wire/FlightHintDemand.tla#OwedProgram
 
-At the bounded profile in the [Q69 proposal](../docs/support/flight-hint-demand-bound.md),
+At the bounded profile in the [Q69 ruling](../docs/support/flight-hint-demand-bound.md),
 replay the hinted slices and re-split slices side by side. The two
 client projections get the same call at each demand step but compute
 its readiness from their own parsed regular rows. An early call waits
@@ -519,6 +519,17 @@ none of those results. With slice, EOF and next-call service, the
 three-call owed program finishes on both sides. The comparison is
 of readiness and `{done, value}`, not the raw chunk status, object
 identity or listener delivery.
+
+The safety profile checks `FrameAgreement` and `OrdinalResults` with
+four 2-unit regular rows (row 3 empty), one 1-unit hint and up to
+three ordered calls. Every placement and all 256 cut masks per placement
+feed the paired logs. `OwedProgram` additionally owes all three
+requests, all slices and EOF under weak fairness. The standalone
+`hint-demand` check witnesses terminal and surplus reservations before
+`C`, terminal demand still possible after `C`, and first demand still
+possible after EOF. The frame check compares completion logs and
+re-split bytes within the abstract unit bound. The flush refinement
+checks the mapped safety steps, with completion checked separately.
 
 The one-empty-yield profile of B11 also has an independent callback
 check in [LLP 0126 B13](0126-flight-iterator-producer.explainer.md#b13-register-and-deliver-callbacks-independently-of-demand).
@@ -679,12 +690,17 @@ applicable decisions.
    pnpm flight iterator-hints -- <new report dir>
    ```
 
-   For this LLP the script runs main, alt, zero and free, nine
+   For the `9637fccc` archive, use
+   `pnpm exec sh scripts/check-flight-iterator-hints.sh <new report dir>`
+   and `pnpm exec sh scripts/check-flight-hint-demand.sh <new report dir>`
+   with separate report directories and the archive's locked dependencies.
+   In the current tree the latter is `pnpm flight hint-demand -- <new report dir>`.
+
+   For this LLP the iterator-hints script runs main, alt, zero and free, nine
    witnesses and three controls, then the three re-split profiles, a
    witness and a control. `pnpm check` runs main and alt with the
    eleven mutants, and the re-split tree profile with its four
    mutants.
-   Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
-   committed archive. No runtime, wire or boundary probe is part of
-   this LLP.
+   Run the LLP reference and pairing checks listed in LLP 0142.
+   The separate native evidence linked in B11 uses the tested hint-first word.
 3. **Gate grading.** Unchanged.
