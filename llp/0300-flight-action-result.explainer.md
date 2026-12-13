@@ -27,7 +27,9 @@ and TLA tree/l4/flight-action-result/FlightActionResult.tla#OneByteSteps
 
 At every observation the received offsets form a prefix of the capture.
 Whole-write receipt advances from an empty prefix to the entire capture
-in one step. One-byte receipt advances by one offset per step.
+in one step. One-byte receipt advances by one offset on receipt transitions.
+The step property permits a zero increase for steps that leave the
+prefix unchanged.
 
 ### B3: Observe the ordered result after complete receipt and EOF
 
@@ -70,10 +72,17 @@ prefix, EOF prerequisites and final ordered projection.
 An initial choice selects one of the two captured records and one of
 the two schedules at the observed byte length for each build. Build
 choices with the same length for the same record share a state.
-Offsets stand for positions in the fixed capture. The tracked prefix,
+For pear and ready respectively, the historical model lengths are
+73 and 67 in pin development, 73 and 69 in release development, and
+52 and 48 in both production builds. Offsets stand for positions in
+the fixed capture. From each initial choice, receipt advances to full
+length and enables close. Close enables the final observation. The tracked prefix,
 EOF and ordered key/value sequence describe the replay observations.
 B1 supplies concrete evidence for actual bytes, UTF-8 cuts and decoder
-behavior. Each abstract run models a single replay.
+behavior. The runner checks the ordered writes and awaits the combined
+root and EOF observation. It does not establish an internal decoder
+step per write or root fulfillment after EOF. The model assigns the
+projection at observation and abstracts away the parser and callable. Each abstract run models a single replay.
 
 ## Rulings
 
@@ -82,12 +91,35 @@ cutoff for additional records or schedules remains open.
 
 ## Verification and completion
 
-Run the four replay cells described in the Round 4 evidence and use
-`check --only FlightActionResult --workers 1` with the lock-matched
-Everystate 0.4.7. The named controls change receipt order, batch the one-byte schedule,
+Run from archived tree `9f29778a` with `artifacts` pointing to a
+lock-matched checkout with that tree’s stamped React pin
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` and installed release
+19.3.1 artifacts. The current launcher’s `pin` target follows the
+newer workspace pin.
+
+```sh
+for target in pin release; do
+  for mode in development production; do
+    NODE_ENV="$mode" pnpm --offline exec node --conditions=react-server \
+      scripts/check-flight-action-result.mjs "$target" "$artifacts" || exit 1
+  done
+done
+```
+
+Use `pnpm check --only FlightActionResult --workers 1` in the current
+workspace with lock-matched Everystate 0.4.7. The named controls change receipt order, batch the one-byte schedule,
 close before full receipt, allow observation before EOF, reorder the
 projected fields, change the total or omit the observation.
 
 Everystate 0.4.7 exhausted 344 distinct states and all seven controls
 triggered their designated properties. The lock-matched runtime rerun
 completed eight captures and 16 replays across the four builds.
+
+The runner records fresh lengths and digests and checks the projection
+on each replay. Development payloads include serialized timing data.
+Reruns of the historical pinned development build produced pear
+captures of 72 or 73 bytes and ready captures of 68 or 69 bytes with
+the recorded client and server bundle hashes. The fixed model lengths
+remain the inputs to the 344-state check. Extending the model evidence
+to fresh development captures requires length-indexed correspondence
+or a cutoff argument.
