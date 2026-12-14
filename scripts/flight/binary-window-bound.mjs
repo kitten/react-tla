@@ -2,23 +2,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { openPinnedFlightNode, requireFlightNodeEntry } from '../flight-node-artifacts.mjs';
 
 const [artifacts, checker, childKind, childPlacement] = process.argv.slice(2);
 assert(artifacts && checker, 'usage: pnpm flight binary-window-bound --mode production -- <local .react dir> <native-everystate>');
 assert.equal(process.env.NODE_ENV, 'production');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-assert.equal(readFileSync(join(artifacts, 'built.sha'), 'utf8').trim(), pin);
-assert.equal(readFileSync(join(artifacts, 'flight.sha'), 'utf8').trim(), pin);
-assert.equal(execFileSync('git', ['-C', join(artifacts, 'source'), 'rev-parse', 'HEAD'],
-  { encoding: 'utf8' }).trim(), pin);
+const { pin, load: require } = openPinnedFlightNode(artifacts, { source: join(artifacts, 'source') });
 const packages = resolve(artifacts, 'source/build/node_modules');
-const require = createRequire(join(packages, 'react/package.json'));
 
 const tags = {
   ArrayBuffer: 'A', DataView: 'V', Int8Array: 'O', Uint8Array: 'o', Uint8ClampedArray: 'U',
@@ -36,11 +31,7 @@ function make(kind, empty) {
   return new globalThis[kind](backing.buffer, start, empty ? 0 : 1);
 }
 
-function flight(side) {
-  const name = 'react-server-dom-webpack/' + side + '.node';
-  assert(require.resolve(name).startsWith(packages + '/'));
-  return require(name);
-}
+const flight = side => requireFlightNodeEntry(require, packages, side);
 
 async function capture(kind, placement) {
   assert(Object.hasOwn(tags, kind));

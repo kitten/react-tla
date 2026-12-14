@@ -2,24 +2,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { href, profiles, fieldSlots, longFieldsRows } from '../flight-long-fields-fixture.mjs';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, capture] = process.argv.slice(2);
 assert(artifacts && reports && checker,
   'usage: pnpm flight long-fields-return-source -- <local .react dir> <new report dir> <native everystate>');
 assert.equal(process.env.NODE_ENV, 'production');
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { pin, load } = openPinnedFlightNode(artifacts);
 
 if (capture) {
   const React = load('react');

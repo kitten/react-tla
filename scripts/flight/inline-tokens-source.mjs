@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -9,18 +8,12 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { compileFunction } from 'node:vm';
 import { profiles } from '../flight-inline-token-profiles.mjs';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [arg] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight inline-tokens-source --mode production -- <pinned .react directory>');
 assert.equal(process.env.NODE_ENV, 'production');
-const artifacts = resolve(arg);
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-const source = join(artifacts, 'source');
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { load } = openPinnedFlightNode(resolve(arg));
 const bundle = (pkg, name) => join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
 function serverBundle(file, imports = {}) {
   const require = createRequire(file);

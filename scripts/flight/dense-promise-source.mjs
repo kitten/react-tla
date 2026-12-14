@@ -9,18 +9,13 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, captureMode] = process.argv.slice(2);
 assert(artifacts && reports && checker,
   'usage: pnpm flight dense-promise-source -- <local .react dir> <new report dir> <native everystate>');
 assert.equal(process.env.NODE_ENV, 'production');
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 3000 }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { pin, load } = openPinnedFlightNode(artifacts, { gitTimeout: 3000 });
 const rootJson = '["$@1","$@1"]';
 const resultJson = '"$$🍐"';
 const expected = Buffer.from('0:' + rootJson + '\n1:' + resultJson + '\n');

@@ -9,18 +9,13 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, checker, child, layout, write, schedule, instrument] = process.argv.slice(2);
 assert(artifacts && out && checker && process.env.NODE_ENV === 'production',
   'usage: pnpm flight capture-family-source --mode production -- <.react> <new-report-dir> <native-everystate> [pressure]');
 const here = fileURLToPath(import.meta.url);
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 3000 }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { pin, load } = openPinnedFlightNode(artifacts, { gitTimeout: 3000 });
 const entry = role => 'react-server-dom-webpack/' + role + '.node';
 const bundle = role => join(dirname(load.resolve(entry(role))), 'cjs',
   'react-server-dom-webpack-' + role + '.node.production.js');

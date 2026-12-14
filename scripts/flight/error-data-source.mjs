@@ -2,25 +2,19 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { dropped, kept, pear, profiles } from '../flight-error-data-profiles.mjs';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(artifacts && ['development', 'production'].includes(mode));
 const dev = mode === 'development';
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(resolve(artifacts, stamp), 'utf8').trim(), pin);
-}
-const source = resolve(artifacts, 'source');
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const require = createRequire(resolve(source, 'build/node_modules/react/package.json'));
+const { pin, load: require } = openPinnedFlightNode(resolve(artifacts));
 
 function bundleHash(role) {
   const name = `react-server-dom-webpack-${role}.node.${mode}.js`;

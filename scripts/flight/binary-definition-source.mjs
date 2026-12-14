@@ -2,21 +2,17 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, checker, childKind] = process.argv.slice(2);
 assert(artifacts && checker, 'usage: pnpm flight binary-definition-source --mode production -- <local .react dir> <everystate>');
 assert.equal(process.env.NODE_ENV, 'production');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-assert.equal(readFileSync(join(artifacts, 'built.sha'), 'utf8').trim(), pin);
-assert.equal(execFileSync('git', ['-C', join(artifacts, 'source'), 'rev-parse', 'HEAD'],
-  { encoding: 'utf8' }).trim(), pin);
-const require = createRequire(resolve(artifacts, 'source/build/node_modules/react/package.json'));
+const { pin, load: require } = openPinnedFlightNode(artifacts, { source: join(artifacts, 'source'), stamps: ['built.sha'] });
 const packages = resolve(artifacts, 'source/build/node_modules');
 assert(require.resolve('react-server-dom-webpack/server.node').startsWith(packages + '/'));
 assert(require.resolve('react-server-dom-webpack/client.node').startsWith(packages + '/'));

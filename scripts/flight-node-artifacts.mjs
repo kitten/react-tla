@@ -3,9 +3,30 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
+
+export function openPinnedFlightNode(artifacts, {
+  source = resolve(artifacts, 'source'),
+  stamps = ['built.sha', 'flight.sha'],
+  gitTimeout,
+} = {}) {
+  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+  for (const stamp of stamps) {
+    assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
+  }
+  assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], {
+    encoding: 'utf8', timeout: gitTimeout,
+  }).trim(), pin);
+  return { pin, load: createRequire(resolve(source, 'build/node_modules/react/package.json')) };
+}
+
+export function requireFlightNodeEntry(require, packages, role) {
+  const name = 'react-server-dom-webpack/' + role + '.node';
+  assert(require.resolve(name).startsWith(packages + '/'));
+  return require(name);
+}
 
 export function loadFlightNodeArtifacts(target, artifactCheckout) {
   assert(['development', 'production'].includes(process.env.NODE_ENV));

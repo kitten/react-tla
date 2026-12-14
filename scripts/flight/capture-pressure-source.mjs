@@ -4,21 +4,17 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, session, variant] = process.argv.slice(2);
 assert(artifacts && out && process.env.NODE_ENV === 'production',
   'pnpm flight capture-pressure-source --mode production -- <.react> <new-report-dir>');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha'])
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-const source = resolve(artifacts, 'source');
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], {encoding:'utf8'}).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { pin, load } = openPinnedFlightNode(artifacts);
 const entry = role => 'react-server-dom-webpack/' + role + '.node';
 const bundle = role => join(dirname(load.resolve(entry(role))), 'cjs',
   'react-server-dom-webpack-' + role + '.node.production.js');
