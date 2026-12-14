@@ -1,7 +1,6 @@
-import { spawnSync } from 'node:child_process';
-import { constants } from 'node:os';
 import { parseArgs } from 'node:util';
 
+import { modelEngine, runInherited } from '../kit/host-replay.mjs';
 import { flightCases, flightCommand } from './flight/command.mjs';
 
 const help = `Usage:
@@ -43,10 +42,7 @@ function formatArgument(spec) {
 function validateArgs(entry, args) {
   let forms = entry.forms ?? [entry.args];
   if (entry.jar) {
-    const engine = process.env.REACT_TLA_ENGINE || 'everystate';
-    if (!['everystate', 'legacy'].includes(engine)) {
-      throw new Error('REACT_TLA_ENGINE must be legacy or everystate');
-    }
+    const engine = modelEngine(process.env.REACT_TLA_ENGINE, () => 'REACT_TLA_ENGINE must be legacy or everystate');
     forms = forms.map((form) => [engine === 'legacy' ? 'tlc-jar' : '?tlc-jar', ...form]);
   }
   if (entry.flags && !argumentMatches(args[0], entry.args[0])) {
@@ -132,9 +128,9 @@ function run(argv) {
   }
 
   const { executable, argv: childArgs, cwd, env } = flightCommand(entry, caseArgs, { mode });
-  const { status, signal, error } = spawnSync(executable, childArgs, { cwd, env, stdio: 'inherit' });
+  const { status, error } = runInherited(executable, childArgs, { cwd, env, unknownSignal: 0 });
   if (error) throw error;
-  return status ?? 128 + (constants.signals[signal] ?? 0);
+  return status;
 }
 
 try {

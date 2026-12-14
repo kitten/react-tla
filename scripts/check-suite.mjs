@@ -1,30 +1,30 @@
-import { spawnSync } from 'node:child_process';
-import { constants } from 'node:os';
+import { runInherited } from '../kit/host-replay.mjs';
 
 const model = 'scripts/check.mjs';
 const libraryProfiles = [
   'SelectorStore', 'SelectorStore.alt', 'SelectorStoreCaller',
   'CacheRouter', 'CacheRouter.alt', 'CacheRouterCaller',
 ];
+const withOptions = (...step) => ({ steps: [step], acceptsOptions: true });
+const suite = (...steps) => ({ steps });
 const suites = new Map([
-  ['quick', [[model, '--quick', '--jobs', '16', '--workers', '1']]],
-  ['gate', [['kit/gate.mjs']]],
-  ['conformance', [['kit/cli.mjs']]],
-  ['pairing', [['scripts/check-pairing.mjs']]],
-  ['llp-refs', [['scripts/check-llp-refs.mjs']]],
-  ['leaf-mutants', [['kit/leaf-self-test.mjs']]],
-  ['self-test', [['kit/self-test.mjs']]],
-  ['api-coverage', [['tree/l5/api-coverage/check.mjs']]],
-  ['libraries', [
+  ['quick', withOptions(model, '--quick', '--jobs', '16', '--workers', '1')],
+  ['gate', withOptions('kit/gate.mjs')],
+  ['conformance', withOptions('kit/cli.mjs')],
+  ['pairing', suite(['scripts/check-pairing.mjs'])],
+  ['llp-refs', suite(['scripts/check-llp-refs.mjs'])],
+  ['leaf-mutants', suite(['kit/leaf-self-test.mjs'])],
+  ['self-test', suite(['kit/self-test.mjs'])],
+  ['api-coverage', suite(['tree/l5/api-coverage/check.mjs'])],
+  ['libraries', suite(
     [model, ...libraryProfiles.flatMap(profile => ['--only', profile])],
     ['tree/l5/library-contracts/check.mjs'],
-  ]],
-  ['devtools', [
+  )],
+  ['devtools', suite(
     [model, '--addon', 'devtools'],
     ['tree/addons/devtools/check-traces.mjs'],
-  ]],
+  )],
 ]);
-const acceptsOptions = new Set(['quick', 'gate', 'conformance']);
 const args = process.argv.slice(2);
 const usage = `Usage:
   pnpm check [model options]
@@ -42,19 +42,17 @@ function run() {
     return 0;
   }
 
-  if (args.length === 0 || args[0].startsWith('-')) {
-    return runNode([model, ...args]);
-  }
-
   const [name, ...options] = args;
-  const steps = suites.get(name);
-  if (!steps || (options.length && !acceptsOptions.has(name))) {
-    console.error(steps ? `${name} takes no options.` : `Unknown check suite: ${name}`);
+  if (name === undefined || name.startsWith('-')) return runNode([model, ...args]);
+
+  const selected = suites.get(name);
+  if (!selected || (options.length && !selected.acceptsOptions)) {
+    console.error(selected ? `${name} takes no options.` : `Unknown check suite: ${name}`);
     console.error(usage);
     return 1;
   }
 
-  for (const step of steps) {
+  for (const step of selected.steps) {
     const status = runNode([...step, ...options]);
     if (status !== 0) return status;
   }
@@ -62,15 +60,12 @@ function run() {
 }
 
 function runNode(argv) {
-  const { error, status, signal } = spawnSync(process.execPath, argv, {
-    cwd: new URL('../', import.meta.url),
-    stdio: 'inherit',
-  });
+  const { error, status } = runInherited(process.execPath, argv, { cwd: new URL('../', import.meta.url) });
   if (error) {
     console.error(error.message);
     return 1;
   }
-  return status ?? (128 + constants.signals[signal]);
+  return status;
 }
 
 process.exitCode = run();

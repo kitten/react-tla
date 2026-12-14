@@ -1,15 +1,14 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { createRequire } from 'node:module';
+import { modelEngine } from '../kit/host-replay.mjs';
 
 // Model checks run on everystate. REACT_TLA_ENGINE=legacy selects tla-ts
 // 0.0.10 instead. The TypeScript models
 // compile with tla-ts 0.0.10 in both cases: the compiler of later tla-ts
 // rejects some of them and emits different modules for the rest.
-export const engine = process.env.REACT_TLA_ENGINE?.trim() || 'everystate';
-if (!['everystate', 'legacy'].includes(engine)) {
-  throw new Error(`REACT_TLA_ENGINE must be legacy or unset, not ${engine}`);
-}
+export const engine = modelEngine(process.env.REACT_TLA_ENGINE?.trim(),
+  value => `REACT_TLA_ENGINE must be legacy or unset, not ${value}`);
 const require = createRequire(import.meta.url);
 const packageDir = (name) => dirname(require.resolve(`${name}/package.json`));
 export const legacyPackage = packageDir('tla-ts-legacy');

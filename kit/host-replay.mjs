@@ -1,13 +1,24 @@
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import Module, { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
+
+export function runInherited(executable, argv, { cwd, env, unknownSignal } = {}) {
+  const { error, status, signal } = spawnSync(executable, argv, { cwd, env, stdio: 'inherit' });
+  return { error, status: status ?? (128 + (constants.signals[signal] ?? unknownSignal)) };
+}
+
+export function modelEngine(value, invalidMessage) {
+  const engine = value || 'everystate';
+  if (engine !== 'everystate' && engine !== 'legacy') throw new Error(invalidMessage(engine));
+  return engine;
+}
 
 export async function observeText(script, args, mode, { timeout = 15000, env } = {}) {
   const { stdout } = await exec(process.execPath, [script, ...args], {
