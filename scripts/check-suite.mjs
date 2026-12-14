@@ -29,6 +29,7 @@ const args = process.argv.slice(2);
 const usage = `Usage:
   pnpm check [model options]
   pnpm check <suite> [suite options]
+  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Flight-case-ID>
 
 Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.
@@ -68,4 +69,12 @@ function runNode(argv) {
   return status;
 }
 
-process.exitCode = run();
+if (args[0] === 'explain') {
+  const { proofLookup } = await import('./explain.mjs');
+  const lines = args.length === 2 && (await proofLookup())(args[1]);
+  if (lines) console.log(lines.join('\n'));
+  else {
+    console.error(args.length === 2 ? `Unknown proof: ${args[1]}` : 'explain takes exactly one proof key.');
+    process.exitCode = 1;
+  }
+} else process.exitCode = run();
