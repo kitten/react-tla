@@ -37,6 +37,10 @@ export function observeTextSync(script, args, mode, timeout) {
   });
 }
 
+export function replayJsonSync(script, args) {
+  return JSON.parse(execFileSync(process.execPath, [script, ...args], { encoding: 'utf8' }));
+}
+
 export function replayDOMVariants(url) {
   for (const build of ['main', 'release']) {
     for (const variant of ['development', 'production']) {

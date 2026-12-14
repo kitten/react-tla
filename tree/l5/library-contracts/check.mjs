@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { replayJsonSync, withScratch } from '../../../kit/host-replay.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { moduleIndex, moduleLibraries } from '../../../scripts/specs.mjs';
 import { checkPublicBoundary, library, tree } from './public-contracts.mjs';
@@ -10,7 +9,6 @@ import { checkPublicBoundary, library, tree } from './public-contracts.mjs';
 const boundary = checkPublicBoundary();
 console.log(`PASS public boundary: ${boundary.modules} library modules, ${boundary.assumptions.join(', ')}`);
 const modules = moduleIndex(tree);
-const scratch = mkdtempSync(join(tmpdir(), 'react-tla-libraries-'));
 
 function tla(value) {
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
@@ -19,7 +17,7 @@ function tla(value) {
   return `[${Object.entries(value).map(([key, entry]) => `${key} |-> ${tla(entry)}`).join(', ')}]`;
 }
 
-function check(base, rows, directory = scratch) {
+function check(base, rows, directory) {
   const name = base + 'Trace';
   const file = join(directory, 'LibraryReplay.tla');
   const config = join(directory, 'LibraryReplay.cfg');
@@ -52,16 +50,15 @@ const plans = [
   }],
 ];
 
-try {
+withScratch('react-tla-libraries-', scratch => {
   for (const [pattern, base, invariant, controls] of plans) {
     let witness;
     for (const mode of ['development', 'production']) {
       for (const host of ['mutation', 'persistence']) {
         const orders = pattern === 'router' ? ['obsolete-first', 'latest-first'] : ['batched'];
         for (const order of orders) {
-          const rows = JSON.parse(execFileSync(process.execPath, [join(library, 'replay.mjs'), mode, host, pattern, order],
-            { encoding: 'utf8' }));
-          const result = check(base, rows);
+          const rows = replayJsonSync(join(library, 'replay.mjs'), [mode, host, pattern, order]);
+          const result = check(base, rows, scratch);
           assert.equal(result.status, 0, result.output);
           console.log(`PASS ${base} ${mode} ${host} ${order}: ${rows.length} observations`);
           witness ??= rows;
@@ -71,7 +68,7 @@ try {
     for (const [description, forge] of Object.entries(controls)) {
       const altered = structuredClone(witness);
       forge(altered);
-      const failed = check(base, altered);
+      const failed = check(base, altered, scratch);
       assert.equal(failed.status, 12, failed.output);
       assert.ok(failed.output.includes(`Invariant ${invariant} is violated`), failed.output);
       console.log(`PASS ${base} rejects ${description}`);
@@ -88,6 +85,4 @@ try {
       }
     }
   }
-} finally {
-  rmSync(scratch, { recursive: true, force: true });
-}
+});

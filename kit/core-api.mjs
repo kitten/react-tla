@@ -1,8 +1,6 @@
-import {execFile} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {promisify} from 'node:util';
+import {observeJson} from './host-replay.mjs';
 
-const run = promisify(execFile);
 const cases = {
   'element-record': ['l0/element-record', 'observeElementRecord'],
   children: ['l0/children-traversal', 'observeChildren'],
@@ -26,10 +24,9 @@ export async function gradeCoreApi(variant) {
       const row = {id: `core-api/${name}/${source}/${mode}/${hostMode}`,
         sourceTag: 'DERIVED', level: 'MUST', ...variant};
       try {
-        const {stdout} = await run(process.execPath,
-          [fileURLToPath(import.meta.url), name, source, mode, hostMode],
-          {env: {...process.env, NODE_ENV: mode}, timeout: 20000});
-        return {...row, status: 'PASS', observed: JSON.parse(stdout)};
+        const observed = await observeJson(fileURLToPath(import.meta.url),
+          [name, source, mode, hostMode], mode, {timeout: 20000});
+        return {...row, status: 'PASS', observed};
       } catch (error) {
         return {...row, status: 'FAIL', finding: error.stderr?.trim() || error.message};
       }
