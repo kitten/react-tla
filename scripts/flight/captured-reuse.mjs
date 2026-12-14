@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { flightFileHash, openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, capture, mode, bit] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight captured-reuse --mode production -- <pinned .react dir>');
@@ -22,7 +21,6 @@ const encoder = ids => Buffer.from(ids.map(id => rows[id] + '\n').join(''));
 const text = '$🍐';
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const step = (action, state = {}, params = []) => ({ action, state, ...(params.length ? { params } : {}) });
-const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 
 if (capture === 'capture') {
   const writing = bit === 'true';
@@ -63,7 +61,7 @@ if (capture === 'capture') {
   await end;
   assert.equal(writes, Number(writing));
   const cjs = join(source, 'build/node_modules/react-server-dom-webpack/cjs');
-  console.log(JSON.stringify({ events, chunks, artifact: hash(join(cjs, 'react-server-dom-webpack-server.node.production.js')) }));
+  console.log(JSON.stringify({ events, chunks, artifact: flightFileHash(join(cjs, 'react-server-dom-webpack-server.node.production.js')) }));
 } else {
   const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
@@ -196,7 +194,7 @@ if (capture === 'capture') {
   }
 
   try {
-    console.log('pin=' + pin + ' client=' + hash(join(cjs, 'react-server-dom-webpack-client.node.production.js')));
+    console.log('pin=' + pin + ' client=' + flightFileHash(join(cjs, 'react-server-dom-webpack-client.node.production.js')));
     for (const writing of [false, true]) {
       for (const [timing, demand] of [['early', 'early'], ['late', 'mixed'], ['settled', 'after-eof']]) {
         const { artifact, trace } = await replay(writing, timing, demand);

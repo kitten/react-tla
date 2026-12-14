@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, session, variant] = process.argv.slice(2);
 assert(artifacts && out && process.env.NODE_ENV === 'production',
@@ -495,6 +495,6 @@ if (session) {
     console.log(name,JSON.stringify(summary[name]));
   }
   const hashes = Object.fromEntries(['server','client'].map(role =>
-    [role,sha256(readFileSync(bundle(role)))]));
+    [role,flightFileHash(bundle(role))]));
   writeFileSync(join(out,'summary.json'),JSON.stringify({pin,node:process.version,hashes,summary},null,2)+'\n');
 }

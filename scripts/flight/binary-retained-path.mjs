@@ -1,12 +1,12 @@
 // @ref LLP 0293#b3
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { loadProductionFlight, until } from '../flight-production-replay.mjs';
+import { assertPinnedFlightManifest, assertProductionDigest } from '../flight-node-artifacts.mjs';
 
 const checkout = realpathSync(resolve(process.argv[2]));
 assert.equal(process.env.NODE_ENV, 'production');
@@ -17,19 +17,11 @@ const load = createRequire(join(bundles, 'resolver.cjs'));
 const read = path => readFileSync(new URL(path, import.meta.url));
 const pin = read('../../react.sha').toString().trim();
 const manifest = JSON.parse(read('../../docs/support/flight-date-roundtrip/pin.json'));
-assert.equal(manifest.pin, pin);
-assert.equal(manifest.node, process.version);
-assert.equal(manifest.platform, process.platform);
-assert.equal(manifest.arch, process.arch);
-assert.deepEqual(read('../../pnpm-lock.yaml'), readFileSync(join(checkout, 'pnpm-lock.yaml')));
+assertPinnedFlightManifest(manifest, pin, checkout);
 const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
 for (const [stem, hash] of Object.entries(manifest.artifacts)) {
-  const files = stem.includes('/') ? [load.resolve(stem)] :
-    Object.keys(load.cache).filter(file => file.endsWith('/cjs/' + stem + '.production.js'));
-  assert.equal(files.length, 1, stem);
-  assert(files[0].startsWith(bundles + '/'), files[0]);
-  assert.equal(createHash('sha256').update(readFileSync(files[0])).digest('hex'), hash, stem);
+  assertProductionDigest(load, bundles + '/', stem, hash);
 }
 
 const payload = [10, 44];

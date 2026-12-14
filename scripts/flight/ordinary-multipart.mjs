@@ -1,9 +1,9 @@
 // @ref LLP 0296#b1
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { assertProductionDigest } from '../flight-node-artifacts.mjs';
 
 const checkout = realpathSync(resolve(process.argv[2] ?? '.'));
 assert.equal(process.env.NODE_ENV, 'production');
@@ -25,11 +25,7 @@ for (const [pkg, version] of Object.entries(release.versions)) {
 const { encodeReply } = load(name + '/client.node');
 const { decodeReply } = load(name + '/server.node');
 for (const [entry, hash] of Object.entries(release.artifacts)) {
-  const files = entry.includes('/') ? [load.resolve(entry)] :
-    Object.keys(load.cache).filter(file => file.endsWith('/cjs/' + entry + '.production.js'));
-  assert.equal(files.length, 1, entry);
-  assert(files[0].startsWith(bundleRoot), files[0]);
-  assert.equal(createHash('sha256').update(readFileSync(files[0])).digest('hex'), hash, entry);
+  assertProductionDigest(load, bundleRoot, entry, hash);
 }
 
 const bytes = Uint8Array.of(104, 101, 108, 108, 111);

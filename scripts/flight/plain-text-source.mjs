@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { profiles } from '../flight-plain-text-profiles.mjs';
-import { loadProductionFlightBundles, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
 
 const [arg] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight plain-text-source --mode production -- <pinned .react directory>');
@@ -137,6 +136,6 @@ assert.throws(() => checkWord(profiles.at(-1), Buffer.concat([rows[0], rows[2], 
 assert.throws(() => checkText(text.normalize('NFD'), text), assert.AssertionError);
 
 for (const file of [serverFile, clientFile]) {
-  console.log(file.split('/').at(-1), sha256(readFileSync(file)));
+  console.log(file.split('/').at(-1), flightFileHash(file));
 }
 console.log(profiles.length + ' fixed authors, ' + replays + ' decoded replays, 3 oracle controls');

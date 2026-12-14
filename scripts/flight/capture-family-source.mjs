@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, checker, child, layout, write, schedule, instrument] = process.argv.slice(2);
 assert(artifacts && out && checker && process.env.NODE_ENV === 'production',
@@ -366,7 +366,7 @@ async function checkPressure() {
   assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
   mkdirSync(reports);
   const hashes = Object.fromEntries(['server','client'].map(role => [role,
-    sha256(readFileSync(bundle(role)))]));
+    flightFileHash(bundle(role))]));
   writeFileSync(join(reports, 'pin.json'), JSON.stringify({ pin, node: process.version, ...hashes }, null, 2) + '\n');
   const deadline = performance.now() + 120_000;
   function budget() {
@@ -475,7 +475,7 @@ if (child === 'pressure') {
   }
   assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
   const hashes = Object.fromEntries(['server','client'].map(role => [role,
-    sha256(readFileSync(bundle(role)))]));
+    flightFileHash(bundle(role))]));
   writeFileSync(join(out, 'pin.json'), JSON.stringify({ pin, ...hashes }, null, 2) + '\n');
   function conform(label, trace, expected, rejectedAction) {
     const file = resolve(out, label + '.jsonl');

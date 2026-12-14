@@ -178,6 +178,22 @@ export function loadProductionFlightBundles(load) {
   return { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, manifest };
 }
 
+export function assertPinnedFlightManifest(manifest, pin, checkout) {
+  assert.equal(manifest.pin, pin);
+  assert.equal(manifest.node, process.version);
+  assert.equal(manifest.platform, process.platform);
+  assert.equal(manifest.arch, process.arch);
+  assert.deepEqual(readFileSync(new URL('../pnpm-lock.yaml', import.meta.url)),
+    readFileSync(join(checkout, 'pnpm-lock.yaml')));
+}
+
+export function assertProductionDigest(load, root, entry, hash) {
+  const file = entry.includes('/') ? load.resolve(entry)
+    : uniqueFlightBundle(Object.keys(load.cache), entry, 'production');
+  assert(file.startsWith(root), file);
+  assert.equal(flightFileHash(file), hash, entry);
+}
+
 export function loadFlightNodeArtifacts(target, artifactCheckout) {
   assert(['development', 'production'].includes(process.env.NODE_ENV));
   assert(process.execArgv.includes('--conditions=react-server'));

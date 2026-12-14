@@ -1,15 +1,13 @@
 // @ref LLP 0251#b1
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { cachedFlightHash, openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, channel, payload, bit] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development');
@@ -18,12 +16,9 @@ const React = require('react');
 const marker = 'joint metadata ledger marker';
 const hostWord = 'hello';
 const resultWord = 'done';
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 function bundle(role) {
   const suffix = `/react-server-dom-webpack-${role}.node.development.js`;
-  const file = Object.keys(require.cache).find(path => path.endsWith(suffix));
-  assert(file, suffix);
-  return hash(readFileSync(file));
+  return cachedFlightHash(require, suffix, suffix).sha256;
 }
 
 async function capture() {

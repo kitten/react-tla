@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { boundProfiles } from '../flight-sync-iterable-bound.mjs';
 import { leaves, profiles } from '../flight-sync-iterable-profiles.mjs';
-import { loadProductionFlightBundles, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
 
 const [arg, mode] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight sync-iterable-source --mode production -- <pinned .react directory> [--row-bound]');
@@ -147,6 +146,6 @@ for (const profile of suite) {
   }
 }
 for (const file of [serverFile, clientFile]) {
-  console.log(file.split('/').at(-1), sha256(readFileSync(file)));
+  console.log(file.split('/').at(-1), flightFileHash(file));
 }
 console.log(suite.length + ' fixed authors, ' + replays + ' decoded replays');

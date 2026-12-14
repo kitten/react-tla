@@ -1,10 +1,9 @@
 // @ref LLP 0294#b1
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { assertFlightHead, assertPinnedFlightManifest, assertProductionDigest, flightFileHash, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifactCheckout] = process.argv.slice(2);
 assert(artifactCheckout, 'usage: pnpm flight ordinary-reply -- <artifact checkout>');
@@ -12,21 +11,16 @@ const checkout = realpathSync(artifactCheckout);
 const source = join(checkout, '.react/source');
 const bundles = realpathSync(join(source, 'build/node_modules'));
 const read = path => readFileSync(new URL(path, import.meta.url));
-const sha256 = value => createHash('sha256').update(value).digest('hex');
 const pin = read('../../react.sha').toString().trim();
 const manifest = JSON.parse(read('../../docs/support/flight-date-roundtrip/pin.json'));
 
 assert.equal(process.env.NODE_ENV, 'production');
 assert(process.execArgv.includes('--conditions=react-server'));
-assert.equal(manifest.pin, pin);
-assert.equal(manifest.node, process.version);
-assert.equal(manifest.platform, process.platform);
-assert.equal(manifest.arch, process.arch);
-assert.deepEqual(read('../../pnpm-lock.yaml'), readFileSync(join(checkout, 'pnpm-lock.yaml')));
+assertPinnedFlightManifest(manifest, pin, checkout);
 for (const stamp of ['built.sha', 'flight.sha']) {
   assert.equal(readFileSync(join(checkout, '.react', stamp), 'utf8').trim(), pin, stamp);
 }
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
+assertFlightHead(pin, source);
 
 const load = createRequire(join(bundles, 'resolver.cjs'));
 const client = 'react-server-dom-webpack/client.node';
@@ -34,16 +28,13 @@ const server = 'react-server-dom-webpack/server.node';
 for (const entry of [client, server]) {
   const wrapper = load.resolve(entry);
   assert(wrapper.startsWith(bundles + '/'), wrapper);
-  assert.equal(sha256(readFileSync(wrapper)), manifest.artifacts[entry], entry);
+  assert.equal(flightFileHash(wrapper), manifest.artifacts[entry], entry);
 }
 const { encodeReply } = load(client);
 const { decodeReply } = load(server);
 for (const [stem, hash] of Object.entries(manifest.artifacts)) {
   if (stem.includes('/')) continue;
-  const files = Object.keys(load.cache).filter(file => file.endsWith('/cjs/' + stem + '.production.js'));
-  assert.equal(files.length, 1, stem);
-  assert(files[0].startsWith(bundles + '/'), files[0]);
-  assert.equal(sha256(readFileSync(files[0])), hash, stem);
+  assertProductionDigest(load, bundles + '/', stem, hash);
 }
 
 function orderedEntries(value) {

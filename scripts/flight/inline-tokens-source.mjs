@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { profiles } from '../flight-inline-token-profiles.mjs';
-import { loadProductionFlightBundles, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
 
 const [arg] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight inline-tokens-source --mode production -- <pinned .react directory>');
@@ -139,6 +138,6 @@ for (const [actual, expected] of [
 ]) assert.throws(() => equal(actual, expected), assert.AssertionError);
 
 for (const file of [serverFile, clientFile]) {
-  console.log(file.split('/').at(-1), sha256(readFileSync(file)));
+  console.log(file.split('/').at(-1), flightFileHash(file));
 }
 console.log(profiles.length + ' fixed authors, ' + replays + ' decoded replays, 6 oracle controls');

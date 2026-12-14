@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { dropped, kept, pear, profiles } from '../flight-error-data-profiles.mjs';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { cachedFlightHash, openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
@@ -18,9 +16,7 @@ const { pin, load: require } = openPinnedFlightNode(resolve(artifacts));
 
 function bundleHash(role) {
   const name = `react-server-dom-webpack-${role}.node.${mode}.js`;
-  const file = Object.keys(require.cache).find(path => path.endsWith('/' + name));
-  assert(file, name);
-  return createHash('sha256').update(readFileSync(file)).digest('hex');
+  return cachedFlightHash(require, '/' + name, name).sha256;
 }
 
 function fixed(error) {
