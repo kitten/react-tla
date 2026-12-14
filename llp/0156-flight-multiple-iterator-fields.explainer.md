@@ -6877,8 +6877,8 @@ NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-li
   "$PWD" reports/alternate-callbacks alternate-callbacks
 ```
 
-Run the owed and site-pair source replays from the `9637fccc` block in
-[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#historical-pins) in that archive.
+At `9637fccc`, run the owed source replay in [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#historical-pins)
+and the site-pair source replay in [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 
 For a current-pin comparison, `pnpm flight --list` identifies the
 corresponding source cases. `pnpm flight --describe mixed-callbacks-source`

@@ -3082,11 +3082,11 @@ NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.m
   "$artifacts" "$reports/callbacks"
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
   "$artifacts" "$reports/pair" --pair
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs \
-  "$artifacts" "$checker"
 NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
   "$PWD" "$reports/serviced-alternate" alternate-callbacks
 ```
+
+Use the [site-pair source replay at `9637fccc`](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 
 Omit the optional capture label on the iterator-bound and owed source
 commands. Their parent paths perform the replay and spawn their own
