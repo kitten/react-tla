@@ -34,7 +34,47 @@ async function mutantLocations(files) {
   return result;
 }
 
+function reviewMentions() {
+  const result = new Map();
+  const text = lines(ledger);
+  for (let i = text.indexOf('## Pairing review rulings') + 1; i < text.length; i++) {
+    if (!/^(?:\| (?:P\d+\.\d+|F\d+ |S\d+-\d+ \/)|\d+\. \*\*)/.test(text[i])) continue;
+    for (const [, first, last = first] of text[i].matchAll(/\b(0\d{3})(?:–(0\d{3}))?\b/g)) {
+      for (let n = Number(first); n <= Number(last); n++) append(result, String(n).padStart(4, '0'), i + 1);
+    }
+  }
+  return result;
+}
+
+function evidenceLocations(file, text, mentions) {
+  const commands = [], revisions = [], links = new Set();
+  const command = /\b(?:pnpm|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=|(?:scripts|harness)\/\S+\.(?:sh|mjs))\b/;
+  let start;
+  for (const [i, line] of text.entries()) {
+    if (/^\s*```sh\s*$/.test(line)) start = i + 1;
+    if (start && /^\s*```\s*$/.test(line)) {
+      commands.push(start + '–' + (i + 1));
+      start = undefined;
+    } else if (!start && command.test(line)) {
+      commands.push(i + 1);
+    }
+    for (const [ref] of line.matchAll(/(?<![@\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
+      if (/[a-f]/.test(ref)) revisions.push(ref + ' at ' + (i + 1));
+    }
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+      links.add(path.startsWith('docs/') ? path : 'llp/' + path);
+    }
+  }
+  const locations = [];
+  if (commands.length) locations.push('LLP command references  ' + file + ':' + commands.join(', '));
+  if (revisions.length) locations.push('Revision and pin references  ' + file + '  ' + revisions.join(', '));
+  if (mentions) locations.push('Pairing review mentions  ' + ledger + ':' + [...new Set(mentions)].join(', '));
+  for (const link of links) locations.push('Cited  ' + link);
+  return locations;
+}
+
 function documentIndex() {
+  const reviews = reviewMentions();
   const docs = loadLLPs(root);
   const entries = lines(index);
   const rules = new Map(), citations = new Map(), recipes = new Map();
@@ -45,26 +85,27 @@ function documentIndex() {
     const sections = text.flatMap((line, i) => line.startsWith('## ') && line !== '## Intent and status'
       ? [line.slice(3) + ' ' + (i + 1)] : []);
     const guide = `${index}:${entry} · LLP lines: ${sections.join(', ')}`;
+    const context = evidenceLocations(file, text, reviews.get(number));
     const suites = [...new Set(doc.text.match(/pnpm check (?:libraries|devtools)\b/g) ?? [])];
     for (const [anchor, body] of doc.rules) {
       const key = number + '#' + anchor;
       const props = [...body.join('\n').matchAll(tlaRef)].map(m => m[1]);
       const location = file + ':' + (text.indexOf(body[0]) + 1);
-      rules.set(key, { props, details: [`LLP ${key}  ${location}`, guide, ...suites.map(s => 'Suite  ' + s)] });
+      rules.set(key, { props, details: [`LLP ${key}  ${location}`, guide, ...suites.map(s => 'Suite  ' + s), ...context] });
     }
-    const mentioned = new Set();
     function cite(id, kind, location) {
-      if (!mentioned.has(id)) append(citations, id, `LLP context  ${number}  ${guide}`);
-      mentioned.add(id);
-      append(citations, id, `  ${kind}  ${location}`);
+      if (!citations.has(id)) citations.set(id, new Map());
+      const groups = citations.get(id);
+      if (!groups.has(number)) groups.set(number, { guide, context, recipes: [], historical: [] });
+      groups.get(number)[kind].push(location);
     }
     for (const [i, line] of text.entries()) {
       const location = file + ':' + (i + 1);
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
-        if (line.includes('pnpm')) cite(id, 'Recipe', location);
+        if (line.includes('pnpm')) cite(id, 'recipes', location);
       }
       for (const [, id] of line.matchAll(/\bcheck-flight-([\w-]+)\.(?:sh|mjs)/g)) {
-        cite(id, 'Historical script', location);
+        cite(id, 'historical', location);
       }
       for (const [cfg] of line.matchAll(/tree\/[\w./-]+\/manual-configs\/[\w.-]+\.cfg/g)) append(recipes, cfg, location);
     }
@@ -79,8 +120,10 @@ function recordedRuns() {
     if (!/^plan-.*-bound-evidence\.ndjson$/.test(name)) continue;
     const file = 'docs/support/' + name;
     for (const [i, line] of lines(file).entries()) {
-      const { cfg, verdict, status, property } = JSON.parse(line);
-      append(evidence, cfg, `${verdict}${property ? ' ' + property : ''} exit ${status}  ${file}:${i + 1}`);
+      const { cfg, verdict, status, property, generated, distinct, ruling } = JSON.parse(line);
+      const counts = `${generated} generated, ${distinct} distinct`;
+      const outcome = `${verdict}${property ? ' ' + property : ''} exit ${status}`;
+      append(evidence, cfg, `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`);
     }
   }
   return evidence;
@@ -110,7 +153,7 @@ export async function proofLookup() {
   const mutants = await mutantLocations(files);
   const launchers = manualLaunchers(files);
   const evidence = recordedRuns();
-  const rows = new Map(), reverse = new Map();
+  const rows = new Map(), reverse = new Map(), related = new Map();
   for (const [i, line] of lines(table).entries()) {
     if (!i) continue;
     const [id, refs, profiles, , controls, disposition] = line.split('\t');
@@ -126,7 +169,10 @@ export async function proofLookup() {
       const trace = cfg.endsWith('.trace.cfg');
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
       result.push(`  ${kind}  ${cfg}${controls.split(', ').includes(cfg) ? ' (control)' : ''}`);
-      for (const run of evidence.get(cfg) ?? []) result.push('    ' + run);
+      for (const run of evidence.get(cfg) ?? []) {
+        result.push('    ' + run);
+        for (const owner of owners) append(related, owner.split('#')[0], `  ${cfg}  ${run}`);
+      }
       for (const loc of recipes.get(cfg) ?? []) result.push('    Recipe  ' + loc);
       for (const command of launchers.get(cfg) ?? []) result.push('    Launcher  ' + command);
       if (manual && !cfg.startsWith('docs/') && !recipes.has(cfg) && !launchers.has(cfg)) {
@@ -146,9 +192,21 @@ export async function proofLookup() {
   return key => {
     if (flightCases.has(key)) {
       const entry = flightCases.get(key);
-      return [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
-        'Checks  ' + Object.keys(entry.checks).join(', '),
-        ...new Set(citations.get(key) ?? ['Unbound: no direct LLP recipe'])];
+      const result = [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
+        'Checks  ' + Object.keys(entry.checks).join(', ')];
+      if (!citations.has(key)) result.push('Unbound: no direct LLP recipe');
+      for (const [number, group] of citations.get(key) ?? []) {
+        result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);
+        for (const loc of group.recipes) result.push('  Recipe  ' + loc);
+        if (group.recipes.length && related.has(number)) {
+          result.push(`Separate model runs for LLP ${number}`, ...new Set(related.get(number)));
+        }
+        if (group.historical.length) {
+          result.push('Historical name matches only. Check the cited checkout, pin and arguments.');
+          for (const loc of group.historical) result.push('  Historical script  ' + loc);
+        }
+      }
+      return result;
     }
     if (/^tree\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(key)) {
       const [file, property] = key.split('#');

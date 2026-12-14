@@ -94,3 +94,31 @@ test('explain accepts one exact key and rejects unknown keys and extra options',
     expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
   }
 });
+
+test('explain preserves both recorded histories for each repeated profile', async () => {
+  const lookup = await proofLookup();
+  for (const [key, first, second] of [
+    ['UpdateQueue#screenMatchesReference', 1562164, 2282298],
+    ['UpdateQueueRefinement#RefinesPublicContract', 1562164, 2282298],
+    ['UpdateQueueThreeClass#ThreeClassUpdates', 696538, 943180],
+  ]) {
+    const runs = lookup(key).filter(line => line.includes(' generated, '));
+    expect(runs).toEqual([
+      expect.stringContaining(first + ' distinct  docs/support/plan-12-bound-evidence.ndjson:'),
+      expect.stringContaining(second + ' distinct  docs/support/plan-14c-bound-evidence.ndjson:'),
+    ]);
+  }
+});
+
+test('explain separates LLP evidence, archived names and direct Flight recipes', async () => {
+  const lookup = await proofLookup();
+  expect(lookup('0193#b1')).toContain('Cited  llp/0188-flight-dense-promise-alias.explainer.md#historical-source-replay');
+  expect(lookup('0188#b1').join('\n')).toContain('d5a96215^ at ');
+  const historical = lookup('action-result').join('\n');
+  expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
+  expect(historical).not.toContain('Separate model runs');
+  expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  docs\/support\/plan-14c/);
+  for (const id of ['collection-row-boundary', 'cyclic-row-bound', 'ordinary-identity', 'scalar-record-return', 'warning-replay']) {
+    expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
+  }
+});
