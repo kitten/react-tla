@@ -1,9 +1,9 @@
 // Q69 checks for LLPs 0156 B40 and 0157 B23.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runEverystate, drained, writeCheckLog, checkVersion, assertListedViolation } from '../check-report.mjs';
 import multi from '../../tree/l4/flight-wire/multi-handle.mutants.mjs';
 import repeatable from '../../tree/l4/flight-wire/repeatable-readers.mutants.mjs';
 
@@ -11,7 +11,7 @@ const models = fileURLToPath(new URL('../../tree/l4/flight-wire/', import.meta.u
 const [reports, checker] = process.argv.slice(2);
 assert(reports && checker, 'usage: pnpm flight mixed-iterators -- <new report dir> <native-everystate>');
 const bin = resolve(checker);
-assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
+checkVersion(bin, { timeout: 3000 });
 mkdirSync(reports);
 const deadline = Date.now() + 9 * 60_000;
 
@@ -21,16 +21,16 @@ function run(model, label, cfg, source, expected, actions = []) {
   writeFileSync(join(cwd, model + '.tla'), source);
   writeFileSync(join(cwd, 'check.cfg'), cfg);
   assert(deadline > Date.now(), 'check batch timed out');
-  const result = spawnSync(bin, ['-workers', '4', '-coverage', '1', '-config', 'check.cfg', model + '.tla'],
-    { cwd, encoding: 'utf8', timeout: Math.min(120_000, deadline - Date.now()), killSignal: 'SIGKILL' });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(cwd, 'check.log'), log);
+  const result = runEverystate(bin, model + '.tla', {
+    workers: 4, coverage: true, config: 'check.cfg', cwd,
+    timeout: Math.min(120_000, deadline - Date.now()), killSignal: 'SIGKILL',
+  });
+  const log = writeCheckLog(cwd, result);
   if (expected) {
-    const match = log.match(/^Error: (?:Invariant|Temporal propert(?:y|ies)) (.+) (?:is|was|were) violated\./m);
-    assert([12, 13].includes(result.status) && match?.[1].split(/,? and |, /).includes(expected), cwd);
+    assertListedViolation(result.status, log, expected, cwd);
     console.log(label + ': detected ' + expected);
   } else {
-    const summary = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+    const summary = log.match(drained);
     assert(result.status === 0 && summary && log.includes('Model checking completed. No error has been found'), cwd);
     for (const action of actions) {
       assert.match(log, new RegExp('^<' + action + ' line [^\\n]+>: \\d+:[1-9]\\d*$', 'm'), cwd);

@@ -1,9 +1,9 @@
 // LLP 0188 B1. Exhaust the fixed producer, delivery and observation system.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runEverystate, checkedLog, drained, completed, namedViolation, checkVersion } from '../check-report.mjs';
 
 const model = fileURLToPath(new URL('../../tree/l4/flight-wire/FlightDensePromise.tla', import.meta.url));
 const [out, checker = fileURLToPath(new URL(
@@ -12,7 +12,7 @@ const [out, checker = fileURLToPath(new URL(
 ))] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight dense-promise -- <new-report-dir> [native-everystate]');
 const bin = resolve(checker);
-assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
+checkVersion(bin, { timeout: 3000 });
 const reports = resolve(out);
 mkdirSync(reports);
 const base = readFileSync(model.replace(/\.tla$/, '.cfg'), 'utf8');
@@ -22,20 +22,19 @@ function run(label, cfg, expected, code = 0) {
   mkdirSync(dir);
   copyFileSync(model, join(dir, 'FlightDensePromise.tla'));
   writeFileSync(join(dir, 'FlightDensePromise.cfg'), cfg);
-  const result = spawnSync(bin, ['-workers', cfg.includes('SPECIFICATION Fair') ? '4' : 'auto',
-    '-coverage', '1', 'FlightDensePromise.tla'],
-  { cwd: dir, encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(dir, 'check.log'), log);
-  assert.ifError(result.error);
+  const result = runEverystate(bin, 'FlightDensePromise.tla', {
+    workers: cfg.includes('SPECIFICATION Fair') ? 4 : 'auto', coverage: true,
+    cwd: dir, timeout: 60_000, killSignal: 'SIGKILL',
+  });
+  const log = checkedLog(dir, result);
   assert.equal(result.status, code, dir);
   if (code === 0) {
-    assert.match(log, /Model checking completed\. No error has been found/, dir);
-    const summary = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+    assert.match(log, completed, dir);
+    const summary = log.match(drained);
     assert(summary, dir);
     console.log(label + ': ' + summary[0]);
   } else {
-    assert.match(log, new RegExp('^Error: (Invariant|Temporal property) ' + expected + ' (is|was) violated', 'm'), dir);
+    assert.match(log, namedViolation(expected), dir);
     console.log(label + ': detected ' + expected);
   }
 }

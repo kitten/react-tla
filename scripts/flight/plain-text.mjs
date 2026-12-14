@@ -1,7 +1,7 @@
-import { offlineEverystate, runEverystate, stageProfile, reportProfile } from '../check-report.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { offlineEverystate, runEverystate, stageProfile, reportProfile } from '../check-report.mjs';
 import { profiles } from '../flight-plain-text-profiles.mjs';
 import mutants from '../../tree/l4/flight-wire/plain-text.mutants.mjs';
 

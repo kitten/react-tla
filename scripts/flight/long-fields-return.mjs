@@ -1,16 +1,16 @@
 // LLP 0149 finite Q69 checks. No pressure-cut probes or reachability witnesses.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runEverystate, drained, namedViolation, checkVersion } from '../check-report.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const [out, checker = join(root, 'node_modules/everystate/native',
   process.platform + '-' + process.arch, 'everystate')] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight long-fields-return -- <new report dir> [native everystate]');
 const bin = resolve(checker);
-assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8' }).stdout, /^everystate 0\.4\.7 /);
+checkVersion(bin);
 const reports = resolve(out);
 mkdirSync(reports);
 const modules = ['FlightLongFieldsTransport', 'FlightLongFieldsReturn', 'FlightRecordReturnDemand',
@@ -27,14 +27,15 @@ function run(label, module, spec, constants, checks, fail) {
   writeFileSync(join(dir, 'check.cfg'), [
     'SPECIFICATION ' + spec, 'CONSTANTS', constants, checks, 'CHECK_DEADLOCK FALSE', '',
   ].join('\n'));
-  const result = spawnSync(bin, ['-workers', '4', '-coverage', '1', '-config', 'check.cfg', module + '.tla'],
-    { cwd: dir, encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
+  const result = runEverystate(bin, module + '.tla', {
+    workers: 4, coverage: true, config: 'check.cfg', cwd: dir, timeout: 60_000, killSignal: 'SIGKILL',
+  });
   const log = result.stdout + result.stderr;
   writeFileSync(join(dir, 'check.log'), log);
-  const summary = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+  const summary = log.match(drained);
   if (fail) {
     assert([12, 13].includes(result.status) &&
-      new RegExp('^Error: (Invariant|Temporal property) ' + fail + ' (is|was) violated', 'm').test(log), dir);
+      namedViolation(fail).test(log), dir);
   } else {
     assert(result.status === 0 && summary && log.includes('Model checking completed. No error has been found'), dir);
   }

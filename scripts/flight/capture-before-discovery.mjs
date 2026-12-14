@@ -1,8 +1,8 @@
 // LLP 0112 B11. Run only the Q69 everystate checks and isolated controls.
-import { runEverystate, stageProfile, reportProfile } from '../check-report.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
+import { runEverystate, stageProfile, reportProfile } from '../check-report.mjs';
 
 const [out] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight capture-before-discovery -- <new report directory>');

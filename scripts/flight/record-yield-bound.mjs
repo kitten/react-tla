@@ -5,6 +5,7 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { drained, namedViolation, everystateArgs } from '../check-report.mjs';
 import yields from '../../tree/l4/flight-wire/yield-induction.mutants.mjs';
 import dispatch from '../../tree/l4/flight-wire/surplus-dispatch.mutants.mjs';
 import transfer from '../../tree/l4/flight-wire/surplus-transfer.mutants.mjs';
@@ -58,19 +59,18 @@ function run(label, module, cfg, { live = false, fail, mutate, witness } = {}) {
   const timeout = Math.min(145_000, deadline - Date.now());
   if (timeout <= 0) throw new Error('record-yield check deadline exceeded');
   const fd = openSync(log, 'w');
-  const result = spawnSync(bin, [
-    '-workers', live ? '4' : 'auto', '-coverage', '1', '-config', 'check.cfg', module + '.tla',
-  ], { cwd: dir, stdio: ['ignore', fd, fd], timeout, killSignal: 'SIGKILL' });
+  const args = everystateArgs(module + '.tla', { workers: live ? 4 : 'auto', coverage: true, config: 'check.cfg' });
+  const result = spawnSync(bin, args, { cwd: dir, stdio: ['ignore', fd, fd], timeout, killSignal: 'SIGKILL' });
   closeSync(fd);
   const output = read(log);
   const matched = !fail
     ? result.status === 0 && output.includes('Model checking completed. No error has been found')
     : [12, 13].includes(result.status) && (fail.startsWith('action ')
       ? new RegExp('^Error: Action property .* of module ' + fail.slice(7) + ' is violated', 'm').test(output)
-      : new RegExp('^Error: (Invariant|Temporal property) ' + fail + ' (is|was) violated', 'm').test(output));
+      : namedViolation(fail).test(output));
   if (!matched) throw new Error(label + ': unexpected verdict, see ' + log, { cause: result.error });
   console.log(label + ': ' + (fail ? 'detected ' + fail
-    : output.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)?.[0]));
+    : output.match(drained)?.[0]));
 }
 
 const blockCfg = base(blocks);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { runEverystate, checkedLog, drained, temporalCheck, completed, namedViolation } from '../check-report.mjs';
 import mutants from '../../tree/l4/flight-wire/iterator-application-error.mutants.mjs';
 
 const [out, executable] = process.argv.slice(2);
@@ -20,20 +20,17 @@ function check(label, model, config, status, violation) {
   mkdirSync(cwd);
   writeFileSync(join(cwd, file), model);
   writeFileSync(join(cwd, 'check.cfg'), config);
-  const run = spawnSync(bin, ['-workers', '1', '-config', 'check.cfg', file],
-    { cwd, encoding: 'utf8', timeout: 30_000 });
-  const log = (run.stdout ?? '') + (run.stderr ?? '');
-  writeFileSync(join(cwd, 'check.log'), log);
-  assert.ifError(run.error);
+  const run = runEverystate(bin, file, { workers: 1, config: 'check.cfg', cwd, timeout: 30_000 });
+  const log = checkedLog(cwd, run);
   assert.match(log, /everystate 0\.4\.7\b/);
   assert.equal(run.status, status, cwd);
   if (violation) {
-    assert.match(log, new RegExp('^Error: (Invariant|Action property|Temporal property) ' + violation + ' (is|was) violated', 'm'));
+    assert.match(log, namedViolation(violation, 'Invariant|Action property|Temporal property'));
     console.log(label + ' violated ' + violation);
   } else {
-    assert.match(log, /Checking temporal properties for the complete state space/);
-    assert.match(log, /Model checking completed\. No error has been found/);
-    console.log(label + ' ' + log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
+    assert.match(log, temporalCheck);
+    assert.match(log, completed);
+    console.log(label + ' ' + log.match(drained)[0]);
   }
 }
 

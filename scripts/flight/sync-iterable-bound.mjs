@@ -1,7 +1,7 @@
-import { runEverystate, stageBound, checkBound } from '../check-report.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { runEverystate, stageBound, checkBound } from '../check-report.mjs';
 import { boundProfiles } from '../flight-sync-iterable-bound.mjs';
 
 const [out, runner = 'everystate'] = process.argv.slice(2);

@@ -1,7 +1,7 @@
-import { runEverystate, temporalCheck, stageProfile, reportProfile } from '../check-report.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { runEverystate, temporalCheck, stageProfile, reportProfile } from '../check-report.mjs';
 import mutants from '../../tree/l4/flight-wire/addressable-dag.mutants.mjs';
 
 const [out, executable] = process.argv.slice(2);

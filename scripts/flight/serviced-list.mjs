@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { runEverystate, drained, completed, writeCheckLog, checkVersion } from '../check-report.mjs';
 
 const [reportArg, artifactArg] = process.argv.slice(2);
 assert(reportArg && artifactArg,
@@ -11,7 +11,7 @@ const artifacts = resolve(artifactArg);
 const bin = join(artifacts, 'node_modules/.bin/everystate');
 assert.deepEqual(readFileSync(join(artifacts, 'pnpm-lock.yaml')),
   readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url)));
-assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
+checkVersion(bin, { timeout: 3000 });
 const moduleDir = new URL('../../tree/l4/flight-wire/', import.meta.url);
 const model = 'FlightServicedList';
 const source = readFileSync(new URL(model + '.tla', moduleDir), 'utf8');
@@ -41,16 +41,15 @@ for (const [label, profile] of [['single-main', 'x-main'], ['single-alt', 'x-alt
       cfg = cfg.replace(/^INVARIANTS .*/m, 'INVARIANT ' + property);
     }
     writeFileSync(join(cwd, model + '.cfg'), cfg);
-    const result = spawnSync(bin, ['-workers', '1', model], { cwd, encoding: 'utf8', timeout: 10000 });
-    const log = (result.stdout ?? '') + (result.stderr ?? '');
-    writeFileSync(join(cwd, 'check.log'), log);
+    const result = runEverystate(bin, model, { workers: 1, cwd, timeout: 10_000 });
+    const log = writeCheckLog(cwd, result);
     if (property) {
       assert([12, 13].includes(result.status), cwd);
       assert.match(log, new RegExp(property + ' (?:is|was) violated'), cwd);
     } else {
       assert.equal(result.status, 0, cwd);
-      assert.match(log, /Model checking completed\. No error has been found/);
-      const summary = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+      assert.match(log, completed);
+      const summary = log.match(drained);
       assert(summary, cwd);
       console.log(label, name, summary[0]);
     }

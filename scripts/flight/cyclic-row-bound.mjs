@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
+import { runEverystate, completed } from '../check-report.mjs';
 import { checkBranchingRows, checkCyclicRows } from '../../harness/flight-wire-cycle.mjs';
 import { checkMulticycleRows } from '../../harness/flight-wire-multicycle.mjs';
 import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
@@ -117,7 +117,7 @@ function checkShape(module, setting, faultNames, witness) {
     writeFileSync(tla, model);
     const checks = property ? config.replace(/^INVARIANTS .*$/m, 'INVARIANT ' + property) : config;
     writeFileSync(join(dir, module + '.cfg'), checks);
-    const result = spawnSync(checker, ['-workers', '1', tla], { encoding: 'utf8', timeout: 30_000 });
+    const result = runEverystate(checker, tla, { workers: 1, timeout: 30_000 });
     assert.ifError(result.error);
     const log = (result.stdout ?? '') + (result.stderr ?? '');
     assert.equal(result.status, property ? 12 : 0, log);
@@ -125,7 +125,7 @@ function checkShape(module, setting, faultNames, witness) {
       assert(log.includes('Invariant ' + property + ' is violated'), log);
       console.log(label + ': ' + property + ' violation');
     } else {
-      assert.match(log, /Model checking completed\. No error has been found/);
+      assert.match(log, completed);
       console.log(label + ': ' + log.match(/\d+ distinct states found, 0 states left on queue/)[0]);
     }
   }

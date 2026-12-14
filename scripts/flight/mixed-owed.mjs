@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { runEverystate, drained, writeCheckLog, checkVersion } from '../check-report.mjs';
 import mutants from '../../tree/l4/flight-wire/mixed-owed.mutants.mjs';
 
 const [reports, checker] = process.argv.slice(2);
 assert(reports && checker, 'usage: pnpm flight mixed-owed -- <new report dir> <native-everystate> [main|alt]');
 const bin = resolve(checker);
-assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
+checkVersion(bin, { timeout: 3000 });
 const model = 'FlightMixedOwed.tla';
 const source = readFileSync(new URL('../../tree/l4/flight-wire/' + model, import.meta.url), 'utf8');
 mkdirSync(reports);
@@ -31,13 +31,13 @@ for (const [label, repeatable, main] of cases.filter(([label]) =>
     writeFileSync(resolve(cwd, 'check.cfg'),
       `CONSTANT Main = ${main}\nCONSTANT Repeatable = ${repeatable}\nCHECK_DEADLOCK FALSE\nSPECIFICATION ${spec}\n${check}\n`);
     assert(deadline > Date.now(), 'checker batch timed out');
-    const result = spawnSync(bin, ['-workers', '4', '-config', 'check.cfg', model],
-      { cwd, encoding: 'utf8', timeout: deadline - Date.now(), killSignal: 'SIGKILL' });
-    const log = (result.stdout ?? '') + (result.stderr ?? '');
-    writeFileSync(resolve(cwd, 'check.log'), log);
+    const result = runEverystate(bin, model, {
+      workers: 4, config: 'check.cfg', cwd, timeout: deadline - Date.now(), killSignal: 'SIGKILL',
+    });
+    const log = writeCheckLog(cwd, result);
     if (name === 'safety' || name === 'fair') {
       assert.equal(result.status, 0, cwd);
-      const summary = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+      const summary = log.match(drained);
       assert(summary && log.includes('Model checking completed. No error has been found'), cwd);
       console.log(label, name, summary[0]);
     } else {

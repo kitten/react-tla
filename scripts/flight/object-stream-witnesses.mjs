@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { offlineEverystate, runEverystate } from '../check-report.mjs';
 
 const [out, mode] = process.argv.slice(2);
 assert(out, 'usage: pnpm flight object-stream-witnesses -- <new report directory> [--ready-models]');
@@ -32,8 +32,7 @@ for (const [label, condition] of witnesses) {
   const file = join(dir, name + '.tla');
   writeFileSync(file, source.replace(/^=+$/m, end => 'Witness == ~(' + condition + ')\n' + end));
   writeFileSync(join(dir, name + '.cfg'), 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT Witness\n');
-  const result = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline',
-    'exec', 'everystate', '-workers', '1', file], { encoding: 'utf8', timeout: 10_000 });
+  const result = runEverystate(offlineEverystate, file, { workers: 1, timeout: 10_000 });
   const log = result.stdout + result.stderr;
   writeFileSync(join(dir, 'check.log'), log);
   assert.ifError(result.error);

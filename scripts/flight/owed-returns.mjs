@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runEverystate, drained, checkVersion, assertListedViolation } from '../check-report.mjs';
 import completionMutants from '../../tree/l4/flight-wire/owed-return-completion.mutants.mjs';
 import owedMutants from '../../tree/l4/flight-wire/surplus-owed.mutants.mjs';
 import textYieldMutants from '../../tree/l4/flight-wire/text-yield-return-bound.mutants.mjs';
@@ -18,7 +18,7 @@ const wordOnly = args[0] === '--record-yield-word';
 const [out, checker = native] = direct || wordOnly ? args.slice(1) : args;
 assert(out, 'usage: pnpm flight owed-returns -- [--text-yields|--text-yield-word|--record-yield-word] <new report dir> [native-everystate]');
 const bin = resolve(checker);
-assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8' }).stdout, /^everystate 0\.4\.7 /);
+checkVersion(bin);
 const reports = resolve(out);
 mkdirSync(reports);
 const deadline = Date.now() + 8 * 60_000;
@@ -39,14 +39,15 @@ function run(dir, model, cfg, expected, edit) {
   const remaining = deadline - Date.now();
   assert(remaining > 0, 'check batch deadline elapsed');
   const workers = direct && !cfg.startsWith('SPECIFICATION OFairSpec') ? 'auto' : '4';
-  const result = spawnSync(bin, ['-workers', workers, '-coverage', '1', '-config', 'check.cfg', model + '.tla'],
-    { cwd: path, encoding: 'utf8', timeout: Math.min(120_000, remaining), killSignal: 'SIGKILL' });
+  const result = runEverystate(bin, model + '.tla', {
+    workers, coverage: true, config: 'check.cfg', cwd: path,
+    timeout: Math.min(120_000, remaining), killSignal: 'SIGKILL',
+  });
   const log = result.stdout + result.stderr;
   writeFileSync(join(path, 'check.log'), log);
-  const summary = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+  const summary = log.match(drained);
   if (expected) {
-    const failure = log.match(/^Error: (?:Invariant|Temporal propert(?:y|ies)) (.+) (?:is|was|were) violated\./m);
-    assert([12, 13].includes(result.status) && failure?.[1].split(/,? and |, /).includes(expected), path);
+    assertListedViolation(result.status, log, expected, path);
   } else {
     assert(result.status === 0 && summary && log.includes('Model checking completed. No error has been found'),
       path);

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runEverystate } from '../check-report.mjs';
 
 const [checker, workers = '1'] = process.argv.slice(2);
 assert(checker, 'usage: pnpm flight mixed-site-pairs-tla -- <everystate> [workers]');
@@ -15,7 +15,7 @@ const scratch = mkdtempSync(join(tmpdir(), 'flight-mixed-site-pair-controls-'));
 function check(cfg) {
   const file = join(scratch, 'site-pair.cfg');
   writeFileSync(file, cfg);
-  const run = spawnSync(bin, ['-workers', workers, '-config', file, model], { encoding: 'utf8' });
+  const run = runEverystate(bin, model, { workers, config: file });
   assert.ifError(run.error);
   if (run.signal) assert.fail(`checker terminated by ${run.signal}`);
   return { status: run.status, output: run.stdout + run.stderr };

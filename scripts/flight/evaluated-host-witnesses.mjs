@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { offlineEverystate, runEverystate } from '../check-report.mjs';
 
 const module = 'FlightEvaluatedHost';
 const source = readFileSync(new URL('../../tree/l4/flight-wire/' + module + '.tla', import.meta.url), 'utf8');
@@ -19,8 +19,7 @@ try {
     ['eof-before-commit', 'eof /\\ model # NoValue /\\ dom = NoValue'],
   ]) {
     writeFileSync(file, source.replace(/^====$/m, () => 'Witness == ~(' + state + ')\n===='));
-    const result = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline',
-      'exec', 'everystate', '-workers', '1', file], { encoding: 'utf8', timeout: 15_000 });
+    const result = runEverystate(offlineEverystate, file, { workers: 1, timeout: 15_000 });
     assert.ifError(result.error);
     const log = (result.stdout ?? '') + (result.stderr ?? '');
     assert.equal(result.status, 12, log);

@@ -7,20 +7,39 @@ import { join } from 'node:path';
 // command. They don't load the suite's engine or module discovery settings.
 export const offlineEverystate = ['pnpm', '--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate'];
 
-export function runEverystate(command, file, { workers, coverage, config, ...options }) {
-  const [bin, ...args] = Array.isArray(command) ? command : [command];
-  args.push('-workers', String(workers));
-  if (coverage) args.push('-coverage', '1');
-  if (config) args.push('-config', config);
-  args.push(file);
-  return spawnSync(bin, args, { encoding: 'utf8', ...options });
+export function checkVersion(bin, options) {
+  const result = spawnSync(bin, ['-h'], { encoding: 'utf8', ...options });
+  assert.match(result.stdout, /^everystate 0\.4\.7 /);
 }
 
-export function saveCheckLog(dir, result) {
+export function everystateArgs(file, { workers, coverage, config }) {
+  const args = ['-workers', String(workers)];
+  if (coverage) args.push('-coverage', '1');
+  if (config) args.push('-config', config);
+  return [...args, file];
+}
+
+export function runEverystate(command, file, { workers, coverage, config, ...options }) {
+  const [bin, ...prefix] = Array.isArray(command) ? command : [command];
+  const args = everystateArgs(file, { workers, coverage, config });
+  return spawnSync(bin, [...prefix, ...args], { encoding: 'utf8', ...options });
+}
+
+export function writeCheckLog(dir, result) {
   const log = (result.stdout ?? '') + (result.stderr ?? '');
   writeFileSync(join(dir, 'check.log'), log);
+  return log;
+}
+
+export function checkedLog(dir, result) {
+  const log = writeCheckLog(dir, result);
   assert.ifError(result.error);
   return log;
+}
+
+export function assertListedViolation(status, log, expected, dir) {
+  const match = log.match(/^Error: (?:Invariant|Temporal propert(?:y|ies)) (.+) (?:is|was|were) violated\./m);
+  assert([12, 13].includes(status) && match?.[1].split(/,? and |, /).includes(expected), dir);
 }
 
 export const drained = /^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m;
@@ -41,7 +60,7 @@ export function stageProfile(dir, name, source, config, helpers = {}) {
 export function reportProfile(dir, result, label, status, property, {
   temporal, kinds, actions = [], rejection = label + ' reached ' + property + ' violation',
 } = {}) {
-  const log = saveCheckLog(dir, result);
+  const log = checkedLog(dir, result);
   assert.match(log, /everystate 0\.4\.7/);
   assert.equal(result.status, status, dir);
   if (property) {
@@ -55,8 +74,6 @@ export function reportProfile(dir, result, label, status, property, {
   }
 }
 
-// Fault and witness profiles share a config shape, but only the iterable
-// checks require an anchored Error line and a completion message.
 export function stageBound(dir, name, source, fault, property, witness, invariants) {
   const checks = property ? [(property === 'Completes' ? 'PROPERTY ' : 'INVARIANT ') + property]
     : ['INVARIANTS ' + invariants, 'PROPERTY Completes'];
@@ -64,20 +81,13 @@ export function stageBound(dir, name, source, fault, property, witness, invarian
     ['CHECK_DEADLOCK FALSE', 'SPECIFICATION Spec', 'CONSTANT Fault = "' + fault + '"', ...checks, ''].join('\n'));
 }
 
-function boundLog(dir, result, property) {
-  const log = saveCheckLog(dir, result);
+export function checkBound(dir, result, property, { initial, rejection, iterable = false }) {
+  const log = checkedLog(dir, result);
   assert.match(log, /everystate 0\.4\.7/);
   assert.equal(result.status, property ? property === 'Completes' ? 13 : 12 : 0, log);
-  return log;
-}
-
-const boundError = property => property === 'Completes'
-  ? 'Temporal property ' + property + ' was violated' : 'Invariant ' + property + ' is violated';
-
-export function checkBound(dir, result, property, { initial, rejection, iterable = false }) {
-  const log = boundLog(dir, result, property);
   if (property) {
-    const message = boundError(property);
+    const message = property === 'Completes'
+      ? 'Temporal property ' + property + ' was violated' : 'Invariant ' + property + ' is violated';
     if (iterable) assert.match(log, new RegExp('^Error: ' + message, 'm'));
     else assert(log.includes(message), log);
     console.log(rejection);
@@ -89,6 +99,7 @@ export function checkBound(dir, result, property, { initial, rejection, iterable
   }
 }
 
+// Verdicts and progress lines for scripts/check.mjs.
 const lastMatch = (output, pattern) => [...output.matchAll(pattern)].at(-1);
 const number = (text) => Number(text.replaceAll(',', ''));
 

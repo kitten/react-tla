@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { drained, completed, namedViolation, everystateArgs } from '../check-report.mjs';
 import mutants from '../../tree/l4/flight-wire/iterator-callbacks.mutants.mjs';
 import returnMutants from '../../tree/l4/flight-wire/return-callbacks.mutants.mjs';
 import textYieldMutants from '../../tree/l4/flight-wire/text-yield-return-callbacks.mutants.mjs';
@@ -58,18 +59,17 @@ function run(label, profile, focus, { live = false, property, edit } = {}) {
   if (property) cfg = cfg.replace(/^(INVARIANTS|PROPERTY) .*$/m, (line, section) =>
     (section === 'INVARIANTS' ? 'INVARIANT' : section) + ' ' + property);
   writeFileSync(join(cwd, model + '.cfg'), cfg);
-  const result = invoke(['-workers', '4', '-coverage', '1', model], cwd);
+  const result = invoke(everystateArgs(model, { workers: 4, coverage: true }), cwd);
   const log = result.stdout + result.stderr;
   writeFileSync(join(cwd, 'check.log'), log);
   if (property) {
     assert.equal(result.status, live ? 13 : 12, log);
-    assert.match(log, new RegExp('^Error: (Invariant|Temporal property) ' + property +
-      ' (is|was) violated', 'm'));
+    assert.match(log, namedViolation(property));
     console.log(label + ': detected ' + property);
   } else {
     assert.equal(result.status, 0, log);
-    assert.match(log, /Model checking completed\. No error has been found/);
-    const counts = log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m);
+    assert.match(log, completed);
+    const counts = log.match(drained);
     assert(counts, log);
     console.log(label + ': ' + counts[0]);
   }
