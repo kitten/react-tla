@@ -300,9 +300,9 @@ pnpm flight joint-production-source --mode production -- \
   "$s32_artifacts" "$s32_report/JointProductionWords.tla"
 cmp "$s32_report/JointProductionWords.tla" tree/l4/flight-wire/JointProductionWords.tla
 pnpm check --only FlightJointProduction --timings
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 The historical `f732f2ad70f3` replay regenerates the same table rows
 with an archived entry-point name in the generator comment. Use

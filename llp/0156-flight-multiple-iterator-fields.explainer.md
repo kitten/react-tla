@@ -6827,11 +6827,11 @@ safety and fair passes with the bound's reachability probes. These
 configurations disable deadlock checking. The temporal properties
 provide the stated progress checks. Use unused report paths.
 
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+
 ```sh
 checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
 mkdir -p reports
-pnpm check llp-refs
-pnpm check pairing
 pnpm check --only FlightMultiHandle --only FlightMultiHandle.alt \
   --only FlightMixedOwed --only FlightMixedOwed.alt \
   --only FlightMixedOwedMain --only FlightMixedOwedMain.alt \

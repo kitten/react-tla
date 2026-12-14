@@ -245,11 +245,10 @@ In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-halt-detachment
-pnpm check llp-refs
-pnpm check pairing
 ```
 
 Then run the current [`split-debug-halt`](0122-flight-split-debug-halt.explainer.md#verification-and-completion), [`split-late-debug`](0121-flight-split-late-debug.explainer.md#verification-and-completion), [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 In archive `2b953bfb` at React pin `f732f2ad70f3`, run the original
 abstract explorers and checks:

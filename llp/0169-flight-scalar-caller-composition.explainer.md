@@ -301,9 +301,9 @@ Run:
 
 ```sh
 pnpm check --only FlightScalarCallerCompose
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 The first command runs the module and its 12 mutants. B3 is checked
 in the configured local universe. B4 describes the open extension. B1 and C1–C6 are hand readings and

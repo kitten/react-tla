@@ -3000,11 +3000,11 @@ config and three main witnesses. The joint case separately checks safety
 and weakly fair completion, runs the two alternate witnesses and also
 exercises the single-shot profiles and controls. Use fresh report paths.
 
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+
 ```sh
 checker="$PWD/node_modules/everystate/native/$(node -p 'process.platform + "-" + process.arch')/everystate"
 reports=$(mktemp -d)
-pnpm check llp-refs
-pnpm check pairing
 pnpm check --only FlightRepeatableReaders --only FlightRepeatableReaders.alt
 pnpm flight repeatable-readers -- "$reports/readers"
 pnpm flight mixed-iterators -- "$reports/iterators" "$checker"

@@ -275,9 +275,9 @@ and the timer is unserviced.
 From a current commit archive with its locked dependencies, run the
 abstract checks with Everystate 0.4.7.
 
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+
 ```sh
-pnpm check llp-refs
-pnpm check pairing
 pnpm flight async-diagnostic -- "$report_dir"
 ```
 

@@ -335,9 +335,9 @@ Run:
 
 ```sh
 pnpm check --only FlightScalarSchedule --only FlightScalarSchedule.alt
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 B2–B8 and B10 are checked at the configured sizes. B9 is an open
 size reduction. B1 and B11 are hand readings. No coverage unit closes.

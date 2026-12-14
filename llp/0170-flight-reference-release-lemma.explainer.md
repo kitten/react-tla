@@ -276,9 +276,9 @@ pnpm check --only FlightRefRelease \
   --only ref-release-at-one --only ref-release-skips-last-slot \
   --only ref-release-empty-key-ignores-null-test \
   --only ref-release-no-empty-key-update
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 B3 is checked for the configured projection. B1 and P1–P5 supply
 source explanations and premises. B4 remains a proposed reduction. B5 stays open. No coverage unit closes.

@@ -184,9 +184,9 @@ Use the checkout's lockfile to install Everystate 0.4.7 and run
 ```sh
 pnpm check --only FlightRejectingXTwoCalls --only FlightRejectingXFraming \
   --only FlightRejectingXCallbacks --workers 1 --timings
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 The atomic-offer baseline is archived at `51249dcd`. With that
 archive's locked dependencies available, run its checker directly from

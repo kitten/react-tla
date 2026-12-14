@@ -207,9 +207,9 @@ FAIL. The model bounds and profiles are in the configs only (Q48).
 
 ## Verification and completion
 
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
+
 ```sh
-pnpm check llp-refs
-pnpm check pairing
 pnpm check --only FlightDevProdNoninterference --only FlightDevProdNoninterference.alt --only FlightDevProdNoninterferenceInduction
 ```
 

@@ -208,9 +208,9 @@ In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-writable
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 In archive `2d5290c5` at React pin `f732f2ad70f3`, run the original
 abstract explorers and checks:

@@ -153,6 +153,6 @@ reference and pairing scripts are `pnpm check:llp-refs` and
 
 ```sh
 pnpm check --only FlightRejectingXOwed --only FlightRejectingXOwed.alt --workers 1
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.

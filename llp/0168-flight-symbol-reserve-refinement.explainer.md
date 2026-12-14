@@ -221,9 +221,9 @@ pnpm check --only FlightSymbolReserveRefine \
   --only symbol-refine-hit-reserves-again --only symbol-refine-skips-pending-count \
   --only symbol-refine-row-uses-next-id --only symbol-refine-hit-returns-next-id \
   --only symbol-refine-abstract-rereserves-written-key
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 B3 with B4 is checked for the projection. B1 and P1–P5 are hand
 readings and premises. B5 stays open. No coverage unit closes.

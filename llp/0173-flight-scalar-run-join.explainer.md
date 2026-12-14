@@ -715,9 +715,9 @@ Run:
 ```sh
 pnpm check --only FlightScalarRunJoin
 pnpm check --only FlightScalarRunWake --only FlightScalarRunWake.alt
-pnpm check llp-refs
-pnpm check pairing
 ```
+
+Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
 The first command runs the F and G module and its 17 mutants. The
 second runs the H module at `NF = 2` and `NF = 4` and its 18 mutants.
