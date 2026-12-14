@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
+import {
+  compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash,
+} from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, session, variant] = process.argv.slice(2);
 assert(artifacts && out && process.env.NODE_ENV === 'production',

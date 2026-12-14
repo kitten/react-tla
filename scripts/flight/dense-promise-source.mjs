@@ -6,7 +6,9 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
+import {
+  compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, flightFileHash,
+} from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, captureMode] = process.argv.slice(2);
 assert(artifacts && reports && checker,

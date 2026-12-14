@@ -5,7 +5,9 @@ import { once } from 'node:events';
 import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { assertFlightStamps, harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries } from '../scripts/flight-node-artifacts.mjs';
+import {
+  assertFlightStamps, harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const [target, order] = process.argv.slice(2);
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';

@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { setImmediate as nextImmediate } from 'node:timers/promises';
 import { PassThrough } from 'node:stream';
-import { assertFlightStamps, flightNodePairHashes, harnessFlightRequire, loadHarnessPair } from '../scripts/flight-node-artifacts.mjs';
+import {
+  assertFlightStamps, flightNodePairHashes, harnessFlightRequire, loadHarnessPair,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

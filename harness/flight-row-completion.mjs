@@ -5,7 +5,9 @@ import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries } from '../scripts/flight-node-artifacts.mjs';
+import {
+  harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action, order] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

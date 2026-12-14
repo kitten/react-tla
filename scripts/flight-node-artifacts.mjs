@@ -12,8 +12,11 @@ export const sha256 = data => createHash('sha256').update(data).digest('hex');
 export const flightFileHash = file => sha256(readFileSync(file));
 export const readFlightPin = () => readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
 
-export function assertFlightStamps(pin, files) {
-  for (const file of files) assert.equal(readFileSync(file, 'utf8').trim(), pin);
+export function assertFlightStamps(pin, files, directory) {
+  for (const file of files) {
+    const path = directory === undefined ? file : join(directory, file);
+    assert.equal(readFileSync(path, 'utf8').trim(), pin);
+  }
 }
 
 export function harnessFlightRequire(target, caller, pinEntry = new URL(
@@ -133,7 +136,7 @@ export function openPinnedFlightNode(artifacts, {
   gitTimeout,
 } = {}) {
   const pin = readFlightPin();
-  assertFlightStamps(pin, stamps.map(stamp => join(artifacts, stamp)));
+  assertFlightStamps(pin, stamps, artifacts);
   assertFlightHead(pin, source, gitTimeout);
   return { pin, load: createRequire(resolve(source, 'build/node_modules/react/package.json')) };
 }
@@ -208,7 +211,7 @@ export function loadFlightNodeArtifacts(target, artifactCheckout) {
     : realpathSync(join(checkout, 'node_modules/.pnpm'));
   if (target === 'pin') {
     assertFlightHead(pin, source);
-    assertFlightStamps(pin, ['built.sha', 'flight.sha'].map(stamp => join(checkout, '.react', stamp)));
+    assertFlightStamps(pin, ['built.sha', 'flight.sha'], join(checkout, '.react'));
   }
   const load = createRequire(target === 'pin'
     ? join(bundleRoot, 'resolver.cjs')
