@@ -92,7 +92,7 @@ in the first case and on the transition path in the second. Both release
 modes produce the same host publications. The old matcher omitted these
 grey-box commits. `TraceUpdateQueue` now records each observed root
 commit, with the host value unchanged when there is no publication.
-The `NeverAccepted` witness checks the complete match.
+`NeverAccepted` witnesses the complete match.
 
 ## R-005
 
@@ -104,9 +104,8 @@ publish empty then `2`; both pinned probes show `[2,2,true,"2"]`.
 The original matcher expected fixture label `2` to be the second setter
 call even though it is the first. `eager-before-first-render` omits the
 cancellation. All four builds publish empty, `2`, `21`; the adjustment
-labeled `1` is invoked after the setter labeled `2`. The matcher now
-assigns model IDs in observed setter-call order. The `NeverAccepted`
-witness checks the complete match.
+labeled `1` is invoked after the setter labeled `2`. The matcher assigns model IDs in observed setter-call order.
+`NeverAccepted` witnesses the complete match.
 
 ## R-006
 
@@ -356,7 +355,7 @@ fails the same-root replay.
 ## R-036
 
 Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
 
 On the experimental pin in development and production, queue a
 gesture on r1 and drain, then queue default or continuous work on r1
@@ -398,7 +397,7 @@ bypasses the scheduler's suspended-commit guard leaves a task and fails
 ## R-038
 
 Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
 
 On the experimental pin, development and production with both hosts, queue
 a gesture on r1 and discrete work on r2, then drain. A later discrete update
@@ -416,9 +415,9 @@ that suppresses this restart fails
 ## R-039
 
 Root schedule, 2026-12-03. REACT-BUG on the experimental pin only. Ruled
-under Q4 by the Plan 3 coordinator. Affected rule and check are LLP 0013
-B7 and `HostSchedule.NeverAccepted`. The expected suspension boundary
-is COMMENTED. The scheduler replay and callback observations are OBSERVED.
+under Q4 by the Plan 3 coordinator. LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
+The expected suspension boundary is COMMENTED. The scheduler replay
+and callback observations are OBSERVED.
 
 In one event, schedule gesture, default and transition updates on r1.
 After the microtask drain, the gesture commit is suspended,
@@ -523,7 +522,7 @@ tracked task. The forward contract models the observed behavior. A
 ## R-040
 
 Root schedule, 2026-12-03. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-Affected rule and check are LLP 0013 B7 and `HostSchedule.NeverAccepted`.
+LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
 
 The former model treated a null root callback as proof that there was
 no remaining scheduler task and could not represent either R-039 or a
@@ -1682,13 +1681,11 @@ for the injective-renaming predicate alone.
 Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
 operators in the [property table](plan-12-bound-table.tsv) for the finite
 words supplied by their [replay runners](plan-12-bound-audit.md#trace-profiles).
-The template configuration fixes the model settings, and each runner
-supplies the observed words or steps. Acceptance checks that those
-observations admit a model path. A deliberately false end condition
-can serve as a reachability oracle, so its expected violation in that
-runner establishes a witness, not an invariant. Expected negative
-controls and the existing strict report allowances retain their
-respective verdicts. No cutoff is claimed for longer words, unseen host
+The template configuration fixes model settings. Each runner supplies
+observed words or steps, and acceptance establishes a model path for
+them. A deliberately false end condition's expected violation witnesses
+reachability only. Expected negative controls and the existing strict
+report allowances retain their respective verdicts. No cutoff is claimed for longer words, unseen host
 schedules or other inputs.
 
 ## R-130
@@ -2278,38 +2275,33 @@ for the cross-checks and broader-check follow-up.
 
 ## Pairing review rulings
 
-The P1–P11 pairing reports and the proof limits surfaced in their LLP
-edits are assessed here at repo commit
-`361399f5e431bc7790d75fc1aec8342e40932244` and the current
-[React pin](../../react.sha). Historical checks retain their recorded
-React revisions and profiles. The [LLP index](../llp-index.md) locates
-numbered documents. The [bound table](plan-12-bound-table.tsv) and
-[R-127–R-129](#r-127) identify the configured properties,
-fixtures and exact checked bounds.
+These P1–P11 dispositions assess the pairing reports and their LLP
+proof limits at repo commit `361399f5e431bc7790d75fc1aec8342e40932244`
+and the current [React pin](../../react.sha). Historical checks retain
+their revisions and profiles. The [LLP index](../llp-index.md) locates
+the documents. The [bound table](plan-12-bound-table.tsv) and
+[R-127–R-129](#r-127) locate the properties, fixtures and exact bounds.
 
-- **Existing ruling** applies a decision already in force to the
-  stated behavior and retains its scope.
-- **Open limit** records a missing proof or observation at the named
-  boundary. The associated model or replay keeps its finite credit.
-- **Mismatch** identifies a disagreement supported by evidence and
-  names its Q4 classification and any correction.
-- **Deferred change** records an acceptance or scope proposal for a
-  separate decision and the evidence needed to justify it.
+- **Existing ruling** applies a decision within its existing scope.
+- **Open limit** identifies a missing proof or observation while retaining
+  finite credit for the associated model or replay.
+- **Mismatch** records an evidenced disagreement, its Q4 classification
+  and any correction.
+- **Deferred change** gives an acceptance or scope proposal and the
+  evidence needed for a separate decision.
 
-For library state safety, check caller premises, action enablement and
-publication at the stated bounds. For React bug detection, compare a
-pinned observation against its contract and use
-[Q4](../decisions.md) to classify a disagreement. Edge cases retain
-their exact build, host, program and witness conditions. Rewrite
-equivalence needs matching admitted inputs, mapped observations and
-service in both implementations. A library verification needs a
-stepwise correspondence for its own calls and state, with a justified
-bound or an explicit checked-bound ruling under Q60 and Q69.
+Check library state safety against caller premises, action enablement
+and publication at the stated bounds. For React bug detection, compare
+pinned observations with the contract and classify disagreements under
+[Q4](../decisions.md). Edge cases retain their exact build, host, program
+and witness conditions. Rewrite equivalence needs matching admitted
+inputs, mapped observations and service in both implementations. Library
+verification needs a stepwise correspondence for its calls and state
+and a justified bound or explicit checked-bound ruling under Q60 and Q69.
 
-The record groups related cases when they have the same disposition.
-Later references to an inherited obligation retain its earlier
-disposition. A source-only argument, an injected negative control, and
-a pinned React observation carry different kinds of evidence.
+Rows group related cases with the same disposition. Inherited obligations retain
+their earlier disposition. Source arguments, injected controls and
+pinned observations provide distinct evidence.
 
 - [P1 core and host contracts](#p1--core-and-host-contracts)
 - [P2–P4 Flight wire, transport, producers and service](#p2p4--flight-wire-transport-producers-and-service)
