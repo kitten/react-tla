@@ -26,12 +26,13 @@ B8 refines the flush to the hint and regular loops with pairs at
 bounded sizes.
 
 The result has two parts. The decoded observation, including the
-iterator observation of LLP 0126 B4, is the observation of the base
-input in the proposed correspondence. The configured checks are in R-109. The client hint dispatches are a
-second, certified observation: the proposed dispatch correspondence compares them with the
-certified hint list of LLP 0142 B2, each once, in order. The proposed priority correspondence puts hints before stream start
-under the accepting-writable or LLP 0142 byte premises. R-109 records
-the checked configurations. The broader Q62 transfer remains open.
+iterator observation of LLP 0126 B4, is the base input's observation
+in the proposed correspondence. The second, certified observation
+would match client hint dispatches to LLP 0142 B2’s list, once each
+in order. The proposed priority correspondence puts hints before
+stream start under the
+accepting-writable or LLP 0142 byte premises. R-109 records the
+checked configurations. The broader Q62 transfer remains open.
 
 ## Behaviour
 

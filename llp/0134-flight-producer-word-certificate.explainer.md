@@ -25,9 +25,9 @@ a candidate reservation bound across interleaved family walks. The
 rank cases explain a proposed grant from retained answers, including
 symbol definitions that arrive after the first reader. B9
 separates what this LLP explains from what it takes from the family
-LLPs and from what it assumes. An abstract model checks the rules
-with witnesses, premise controls and fault controls. The checked result is limited to the configured profiles described
-under Model. The broader Q62 correspondence remains open.
+LLPs and from what it assumes. The abstract model checks the rules with
+witnesses, premise and fault controls. Credit stays within those profiles
+in Model, and the broader Q62 correspondence remains open.
 
 ## Behaviour
 

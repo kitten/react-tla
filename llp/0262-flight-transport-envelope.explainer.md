@@ -145,8 +145,8 @@ remains open.
 Run `pnpm flight transport-envelope -- <new-report-directory>`
 with Everystate 0.4.7. The envelope is one ordinary slot, two stream units and one
 terminal. `Serviced` checks reachable states and post-end service
-under weak fairness for demand, grant, application and service.
-Transport receipt and end have no fairness premise. The paired
+under B3's weak fairness for demand, grant, application and service.
+The paired
 `Pair` profile checks safety over two independently scheduled runs of
 the same word and program, which is one to three reads or a loop
 through the first terminal.

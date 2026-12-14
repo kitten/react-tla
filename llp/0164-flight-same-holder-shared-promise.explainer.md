@@ -30,20 +30,10 @@ case. It uses LLP 0107 B1 only to state the observation (B7).
 
 This LLP describes, at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 a narrow class `MRQ`: a successful exact native Promise of the trees
-of `MRF` at several nested slots of one holder. B1 fixes the class. B2
-gives the server walk: one task and one value reaction at the first
-visit, and the same `$@` reference at each later visit. B3 gives the
-ledger flag: a buffered dirty-reference set on the unit of the holder.
-B4 gives tokens, IDs, debt, order and framing. B5 describes the proposed decode correspondence across admitted cuts.
-B6 outlines the delivery obligation per registration. B7 specifies
-the comparison of completed observations. B8 keeps
-reachability and liveness apart. B9 gives the limits. B10 adds the
-leaves of LLP 0159 B20–B26 (`MRQD`). B11 admits a shared Promise with
-its first home in the root row and other positions in the rows of
-other Promises (`MRQX`). B12 puts the shared Promises of B1 and B11
-in one input with the leaves of B10 (`MRQXD`). B13 admits later
-positions of a root-first shared Promise in lists under a first-home
-guard (`MRQXDE`).
+of `MRF` at several nested slots of one holder. B1–B9 give the class, walk, ledger, framing, client correspondence
+and limits. B10 adds the leaf families of LLP 0159 B20–B26 (`MRQD`).
+B11–B13 give the distinct root-first, combined and first-home list
+cases (`MRQX`, `MRQXD` and `MRQXDE`).
 [LLP 0159](0159-flight-blob-root-fields.explainer.md) B36 puts
 `MRQXD` in one input with the shared records, arrays, Maps and Sets
 and the leaves of its `MRAMXD` (`MRAMQXD`).

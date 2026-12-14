@@ -6,13 +6,10 @@
 
 ## Intent and status
 
-Source correspondence explains the proposed behavior. Checked credit is
-limited to the cited model configurations and rulings. Broader claims
-remain open under Q67–Q69.
-
-The source explanation describes the proposed ordinary end-to-end
-correspondence. The cited model properties and rulings define the checked
-credit. Every-size claims beyond those bounds remain open under Q67–Q69.
+Source correspondence explains the proposed ordinary end-to-end behavior.
+Checked credit is limited to the cited model properties, configurations
+and rulings. Broader claims, including every-size claims, remain open
+under Q67–Q69.
 
 The proposed production correspondence concerns arbitrary finite roots and fixed successful outcomes admitted by [LLP 0107](0107-flight-ordinary-certificate.explainer.md) in its ordinary main-only resource profile at `f732f2ad70f3334c7631b4cf7da413b0471521ea`. It would compare completed ordinary observations across legal completing schedules and separately match them to the authored graph projection. Both comparisons concern decoded data. B5 describes the proposed development transfer for the same authored instance, with opaque reference renaming. General source correspondence remains open.
 
