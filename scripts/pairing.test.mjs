@@ -1,7 +1,9 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
 import { readConfig } from './specs.mjs';
 
@@ -63,4 +65,32 @@ test('reads plural configuration sections, uppercase properties and trailing dir
       properties: new Map([['TYPE_OK', 'INVARIANT'], ['Live', 'PROPERTY']]),
       rest: ['SPECIFICATION Spec', 'CHECK_DEADLOCK FALSE'],
     });
+});
+
+test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {
+  const lookup = await proofLookup();
+  const store = lookup('0329#b1');
+  expect(store).toEqual(lookup('SelectorStore#FreshSelection'));
+  expect(store).toEqual(lookup('tree/l5/library-contracts/SelectorStore.tla#FreshSelection'));
+  expect(store.join('\n')).toMatch(/R-163[\s\S]+SelectorStore\.alt\.cfg[\s\S]+SelectorStore\.cfg[\s\S]+Mutant/);
+  expect(lookup('tree/l0/root-schedule/ScheduleBoundary.tla#SyncBlocksStart'))
+    .toEqual(lookup('ScheduleBoundary#SyncBlocksStart'));
+  const queue = lookup('UpdateQueue#screenMatchesReference').join('\n');
+  expect(queue).toMatch(/0010#b1[\s\S]+0010#b2[\s\S]+plan-12-bound-evidence[\s\S]+plan-14c-bound-evidence/);
+  expect(lookup('0162#b1')).toContain('Prose-only: no configured property');
+  expect(lookup('FlightEntryTransportLive#NoPressureHandoffWithUnreadPrefix').join('\n'))
+    .toMatch(/Unbound[\s\S]+Manual.*handoff.cfg[\s\S]+expected-violation NoPressureHandoffWithUnreadPrefix exit 12/);
+  expect(lookup('DevToolsHookTrace#Replay').join('\n')).toContain('Trace template');
+  expect(lookup('action-result').join('\n')).toContain('Historical script  llp/0300-');
+  expect(lookup('warning-replay')).toContain('Unbound: no direct LLP recipe');
+  for (const key of ['0329#b0', 'SelectorStore#Fresh', 'action-result-extra']) expect(lookup(key)).toBeUndefined();
+});
+
+test('explain accepts one exact key and rejects unknown keys and extra options', () => {
+  const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
+  expect(run('pin-refresh')).toMatchObject({ status: 0, stdout: expect.stringContaining('llp/0327-'), stderr: '' });
+  expect(run('unknown')).toMatchObject({ status: 1, stdout: '', stderr: 'Unknown proof: unknown\n' });
+  for (const args of [[], ['0329#b1', '--list']]) {
+    expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
+  }
 });
