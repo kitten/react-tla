@@ -27,55 +27,19 @@ The historical source argument describes a narrow class: a fresh
 unshared benign public Blob held directly by a
 root field, and one that is the whole result of an unshared native
 Promise held directly by a root field, beside the iterator fields of
-the mixed root. B2 traces the server work. B3 separates the dependency
-that a job fixes in advance from the actual publish order. B4 shows the
-isolation. B5 gives tokens, IDs, pending units, close, pressure and
-framing. B6 gives client routing, rank composition and the late root
-grant. B7 gives outcomes and identity, B8 service and B9 the ledger
-flag bridge. B10 lists open cases and B11 separates argument, family
-lemmas and premises. B12 admits Blob leaves at the end of fresh nested
-record and dense array paths below a root field or a Promise result.
-B13 admits Blob values of a fresh Map and Blob members of a fresh Set
-held directly by a root field. B14 admits such collections at the end
-of fresh record and dense array paths below a root field or below the
-result of a fresh Promise held directly by a root field, and states
-the shared root readiness. B15 gives one slot and release lemma for
-the admitted uses of `createBlob`, `createMap` and `createSet`, at
-ordinary slots and at the empty key of a model root. B16 restricts the
-synchronous outline frame to its admitted sites. B17 admits such a
-collection as the whole result of an unshared native Promise held
-directly by a root field. B18 lists the obligations for further
-nesting. B19 explains the proposed structural extension to successful finite
-fresh trees of records, dense arrays, Blobs, Maps
-with scalar keys, Sets and exact native Promises at any depth, with
-short scalar leaves and empty containers. B20 adds long-text leaves at
-every position of those trees, Map keys and whole Promise results
-included. B21 adds `undefined` at the same positions, with the R-087
-deletion at plain-record fields only. B22 adds the special numbers
-negative zero, `NaN` and the infinities at the value positions of those
-trees. B23 adds `NaN` and the infinities as Map keys and Set members.
-Negative zero is never a key or a member of a native Map or Set. B24
-adds BigInt values at the value positions, and B25 adds BigInt Map
-keys and Set members. B26 adds fresh valid Dates at value positions.
-B27 compares invalid Date slots under the stated host premise, and
-B28 compares shared valid Dates by slot value.
-B29 admits a record or array at several positions of the trees of B19
-when all of its positions have one holder. B30 admits one with its
-first home in the root row and its other positions in Promise rows.
-B31 admits a Map or Set at several positions of one holder when its
-list is ready at its marker. B32 admits a Map or Set with a ready list,
-its first home in the root row and its other positions in the rows of
-distinct Promises. B33 admits the leaves of B20–B26 in the shared
-records and arrays of B29. B34 admits the shared nodes of B29–B32
-together in one input, with several positions of a cross-holder node
-or collection in the root row and in one Promise row. B35 admits
-the leaves of B20–B26 in the shared nodes of B34. Outside this LLP,
-[LLP 0164](0164-flight-same-holder-shared-promise.explainer.md)
-admits an exact native Promise of the trees of B19 at several nested
-slots of one holder (`MRQ`), under the premises of B1, B12–B15, B17
-and B19. Its argument is separate from B29–B35. B36 puts the shared
-Promises of its B12 in one input with the shared nodes and the leaves
-of B35 (`MRAMQXD`).
+the mixed root.
+
+- B2–B11 trace isolation, row order, allocation, readiness and service,
+  including the ledger flag bridge and its premises.
+- B12–B19 extend the source argument to nested Blob paths, collections
+  and recursive fresh trees. B15 gives the slot and release lemma.
+- B20–B28 add long text, `undefined`, special numbers, BigInts and Dates,
+  with R-087 deletion limited to plain-record fields.
+- B29–B36 give the distinct shared-node, collection and Promise cases.
+  The same-holder Promise `MRQ` argument in
+  [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) is
+  separate from B29–B35 and is used in B36.
+- B37–B39 give the bounded controller, callback and framing checks.
 
 This is a source explanation of a proposed extension to arbitrary finite number of such
 fields, iterator fields, readers, items, Blob leaves, long texts,
@@ -6927,11 +6891,10 @@ properties in their passing profiles.
 | B38 | Six callback traces. Two edited traces are rejected. |
 | B39 | Three words per profile, 12,492 landmark edges, six all-landmarks runs and 12 conforming projected traces. |
 
-Replay can detect a React defect that changes an asserted observation
-on the sampled words and paths. Conformance uses projected events,
-including inferred writer, availability and controller steps. Exhaustive
-exploration covers the abstract transitions and cuts. Concrete React
-execution covers the sampled words and replay paths.
+Exhaustion covers abstract transitions and cuts. Concrete replay covers
+sampled words and paths and can detect React defects that change asserted
+observations. Conformance projects events including inferred writer,
+availability and controller steps.
 
 ### Historical reproduction
 
