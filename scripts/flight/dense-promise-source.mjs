@@ -1,15 +1,12 @@
 // LLP 0188 B1. Observe the pinned server and replay its actual bytes to the pinned reader.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFunction } from 'node:vm';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, captureMode] = process.argv.slice(2);
 assert(artifacts && reports && checker,
@@ -27,10 +24,7 @@ function record(trace, action, fields, params) {
   trace.push({ action, params, state: fields && { s: { ...fields, '...': 0 } } });
 }
 
-function bundlePath(role) {
-  const entry = load.resolve('react-server-dom-webpack/' + role + '.node');
-  return join(entry, '..', 'cjs', 'react-server-dom-webpack-' + role + '.node.production.js');
-}
+const bundlePath = role => flightNodeBundlePath(load, role);
 
 function loadProbedServer(observe) {
   const filename = bundlePath('server');
@@ -54,10 +48,7 @@ function loadProbedServer(observe) {
     '} finally {\n      observe("flush", request);\n      (request.flushScheduled = !1),');
   insert('request.destination.end(),\n      (request.destination = null)));',
     'observe("close", request),\n      $&');
-  const mod = { exports: {} };
-  compileFunction(source, ['exports', 'require', 'module', 'observe'], { filename })(
-    mod.exports, createRequire(filename), mod, observe);
-  return mod.exports;
+  return compileFlightNodeProbe(filename, source, observe);
 }
 
 function watchProducer() {
@@ -318,7 +309,7 @@ if (captureMode) {
   }
   const hashes = {};
   for (const role of ['server', 'client']) {
-    hashes[role] = createHash('sha256').update(readFileSync(bundlePath(role))).digest('hex');
+    hashes[role] = sha256(readFileSync(bundlePath(role)));
   }
   writeFileSync(resolve(reports, 'pin.json'), JSON.stringify({ pin, ...hashes }, null, 2) + '\n');
   let traces = 0;

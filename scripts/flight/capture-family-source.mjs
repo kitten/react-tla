@@ -1,15 +1,12 @@
 // LLP 0192 B1 and LLP 0193 B1. The production capture runs in a react-server subprocess.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFunction } from 'node:vm';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, checker, child, layout, write, schedule, instrument] = process.argv.slice(2);
 assert(artifacts && out && checker && process.env.NODE_ENV === 'production',
@@ -17,8 +14,7 @@ assert(artifacts && out && checker && process.env.NODE_ENV === 'production',
 const here = fileURLToPath(import.meta.url);
 const { pin, load } = openPinnedFlightNode(artifacts, { gitTimeout: 3000 });
 const entry = role => 'react-server-dom-webpack/' + role + '.node';
-const bundle = role => join(dirname(load.resolve(entry(role))), 'cjs',
-  'react-server-dom-webpack-' + role + '.node.production.js');
+const bundle = role => flightNodeBundlePath(load, role);
 const pear = '$🍐';
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const step = (action, fields, params) => ({
@@ -65,10 +61,7 @@ function probed(role, edits, observe) {
     assert.equal(js.split(anchor).length, 2, 'non-unique probe anchor: ' + anchor);
     js = js.replace(anchor, () => replacement);
   }
-  const mod = { exports: {} };
-  compileFunction(js, ['exports','require','module','observe'], { filename })(
-    mod.exports, createRequire(filename), mod, observe);
-  return mod.exports;
+  return compileFlightNodeProbe(filename, js, observe);
 }
 
 const pressurePadding = 400;
@@ -373,7 +366,7 @@ async function checkPressure() {
   assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
   mkdirSync(reports);
   const hashes = Object.fromEntries(['server','client'].map(role => [role,
-    createHash('sha256').update(readFileSync(bundle(role))).digest('hex')]));
+    sha256(readFileSync(bundle(role)))]));
   writeFileSync(join(reports, 'pin.json'), JSON.stringify({ pin, node: process.version, ...hashes }, null, 2) + '\n');
   const deadline = performance.now() + 120_000;
   function budget() {
@@ -482,7 +475,7 @@ if (child === 'pressure') {
   }
   assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
   const hashes = Object.fromEntries(['server','client'].map(role => [role,
-    createHash('sha256').update(readFileSync(bundle(role))).digest('hex')]));
+    sha256(readFileSync(bundle(role)))]));
   writeFileSync(join(out, 'pin.json'), JSON.stringify({ pin, ...hashes }, null, 2) + '\n');
   function conform(label, trace, expected, rejectedAction) {
     const file = resolve(out, label + '.jsonl');

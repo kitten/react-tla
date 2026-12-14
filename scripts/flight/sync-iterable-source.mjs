@@ -1,36 +1,18 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { compileFunction } from 'node:vm';
 import { boundProfiles } from '../flight-sync-iterable-bound.mjs';
 import { leaves, profiles } from '../flight-sync-iterable-profiles.mjs';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [arg, mode] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight sync-iterable-source --mode production -- <pinned .react directory> [--row-bound]');
 assert.equal(process.env.NODE_ENV, 'production');
 const { load } = openPinnedFlightNode(resolve(arg));
-const bundle = (pkg, name) => join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
-function serverBundle(file, imports = {}) {
-  const require = createRequire(file);
-  const module = { exports: {} };
-  compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
-    { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-    module, file, dirname(file));
-  return module.exports;
-}
-const pkg = 'react-server-dom-webpack';
-const serverFile = bundle(pkg, pkg + '-server.node');
-const clientFile = bundle(pkg, pkg + '-client.node');
-const react = serverBundle(bundle('react', 'react.react-server'));
-const reactDOM = serverBundle(bundle('react-dom', 'react-dom.react-server'), { react });
-const { renderToPipeableStream } = serverBundle(serverFile, { react, 'react-dom': reactDOM });
-const { createFromNodeStream } = load(pkg + '/client.node');
-const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
+const { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, manifest } =
+  loadProductionFlightBundles(load);
 const stream = () => {
   const input = new PassThrough();
   return [input, finished(input, { signal: AbortSignal.timeout(3000) })];
@@ -165,6 +147,6 @@ for (const profile of suite) {
   }
 }
 for (const file of [serverFile, clientFile]) {
-  console.log(file.split('/').at(-1), createHash('sha256').update(readFileSync(file)).digest('hex'));
+  console.log(file.split('/').at(-1), sha256(readFileSync(file)));
 }
 console.log(suite.length + ' fixed authors, ' + replays + ' decoded replays');

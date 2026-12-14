@@ -1,23 +1,19 @@
 // Positive public-API source evidence for the B13 pressure bound.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFunction } from 'node:vm';
-import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, session, variant] = process.argv.slice(2);
 assert(artifacts && out && process.env.NODE_ENV === 'production',
   'pnpm flight capture-pressure-source --mode production -- <.react> <new-report-dir>');
 const { pin, load } = openPinnedFlightNode(artifacts);
 const entry = role => 'react-server-dom-webpack/' + role + '.node';
-const bundle = role => join(dirname(load.resolve(entry(role))), 'cjs',
-  'react-server-dom-webpack-' + role + '.node.production.js');
+const bundle = role => flightNodeBundlePath(load, role);
 const probe = (role, edits, observe) => {
   const filename = bundle(role);
   let js = readFileSync(filename, 'utf8');
@@ -25,10 +21,7 @@ const probe = (role, edits, observe) => {
     assert.equal(js.split(anchor).length, 2, anchor);
     js = js.replace(anchor, () => replacement);
   }
-  const mod = {exports:{}};
-  compileFunction(js, ['exports','require','module','observe'], {filename})(
-    mod.exports, createRequire(filename), mod, observe);
-  return mod.exports;
+  return compileFlightNodeProbe(filename, js, observe);
 };
 const turn = () => new Promise(done => setImmediate(done));
 const pear = '$🍐';
@@ -502,6 +495,6 @@ if (session) {
     console.log(name,JSON.stringify(summary[name]));
   }
   const hashes = Object.fromEntries(['server','client'].map(role =>
-    [role,createHash('sha256').update(readFileSync(bundle(role))).digest('hex')]));
+    [role,sha256(readFileSync(bundle(role)))]));
   writeFileSync(join(out,'summary.json'),JSON.stringify({pin,node:process.version,hashes,summary},null,2)+'\n');
 }
