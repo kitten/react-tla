@@ -174,7 +174,7 @@ including the Q71 decision on pushing completed work, see
 
 ## Repository references
 
-This table records the 2026-12-01 seed, including Fabric's status at the time.
+The React pin and Fabric status in this table come from the 2026-12-01 seed.
 See [react.sha](../react.sha) for the current React pin.
 
 | Repository | Pinned | Role |
