@@ -4675,8 +4675,7 @@ values, field presence, order and alias partition modulo renaming of
 IDs, and correspondence with the authored tree.
 
 **Proposed transfer.** The open B2–B9 extension for `MRA` targets the
-B19 observation and the alias partition above in both ledger profiles.
-This source argument supplies no general Q62 credit and adds no ruling.
+B19 observation and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
 
 **First missing obligations.**
 
@@ -4918,9 +4917,8 @@ first home, which is the result slot of LLP 0107 B1 with its payload
 identity. This is the alias partition of LLP 0107 B3, with no new
 observation.
 
-**Proposed completed agreement.** The B7 extension for `MRAX` would
-compare completed schedules over job orders, batches, read orders,
-flush cuts, byte partitions and call interleavings. It needs the same values, presence, order and alias partition,
+**Proposed completed agreement.** The B7 extension for `MRAX` would compare
+the same schedule dimensions as B29 and needs the same values, presence, order and alias partition,
 modulo renaming of IDs.
 
 **Reachability and liveness obligations.**
@@ -4936,8 +4934,7 @@ modulo renaming of IDs.
   own Blob and list waits.
 
 **Proposed transfer.** The open B2–B9 extension for `MRAX` targets the
-observation of B19 and the alias partition above in both ledger profiles. This source argument supplies
-no general Q62 credit and adds no ruling.
+observation of B19 and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
 
 **First missing obligations.**
 
@@ -5108,9 +5105,8 @@ of its list in order (B13). The proposed comparison requires agreement with the 
 partition at each position of the new work. This is the alias
 partition of LLP 0107 B3 and LLP 0117 B3, with no new observation.
 
-**Proposed completed agreement.** The B7 extension for `MRM` would
-compare completed schedules over job orders, batches, read orders,
-flush cuts, byte partitions and call interleavings. It needs the same values, presence, order and alias partition,
+**Proposed completed agreement.** The B7 extension for `MRM` would compare
+the same schedule dimensions as B29 and needs the same values, presence, order and alias partition,
 modulo renaming of IDs.
 
 **Reachability and liveness obligations.**
@@ -5126,8 +5122,7 @@ modulo renaming of IDs.
   its own Blob and list waits.
 
 **Proposed transfer.** The open B2–B9 extension for `MRM` targets the
-observation of B19 and the alias partition above in both ledger profiles. This source argument supplies
-no general Q62 credit and adds no ruling.
+observation of B19 and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
 
 **First missing obligations.**
 
@@ -5151,8 +5146,8 @@ no general Q62 credit and adds no ruling.
   LLP 0164 admits a same-holder shared Promise
   only in an input with no shared Map or Set (`MRQ`), so a Promise
   shared with `MRM` and a Promise shared across holders stay open.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRM`. The lift is deferred.
+- **Hints and Q61.** For `MRM`, LLP 0156 gives no hint inventory and
+  LLP 0162 leaves the final-tree lift open.
 
 No model run checks `MRM`.
 
@@ -5338,9 +5333,8 @@ which is the result slot of LLP 0107 B1 with its payload identity. The proposed 
 partition at each position, including Promise results. This is the alias partition of
 LLP 0107 B3 and LLP 0117 B3, with no new observation.
 
-**Proposed completed agreement.** The B7 extension for `MRMX` would
-compare completed schedules over job orders, batches, read orders,
-flush cuts, byte partitions and call interleavings. It needs the same values, presence, order and alias partition,
+**Proposed completed agreement.** The B7 extension for `MRMX` would compare
+the same schedule dimensions as B29 and needs the same values, presence, order and alias partition,
 modulo renaming of IDs.
 
 **Reachability and liveness obligations.**
@@ -5358,8 +5352,7 @@ modulo renaming of IDs.
   its own Blob and list waits.
 
 **Proposed transfer.** The open B2–B9 extension for `MRMX` targets the
-observation of B19 and the alias partition above in both ledger profiles. This source argument supplies
-no general Q62 credit and adds no ruling.
+observation of B19 and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
 
 **First missing obligations.**
 
@@ -5383,8 +5376,8 @@ no general Q62 credit and adds no ruling.
   inputs stay open. B34 admits the cross-holder nodes of B30 and the
   shared collections of B31 in one input with `MRMX`, and B35 adds the
   leaves of B20–B26.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRMX`. The lift is deferred.
+- **Hints and Q61.** For `MRMX`, LLP 0156 gives no hint inventory and
+  LLP 0162 leaves the final-tree lift open.
 
 No model run checks `MRMX`.
 
@@ -5524,16 +5517,14 @@ and B29 alias partition at each node position:
   from the node partition. It is not a Date identity observation, and
   this section adds none.
 
-**Proposed completed agreement.** The B7 extension for `MRAD` would
-compare completed schedules over job orders, batches, read orders,
-flush cuts, byte partitions and call interleavings. It needs the same values, presence, order, R-087 projection,
+**Proposed completed agreement.** The B7 extension for `MRAD` would compare
+the same schedule dimensions as B29 and needs the same values, presence, order, R-087 projection,
 Date kind and epoch at each slot, and alias partition, modulo renaming
 of IDs. DS of B26 is needed only for claims on
 producer bytes at a Date slot.
 
 **Proposed transfer.** The open B2–B9 extension for `MRAD` targets the
-observation of `MRD` and the alias partition above in both ledger profiles. This source argument supplies
-no general Q62 credit and adds no ruling.
+observation of `MRD` and the alias partition above in both ledger profiles. This gives no general Q62 credit or ruling.
 
 **First missing obligations.**
 
@@ -5544,8 +5535,8 @@ no general Q62 credit and adds no ruling.
 - **A renderer rule for a Date below `X`.** The renderer rule of the
   obligation in B28 is not given.
 - **Leaves in `MRAX`, `MRM` and `MRMX`.** Not composed here.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRAD`. The lift is deferred.
+- **Hints and Q61.** For `MRAD`, LLP 0156 gives no hint inventory and
+  LLP 0162 leaves the final-tree lift open.
 
 No model run checks `MRAD`.
 
@@ -5756,8 +5747,8 @@ this family remains open.
 - **Shared Blobs and Promises, the leaves of B20–B28, cycles, and
   hostile or malformed inputs.** Not in this section. B35 composes the
   leaves of B20–B26, and B36 the shared Promises of LLP 0164 B12.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRAMX`. The lift is deferred.
+- **Hints and Q61.** For `MRAMX`, LLP 0156 gives no hint inventory and
+  LLP 0162 leaves the final-tree lift open.
 
 No model run checks `MRAMX`.
 
@@ -5926,9 +5917,8 @@ Promise results:
   that node, in one decoded object. For a Date this is its one
   allocation. This is not a Date identity observation.
 
-**Proposed completed agreement.** The B7 extension for `MRAMXD` would
-compare completed schedules over job orders, batches, read orders,
-flush cuts, byte partitions and call interleavings. It needs the same values, presence, order, R-087 projection, Date kind and epoch at
+**Proposed completed agreement.** The B7 extension for `MRAMXD` would compare
+the same schedule dimensions as B29 and needs the same values, presence, order, R-087 projection, Date kind and epoch at
 each slot, keys and members in order, and alias partition, modulo the
 renaming of IDs.
 
@@ -5955,8 +5945,8 @@ The source cases supply no general Q62 credit and add no ruling.
   [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) B12
   with `MRAMXD` (`MRAMQXD`). Other shared Promises stay open.
 - **The cases outside B34.** As in B34.
-- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
-  lift of LLP 0162 is given for `MRAMXD`. The lift is deferred.
+- **Hints and Q61.** For `MRAMXD`, LLP 0156 gives no hint inventory and
+  LLP 0162 leaves the final-tree lift open.
 
 No model run checks `MRAMXD`.
 
@@ -6898,14 +6888,12 @@ counted failures.
 
 ### Current checkout
 
-Run from the repository root with lock-matched dependencies and
-Everystate 0.4.7. Set `s37_artifacts` to the absolute path of a `.react`
-directory built for the current `react.sha` with `pnpm build react`
-and `pnpm build flight`. Existing artifacts can be used when both
-`built.sha` and `flight.sha`, and the HEAD of `source`, match `react.sha`.
-The loader needs the built React, React DOM and webpack Node Flight
-packages in `source/build/node_modules`. B39 uses the project Flight
-client's row, stage and close probes.
+From the root, use lock-matched dependencies and Everystate 0.4.7.
+Set `s37_artifacts` to the absolute path of `.react` from `pnpm build react`
+and `pnpm build flight`. Reused artifacts must match `react.sha` in
+`built.sha`, `flight.sha` and source HEAD. The loader needs built React,
+React DOM and webpack Node Flight in `source/build/node_modules`. B39
+uses the project's Flight client row, stage and close probes.
 
 ```sh
 s37_reports=$(mktemp -d)
@@ -6925,38 +6913,33 @@ pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-sou
   --mode production -- "$s37_artifacts"
 ```
 
-The selectors run six profiles and 33 registered controls. All six
-disable deadlock reporting. B37 and B38 check progress only in their
-fair specifications and B39 checks prefix safety. An exclusion
-counterexample reaches its specified guard. A fault counterexample
-shows that the chosen property detects the seeded change.
-[R-128](../docs/support/rulings.md#r-128) credits the configured
-properties in their passing profiles.
+The selectors run six profiles and 33 controls with deadlock reporting
+off. B37 and B38 check progress only under their fair specs. B39 checks prefix
+safety. Exclusion failures witness reachable guards. Fault failures
+show detection of seeded changes. [R-128](../docs/support/rulings.md#r-128)
+credits the configured properties in their passing profiles.
 
-B37 runs 24 public replays and checks conformance of 12 fragmented
-traces. B38 checks six callback traces. B39 captures three production
-words per profile, checks 12,492 landmark edges and six all-landmarks
-runs, and conforms 12 projected traces. The source checks can detect a
-React defect that changes an asserted observation in those runs. B37's
-edited early-grant trace and B38's two edited traces exercise rejection
-by the checker. Conformance uses projected events, including inferred
-writer, availability and controller steps. Exhaustive exploration covers
-the abstract transitions and cuts. Concrete React execution covers the
-sampled words and replay paths.
+| Production replay | Samples and controls |
+| --- | --- |
+| B37 | 24 public runs, including conformance of 12 fragmented traces. The edited early-grant trace is rejected. |
+| B38 | Six callback traces. Two edited traces are rejected. |
+| B39 | Three words per profile, 12,492 landmark edges, six all-landmarks runs and 12 conforming projected traces. |
+
+Replay catches changed assertions on the sampled React words and paths.
+It projects writer, availability and controller steps. Exhaustion
+covers the abstract transitions and cuts.
 
 ### Historical reproduction
 
-Use `bfff9d49` for B37, `83e78e1c` for B38 and `9dd81ad6` for B39.
-These evidence trees contain the launchers. The revisions `5baac2a`,
-`7ad0398` and `a2369cc` in the evidence records identify task bases.
-Extract whole trees to keep the relative imports, model dependencies,
-build probes and `react.sha` together. Set `s37_historical_artifacts` to
-the absolute path of the stamped `.react` output for
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. If needed, build in the
-isolated historical tree with `pnpm build:react` followed by
-`pnpm build:flight`. The same stamp, checkout, bundle and probe checks
-apply. The example reuses the already installed root dependencies
-after matching each archive's lockfile.
+The launchers are at `bfff9d49` (B37), `83e78e1c` (B38) and `9dd81ad6`
+(B39). The evidence records' task bases are `5baac2a`, `7ad0398` and
+`a2369cc`. Extract whole trees for the relative imports, dependencies,
+probes and `react.sha`. Set `s37_historical_artifacts` to the absolute
+path of stamped `.react` output for
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. If needed, run
+`pnpm build:react` then `pnpm build:flight` in the isolated historical
+tree. Apply the same stamp, checkout, bundle and probe checks. Reuse
+installed dependencies only after checking each archive's lockfile.
 
 ```sh
 s37_archive=$(mktemp -d)
