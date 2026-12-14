@@ -1,6 +1,8 @@
 # Plan 9 round 3 schedule proof and evidence limits
 
-[Q62](../decisions.md) closes the landing decision, not INV-WIRE.
+[Q70](../decisions.md#q70-plan-9-landing) authorized the landing at the
+audited checked bounds. General all-orders coverage under Q62 remains open,
+as stated in [LLP 0090](../../llp/0090-flight.explainer.md).
 There is no qualified pass. Q61 and [R-088](rulings.md#r-088) are unchanged.
 
 ## Quantified coverage

@@ -155,6 +155,10 @@ every step.
 
 ## Standing rules
 
+This section records the 2026-12-01 seed. For current workspace guidance,
+including the Q71 decision on pushing completed work, see
+[Project setup](../llp/0001-project-setup.guide.md#workspace).
+
 - pnpm only in the react-tla repository (never npm or npx; `pnpm dlx`,
   `pnpm exec`); keep the default isolated linker; every package declares
   what it imports. The one exception: yarn 1 via corepack inside the React
@@ -169,6 +173,9 @@ every step.
   none happens without Phil's explicit go-ahead. Rulings are not a stop.
 
 ## Repository references
+
+This table records the 2026-12-01 seed, including Fabric's status at the time.
+See [react.sha](../react.sha) for the current React pin.
 
 | Repository | Pinned | Role |
 |---|---|---|

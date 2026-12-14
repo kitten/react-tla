@@ -52,7 +52,8 @@ and debug payloads remain outside the checked bound.
 
 ## Rulings
 
-R-157 records the release discrepancy and the checked profiles.
+[R-157](../docs/support/rulings.md#r-157) records the release discrepancy
+and the checked profiles.
 
 ## Verification and completion
 
