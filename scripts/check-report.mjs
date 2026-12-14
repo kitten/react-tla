@@ -28,9 +28,10 @@ export function mutantVerdict({ status, output }, property, section) {
   return { pass: false, expected: `nonzero exit and a violation of ${property}` };
 }
 
-// Runs every item and calls done(item, result, index) as each one finishes.
-// A task that throws yields { error } instead of stopping the other items.
+// Collect results in input order, or call done in completion order.
+// A reporting consumer receives task failures as { error } and keeps going.
 export async function pool(items, width, task, done) {
+  const results = done ? undefined : new Array(items.length);
   let cursor = 0;
   async function worker() {
     while (cursor < items.length) {
@@ -40,12 +41,15 @@ export async function pool(items, width, task, done) {
       try {
         result = await task(items[index], index);
       } catch (error) {
+        if (!done) throw error;
         result = { error };
       }
-      done(items[index], result, index);
+      if (done) done(items[index], result, index);
+      else results[index] = result;
     }
   }
   await Promise.all(Array.from({ length: Math.min(width, items.length) }, () => worker()));
+  return results;
 }
 
 export function detail(result) {
