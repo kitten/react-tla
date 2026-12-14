@@ -2995,7 +2995,7 @@ and the historical versions below.
 
 Use `pnpm install --frozen-lockfile`, lockfile Everystate 0.4.7 and fresh
 report paths. The focused selector runs both ordinary configs and ten
-mutants. The shell case adds manual zero and three main witnesses. The
+registered mutants. The shell case adds manual zero and three main witnesses. The
 joint case checks safety and weakly fair completion separately, with two
 alternate witnesses and the single-shot profiles and controls.
 
@@ -3085,22 +3085,26 @@ NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-li
 
 Use the [site-pair source replay at `9637fccc`](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 
-Omit the iterator-bound and owed source capture labels. Their replay
-parents supply them to their own `--conditions=react-server` children.
-For direct or single-adoption callbacks omit the selector. Use `--pair`
-for two adoptions. The owed model defaults to all four authored programs.
-The site-pair TLA launcher's optional second argument defaults to one
-worker. For B29 pass `alternate-callbacks` because the default is a
-different list program.
+Omit the optional capture label on the iterator-bound and owed source
+commands. Their parent paths perform the replay and spawn their own
+`--conditions=react-server` children with the capture label supplied
+internally. Omit the callbacks selector for direct and single-adoption
+runs. Pass `--pair` for the two-adoption runs. The owed model command
+checks all four authored programs when the profile filter is omitted.
+The site-pair TLA
+launcher defaults to one worker when its optional second argument is
+absent. The serviced script's omitted mode selects a different list
+program, so pass `alternate-callbacks` for B29.
 
 ### Evidence needed for a library theorem
 
-The library caller supplies the fixed no-argument program, successful
-allocation and service. B9 checks storage, selection, sharing and
-terminal and surplus tags at its bounds, with mutants for individual
-violations. Main and alt witness timing-dependent surplus identity. B23–B29 observe exact
-values, initialization, attachments and rendering at their stated sites
-and timings.
+The controller is library code. The caller supplies the fixed no-argument
+program, successful allocation and service premises. At the B9 bounds,
+safety checks expose defects in storage, selection, sharing and terminal
+and surplus tags. The mutants exercise individual violations. Main and
+alt witnesses show timing-dependent surplus identity. B23–B29 observe
+exact values, initialization, attachments and rendering at their stated
+sites and timings.
 
 Library verification and rewrite equivalence need a simulation from
 each allowed concrete step to a controller step or stutter. Preserve
@@ -3112,7 +3116,9 @@ each reader's cursor law. Prove initialization of pending cells and
 eventual service for each owed listener and native job under its own
 premise. The production and development lifts also need the writer and
 framing projection and each family's premises, including host-dependent
-Blob/Promise and Date observations.
+Blob/Promise and Date observations. The finite model and mutants provide
+regression evidence. Formal library verification and rewrite equivalence
+still require the simulation and service proofs.
 
 B13–B22 remain source-only proposals. The pinned native replays in
 B23–B29 concern their fixed production programs. This LLP adds no gate
