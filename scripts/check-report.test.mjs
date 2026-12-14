@@ -114,6 +114,89 @@ test('shell profiles retain the checker status and require the named violation',
   expect(run('FIFO', 0)).toEqual([1, null, '', '']);
 });
 
+test('one-worker profiles keep the metadir, exit policy and drain guard', () => {
+  const run = (code, expected, policy, message, negative = '') => withScratch('flight-one-', cwd => {
+    const result = spawnSync('sh', ['-ec', `
+      . "$1/model-engine.sh"
+      engine_tlc() { echo "$*" > args; echo "$message" >&2; return "$code"; }
+      engine_profile cut input.cfg Example "$2" 'Invariant FIFO is violated' "$3" "$4"
+    `, 'sh', here, expected, policy, negative], {
+      cwd, encoding: 'utf8', env: { ...process.env, REACT_TLA_ENGINE: 'everystate', code: String(code), message },
+    });
+    expect(read(cwd, 'args')).toBe('1 cut.states input.cfg Example\n');
+    expect(read(cwd, 'cut.log')).toBe(message + '\n');
+    if (policy) expect(read(cwd, 'cut.exit')).toBe(code + '\n');
+    else expect(readdirSync(cwd)).not.toContain('cut.exit');
+    return [result.status, result.stdout, result.stderr];
+  });
+  const complete = 'Model checking completed. No error has been found';
+  const violation = 'Invariant FIFO is violated';
+  expect(run(0, 'pass', '', complete)).toEqual([0, '', '']);
+  expect(run(0, 'pass', 'drained', complete)).toEqual([1, '', '']);
+  expect(run(0, 'pass', 'drained', pass)).toEqual([0, '', '']);
+  expect(run(9, 'FIFO', 'exit', violation)).toEqual([0, '', '']);
+  expect(run(9, 'FIFO', 'drained', violation, '12')).toEqual([1, '', '']);
+  expect(run(12, 'FIFO', 'drained', violation, '12')).toEqual([0, '', '']);
+  expect(run(12, 'FIFO', 'drained', 'Invariant Other is violated', '12')).toEqual([1, '', '']);
+});
+
+test('offline render cases check lock, banner and exit 12 before accepting a witness', () => {
+  const run = (name, lock, version, code) => withScratch('flight-render-', cwd => {
+    mkdirSync(join(cwd, 'node_modules/.bin'), { recursive: true });
+    writeFileSync(join(cwd, 'node_modules/.bin/everystate'), `#!/bin/sh
+      if [ "$1" = -h ]; then echo "everystate $version test"; exit; fi
+      echo 'Invariant ExcludeMixed is violated' >&2
+      exit "$code"
+    `, { mode: 0o755 });
+    writeFileSync(join(cwd, 'pnpm-lock.yaml'), lock);
+    const result = spawnSync('sh', ['-ec', `
+      flight_root=$1/..
+      . "$1/flight/model-check.sh"
+      flight_render_setup . report "$2"
+      flight_render_violation "$report" "$report/probe.log" ExcludeMixed -workers 1 Example
+    `, 'sh', here, name], { cwd, encoding: 'utf8', env: { ...process.env, version, code: String(code) } });
+    return [result.status, result.stdout.trim(), result.stderr.trim(), readdirSync(cwd).includes('report')];
+  });
+  const lock = read(here, '../pnpm-lock.yaml');
+  const warning = 'expected everystate 0.4.7';
+  expect(run('', 'different', '0.4.7', 12)).toEqual([1, expect.any(String), expect.any(String), false]);
+  expect(run('', lock, '0.4.6', 12)).toEqual([2, '', '', false]);
+  expect(run(warning, lock, '0.4.6', 12)).toEqual([2, '', warning, false]);
+  expect(run('', lock, '0.4.7', 1)).toEqual([1, '', '', true]);
+  expect(run('', lock, '0.4.7', 12)).toEqual([0, 'Invariant ExcludeMixed is violated', '', true]);
+});
+
+test('Flight config staging distinguishes plural properties from either spelling', () => {
+  withScratch('flight-config-', cwd => {
+    const input = 'SPECIFICATION Spec\nN = 1\nINVARIANTS A B\nPROPERTY X\nPROPERTIES X Y\n';
+    writeFileSync(join(cwd, 'base.cfg'), input);
+    const result = spawnSync('sh', ['-ec', `
+      . "$1"
+      flight_config PROPERTIES one base Fair 's/N = 1/N = 2/' 'INVARIANT C' 'PROPERTY Z'
+      flight_config PROPERT two base Fair 's/N = 1/N = 2/' 'INVARIANT C'
+    `, 'sh', join(here, 'flight/model-check.sh')], { cwd });
+    expect(result.status).toBe(0);
+    expect(read(cwd, 'base.cfg')).toBe(input);
+    expect(read(cwd, 'one.cfg')).toBe('SPECIFICATION Fair\nN = 2\nPROPERTY X\nINVARIANT C\nPROPERTY Z\n');
+    expect(read(cwd, 'two.cfg')).toBe('SPECIFICATION Fair\nN = 2\nINVARIANT C\n');
+  });
+});
+
+test('Flight coverage records the supplied workers, config and module in order', () => {
+  withScratch('flight-coverage-', cwd => {
+    const result = spawnSync('sh', ['-ec', `
+      . "$1/model-engine.sh"
+      . "$1/flight/model-check.sh"
+      checker() { echo "$*"; echo diagnostic >&2; return 9; }
+      engine_bin=checker
+      flight_record sample engine_coverage auto input.cfg Example.tla
+    `, 'sh', here], { cwd, env: { ...process.env, REACT_TLA_ENGINE: 'everystate' } });
+    expect(result.status).toBe(0);
+    expect(read(cwd, 'sample.exit')).toBe('9\n');
+    expect(read(cwd, 'sample.log')).toBe('-workers auto -coverage 1 -config input.cfg Example.tla\ndiagnostic\n');
+  });
+});
+
 function intercepted(script, args, result) {
   const program = `
     import child from 'node:child_process';
