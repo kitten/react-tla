@@ -2,6 +2,7 @@
 # Abstract accounting only. Does not load React or a transport harness.
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 . "$(dirname -- "$0")/../model-engine.sh"
 engine_jar_args "$@"
 set -- "$jar" "$engine_out"
@@ -15,18 +16,8 @@ cd "$2"
 engine_sha256 > tlc.sha256
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 1 "$label.states" "$label.cfg" FlightDevelopmentResources >"$label.log" 2>&1 || status=$?
-  echo "$status" >"$label.exit"
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-    rg -q '0 states left on queue' "$label.log"
-  else
-    test "$status" != 0
-    rg -q "Invariant $expected is violated" "$label.log"
-  fi
-  rg '(^Error:.*violated|states generated|No error has been found)' "$label.log"
+  flight_expect_profile "$1" "$1.cfg" FlightDevelopmentResources "$2" "Invariant $2 is violated" drained
+  flight_print_profile "$1"
 }
 
 mutant() {

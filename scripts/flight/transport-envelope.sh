@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 . "$(dirname -- "$0")/../model-engine.sh"
 engine_jar_args "$@"
 mkdir "$engine_out"
@@ -12,17 +13,9 @@ cp "$model.tla" "$reports/"
 cd "$reports"
 
 run() {
-  status=0
-  engine_tlc 1 "$1.states" "$2" "$module" >"$1.log" 2>&1 || status=$?
-  if [ "$3" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$1.log"
-  else
-    test "$status" != 0
-    rg -q "$3" "$1.log"
-  fi
+  flight_expect_profile "$1" "$2" "$module" "$3" "$3"
   printf '%s\n' "$1"
-  rg '(^Error:|states generated|No error has been found)' "$1.log"
+  flight_print_profile "$1" ^Error:
 }
 
 run envelope "$model.cfg" pass

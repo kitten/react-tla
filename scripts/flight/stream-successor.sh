@@ -2,29 +2,19 @@
 # Standalone Everystate runs, including the zero-cap profile.
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 . "$(dirname -- "$0")/../model-engine.sh"
 engine_jar_args "$@"
 mkdir "$engine_out"
 reports=$(cd "$engine_out" && pwd)
 root=$flight_root
 model=$root/tree/l4/flight-wire/FlightStreamSuccessor
-cp "$model.tla" "$(dirname "$model")/FlightRowReady.tla" "$reports/"
-cp "$model.cfg" "$reports/main.cfg"
-cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/tree/l4/flight-wire/manual-configs/FlightStreamSuccessor.zero.cfg" "$reports/zero.cfg"
+flight_stage_profiles "$model" "$reports" "$(dirname "$model")/FlightRowReady.tla"
 cd "$reports"
 
 run() {
-  label=$1 cfg=$2 expected=$3 status=0
-  engine_tlc 1 "$label.states" "$cfg" FlightStreamSuccessor.tla >"$label.log" 2>&1 || status=$?
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-  else
-    test "$status" != 0
-    rg -q "Invariant $expected is violated" "$label.log"
-  fi
-  rg '(^Error:.*violated|states generated|No error has been found)' "$label.log"
+  flight_expect_profile "$1" "$2" FlightStreamSuccessor.tla "$3" "Invariant $3 is violated"
+  flight_print_profile "$1"
 }
 
 run main main.cfg pass

@@ -2,6 +2,7 @@
 # Standalone TLC runs. No other Flight harness or model is loaded.
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 . "$(dirname -- "$0")/../model-engine.sh"
 engine_jar_args "$@"
 set -- "$jar" "$engine_out"
@@ -18,16 +19,8 @@ cp "$root/tree/l4/flight-wire/manual-configs/FlightWireConstructors.zero.cfg" "$
 cd "$reports"
 
 run() {
-  label=$1 cfg=$2 expected=$3 status=0
-  engine_tlc 1 "$label.states" "$cfg" FlightWireConstructors >"$label.log" 2>&1 || status=$?
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-  else
-    test "$status" != 0
-    rg -q "Invariant $expected is violated" "$label.log"
-  fi
-  rg '(^Error:.*violated|states generated|No error has been found)' "$label.log"
+  flight_expect_profile "$1" "$2" FlightWireConstructors "$3" "Invariant $3 is violated"
+  flight_print_profile "$1"
 }
 
 run main main.cfg pass

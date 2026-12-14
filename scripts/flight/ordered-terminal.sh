@@ -3,6 +3,7 @@
 # argument is used with REACT_TLA_ENGINE=legacy (scripts/model-engine.sh).
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 . "$(dirname -- "$0")/../model-engine.sh"
 engine_jar_args "$@"
 set -- "$jar" "$engine_out"
@@ -14,19 +15,8 @@ cp "$model.tla" "$reports/"
 cd "$reports"
 
 run() {
-  label=$1
-  cfg=$2
-  expected=$3
-  status=0
-  engine_tlc 1 "$label.states" "$cfg" FlightOrderedTerminal >"$label.log" 2>&1 || status=$?
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-  else
-    test "$status" != 0
-    rg -q "(Invariant|Action property) $expected is violated" "$label.log"
-  fi
-  rg '(^Error:.*violated|states generated|No error has been found)' "$label.log"
+  flight_expect_profile "$1" "$2" FlightOrderedTerminal "$3" "(Invariant|Action property) $3 is violated"
+  flight_print_profile "$1"
 }
 
 run main "$model.cfg" pass
