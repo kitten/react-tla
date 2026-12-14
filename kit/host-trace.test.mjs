@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import * as checker from '../scripts/checker.mjs';
+import * as model from '../scripts/model-check.mjs';
+import { checkScheduleScript } from '../tree/l0/root-schedule/host-trace.mjs';
 import { checkCommitTrace } from '../tree/l0/commit-phase/host-trace.mjs';
 import * as context from '../tree/l0/context/checks.mjs';
 import * as effects from '../tree/l0/effects/checks.mjs';
@@ -66,5 +68,23 @@ test('fixture drivers mount, drain only the scheduled hosts, and stop on a faile
       ...(['lanes', 'root-schedule', 'update-queue'].includes(leaf) ? [[{ op: 'drain' }, 'stepped']] : []),
       [fixture.steps[0], 'stepped'],
     ]);
+  }
+});
+
+test('an ill-typed commit is rejected while a schedule checker failure is fatal', async () => {
+  const check = vi.spyOn(model, 'check');
+  try {
+    check.mockResolvedValue({ status: 'invariant-violation', violation: { name: 'WellTyped' } });
+    expect(await checkCommitTrace(['bad-phase'])).toStrictEqual({ accepted: false });
+    const script = { steps: [{ op: 'update' }] };
+    await expect(checkScheduleScript(script, 'main')).rejects.toThrow('Schedule trace checker invariant-violation: WellTyped');
+    check.mockResolvedValue({ status: 'error', failure: { message: 'bad model' } });
+    await expect(checkScheduleScript(script, 'main')).rejects.toThrow('Schedule trace checker error: bad model');
+    for (const [{ config, workers }] of check.mock.calls) {
+      expect(config).toBe('INIT HostInit\nNEXT HostNext\nCHECK_DEADLOCK FALSE\nINVARIANTS WellTyped NeverAccepted\n');
+      expect(workers).toBe(1);
+    }
+  } finally {
+    check.mockRestore();
   }
 });

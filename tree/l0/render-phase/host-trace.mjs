@@ -1,16 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../scripts/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const renderModel = readFileSync(new URL('RenderPhase.tla', assets), 'utf8');
 const hostRender = readFileSync(new URL('HostRender.tla', assets), 'utf8');
-const hostConfig = [
-  'INIT HostInit',
-  'NEXT HostNext',
-  'CHECK_DEADLOCK FALSE',
-  'INVARIANTS WellTyped NeverAccepted',
-  '',
-].join('\n');
 const blank = {
   op: 'begin', flag: false, className: 'none', size: 1, phase: 'idle',
   level: '', input: '', logCount: 0, pending: false,
@@ -127,14 +121,11 @@ async function checkRenderViews(views) {
   ].join('\n');
   const result = await check({
     source: hostRender,
-    config: hostConfig,
+    config: hostTraceConfig,
     workers: 1,
     loadModule: (name) => ({ RenderPhase: renderModel, RenderObservation: observation })[name],
   });
-  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
-  if (!accepted && result.status !== 'success') {
-    throw new Error(`Render trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
-  }
+  const accepted = hostTraceAccepted(result, 'Render trace');
   if (accepted && script.outside) return { accepted: false, outside: true, outsideBound: script.outsideBound };
   if (accepted && script.unwindSuffix) return { accepted: false, unwindSuffix: true };
   return { accepted };

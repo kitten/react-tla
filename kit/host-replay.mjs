@@ -162,6 +162,20 @@ export function traceAccepted(result, { firstError = false } = {}) {
   throw new Error(firstError ? firstCheckerError(result.output) ?? result.output : result.output);
 }
 
+export const hostTraceConfig = [
+  'INIT HostInit',
+  'NEXT HostNext',
+  'CHECK_DEADLOCK FALSE',
+  'INVARIANTS WellTyped NeverAccepted',
+  '',
+].join('\n');
+
+export function hostTraceAccepted(result, label) {
+  if (result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted') return true;
+  if (result.status === 'success') return false;
+  throw new Error(`${label} checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
+}
+
 export function modelTraceAccepted(result) {
   if (result.status === 'success') return false;
   assert.equal(result.status, 'invariant-violation', JSON.stringify(result.failure));

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { hostTraceAccepted } from '../../../kit/host-replay.mjs';
 import { check } from '../../../scripts/model-check.mjs';
 import { fixtures } from './drive.mjs';
 
@@ -254,11 +255,7 @@ export async function checkTrace(steps) {
     workers: 1,
     loadModule: (name) => ({ Lanes: lanesModel, LaneObservation: observation })[name],
   });
-  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
-  if (!accepted && result.status !== 'success') {
-    throw new Error(`Lane trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
-  }
-  return { accepted };
+  return { accepted: hostTraceAccepted(result, 'Lane trace') };
 }
 
 export async function checkFixtures(list = fixtures) {

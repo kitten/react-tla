@@ -1,16 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../scripts/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const scheduleContract = readFileSync(new URL('RootScheduleContract.tla', assets), 'utf8');
 const hostSchedule = readFileSync(new URL('HostSchedule.tla', assets), 'utf8');
-const hostConfig = [
-  'INIT HostInit',
-  'NEXT HostNext',
-  'CHECK_DEADLOCK FALSE',
-  'INVARIANTS WellTyped NeverAccepted',
-  '',
-].join('\n');
 const blank = {
   op: 'update', root: 'r1', lane: 'none', outcome: 'same',
   pending: false, eagerBailout: false, resumed: false, rendered1: false, rendered2: false, saw: true,
@@ -285,13 +279,9 @@ export async function checkScheduleScript(script, source, model = hostSchedule, 
   ].join('\n');
   const result = await check({
     source: model,
-    config: hostConfig,
+    config: hostTraceConfig,
     workers: 1,
     loadModule: (name) => ({ RootScheduleContract: contract, ScheduleObservation: observation })[name],
   });
-  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
-  if (!accepted && result.status !== 'success') {
-    throw new Error(`Schedule trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
-  }
-  return { accepted };
+  return { accepted: hostTraceAccepted(result, 'Schedule trace') };
 }

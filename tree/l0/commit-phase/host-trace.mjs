@@ -1,16 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
 import { check } from '../../../scripts/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const commitModel = readFileSync(new URL('CommitPhase.tla', assets), 'utf8');
 const hostCommit = readFileSync(new URL('HostCommit.tla', assets), 'utf8');
-const hostConfig = [
-  'INIT HostInit',
-  'NEXT HostNext',
-  'CHECK_DEADLOCK FALSE',
-  'INVARIANTS WellTyped NeverAccepted',
-  '',
-].join('\n');
 
 export const commitOutsideBound = Object.freeze({ constant: 'MaxCommits', value: 2 });
 
@@ -52,15 +46,12 @@ async function checkCommitPhases(phases, endAt) {
   }
   const result = await check({
     source: hostCommit,
-    config: hostConfig,
+    config: hostTraceConfig,
     workers: 1,
     loadModule: (name) => ({ CommitPhase: commitModel, CommitObservation: observation(phases, endAt) })[name],
   });
-  const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
-  if (!accepted && result.status !== 'success' && result.violation?.name !== 'WellTyped') {
-    throw new Error(`Commit trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
-  }
-  return { accepted };
+  if (result.violation?.name === 'WellTyped') return { accepted: false };
+  return { accepted: hostTraceAccepted(result, 'Commit trace') };
 }
 
 const throughLayout = ['prepare', 'snapshot', 'mutation', 'reset', 'layout'];

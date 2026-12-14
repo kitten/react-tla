@@ -2,7 +2,9 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { check } from '../../../scripts/model-check.mjs';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
-import { completedModelCheck, reachedTraceAcceptance, tlaTraceValue as tla, withScratch } from '../../../kit/host-replay.mjs';
+import {
+  completedModelCheck, hostTraceAccepted, reachedTraceAcceptance, tlaTraceValue as tla, withScratch,
+} from '../../../kit/host-replay.mjs';
 
 const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
@@ -252,10 +254,7 @@ export function makeTraceChecker({
         loadModule: (name) => ({ UpdateQueue: model, UpdateQueueContract: contract, UpdateQueueRefinement: refinement,
           TraceTypes: schema, QueueObservation: observation })[name],
       });
-      const accepted = result.status === 'invariant-violation' && result.violation?.name === 'NeverAccepted';
-      if (!accepted && result.status !== 'success') {
-        throw new Error(`Trace checker ${result.status}: ${result.failure?.message ?? result.violation?.name}`);
-      }
+      const accepted = hostTraceAccepted(result, 'Trace');
       cache.set(signature, accepted);
       return { accepted, publications, observedCalculations: projected.observedCalculations };
     } catch (error) {
