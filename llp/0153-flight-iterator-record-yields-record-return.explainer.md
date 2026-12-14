@@ -26,24 +26,11 @@ is the return family of
 field) and [LLP 0149](0149-flight-iterator-record-long-fields.explainer.md)
 (`p ≥ 1` long fields), now after the record yields.
 
-The done reaction reserves `U = 2 + P` for the outline task and writes
-the dedupe entry of `r`. The field walk then reserves `U + 1, …, U + p`
-for the long fields. The job pushes the `p` return definition pairs,
-the writer row at `U` and `s:C`. B3 derives this from I(M + 1) of
-LLP 0151 B3. B4 derives the client side: the definition chunks, the
-writer chunk, the terminal cell in its early and late branches, and a
-new object that no item cell holds. B5 keeps the C submission, the
-server completion, the actual close and the client dispatch of `C`
-apart. B6 states a finite checked link from a block and flush model
-with a client to a certificate model. B7 gives demand, service and
-completion. B8 gives the empty predecessor, erasure and delay. B11
-checks a split consumer, whose calls and resolve handlers are separate
-steps, against a split certificate. B12 gives a prose induction for
-the safety invariants of the split certificate and checks one step from arbitrary invariant
-states at fixed profiles. B13 gives a prose induction for the mapping
-from the concrete split model. B14 argues for liveness of both split
-models under stated fairness and explains why full demand needs
-`Want = NItems + 1`.
+B3–B4 derive the return writer and client observation from
+LLP 0151 B3's state I(M + 1). B5–B8 address completion and dispatch,
+the finite block-to-certificate link, demand, service and hint delay.
+B11–B14 give the split-consumer check, its safety and mapping
+arguments, and liveness under the stated fairness and full demand.
 
 B9 distinguishes the prose induction over finite sizes from the
 recorded model-checking profiles. Q62 remains unmet.

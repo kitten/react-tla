@@ -45,20 +45,11 @@ owed-call service. B14 and B17 discuss demand through at least
 surplus. The every-size safety, refinement and liveness claims remain
 open. B18 rules the exact completed-program bounds.
 
-B1 fixes the families and the premises. B2 gives the index equations
-while the controller is open. B3 gives the terminal at `M + 1` and the
-close loop. B4 gives the fast path. B5 gives the outcome law. B6 gives
-object identity and role separation. B7 covers reentrant calls and
-listeners that are attached at any time. B8 gives delivery, only under
-the premises of [LLP 0141](0141-flight-observation-service.explainer.md)
-B8. B9 gives the observation equality and the limits. B10 gives the
-bounded model. B11 gives the producer compositions. B12 gives the text
-writer and the induction of the compositions. B13 gives the induction
-of the B10 laws. B14 gives the projection onto the split certificate.
-B15 gives the completion of an owed program on the compositions. B16
-carries B15 to the yield and plain-writer compositions. B17 gives the
-projection of the plain-writer composition onto the split certificate
-of LLP 0152.
+B1–B9 give the source argument, including delivery under the premises
+of [LLP 0141](0141-flight-observation-service.explainer.md) B8.
+B10–B13 give the controller, its producer compositions and their
+induction. B14–B17 give the candidate split projections and owed
+completion, with B17 using the split certificate of LLP 0152.
 
 Current model-checking credit is limited to the profiles identified
 in B18 and R-109. The general family correspondence remains open

@@ -18,22 +18,12 @@ beside a non-undefined return open. This LLP explains the proposed transfer for 
 [LLP 0145](0145-flight-iterator-scalar-return.explainer.md), at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
-The done reaction then reserves the next ID `U = 2 + P` for an outline
-task, queues the **writer row** of `r` at `U`, and queues `s:C` with a
-payload that refers to `U`. B3 derives this from the state I(M + 1) of
-LLP 0151 B3. B4 derives the client side: the writer chunk, the terminal
-cell in its early and late branches, and its value `r`. B5 separates
-four events at the end of the run: the C submission, the server
-completion, the actual close of the writable and the client dispatch
-of `C`. B6 states a finite checked link from a block and flush model
-with a client to a certificate model. B7 gives demand, service and
-completion. B8 gives the empty predecessor of the writer row, erasure
-and delay. B11 checks a split consumer, whose calls and resolve
-handlers are separate steps, against a split certificate, as LLP 0153
-B11 does for a record return. B12 gives a prose induction for the
-safety invariants of the split certificate. B13 gives a prose induction for the mapping from the
-concrete split model. B14 argues for liveness of both split models
-under stated fairness.
+B3–B4 derive the return writer and client observation from
+LLP 0151 B3's state I(M + 1). B5–B8 address completion and dispatch,
+the finite block-to-certificate link, demand, service and hint delay.
+B11–B14 give the split-consumer check and its safety, mapping and
+conditional liveness arguments. LLP 0153 B11 checks the record
+counterpart.
 
 B9 distinguishes the prose induction over finite sizes from the
 recorded model-checking profiles. Q62 remains unmet.

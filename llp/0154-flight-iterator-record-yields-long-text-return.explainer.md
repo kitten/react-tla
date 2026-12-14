@@ -21,17 +21,10 @@ of [LLP 0148](0148-flight-iterator-long-text-return.explainer.md): a
 primitive string of 1024 or more UTF-16 units, with the Unicode, length,
 representation, allocation, host and realm conditions of LLP 0148 B1.
 
-The done reaction reserves `U = 2 + P` for the outline task and writes
-no dedupe entry. The walk reserves `U + 1` for the text definition. The
-job pushes the text pair at `U + 1`, the writer row `U:"$…"`, which
-refers to `U + 1`, and `s:C` with `"$" + hex(U)`. B3 derives this from
-I(M + 1) of LLP 0151 B3. B4 derives the client side: the text chunk,
-the writer chunk and the terminal cell with the value `r`. B5 keeps the
-C submission, the server completion, the actual close and the client
-dispatch of `C` apart. B6 states a finite checked link from a block and
-flush model with a client to a certificate model. B7 gives demand,
-service and completion. B8 gives the empty predecessor, the hint
-projection and delay.
+B3–B4 derive the long-text definition, outline writer and client
+observation from LLP 0151 B3's state I(M + 1). B5–B8 give the
+completion and dispatch boundary, the finite block-to-certificate
+link, demand, service and hint delay.
 
 B9 distinguishes the prose induction over finite sizes from the
 recorded model-checking profiles. Q62 remains unmet.

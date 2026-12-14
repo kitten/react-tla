@@ -26,19 +26,10 @@ LLP 0150 B3 with the IDs moved by the long fields of the earlier
 records. The prose induction ranges over finite item and field counts under
 B1. B9 lists the recorded model-checking profiles.
 
-B1 fixes the family. B2 gives the base certificate, the composition
-with field `h` and the ledger flag bridge. B3 gives the producer
-certificate: monotonic IDs, debit, disjoint definition and owner
-roles. B4 gives the decoder certificate: per-cell freshness and
-identity and the listeners. B5 applies the block lemma to each block
-and adds FIFO across blocks, partial flushes and drains. B6 gives the
-local conditions for cuts. B7 gives the empty predecessor between
-blocks, erasure, delay and service. B8 gives demand and completion.
-B9 records the prose argument and the finite regressions. B10 lists the
-gaps. B11 states the finite checked link from the block and flush
-model to the certificate model, and its limits. B12 adds a bounded
-consumer and a concrete client to that link. B13 extends that consumer
-to the terminal ordinal `M + 1`.
+B1–B8 give the family, field `h` composition, producer and decoder
+correspondence, FIFO transport and demand. B9–B10 give the evidence
+and open cases. B11–B13 give the finite flush-to-certificate link
+and its concrete consumer through the terminal ordinal `M + 1`.
 
 This LLP advances Q62 coverage for this family only. The Q62 coverage
 requirement is still unmet. This LLP gives no qualified pass and no
