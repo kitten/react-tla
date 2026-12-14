@@ -1,34 +1,21 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import {fileURLToPath} from 'node:url';
 import {setTimeout} from 'node:timers/promises';
 import {check} from '../../../../scripts/model-check.mjs';
-import {observeTextSync, tlaHostValue as tla} from '../../../../kit/host-replay.mjs';
+import {
+  assertDOMStamps, domHostRequires, installHostDOM,
+  modelTraceAccepted, replayDOMVariants, tlaHostValue as tla,
+} from '../../../../kit/host-replay.mjs';
 
 const [source, mode] = process.argv.slice(2);
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
 if (!source) {
-  for (const build of ['main', 'release']) {
-    for (const variant of ['development', 'production']) {
-      process.stdout.write(observeTextSync(
-        fileURLToPath(import.meta.url), [build, variant], variant, 20000));
-    }
-  }
+  replayDOMVariants(import.meta.url);
 } else {
-  const published = createRequire(new URL('../../../../harness/package.json', import.meta.url));
-  const require = source === 'main'
-    ? createRequire(new URL('../../../../.react/source/build/node_modules/react/package.json', import.meta.url))
-    : published;
-  if (source === 'main') {
-    for (const stamp of ['built', 'dom']) {
-      assert.equal(read(`../../../../.react/${stamp}.sha`), read('../../../../react.sha'));
-    }
-  }
+  const {published, require} = domHostRequires(source);
+  if (source === 'main') assertDOMStamps();
   assert.equal(process.env.NODE_ENV, mode);
-  const {JSDOM} = published('jsdom');
-  const {window} = new JSDOM();
-  Object.assign(globalThis, {window, document: window.document});
+  const window = installHostDOM(published);
   const {createElement: h, Suspense, useLayoutEffect} = require('react');
   const {hydrateRoot} = require('react-dom/client');
   const {flushSync} = require('react-dom');
@@ -120,10 +107,7 @@ NeverAccepted == ~(cursor = ${operations.length} /\\ log = ${tla(log)})
     const result = await check({source: trace, config, loadModule: name =>
       ['DOMHydrationEvents', 'DOMHydrationEventContract'].includes(name) ? read(name + '.tla')
         : name === 'DOMHydration' ? read('../DOMHydration.tla') : undefined});
-    if (result.status === 'success') return false;
-    assert.equal(result.status, 'invariant-violation', JSON.stringify(result.failure));
-    assert.equal(result.violation.name, 'NeverAccepted');
-    return true;
+    return modelTraceAccepted(result);
   }
   const replay = await observe(['mouseover', 'mouseover']);
   const traces = [replay, await observe(['mouseover', 'mouseout']), await observe(['click', 'mousemove']),

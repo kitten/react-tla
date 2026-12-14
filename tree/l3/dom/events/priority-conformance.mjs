@@ -1,37 +1,27 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {setTimeout} from 'node:timers/promises';
 import {check} from '../../../../scripts/model-check.mjs';
-import {compileHostBundle, observeTextSync, tlaHostValue as tla} from '../../../../kit/host-replay.mjs';
+import {
+  assertDOMStamps, compileHostBundle, domHostRequires, installHostDOM,
+  modelTraceAccepted, replayDOMVariants, tlaHostValue as tla,
+} from '../../../../kit/host-replay.mjs';
 
 const [source, mode] = process.argv.slice(2);
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').trim();
 if (!source) {
-  for (const build of ['main', 'release']) {
-    for (const variant of ['development', 'production']) {
-      process.stdout.write(observeTextSync(
-        fileURLToPath(import.meta.url), [build, variant], variant, 20000));
-    }
-  }
+  replayDOMVariants(import.meta.url);
 } else {
-  const published = createRequire(new URL('../../../../harness/package.json', import.meta.url));
-  const require = source === 'main'
-    ? createRequire(new URL('../../../../.react/source/build/node_modules/react/package.json', import.meta.url))
-    : published;
+  const {published, require} = domHostRequires(source);
   assert.equal(process.env.NODE_ENV, mode);
-  const {JSDOM} = published('jsdom');
-  const {window} = new JSDOM('<main></main>');
-  Object.assign(globalThis, {window, document: window.document});
+  const window = installHostDOM(published, '<main></main>');
   const {createElement: h, useState} = require('react');
   const {flushSync} = require('react-dom');
   const lanes = [];
   let client;
   if (source === 'main') {
-    for (const stamp of ['built', 'dom']) {
-      assert.equal(read(`../../../../.react/${stamp}.sha`), read('../../../../react.sha'));
-    }
+    assertDOMStamps();
     globalThis.__rtlaObserveDOMEventLane = lane => lanes.push(lane);
     const filename = fileURLToPath(new URL(
       `../../../../.react/source/build/node_modules/react-dom/cjs/react-dom-client.${mode}.js`, import.meta.url));
@@ -103,10 +93,7 @@ NeverAccepted == cursor < 2
     const result = await check({source: trace, config, loadModule: name =>
       ['DOMEventPriority', 'DOMEventPriorityContract'].includes(name) ? read(name + '.tla')
         : name === 'LaneSelection' ? read('../../../l0/lanes/LaneSelection.tla') : undefined});
-    if (result.status === 'success') return false;
-    assert.equal(result.status, 'invariant-violation', JSON.stringify(result.failure));
-    assert.equal(result.violation.name, 'NeverAccepted');
-    return true;
+    return modelTraceAccepted(result);
   }
 
   for (const observation of observations) {

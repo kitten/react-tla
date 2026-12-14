@@ -1,25 +1,13 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
+import { assertDOMStamps, domHostRequires, installHostDOM } from '../../../../kit/host-replay.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert.ok(['main', 'release'].includes(source));
 assert.ok(['development', 'production'].includes(mode));
 assert.equal(process.env.NODE_ENV, mode);
-const rootURL = new URL('../../../../', import.meta.url);
-const published = createRequire(new URL('harness/package.json', rootURL));
-const require = source === 'main'
-  ? createRequire(new URL('.react/source/build/node_modules/react/package.json', rootURL))
-  : published;
-if (source === 'main') {
-  const pin = readFileSync(new URL('react.sha', rootURL), 'utf8').trim();
-  for (const stamp of ['built', 'dom']) {
-    assert.equal(readFileSync(new URL(`.react/${stamp}.sha`, rootURL), 'utf8').trim(), pin);
-  }
-}
-const {JSDOM} = published('jsdom');
-const {window} = new JSDOM('<main id="root"></main><aside id="portal"></aside>');
-Object.assign(globalThis, {window, document: window.document});
+const {published, require} = domHostRequires(source);
+if (source === 'main') assertDOMStamps({readPinOnce: true});
+const window = installHostDOM(published, '<main id="root"></main><aside id="portal"></aside>');
 const {createElement} = require('react');
 const {createPortal, flushSync} = require('react-dom');
 const {createRoot} = require('react-dom/client');

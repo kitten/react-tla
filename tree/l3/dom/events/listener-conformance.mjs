@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {check} from '../../../../scripts/model-check.mjs';
-import {observeTextSync, tlaHostValue as tla} from '../../../../kit/host-replay.mjs';
+import { modelTraceAccepted, observeTextSync, tlaHostValue as tla } from '../../../../kit/host-replay.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const config = read('DOMListeners.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION TraceSpec')
@@ -30,10 +30,7 @@ NeverAccepted == cursor < 4
 `;
   const result = await check({source, config, loadModule: name =>
     ['DOMListeners', 'DOMListenerContract'].includes(name) ? read(name + '.tla') : undefined});
-  if (result.status === 'success') return false;
-  assert.equal(result.status, 'invariant-violation', JSON.stringify(result.failure));
-  assert.equal(result.violation.name, 'NeverAccepted');
-  return true;
+  return modelTraceAccepted(result);
 }
 
 const [build, variant] = process.argv.slice(2);

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import Module from 'node:module';
+import Module, { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
@@ -23,6 +24,37 @@ export function observeTextSync(script, args, mode, timeout) {
   return execFileSync(process.execPath, [script, ...args], {
     env: { ...process.env, NODE_ENV: mode }, timeout, encoding: 'utf8',
   });
+}
+
+export function replayDOMVariants(url) {
+  for (const build of ['main', 'release']) {
+    for (const variant of ['development', 'production']) {
+      process.stdout.write(observeTextSync(fileURLToPath(url), [build, variant], variant, 20000));
+    }
+  }
+}
+
+export function domHostRequires(source) {
+  const published = createRequire(new URL('../harness/package.json', import.meta.url));
+  const require = source === 'main'
+    ? createRequire(new URL('../.react/source/build/node_modules/react/package.json', import.meta.url))
+    : published;
+  return { published, require };
+}
+
+export function assertDOMStamps({ readPinOnce = false } = {}) {
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8').trim();
+  const pin = readPinOnce ? read('../react.sha') : undefined;
+  for (const stamp of ['built', 'dom']) {
+    assert.equal(read(`../.react/${stamp}.sha`), pin ?? read('../react.sha'));
+  }
+}
+
+export function installHostDOM(published, ...args) {
+  const { JSDOM } = published('jsdom');
+  const { window } = new JSDOM(...args);
+  Object.assign(globalThis, { window, document: window.document });
+  return window;
 }
 
 // Compile without caching at the pinned filename so sibling imports resolve normally.
@@ -113,6 +145,13 @@ export function traceAccepted(result, { firstError = false } = {}) {
   if (result.status === 12 && reachedTraceAcceptance(result)) return true;
   if (completedModelCheck(result)) return false;
   throw new Error(firstError ? firstCheckerError(result.output) ?? result.output : result.output);
+}
+
+export function modelTraceAccepted(result) {
+  if (result.status === 'success') return false;
+  assert.equal(result.status, 'invariant-violation', JSON.stringify(result.failure));
+  assert.equal(result.violation.name, 'NeverAccepted');
+  return true;
 }
 
 export const tlaHostValue = x => Array.isArray(x) ? '<<' + x.map(tlaHostValue).join(', ') + '>>'
