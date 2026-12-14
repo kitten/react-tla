@@ -26,32 +26,12 @@ fields, each with any finite number of readers, beside at least one
 other admitted successful field. B2–B3 reuse the server results of
 LLP 0156 with the iterable in place of the generator. B4 derives the
 shared slot array and the per-reader cursors from the client source for
-every number of readers. B5 separates outcomes from identity. B6 gives
-service, B7 the completed agreement and B8 the ledger flag bridge. B9
-is a finite abstract model. B10 lists the open cases and B11 separates
-source arguments, imported lemmas and execution premises. B12 explains why the argument does not
-use the other field, and gives the corollary for one `X` as the only
-root field, with any finite number of readers, in both ledger
-profiles. B13 transfers the case of one `X` field with two readers
-beside one single-shot field to development builds. B14 extends that
-transfer to every finite positive number of readers of the `X` field,
-with one reader as a separate claim. B15 extends it to several `X`
-fields and single-shot fields in one development root. B16 adds `X`
-fields with no reader to those roots. B17 adds the root Blob fields,
-Dates and registry symbols of LLP 0156 B33 and B34 to the roots of B15
-and B16. B18 adds valid Dates to the item and return trees of the
-production subclass `MXO` of `MX` that underlies B15 and B16 (`MXT`),
-and to the roots of B15 and B16 (`MXFT`, `MXZT` and their `-P`
-classes). B19 adds those Dates to the roots of B17 (`MXSBT`, `MXSBQT`,
-`MXSDT` and their `-P` classes). B20 adds them in production to the
-ordinary part of `MX` (`MXET`) and to the root Blob fields of
-LLP 0159 B1 over that part (`MXRET`), with `k ≥ 2`. B21 gives separate
-claims for one `X` field beside a nonempty ordinary part of `MX`, with
-no root Blob field, with `r ≥ 1` readers (`MXE1T`) and with no reader
-(`MXE1T0`). B22 gives separate claims for one `X` field with the root
-Blob fields of LLP 0159 B1, over `MX` beside a nonempty ordinary part
-(`MXRE1T` and `MXRE1T0`) and over `MX1` of B12 (`MX1RT` and
-`MX1RT0`), each with `r ≥ 1` and with `r = 0` readers.
+every number of readers. B5 separates outcomes from identity. B6–B8 give service, completed agreement
+and the ledger flag bridge. B9 is the finite model and B10–B12 give open
+cases, proof premises and the single-`X` corollary in both ledger profiles.
+B13–B19 cover development roots, reader counts, Blobs and Dates, including
+the associated production subclass. B20–B22 cover production outcome
+Dates with the specified ordinary and Blob fields.
 
 B1–B22 explain proposed source transfers under the stated premises and
 representation bounds. B9 checks three abstract call programs. B23–B29
@@ -2959,12 +2939,7 @@ cases. The list is not complete.
 ## Invariants
 
 The B9 table gives each configured invariant and property guard.
-Storage safety covers the open and closed length and cursor laws at
-abstract dispatch boundaries. Ordinal safety covers retained and fast
-site selection, sharing and outcome tags. B23 adds terminal and surplus
-checks on both sides of latch for main and alt. R-105 leaves wider
-reader and writer correspondence open.
-
+R-105 leaves wider reader and writer correspondence open.
 
 ## Model
 
