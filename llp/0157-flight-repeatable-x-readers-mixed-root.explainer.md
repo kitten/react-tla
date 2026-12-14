@@ -860,7 +860,7 @@ items. No ID,
 debt unit or row depends on the readers. No new observation and no
 ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Other reader counts.** B13 claims only `r = 2`. B14 covers every
   finite `r ≥ 2` and, separately, `r = 1`. B16 covers `r = 0` in
@@ -1691,7 +1691,7 @@ symbol per key and one client Date per Date slot. No ID, debt unit,
 row, capture or debug entry depends on a reader count. No new
 observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **NL.** B17 does not show that a Node run reaches the null lookup of
   LLP 0156 B29 input item 8.
@@ -1920,7 +1920,7 @@ development premise.
    client metadata of B13 client item 8 is outside the observation,
    with no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Root enrichment.** B19 adds the Dates of this section to the roots
   of B17, in development only. B20 reads this section in production on
@@ -2123,7 +2123,7 @@ with no reader only the server Date steps apply. No ID, debt unit, row,
 capture or debug entry depends on a reader count or on an outcome
 Date. No new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Production.** B19 has no production class. B20 gives the
   production join on the ordinary part of `MX` and on the root Blob
@@ -2320,7 +2320,7 @@ server Date steps apply. No ID, pending unit, row or dependency
 depends on a reader count or on an outcome Date. No new outcome shape
 and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **One iterator field.** B20 retains the `k ≥ 2` premise of B18, and
   `MXET` and `MXRET` do not include `k = 1`. B21 gives the separate
@@ -2533,7 +2533,7 @@ The corresponding obligations concern only server Date steps for `MXE1T0` and co
 pending unit, row or dependency depends on `r` or on an outcome Date.
 No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Root Blob fields with one `X`.** Not in `MXE1T` or `MXE1T0`. B22
   gives the separate classes `MXRE1T`, `MXRE1T0`, `MX1RT` and
@@ -2756,7 +2756,7 @@ client item 8. For `MXRE1T0` and `MX1RT0`, the proposed transfer concerns only s
 or dependency depends on `r` or on an outcome Date. No new outcome
 shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **A root Blob field as the other admitted field of B1 item 2.** Not
   claimed. B22 reaches `MX1R` only through the base `MX1` of
@@ -2993,12 +2993,11 @@ and the historical versions below.
 
 ### Current checkout
 
-Install with `pnpm install --frozen-lockfile`. Use the lockfile's
-Everystate 0.4.7. The focused selector checks both ordinary configs
-and their ten registered mutants. The shell case adds the manual zero
-config and three main witnesses. The joint case separately checks safety
-and weakly fair completion, runs the two alternate witnesses and also
-exercises the single-shot profiles and controls. Use fresh report paths.
+Use `pnpm install --frozen-lockfile`, lockfile Everystate 0.4.7 and fresh
+report paths. The focused selector runs both ordinary configs and ten
+mutants. The shell case adds manual zero and three main witnesses. The
+joint case checks safety and weakly fair completion separately, with two
+alternate witnesses and the single-shot profiles and controls.
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
@@ -3036,10 +3035,8 @@ NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-li
 
 ### Historical pins
 
-For B2–B8 and B12–B22, inspect the committed source at
-`f732f2ad70f3334c7631b4cf7da413b0471521ea` with the cited line ranges.
-For example, with a matching React checkout, read the close and reader
-paths as follows.
+Read the cited lines for B2–B8 and B12–B22 in committed React source at
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. For example:
 
 ```sh
 git -C .react/source show 'f732f2ad70f3:packages/react-client/src/ReactFlightClient.js' \
@@ -3088,43 +3085,34 @@ NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-li
 
 Use the [site-pair source replay at `9637fccc`](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 
-Omit the optional capture label on the iterator-bound and owed source
-commands. Their parent paths perform the replay and spawn their own
-`--conditions=react-server` children with the capture label supplied
-internally. Omit the callbacks selector for direct and single-adoption
-runs. Pass `--pair` for the two-adoption runs. The owed model command
-checks all four authored programs when the profile filter is omitted.
-The site-pair TLA
-launcher defaults to one worker when its optional second argument is
-absent. The serviced script's omitted mode selects a different list
-program, so pass `alternate-callbacks` for B29.
+Omit the iterator-bound and owed source capture labels. Their replay
+parents supply them to their own `--conditions=react-server` children.
+For direct or single-adoption callbacks omit the selector. Use `--pair`
+for two adoptions. The owed model defaults to all four authored programs.
+The site-pair TLA launcher's optional second argument defaults to one
+worker. For B29 pass `alternate-callbacks` because the default is a
+different list program.
 
 ### Evidence needed for a library theorem
 
-The controller is library code whose caller supplies the fixed
-no-argument program, successful allocation and service premises.
-At the B9 bounds the checked safety conditions expose defects in
-storage, selection, sharing and terminal and surplus tags. The mutants
-exercise individual violations of those conditions. The main and alt
-witnesses demonstrate when surplus identity can change with timing.
-B23–B29 add source observations of exact values, initialization,
-attachments and rendering at their declared sites and timings.
+The library caller supplies the fixed no-argument program, successful
+allocation and service. B9 checks storage, selection, sharing and
+terminal and surplus tags at its bounds, with mutants for individual
+violations. Main and alt witness timing-dependent surplus identity. B23–B29 observe exact
+values, initialization, attachments and rendering at their stated sites
+and timings.
 
-A rewrite comparison needs a simulation from each allowed concrete
-step to a controller step or a stutter. It must preserve the
-handle/reader/ordinal map, the buffer and cursor laws, and the B5
-alias partition as well as the terminal and surplus observations
-credited by each replay. At a wake, track the written cell while the
-write index has yet to advance. At close, track the terminal write
-separately from the suffix loop and show that nested demand preserves
-the frozen length and each reader's cursor law. To lift service, prove
-that pending cells initialize and that each owed listener or native job
-is eventually served under its own premise. To lift production and
-development variants, discharge the writer and framing projection and
-each family's premises, including the host-dependent Blob/Promise and
-Date observations. The finite model and mutants provide regression
-evidence. Formal verification of the library and rewrite equivalence
-across those inputs require the missing simulation and service proofs.
+Library verification and rewrite equivalence need a simulation from
+each allowed concrete step to a controller step or stutter. Preserve
+the handle/reader/ordinal map, buffer and cursor laws, B5 aliases and
+the replays' terminal and surplus observations. Track the written cell
+before the write index advances, and the terminal write separately from
+the suffix loop. Show nested demand preserves the frozen length and
+each reader's cursor law. Prove initialization of pending cells and
+eventual service for each owed listener and native job under its own
+premise. The production and development lifts also need the writer and
+framing projection and each family's premises, including host-dependent
+Blob/Promise and Date observations.
 
 B13–B22 remain source-only proposals. The pinned native replays in
 B23–B29 concern their fixed production programs. This LLP adds no gate
