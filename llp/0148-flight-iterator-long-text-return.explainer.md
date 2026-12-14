@@ -657,9 +657,7 @@ and no Q66 claim.
    0137, 0141, 0143, 0144, 0145 and 0146.
 2. **Regressions.**
 
-   ```sh
-   pnpm flight publication-block -- <new report dir>
-   ```
+   Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
    LLP 0146 gives the archive invocation and the model and mutant
    scope. Run the LLP reference and pairing checks listed in LLP 0142.

@@ -209,10 +209,11 @@ In the current tree, with its locked dependencies:
 
 ```sh
 pnpm flight split-late-debug
-pnpm flight split-writable
 pnpm check llp-refs
 pnpm check pairing
 ```
+
+Then run the current [`split-writable`](0120-flight-split-writable.explainer.md#verification-and-completion) checks.
 
 In archive `a24e07d7` at React pin `f732f2ad70f3`, run the original
 abstract explorers and checks:

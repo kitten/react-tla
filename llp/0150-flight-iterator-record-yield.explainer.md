@@ -519,15 +519,12 @@ and no Q66 claim.
    0143, 0144, 0146, 0147, 0148 and 0149.
 2. **Regressions.**
 
-   ```sh
-   pnpm flight publication-block -- <new report dir>
-   ```
+   Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
    `pnpm check` runs the tree profile and the alternate profile with
-   their mutants. The historical publication regression in archive
-   `9637fccc` runs via
-   `pnpm exec sh scripts/check-flight-publication-block.sh` with a new
-   report directory. In that archive use `pnpm check:llp-refs` and
+   their mutants. For the historical publication regression at `9637fccc`,
+   use the archive command in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion) with a new report directory.
+   In that archive use `pnpm check:llp-refs` and
    `pnpm check:pairing`. The publication checks model the block shape.
    LLP 0151 B14 records the separate shared callback replay for the
    exact one-record word and two additional profiles.

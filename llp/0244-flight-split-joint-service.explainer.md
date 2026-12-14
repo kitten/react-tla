@@ -213,6 +213,7 @@ pnpm --config.verify-deps-before-run=false --offline run check llp-refs
 pnpm --config.verify-deps-before-run=false --offline run check pairing
 pnpm --config.verify-deps-before-run=false --offline flight split-joint -- "$joint_report_dir"
 pnpm --config.verify-deps-before-run=false --offline flight split-greeting -- "$greeting_report_dir"
-pnpm --config.verify-deps-before-run=false --offline flight complete-endpoints-source --mode development -- "$artifact_dir"
 pnpm --config.verify-deps-before-run=false --offline flight split-joint-source --mode development -- "$artifact_dir"
 ```
+
+For the current development `complete-endpoints-source` replay, see [LLP 0239](0239-flight-complete-endpoints.explainer.md#verification-and-completion).

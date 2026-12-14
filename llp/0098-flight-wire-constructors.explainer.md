@@ -289,13 +289,7 @@ NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs release
 NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs release
 ```
 
-For the bounded ordinary root, run the standalone native checker and
-production replay with the stamped artifacts:
-
-```sh
-pnpm flight native-constructors -- "$new_report_dir" "$everystate"
-pnpm flight native-constructors-source --mode production -- "$react_artifacts"
-```
+For the bounded ordinary root, use the native model and stamped production replay in [LLP 0245](0245-flight-native-constructor-row.explainer.md#verification-and-completion).
 
 Everystate 0.4.7 exhausts 2,378 distinct states in the two-part
 profile and 1,102 in the empty-Blob profile with safety, weak fairness

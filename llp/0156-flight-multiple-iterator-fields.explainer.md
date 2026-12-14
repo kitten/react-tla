@@ -6867,18 +6867,18 @@ artifacts="$PWD/.react"
 mkdir -p reports
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterators-source.mjs \
   "$artifacts" reports/iterators-source "$checker"
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-owed-source.mjs "$artifacts"
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-iterator-slices-source.mjs \
   "$artifacts" reports/slices-source "$checker"
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
   "$artifacts" reports/callbacks-source
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
   "$artifacts" reports/pair-source --pair
-NODE_ENV=production pnpm exec node scripts/check-flight-mixed-site-pairs-source.mjs \
-  "$artifacts" "$checker"
 NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
   "$PWD" reports/alternate-callbacks alternate-callbacks
 ```
+
+Run the owed and site-pair source replays from the `9637fccc` block in
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#historical-pins) in that archive.
 
 For a current-pin comparison, `pnpm flight --list` identifies the
 corresponding source cases. `pnpm flight --describe mixed-callbacks-source`

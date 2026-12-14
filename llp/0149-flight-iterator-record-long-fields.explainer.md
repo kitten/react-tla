@@ -627,15 +627,12 @@ and no Q66 claim.
    0143, 0144, 0145, 0146, 0147 and 0148.
 2. **Regressions.**
 
-   ```sh
-   pnpm flight publication-block -- <new report dir>
-   ```
+   Run the current `publication-block` check in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion).
 
    `pnpm check` runs the configured profiles with their mutants.
    Use `pnpm check llp-refs` and `pnpm check pairing` in the current
-   tree. At `9637fccc`, use
-   `pnpm exec sh scripts/check-flight-publication-block.sh` with a new
-   report directory, plus `pnpm check:llp-refs` and `pnpm check:pairing`.
+   tree. At `9637fccc`, use the archive command in [LLP 0146](0146-flight-publication-block.explainer.md#verification-and-completion)
+   with a new report directory, plus `pnpm check:llp-refs` and `pnpm check:pairing`.
    For the additional B13 model and pinned source runs see the callback
    evidence.
 3. **B14 composition.** Use the [model and pinned replay commands](../docs/support/flight-demand-render/README.md#long-field-return-composition).

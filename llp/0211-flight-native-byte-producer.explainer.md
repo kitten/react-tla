@@ -123,13 +123,7 @@ selects `one-plus-three`. The table above counts the original standalone
 cut and live controls for those authors. The current launcher also runs
 `single` and `three-windows` as described in LLP 0257.
 
-Run the standalone model check with native everystate 0.4.7 and
-the replay with stamped pinned bundles.
-
-```sh
-pnpm flight native-byte-producer -- <new-report-dir> <native-everystate>
-pnpm flight native-byte-producer-source --mode production -- <stamped-.react-dir>
-```
+Run the current model and stamped production replay commands in [LLP 0257](0257-flight-native-byte-row-bound.explainer.md#verification-and-completion).
 
 Both ordinary profiles exhausted their finite graphs and checked
 liveness. The four shared mutants fail `OrderedWord` on premature close,
