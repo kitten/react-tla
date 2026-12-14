@@ -3,17 +3,8 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 test "$#" = 2
-root=$flight_root
-artifacts=$(CDPATH= cd -- "$1" && pwd)
-cmp "$root/pnpm-lock.yaml" "$artifacts/pnpm-lock.yaml"
-engine=$artifacts/node_modules/.bin/everystate
-case $("$engine" -h 2>&1 | sed -n '1p') in
-  'everystate 0.4.7 '*) ;;
-  *) exit 2 ;;
-esac
-mkdir "$2"
-report=$(CDPATH= cd -- "$2" && pwd)
-cd "$root/tree/l4/flight-wire"
+. "$flight_root/scripts/flight/model-check.sh"
+flight_render_setup "$1" "$2" ''
 
 check() {
   name=$1 family=$2 size=$3 fault=$4
@@ -21,13 +12,9 @@ check() {
     -e "s/\"off\"/\"$fault\"/" FlightBlobRender.cfg >"$report/$name.cfg"
   shift 4
   if [ "$#" -gt 0 ]; then
-    status=0
-    "$engine" -workers 4 -config "$report/$name.cfg" FlightBlobRender >"$report/$name.log" 2>&1 || status=$?
-    test "$status" = 12
-    rg "Invariant $1 is violated" "$report/$name.log"
+    flight_render_violation '' "$report/$name.log" "$1" -workers 4 -config "$report/$name.cfg" FlightBlobRender
   else
-    "$engine" -workers 4 -config "$report/$name.cfg" FlightBlobRender >"$report/$name.log" 2>&1
-    rg -q 'Model checking completed. No error has been found' "$report/$name.log"
+    flight_render_pass "$name" FlightBlobRender
     rg '^([0-9]+ states generated, .*distinct states found, 0 states left on queue|The depth of the complete state graph)' "$report/$name.log"
   fi
 }

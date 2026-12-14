@@ -55,3 +55,36 @@ check_flight_model() {
   grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
   printf '\n'
 }
+
+# These render checks use the lock-matched offline tree's checker directly.
+flight_render_setup() {
+  artifacts=$(CDPATH= cd -- "$1" && pwd)
+  cmp "$flight_root/pnpm-lock.yaml" "$artifacts/pnpm-lock.yaml"
+  engine=$artifacts/node_modules/.bin/everystate
+  case $("$engine" -h 2>&1 | sed -n '1p') in
+    'everystate 0.4.7 '*) ;;
+    *) if [ -n "$3" ]; then echo "$3" >&2; fi; exit 2 ;;
+  esac
+  mkdir "$2"
+  report=$(CDPATH= cd -- "$2" && pwd)
+  cd "$flight_root/tree/l4/flight-wire"
+}
+
+flight_render_pass() {
+  output=$report/$1 module=$2
+  shift 2
+  "$engine" -workers 4 "$@" -config "$output.cfg" "$module" >"$output.log" 2>&1
+  rg -q 'Model checking completed. No error has been found' "$output.log"
+}
+
+flight_render_violation() {
+  workdir=$1 log=$2 invariant=$3 status=0
+  shift 3
+  if [ -n "$workdir" ]; then
+    (cd "$workdir" && "$engine" "$@") >"$log" 2>&1 || status=$?
+  else
+    "$engine" "$@" >"$log" 2>&1 || status=$?
+  fi
+  test "$status" = 12
+  rg "Invariant $invariant is violated" "$log"
+}
