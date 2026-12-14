@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withScratch } from '../kit/host-replay.mjs';
@@ -178,4 +178,39 @@ test('Flight projects complete rows at each cut, including delimiters inside bin
     const count = end < binary.length ? 0 : end < word.length ? 1 : 2;
     expect(rows(word.subarray(0, end))).toStrictEqual(expected.slice(0, count));
   }
+});
+
+test('suite and Flight dispatch preserve child signals and stop at the failed step', () => {
+  const killed = { status: null, signal: 'SIGTERM' };
+  const models = ['SelectorStore', 'SelectorStore.alt', 'SelectorStoreCaller',
+    'CacheRouter', 'CacheRouter.alt', 'CacheRouterCaller'];
+  const call = { command: process.execPath, stdio: 'inherit' };
+  expect(intercepted('check-suite.mjs', ['libraries'], killed)).toStrictEqual({
+    status: 143, stderr: '', calls: [{ ...call, argv: ['scripts/check.mjs', ...models.flatMap(m => ['--only', m])] }],
+  });
+  const args = ['pin', 'checkout', 'date'];
+  const argv = ['--conditions=react-server', join(here, 'flight/reply-values.mjs'), ...args];
+  expect(intercepted('run-flight.mjs', ['reply-values', '--mode', 'production', '--', ...args], killed))
+    .toStrictEqual({ status: 143, stderr: '', calls: [{ ...call, mode: 'production', argv }] });
+});
+
+test('partial Fabric build invalidates its stamp and releases the lock and backup', () => {
+  withScratch('build-failure-', cwd => {
+    mkdirSync(join(cwd, 'scripts/build'), { recursive: true });
+    for (const file of ['build.sh', 'build/fabric.sh']) copyFileSync(join(here, file), join(cwd, 'scripts', file));
+    const state = join(cwd, '.react');
+    mkdirSync(join(state, 'source'), { recursive: true });
+    for (const file of ['react.sha', '.react/built.sha', '.react/fabric.sha']) writeFileSync(join(cwd, file), 'pin\n');
+    const result = spawnSync('sh', ['-ec', `
+      git() { case "$1" in rev-parse) echo pin ;; diff) : ;; *) exit 99 ;; esac; }
+      node() { echo "$*"; test "$2" = react-native-renderer/fabric || return 7; }
+      . "$0"
+    `, join(cwd, 'scripts/build.sh'), 'fabric'], { cwd, encoding: 'utf8' });
+    expect([result.status, result.signal, result.stderr]).toEqual([7, null, '']);
+    expect(result.stdout).toBe(
+      'scripts/rollup/build.js react-native-renderer/fabric --type=RN_OSS_DEV,RN_OSS_PROD --unsafe-partial\n' +
+      'scripts/rollup/build.js react/jsx-runtime,react/jsx-dev-runtime,react/compiler-runtime --type=NODE_DEV,NODE_PROD --unsafe-partial\n');
+    expect(readdirSync(state).sort()).toEqual(['built.sha', 'source']);
+    expect(read(state, 'built.sha')).toBe('pin\n');
+  });
 });
