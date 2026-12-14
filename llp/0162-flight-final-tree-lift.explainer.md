@@ -7627,7 +7627,7 @@ argument, and with these properties:
    the check that each lookup of the code and each operation of its
    argument have these kinds and do not throw on the fixed input.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **The steps.** `Map.prototype.get(key)` does
    `RequireInternalSlot(map, [[MapData]])`, sets `key` to
@@ -8525,7 +8525,7 @@ text operand, and `'s' + x + y` is a form, because each `+` has a
 string on the left. A tagged template is not a form: it calls its tag
 function with the strings and the raw values.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **`ToString`.** `ToString` of a BigInt returns
    `BigInt::toString(x, 10)` (step 8). It applies `ToPrimitive` and
@@ -9036,7 +9036,7 @@ the check that each Date read of the code has such a receiver on the
 fixed input. Item 3 makes a string of at most 27 code units. The
 allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **Date objects.** A time value is a finite integral Number from
    `-8.64 × 10^15` to `8.64 × 10^15` or `NaN`. `new Date(n)` with a
@@ -9411,7 +9411,7 @@ the code has such a receiver and index on the fixed input. A BigInt
 that item 3 makes is a value that the host must allocate. The
 allocation premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **Element reads.** A typed array has its own `[[Get]]`. For a String
    key it applies `CanonicalNumericIndexString`, and when that gives a
@@ -9811,7 +9811,7 @@ code has such a receiver and offset on the fixed input. A BigInt that
 item 3 makes is a value that the host must allocate. The allocation
 premise of LLP 0126 B3 covers it, as B2 item 8 reads it.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **Buffer byte length.** The getter of `byteLength` of
    `%ArrayBuffer.prototype%` does `RequireInternalSlot(a,
@@ -9937,8 +9937,10 @@ does not claim:
   writes no chunk field and no decoded slot. So B3, `RJ` and `EX` do
   not change. B4 does not change, and `TS` gives for the byte length
   and the bytes of a buffer and a data view what B4 gives for a slot.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Proposed carries.**
 
@@ -10113,7 +10115,7 @@ the fixed input. `ToPropertyKey` of a Number or a BigInt makes a
 string that the host must allocate. The allocation premise of
 LLP 0126 B3 covers it, as B2 item 8 reads it.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **The key.** For `t[x]`, the property access evaluates `t` and
    then `x` with `GetValue`, and gives a reference whose name is the
@@ -10244,8 +10246,10 @@ does not claim:
   adds the receiver and operand check above and the string of a key.
   Items 1, 2, 4, 5 and 7 do not change.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of B36, and item 2 the extent of B37:
@@ -10512,7 +10516,7 @@ B39 in the code has such a receiver and operand on the fixed input.
 must allocate. The allocation premise of LLP 0126 B3 covers it, as
 B2 item 8 reads it.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **The byte order of a getter.** `getInt16`, `getUint16`,
    `getInt32`, `getUint32`, `getFloat32` and `getFloat64` set the byte
@@ -10634,8 +10638,10 @@ does not claim:
   adds the receiver, offset and key checks above and the string of a
   key. Items 1, 2, 4, 5 and 7 do not change.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of B37, and item 2 the extent of B36:
@@ -10713,7 +10719,7 @@ rule. It adds no read other than the keys of B39 item 2 under `NC`
 (corrections below). It adds one premise, `NC`. No model result is a
 premise. No model run checks it.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **The Number value.** `𝔽(r)`, the Number value for a real `r`, is
    the finite Number other than negative zero, or `±2^1024`, closest
@@ -11184,7 +11190,7 @@ explain the record premises used below:
    (LLP 0159 B21, B27). For an ordered record `≈` also gives the same
    order of the keys.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **`in`.** `RelationalExpression in ShiftExpression` evaluates the
    left and then the right operand with `GetValue`. It throws a
@@ -11308,8 +11314,10 @@ comparison:
   the string of a key and the key list. Items 1, 2, 4 and 5 do not
   change.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Proposed carries.**
 
@@ -11504,7 +11512,7 @@ and item 2 needs only that the one property is such a data property.
 can add properties (fact 7), and the properties of 20.1.3.8 and of
 the legacy accessor methods of 20.1.3.9 are normative optional.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **The member expression.** `MemberExpression [ Expression ]`
    evaluates the base and then `GetValue` of it, and calls
@@ -11675,8 +11683,10 @@ their identity nor all their keys (fact 7). These corrections hold:
   and the string of a key. Items 1–7 do not change: B42 reads no
   global binding, adds no text form and no traversal.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads, under `OP`.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads, under `OP`.
 
 **Proposed carries.**
 
@@ -11833,7 +11843,7 @@ accessor that the client can define on a decoded parent is made only
 in development (B4). So in the production build that this LLP reads,
 each own property of a record is a data property, with no getter.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **`Object.values`.** `Object.values(O)` applies `ToObject` to `O`,
    which returns an object unchanged, and returns
@@ -11951,8 +11961,10 @@ step writes a decoded slot.
   list is text, a child or a `use` operand only where the field read
   `x.k` is.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Proposed carries.**
 
@@ -12151,7 +12163,7 @@ no change of its own keys, their order, their attributes, its
 prototype or the value of a field from the settled parse to the
 sample (B4).
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **`Object.entries`.** `Object.entries(O)` applies `ToObject` to
    `O`, which returns an object unchanged, and returns
@@ -12268,8 +12280,10 @@ step writes a decoded slot.
   `ks[i]` is, and the value of a pair is text, a child or a `use`
   operand only where the field read `x.k` is.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Proposed carries.**
 
@@ -12471,7 +12485,7 @@ property that is not enumerable. This holds in each run, and also in
 the client run of the re-split of a virtual carry, which parses its
 rows with the same client.
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **`Object.getOwnPropertyNames`.** `Object.getOwnPropertyNames(O)`
    returns `CreateArrayFromList` of `GetOwnPropertyKeys(O, string)`.
@@ -12567,8 +12581,10 @@ of the program, and no step writes a decoded slot.
   these lists as over key lists. Item 8 adds the receiver check above
   and these lists. Items 1, 2, 4, 5 and 7 do not change.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Proposed carries.**
 
@@ -12824,7 +12840,7 @@ index below its length, with no accessor and no hole:
   fact 4, B44 fact 3). No step writes it after its creation (B43, B44,
   B45).
 
-**Language facts.**
+**Language facts.** The specification gives these facts:
 
 1. **The elements.** `ArrayAccumulation` of an array literal and
    `CreateArrayFromList` call `CreateDataPropertyOrThrow(array,
@@ -12933,8 +12949,10 @@ of the program, and no step writes a decoded slot or a list.
   index operand. Item 8 adds the operand check above and the string of
   a key. Items 1, 2, 4, 5 and 7 do not change.
 - **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
-- **B6–B8, B16 and B17.** The proposed transfer for inputs of `D`
-  uses these reads as B35 uses Date reads.
+- **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
+  of B5, with the proposed congruence above. B7's commit argument does not
+  read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
+  transfer is proposed for inputs of `D` with these reads.
 
 **Carries.** Each identifies the scope of a proposed transfer. Item 1 has
 the extent of the row of B5 for a dense array, and item 2 the extent
@@ -14233,31 +14251,41 @@ lifts frozen.
    and 0159–0161. B49 with B1–B8, B30, B32, B35 and B47 and LLPs
    0133, 0156 and 0159–0161.
 2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed tree. This LLP has no dedicated check. Use
+   the exact committed tree. This LLP has no dedicated executable
+   check. For the shared model checks use
    [LLP 0111](0111-flight-quiescent-render.explainer.md#verification-and-completion)
-   and the bounded Model profiles above for shared checks. Sampled fallback,
-   wake and final commits corroborate source paths without counting every
-   actual React registration or establishing `RJ`, `EX`, `RW`, `WS` or L1–L6.
-   The [paired replay record](../docs/support/flight-demand-render/README.md)
-   and the respective rulings delimit the runtime evidence. At historical
-   React `f732f2ad70f3`, archive `9637fccc` supplies the entry point for
-   base composition (69), record yields (36), long fields (36), text-yield
-   returns (108) and record-yield returns (72). LLP 0289 records the 36 B12
-   callback replays at `04437cff`. The same 357 sampled production replays
-   passed separately on refreshed pin `bd1b10d8245d` with matching build,
-   Flight and DOM stamps. Full source transfer stays open.
-3. **Historical evidence.** LLP 0111 B5's R-088 source/live pair uses the
+   and the bounded profiles in Model above. For the runtime
+   boundary of those profiles see the
+   [paired replay record](../docs/support/flight-demand-render/README.md)
+   and the respective rulings. Sampled fallback, wake and final
+   commit observations corroborate the corresponding source paths.
+   They do not count every actual React registration or establish
+   the general `RJ`, `EX`, `RW`, `WS` or L1–L6 obligations. The paired
+   replay record describes the historical React pin `f732f2ad70f3`.
+   The archive `9637fccc` supplies the replay entry point for base
+   composition, record yields, long fields, text-yield returns and
+   record-yield returns. LLP 0289 records the B12 callback evidence at
+   `04437cff`. Those modes record 69, 36, 36, 108, 72 and 36 production
+   replays, respectively. A separate rerun of those six modes at the
+   refreshed workspace pin `bd1b10d8245d` passed the same 357 sampled
+   replays with matching build, Flight and DOM stamps. This rerun
+   leaves the full source transfer to the refreshed pin open.
+3. **Historical evidence.** The R-088 source and live pair in LLP
+   0111 B5 refer to the
    [Q54 archive](../docs/support/flight-wire-round-3.md#q54-replay).
-   A recovered copy verified all 146 entries of its sealed manifest,
-   digest
+   A recovered copy verified all 146 entries of the sealed manifest
+   with digest
    `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.
-   In isolated `de1068dc`, with its lockfile, historical `react.sha`
-   and everystate 0.4.7, the [LLP 0111 replay](0111-flight-quiescent-render.explainer.md#verification-and-completion)
-   checked trace pins against that checkout, accepted both saved production
-   traces and rejected both edited ones. All 46 entries of the earlier
-   iterator manifest of LLP 0111 were also recovered and verified.
-   The Q61 abstract manifest with digest
+   From an isolated `de1068dc` checkout with the matching lockfile,
+   historical `react.sha` and everystate 0.4.7, the
+   [LLP 0111 replay](0111-flight-quiescent-render.explainer.md#verification-and-completion)
+   accepted both production traces and rejected both edited traces.
+   This rechecks saved observations from the live pair. The launcher
+   compares the trace pin with the checkout's `react.sha`.
+   The earlier iterator manifest of LLP 0111 was also recovered and
+   all 46 entries verified. The earlier Q61 abstract manifest matching
    `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`
-   remains unlocated. The available `q61/SHA256SUMS` differs. Finite
-   reruns check the current model and profiles without recovering that run.
+   remains unlocated. The available `q61/SHA256SUMS` has a different
+   digest. Current finite model reruns check the checkout's model and
+   profiles, without recovering that historical run.
 4. **Gate grading.** Unchanged.
