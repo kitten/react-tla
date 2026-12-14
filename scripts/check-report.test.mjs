@@ -6,7 +6,10 @@ import { withScratch } from '../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
 import { openPinnedFlightNode } from './flight-node-artifacts.mjs';
 import { rows } from './flight-production-replay.mjs';
-import { failureReport, headline, modelVerdict, mutantVerdict, pool, stateCounts } from './check-report.mjs';
+import {
+  assertListedViolation, checkBound, everystateArgs, failureReport, headline, modelVerdict,
+  mutantVerdict, namedViolation, pool, reportProfile, stateCounts,
+} from './check-report.mjs';
 
 const pass = [
   'Progress(113) at 2026-12-10 07:01:34: 1,151,088 states generated, 534,408 distinct states found, 0 states left on queue.',
@@ -232,6 +235,44 @@ test.each([
       { status: null, error: { message: 'checker timeout', code: 'ETIMEDOUT' } });
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain('checker timeout');
+  });
+});
+
+test('Flight coverage preserves the worker, config and action-property dialect', () => {
+  expect(everystateArgs('Model.tla', { workers: 'auto', coverage: true, config: 'check.cfg' }))
+    .toEqual(['-workers', 'auto', '-coverage', '1', '-config', 'check.cfg', 'Model.tla']);
+  const action = 'Error: Action property Reads is violated';
+  expect(action).not.toMatch(namedViolation('Reads'));
+  expect(action).toMatch(namedViolation('Reads', 'Invariant|Temporal property|Action property'));
+  expect('Error: Assumption Reads is violated').not.toMatch(namedViolation('Reads'));
+  expect('Error: Invariant ReadsNext is violated').not.toMatch(namedViolation('Reads'));
+});
+
+test('Flight batches require the requested violation and a matching exit', () => {
+  const log = 'Error: Temporal properties Early, Late and Missing were violated.';
+  assertListedViolation(13, log, 'Late', 'batch');
+  expect(() => assertListedViolation(13, log, 'Miss', 'batch')).toThrow('batch');
+  expect(() => assertListedViolation(1, log, 'Late', 'batch')).toThrow('batch');
+});
+
+test('Flight profiles retain partial output on failure and enforce positive action counts', () => {
+  withScratch('flight-coverage-', dir => {
+    const stdout = 'everystate 0.4.7\n' + pass + '\n<Read line 5>: 0:2';
+    const check = result => reportProfile(dir, result, 'case', 0, undefined, { actions: ['Read'] });
+    expect(() => check({ stdout, status: 0 })).toThrow(/Read/);
+    expect(() => check({ stdout, status: null, signal: 'SIGKILL' })).toThrow(dir);
+    expect(() => check({ stdout, stderr: 'partial', error: new Error('ENOBUFS') })).toThrow(/ENOBUFS/);
+    expect(read(dir, 'check.log')).toBe(stdout + 'partial');
+  });
+});
+
+test('Flight iterable bounds require the Error prefix and distinguish safety from progress', () => {
+  withScratch('flight-bound-', dir => {
+    const check = (status, message) => checkBound(dir, { status, stdout: 'everystate 0.4.7\n' + message },
+      'Completes', { iterable: true });
+    expect(() => check(12, 'Error: Temporal property Completes was violated')).toThrow();
+    expect(() => check(13, 'Temporal property Completes was violated')).toThrow();
+    expect(() => check(13, 'Error: Invariant Completes is violated')).toThrow();
   });
 });
 
