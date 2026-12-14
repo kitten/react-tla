@@ -1,27 +1,20 @@
 // @ref LLP 0100#b2
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action, order] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
-const require = createRequire(target === 'pin'
-  ? new URL('../.react/source/build/node_modules/react/package.json', import.meta.url)
-  : import.meta.url);
-const React = require('react');
-if (target === 'release') assert.equal(React.version, '19.3.1');
-function hash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
+const require = harnessFlightRequire(target, import.meta.url);
+const React = loadHarnessReact(target, require);
 function bundles() {
-  return Object.keys(require.cache).filter(file => /\/react-server-dom-webpack\//.test(file))
-    .map(file => ({ name: file.split('/react-server-dom-webpack/').at(-1), sha256: hash(readFileSync(file)) }))
+  return webpackBundleEntries(require).map(([name, sha256]) => ({ name, sha256 }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

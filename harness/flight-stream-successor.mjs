@@ -1,27 +1,20 @@
 // @ref LLP 0102#b2
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { assertFlightStamps, harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, order] = process.argv.slice(2);
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
-const require = createRequire(target === 'pin'
-  ? new URL('../.react/source/build/node_modules/react/package.json', import.meta.url)
-  : import.meta.url);
-const React = require('react');
-if (target === 'release') assert.equal(React.version, '19.3.1');
-else assert.equal(readFileSync(new URL('../.react/flight.sha', import.meta.url), 'utf8').trim(), pin);
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const bundles = () => Object.keys(require.cache).filter(file => /\/react-server-dom-webpack\//.test(file))
-  .map(file => [file.split('/react-server-dom-webpack/').at(-1), hash(readFileSync(file))]).sort();
+const require = harnessFlightRequire(target, import.meta.url);
+const React = loadHarnessReact(target, require);
+if (target === 'pin') assertFlightStamps(pin, [new URL('../.react/flight.sha', import.meta.url)]);
+const bundles = () => webpackBundleEntries(require).sort();
 
 const orders = { first: [0, 'direct', 1], second: [1, 'direct', 0], paid: [0, 1, 'direct'] };
 const names = ['first', 'second'];

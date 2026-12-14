@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -15,6 +16,47 @@ export function assertFlightStamps(pin, files) {
 export function harnessFlightRequire(target, caller, pinEntry = new URL(
   '../.react/source/build/node_modules/react/package.json', caller)) {
   return createRequire(target === 'pin' ? pinEntry : caller);
+}
+
+export function loadHarnessReact(target, require) {
+  const React = require('react');
+  if (target === 'release') assert.equal(React.version, '19.3.1');
+  return React;
+}
+
+export function wireBundleHashes(load, compare = (a, b) => a.file.localeCompare(b.file)) {
+  return Object.keys(load.cache).flatMap(path => {
+    const match = path.match(/\/node_modules\/((?:react(?:-dom|-server-dom-webpack)?|scheduler)\/.*\.js)$/);
+    return match ? [{ file: match[1], sha256: sha256(readFileSync(path)) }] : [];
+  }).sort(compare);
+}
+
+export function webpackBundleEntries(load) {
+  return Object.keys(load.cache).filter(file => /\/react-server-dom-webpack\//.test(file))
+    .map(file => [file.split('/react-server-dom-webpack/').at(-1), sha256(readFileSync(file))]);
+}
+
+export function flightVersions(load, packages) {
+  return Object.fromEntries(packages.map(pkg => [pkg, load(pkg + '/package.json').version]));
+}
+
+export function checkTerminalBuild(target, versions, source, pin) {
+  if (target === 'pin') {
+    assertFlightStamps(pin, ['../../react.sha', '../built.sha', '../flight.sha'].map(path => new URL(path, source)));
+    assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), pin);
+  } else {
+    assert.deepEqual(Object.values(versions), ['19.3.1', '19.3.1', '19.3.1']);
+  }
+}
+
+export function terminalBundleHashes(load, target, build, mode) {
+  return Object.fromEntries(Object.keys(load.cache).filter(path =>
+    /\/cjs\/(react|react-dom|react-server-dom-webpack)[^/]*\.(development|production)\.js$/.test(path)
+  ).map(path => {
+    if (target === 'pin') assert(path.startsWith(fileURLToPath(build)), path);
+    assert(path.endsWith('.' + mode + '.js'), path);
+    return [basename(path), sha256(readFileSync(path))];
+  }));
 }
 
 export function loadHarnessPair(target, require) {

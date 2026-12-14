@@ -1,30 +1,22 @@
 // @ref LLP 0095#b1
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { harnessFlightRequire, wireBundleHashes } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
 const dev = process.env.NODE_ENV === 'development';
 const pin = target === 'pin';
-const require = pin
-  ? createRequire(new URL('../.react/source/build/node_modules/react/package.json', import.meta.url))
-  : createRequire(import.meta.url);
+const require = harnessFlightRequire(target, import.meta.url);
 const marker = 'Flight sideband greeting';
 
 function loadedBundles() {
-  const entries = Object.keys(require.cache).flatMap((file) => {
-    const match = file.match(/\/node_modules\/((?:react(?:-dom|-server-dom-webpack)?|scheduler)\/.*\.js)$/);
-    return match ? [{ file: match[1], sha256: createHash('sha256').update(readFileSync(file)).digest('hex') }] : [];
-  });
-  return entries.sort((a, b) => a.file.localeCompare(b.file) || a.sha256.localeCompare(b.sha256));
+  return wireBundleHashes(require, (a, b) => a.file.localeCompare(b.file) || a.sha256.localeCompare(b.sha256));
 }
 
 if (action === 'capture') {

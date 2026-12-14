@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { checkTerminalBuild, flightVersions, sha256 as sha, terminalBundleHashes } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, producer] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
@@ -15,23 +14,13 @@ const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 const source = new URL('../.react/source/', import.meta.url);
 const build = new URL('build/node_modules/', source);
 const load = createRequire(target === 'pin' ? build : import.meta.url);
-const versions = Object.fromEntries(['react', 'react-dom', 'react-server-dom-webpack'].map(
-  pkg => [pkg, load(pkg + '/package.json').version],
-));
+const versions = flightVersions(load, ['react', 'react-dom', 'react-server-dom-webpack']);
 const first = [0x91, 0x00, 0x0a, 0xfe];
 const second = [0x85, 0x2c, 0x3a, 0xf1];
 const bytes = first.concat(second);
 const digest = 'byte-stream-authored-error';
-const sha = data => createHash('sha256').update(data).digest('hex');
 function artifacts(side) {
-  const entries = Object.keys(load.cache).filter(path =>
-    /\/cjs\/(react|react-dom|react-server-dom-webpack)[^/]*\.(development|production)\.js$/.test(path)
-  ).map(path => {
-    if (target === 'pin') assert(path.startsWith(fileURLToPath(build)), path);
-    assert(path.endsWith('.' + mode + '.js'), path);
-    return [path.split('/').at(-1), sha(readFileSync(path))];
-  });
-  const hashes = Object.fromEntries(entries);
+  const hashes = terminalBundleHashes(load, target, build, mode);
   assert(Object.hasOwn(hashes, 'react-server-dom-webpack-' + side + '.node.' + mode + '.js'));
   return hashes;
 }
@@ -55,15 +44,7 @@ if (producer) {
   }).pipe(process.stdout);
   process.stderr.write(JSON.stringify(artifacts('server')));
 } else {
-  if (target === 'pin') {
-    for (const path of ['../react.sha', '../.react/built.sha', '../.react/flight.sha']) {
-      assert.equal(readFileSync(new URL(path, import.meta.url), 'utf8').trim(), pin);
-    }
-    assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), pin);
-  } else {
-    assert.deepEqual(Object.values(versions), ['19.3.1', '19.3.1', '19.3.1']);
-  }
-
+  checkTerminalBuild(target, versions, source, pin);
   const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
   const deadline = setTimeout(() => {

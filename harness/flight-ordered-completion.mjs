@@ -1,26 +1,26 @@
 // @ref LLP 0101#b1
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { PassThrough, Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import {
+  harnessFlightRequire,
+  loadHarnessReact,
+  sha256 as hash,
+  webpackBundleEntries,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action, kind, shape, capacity] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
-const require = createRequire(target === 'pin'
-  ? new URL('../.react/source/build/node_modules/react/package.json', import.meta.url)
-  : import.meta.url);
-const React = require('react');
-if (target === 'release') assert.equal(React.version, '19.3.1');
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const bundles = () => Object.keys(require.cache).filter(file => /\/react-server-dom-webpack\//.test(file))
-  .map(file => [file.split('/react-server-dom-webpack/').at(-1), hash(readFileSync(file))]).sort();
+const require = harnessFlightRequire(target, import.meta.url);
+const React = loadHarnessReact(target, require);
+function bundles() {
+  return webpackBundleEntries(require).sort();
+}
 const mixed = () => ({ blob: new Blob(['é'], { type: 'text/plain' }), bytes: Uint8Array.from({ length: 4300 }, (_, i) => i % 7) });
 const direct = shape => shape === 'empty' ? new Uint8Array() : 'é-following';
 const result = () => ({ final: new Blob(['end'], { type: 'text/plain' }) });

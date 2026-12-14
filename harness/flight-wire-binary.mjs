@@ -1,29 +1,18 @@
 // @ref LLP 0097#b1
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { harnessFlightRequire, loadHarnessReact, sha256 as digest, wireBundleHashes } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
-const require = createRequire(target === 'pin'
-  ? new URL('../.react/source/build/node_modules/react/package.json', import.meta.url)
-  : import.meta.url);
-const React = require('react');
-if (target === 'release') assert.equal(React.version, '19.3.1');
-const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
-function bundles() {
-  return Object.keys(require.cache).flatMap((path) => {
-    const match = path.match(/\/node_modules\/((?:react(?:-dom|-server-dom-webpack)?|scheduler)\/.*\.js)$/);
-    return match ? [{ file: match[1], sha256: digest(readFileSync(path)) }] : [];
-  }).sort((a, b) => a.file.localeCompare(b.file));
-}
+const require = harnessFlightRequire(target, import.meta.url);
+const React = loadHarnessReact(target, require);
+const bundles = () => wireBundleHashes(require);
 
 const kinds = [
   [ArrayBuffer, 'A'], [Int8Array, 'O'], [Uint8Array, 'o'],

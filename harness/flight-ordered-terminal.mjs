@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { fork, execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fork } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { checkTerminalBuild, flightVersions, terminalBundleHashes } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, scenario] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
@@ -12,9 +11,9 @@ assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 const source = new URL('../.react/source/', import.meta.url);
-const load = createRequire(target === 'pin' ? new URL('build/node_modules/', source) : import.meta.url);
-const packages = ['react', 'react-dom', 'react-server-dom-webpack'];
-const versions = Object.fromEntries(packages.map(pkg => [pkg, load(pkg + '/package.json').version]));
+const build = new URL('build/node_modules/', source);
+const load = createRequire(target === 'pin' ? build : import.meta.url);
+const versions = flightVersions(load, ['react', 'react-dom', 'react-server-dom-webpack']);
 const digest = 'ordered-terminal-application-error';
 const message = 'Authored producer stopped';
 const values = [{ part: 'first' }, { part: 'second' }];
@@ -24,16 +23,7 @@ const timeout = setTimeout(() => {
   process.exit(1);
 }, 15_000);
 
-function hashes() {
-  const root = fileURLToPath(new URL('build/node_modules/', source));
-  return Object.fromEntries(Object.keys(load.cache).filter(path =>
-    /\/cjs\/(react|react-dom|react-server-dom-webpack)[^/]*\.(development|production)\.js$/.test(path)
-  ).map(path => {
-    if (target === 'pin') assert(path.startsWith(root), path);
-    assert(path.endsWith('.' + mode + '.js'), path);
-    return [path.split('/').at(-1), createHash('sha256').update(readFileSync(path)).digest('hex')];
-  }));
-}
+const hashes = () => terminalBundleHashes(load, target, build, mode);
 
 if (scenario) {
   const steps = Array.from({ length: 4 }, () => Promise.withResolvers());
@@ -84,14 +74,7 @@ if (scenario) {
     });
   });
 } else {
-  if (target === 'pin') {
-    for (const path of ['../react.sha', '../.react/built.sha', '../.react/flight.sha']) {
-      assert.equal(readFileSync(new URL(path, import.meta.url), 'utf8').trim(), pin);
-    }
-    assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(), pin);
-  } else {
-    assert.deepEqual(Object.values(versions), ['19.3.1', '19.3.1', '19.3.1']);
-  }
+  checkTerminalBuild(target, versions, source, pin);
   const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
   const done = { done: true, value: undefined };
