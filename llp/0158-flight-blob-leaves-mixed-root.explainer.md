@@ -2657,7 +2657,8 @@ LLP 0156 B35 when `x = 0`, and of `MXT` of LLP 0157 B18 when `x ≥ 1`.
    claimed to be those of the base (B15 server item 8, B16 server
    item 8).
 
-LLP 0157 B3 keeps items 1–9 independent of `Nh`, including `Nh = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
 
 **Production client.**
 
@@ -3157,7 +3158,8 @@ that it names.
    staging, the points of a false write and the absolute IDs are not
    claimed to be those of the base.
 
-LLP 0157 B3 keeps items 1–9 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–9 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -3644,7 +3646,8 @@ these runs as black boxes. The cases below explain the proposed correspondence w
    points of a false write and the absolute IDs are not claimed. The
    dependencies are in client item 3, with no claim of equal counts.
 
-LLP 0157 B3 keeps items 1–7 independent of the reader counts, even with no reader.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–7 do not depend on the reader counts, also with no reader.
 
 **Production client.**
 
@@ -4197,7 +4200,8 @@ renderer lift and no new outcome placement.
     leaves and of the import rows are those of run (a). The row texts,
     the bytes, the flush cuts and the absolute IDs are not claimed.
 
-LLP 0157 B3 keeps items 1–12 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–12 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -4696,7 +4700,8 @@ one-field run of B19 is a lemma for the steps inside `h` only.
     leaves and of the import rows are those of run (a). The row texts,
     the bytes, the flush cuts and the absolute IDs are not claimed.
 
-LLP 0157 B3 keeps items 1–12 independent of `Nh`, including `Nh = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
 
 **Production client.**
 
@@ -5089,7 +5094,8 @@ and each step where they meet is derived below.
    projections. The row texts, the bytes, the flush cuts and the
    absolute IDs are not claimed.
 
-LLP 0157 B3 keeps items 1–8 independent of the reader counts, even with no reader.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–8 do not depend on the reader counts, also with no reader.
 
 **Production client.**
 
@@ -5527,7 +5533,8 @@ step where they meet is derived below.
    the flush cuts and the absolute IDs are not claimed. The bytes of a
    Date text are claimed only with DS.
 
-LLP 0157 B3 keeps items 1–7 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–7 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -6100,7 +6107,8 @@ in one request, and each step where they meet is derived below.
     `qj` with a symbol differs. The row texts, the bytes, the flush
     cuts and the absolute IDs are not claimed.
 
-LLP 0157 B3 keeps items 1–10 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–10 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -6687,7 +6695,8 @@ below.
    absolute IDs and which retry charges a key are not claimed. The
    bytes of a Date text are claimed only with DS of LLP 0159 B26.
 
-LLP 0157 B3 keeps items 1–7 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–7 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -7202,7 +7211,8 @@ is derived below.
    absolute IDs and which retry charges a key are not claimed. The
    bytes of a Date text are claimed only with DS of LLP 0159 B26.
 
-LLP 0157 B3 keeps items 1–9 independent of `Nh`, including `Nh = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
 
 **Production client.**
 
@@ -7736,7 +7746,8 @@ derived below.
    claimed. The
    bytes of a Date text are claimed only with DS of LLP 0159 B26.
 
-LLP 0157 B3 keeps items 1–9 independent of `Nh`, including `Nh = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
 
 **Production client.**
 
@@ -8346,7 +8357,8 @@ where they meet is derived below.
     cuts and the bytes other than the Date text under DS are not
     claimed.
 
-LLP 0157 B3 keeps items 1–13 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–13 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -8831,7 +8843,8 @@ below.
     IDs, the marker texts, the flush cuts and the bytes are not
     claimed.
 
-LLP 0157 B3 keeps items 1–12 independent of `N`, including `N = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+items 1–12 do not depend on `N`, also for `N = 0`.
 
 **Production client.**
 
@@ -9552,7 +9565,8 @@ these readings:
 7. **Item 12.** Against projection (a), the request has for each `j`
    one more ID, pending unit and model row at `qj`, and no definition.
 
-LLP 0157 B3 keeps these items independent of `Nh`, including `Nh = 0`.
+The readers and their calls touch no server state (LLP 0157 B3), so
+these items do not depend on any `Nh`, also for `Nh = 0`.
 
 **Client.** The proposed transfer uses B23 client items 1–10 with
 these readings:
@@ -10158,24 +10172,28 @@ pnpm flight iterator-callbacks-source --mode production -- \
 pnpm flight outcome-blob-slices-source --mode production -- "$s36_artifacts"
 ```
 
-The selectors include registered mutants for all five configs, with
-deadlock reporting off. B35 and temporal B36 check progress under their
-explicit fairness and completion predicates. The callback batch covers
-B36's twelve pairs. Exclusion failures establish reachability (delayed
-owner release, late attachment, mixed surplus and B37 framing cuts).
-Fault-control failures show detection of the named changes.
-[R-128](../docs/support/rulings.md#r-128) credits the configured operators
-at the passing profiles in the property table.
+The model selectors include registered mutants for their configurations.
+All five configurations disable checker deadlock reporting. B35 and
+temporal B36 check progress by their explicit fairness and completion
+predicates. The callback batch covers B36's twelve pairs.
+[R-128](../docs/support/rulings.md#r-128) credits each configured operator
+at its passing profiles in the property table.
+
+Model controls separately witness delayed owner release, late attachments,
+mixed surplus routes and B37 framing cuts. An expected exclusion failure
+shows its target is reachable. A fault-control failure shows detection
+of the named model change. Positive production replays exercise pinned
+library behavior.
 
 | Production replay | Samples and controls |
 | --- | --- |
-| B35 | 48 runs, including 24 fragmented traces conforming with zero hidden steps. The projection reconstructs writer and read steps from fixture cuts. The premature-result trace is rejected. |
+| B35 | 48 runs, of which 24 are fragmented traces conforming with zero hidden steps. The projection reconstructs writer and read steps from fixture cuts. The premature-result trace is rejected. |
 | B36 | 60 traces with zero hidden steps and public outcome and identity checks. Sixteen altered traces are rejected. |
 | B37 | Six words, each with its 1,431 or 2,016 landmark edges and the all-cuts path. |
 
-Replays detect defects that change their sampled assertions. Edited
-observations test rejection by the oracle. The original records use the
-historical pin below.
+The replays can detect a React defect when a real observation violates
+a sampled assertion. Edited observations test rejection by the conformance
+oracle. The original records use the historical React pin below.
 
 ### Historical reproduction
 
@@ -10184,7 +10202,7 @@ artifacts with built Flight bundles and probes for
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Extract these trees from the
 current checkout, then run from each archive root with lock-matched
 dependencies and Everystate 0.4.7. Reuse the current install only if the
-lockfile matches.
+lockfile matches each extracted tree.
 
 ```sh
 s36_archive=$(mktemp -d)
