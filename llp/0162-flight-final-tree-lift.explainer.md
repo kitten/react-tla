@@ -44,204 +44,20 @@ their premises. The proposed lift has these input and renderer classes.
   with no hook other than `use`, ordinary host elements with text only,
   and one level of keyed `Suspense` boundaries.
 
-B1 fixes the inputs, the program and the profile. B2 fixes the
-renderer class. B3 describes the chunk read by `use` and proposes checks for
-registration delivery, React work outside client steps (`RJ`) and
-preservation across extra registrations (`EX`). B4 describes the
-proposed stability condition for settled values. B5 gives the congruence table
-of the declared reads. B6 describes the proposed finite derivation. B7 gives the source
-cases for a proposed commit correspondence across boundaries. B8 describes the
-lift. B9 states the reusable rule. B10 lists the missing obligations.
-B11 describes L1–L3 directly for the hint-free standalone roots of
-LLPs 0150–0154, which are also in `D` when the premises of `M` of
-LLP 0156 B10 hold, and, under host premises for the React DOM
-dispatcher, for their inputs with admitted hints. B12 describes L1–L3
-directly for the standalone roots of LLP 0126, which are also in `D`
-with the premises of `M`, and carries them to the inputs of
-LLPs 0143–0144 with admitted hints through erasure and `RJ-H`. B13
-carries B12 to the standalone roots of LLPs 0145 and 0147–0149, which
-have a writer row before the done row, without hints and with
-admitted hints. B14 checks that the standalone roots of LLPs 0127–0128
-with benign Blob leaves are in `D` under stated premises, and traces
-the flag bridge, the delivery with deferred grants and `EX` that B8
-uses for them. B15 checks that the successful standalone roots of
-LLP 0130, with or without Blob leaves, are in `D` under stated
-premises for the fixed program `ΠX` with two readers, and traces the
-two factory calls, the sharing of cells and wrappers and the exclusion
-of listener demand. B16 widens `Π` to a class `ΠL` with staggered
-factory and `next()` calls and demand from returning listeners on any
-reader, with one `render` in `f0` that captures only the calls of
-`f0`, for every input of `D`. It names what is outside `ΠL`, with
-the first missing obligation of each case. B17 widens `ΠL` to `ΠN`
-with path-N nodes: `await` on an iterator site and one `for await`
-loop over a reader that only the loop and `f0` call, under H1–H3,
-`EL` and a loop premise `FA`. It names what is outside `ΠN`. B18
-lifts the direct carries of B11–B13 for `SR`, `SRH`, `SU`, `SUH`,
-`SW` and `SWH` from `ΠS` to `ΠL` and `ΠN`, with a proposed comparison of slice transfer and the hint path
-against nodes and promise jobs, and
-with P1–P7 of LLP 0155 B1 and the fixed lists of B16 in place of P8.
-B19 proposes the transfer of the joint roots of LLP 0156 B1, with `k ≥ 2` single-shot
-fields such as those of `SR`, `SU` and `SW`, under the premises of
-that LLP and not those of `M`, with a direct program of `ΠL` or `ΠN`.
-With the premises of `M` these roots are already in `D`. B20 proposes the transfer of
-the class `KH` of LLP 0156 B13, with hint calls before the first
-suspension of each generator, to the container under the same
-programs and the host premises of B11, through a joint slice transfer
-over the re-split of LLP 0156 B13 step 7. B21 proposes the transfer of the class `MH`
-of LLP 0156 B14, the mixed input `M` with such hints and with no `X`
-field and no Blob, to the container under `Π`, `ΠL` and `ΠN`, through
-a slice transfer `ST-M` over the re-split of LLP 0156 B14 step 6, with
-no claim that the input is in `D`. B22 proposes the transfer of the class `MXH` of
-LLP 0156 B14, the input `MX` of LLP 0157 with such hints and with no
-Blob, in the same way, through a slice transfer `ST-X` that adds the
-factory calls, the read index of each reader and the shared or
-fast-path cells of each `X` handle. B23 proposes the transfer of the class `MBH` of
-LLP 0156 B14, the input `MB` of LLP 0158 with such hints, in the same
-way, through a slice transfer `ST-B` that adds the type and part
-definitions, the model at each Blob ID, the holders that wait on it
-and the deferred grants. B21 states the stable receipt SIR that the
-slice transfers read, and B23 adds the stable parts SIP. The hinted
-carries of B11–B13, B18 and B20 take SIR for their runs with hint
-rows. B24 proposes the transfer of
-the classes of LLP 0156 B15 in the same way: one `X` as the only root
-field with hints through `ST-X` with one field, one iterator field with
-Blob leaves, with or without an ordinary part, through `ST-B` with one
-field, and several Blob leaves in one return through `ST-B` with an
-exact dependency count for the outline of the return. B25 proposes the transfer of the
-class `MRFH` of LLP 0156 B16, the Blob root fields and fresh trees of
-`MRF` of LLP 0159 B19 with such hints, in the same way, through a
-slice transfer `ST-F` that adds to `ST-B` the chunks at the Blob, list
-and Promise IDs of the trees, the root, list and Promise groups, the
-nested parses and the release chain. B26 proposes including the hint-free inputs
-of `MRL` of LLP 0159 B20, with long-text leaves in the trees, in `D`,
-and proposes a container comparison for `MRLH` of LLP 0156 B17 in the same way, through `ST-F`
-with the text chunks added. B27 proposes including the hint-free inputs of `MRU` of
-LLP 0159 B21, with `undefined` at the own slots of the trees, in `D`,
-with a proposed comparison for reads at record fields that revival deletes, and proposes a container comparison for `MRUH` of LLP 0156 B18 in the same way, through
-`ST-F` with the `undefined` slots read. B28 proposes including the hint-free inputs
-of `MRS` of LLP 0159 B22, with negative zero, `NaN` and the infinities
-at the value positions of the trees, in `D`, with proposed comparisons for B2 item 7 text and tests against literals, and proposes a container comparison for `MRSH`
-of LLP 0156 B19 in the same way, through `ST-F` with the special
-numbers read. B29 proposes including the hint-free inputs of `MRK` of LLP 0159 B23,
-with `NaN` and the infinities as Map keys and Set members, in `D`, with
-proposed size and iteration comparisons from B5, and
-proposes a container comparison for `MRKH` of LLP 0156 B20 in the same way. B30 adds the native
-lookups `m.get(k)`, `m.has(k)` and `s.has(k)` to B5, with a scalar
-argument: a literal, a traversal index, a `Literal` element of a
-literal list, a scalar result of a declared read, or the result of a
-kind test, a comparison with a literal, `String(n)`, a concatenation
-or an earlier `has`, in the forms that B2 and B5 already admit. It
-describes them for `D` from the ECMAScript steps under IN and A3, with a
-SameValue closure of the arguments, and carries them to the virtual
-lifts of B21–B29. The direct carries have no decoded Map or Set. B31
-proposes including the hint-free inputs of `MRI` of LLP 0159 B24, with BigInt values
-at the value positions of the trees, in `D`, with proposed BigInt checks for kind tests, `===` and `!==` with
-a literal and B30 lookups and no text, conversion or arithmetic on a BigInt declared, and
-proposes a container comparison for `MRIH` of LLP 0156 B21 in the same way, through `ST-F` with
-the BigInt values read. B32 proposes including the hint-free inputs of `MRG` of
-LLP 0159 B25, with BigInt Map keys and Set members, in `D`, with proposed checks for B5 iteration and B30 lookups, and
-proposes a container comparison for `MRGH` of LLP 0156 B22 in the same way, through `ST-F` with
-the keys and members read. B32 also widens the comparison row of B5:
-a BigInt scalar can be compared with a literal by all eight
-operators, by the value-only steps of `IsLooselyEqual` and
-`IsLessThan`. B33 admits the decimal text of a BigInt from a declared
-read: `String(x)`, a substitution of an untagged template and a binary
-`+` with a text operand, by `ToString` and `BigInt::toString`, under
-the premise SG of B2 item 3 that the globals `Array`, `String` and
-`Date` are the built-ins. The proposed check concerns `D`, with Map keys and Set members
-shown as text, and the proposed transfers to `MRIH` and `MRGH`. A raw BigInt
-child, a conversion to a Number, arithmetic, methods and object
-coercion of a BigInt stay undeclared. B34 widens the comparison rows
-of B5 to two read scalars by all eight operators, numbers, strings,
-booleans, `null`, `undefined` and BigInts with special numbers and
-long texts included, by the value-only steps of `IsStrictlyEqual`,
-`IsLooselyEqual` and `IsLessThan`. The proposed comparison concerns `D`, the direct transfers and,
-for the container, the virtual transfers that use B5. Symbols and objects stay outside. B35 adds the
-kind test `x instanceof Date` and the value reads `getTime`,
-`valueOf`, `toISOString` and the UTC getters of a valid decoded Date
-of the ordinary part, by the steps of `Date.prototype` on its time
-value, under SG with the global `Date` added, a premise `DW` that
-React does not change a decoded Date and a premise `DI` that the
-client `toISOString` is a fixed function of the time value. Their
-results are read scalars. Date identity, invalid Dates, setters and
-the reads of local time stay outside. B36 adds `t.length`,
-`t.byteLength` and the element read `t[i]`, with a literal or
-traversal index in bounds, of a decoded typed array of the view kinds
-of LLP 0097 other than `DataView`, by the steps of
-`%TypedArray.prototype%` and `TypedArrayGetElement` on its kind and
-bytes. It reads SG with the typed-array globals of the client decoder
-added, a premise `TS` that no step changes the window, the buffer, the
-own properties or the prototype of a decoded typed array after its
-row, and a premise `LE` that the client has one byte order in both
-runs. Their results are read scalars. B36 separates the backed views
-and the copies of a run of the client from the virtual slice views of
-a re-split. The buffer, the offset, identity, writes, `ArrayBuffer`
-and `DataView` stay outside of B36. B37 adds `a.byteLength` of a
-decoded `ArrayBuffer`, `v.byteLength` of a decoded `DataView`, and the
-ten native getters of a decoded `DataView` with a Number literal
-offset in bounds and a literal or omitted byte order, under SG with
-the global `DataView` added, IN and `TS` for the two kinds. The getters take the
-byte order as an argument, so B37 needs no `LE`. A decoded
-`ArrayBuffer` is always a copy, and a decoded `DataView` is a backed
-view or a copy. Their results are read scalars. The buffer, the
-offset, identity, setters, `getFloat16` and operands that are not
-literals stay outside of B37. B38 widens the key of `t[x]` and the
-offset of a getter to a read scalar, with each operator scoped
-separately: the key must be canonical and a valid index in bounds
-after `ToPropertyKey`, a BigInt key included, and the offset must be
-in bounds after a `ToIndex` that does not throw, with no BigInt
-offset. The byte order stays a literal or omitted, and B38 adds no
-premise. B39 lets the byte order of the eight getters with more than
-one byte be a read scalar, which `ToBoolean` converts, with no `LE`.
-It also declares the `undefined` result of an element read whose key
-passes the gate of its item 2 (fixed, or any key under `NC` of B40)
-and is canonical but not a valid integer index, with no prototype
-read. Keys that are not canonical, symbols and objects stay
-outside. B39 corrects the bounds of B38 for negative zero, large
-BigInts and the text of an integer, and adds no premise. B40 separates
-the numeric conversions that the language fixes, which need no
-premise, from those with a choice of `RoundMVResult` or
-`Number::toString`, and adds a premise `NC` that the client makes the
-same choice in both runs. It corrects B2, B5, B30, B33, B34 and
-B36–B39 for these conversions, and lists each comparison that reaches
-`StringToNumber`. B41 adds the presence reads `k in x` and
-`Object.hasOwn(x, k)` of a decoded plain record `x`, with a literal or
-read scalar key, and `Object.keys(x)` of a record whose own-key order
-is in `≈`, with the reads `ks.length` and `ks[i]` of that list. It
-separates own presence from inherited presence, adds the global
-`Object` to SG and reads `NC` for a key that the language does not
-fix. B42 adds the value read `x[k]` of a decoded plain record with a
-key operand of B41, only for an own key or a key that is missing on
-the prototype, so it reads no inherited property. It adds the premise
-`OP` that the `%Object.prototype%` of the two client realms agree at
-each key that the code reaches, with no claim that the two runs share
-one realm, and repairs the inherited reads of B5, B27 and B41 with
-it. Inherited values of a computed key, other receivers and other key
-forms stay outside. B43 adds `Object.values(x)` of a record whose
-own-key order is in `≈`, with the reads `vs.length` and `vs[i]` of
-that list, whose elements are the decoded values of the fields in
-that order. It needs no `OP`, and `NC` only for a Number literal
-index whose value the language does not fix. It folds the audit of
-B42. B44 adds `Object.entries(x)` of the same records, with the reads
-`es.length` and `es[i]` of that list and `p[0]` and `p[1]` of each
-pair, whose keys and values are those of `Object.keys` and
-`Object.values` in the same order, under the premises of B43. It folds
-the audit of B43, which limits a literal index of a key or value list
-to a value that the language fixes or `NC`. Other receivers and the
-methods, iteration, destructuring and identity of a list or a pair
-stay outside. B45 adds `Object.getOwnPropertyNames(x)` and
-`Reflect.ownKeys(x)` of the same records, whose lists are the list of
-`Object.keys`, because the client makes only enumerable string data
-properties on a record. It adds the global `Reflect` to SG, bounds the
-index of the row of B5 for a dense array to an own index, and folds
-the audit of B44. Descriptors, symbols, the prototype and other
-reflection stay outside. B46 admits an index of a dense array, and of
-the lists of B41 and B43–B45, that is a read scalar or a literal-list
-element, with the own-index check of B45 in `T`: a Number that is an
-integer below the length or negative zero, a BigInt below the length,
-or a string of the decimal digits of such an integer. It adds no
-premise and keeps the index of a pair at `0` or `1`. It folds the
-audit of B45.
+- B1–B10 state the proposed lift: inputs, renderer, registration and
+  delivery, settled values, declared reads, derivation, commit and L1–L6.
+- B11–B15 give the standalone carries. B16–B19 extend the programs to
+  staggered and listener-issued demand, path-N nodes and joint roots.
+- B20–B25 give the hinted comparisons. B21 defines SIR, required for runs
+  with hint rows in B11–B13, B18 and B20 as well as for the slice
+  transfers. B23 adds SIP. B21–B25 cover the distinct mixed and one-field
+  cases using `ST-M`, `ST-X`, `ST-B` and `ST-F`.
+- B26–B29, B31–B32 and B47–B49 consider candidate hint-free inputs for
+  `D` and the separate proposed container comparisons for hinted inputs.
+- B30 and B32–B46 specify proposed lookups, comparisons, conversions and
+  reads of Dates, binary views, plain records, dense arrays and lists.
+  B40 distinguishes fixed numeric conversions from choices requiring
+  `NC`. B42 states `OP` for prototype reads. Q66 keeps B30–B46 frozen.
 
 The argument reuses only the assumed completed equality and delivery:
 LLP 0159 B7 and B19 with the base classes, LLP 0155 B5, LLP 0157 B5,
@@ -13307,38 +13123,30 @@ KH1–KH5 and KR of LLP 0156 B16, the family premises of B1 with SV
 read as the service of LLP 0159 B8 and B19, HD, HN, CD, HL and HE of
 B11, SIR, SI when the base input has a Blob, a program of `Π`, `ΠL` or
 `ΠN`, with H1–H3 and `FA` for `ΠN`, and the same renderer, React and
-host premises. `MRFH` is not claimed to be in `D`. For B26, an input
-of `MRL` of LLP 0159 B20 over a base of B1 with the premises of that
-section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
-0161 B13. An input of `MRLH` of LLP 0156 B17 takes the premises of B25 with `MRL`
-in place of `MRF`, and is not claimed to be in `D`. For B27, an input
-of `MRU` of LLP 0159 B21 over a base of B1 with the premises of that
-section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
-0161 B14. An input of `MRUH` of LLP 0156 B18 takes the premises of B26 with `MRU`
-in place of `MRL`, and is not claimed to be in `D`. For B28, an input
-of `MRS` of LLP 0159 B22 over a base of B1 with the premises of that
-section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
-0161 B15. An input of `MRSH` of LLP 0156 B19 takes the premises of B27 with `MRS`
-in place of `MRU`, and is not claimed to be in `D`. For B29, an input
-of `MRK` of LLP 0159 B23 over a base of B1 with the premises of that
-section is a candidate for `D`, with A1–A7 of LLP 0161 B1 read by LLP
-0161 B16. An input of `MRKH` of LLP 0156 B20 takes the premises of B28 with `MRK`
-in place of `MRS`, and is not claimed to be in `D`. For B30, the
-premises of the lift that it carries, with code of `PB` that can make
-the lookups of B30 under `T`, IN and A3 as stated, and SG of B2
-item 3 for the argument forms `String(i)` and `String(n)` and the
-kind tests `Array.isArray(x)` and `x instanceof Date`, with IN for the
-function `Array.isArray`. For B31, an
-input of `MRI` of LLP 0159 B24 over a base of B1 with the premises of
-that section is a candidate for `D`, with A1–A7 of LLP 0161 B1
-read by LLP 0161 B17. An input of `MRIH` of LLP 0156 B21 takes the premises of B29 with
-`MRI` in place of `MRK`, and is not claimed to be in `D`. For B32, an
-input of `MRG` of LLP 0159 B25 over a base of B1 with the premises of
-that section is a candidate for `D`, with A1–A7 of LLP 0161 B1
-read by LLP 0161 B18. An input of `MRGH` of LLP 0156 B22 takes the premises of B31 with
-`MRG` in place of `MRI`, and is not claimed to be in `D`. The
-comparisons of B32 Part 3 use B40 when a conversion is unfixed. For
-B33, the premises of the lift that it carries, SG of B2 item 3 for each call of `String` by
+host premises. `MRFH` is not claimed to be in `D`.
+
+For B26–B29 and B31–B32, the hint-free input extends a base of B1
+under the cited LLP 0159 premises. It is a candidate for `D` and uses
+LLP 0161 B1 A1–A7 as read by the indicated rule. The hinted input
+takes the indicated earlier rule's premises with the new base
+substituted. No hinted input in the table is claimed to be in `D`.
+
+| Rule | Hint-free input and premises | Reading of A1–A7 | Hinted input and premises |
+| --- | --- | --- | --- |
+| B26 | `MRL`, LLP 0159 B20 | LLP 0161 B13 | `MRLH`, LLP 0156 B17, with B25's premises and `MRL` in place of `MRF` |
+| B27 | `MRU`, LLP 0159 B21 | LLP 0161 B14 | `MRUH`, LLP 0156 B18, with B26's premises and `MRU` in place of `MRL` |
+| B28 | `MRS`, LLP 0159 B22 | LLP 0161 B15 | `MRSH`, LLP 0156 B19, with B27's premises and `MRS` in place of `MRU` |
+| B29 | `MRK`, LLP 0159 B23 | LLP 0161 B16 | `MRKH`, LLP 0156 B20, with B28's premises and `MRK` in place of `MRS` |
+| B31 | `MRI`, LLP 0159 B24 | LLP 0161 B17 | `MRIH`, LLP 0156 B21, with B29's premises and `MRI` in place of `MRK` |
+| B32 | `MRG`, LLP 0159 B25 | LLP 0161 B18 | `MRGH`, LLP 0156 B22, with B31's premises and `MRG` in place of `MRI` |
+
+For B30, take the premises of the lift it carries, with code of `PB`
+that can make the B30 lookups under `T`, IN and A3 as stated, and SG
+of B2 item 3 for `String(i)`, `String(n)`, `Array.isArray(x)` and
+`x instanceof Date`, with IN for `Array.isArray`. B32 Part 3 uses B40
+when a conversion is unfixed.
+
+For B33, the premises of the lift that it carries, SG of B2 item 3 for each call of `String` by
 code of `PB`, which B2 item 7 and B30 also read, and the allocation
 premise of LLP 0126 B3 for the strings of its text forms. For B34, the
 premises of the lift that it carries, with code of `PB` that can make
