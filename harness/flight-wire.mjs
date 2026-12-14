@@ -11,17 +11,28 @@ import { checkBranchingRows, checkCyclicRows } from './flight-wire-cycle.mjs';
 import { checkDeferredPath, checkMulticycleRows } from './flight-wire-multicycle.mjs';
 import { checkWireScope } from './flight-wire-scope.mjs';
 import {
-  checkHarnessVersions, compileFlightNodeServer, flightBundlePath, flightFileHash, readFlightPin, uniqueFlightBundle,
+  checkHarnessVersions,
+  compileFlightNodeServer,
+  flightBundlePath,
+  flightFileHash,
+  readFlightPin,
+  uniqueFlightBundle,
 } from '../scripts/flight-node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));
 const mode = process.env.NODE_ENV;
 assert(['development', 'production'].includes(mode));
+
 const pin = readFlightPin();
 const built = new URL('../.react/source/build/node_modules/', import.meta.url);
 const load = createRequire(target === 'pin' ? built : import.meta.url);
-const versions = checkHarnessVersions(load, target, pin, ['built.sha', 'dom.sha', 'flight.sha']);
+const versions = checkHarnessVersions(load, target, pin, [
+  'built.sha',
+  'dom.sha',
+  'flight.sha',
+]);
+
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
 const window = new JSDOM('<body></body>').window;
 globalThis.window = window;
@@ -30,6 +41,7 @@ const { createElement: h, use, useLayoutEffect, useState, Suspense } = load('rea
 const { createRoot } = load('react-dom/client');
 assert.equal(typeof use, 'function');
 assert(load('react').__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+
 // Pass the two react-server exports only to the server-side CJS bundles.
 // A local CommonJS wrapper avoids process-wide conditions and Node's shared
 // relative-resolution cache. Bundle source and JS realm are unchanged.
@@ -44,9 +56,13 @@ const serverReact = serverBundle('react', 'react.react-server');
 const serverDOM = serverBundle('react-dom', 'react-dom.react-server', { react: serverReact });
 const { renderToPipeableStream } = serverBundle('react-server-dom-webpack',
   'react-server-dom-webpack-server.node', { react: serverReact, 'react-dom': serverDOM });
+
 const artifacts = [
-  'react-server-dom-webpack-server.node', 'react-server-dom-webpack-client.node',
-  'react.react-server', 'react-dom.react-server', 'react', 'react-dom', 'react-dom-client',
+  'react-server-dom-webpack-server.node',
+  'react-server-dom-webpack-client.node',
+  'react.react-server',
+  'react-dom.react-server',
+  'react', 'react-dom', 'react-dom-client',
 ].map(name => {
   const file = uniqueFlightBundle([...Object.keys(load.cache), ...serverFiles], name, mode);
   if (target === 'pin') assert(pathToFileURL(file).href.startsWith(built.href));

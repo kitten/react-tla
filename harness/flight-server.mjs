@@ -4,33 +4,47 @@ import { Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import {
-  checkHarnessVersions, flightFileHash, readFlightPin, uniqueFlightBundle,
+  checkHarnessVersions,
+  flightFileHash,
+  readFlightPin,
+  uniqueFlightBundle,
 } from '../scripts/flight-node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['release', 'pin'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
+
 const root = new URL('../', import.meta.url);
 const pin = readFlightPin();
 const release = createRequire(import.meta.url);
 const load = target === 'pin'
   ? createRequire(new URL('.react/source/build/node_modules/', root))
   : release;
-const versions = checkHarnessVersions(load, target, pin, ['built.sha', 'flight.sha']);
+const versions = checkHarnessVersions(load, target, pin, [
+  'built.sha',
+  'flight.sha',
+]);
+
 const server = load('react-server-dom-webpack/server.node');
 const React = load('react');
 assert.equal(typeof React.use, 'function');
+
 const artifactNames = [
-  'react-server-dom-webpack-server.node', 'react.react-server', 'react-dom.react-server',
+  'react-server-dom-webpack-server.node',
+  'react.react-server',
+  'react-dom.react-server',
 ];
 const artifacts = artifactNames.map(name => {
   const suffix = `/cjs/${name}.${process.env.NODE_ENV}.js`;
-  const file = uniqueFlightBundle(Object.keys(load.cache), name, process.env.NODE_ENV, `Expected one loaded ${suffix}`);
+  const file = uniqueFlightBundle(
+    Object.keys(load.cache), name, process.env.NODE_ENV, `Expected one loaded ${suffix}`,
+  );
   if (target === 'pin') {
     assert(file.startsWith(fileURLToPath(new URL('.react/source/build/', root))));
   }
   return { name, sha256: flightFileHash(file) };
 });
+
 const provenance = { pin: target === 'pin' ? pin : null, versions, artifacts };
 const manifest = Object.freeze({});
 const deferred = () => Promise.withResolvers();

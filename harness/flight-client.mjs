@@ -5,24 +5,37 @@ import { mock } from 'node:test';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import {
-  checkHarnessVersions, flightFileHash, readFlightPin, uniqueFlightBundle,
+  checkHarnessVersions,
+  flightFileHash,
+  readFlightPin,
+  uniqueFlightBundle,
 } from '../scripts/flight-node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
+
 const pin = readFlightPin();
 const built = new URL('../.react/source/build/node_modules/', import.meta.url);
 const load = createRequire(target === 'pin' ? built : import.meta.url);
-const versions = checkHarnessVersions(load, target, pin, ['built.sha', 'flight.sha']);
+const versions = checkHarnessVersions(load, target, pin, [
+  'built.sha',
+  'flight.sha',
+]);
+
 const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
+
 const artifacts = [
-  'react-server-dom-webpack-server.node', 'react-server-dom-webpack-client.node',
-  'react.react-server', 'react-dom.react-server',
+  'react-server-dom-webpack-server.node',
+  'react-server-dom-webpack-client.node',
+  'react.react-server',
+  'react-dom.react-server',
 ].map(name => {
   const file = uniqueFlightBundle(Object.keys(load.cache), name, process.env.NODE_ENV);
-  if (target === 'pin') assert(file.startsWith(decodeURIComponent(built.pathname)));
+  if (target === 'pin') {
+    assert(file.startsWith(decodeURIComponent(built.pathname)));
+  }
   return { name, sha256: flightFileHash(file) };
 });
 const provenance = { pin: target === 'pin' ? pin : null, versions, artifacts };
