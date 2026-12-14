@@ -1,3 +1,13 @@
+import { readFileSync } from 'node:fs';
+
+export function fixtureDriver(base, { drain }) {
+  const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', base)));
+  function drive(exchange, fixture) {
+    return driveFixture(exchange, fixture, { drain });
+  }
+  return { fixtures, drive };
+}
+
 export async function driveFixture(exchange, fixture, { leaf, drain = false } = {}) {
   await exchange(leaf ? { op: 'leaf-mount', leaf } : { op: 'mount', fixture: fixture.id }, 'mounted');
   const step = value => exchange(leaf ? { op: 'leaf-step', step: value } : value, 'stepped');

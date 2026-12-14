@@ -1,4 +1,4 @@
-import { driveFixture, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
+import { fixtureDriver, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,8 +18,10 @@ const gestureTaskOrders = [
   ['concurrent', 'gesture', 'urgent'], ['concurrent', 'urgent', 'gesture'],
 ];
 
+const { fixtures: baseFixtures, drive } = fixtureDriver(import.meta.url, { drain: true });
+export { drive };
 export const fixtures = [
-  ...JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url))),
+  ...baseFixtures,
   ...['default', 'blocking', 'sync'].flatMap((priority) => gestureTaskOrders.flatMap((order, index) => {
     // The first sync order is already the discrete no-residue control.
     if (priority === 'sync' && index === 0) return [];
@@ -41,10 +43,6 @@ export const fixtures = [
 export const claimedOrdinaryFixtures = JSON.parse(
   readFileSync(new URL('./claimed-ordinary-fixtures.json', import.meta.url)),
 );
-
-export function drive(exchange, fixture) {
-  return driveFixture(exchange, fixture, { drain: true });
-}
 
 export function makeScheduleFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   const containers = { r1: host.container, r2: { children: [] } };

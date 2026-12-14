@@ -1,7 +1,6 @@
-import { driveFixture, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
-import { readFileSync } from 'node:fs';
+import { fixtureDriver, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
 
-export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
+export const { fixtures, drive } = fixtureDriver(import.meta.url, { drain: true });
 
 const TRANSITION_POSITIONS = 10;
 const TRANSITION_SHIFT = 8;
@@ -9,10 +8,6 @@ const EXPIRATION_MS = 5000;
 
 // React's transition counter is process-global and survives each new root.
 let transitionCursor = 0;
-
-export function drive(exchange, fixture) {
-  return driveFixture(exchange, fixture, { drain: true });
-}
 
 export function makeLaneFixture({ react, scheduler, reconciler, constants }, host, root, emit) {
   let setValue;

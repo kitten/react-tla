@@ -51,3 +51,20 @@ test.each([
       check.mockRestore();
     }
   });
+
+test('fixture drivers mount, drain only the scheduled hosts, and stop on a failed exchange', async () => {
+  const fixture = { id: 'sample', steps: [{ op: 'first' }, { op: 'last' }] };
+  for (const leaf of ['context', 'effects', 'refs', 'update-queue', 'lanes', 'root-schedule']) {
+    const { drive } = await import(`../tree/l0/${leaf}/drive.mjs`);
+    const messages = [];
+    await expect(drive(async (request, expected) => {
+      messages.push([request, expected]);
+      if (request.op === 'first') throw new Error('step failed');
+    }, fixture)).rejects.toThrow('step failed');
+    expect(messages).toStrictEqual([
+      [{ op: 'mount', fixture: 'sample' }, 'mounted'],
+      ...(['lanes', 'root-schedule', 'update-queue'].includes(leaf) ? [[{ op: 'drain' }, 'stepped']] : []),
+      [fixture.steps[0], 'stepped'],
+    ]);
+  }
+});

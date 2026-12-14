@@ -1,11 +1,6 @@
-import { driveFixture, flushWithMicrotasks } from '../../../harness/drive.mjs';
-import { readFileSync } from 'node:fs';
+import { fixtureDriver, flushWithMicrotasks } from '../../../harness/drive.mjs';
 
-export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
-
-export function drive(exchange, fixture) {
-  return driveFixture(exchange, fixture);
-}
+export const { fixtures, drive } = fixtureDriver(import.meta.url, { drain: false });
 
 export function makeRefsFixture({ react, scheduler, reconciler }, host, root, emit) {
   let show = false;
