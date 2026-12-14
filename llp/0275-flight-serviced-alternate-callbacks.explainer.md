@@ -102,7 +102,12 @@ order on callback delivery during the suffix write.
 ## Verification and completion
 
 This section owns the `FlightServicedAlternate` model recipe and the
-`serviced-list.mjs alternate-callbacks` replay recipe.
+`serviced-list.mjs alternate-callbacks` replay recipe at `cd92d356`.
+[LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#verification-and-completion)
+records separate runs at the current pin and at `9637fccc`.
+[LLP 0156](0156-flight-multiple-iterator-fields.explainer.md#verification-and-completion)
+also records the archived replay at `9637fccc`. Keep the checkout and
+arguments with each run.
 
 At evidence commit `cd92d356`, use the lock-matched offline worktree
 and stamped artifacts from LLP 0270. Run the commands from the evidence

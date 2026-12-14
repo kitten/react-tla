@@ -197,8 +197,10 @@ independent obligation.
 
 ## Verification and completion
 
-This section owns the shared `split-debug-halt` model recipe, including
-the direct archive launcher at the revision cited below.
+This section owns the shared `split-debug-halt` model recipe. The runs at
+`a81c36da` below and at `2b953bfb` in
+[LLP 0123](0123-flight-split-halt-detachment.explainer.md#verification-and-completion)
+are separate archive evidence.
 
 In the current tree, with its locked dependencies:
 
