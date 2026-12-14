@@ -5146,8 +5146,8 @@ observation of B19 and the alias partition above in both ledger profiles. This g
   LLP 0164 admits a same-holder shared Promise
   only in an input with no shared Map or Set (`MRQ`), so a Promise
   shared with `MRM` and a Promise shared across holders stay open.
-- **Hints and Q61.** For `MRM`, LLP 0156 gives no hint inventory and
-  LLP 0162 leaves the final-tree lift open.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRM`. The lift is deferred.
 
 No model run checks `MRM`.
 
@@ -5376,8 +5376,8 @@ observation of B19 and the alias partition above in both ledger profiles. This g
   inputs stay open. B34 admits the cross-holder nodes of B30 and the
   shared collections of B31 in one input with `MRMX`, and B35 adds the
   leaves of B20–B26.
-- **Hints and Q61.** For `MRMX`, LLP 0156 gives no hint inventory and
-  LLP 0162 leaves the final-tree lift open.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRMX`. The lift is deferred.
 
 No model run checks `MRMX`.
 
@@ -5535,8 +5535,8 @@ observation of `MRD` and the alias partition above in both ledger profiles. This
 - **A renderer rule for a Date below `X`.** The renderer rule of the
   obligation in B28 is not given.
 - **Leaves in `MRAX`, `MRM` and `MRMX`.** Not composed here.
-- **Hints and Q61.** For `MRAD`, LLP 0156 gives no hint inventory and
-  LLP 0162 leaves the final-tree lift open.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRAD`. The lift is deferred.
 
 No model run checks `MRAD`.
 
@@ -5747,8 +5747,8 @@ this family remains open.
 - **Shared Blobs and Promises, the leaves of B20–B28, cycles, and
   hostile or malformed inputs.** Not in this section. B35 composes the
   leaves of B20–B26, and B36 the shared Promises of LLP 0164 B12.
-- **Hints and Q61.** For `MRAMX`, LLP 0156 gives no hint inventory and
-  LLP 0162 leaves the final-tree lift open.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRAMX`. The lift is deferred.
 
 No model run checks `MRAMX`.
 
@@ -5945,8 +5945,8 @@ The source cases supply no general Q62 credit and add no ruling.
   [LLP 0164](0164-flight-same-holder-shared-promise.explainer.md) B12
   with `MRAMXD` (`MRAMQXD`). Other shared Promises stay open.
 - **The cases outside B34.** As in B34.
-- **Hints and Q61.** For `MRAMXD`, LLP 0156 gives no hint inventory and
-  LLP 0162 leaves the final-tree lift open.
+- **Hints and Q61.** No hint inventory of LLP 0156 and no final-tree
+  lift of LLP 0162 is given for `MRAMXD`. The lift is deferred.
 
 No model run checks `MRAMXD`.
 
@@ -6913,11 +6913,13 @@ pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-sou
   --mode production -- "$s37_artifacts"
 ```
 
-The selectors run six profiles and 33 controls with deadlock reporting
-off. B37 and B38 check progress only under their fair specs. B39 checks prefix
-safety. Exclusion failures witness reachable guards. Fault failures
-show detection of seeded changes. [R-128](../docs/support/rulings.md#r-128)
-credits the configured properties in their passing profiles.
+The selectors run six profiles and 33 registered controls. All six
+disable deadlock reporting. B37 and B38 check progress only in their
+fair specifications and B39 checks prefix safety. An exclusion
+counterexample reaches its specified guard. A fault counterexample
+shows that the chosen property detects the seeded change.
+[R-128](../docs/support/rulings.md#r-128) credits the configured
+properties in their passing profiles.
 
 | Production replay | Samples and controls |
 | --- | --- |
@@ -6925,9 +6927,11 @@ credits the configured properties in their passing profiles.
 | B38 | Six callback traces. Two edited traces are rejected. |
 | B39 | Three words per profile, 12,492 landmark edges, six all-landmarks runs and 12 conforming projected traces. |
 
-Replay catches changed assertions on the sampled React words and paths.
-It projects writer, availability and controller steps. Exhaustion
-covers the abstract transitions and cuts.
+Replay can detect a React defect that changes an asserted observation
+on the sampled words and paths. Conformance uses projected events,
+including inferred writer, availability and controller steps. Exhaustive
+exploration covers the abstract transitions and cuts. Concrete React
+execution covers the sampled words and replay paths.
 
 ### Historical reproduction
 
@@ -6939,7 +6943,7 @@ path of stamped `.react` output for
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. If needed, run
 `pnpm build:react` then `pnpm build:flight` in the isolated historical
 tree. Apply the same stamp, checkout, bundle and probe checks. Reuse
-installed dependencies only after checking each archive's lockfile.
+installed root dependencies only after matching each archive's lockfile.
 
 ```sh
 s37_archive=$(mktemp -d)
