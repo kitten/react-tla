@@ -20,18 +20,11 @@ and the done row. This is the block of three that
 [LLP 0146](0146-flight-publication-block.explainer.md) B7 named and
 left open.
 
-B1 fixes the family and its Unicode, length, representation,
-allocation, host and realm conditions. B2 corrects the configuration
-statement of LLPs 0142–0147 about Flight ledgers and checks each step
-that the pinned flag adds. B3 checks the base certificate and the
-composition with field `h`. B4 derives the three entries, their IDs
-and the pending units from the pinned server. B5 applies the
-publication block lemma with `k = 3`. B6 gives the local conditions
-for a pressure cut at each interior boundary. B7 derives client
-framing, the text dependency and the done cell. B8 gives the empty predecessor,
-erasure, delay and service for the admitted synchronous hint sites.
-B9 separates fixed demand from service. B10 separates the model
-shapes from the admitted producers. B11 lists the gaps.
+B1 gives the input premises. B2 corrects the ledger configuration of
+LLPs 0142–0147 and checks the flag's added steps. B3–B7 give the
+field `h` composition, publication block, pressure and client
+arguments. B8–B11 address the admitted synchronous hint sites,
+demand and service, and the limits of the model shapes.
 
 B12–B13 record the checked finite profiles. The broader family
 correspondence remains open under Q62.

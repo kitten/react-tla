@@ -18,10 +18,8 @@ scalars of Rscalar. The done reaction still queues one writer row at
 ID 2 and then the done row `s:C"$2"`. The writer row now holds a JSON
 object.
 
-B2 checks the base certificate and the composition with field `h`.
-B3 derives the writer row from the pinned server, through the object
-branches of the walk. B4 derives the client side. B5 applies the
-publication block lemma of
+B2–B4 give the field `h` composition and the server and client
+correspondence. B5 applies the publication block lemma of
 [LLP 0146](0146-flight-publication-block.explainer.md) with `k = 2`.
 B6 and B7 reuse LLP 0145 B6 and B7.
 

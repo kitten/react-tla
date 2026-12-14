@@ -23,15 +23,10 @@ definition pair for each long field, in field order, and then the
 yield row at the stream ID. This is a block of LLP 0146 with
 `k = p + 1`, and it is not the last block of the regular word.
 
-B1 fixes the family. B2 checks the base certificate and the
-composition with field `h`. B3 derives the yield job in source order:
-the direct route through `tryStreamTask`, the dedupe miss, the
-absence of an outline, and each ID and pending unit. B4 derives the
-client side: the item cell versus its value, the initialization and
-the observation. B5 applies the block lemma. B6 gives the local
-conditions for a cut at each boundary. B7 gives the empty predecessor,
-erasure, delay and service. B8 gives demand. B9 separates the model
-profiles from the admitted producers. B10 lists the gaps.
+B1–B4 give the family, field `h` composition, yield job and client
+observation. B5–B8 give the block, pressure, hint and demand arguments.
+B9 separates the model profiles from producer admission, and B10
+lists the gaps.
 
 Checked credit is limited to the profiles recorded in B9. The general
 family correspondence remains open under Q62.

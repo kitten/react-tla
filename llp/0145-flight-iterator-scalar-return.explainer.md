@@ -18,15 +18,10 @@ returns `undefined` to a generator that returns one admitted scalar
 `r`. The done reaction then queues a **writer row** for `r` at a new
 ID and a done row whose payload refers to that ID.
 
-B2 checks that [LLP 0126](0126-flight-iterator-producer.explainer.md)
-certifies the base input without hints, and adds the composition
-facts for the root field `h` that LLP 0143 B2 states only for an
-`undefined` return. B3 derives the writer row, its ID, the counters
-and the done payload from the pinned server source. B4 derives the
-client side: framing, the dependency of the done cell on the writer
-and the observation of `r`, done versus surplus. B5 gives pressure
-cuts and service. B6 extends erasure and the empty text successor of
-LLP 0143 B6 to the writer row. B7 separates fixed demand from service.
+B2 uses [LLP 0126](0126-flight-iterator-producer.explainer.md) for
+the hint-free base and extends LLP 0143 B2's field `h` composition
+to a scalar return. B3–B7 give the writer, client observation,
+pressure, hint erasure and demand arguments.
 
 The result has the two parts of LLP 0143. The decoded observation,
 the iterator and its return value included, is that of the base

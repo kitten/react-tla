@@ -22,16 +22,10 @@ row. This is a block of
 [LLP 0146](0146-flight-publication-block.explainer.md) with
 `k = p + 2`.
 
-B1 fixes the family and its realm, allocation and string framing
-conditions. B2 checks the base certificate and the composition with
-field `h`. B3 derives the outline pass in source order, with each ID
-and each pending unit. B4 derives the client side: framing, the
-initialization of each chunk, the field references and the equality
-of the observation. B5 applies the block lemma. B6 gives the local
-conditions for a pressure cut at each interior boundary. B7 gives the
-empty predecessor, erasure, delay and service. B8 gives demand and the
-observation. B9 separates the model profiles from the admitted
-producers. B10 lists the gaps.
+B1–B4 give the family, field `h` composition, outline pass and
+client observation. B5–B8 give the block, pressure, hint and
+demand arguments. B9 separates checked profiles from producer
+admission, and B10 lists the gaps.
 
 This LLP advances Q62 coverage for this family only. It does not close
 Q62, give a qualified pass or supply a Q60 cutoff.
