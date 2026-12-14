@@ -104,8 +104,9 @@ publish empty then `2`; both pinned probes show `[2,2,true,"2"]`.
 The original matcher expected fixture label `2` to be the second setter
 call even though it is the first. `eager-before-first-render` omits the
 cancellation. All four builds publish empty, `2`, `21`; the adjustment
-labeled `1` is invoked after the setter labeled `2`. The matcher assigns model IDs in observed setter-call order.
-`NeverAccepted` witnesses the complete match.
+labeled `1` is invoked after the setter labeled `2`. The matcher assigns
+model IDs in observed setter-call order. `NeverAccepted` witnesses the
+complete match.
 
 ## R-006
 
@@ -355,7 +356,7 @@ fails the same-root replay.
 ## R-036
 
 Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
+This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 On the experimental pin in development and production, queue a
 gesture on r1 and drain, then queue default or continuous work on r1
@@ -397,7 +398,7 @@ bypasses the scheduler's suspended-commit guard leaves a task and fails
 ## R-038
 
 Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
+This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 On the experimental pin, development and production with both hosts, queue
 a gesture on r1 and discrete work on r2, then drain. A later discrete update
@@ -415,9 +416,9 @@ that suppresses this restart fails
 ## R-039
 
 Root schedule, 2026-12-03. REACT-BUG on the experimental pin only. Ruled
-under Q4 by the Plan 3 coordinator. LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
-The expected suspension boundary is COMMENTED. The scheduler replay
-and callback observations are OBSERVED.
+under Q4 by the Plan 3 coordinator. This affects LLP 0013 B7 and the
+`HostSchedule.NeverAccepted` check. The expected suspension boundary is
+COMMENTED. The scheduler replay and callback observations are OBSERVED.
 
 In one event, schedule gesture, default and transition updates on r1.
 After the microtask drain, the gesture commit is suspended,
@@ -522,7 +523,7 @@ tracked task. The forward contract models the observed behavior. A
 ## R-040
 
 Root schedule, 2026-12-03. MODEL-ERROR. Ruled by the Plan 3 coordinator.
-LLP 0013 B7 is checked by `HostSchedule.NeverAccepted`.
+This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 The former model treated a null root callback as proof that there was
 no remaining scheduler task and could not represent either R-039 or a
@@ -1685,8 +1686,8 @@ The template configuration fixes model settings. Each runner supplies
 observed words or steps, and acceptance establishes a model path for
 them. A deliberately false end condition's expected violation witnesses
 reachability only. Expected negative controls and the existing strict
-report allowances retain their respective verdicts. No cutoff is claimed for longer words, unseen host
-schedules or other inputs.
+report allowances retain their respective verdicts. No cutoff is claimed
+for longer words, unseen host schedules or other inputs.
 
 ## R-130
 
@@ -2299,9 +2300,9 @@ inputs, mapped observations and service in both implementations. Library
 verification needs a stepwise correspondence for its calls and state
 and a justified bound or explicit checked-bound ruling under Q60 and Q69.
 
-Rows group related cases with the same disposition. Inherited obligations retain
-their earlier disposition. Source arguments, injected controls and
-pinned observations provide distinct evidence.
+Rows group related cases with the same disposition. Inherited obligations
+retain their earlier disposition. Source arguments, injected controls
+and pinned observations provide distinct evidence.
 
 - [P1 core and host contracts](#p1--core-and-host-contracts)
 - [P2–P4 Flight wire, transport, producers and service](#p2p4--flight-wire-transport-producers-and-service)
