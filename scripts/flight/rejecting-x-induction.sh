@@ -4,13 +4,8 @@
 # Usage: pnpm flight rejecting-x-induction -- <new report dir>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
-dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
+. "$flight_root/scripts/flight/model-check.sh"
+flight_ts_reports "$@"
 cp "$dir/FlightRejectingXFlush.tla" "$dir/FlightRejectingXInduction.tla" "$reports/"
 cp "$dir/FlightRejectingXInduction.cfg" "$reports/main.cfg"
 cp "$dir/FlightRejectingXInduction.alt.cfg" "$reports/alt.cfg"

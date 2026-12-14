@@ -16,13 +16,7 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$(dirname -- "$0")/model-check.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
-dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
+flight_ts_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightReturnCertificate.tla" "$dir/FlightReturnDemand.tla" \
@@ -100,13 +94,7 @@ NoWriterWaits == ~(closed /\ rd = Len(wire) /\ wch = "resolved")
 =============================================================================
 TLA
 
-with() { # label base spec constant-edit checks...
-  label=$1 base=$2 spec=$3 edit=$4
-  shift 4
-  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
-    -e '/^INVARIANT/d' -e '/^PROPERT/d' "$base.cfg" >"$label.cfg"
-  printf '%s\n' "$@" >>"$label.cfg"
-}
+with() { flight_config PROPERT "$@"; }
 
 # The certificate: the tree cfg (an empty text, a record with two fields,
 # an empty text, a record with one field: U = 5), three adjacent records,

@@ -2,11 +2,7 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
-engine_jar_args "$@"
-mkdir "$engine_out"
-reports=$(cd "$engine_out" && pwd)
-root=$flight_root
+flight_jar_reports "$@"
 module=FlightTransportEnvelope
 model=$root/tree/l4/flight-transport-envelope/$module
 cp "$model.tla" "$reports/"

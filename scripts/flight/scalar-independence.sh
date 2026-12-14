@@ -5,13 +5,9 @@
 # Usage: pnpm flight scalar-independence -- <new report dir>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
+. "$flight_root/scripts/flight/model-check.sh"
+flight_ts_reports "$@"
 model=$root/tree/l4/flight-wire/FlightScalarIndependence
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
 cp "$model.tla" "$model"Step.tla "$model"Step.cfg "$reports/"
 cp "$model.cfg" "$reports/main.cfg"
 cp "$model.alt.cfg" "$reports/alt.cfg"

@@ -1,19 +1,12 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
-engine_jar_args "$@"
-set -- "$jar" "$engine_out"
-mkdir "$2"
-reports=$(cd "$2" && pwd)
-root=$flight_root
+. "$flight_root/scripts/flight/model-check.sh"
+flight_jar_reports "$@"
 models=$root/tree/l4/flight-wire
 module=FlightCapturePressure
 model=$models/$module
-cp "$model.tla" "$reports/"
-cp "$model.cfg" "$reports/main.cfg"
-cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/tree/l4/flight-wire/manual-configs/FlightCapturePressure.zero.cfg" "$reports/zero.cfg"
+flight_stage_profiles "$model" "$reports"
 cd "$reports"
 
 run() {

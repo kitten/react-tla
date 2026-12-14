@@ -8,17 +8,8 @@ set -eu
 . "$(dirname -- "$0")/worker.sh"
 flight_refines_location=1
 . "$(dirname -- "$0")/model-check.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
-dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
-cp "$dir/FlightOrdinaryHints.tla" "$reports/"
-cp "$dir/FlightOrdinaryHints.cfg" "$reports/main.cfg"
-cp "$dir/FlightOrdinaryHints.alt.cfg" "$reports/alt.cfg"
-cp "$root/tree/l4/flight-wire/manual-configs/FlightOrdinaryHints.zero.cfg" "$reports/zero.cfg"
+flight_ts_reports "$@"
+flight_stage_profiles "$dir/FlightOrdinaryHints" "$reports"
 cd "$reports"
 
 # Each witness is violated when the named situation is reachable.
@@ -35,13 +26,7 @@ NoRegularBeforeHint == ~(\E k \in 1 .. Len(wire) :
 =============================================================================
 TLA
 
-with() { # label base spec constant-edit checks...
-  label=$1 base=$2 spec=$3 edit=$4
-  shift 4
-  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
-    -e '/^INVARIANT/d' -e '/^PROPERTIES/d' "$base.cfg" >"$label.cfg"
-  printf '%s\n' "$@" >>"$label.cfg"
-}
+with() { flight_config PROPERTIES "$@"; }
 
 check_flight_model main FlightOrdinaryHints pass
 check_flight_model alt FlightOrdinaryHints pass

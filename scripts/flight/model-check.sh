@@ -1,11 +1,54 @@
+# Preserve setup order: jar checks validate the engine first. The tla-ts
+# family reserves the output directory before selecting its checker.
+flight_jar_directory() {
+  . "$flight_root/scripts/model-engine.sh"
+  engine_jar_args "$@"
+  mkdir "$engine_out"
+  root=$flight_root
+}
+
+flight_jar_reports() {
+  flight_jar_directory "$@"
+  reports=$(cd "$engine_out" && pwd)
+}
+
+flight_ts_reports() {
+  test "$#" = 1
+  mkdir "$1"
+  reports=$(cd "$1" && pwd)
+  root=$flight_root
+  dir=$root/tree/l4/flight-wire
+  . "$root/scripts/model-engine.sh"
+  engine_setup tla-ts
+}
+
+flight_config() { # property prefix, label, base, spec, constant edit, checks...
+  label=$2 base=$3 spec=$4 edit=$5
+  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
+    -e '/^INVARIANT/d' -e "/^$1/d" "$base.cfg" >"$label.cfg"
+  shift 5
+  printf '%s\n' "$@" >>"$label.cfg"
+}
+
 flight_stage_profiles() (
   model=$1 report=$2
   shift 2
   cp "$model.tla" "$@" "$report/"
+  flight_stage_configs "$model" "$report"
+)
+
+flight_stage_configs() (
+  model=$1 report=$2
   cp "$model.cfg" "$report/main.cfg"
   cp "$model.alt.cfg" "$report/alt.cfg"
   cp "${model%/*}/manual-configs/${model##*/}.zero.cfg" "$report/zero.cfg"
 )
+
+flight_mutant() { # label, fault, invariant, base config
+  sed -e "s/Fault = \"none\"/Fault = \"$2\"/" -e "s/^INVARIANTS .*/INVARIANT $3/" \
+    -e '/^PROPERTY /d' "$4.cfg" >"$1.cfg"
+  run "$1" "$1.cfg" "$3"
+}
 
 # Run a one-worker profile. "exit" retains the checker status, and "drained"
 # also requires an empty work queue on success. The caller owns the pattern.

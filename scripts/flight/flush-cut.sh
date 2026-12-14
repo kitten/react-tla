@@ -6,13 +6,8 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
+flight_ts_reports "$@"
 model=$root/tree/l4/flight-wire/FlightFlushCut
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
 flight_stage_profiles "$model" "$reports"
 cp "$root/tree/l4/flight-wire/manual-configs/FlightFlushCut.debug.cfg" "$reports/debug.cfg"
 cd "$reports"

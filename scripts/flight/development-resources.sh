@@ -3,16 +3,12 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
-engine_jar_args "$@"
-set -- "$jar" "$engine_out"
-mkdir "$2"
-root=$flight_root
+flight_jar_directory "$@"
 model=$root/tree/l4/flight-wire/FlightDevelopmentResources
-cp "$model.tla" "$2/"
-cp "$model.cfg" "$2/main.cfg"
-cp "$model.alt.cfg" "$2/alt.cfg"
-cd "$2"
+cp "$model.tla" "$engine_out/"
+cp "$model.cfg" "$engine_out/main.cfg"
+cp "$model.alt.cfg" "$engine_out/alt.cfg"
+cd "$engine_out"
 engine_sha256 > tlc.sha256
 
 run() {

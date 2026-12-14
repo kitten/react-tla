@@ -2,12 +2,7 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
-engine_jar_args "$@"
-set -- "$jar" "$engine_out"
-mkdir "$2"
-reports=$(cd "$2" && pwd)
-root=$flight_root
+flight_jar_reports "$@"
 model=$root/tree/l4/flight-wire/FlightWarningReplay
 flight_stage_profiles "$model" "$reports"
 cd "$reports"

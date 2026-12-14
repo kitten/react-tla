@@ -10,13 +10,7 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$(dirname -- "$0")/model-check.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
-dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
+flight_ts_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlock.tla" "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightPublicationBlock.cfg" "$reports/tree.cfg"
@@ -59,13 +53,7 @@ NoPressureAfterOwner == ~(fl = "end" /\ ~cap /\ RIds(sub) # <<>>
 =============================================================================
 TLA
 
-with() { # label base spec constant-edit checks...
-  label=$1 base=$2 spec=$3 edit=$4
-  shift 4
-  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
-    -e '/^INVARIANT/d' -e '/^PROPERTIES/d' "$base.cfg" >"$label.cfg"
-  printf '%s\n' "$@" >>"$label.cfg"
-}
+with() { flight_config PROPERTIES "$@"; }
 
 # The tree profile: an empty text yield, then a block of a text definition
 # pair, a model row and its owner. Then every rule of LLP 0143 on it.

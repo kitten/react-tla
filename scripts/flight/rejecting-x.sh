@@ -2,17 +2,11 @@
 # Abstract slot service only. No React, transport or boundary probe.
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
-engine_jar_args "$@"
-set -- "$jar" "$engine_out"
-mkdir "$2"
-root=$flight_root
+. "$flight_root/scripts/flight/model-check.sh"
+flight_jar_directory "$@"
 model=$root/tree/l4/flight-wire/FlightRejectingX
-cp "$model.tla" "$2/"
-cp "$model.cfg" "$2/main.cfg"
-cp "$model.alt.cfg" "$2/alt.cfg"
-cp "$root/tree/l4/flight-wire/manual-configs/FlightRejectingX.zero.cfg" "$2/zero.cfg"
-cd "$2"
+flight_stage_profiles "$model" "$engine_out"
+cd "$engine_out"
 engine_sha256 > tlc.sha256
 
 run() {

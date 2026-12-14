@@ -9,13 +9,7 @@ set -eu
 . "$(dirname -- "$0")/worker.sh"
 flight_refines_location=1
 . "$(dirname -- "$0")/model-check.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
-dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
+flight_ts_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" "$reports/"
 cp "$dir/FlightIteratorHintsFlush.cfg" "$reports/main.cfg"
 cp "$dir/FlightIteratorHintsFlush.alt.cfg" "$reports/alt.cfg"
@@ -54,13 +48,7 @@ NoMove == \A p \in 1 .. N : Target[p] = si[p]
 =============================================================================
 TLA
 
-with() { # label base spec constant-edit checks...
-  label=$1 base=$2 spec=$3 edit=$4
-  shift 4
-  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
-    -e '/^INVARIANT/d' -e '/^PROPERTIES/d' "$base.cfg" >"$label.cfg"
-  printf '%s\n' "$@" >>"$label.cfg"
-}
+with() { flight_config PROPERTIES "$@"; }
 
 check_flight_model main FlightIteratorHintsFlush pass
 check_flight_model alt FlightIteratorHintsFlush pass

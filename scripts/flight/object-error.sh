@@ -1,10 +1,8 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
-engine_jar_args "$@"
-mkdir "$engine_out"
-reports=$(cd "$engine_out" && pwd)
+. "$flight_root/scripts/flight/model-check.sh"
+flight_jar_reports "$@"
 module=FlightObjectError
 model=$engine_root/tree/l4/flight-object-error/$module
 cd "$reports"

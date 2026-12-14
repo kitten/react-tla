@@ -22,13 +22,8 @@
 # Usage: pnpm flight yield-induction -- <new report dir>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-test "$#" = 1
-mkdir "$1"
-reports=$(cd "$1" && pwd)
-root=$flight_root
-dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
-engine_setup tla-ts
+. "$flight_root/scripts/flight/model-check.sh"
+flight_ts_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightYieldDemand.tla" "$reports/"
@@ -165,13 +160,7 @@ run() { # label module expected
   printf '\n'
 }
 
-with() { # label base spec constant-edit checks...
-  label=$1 base=$2 spec=$3 edit=$4
-  shift 4
-  sed -e "s/^SPECIFICATION .*/SPECIFICATION $spec/" -e "$edit" \
-    -e '/^INVARIANT/d' -e '/^PROPERT/d' "$base.cfg" >"$label.cfg"
-  printf '%s\n' "$@" >>"$label.cfg"
-}
+with() { flight_config PROPERT "$@"; }
 
 # The tree profile: an empty text yield, a record yield with two long
 # fields (derived entries 4-6), an empty text yield, a record yield with one
