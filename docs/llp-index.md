@@ -1,6 +1,6 @@
 # LLP index
 
-Use the topic links to find an LLP by number or title.
+Find an LLP by topic below or [trace its evidence](#proof-evidence).
 
 - [Setup and verification](#setup-and-verification)
 - [Core reconciler](#core-reconciler)
@@ -273,3 +273,22 @@ for the caller assumptions and library examples.
 - [0328 · DevTools hook registration and root notifications](../llp/0328-devtools-hook.explainer.md)
 - [0329 · Selector subscribers to a settings store](../llp/0329-library-selector-store.explainer.md)
 - [0330 · Client routing through a Suspense cache](../llp/0330-library-cache-router.explainer.md)
+
+## Proof evidence
+
+[Look up a proof](../README.md#find-a-proof) or find its `NNNN#bN` in the
+[bound table](support/plan-12-bound-table.tsv). Search for each full
+configured profile in the run records for
+[12](support/plan-12-bound-evidence.ndjson),
+[13](support/plan-13-bound-evidence.ndjson),
+[14a](support/plan-14a-bound-evidence.ndjson),
+[14b](support/plan-14b-bound-evidence.ndjson),
+[14c](support/plan-14c-bound-evidence.ndjson),
+[15](support/plan-15-bound-evidence.ndjson) and
+[16](support/plan-16-bound-evidence.ndjson).
+The three UpdateQueue profiles have records in both 12 and 14c.
+
+Follow the LLP’s verification section for replay arguments, checkout and
+pin. The [pairing review](support/rulings.md#pairing-review-rulings)
+also covers the LLP guide (P1.03) and the
+[renderer API map](support/renderer-api-coverage.md) (S26-10).
