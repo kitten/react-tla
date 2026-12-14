@@ -1682,12 +1682,14 @@ for the injective-renaming predicate alone.
 Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
 operators in the [property table](plan-12-bound-table.tsv) for the finite
 words supplied by their [replay runners](plan-12-bound-audit.md#trace-profiles).
-The template configuration fixes model settings. Each runner supplies
-observed words or steps, and acceptance establishes a model path for
-them. A deliberately false end condition's expected violation witnesses
-reachability only. Expected negative controls and the existing strict
-report allowances retain their respective verdicts. No cutoff is claimed
-for longer words, unseen host schedules or other inputs.
+The template configuration fixes the model settings, and each runner
+supplies the observed words or steps. Acceptance checks that those
+observations admit a model path. A deliberately false end condition
+can serve as a reachability oracle, so its expected violation in that
+runner establishes a witness, not an invariant. Expected negative
+controls and the existing strict report allowances retain their
+respective verdicts. No cutoff is claimed for longer words, unseen host
+schedules or other inputs.
 
 ## R-130
 
@@ -2279,13 +2281,14 @@ for the cross-checks and broader-check follow-up.
 These P1–P11 dispositions assess the pairing reports and their LLP
 proof limits at repo commit `361399f5e431bc7790d75fc1aec8342e40932244`
 and the current [React pin](../../react.sha). Historical checks retain
-their revisions and profiles. The [LLP index](../llp-index.md) locates
-the documents. The [bound table](plan-12-bound-table.tsv) and
-[R-127–R-129](#r-127) locate the properties, fixtures and exact bounds.
+their recorded React revisions and profiles. The [LLP index](../llp-index.md)
+locates numbered documents. The [bound table](plan-12-bound-table.tsv)
+and [R-127–R-129](#r-127) identify configured properties, fixtures
+and exact checked bounds.
 
 - **Existing ruling** applies a decision within its existing scope.
-- **Open limit** identifies a missing proof or observation while retaining
-  finite credit for the associated model or replay.
+- **Open limit** records a missing proof or observation at the named
+  boundary. The associated model or replay retains its finite credit.
 - **Mismatch** records an evidenced disagreement, its Q4 classification
   and any correction.
 - **Deferred change** gives an acceptance or scope proposal and the
@@ -2301,8 +2304,8 @@ verification needs a stepwise correspondence for its calls and state
 and a justified bound or explicit checked-bound ruling under Q60 and Q69.
 
 Rows group related cases with the same disposition. Inherited obligations
-retain their earlier disposition. Source arguments, injected controls
-and pinned observations provide distinct evidence.
+retain their earlier disposition. A source-only argument, an injected
+negative control and a pinned React observation carry distinct evidence.
 
 - [P1 core and host contracts](#p1--core-and-host-contracts)
 - [P2–P4 Flight wire, transport, producers and service](#p2p4--flight-wire-transport-producers-and-service)
