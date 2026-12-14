@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { release } from '../../../harness/load-react.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
-import { observeJson, stageModelFiles, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
+import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted } from '../../../kit/host-replay.mjs';
 
 const observe = fileURLToPath(new URL('./observe-singletons.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
@@ -13,11 +12,10 @@ const pins = createRequire(import.meta.url)('../../../harness/package.json').dep
 const fixtures = ['lifetime', 'owner-document', 'activity', 'layout-write'];
 
 export async function replaySingletons(steps) {
-  return withScratch('rtla-dom-singletons-', async scratch => {
-    stageModelFiles(scratch, import.meta.url, ['DOMSingletonsContract.tla', 'TraceDOMSingletons.tla', 'TraceDOMSingletons.trace.cfg']);
-    writeFileSync(join(scratch, 'DOMSingletonsObservation.tla'),
-      '---- MODULE DOMSingletonsObservation ----\nFrames == ' + tla(steps) + '\n====\n');
-    return traceAccepted(await checkModuleAsync('TraceDOMSingletons.tla', 'TraceDOMSingletons.trace.cfg', scratch));
+  return checkHostObservation(import.meta.url, checkModuleAsync, {
+    prefix: 'rtla-dom-singletons-', model: 'DOMSingletons',
+    definitions: () => 'Frames == ' + tla(steps),
+    verdict: traceAccepted,
   });
 }
 

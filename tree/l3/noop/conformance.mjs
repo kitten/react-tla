@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { release } from '../../../harness/load-react.mjs';
-import { observeJson, reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
+import { checkHostObservation, firstCheckerError, observeJson, reachedTraceAcceptance } from '../../../kit/host-replay.mjs';
 
 const fixtures = ['mount-move-replace-remove', 'top-level-and-text', 'mutation-window-and-discard'];
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
@@ -14,15 +13,15 @@ const tla = x => Array.isArray(x) ? '<<' + x.map(tla).join(', ') + '>>'
   : JSON.stringify(x);
 
 export async function replay(hostMode, steps) {
-  return withScratch('rtla-noop-', async scratch => {
-    stageModelFiles(scratch, import.meta.url, ['NoopContract.tla', 'TraceNoop.tla', 'TraceNoop.trace.cfg']);
-    writeFileSync(join(scratch, 'NoopObservation.tla'),
-      '---- MODULE NoopObservation ----\nObservedMode == ' + tla(hostMode) + '\nSteps == ' + tla(steps) + '\n====\n');
-    const { status, output } = await checkModuleAsync('TraceNoop.tla', 'TraceNoop.trace.cfg', scratch);
-    if (!reachedTraceAcceptance({ status, output })) {
-      throw new Error(output.split('\n').find(line => line.startsWith('Error:')) ??
-        'Noop calls or observed tree do not match the contract');
-    }
+  return checkHostObservation(import.meta.url, checkModuleAsync, {
+    prefix: 'rtla-noop-', model: 'Noop',
+    definitions: () => 'ObservedMode == ' + tla(hostMode) + '\nSteps == ' + tla(steps),
+    verdict: result => {
+      if (!reachedTraceAcceptance(result)) {
+        throw new Error(firstCheckerError(result.output) ??
+          'Noop calls or observed tree do not match the contract');
+      }
+    },
   });
 }
 

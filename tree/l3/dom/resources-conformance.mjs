@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { release } from '../../../harness/load-react.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
-import { observeJson, stageModelFiles, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
+import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted } from '../../../kit/host-replay.mjs';
 
 const observe = fileURLToPath(new URL('./observe-resources.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
@@ -21,11 +20,10 @@ export const fixtures = {
 };
 
 export async function replayResources(steps) {
-  return withScratch('rtla-dom-resources-', async scratch => {
-    stageModelFiles(scratch, import.meta.url, ['DOMResourcesContract.tla', 'TraceDOMResources.tla', 'TraceDOMResources.trace.cfg']);
-    writeFileSync(join(scratch, 'DOMResourcesObservation.tla'),
-      '---- MODULE DOMResourcesObservation ----\nEXTENDS Integers\nFrames == ' + tla(steps) + '\n====\n');
-    return traceAccepted(await checkModuleAsync('TraceDOMResources.tla', 'TraceDOMResources.trace.cfg', scratch));
+  return checkHostObservation(import.meta.url, checkModuleAsync, {
+    prefix: 'rtla-dom-resources-', model: 'DOMResources',
+    definitions: () => 'EXTENDS Integers\nFrames == ' + tla(steps),
+    verdict: traceAccepted,
   });
 }
 

@@ -108,6 +108,18 @@ export function stageModelFiles(scratch, base, files) {
   }
 }
 
+export function checkHostObservation(base, checkModuleAsync, { prefix, model, definitions, verdict }) {
+  return withScratch(prefix, async scratch => {
+    const trace = 'Trace' + model + '.tla';
+    const config = 'Trace' + model + '.trace.cfg';
+    stageModelFiles(scratch, base, [model + 'Contract.tla', trace, config]);
+    const observation = model + 'Observation';
+    writeFileSync(join(scratch, observation + '.tla'),
+      `---- MODULE ${observation} ----\n${definitions()}\n====\n`);
+    return verdict(await checkModuleAsync(trace, config, scratch));
+  });
+}
+
 export function mapHostTraceWindows(trace, {
   event, expectedSteps, startOp, endOp, grey, outside,
 }, sample) {

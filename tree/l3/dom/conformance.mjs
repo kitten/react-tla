@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { release } from '../../../harness/load-react.mjs';
-import { observeJson, stageModelFiles, tlaHostValue as tla, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
+import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted } from '../../../kit/host-replay.mjs';
 
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
@@ -14,11 +13,10 @@ const jsdomVersion = createRequire(import.meta.url)('../../../harness/package.js
 export const fixtures = ['ordered-edits', 'direct-and-managed-text', 'activity-visibility', 'commit-reads'];
 
 export async function accept(steps) {
-  return withScratch('rtla-dom-host-', async scratch => {
-    stageModelFiles(scratch, import.meta.url, ['DOMHostContract.tla', 'TraceDOMHost.tla', 'TraceDOMHost.trace.cfg']);
-    writeFileSync(join(scratch, 'DOMHostObservation.tla'),
-      '---- MODULE DOMHostObservation ----\nSteps == ' + tla(steps) + '\n====\n');
-    return traceAccepted(await checkModuleAsync('TraceDOMHost.tla', 'TraceDOMHost.trace.cfg', scratch));
+  return checkHostObservation(import.meta.url, checkModuleAsync, {
+    prefix: 'rtla-dom-host-', model: 'DOMHost',
+    definitions: () => 'Steps == ' + tla(steps),
+    verdict: traceAccepted,
   });
 }
 

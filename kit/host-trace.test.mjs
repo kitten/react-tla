@@ -88,3 +88,23 @@ test('an ill-typed commit is rejected while a schedule checker failure is fatal'
     check.mockRestore();
   }
 });
+
+test('one-shot hosts preserve exit and diagnostic policies and clean up on failure', async () => {
+  const { accept: dom } = await import('../tree/l3/dom/conformance.mjs');
+  const { accept: renderer } = await import('../tree/l3/test/conformance.mjs');
+  const { replay: noop } = await import('../tree/l3/noop/conformance.mjs');
+  const output = 'header\nError: Invariant NeverAccepted is violated.\nmore';
+  const check = vi.spyOn(checker, 'checkModuleAsync');
+  try {
+    check.mockResolvedValue({ status: 7, output });
+    await expect(dom([])).rejects.toMatchObject({ message: output });
+    await expect(renderer([])).rejects.toMatchObject({ message: output.split('\n')[1] });
+    await expect(noop('mutation', [])).resolves.toBeUndefined();
+    check.mockRejectedValue(new Error('checker failed'));
+    await expect(renderer([])).rejects.toThrow('checker failed');
+    expect(check.mock.calls).toHaveLength(4);
+    for (const [, , dir] of check.mock.calls) expect(existsSync(dir)).toBe(false);
+  } finally {
+    check.mockRestore();
+  }
+});
