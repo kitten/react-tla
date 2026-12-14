@@ -1464,7 +1464,8 @@ this for host read code.
    LLP 0143 B7). Its position against the other rows is fixed only
    under a premise of step 5.
 
-**Host effects and Q61.** The dispatch limit of B13 applies.
+**Host effects and Q61.** As in B13, this section makes no claim
+about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 proposes carrying `MH`
 to the final tree for the container, with no claim on host effects.
 Its B22 and B23 propose the same comparisons for `MXH` and `MBH`, with
@@ -1635,7 +1636,8 @@ and LLP 0158 B1–B9.
    (LLP 0157 B6 or LLP 0158 B8), with step 5 for close.
 8. **The dispatch list.** The dispatch correspondence to establish is exactly one dispatch per `Hcert` entry in order, using the cases of B14 step 8.
 
-**Host effects and Q61.** The dispatch limit of B14 applies.
+**Host effects and Q61.** As in B14, this section makes no claim
+about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B24 proposes carrying these
 classes to the final tree for the container, with no claim on host
 effects.
@@ -1884,7 +1886,8 @@ the hint queue. By KR and LLP 0159 B19 item 6, no hint argument is a
 node of a tree. A ping and a hint write the shared flush flag, and
 step 3 shows that this changes only when a flush runs.
 
-**Host effects and Q61.** The dispatch limit of B14 applies.
+**Host effects and Q61.** As in B14, this section makes no claim
+about what a host does with a dispatch.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B25 proposes carrying
 `MRFH` to the final tree for the container, through a slice transfer
 `ST-F` for the root, list and Promise groups of LLP 0159 B19 over the
@@ -6814,12 +6817,14 @@ counted failures.
 
 ## Verification and completion
 
-Use lockfile-matched Everystate 0.4.7 and fresh report paths. The focused
+From the current checkout, use lockfile-matched Everystate 0.4.7 and
+fresh report paths. The focused
 selector includes ordinary configs and registered controls. `multi-handle`
-adds manual zero and expects `NoInterleave` and `NoReservedSurplus` to fail.
+adds the manual zero profile and expects `NoInterleave` and `NoReservedSurplus` to fail.
 `mixed-iterators` covers main and alt reserved and fast witnesses and the
-repeatable profiles. `mixed-owed` runs separate safety and fair passes with reachability probes.
-Deadlock checking is off. Temporal properties check progress.
+repeatable profiles. `mixed-owed` runs separate safety and fair passes
+with the bound's reachability probes. These configurations disable
+deadlock checking. The temporal properties provide the stated progress checks.
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
@@ -6877,10 +6882,12 @@ shows the argument order and build mode for both the single and paired
 runs. The alternate renderer script keeps its direct path and takes
 the matching workspace root with the build and dependencies.
 
-For a rewrite, compare site selection, terminal `done`, own `value`,
-retained versus fresh identity, and the designated callback logs. At
-B43's certified cuts compare literal words and dispatch. B47 requires
-the complete list, stable primary render and passive delivery in one run.
-Replays catch mismatches on those inputs. Exhaustive exploration covers
-the bounded transitions under their premises. B2–B39 still need their
-own source correspondence. This evidence adds no gate grade.
+For a source rewrite, compare selected sites and outcomes: terminal
+`done`, own `value` presence, retained versus fresh identity, and
+designated callback logs in the profiles that check them. B43 compares
+literal producer words and observed dispatch at the certified cuts. B47
+checks the complete submitted list, stable primary rendering and passive
+delivery in one run. The replays can expose mismatches on those inputs.
+Exhaustive model checks cover the bounded transitions under their stated
+premises. The source-only extensions in B2–B39 still need their own
+correspondence. This evidence adds no gate grade.
