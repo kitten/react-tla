@@ -34,14 +34,14 @@ flight_stage_profiles() (
   model=$1 report=$2
   shift 2
   cp "$model.tla" "$@" "$report/"
-  flight_stage_configs "$model" "$report"
+  flight_stage_configs "$model" "$report" "${model%/*}/manual-configs/${model##*/}.zero.cfg"
 )
 
 flight_stage_configs() (
   model=$1 report=$2
   cp "$model.cfg" "$report/main.cfg"
   cp "$model.alt.cfg" "$report/alt.cfg"
-  cp "${model%/*}/manual-configs/${model##*/}.zero.cfg" "$report/zero.cfg"
+  cp "$3" "$report/zero.cfg"
 )
 
 flight_mutant() { # label, fault, invariant, base config

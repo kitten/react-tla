@@ -4,8 +4,8 @@ set -eu
 . "$flight_root/scripts/flight/model-check.sh"
 flight_jar_reports "$@"
 models=$root/tree/l4/flight-wire
-module=FlightCapturePressure
-model=$models/$module
+model=$models/FlightCapturePressure
+module=${model##*/}
 flight_stage_profiles "$model" "$reports"
 cd "$reports"
 

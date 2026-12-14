@@ -8,7 +8,7 @@ model=$root/tree/l4/flight-wire/FlightWireConstructors
 cp "$model.tla" "$reports/"
 cp "$root/tree/l4/flight-wire/FlightConstructorValues.tla" "$reports/"
 
-flight_stage_configs "$model" "$reports"
+flight_stage_configs "$model" "$reports" "$root/tree/l4/flight-wire/manual-configs/FlightWireConstructors.zero.cfg"
 cd "$reports"
 
 run() {

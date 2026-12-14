@@ -7,7 +7,8 @@ set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$(dirname -- "$0")/model-check.sh"
 flight_ts_reports "$@"
-flight_stage_profiles "$dir/FlightObservationService" "$reports"
+model=$dir/FlightObservationService
+flight_stage_profiles "$model" "$reports"
 cd "$reports"
 
 # Each witness is violated when the named situation is reachable.
