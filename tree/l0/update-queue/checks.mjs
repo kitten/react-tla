@@ -2,7 +2,7 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { check } from '../../../scripts/model-check.mjs';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
-import { completedModelCheck, reachedTraceAcceptance, withScratch } from '../../../kit/host-replay.mjs';
+import { completedModelCheck, reachedTraceAcceptance, tlaTraceValue as tla, withScratch } from '../../../kit/host-replay.mjs';
 
 const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
@@ -139,12 +139,16 @@ function project(trace, greyBox, development) {
   return { steps, observations, callLabels, observedCalculations };
 }
 
-function tla(value) {
-  if (Array.isArray(value)) return `<<${value.map(tla).join(', ')}>>`;
-  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  if (typeof value === 'number' && Number.isSafeInteger(value)) return String(value);
-  if (typeof value === 'string') return JSON.stringify(value);
-  return `[${Object.entries(value).map(([name, entry]) => `${name} |-> ${tla(entry)}`).join(', ')}]`;
+function queueObservation(trace, steps, greyBox, callLabels, goal) {
+  return [
+    '---- MODULE QueueObservation ----',
+    `Steps == ${tla(steps)}`,
+    `RawEvents == ${tla(trace)}`,
+    `GreyBox == ${tla(greyBox)}`,
+    `Goal == ${goal}`,
+    `CallLabels == ${tla(callLabels)}`,
+    '====',
+  ].join('\n');
 }
 
 function matches(trace, steps, greyBox, callLabels) {
@@ -156,16 +160,8 @@ function matches(trace, steps, greyBox, callLabels) {
     cpSync(new URL('TraceUpdateQueue.trace.cfg', assets), join(scratch, 'Trace.cfg'));
 
     function accepts(goal) {
-      writeFileSync(join(scratch, 'QueueObservation.tla'), [
-        '---- MODULE QueueObservation ----',
-        `Steps == ${tla(steps)}`,
-        `RawEvents == ${tla(trace)}`,
-        `GreyBox == ${tla(greyBox)}`,
-        `Goal == ${goal}`,
-        `CallLabels == ${tla(callLabels)}`,
-        '====',
-        '',
-      ].join('\n'));
+      writeFileSync(join(scratch, 'QueueObservation.tla'),
+        queueObservation(trace, steps, greyBox, callLabels, goal) + '\n');
       const { status, output } = checkModule('TraceUpdateQueue.tla', 'Trace.cfg', scratch);
       if (reachedTraceAcceptance({ status, output })) return true;
       if (completedModelCheck({ status, output })) return false;
@@ -250,15 +246,7 @@ export function makeTraceChecker({
       const { steps, callLabels } = normalize(projected.steps, projected.callLabels, greyBox);
       const signature = JSON.stringify([greyBox, steps, callLabels]);
       if (cache.has(signature)) return { accepted: cache.get(signature), publications, observedCalculations: projected.observedCalculations };
-      const observation = [
-        '---- MODULE QueueObservation ----',
-        `Steps == ${tla(steps)}`,
-        `RawEvents == ${tla(trace)}`,
-        `GreyBox == ${tla(greyBox)}`,
-        `Goal == ${steps.length}`,
-        `CallLabels == ${tla(callLabels)}`,
-        '====',
-      ].join('\n');
+      const observation = queueObservation(trace, steps, greyBox, callLabels, steps.length);
       const result = await check({
         source, config, seed: BigInt(seed), workers: 1,
         loadModule: (name) => ({ UpdateQueue: model, UpdateQueueContract: contract, UpdateQueueRefinement: refinement,

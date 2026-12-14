@@ -175,3 +175,64 @@ export const tlaHostValue = x => Array.isArray(x) ? '<<' + x.map(tlaHostValue).j
 
 export const tlaHostTuple = value => Array.isArray(value) ? '<<' + value.map(tlaHostTuple).join(', ') + '>>'
   : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
+
+export function tlaTraceValue(value) {
+  if (Array.isArray(value)) return `<<${value.map(tlaTraceValue).join(', ')}>>`;
+  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return String(value);
+  if (typeof value === 'string') return JSON.stringify(value);
+  return `[${Object.entries(value).map(([name, entry]) => `${name} |-> ${tlaTraceValue(entry)}`).join(', ')}]`;
+}
+
+export function fixtureTraceChecks(base, model, blank, checker) {
+  const fields = Object.keys(blank);
+  const trace = `Trace${model}`;
+
+  function normalize(step) {
+    const record = { ...blank, ...step };
+    return Object.fromEntries(fields.map(name => [name, record[name]]));
+  }
+
+  function observation(steps) {
+    return [
+      `---- MODULE ${model}Observation ----`,
+      'EXTENDS Sequences',
+      `Steps == ${tlaTraceValue(steps.map(normalize))}`,
+      'Goal == Len(Steps)',
+      '====',
+      '',
+    ].join('\n');
+  }
+
+  function checkFixture(steps) {
+    return withScratch(`react-tla-${model.toLowerCase()}-`, scratch => {
+      for (const file of [model + '.tla', trace + '.tla']) {
+        cpSync(new URL(file, base), join(scratch, file));
+      }
+      writeFileSync(join(scratch, model + 'Observation.tla'), observation(steps));
+      cpSync(new URL(trace + '.trace.cfg', base), join(scratch, 'Trace.cfg'));
+      const result = checker.checkModule(trace + '.tla', 'Trace.cfg', scratch);
+      if (/Invariant WellTyped is violated/.test(result.output)) {
+        throw new Error(`Trace was not well typed:\n${result.output}`);
+      }
+      return { accepted: reachedTraceAcceptance(result), output: result.output };
+    });
+  }
+
+  return { normalize, observation, checkFixture };
+}
+
+export function runFixtureChecks(fixtures, checkFixture) {
+  let failed = 0;
+  for (const fixture of fixtures) {
+    const { accepted, output } = checkFixture(fixture.steps);
+    if (!accepted) {
+      failed += 1;
+      console.error(`FAIL ${fixture.id}\n${output}`);
+    } else {
+      const states = output.match(/(\d+) states generated/)?.[1] ?? '?';
+      console.log(`PASS ${fixture.id} (${states} states, NeverAccepted violated)`);
+    }
+  }
+  if (failed) process.exitCode = 1;
+}
