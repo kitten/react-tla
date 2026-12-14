@@ -1,4 +1,11 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { withScratch } from '../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
+import { openPinnedFlightNode } from './flight-node-artifacts.mjs';
+import { rows } from './flight-production-replay.mjs';
 import { failureReport, headline, modelVerdict, mutantVerdict, pool, stateCounts } from './check-report.mjs';
 
 const pass = [
@@ -80,4 +87,95 @@ describe('pool', () => {
     await run;
     expect(events).toEqual(['boom', 'fast', 'slow']);
   });
+});
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const read = (dir, file) => readFileSync(join(dir, file), 'utf8');
+
+test('shell profiles retain the checker status and require the named violation', () => {
+  const run = (property, status) => withScratch('flight-profile-', cwd => {
+    const result = spawnSync('sh', ['-ec', `
+      . "$1"
+      engine_tlc() {
+        printf '<%s>\\n' "$@" > args
+        echo "Error: Invariant $property is violated." >&2
+        return "$code"
+      }
+      property=$2 code=$3
+      check_flight_model control Example FIFO
+    `, 'sh', join(here, 'flight/model-check.sh'), property, String(status)], { cwd, encoding: 'utf8' });
+    expect(read(cwd, 'args')).toBe('<4>\n<>\n<control.cfg>\n<Example.tla>\n');
+    expect(read(cwd, 'control.exit')).toBe(status + '\n');
+    expect(read(cwd, 'control.log')).toBe('Error: Invariant ' + property + ' is violated.\n');
+    return [result.status, result.signal, result.stdout, result.stderr];
+  });
+  expect(run('FIFO', 12)).toEqual([0, null, 'control: FIFO Error: Invariant FIFO is violated. \n', '']);
+  expect(run('Other', 12)).toEqual([1, null, '', '']);
+  expect(run('FIFO', 0)).toEqual([1, null, '', '']);
+});
+
+function intercepted(script, args, result) {
+  const program = `
+    import child from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
+    child.spawnSync = (command, argv, { timeout, stdio, env }) => {
+      console.log(JSON.stringify({command, argv, timeout, stdio, mode: env?.NODE_ENV}));
+      return ${JSON.stringify(result)};
+    };
+    syncBuiltinESMExports();
+    await import((await import('node:url')).pathToFileURL(process.argv[1]));
+  `;
+  const { status, signal, stdout, stderr } = spawnSync(process.execPath,
+    ['--input-type=module', '-e', program, join(here, script), ...args], { encoding: 'utf8' });
+  expect(signal).toBeNull();
+  return { status, calls: stdout.trim().split('\n').map(line => JSON.parse(line)), stderr };
+}
+
+test.each([
+  ['plain-text', 'inline-root', 'FlightPlainText', 30000],
+  ['inline-tokens', 'nil', 'FlightInlineTokens', 20000],
+])('%s checks the first profile offline and rejects incomplete output', (id, label, model, timeout) => {
+  withScratch('flight-node-', dir => {
+    const report = join(dir, 'report');
+    const stdout = 'everystate 0.4.7\nModel checking completed. No error has been found.\n';
+    const stderr = '42 states generated, 21 distinct states found, ';
+    const run = intercepted('flight/' + id + '.mjs', [report], { status: 0, stdout, stderr });
+    expect(run.calls).toStrictEqual([{ command: 'pnpm', timeout, argv: ['--config.verify-deps-before-run=false',
+      '--offline', 'exec', 'everystate', '-workers', '1', join(report, label, model + '.tla')] }]);
+    expect(read(report, label + '/check.log')).toBe(stdout + stderr);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('TypeError');
+    const failed = intercepted('flight/' + id + '.mjs', [join(dir, 'timeout')],
+      { status: null, error: { message: 'checker timeout', code: 'ETIMEDOUT' } });
+    expect(failed.status).toBe(1);
+    expect(failed.stderr).toContain('checker timeout');
+  });
+});
+
+test('Flight checks the first stale stamp in the requested provenance order', () => {
+  withScratch('flight-stamps-', dir => {
+    const pin = read(here, '../react.sha').trim();
+    writeFileSync(join(dir, 'built.sha'), 'old-build');
+    writeFileSync(join(dir, 'flight.sha'), 'old-flight');
+    const stale = (actual, stamps) => expect(() => openPinnedFlightNode(dir, { stamps }))
+      .toThrow(expect.objectContaining({ actual, expected: pin }));
+    stale('old-build');
+    stale('old-flight', ['flight.sha', 'built.sha']);
+    writeFileSync(join(dir, 'built.sha'), pin + '\n');
+    stale('old-flight');
+  });
+});
+
+test('Flight projects complete rows at each cut, including delimiters inside binary data', () => {
+  const binary = Buffer.from('a:o3,\n:x');
+  const line = Buffer.from('0:"ok"\n');
+  const word = Buffer.concat([binary, line]);
+  const expected = [
+    { id: 10, binary: true, bytes: binary, payload: Buffer.from('\n:x') },
+    { id: 0, binary: false, bytes: line, payload: '"ok"' },
+  ];
+  for (let end = 0; end <= word.length; end++) {
+    const count = end < binary.length ? 0 : end < word.length ? 1 : 2;
+    expect(rows(word.subarray(0, end))).toStrictEqual(expected.slice(0, count));
+  }
 });
