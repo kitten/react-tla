@@ -2,32 +2,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { basename } from 'node:path';
 import { PassThrough } from 'node:stream';
+import { assertFlightStamps, flightNodePairHashes, harnessFlightRequire, loadHarnessPair } from '../scripts/flight-node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
-const require = createRequire(target === 'pin'
-  ? new URL('../.react/source/build/node_modules/react/package.json', import.meta.url)
-  : import.meta.url);
+const require = harnessFlightRequire(target, import.meta.url);
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 if (target === 'pin') {
-  for (const path of ['../react.sha', '../.react/flight.sha']) {
-    assert.equal(readFileSync(new URL(path, import.meta.url), 'utf8').trim(), pin);
-  }
+  assertFlightStamps(pin, [new URL('../react.sha', import.meta.url), new URL('../.react/flight.sha', import.meta.url)]);
 }
-const React = require('react');
-const flightVersion = require('react-server-dom-webpack/package.json').version;
-if (target === 'release') {
-  assert.equal(React.version, '19.3.1');
-  assert.equal(flightVersion, '19.3.1');
-}
-const { renderToPipeableStream } = require('react-server-dom-webpack/server.node');
-const { createFromNodeStream } = require('react-server-dom-webpack/client.node');
+const { React, flightVersion, renderToPipeableStream, createFromNodeStream } = loadHarnessPair(target, require);
 const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };
 const literal = 'prepared literal';
 const digest = 'public-abort-fixture';
@@ -123,16 +110,7 @@ async function run(timing) {
 try {
   const cases = [];
   for (const timing of ['pending', 'late-open', 'late-closed']) cases.push(await run(timing));
-  const bundles = Object.keys(require.cache)
-    .filter(file => /[/]cjs[/]react-server-dom-webpack-(server|client)\.node\./.test(file))
-    .sort().map(file => ({
-      name: basename(file),
-      sha256: createHash('sha256').update(readFileSync(file)).digest('hex'),
-    }));
-  assert.deepEqual(bundles.map(bundle => bundle.name), [
-    `react-server-dom-webpack-client.node.${mode}.js`,
-    `react-server-dom-webpack-server.node.${mode}.js`,
-  ]);
+  const bundles = flightNodePairHashes(require, mode);
   console.log(JSON.stringify({
     target, mode, pin: target === 'pin' ? pin : undefined, node: process.version,
     react: React.version, flightVersion, bundles, cases,

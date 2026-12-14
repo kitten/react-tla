@@ -3,10 +3,49 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { compileFunction } from 'node:vm';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
+
+export function assertFlightStamps(pin, files) {
+  for (const file of files) assert.equal(readFileSync(file, 'utf8').trim(), pin);
+}
+
+export function harnessFlightRequire(target, caller, pinEntry = new URL(
+  '../.react/source/build/node_modules/react/package.json', caller)) {
+  return createRequire(target === 'pin' ? pinEntry : caller);
+}
+
+export function loadHarnessPair(target, require) {
+  const React = require('react');
+  const flightVersion = require('react-server-dom-webpack/package.json').version;
+  if (target === 'release') {
+    assert.equal(React.version, '19.3.1');
+    assert.equal(flightVersion, '19.3.1');
+  }
+  const { renderToPipeableStream } = require('react-server-dom-webpack/server.node');
+  const { createFromNodeStream } = require('react-server-dom-webpack/client.node');
+  return { React, flightVersion, renderToPipeableStream, createFromNodeStream };
+}
+
+export function flightNodePairHashes(load, mode) {
+  const bundles = Object.keys(load.cache)
+    .filter(file => /[/]cjs[/]react-server-dom-webpack-(server|client)\.node\./.test(file))
+    .sort().map(file => ({ name: basename(file), sha256: sha256(readFileSync(file)) }));
+  assert.deepEqual(bundles.map(bundle => bundle.name), [
+    `react-server-dom-webpack-client.node.${mode}.js`,
+    `react-server-dom-webpack-server.node.${mode}.js`,
+  ]);
+  return bundles;
+}
+
+export function reactAndFlightHashes(load) {
+  return Object.keys(load.cache)
+    .filter(path => /\/(react|react-server-dom-webpack)\//.test(path)).sort()
+    .map(path => ({ name: path.match(/\/(react|react-server-dom-webpack)\/.*$/)[0].slice(1),
+      sha256: sha256(readFileSync(path)) }));
+}
 
 // Source probes supply their stamp policy and keep their mode and bundle checks.
 export function openPinnedFlightNode(artifacts, {
