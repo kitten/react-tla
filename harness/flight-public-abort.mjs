@@ -4,7 +4,10 @@ import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import {
-  assertFlightStamps, flightNodePairHashes, harnessFlightRequire, loadHarnessPair,
+  assertFlightStamps,
+  flightNodePairHashes,
+  harnessFlightRequire,
+  loadHarnessPair,
 } from '../scripts/flight-node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
@@ -14,9 +17,17 @@ assert(['development', 'production'].includes(mode));
 const require = harnessFlightRequire(target, import.meta.url);
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 if (target === 'pin') {
-  assertFlightStamps(pin, [new URL('../react.sha', import.meta.url), new URL('../.react/flight.sha', import.meta.url)]);
+  assertFlightStamps(pin, [
+    new URL('../react.sha', import.meta.url),
+    new URL('../.react/flight.sha', import.meta.url),
+  ]);
 }
-const { React, flightVersion, renderToPipeableStream, createFromNodeStream } = loadHarnessPair(target, require);
+const {
+  React,
+  flightVersion,
+  renderToPipeableStream,
+  createFromNodeStream,
+} = loadHarnessPair(target, require);
 const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };
 const literal = 'prepared literal';
 const digest = 'public-abort-fixture';

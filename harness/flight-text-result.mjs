@@ -3,15 +3,25 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import {
-  harnessFlightRequire, loadHarnessPair, reactAndFlightHashes, sha256 as hash,
+  harnessFlightRequire,
+  loadHarnessPair,
+  reactAndFlightHashes,
+  sha256 as hash,
 } from '../scripts/flight-node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
+
 const require = harnessFlightRequire(target, import.meta.url);
-const { React, flightVersion, renderToPipeableStream, createFromNodeStream } = loadHarnessPair(target, require);
+const {
+  React,
+  flightVersion,
+  renderToPipeableStream,
+  createFromNodeStream,
+} = loadHarnessPair(target, require);
+
 const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };
 
 // Observe rows in genuine output only. These fixtures need only T length rows

@@ -15,11 +15,13 @@ import {
 const [artifacts, profile] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development',
   'usage: pnpm flight split-joint-source --mode development -- <stamped-.react-dir>');
+
 const pin = readFlightPin();
 assertFlightStamps(pin, [resolve(artifacts, 'flight.sha')]);
 const require = createRequire(resolve(artifacts, 'source/build/node_modules/react/package.json'));
 const React = require('react');
 const marker = 'split joint service';
+
 function bundle(role) {
   const name = `react-server-dom-webpack-${role}.node.development.js`;
   return cachedFlightHash(require, '/cjs/' + name, name);
