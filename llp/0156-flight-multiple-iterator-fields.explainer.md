@@ -6,11 +6,9 @@
 
 ## Intent and status
 
-The source arguments below refer to React `f732f2ad70f3`. The executable
-evidence covers fixed authors, caller programs and service assumptions.
-Claims outside those bounds, including every-size claims, remain open
-under Q67–Q69. The runbook identifies the matching historical checkout
-and the model checks available in the current checkout.
+Executable evidence covers fixed authors, caller programs and service
+assumptions. Every-size claims remain open under Q67–Q69. Verification and
+completion gives current model checks and the matching historical checkout.
 
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) admits
 at most one iterator field in its joint root. This LLP describes a
@@ -24,59 +22,19 @@ and each handle has its own reader.
 The handles share the request ID counter, the pending counter, the
 regular FIFO, the flush and the client response. B2 shows that the jobs
 of different handles do not read each other's identity-keyed state.
-B3–B7 then compose the per-handle certificates of LLP 0126 over the
-shared counters, the word, the flush, the client and service. B8 gives
-an abstract model with fault controls. B9 states which results of
-LLPs 0151–0155 carry over to a handle, and with which change. B10
-states which other families of the LLP 0134 joint root compose with
-this class and which stay open. B11 gives the source arguments, imported
-lemmas and execution premises. B12 proposes a ledger flag bridge for the mixed input of
-B10. [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
-extends B10 and B12 to successful repeatable `X` fields. B13 admits
-public hint calls that the generators make before they first suspend,
-with one shared key set across fields. B14 admits the same calls in the
-mixed roots `M`, `MX` and `MB`, with a relaxed execution premise and a
-new ledger bridge for the hint step. B15 reads B14 for one iterator
-field, `MX1`, `MB1` and `MB1+`, and for several Blob leaves in one
-return. B16 reads B14 for the Blob root fields and fresh trees of
-`MRF` of LLP 0159 B19, whose root walk starts Blob reads beside the
-hint calls. B17 reads B16 for the long-text leaves of `MRL` of
-LLP 0159 B20. B18 reads B17 for the `undefined` slots of `MRU` of
-LLP 0159 B21. B19 reads B18 for the special numbers of `MRS` of
-LLP 0159 B22. B20 reads B19 for the special-number keys and members of
-`MRK` of LLP 0159 B23. B21 reads B20 for the BigInt values of `MRI` of
-LLP 0159 B24. B22 reads B21 for the BigInt keys and members of `MRG`
-of LLP 0159 B25. B23 and B24 read B22 for the valid and invalid Date
-values of `MRD` and `MRDN` of LLP 0159 B26 and B27. B25 reads B23
-for the shared valid Dates of `MRDS` of LLP 0159 B28. B26 reads B23
-for the shared nodes, shared Promises and leaves of `MRAMQXD` of
-LLP 0159 B36. B27 transfers the development certificates of LLP 0126
-B5–B9 to the mixed roots `MD` and `MD-P`, with no alias, no array
-return and an ordinary part of records, dense arrays, scalars, text
-and binary leaves only. B28 adds the direct root Blob fields of
-LLP 0159 B1 to them (`MDB` and `MDB-P`). B29 adds Promise-result Blob
-fields to `MD` and `MD-P`, with or without direct fields (`MDBQ` and
-`MDBQ-P`). B30 adds valid Dates at ordinary record fields and array
-indices of `MD` and `MD-P` (`MDD` and `MDD-P`). B29 and B30 are separate
-results. B31 adds the Dates of B30 to the roots of B28 and B29 (`MDBD`,
-`MDBD-P`, `MDBQD` and `MDBQD-P`). B32 adds registry symbols at ordinary
-record fields and array indices of `MD` and `MD-P` (`MDS` and `MDS-P`),
-with no Blob field and no Date. B33 adds those symbols to the roots of
-B28 and B29, with or without the Dates of B31 (`MDSB`, `MDSB-P`,
-`MDSBQ` and `MDSBQ-P`). B34 adds those symbols and the Dates of B30
-together to `MD` and `MD-P`, with no Blob field (`MDSD` and `MDSD-P`).
-B35 adds valid Dates to the item and return trees of the production
-subclass `MO` of `M` that underlies `MD` (`MT`), and to `MD` and
-`MD-P` (`MDT` and `MDT-P`). It restates B10 item 3 and B2 with these
-Date slots. B36 adds those Dates to the development roots of B28–B34
-(`MDBT` to `MDSDT` and their `-P` classes). B37 adds them in
-production to the ordinary part of `M` of B10 (`MET`) and to the root
-Blob fields of LLP 0159 B1 over that part (`MRET`), with `k ≥ 2`. B38
-is a separate claim for one single-shot field beside a nonempty
-ordinary part of `M`, with no root Blob field (`ME1T`). B39 gives
-separate claims for one single-shot field with the root Blob fields of
-LLP 0159 B1, beside a nonempty ordinary part (`MRE1T`) and with no
-other field (`MR1T`).
+B3–B7 compose the per-handle LLP 0126 certificates over the shared
+counters, word, flush, client and service.
+
+- B8 gives the abstract model, B9 the per-handle reuse of LLPs 0151–0155,
+  and B10–B12 the mixed-root composition, source premises and ledger flag
+  bridge. [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md)
+  extends B10 and B12 to successful repeatable `X` fields.
+- B13–B26 cover hints before the first suspension, from shared keys across
+  generators to mixed roots, Blob leaves and fresh or shared trees.
+- B27–B34 cover development root families. B35–B39 add valid outcome Dates
+  to specific production and development roots.
+- B40–B47 give the bounded checks for selection, initialization, slicing,
+  callback delivery and the serviced render relay.
 
 The source cases explain a proposed extension to arbitrary finite
 handle, item and call counts under B1. Checked credit is limited to
