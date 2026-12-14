@@ -71,19 +71,43 @@ engine_tlc() {
   esac
 }
 
-# Check a one-worker profile and retain its verdict and log under LABEL.
-# Args: LABEL CONFIG EXPECTED SPEC. EXPECTED is pass or a violation pattern.
-engine_expect_tlc() (
-  label=$1 cfg=$2 expected=$3 module=$4 status=0
-  engine_tlc 1 "$label.states" "$cfg" "$module" >"$label.log" 2>&1 || status=$?
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
+engine_coverage() {
+  "$engine_bin" -workers "$1" -coverage 1 -config "$2" "$3"
+}
+
+engine_log_profile() {
+  engine_tlc 1 "$1.states" "$2" "$3" >"$1.log" 2>&1
+}
+
+# LOG STATUS EXPECTED PATTERN [exit|drained] [required negative status]
+engine_verdict() {
+  if [ "$3" = pass ]; then
+    test "$2" = 0
+    rg -q 'Model checking completed. No error has been found' "$1"
+    if [ "${5:-}" = drained ]; then
+      rg -q '0 states left on queue' "$1"
+    fi
   else
-    test "$status" != 0
-    rg -q "$expected" "$label.log"
+    if [ -n "${6:-}" ]; then test "$2" = "$6"; else test "$2" != 0; fi
+    rg -q "$4" "$1"
   fi
-  rg '(^Error:|states generated|No error has been found)' "$label.log"
+}
+
+# LABEL CONFIG SPEC EXPECTED PATTERN [exit|drained] [required negative status]
+# Both exit and drained retain the status even if the verdict check fails.
+engine_profile() (
+  status=0
+  engine_log_profile "$1" "$2" "$3" || status=$?
+  if [ -n "${6:-}" ]; then
+    printf '%s\n' "$status" >"$1.exit"
+  fi
+  engine_verdict "$1.log" "$status" "$4" "$5" "${6:-}" "${7:-}"
+)
+
+# LABEL CONFIG EXPECTED SPEC. EXPECTED is pass or a violation pattern.
+engine_expect_tlc() (
+  engine_profile "$1" "$2" "$4" "$3" "$3"
+  rg '(^Error:|states generated|No error has been found)' "$1.log"
 )
 
 # The sha256 of the checker that runs: the jar, or the native everystate

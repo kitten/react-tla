@@ -10,7 +10,7 @@ cp "$model.tla" "$reports/"
 cd "$reports"
 
 run() {
-  flight_expect_profile "$1" "$2" FlightOrderedTerminal "$3" "(Invariant|Action property) $3 is violated"
+  engine_profile "$1" "$2" FlightOrderedTerminal "$3" "(Invariant|Action property) $3 is violated"
   flight_print_profile "$1"
 }
 

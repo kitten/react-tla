@@ -9,7 +9,7 @@ cp "$model.tla" "$reports/"
 cd "$reports"
 
 run() {
-  flight_expect_profile "$1" "$2" FlightLifecycle "$3" "$3"
+  engine_profile "$1" "$2" FlightLifecycle "$3" "$3"
   flight_print_profile "$1" ^Error:
 }
 

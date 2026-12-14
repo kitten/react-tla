@@ -12,7 +12,7 @@ cd "$reports"
 
 run() {
   label=$1 workers=$2 cfg=$3
-  "$engine_bin" -workers "$workers" -coverage 1 -config "$cfg" "$model.tla" >"$label.log" 2>&1 || { cat "$label.log"; return 1; }
+  engine_coverage "$workers" "$cfg" "$model.tla" >"$label.log" 2>&1 || { cat "$label.log"; return 1; }
   printf '%s\n' "$label"
   cat "$label.log"
   rg -q 'No error has been found' "$label.log"

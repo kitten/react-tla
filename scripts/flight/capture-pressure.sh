@@ -10,22 +10,13 @@ flight_stage_profiles "$model" "$reports"
 cd "$reports"
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 1 "$label.states" "$label.cfg" "$module" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      rg -q 'Model checking completed. No error has been found' "$label.log" ;;
-    temporal)
-      test "$status" != 0
-      rg -q '^Error: Temporal propert(ies were|y EventualClose was) violated' "$label.log" ;;
-    *)
-      test "$status" != 0
-      rg -q "^Error: Invariant $expected is violated" "$label.log" ;;
-  esac
-  printf '%s: ' "$label"
-  rg '(^Error:.*violated|states generated|No error has been found)' "$label.log" | tr '\n' ' '
+  pattern="^Error: Invariant $2 is violated"
+  if [ "$2" = temporal ]; then
+    pattern='^Error: Temporal propert(ies were|y EventualClose was) violated'
+  fi
+  engine_profile "$1" "$1.cfg" "$module" "$2" "$pattern" exit
+  printf '%s: ' "$1"
+  flight_print_profile "$1" | tr '\n' ' '
   printf '\n'
 }
 

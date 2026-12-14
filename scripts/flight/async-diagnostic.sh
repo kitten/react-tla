@@ -8,7 +8,7 @@ flight_stage_profiles "$model" "$reports"
 cd "$reports"
 
 run() {
-  flight_expect_profile "$1" "$1.cfg" FlightAsyncDiagnostic "$2" "^Error: Invariant $2 is violated" exit
+  engine_profile "$1" "$1.cfg" FlightAsyncDiagnostic "$2" "^Error: Invariant $2 is violated" exit
   flight_print_profile "$1"
 }
 

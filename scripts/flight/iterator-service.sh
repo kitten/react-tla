@@ -10,7 +10,7 @@ cd "$engine_out"
 engine_sha256 > tlc.sha256
 
 run() {
-  flight_expect_profile "$1" "$1.cfg" FlightIteratorService "$2" "$2" drained
+  engine_profile "$1" "$1.cfg" FlightIteratorService "$2" "$2" drained
   flight_print_profile "$1" ^Error:
 }
 

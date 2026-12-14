@@ -10,18 +10,8 @@ cd "$engine_out"
 engine_sha256 > tlc.sha256
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 1 "$label.states" "$label.cfg" FlightRejectingX >"$label.log" 2>&1 || status=$?
-  echo "$status" >"$label.exit"
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-    rg -q '0 states left on queue' "$label.log"
-  else
-    test "$status" = 12
-    rg -q "Invariant $expected is violated" "$label.log"
-  fi
-  rg '(^Error:|states generated|No error has been found)' "$label.log"
+  engine_profile "$1" "$1.cfg" FlightRejectingX "$2" "Invariant $2 is violated" drained 12
+  flight_print_profile "$1" ^Error:
 }
 
 run main pass

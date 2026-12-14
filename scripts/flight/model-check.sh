@@ -50,27 +50,6 @@ flight_mutant() { # label, fault, invariant, base config
   run "$1" "$1.cfg" "$3"
 }
 
-# Run a one-worker profile. "exit" retains the checker status, and "drained"
-# also requires an empty work queue on success. The caller owns the pattern.
-flight_expect_profile() (
-  label=$1 cfg=$2 module=$3 expected=$4 pattern=$5 report_status=${6:-}
-  status=0
-  engine_tlc 1 "$label.states" "$cfg" "$module" >"$label.log" 2>&1 || status=$?
-  if [ -n "$report_status" ]; then
-    printf '%s\n' "$status" >"$label.exit"
-  fi
-  if [ "$expected" = pass ]; then
-    test "$status" = 0
-    rg -q 'Model checking completed. No error has been found' "$label.log"
-    if [ "$report_status" = drained ]; then
-      rg -q '0 states left on queue' "$label.log"
-    fi
-  else
-    test "$status" != 0
-    rg -q "$pattern" "$label.log"
-  fi
-)
-
 flight_print_profile() {
   rg "(${2:-^Error:.*violated}|states generated|No error has been found)" "$1.log"
 }

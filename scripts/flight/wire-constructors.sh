@@ -12,7 +12,7 @@ flight_stage_configs "$model" "$reports"
 cd "$reports"
 
 run() {
-  flight_expect_profile "$1" "$2" FlightWireConstructors "$3" "Invariant $3 is violated"
+  engine_profile "$1" "$2" FlightWireConstructors "$3" "Invariant $3 is violated"
   flight_print_profile "$1"
 }
 

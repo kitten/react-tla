@@ -12,7 +12,7 @@ cd "$engine_out"
 engine_sha256 > tlc.sha256
 
 run() {
-  flight_expect_profile "$1" "$1.cfg" FlightDevelopmentResources "$2" "Invariant $2 is violated" drained
+  engine_profile "$1" "$1.cfg" FlightDevelopmentResources "$2" "Invariant $2 is violated" drained
   flight_print_profile "$1"
 }
 

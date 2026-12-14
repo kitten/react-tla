@@ -9,7 +9,7 @@ flight_stage_profiles "$model" "$reports"
 cd "$reports"
 
 run() {
-  flight_expect_profile "$1" "$2" FlightDebugSideband "$3" "Invariant $3 is violated"
+  engine_profile "$1" "$2" FlightDebugSideband "$3" "Invariant $3 is violated"
   flight_print_profile "$1"
 }
 
