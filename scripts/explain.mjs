@@ -47,7 +47,7 @@ function reviewMentions() {
 }
 
 function evidenceLocations(file, text, mentions) {
-  const commands = [], revisions = [], links = new Set();
+  const commands = [], revisions = new Map(), links = new Set();
   const command = /\b(?:pnpm|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=|(?:scripts|harness)\/\S+\.(?:sh|mjs))\b/;
   let start;
   for (const [i, line] of text.entries()) {
@@ -58,8 +58,8 @@ function evidenceLocations(file, text, mentions) {
     } else if (!start && command.test(line)) {
       commands.push(i + 1);
     }
-    for (const [ref] of line.matchAll(/(?<![@\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
-      if (/[a-f]/.test(ref)) revisions.push(ref + ' at ' + (i + 1));
+    for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
+      if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
     for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
       links.add(path.startsWith('docs/') ? path : 'llp/' + path);
@@ -67,7 +67,8 @@ function evidenceLocations(file, text, mentions) {
   }
   const locations = [];
   if (commands.length) locations.push('LLP command references  ' + file + ':' + commands.join(', '));
-  if (revisions.length) locations.push('Revision and pin references  ' + file + '  ' + revisions.join(', '));
+  const refs = [...revisions].map(([ref, occurrences]) => ref + ' at ' + occurrences.join(', '));
+  if (refs.length) locations.push('Revision and pin references  ' + file + '  ' + refs.join(' · '));
   if (mentions) locations.push('Pairing review mentions  ' + ledger + ':' + [...new Set(mentions)].join(', '));
   for (const link of links) locations.push('Cited  ' + link);
   return locations;

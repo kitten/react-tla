@@ -97,6 +97,8 @@ test('explain accepts one exact key and rejects unknown keys and extra options',
 
 test('explain preserves both recorded histories for each repeated profile', async () => {
   const lookup = await proofLookup();
+  expect(lookup('0022#b1').join('\n')).toMatch(/f732f2ad70f3 at \d+, \d+.*bd1b10d8245d at \d+/);
+  expect(lookup('0010#b1').join('\n')).toContain('f732f2ad70f3 at ');
   for (const [key, first, second] of [
     ['UpdateQueue#screenMatchesReference', 1562164, 2282298],
     ['UpdateQueueRefinement#RefinesPublicContract', 1562164, 2282298],
