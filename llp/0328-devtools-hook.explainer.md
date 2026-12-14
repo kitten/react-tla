@@ -121,9 +121,11 @@ Notifications preserve the attachment set, so B3 can use the prior
 attachment as its guard while requiring the post-state membership.
 A repeated notification may still dispatch each time.
 
-The caller's `CallerNext` uses the capacity and admission guards for
-B4's injection and mount. B3 supplies the separate dispatch
-correspondence checked by the standalone profiles.
+B4 checks availability for one caller. `CallerNext` selects a fresh,
+in-capacity injection, then a commit with an admitted ID and token.
+The commit inserts `a` and the attached ID dispatches that membership.
+B3 gives the separate dispatch correspondence checked by the standalone
+profiles.
 
 From cursor zero, each enabled, non-stuttering `TraceNext` applies the
 fixed next input and advances one row. B5's proper-prefix enabledness

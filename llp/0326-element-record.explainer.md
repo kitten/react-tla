@@ -77,7 +77,7 @@ an enabled step to occur, and both allow stuttering without fairness.
 
 `Create` and `JSX` implement the key and child choices of B1.
 `Clone` chooses each supplied override or its stored field. `Make`
-uses a symbolic tag and a false enumerable-key flag. `Examples`
+uses a symbolic element tag and a false enumerable-key flag. `Examples`
 sets the static JSX array flag, representing the singleton array by
 its entry in the child field plus that flag. `Valid` compares only
 the tag of an admitted record.
