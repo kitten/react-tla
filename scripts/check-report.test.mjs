@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withScratch } from '../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
-import { openPinnedFlightNode } from './flight-node-artifacts.mjs';
+import {
+  assertProductionDigest, cachedFlightHash, openPinnedFlightNode, sha256, wireBundleHashes,
+} from './flight-node-artifacts.mjs';
 import { rows } from './flight-production-replay.mjs';
 import {
   assertListedViolation, checkBound, everystateArgs, failureReport, headline, modelVerdict,
@@ -287,6 +289,61 @@ test('Flight checks the first stale stamp in the requested provenance order', ()
     stale('old-flight', ['flight.sha', 'built.sha']);
     writeFileSync(join(dir, 'built.sha'), pin + '\n');
     stale('old-flight');
+  });
+});
+
+test('Flight stops at the first missing stamp, including with a lazy stamp list', () => {
+  withScratch('flight-missing-', dir => {
+    function* files() {
+      yield 'flight.sha';
+      throw new Error('read past first failure');
+    }
+    expect(() => openPinnedFlightNode(dir, { stamps: files() }))
+      .toThrow(expect.objectContaining({ code: 'ENOENT', path: join(dir, 'flight.sha') }));
+  });
+});
+
+test('Flight distinguishes first cached match from a unique root-bound production digest', () => {
+  withScratch('flight-digest-', dir => {
+    const root = join(dir, 'build') + '/';
+    const file = root + 'cjs/react.production.js';
+    const other = join(dir, 'build-extra/cjs/react.production.js');
+    const hash = sha256('original');
+    mkdirSync(root + 'cjs', { recursive: true });
+    writeFileSync(file, 'original');
+    const load = { cache: { [file]: {} }, resolve: () => file };
+    const check = () => assertProductionDigest(load, root, 'react', hash);
+    check();
+    writeFileSync(file, 'tampered');
+    expect(check).toThrow(expect.objectContaining({ actual: sha256('tampered'), expected: hash }));
+    expect(() => assertProductionDigest(load, root, 'react/index', hash)).toThrow('react/index');
+    load.cache[other] = {};
+    expect(cachedFlightHash(load, '/react.production.js', 'react'))
+      .toEqual({ name: 'react', sha256: sha256('tampered') });
+    expect(check).toThrow(expect.objectContaining({ actual: 2, expected: 1 }));
+    delete load.cache[file];
+    expect(check).toThrow(other);
+    delete load.cache[other];
+    expect(check).toThrow(expect.objectContaining({ actual: 0, expected: 1 }));
+  });
+});
+
+test('Flight wire hashes retain duplicate filenames and observe later cache entries', () => {
+  withScratch('flight-wire-hashes-', dir => {
+    const load = { cache: {} };
+    const file = 'react/index.js';
+    const add = label => {
+      const path = join(dir, label, 'node_modules');
+      mkdirSync(join(path, 'react'), { recursive: true });
+      writeFileSync(join(path, file), label);
+      load.cache[join(path, file)] = {};
+      return { file, sha256: sha256(label) };
+    };
+    const a = add('first');
+    expect(wireBundleHashes(load)).toEqual([a]);
+    const b = add('second');
+    expect(wireBundleHashes(load)).toEqual([a, b]);
+    expect(wireBundleHashes(load, (x, y) => x.sha256.localeCompare(y.sha256))).toEqual([b, a]);
   });
 });
 
