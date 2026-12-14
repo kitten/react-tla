@@ -1052,7 +1052,7 @@ B15 adds no other premise.
    step is the proposed ledger obligation. The flag adds no ID, pending unit, row or wait, and the
    client gets the word of the ledger-off build.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** The cells of the handle are made by its controller or
    by its one reader
@@ -1201,7 +1201,7 @@ counts of IDs, pending units, rows, import rows and dependencies are
 the same. The row text, the bytes and the flush cuts can differ. No
 new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Dates in the return.** Not in `MB1YT`. The first missing fact was
   a Date step in the outline frame of the done job beside a deferred
@@ -1450,7 +1450,7 @@ B16 adds no other premise.
    B12 after each step is the proposed ledger obligation. The flag adds no ID, pending unit, row or
    wait, and the client gets the word of the ledger-off build.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing and the terminal cell.** The rows at `u`, at each `bj`
    and at the definitions route by ID to response chunks, not to the
@@ -1596,7 +1596,7 @@ IDs, pending units, rows, import rows and dependencies are the same.
 The row text, the bytes, the flush cuts and the absolute IDs can
 differ. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Dates or Blob leaves in the yields.** Not in `MB1UT`, and B16 does
   not compose with B15. The first missing fact was a joint check of
@@ -1860,7 +1860,7 @@ disjoint from `MB1YUT`. B17 does not replace B15 or B16.
    unit, row or wait, and the client gets the word of the ledger-off
    build.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Chunks.** The item cells are made by the controller or by the one
    reader, and `close` writes the terminal cell with the text `"$u"`
@@ -1985,7 +1985,7 @@ pending units, rows, import rows and dependencies are the same. The
 row texts, the bytes, the flush cuts and the absolute IDs can differ.
 No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **A return with no Blob leaf beside item Blob leaves,** with Dates in
   the return. Not in `MB1YUT`. Not attempted. The first missing fact
@@ -2391,7 +2391,7 @@ B15–B17 after the one `X` step. For `r ≥ 1` the observation is
 extended by Date kind and epoch, with the partition of client item 10.
 No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Several `X` fields, a single-shot field beside an `X`, `MB`,
   `MB1+`, hints and root Blob fields.** Not in B18. The first missing
@@ -2657,10 +2657,9 @@ LLP 0156 B35 when `x = 0`, and of `MXT` of LLP 0157 B18 when `x ≥ 1`.
    claimed to be those of the base (B15 server item 8, B16 server
    item 8).
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
+LLP 0157 B3 keeps items 1–9 independent of `Nh`, including `Nh = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Controllers and chunks.** Each start row calls
    `startAsyncIterable`
@@ -2880,7 +2879,7 @@ base, the counts of IDs, pending units, rows, import rows and
 dependencies are the same. The row texts, the bytes, the flush cuts and
 the absolute IDs can differ. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **One iterator field.** B15–B18 give `MB1` with Dates. `MB1+` with
   Dates is not in B19, which keeps `k ≥ 2`. B20 gives the separate
@@ -3158,10 +3157,9 @@ that it names.
    staging, the points of a false write and the absolute IDs are not
    claimed to be those of the base.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–9 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–9 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Controllers and chunks.** The start row calls
    `startAsyncIterable`
@@ -3378,7 +3376,7 @@ pending units, rows, import rows and dependencies are the same. The
 row texts, the bytes, the flush cuts and the absolute IDs can differ.
 No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **An empty ordinary part.** That is `MB1` with Dates, which B15–B18
   give. It is not in `MB1+T`, which needs a nonempty ordinary part.
@@ -3646,10 +3644,9 @@ these runs as black boxes. The cases below explain the proposed correspondence w
    points of a false write and the absolute IDs are not claimed. The
    dependencies are in client item 3, with no claim of equal counts.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–7 do not depend on the reader counts, also with no reader.
+LLP 0157 B3 keeps items 1–7 independent of the reader counts, even with no reader.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Symbol and Date chunks.** An import row has no tag, so it reaches
    `resolveModel` at its ID
@@ -3869,7 +3866,7 @@ and import rows, and the same regular rows by role and owner. The
 dependency counts, the row texts, the bytes, the flush cuts and the
 absolute IDs are not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Shared ordinary Dates.** A Date held by two slots, or a Date in a
   shared node. Not in B21. The first missing fact is the partition of
@@ -4200,10 +4197,9 @@ renderer lift and no new outcome placement.
     leaves and of the import rows are those of run (a). The row texts,
     the bytes, the flush cuts and the absolute IDs are not claimed.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–12 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–12 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** All IDs are distinct (server item 6), so the rows at
    `qj` and the definition rows of `Tj` route by ID to the chunk map,
@@ -4399,7 +4395,7 @@ partition of client item 8. Against run (a), the request has for each
 `Tj`. The row texts, the bytes, the flush cuts and the absolute IDs are
 not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Several iterator fields.** `MBT` of B19 with Promise fields. Not in
   `MB1+TP`. B23 gives the separate class `MBTP`, with the Promise
@@ -4700,10 +4696,9 @@ one-field run of B19 is a lemma for the steps inside `h` only.
     leaves and of the import rows are those of run (a). The row texts,
     the bytes, the flush cuts and the absolute IDs are not claimed.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–12 do not depend on any `Nh`, also for `Nh = 0`.
+LLP 0157 B3 keeps items 1–12 independent of `Nh`, including `Nh = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** All IDs are distinct (server item 6). So the rows at
    `qj` and the definition rows of `Tj` route by ID to the chunk map,
@@ -4853,7 +4848,7 @@ request has for each `j` one more ID, pending unit and model row and
 the definitions of `Tj`. The row texts, the bytes, the flush cuts and
 the absolute IDs are not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Ordinary Dates and registry symbols beside Promise fields.**
   `MBSDT` and `MB1+SDT` of B21 with Promise fields. Not in `MBTP` or
@@ -5094,10 +5089,9 @@ and each step where they meet is derived below.
    projections. The row texts, the bytes, the flush cuts and the
    absolute IDs are not claimed.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–8 do not depend on the reader counts, also with no reader.
+LLP 0157 B3 keeps items 1–8 independent of the reader counts, even with no reader.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** All IDs are distinct (server item 4). An import row
    routes to its symbol ID, and the row at `qj` and the definition rows
@@ -5296,7 +5290,7 @@ with the partition of client item 9. The dependency counts, the row
 texts, the bytes, the flush cuts and the absolute IDs are not claimed.
 No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Dates and symbols in results.** A Date or a registry symbol in a
   `Tj`. Not in B24. B26 gives valid singly held Dates at field and
@@ -5533,10 +5527,9 @@ step where they meet is derived below.
    the flush cuts and the absolute IDs are not claimed. The bytes of a
    Date text are claimed only with DS.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–7 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–7 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** B22 client item 1 supplies the proposed transfer. A result Date is inside the
    row at `qj`. It has no row and no ID.
@@ -5625,7 +5618,7 @@ same IDs, pending units and rows by role and owner. The row texts, the
 bytes, the flush cuts and the absolute IDs are not claimed. No new
 outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Several iterator fields, ordinary Dates and registry symbols.**
   `MBTP` of B23 and `MBSDTP` and `MB1+SDTP` of B24 with result Dates.
@@ -6107,10 +6100,9 @@ in one request, and each step where they meet is derived below.
     `qj` with a symbol differs. The row texts, the bytes, the flush
     cuts and the absolute IDs are not claimed.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–10 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–10 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing and symbol chunks.** All IDs are distinct (server item 6).
    An import row has no tag, so it reaches `resolveModel` at its ID
@@ -6405,7 +6397,7 @@ regular rows by role and owner. The dependency counts, which retry
 charges a key, the row texts, the bytes, the flush cuts and the
 absolute IDs are not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Several iterator fields.** `MBTP` of B23 with result symbols. Not
   in `MB1+TPS`. The first missing fact is the import-row wake of a
@@ -6695,10 +6687,9 @@ below.
    absolute IDs and which retry charges a key are not claimed. The
    bytes of a Date text are claimed only with DS of LLP 0159 B26.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–7 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–7 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** B27 client items 1 and 2 supply the proposed transfer. A result Date is inside
    the row at `qj`, with no row and no ID. A symbol ID occurs only in
@@ -6897,7 +6888,7 @@ by result owner and slot. The dependency counts, which retry charges a
 key, the row texts, the bytes, the flush cuts and the absolute IDs are
 not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Several iterator fields, ordinary Dates and root symbols.** `MBTPD`,
   `MBSDTPD` and `MB1+SDTPD` of B26 with result symbols. Not in
@@ -7211,10 +7202,9 @@ is derived below.
    absolute IDs and which retry charges a key are not claimed. The
    bytes of a Date text are claimed only with DS of LLP 0159 B26.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
+LLP 0157 B3 keeps items 1–9 independent of `Nh`, including `Nh = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing and symbol chunks.** All IDs are distinct (server item 5).
    B27 client item 1 supplies the proposed transfer: an import row reaches `resolveModel` at its
@@ -7446,7 +7436,7 @@ dependency counts, which retry charges a key, the row texts, the bytes,
 the flush cuts and the absolute IDs are not claimed. No new outcome
 shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Root symbols and ordinary Dates beside result symbols.** `MBSDTP`
   and `MB1+SDTP` of B24, and `MBSDTPD` and `MB1+SDTPD` of B26, with
@@ -7746,10 +7736,9 @@ derived below.
    claimed. The
    bytes of a Date text are claimed only with DS of LLP 0159 B26.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–9 do not depend on any `Nh`, also for `Nh = 0`.
+LLP 0157 B3 keeps items 1–9 independent of `Nh`, including `Nh = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing and the IDs of the two kinds of key.** All IDs are
    distinct (server item 5). The proposed routing correspondence uses B27 client item 1 for the
@@ -8034,7 +8023,7 @@ The dependency counts, which retry charges a result-only key, the row
 texts, the bytes, the flush cuts and the absolute IDs are not claimed.
 No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **A whole Date or symbol result and shared Dates.** Not in B30, with
   the first missing facts of the limits of B21, B25 and B27.
@@ -8357,10 +8346,9 @@ where they meet is derived below.
     cuts and the bytes other than the Date text under DS are not
     claimed.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–13 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–13 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing of an untagged row.** All IDs are distinct (server item
    10). The byte after `:` in the row at `qj` is `"`, which is not a
@@ -8492,7 +8480,7 @@ result owners and outcomes get different Dates. Against projection
 row. The IDs, the flush cuts and the bytes other than the Date text
 under DS are not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Whole Date results beside Promises with record or array results.**
   `MB1+TP` of B22, or the classes of B25, B27 and B28, with some `pj`
@@ -8843,10 +8831,9 @@ below.
     IDs, the marker texts, the flush cuts and the bytes are not
     claimed.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-items 1–12 do not depend on `N`, also for `N = 0`.
+LLP 0157 B3 keeps items 1–12 independent of `N`, including `N = 0`.
 
-**Client.** These are production steps.
+**Production client.**
 
 1. **Routing.** All IDs are distinct (server item 8). In the row at a
    `qj` and in an import row the byte after `:` is `"`, which is not a
@@ -9141,7 +9128,7 @@ units and import rows. The dependency counts, which retry charges a
 key, the marker texts, the row bytes, the flush cuts and the absolute
 IDs are not claimed. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Whole symbol results beside Promises with record or array results.**
   `MB1+TP` of B22, or the classes of B25, B27 and B28, with some `pj`
@@ -9565,8 +9552,7 @@ these readings:
 7. **Item 12.** Against projection (a), the request has for each `j`
    one more ID, pending unit and model row at `qj`, and no definition.
 
-The readers and their calls touch no server state (LLP 0157 B3), so
-these items do not depend on any `Nh`, also for `Nh = 0`.
+LLP 0157 B3 keeps these items independent of `Nh`, including `Nh = 0`.
 
 **Client.** The proposed transfer uses B23 client items 1–10 with
 these readings:
@@ -9625,7 +9611,7 @@ pending unit and model row. The IDs, the flush cuts and the bytes other
 than the Date text under DS are not claimed. No new outcome shape and
 no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Whole Date results beside Promises with record or array results.**
   `MBTP` of B23 and the classes of B26 and B29 with some `pj` fulfilled
@@ -10172,39 +10158,33 @@ pnpm flight iterator-callbacks-source --mode production -- \
 pnpm flight outcome-blob-slices-source --mode production -- "$s36_artifacts"
 ```
 
-The model selectors include registered mutants for their configurations.
-All five configurations disable checker deadlock reporting. B35 and
-the temporal B36 profile check progress with their explicit fairness
-and completion predicates. The callback batch covers the twelve
-pairs in B36. [R-128](../docs/support/rulings.md#r-128) credits each
-configured operator at the passing profiles in the property table. For edge behavior,
-the model controls separately witness delayed owner release, late
-attachments, mixed surplus routes, and the framing cuts of B37.
-Expected failures of an exclusion property establish that its target
-is reachable. Fault-control failures establish detection of the
-named model change.
+The selectors include registered mutants for all five configs, with
+deadlock reporting off. B35 and temporal B36 check progress under their
+explicit fairness and completion predicates. The callback batch covers
+B36's twelve pairs. Exclusion failures establish reachability (delayed
+owner release, late attachment, mixed surplus and B37 framing cuts).
+Fault-control failures show detection of the named changes.
+[R-128](../docs/support/rulings.md#r-128) credits the configured operators
+at the passing profiles in the property table.
 
-The positive production replays exercise pinned library behavior.
-B35 checks 48 runs, of which 24 fragmented traces conform with zero
-hidden steps. The trace projection reconstructs writer and read
-steps from fixture cuts. B36 checks 60 traces with zero hidden steps
-and the public outcome and identity observations. B37 checks six
-words, each of their 1,431 or 2,016 landmark edges and the all-cuts
-path. The B35 premature-result trace and B36's sixteen altered traces
-are expected rejections. These controls exercise the conformance
-oracle on edited observations. The replays can detect a React defect
-when a real observation violates one of the sampled assertions.
-The original records use the historical React revision below.
+| Production replay | Samples and controls |
+| --- | --- |
+| B35 | 48 runs, including 24 fragmented traces conforming with zero hidden steps. The projection reconstructs writer and read steps from fixture cuts. The premature-result trace is rejected. |
+| B36 | 60 traces with zero hidden steps and public outcome and identity checks. Sixteen altered traces are rejected. |
+| B37 | Six words, each with its 1,431 or 2,016 landmark edges and the all-cuts path. |
+
+Replays detect defects that change their sampled assertions. Edited
+observations test rejection by the oracle. The original records use the
+historical pin below.
 
 ### Historical reproduction
 
-For the original observations set `s36_historical_artifacts` to the
-absolute path to stamped `.react` artifacts for
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`, with the built Flight
-bundles and probes. Extract the evidence trees from the current
-checkout. Use their lock-matched dependencies with Everystate 0.4.7
-and run from each archive root. The following setup reuses the
-current install only when its lockfile matches each extracted tree.
+Set `s36_historical_artifacts` to the absolute path of stamped `.react`
+artifacts with built Flight bundles and probes for
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Extract these trees from the
+current checkout, then run from each archive root with lock-matched
+dependencies and Everystate 0.4.7. Reuse the current install only if the
+lockfile matches.
 
 ```sh
 s36_archive=$(mktemp -d)
