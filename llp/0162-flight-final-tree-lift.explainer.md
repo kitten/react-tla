@@ -10245,7 +10245,10 @@ does not claim:
   that a traversal produces is still an index or a literal. Item 8
   adds the receiver and operand check above and the string of a key.
   Items 1, 2, 4, 5 and 7 do not change.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B38 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -10637,7 +10640,10 @@ does not claim:
   that a traversal produces is still an index or a literal. Item 8
   adds the receiver, offset and key checks above and the string of a
   key. Items 1, 2, 4, 5 and 7 do not change.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B39 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -11313,7 +11319,10 @@ comparison:
   declared read. Item 8 adds the receiver, key and index checks above,
   the string of a key and the key list. Items 1, 2, 4 and 5 do not
   change.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B41 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -11682,7 +11691,10 @@ their identity nor all their keys (fact 7). These corrections hold:
 - **B2.** Item 8 adds the receiver, key and own-or-missing check above
   and the string of a key. Items 1–7 do not change: B42 reads no
   global binding, adds no text form and no traversal.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B42 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -11960,7 +11972,10 @@ step writes a decoded slot.
   list. Items 1, 2, 4, 5 and 7 do not change: an element of a value
   list is text, a child or a `use` operand only where the field read
   `x.k` is.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B43 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -12279,7 +12294,10 @@ step writes a decoded slot.
   key of a pair is text only as a string from a declared read, as
   `ks[i]` is, and the value of a pair is text, a child or a `use`
   operand only where the field read `x.k` is.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B44 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -12580,7 +12598,10 @@ of the program, and no step writes a decoded slot.
   `getOwnPropertyNames` and `ownKeys`. Item 6: a traversal can go over
   these lists as over key lists. Item 8 adds the receiver check above
   and these lists. Items 1, 2, 4, 5 and 7 do not change.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B45 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
@@ -12948,7 +12969,10 @@ of the program, and no step writes a decoded slot or a list.
   that a traversal produces is still the index or a literal, not an
   index operand. Item 8 adds the operand check above and the string of
   a key. Items 1, 2, 4, 5 and 7 do not change.
-- **B3, `RJ`, `EX` and B4.** These reads preserve them by the B35 argument.
+- **B3, `RJ`, `EX` and B4.** A read of B46 is a step of a render. It
+  runs no code of the program, makes no registration, and reads and
+  writes no chunk field and no decoded slot. So B3, `RJ`, `EX` and B4
+  do not change.
 - **B6–B8, B16 and B17.** B6 uses these as declared reads and as branch tests
   of B5, with the proposed congruence above. B7's commit argument does not
   read them. `ΠL` and `ΠN` read `v` only by declared reads. The B8, B16 and B17
