@@ -1,6 +1,6 @@
+import { runEverystate, stageBound, checkBound } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { profiles } from '../flight-error-data-profiles.mjs';
 
@@ -90,30 +90,9 @@ const spec = readFileSync(base, 'utf8').replace(/^Profiles == .*$/m, 'Profiles =
 
 function run(label, fault, property, witness) {
   const dir = join(reports, label);
-  mkdirSync(dir);
-  const tla = join(dir, name + '.tla');
-  writeFileSync(tla, witness ? spec.replace(/^=+$/m, 'Witness == ~(' + witness + ')\n$&') : spec);
-  const temporal = property === 'Completes';
-  const checks = property ? [(temporal ? 'PROPERTY ' : 'INVARIANT ') + property] :
-    ['INVARIANTS Inventory Publication', 'PROPERTY Completes'];
-  writeFileSync(join(dir, name + '.cfg'),
-    ['CHECK_DEADLOCK FALSE', 'SPECIFICATION Spec', 'CONSTANT Fault = "' + fault + '"', ...checks, ''].join('\n'));
-  const result = spawnSync(runner, ['-workers', '1', tla],
-    { encoding: 'utf8', timeout: 30000, killSignal: 'SIGKILL' });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(dir, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  assert.equal(result.status, property ? temporal ? 13 : 12 : 0, log);
-  if (property) {
-    assert(log.includes(temporal ? 'Temporal property ' + property + ' was violated' :
-      'Invariant ' + property + ' is violated'), log);
-    console.log(label + ': ' + property + ' violation');
-  } else {
-    assert.match(log, /Finished computing initial states: 10 distinct states/);
-    assert.match(log, /Checking temporal properties for the complete state space/);
-    console.log(log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  const file = stageBound(dir, name, spec, fault, property, witness, 'Inventory Publication');
+  const result = runEverystate(runner, file, { workers: 1, timeout: 30_000, killSignal: 'SIGKILL' });
+  checkBound(dir, result, property, { initial: 10, rejection: label + ': ' + property + ' violation' });
 }
 
 run('baseline', 'none');

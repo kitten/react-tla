@@ -55,6 +55,40 @@ export function reportProfile(dir, result, label, status, property, {
   }
 }
 
+// Fault and witness profiles share a config shape, but only the iterable
+// checks require an anchored Error line and a completion message.
+export function stageBound(dir, name, source, fault, property, witness, invariants) {
+  const checks = property ? [(property === 'Completes' ? 'PROPERTY ' : 'INVARIANT ') + property]
+    : ['INVARIANTS ' + invariants, 'PROPERTY Completes'];
+  return stageProfile(dir, name, witness ? source.replace(/^=+$/m, 'Witness == ~(' + witness + ')\n$&') : source,
+    ['CHECK_DEADLOCK FALSE', 'SPECIFICATION Spec', 'CONSTANT Fault = "' + fault + '"', ...checks, ''].join('\n'));
+}
+
+function boundLog(dir, result, property) {
+  const log = saveCheckLog(dir, result);
+  assert.match(log, /everystate 0\.4\.7/);
+  assert.equal(result.status, property ? property === 'Completes' ? 13 : 12 : 0, log);
+  return log;
+}
+
+const boundError = property => property === 'Completes'
+  ? 'Temporal property ' + property + ' was violated' : 'Invariant ' + property + ' is violated';
+
+export function checkBound(dir, result, property, { initial, rejection, iterable = false }) {
+  const log = boundLog(dir, result, property);
+  if (property) {
+    const message = boundError(property);
+    if (iterable) assert.match(log, new RegExp('^Error: ' + message, 'm'));
+    else assert(log.includes(message), log);
+    console.log(rejection);
+  } else {
+    assert.match(log, new RegExp('Finished computing initial states: ' + initial + ' distinct states'));
+    assert.match(log, temporalCheck);
+    if (iterable) assert.match(log, completed);
+    console.log(log.match(drained)[0]);
+  }
+}
+
 const lastMatch = (output, pattern) => [...output.matchAll(pattern)].at(-1);
 const number = (text) => Number(text.replaceAll(',', ''));
 

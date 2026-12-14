@@ -1,6 +1,6 @@
+import { runEverystate, stageBound, checkBound } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { boundProfiles } from '../flight-sync-iterable-bound.mjs';
 
@@ -30,32 +30,11 @@ assert(!spec.includes('standalone checker'));
 
 function run(label, fault, property, witness) {
   const dir = join(reports, label);
-  mkdirSync(dir);
-  const tla = join(dir, name + '.tla');
-  writeFileSync(tla, witness ? spec.replace(/^=+$/m, 'Witness == ~(' + witness + ')\n$&') : spec);
-  const checks = property ?
-    [(property === 'Completes' ? 'PROPERTY ' : 'INVARIANT ') + property] :
-    ['INVARIANTS Inventory Publication Reads', 'PROPERTY Completes'];
-  writeFileSync(join(dir, name + '.cfg'),
-    ['CHECK_DEADLOCK FALSE', 'SPECIFICATION Spec', 'CONSTANT Fault = "' + fault + '"', ...checks, ''].join('\n'));
-  const result = spawnSync(runner, ['-workers', '1', tla],
-    { encoding: 'utf8', timeout: 30_000, killSignal: 'SIGKILL' });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(dir, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  const temporal = property === 'Completes';
-  assert.equal(result.status, property ? temporal ? 13 : 12 : 0, log);
-  if (property) {
-    const error = temporal ? 'Temporal property ' + property + ' was' : 'Invariant ' + property + ' is';
-    assert.match(log, new RegExp('^Error: ' + error + ' violated', 'm'));
-    console.log(label + ': ' + property + ' violation');
-  } else {
-    assert.match(log, new RegExp('Finished computing initial states: ' + profiles.length + ' distinct states'));
-    assert.match(log, /Checking temporal properties for the complete state space/);
-    assert.match(log, /Model checking completed\. No error has been found/);
-    console.log(log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  const file = stageBound(dir, name, spec, fault, property, witness, 'Inventory Publication Reads');
+  const result = runEverystate(runner, file, { workers: 1, timeout: 30_000, killSignal: 'SIGKILL' });
+  checkBound(dir, result, property, {
+    iterable: true, initial: profiles.length, rejection: label + ': ' + property + ' violation',
+  });
 }
 
 run('baseline', 'none');

@@ -1,6 +1,6 @@
+import { runEverystate, stageBound, checkBound } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [output, checker = 'everystate'] = process.argv.slice(2);
@@ -12,29 +12,11 @@ const model = readFileSync(new URL(`../../tree/l4/flight-wire/${name}.tla`, impo
 
 function run(fault, violation, witness) {
   const dir = join(report, witness?.[0] ?? fault);
-  mkdirSync(dir);
-  const source = witness ? model.replace(/^=+$/m, `Witness == ~(${witness[1]})\n$&`) : model;
-  const temporal = violation === 'Completes';
-  const checks = violation ? [`${temporal ? 'PROPERTY' : 'INVARIANT'} ${violation}`] :
-    ['INVARIANTS Inventory Publication', 'PROPERTY Completes'];
-  writeFileSync(join(dir, name + '.tla'), source);
-  writeFileSync(join(dir, name + '.cfg'),
-    ['CHECK_DEADLOCK FALSE', 'SPECIFICATION Spec', `CONSTANT Fault = "${fault}"`, ...checks, ''].join('\n'));
-  const run = spawnSync(checker, ['-workers', '1', name + '.tla'], { cwd: dir, encoding: 'utf8', timeout: 30000 });
-  const log = (run.stdout ?? '') + (run.stderr ?? '');
-  writeFileSync(join(dir, 'check.log'), log);
-  assert.ifError(run.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  assert.equal(run.status, violation ? temporal ? 13 : 12 : 0, log);
-  if (violation) {
-    assert(log.includes(temporal ? 'Temporal property ' + violation + ' was violated' :
-      'Invariant ' + violation + ' is violated'), log);
-    console.log(`${witness?.[0] ?? fault}: ${violation} violation`);
-  } else {
-    assert.match(log, /Finished computing initial states: 16 distinct states/);
-    assert.match(log, /Checking temporal properties for the complete state space/);
-    console.log(log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  stageBound(dir, name, model, fault, violation, witness?.[1], 'Inventory Publication');
+  const result = runEverystate(checker, name + '.tla', { workers: 1, cwd: dir, timeout: 30_000 });
+  checkBound(dir, result, violation, {
+    initial: 16, rejection: (witness?.[0] ?? fault) + ': ' + violation + ' violation',
+  });
 }
 
 run('none');

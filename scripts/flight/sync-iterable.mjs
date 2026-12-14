@@ -1,6 +1,6 @@
+import { offlineEverystate, runEverystate, stageProfile, checkBound } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import mutants from '../../tree/l4/flight-wire/sync-iterable.mutants.mjs';
 import { profiles } from '../flight-sync-iterable-profiles.mjs';
@@ -21,28 +21,11 @@ assert(spec.includes('ByteEnds == << ' + ends.join(', ') + ' >>[profile]'));
 
 function run(label, source, config, property) {
   const cwd = join(reports, label);
-  mkdirSync(cwd);
-  writeFileSync(join(cwd, name + '.tla'), source);
-  writeFileSync(join(cwd, name + '.cfg'), config);
-  const result = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline',
-    'exec', 'everystate', '-workers', '1', join(cwd, name + '.tla')],
-  { encoding: 'utf8', timeout: 25_000, killSignal: 'SIGKILL' });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(cwd, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  const temporal = property === 'Completes';
-  assert.equal(result.status, property ? temporal ? 13 : 12 : 0, log);
-  if (property) {
-    const error = temporal ? 'Temporal property ' + property + ' was' : 'Invariant ' + property + ' is';
-    assert.match(log, new RegExp('^Error: ' + error + ' violated', 'm'));
-    console.log(label + ' reached ' + property + ' violation');
-  } else {
-    assert.match(log, /Finished computing initial states: 6 distinct states/);
-    assert.match(log, /Checking temporal properties for the complete state space/);
-    assert.match(log, /Model checking completed\. No error has been found/);
-    console.log(log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  const file = stageProfile(cwd, name, source, config);
+  const result = runEverystate(offlineEverystate, file, { workers: 1, timeout: 25_000, killSignal: 'SIGKILL' });
+  checkBound(cwd, result, property, {
+    iterable: true, initial: 6, rejection: label + ' reached ' + property + ' violation',
+  });
 }
 
 const only = property => cfg.replace(/^(INVARIANTS|PROPERTY) .+\n/gm, '') +
