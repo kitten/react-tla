@@ -23,58 +23,13 @@ The source arguments and original observations use React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The reproduction commands
 in [Verification and completion](#verification-and-completion) also cover
 the current checkout pin. The source argument describes
-a narrow class: benign public Blob leaves in the successful outcomes of
-single-shot and `X` fields of the mixed root, beside at least one other
-iterator field. B12 gives the corollary for one iterator field as the
-only root field, B13 admits several Blob leaves in one return, and B14
-admits one iterator field beside an ordinary part. B15 gives the
-separate narrow class `MB1YT`: valid Dates beside Blob leaves in the
-yields of one single-shot field as the only root field. B16 gives the
-separate narrow class `MB1UT`: valid Dates beside Blob leaves in the
-record return of one single-shot field as the only root field, with no
-Date and no Blob leaf in the yields. B17 gives the separate narrow
-class `MB1YUT`: valid Dates beside Blob leaves in the yields and in the
-record return of one single-shot field as the only root field.
-B18 gives the `X` versions of B15–B17 for one `X` field as the only
-root field, with any finite number of readers, and separately with no
-reader and no client outcome decode. B19 gives the separate narrow class `MBT`:
-valid Dates beside Blob leaves in the outcomes of `k ≥ 2` single-shot
-and `X` fields, with the placements of B15–B18 in each handle and an
-ordinary part of the form of LLP 0156 B27. B20 gives the separate
-narrow class `MB1+T`: the same Dates and placements for one iterator
-field beside a nonempty ordinary part of that form. B21 gives the
-separate narrow classes `MBSDT` and `MB1+SDT`: `MBT` and `MB1+T` with
-singly held valid Dates and registry symbols other than the element
-sentinel added at ordinary field and index slots. B22 gives the
-separate narrow class `MB1+TP`: `MB1+T` with root fields that each
-hold a fresh unshared exact native Promise, which fulfills with a fresh
-disjoint record or dense array of the LLP 0107 domain. B23 gives the
-separate narrow class `MBTP`: `MBT` with the Promise fields of B22.
-B24 gives the separate narrow classes `MBSDTP` and `MB1+SDTP`: `MBSDT`
-and `MB1+SDT` of B21 with the Promise fields of B22 and B23.
-B25 gives the separate narrow class `MB1+TPD`: `MB1+TP` with valid
-singly held Dates at field and index slots of the results. B26 gives
-the separate narrow classes `MBTPD`, `MBSDTPD` and `MB1+SDTPD`: `MBTP`,
-`MBSDTP` and `MB1+SDTP` with these result Dates. B27 gives the
-separate narrow class `MB1+TPS`: `MB1+TP` with registry symbols other
-than the element sentinel at field and index slots of the results.
-B28 gives the separate narrow class `MB1+TPDS`: `MB1+TP` with both
-these result Dates and these result symbols. B29 gives the separate
-narrow classes `MBTPS` and `MBTPDS`: `MBTP` with these result symbols,
-and `MBTPD` with them. B30 gives the separate narrow classes
-`MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS` and `MB1+SDTPDS`: `MBSDTP`,
-`MB1+SDTP`, `MBSDTPD` and `MB1+SDTPD` with these result symbols.
-B31 gives the separate narrow class `MB1+TPWD`: `MB1+T` with Promise
-fields of the form of B22 that each fulfill directly with a distinct
-valid Date as the whole result. B32 gives the separate narrow class
-`MB1+TPWS`: `MB1+T` with Promise fields of the form of B22 that each
-fulfill directly with a registry symbol other than the element sentinel
-as the whole result, with repeated keys allowed. B33 gives a footprint
-table of Date, symbol and Blob leaves across the proposed positions, with
-the meet rules of shared locations and B25–B32 as grouped examples. It
-proposes no new class. B34 gives the separate narrow class `MBTPWD`:
-`MBT` with Promise fields of the form of B22 that each fulfill directly
-with a distinct valid Date as the whole result.
+a narrow class: benign public Blob leaves in successful single-shot and
+`X` outcomes beside at least one other iterator field. B12–B14 cover
+the one-field and multiple-Blob return cases. B15–B20 place valid Dates
+beside outcome Blobs in standalone and mixed roots. B21–B32 and B34
+join those outcomes with ordinary Dates, registry symbols and Promise
+fields. B33 indexes the permitted Date, symbol and Blob placements
+and joins without proposing a new class.
 B2 traces the Blob work in the source. B3 separates the
 writers and their actual schedule constraints. B4 shows the isolation.
 B5 gives IDs, pending units, close, pressure and framing. B6 gives
@@ -10105,17 +10060,10 @@ parser and callback correspondences at the observation points they use.
 
 B35–B37 check finite slices of B12. The prose composition uses
 order facts O1–O4 and per-handle results from LLPs 0127, 0128 and 0157.
-No model run checks the full `MB1` of B12, the several Blob leaves of B13,
-`MB1+` of B14, `MB1YT` of B15, `MB1UT` of B16, `MB1YUT` of B17, the
-classes of B18, `MBT` of B19, `MB1+T` of B20, `MBSDT` and
-`MB1+SDT` of B21, `MB1+TP` of B22, `MBTP` of B23, `MBSDTP` and
-`MB1+SDTP` of B24, `MB1+TPD` of B25, `MBTPD`, `MBSDTPD` and
-`MB1+SDTPD` of B26, `MB1+TPS` of B27, `MB1+TPDS` of B28, `MBTPS`
-and `MBTPDS` of B29, `MBSDTPS`, `MB1+SDTPS`, `MBSDTPDS` and
-`MB1+SDTPDS` of B30, `MB1+TPWD` of B31, `MB1+TPWS` of B32,
-or `MBTPWD` of B34. The B33 footprint index is source correspondence
-only. B33 and B34 remain open under Q67 pending checked formal
-evidence and mutants.
+The checks cover neither the full `MB1` of B12 nor the proposed
+classes of B13–B32 and B34. B33 is a source-correspondence index.
+B33 and B34 remain open under Q67 pending checked formal evidence and
+mutants.
 
 ## Rulings
 
@@ -10175,12 +10123,10 @@ pnpm flight outcome-blob-slices-source --mode production -- "$s36_artifacts"
 The model selectors include registered mutants for their configurations.
 All five configurations disable checker deadlock reporting. B35 and
 temporal B36 check progress by their explicit fairness and completion
-predicates. The callback batch covers B36's twelve pairs.
-[R-128](../docs/support/rulings.md#r-128) credits each configured operator
-at its passing profiles in the property table.
+predicates. [R-128](../docs/support/rulings.md#r-128) credits each
+configured operator at its passing profiles in the property table.
 
-Model controls separately witness delayed owner release, late attachments,
-mixed surplus routes and B37 framing cuts. An expected exclusion failure
+B35–B37 give the witness constructions. An expected exclusion failure
 shows its target is reachable. A fault-control failure shows detection
 of the named model change. Positive production replays exercise pinned
 library behavior.
