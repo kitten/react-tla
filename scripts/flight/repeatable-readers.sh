@@ -5,6 +5,7 @@
 # Usage: pnpm flight repeatable-readers -- <new report dir>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 test "$#" = 1
 mkdir "$1"
 reports=$(cd "$1" && pwd)
@@ -12,27 +13,11 @@ root=$flight_root
 model=$root/tree/l4/flight-wire/FlightRepeatableReaders
 . "$root/scripts/model-engine.sh"
 engine_setup tla-ts
-cp "$model.tla" "$reports/"
-cp "$model.cfg" "$reports/main.cfg"
-cp "$model.alt.cfg" "$reports/alt.cfg"
-cp "$root/tree/l4/flight-wire/manual-configs/FlightRepeatableReaders.zero.cfg" "$reports/zero.cfg"
+flight_stage_profiles "$model" "$reports"
 cd "$reports"
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 4 "" "$label.cfg" FlightRepeatableReaders.tla >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: Invariant $expected is violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
+  check_flight_model "$1" FlightRepeatableReaders "$2" "^Error: Invariant $2 is violated"
 }
 
 witness() { # label base invariant

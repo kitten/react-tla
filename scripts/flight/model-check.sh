@@ -33,6 +33,7 @@ flight_print_profile() {
 }
 
 # Run a staged profile and require its specific passing or negative verdict.
+# An optional fourth argument preserves a launcher's exact violation pattern.
 check_flight_model() {
   label=$1 module=$2 expected=$3 status=0
   engine_tlc 4 "" "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
@@ -42,7 +43,9 @@ check_flight_model() {
     grep -q 'Model checking completed. No error has been found' "$label.log"
   else
     test "$status" != 0
-    if test "${flight_refines_location:-}" && test "$expected" = Refines; then
+    if test "$#" = 4; then
+      grep -Eq "$4" "$label.log"
+    elif test "${flight_refines_location:-}" && test "$expected" = Refines; then
       grep -Eq '^Error: Action property line .* of module FlightOrdinaryHints is violated' "$label.log"
     else
       grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log"

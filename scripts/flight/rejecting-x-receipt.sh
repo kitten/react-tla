@@ -5,6 +5,7 @@
 # Usage: pnpm flight rejecting-x-receipt -- <new report dir>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 test "$#" = 1
 mkdir "$1"
 reports=$(cd "$1" && pwd)
@@ -19,20 +20,7 @@ cp "$root/tree/l4/flight-wire/manual-configs/FlightRejectingXReceipt.zero.cfg" "
 cd "$reports"
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 4 "" "$label.cfg" FlightRejectingXReceipt.tla >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: Temporal property $expected was violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
+  check_flight_model "$1" FlightRejectingXReceipt "$2" "^Error: Temporal property $2 was violated"
 }
 
 with() { # label base spec checks...
