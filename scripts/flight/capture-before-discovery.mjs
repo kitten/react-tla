@@ -1,7 +1,7 @@
 // LLP 0112 B11. Run only the Q69 everystate checks and isolated controls.
+import { runEverystate, stageProfile, reportProfile } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 
 const [out] = process.argv.slice(2);
@@ -14,26 +14,14 @@ const read = suffix => readFileSync(new URL(base.href + suffix), 'utf8');
 const spec = read('.tla');
 
 function run(label, cfg, source, code, property) {
-  const cwd = join(reports, label);
-  mkdirSync(cwd);
-  writeFileSync(join(cwd, module + '.tla'), source);
-  writeFileSync(join(cwd, module + '.cfg'), cfg);
+  const dir = join(reports, label);
+  const file = stageProfile(dir, module, source, cfg);
   // Resolve pnpm's workspace configuration from the caller, not the scratch directory.
-  const result = spawnSync('pnpm', ['--offline', '--config.verify-deps-before-run=false',
-    'exec', 'everystate', '-workers', cfg.includes('SPECIFICATION') ? '1' : 'auto',
-    '-coverage', '1', join(cwd, module + '.tla')], {encoding: 'utf8', timeout: 15_000});
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(cwd, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  assert.equal(result.status, code, cwd);
-  if (property) {
-    assert.match(log, new RegExp('^Error: (Invariant|Temporal property) ' + property + ' (is|was) violated', 'm'));
-    console.log(label + ' rejected by ' + property);
-  } else {
-    assert.match(log, /Model checking completed\. No error has been found/);
-    console.log(label + ' ' + log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  const command = ['pnpm', '--offline', '--config.verify-deps-before-run=false', 'exec', 'everystate'];
+  const result = runEverystate(command, file, {
+    workers: cfg.includes('SPECIFICATION') ? 1 : 'auto', coverage: true, timeout: 15_000,
+  });
+  reportProfile(dir, result, label, code, property, { rejection: label + ' rejected by ' + property });
 }
 
 const safety = read('.cfg');

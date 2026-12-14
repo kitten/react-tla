@@ -1,7 +1,7 @@
+import { runEverystate, temporalCheck, stageProfile, reportProfile } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import mutants from '../../tree/l4/flight-wire/addressable-dag.mutants.mjs';
 
 const [out, executable] = process.argv.slice(2);
@@ -16,24 +16,11 @@ mkdirSync(out);
 
 function run(label, source, config, status = 0, property) {
   const cwd = resolve(out, label);
-  mkdirSync(cwd);
-  writeFileSync(join(cwd, name + '.tla'), source);
-  writeFileSync(join(cwd, name + '.cfg'), config);
-  const result = spawnSync(bin, ['-workers', '2', '-coverage', '1', name + '.tla'],
-    { cwd, encoding: 'utf8', timeout: 30_000, killSignal: 'SIGKILL' });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(cwd, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  assert.equal(result.status, status, cwd);
-  if (property) {
-    assert.match(log, new RegExp('^Error: (Invariant|Temporal property) ' + property + ' (is|was) violated', 'm'));
-    console.log(label + ' reached ' + property + ' violation');
-  } else {
-    assert.match(log, /Checking temporal properties for the complete state space/);
-    assert.match(log, /Model checking completed\. No error has been found/);
-    console.log(label + ' ' + log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  stageProfile(cwd, name, source, config);
+  const result = runEverystate(bin, name + '.tla', {
+    workers: 2, coverage: true, cwd, timeout: 30_000, killSignal: 'SIGKILL',
+  });
+  reportProfile(cwd, result, label, status, property, { temporal: temporalCheck });
 }
 
 run('floating', model, cfg);

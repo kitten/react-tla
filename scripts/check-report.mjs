@@ -1,4 +1,59 @@
-// Verdicts and progress lines for scripts/check.mjs.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Standalone Flight checks take an explicit executable or an offline pnpm
+// command. They don't load the suite's engine or module discovery settings.
+export const offlineEverystate = ['pnpm', '--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate'];
+
+export function runEverystate(command, file, { workers, coverage, config, ...options }) {
+  const [bin, ...args] = Array.isArray(command) ? command : [command];
+  args.push('-workers', String(workers));
+  if (coverage) args.push('-coverage', '1');
+  if (config) args.push('-config', config);
+  args.push(file);
+  return spawnSync(bin, args, { encoding: 'utf8', ...options });
+}
+
+export function saveCheckLog(dir, result) {
+  const log = (result.stdout ?? '') + (result.stderr ?? '');
+  writeFileSync(join(dir, 'check.log'), log);
+  assert.ifError(result.error);
+  return log;
+}
+
+export const drained = /^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m;
+export const temporalCheck = /Checking temporal properties for the complete state space/;
+export const completed = /Model checking completed\. No error has been found/;
+export const namedViolation = (property, kinds = 'Invariant|Temporal property') =>
+  new RegExp('^Error: (' + kinds + ') ' + property + ' (is|was) violated', 'm');
+
+export function stageProfile(dir, name, source, config, helpers = {}) {
+  mkdirSync(dir);
+  const file = join(dir, name + '.tla');
+  writeFileSync(file, source);
+  for (const [path, text] of Object.entries(helpers)) writeFileSync(join(dir, path), text);
+  writeFileSync(join(dir, name + '.cfg'), config);
+  return file;
+}
+
+export function reportProfile(dir, result, label, status, property, {
+  temporal, kinds, actions = [], rejection = label + ' reached ' + property + ' violation',
+} = {}) {
+  const log = saveCheckLog(dir, result);
+  assert.match(log, /everystate 0\.4\.7/);
+  assert.equal(result.status, status, dir);
+  if (property) {
+    assert.match(log, namedViolation(property, kinds));
+    console.log(rejection);
+  } else {
+    if (temporal) assert.match(log, temporal);
+    assert.match(log, completed);
+    for (const action of actions) assert.match(log, new RegExp('^<' + action + ' .*?>: [1-9][0-9]*:', 'm'));
+    console.log(label + ' ' + log.match(drained)[0]);
+  }
+}
 
 const lastMatch = (output, pattern) => [...output.matchAll(pattern)].at(-1);
 const number = (text) => Number(text.replaceAll(',', ''));

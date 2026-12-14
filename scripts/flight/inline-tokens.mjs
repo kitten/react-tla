@@ -1,7 +1,7 @@
+import { offlineEverystate, runEverystate, stageProfile, reportProfile } from '../check-report.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { profiles } from '../flight-inline-token-profiles.mjs';
 
 const [out] = process.argv.slice(2);
@@ -18,24 +18,9 @@ assert.equal(configured(promise), cfg);
 
 function run(label, source, config, status = 0, property) {
   const dir = resolve(out, label);
-  mkdirSync(dir);
-  const file = join(dir, module + '.tla');
-  writeFileSync(file, source);
-  writeFileSync(join(dir, module + '.cfg'), config);
-  const result = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline',
-    'exec', 'everystate', '-workers', '1', file], { encoding: 'utf8', timeout: 20_000 });
-  const log = (result.stdout ?? '') + (result.stderr ?? '');
-  writeFileSync(join(dir, 'check.log'), log);
-  assert.ifError(result.error);
-  assert.match(log, /everystate 0\.4\.7/);
-  assert.equal(result.status, status, dir);
-  if (property) {
-    assert.match(log, new RegExp('^Error: (Invariant|Temporal property) ' + property + ' (is|was) violated', 'm'));
-    console.log(label + ' reached ' + property + ' violation');
-  } else {
-    assert.match(log, /Model checking completed\. No error has been found/);
-    console.log(label + ' ' + log.match(/^\d+ states generated, \d+ distinct states found, 0 states left on queue\./m)[0]);
-  }
+  const file = stageProfile(dir, module, source, config);
+  const result = runEverystate(offlineEverystate, file, { workers: 1, timeout: 20_000 });
+  reportProfile(dir, result, label, status, property);
 }
 for (const profile of profiles) run(profile.name, spec, configured(profile));
 
