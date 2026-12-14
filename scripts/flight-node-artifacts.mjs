@@ -9,6 +9,8 @@ import { compileFunction } from 'node:vm';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
+export const readFlightPin = () => readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+
 export function assertFlightStamps(pin, files) {
   for (const file of files) assert.equal(readFileSync(file, 'utf8').trim(), pin);
 }
@@ -89,19 +91,29 @@ export function reactAndFlightHashes(load) {
       sha256: sha256(readFileSync(path)) }));
 }
 
+export function assertFlightHead(pin, source, timeout) {
+  assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout }).trim(), pin);
+}
+
+export function flightBundlePath(load, pkg, name, mode) {
+  return join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.' + mode + '.js');
+}
+
+export function cachedFlightHash(load, suffix, name) {
+  const file = Object.keys(load.cache).find(path => path.endsWith(suffix));
+  assert(file, name);
+  return { name, sha256: sha256(readFileSync(file)) };
+}
+
 // Source probes supply their stamp policy and keep their mode and bundle checks.
 export function openPinnedFlightNode(artifacts, {
   source = resolve(artifacts, 'source'),
   stamps = ['built.sha', 'flight.sha'],
   gitTimeout,
 } = {}) {
-  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
-  for (const stamp of stamps) {
-    assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-  }
-  assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], {
-    encoding: 'utf8', timeout: gitTimeout,
-  }).trim(), pin);
+  const pin = readFlightPin();
+  assertFlightStamps(pin, stamps.map(stamp => join(artifacts, stamp)));
+  assertFlightHead(pin, source, gitTimeout);
   return { pin, load: createRequire(resolve(source, 'build/node_modules/react/package.json')) };
 }
 
@@ -133,7 +145,7 @@ export function compileFlightNodeServer(file, imports = {}) {
 }
 
 export function loadProductionFlightBundles(load) {
-  const bundle = (pkg, name) => join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
+  const bundle = (pkg, name) => flightBundlePath(load, pkg, name, 'production');
   const pkg = 'react-server-dom-webpack';
   const serverFile = bundle(pkg, pkg + '-server.node');
   const clientFile = bundle(pkg, pkg + '-client.node');
@@ -150,7 +162,7 @@ export function loadFlightNodeArtifacts(target, artifactCheckout) {
   assert(process.execArgv.includes('--conditions=react-server'));
 
   const checkout = realpathSync(artifactCheckout);
-  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+  const pin = readFlightPin();
   assert.deepEqual(readFileSync(join(checkout, 'pnpm-lock.yaml')),
     readFileSync(new URL('../pnpm-lock.yaml', import.meta.url)));
   const source = join(checkout, '.react/source');
@@ -158,10 +170,8 @@ export function loadFlightNodeArtifacts(target, artifactCheckout) {
     ? realpathSync(join(source, 'build/node_modules'))
     : realpathSync(join(checkout, 'node_modules/.pnpm'));
   if (target === 'pin') {
-    assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-    for (const stamp of ['built.sha', 'flight.sha']) {
-      assert.equal(readFileSync(join(checkout, '.react', stamp), 'utf8').trim(), pin);
-    }
+    assertFlightHead(pin, source);
+    assertFlightStamps(pin, ['built.sha', 'flight.sha'].map(stamp => join(checkout, '.react', stamp)));
   }
   const load = createRequire(target === 'pin'
     ? join(bundleRoot, 'resolver.cjs')

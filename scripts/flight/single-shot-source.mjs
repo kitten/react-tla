@@ -1,14 +1,16 @@
 // LLP 0126 B12. Observe real production server bytes, client dispatch and next results.
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { compileFunction } from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import {
+  assertFlightHead, assertFlightStamps, compileFlightNodeServer, flightBundlePath, readFlightPin,
+} from '../flight-node-artifacts.mjs';
 
 const [artifactArg, reportArg] = process.argv.slice(2);
 assert(artifactArg && reportArg,
@@ -17,21 +19,13 @@ assert.equal(process.env.NODE_ENV, 'production');
 const artifacts = resolve(artifactArg);
 const report = resolve(reportArg);
 mkdirSync(report);
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built', 'flight']) {
-  assert.equal(readFileSync(join(artifacts, stamp + '.sha'), 'utf8').trim(), pin);
-}
+const pin = readFlightPin();
+assertFlightStamps(pin, [join(artifacts, 'built.sha'), join(artifacts, 'flight.sha')]);
 const source = join(artifacts, 'source');
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
+assertFlightHead(pin, source);
 const load = createRequire(join(source, 'build/node_modules/'));
-function bundle(pkg, name, imports = {}) {
-  const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
-  const require = createRequire(file);
-  const module = { exports: {} };
-  compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
-    { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-    module, file, dirname(file));
-  return module.exports;
+function bundle(pkg, name, imports) {
+  return compileFlightNodeServer(flightBundlePath(load, pkg, name, 'production'), imports);
 }
 const react = bundle('react', 'react.react-server');
 const reactDOM = bundle('react-dom', 'react-dom.react-server', { react });

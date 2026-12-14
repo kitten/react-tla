@@ -1,30 +1,28 @@
 // @ref LLP 0239#b1
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import {
+  assertFlightStamps, cachedFlightHash, readFlightPin, sha256 as hash,
+} from '../flight-node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development',
   'usage: pnpm flight complete-endpoints-source --mode development -- <stamped-.react-dir>');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-assert.equal(readFileSync(resolve(artifacts, 'flight.sha'), 'utf8').trim(), pin);
+const pin = readFlightPin();
+assertFlightStamps(pin, [resolve(artifacts, 'flight.sha')]);
 const require = createRequire(resolve(artifacts, 'source/build/node_modules/react/package.json'));
 const React = require('react');
 const marker = 'complete endpoint greeting';
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 function bundle(role) {
   const name = `react-server-dom-webpack/cjs/react-server-dom-webpack-${role}.node.development.js`;
-  const file = Object.keys(require.cache).find(path => path.endsWith('/' + name));
-  assert(file, name);
-  return { name, sha256: hash(readFileSync(file)) };
+  return cachedFlightHash(require, '/' + name, name);
 }
 
 if (capture) {

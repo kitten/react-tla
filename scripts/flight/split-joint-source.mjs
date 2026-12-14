@@ -1,30 +1,28 @@
 // @ref LLP 0244#b1
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import {
+  assertFlightStamps, cachedFlightHash, readFlightPin, sha256 as digest,
+} from '../flight-node-artifacts.mjs';
 
 const [artifacts, profile] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development',
   'usage: pnpm flight split-joint-source --mode development -- <stamped-.react-dir>');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-assert.equal(readFileSync(resolve(artifacts, 'flight.sha'), 'utf8').trim(), pin);
+const pin = readFlightPin();
+assertFlightStamps(pin, [resolve(artifacts, 'flight.sha')]);
 const require = createRequire(resolve(artifacts, 'source/build/node_modules/react/package.json'));
 const React = require('react');
 const marker = 'split joint service';
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 function bundle(role) {
   const name = `react-server-dom-webpack-${role}.node.development.js`;
-  const path = Object.keys(require.cache).find(path => path.endsWith('/cjs/' + name));
-  assert(path, name);
-  return { name, sha256: digest(readFileSync(path)) };
+  return cachedFlightHash(require, '/cjs/' + name, name);
 }
 
 async function capture(profile) {

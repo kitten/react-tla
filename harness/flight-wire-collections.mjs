@@ -2,12 +2,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { assertFlightStamps, harnessFlightRequire, loadHarnessReact, sha256 as digest, wireBundleHashes } from '../scripts/flight-node-artifacts.mjs';
+import { assertFlightStamps, harnessFlightRequire, loadHarnessReact, readFlightPin, sha256 as digest, wireBundleHashes } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));
@@ -16,7 +15,7 @@ const artifacts = process.env.FLIGHT_ARTIFACTS;
 const bounded = process.env.FLIGHT_COLLECTION_BOUND === '1';
 if (bounded) assert(target === 'pin' && process.env.NODE_ENV === 'production' && artifacts);
 if (target === 'pin' && artifacts) {
-  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+  const pin = readFlightPin();
   assertFlightStamps(pin, [resolve(artifacts, 'built.sha'), resolve(artifacts, 'flight.sha')]);
   assert.equal(spawnSync('git', ['-C', resolve(artifacts, 'source'), 'rev-parse', 'HEAD'],
     { encoding: 'utf8', timeout: 3000 }).stdout.trim(), pin);

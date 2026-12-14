@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { compileFunction } from 'node:vm';
+import { assertFlightHead, assertFlightStamps, flightBundlePath, readFlightPin } from './flight-node-artifacts.mjs';
 
 export function loadProductionFlight(artifacts, probes) {
   assert.equal(process.env.NODE_ENV, 'production');
@@ -15,15 +15,13 @@ export function loadPinnedFlight(artifacts, probes) {
   const mode = process.env.NODE_ENV;
   assert(['production', 'development'].includes(mode));
   if (probes) assert.equal(mode, 'production');
-  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
-  for (const stamp of ['built', 'flight']) {
-    assert.equal(readFileSync(resolve(artifacts, stamp + '.sha'), 'utf8').trim(), pin);
-  }
+  const pin = readFlightPin();
+  assertFlightStamps(pin, [resolve(artifacts, 'built.sha'), resolve(artifacts, 'flight.sha')]);
   const repo = resolve(artifacts, 'source');
-  assert.equal(execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
+  assertFlightHead(pin, repo);
   const load = createRequire(resolve(repo, 'build/node_modules'));
   function bundle(pkg, name, imports = {}, instrument, observe) {
-    const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.' + mode + '.js');
+    const file = flightBundlePath(load, pkg, name, mode);
     const require = createRequire(file);
     const module = { exports: {} };
     const body = readFileSync(file, 'utf8');

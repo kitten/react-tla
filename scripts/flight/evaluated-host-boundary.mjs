@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
+import { assertFlightStamps, readFlightPin } from '../flight-node-artifacts.mjs';
 import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
 
 import { evaluatedHostProbes } from '../flight-evaluated-host-probes.mjs';
@@ -28,8 +29,7 @@ function conform(trace, expected = 0) {
   assert.ifError(result.error);
   assert.equal(result.status, expected, result.stdout + result.stderr);
 }
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-assert.equal(readFileSync(join(artifacts, 'dom.sha'), 'utf8').trim(), pin);
+assertFlightStamps(readFlightPin(), [join(artifacts, 'dom.sha')]);
 let observeServer;
 let observeClient;
 const probes = bridge && evaluatedHostProbes((...args) => observeServer(...args),
