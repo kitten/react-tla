@@ -140,24 +140,12 @@ NoAllDone == ~(closed /\ rd = Len(wire) /\ cr = Done /\ Len(cl) = Done
 =============================================================================
 TLA
 
-run() { # label module expected
-  label=$1 module=$2 expected=$3 status=0
-  engine_tlc 4 "" "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    action)
-      test "$status" != 0
-      grep -Eq '^Error: Action property line .* of module FlightYieldCertificate is violated' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
+run() {
+  if [ "$3" = action ]; then
+    check_flight_model "$@" '^Error: Action property line .* of module FlightYieldCertificate is violated'
+  else
+    check_flight_model "$@"
+  fi
 }
 
 with() { flight_config PROPERT "$@"; }

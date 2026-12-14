@@ -16,23 +16,12 @@ cp "$dir/FlightLatePipeWitness.cfg" "$reports/witness/main.cfg"
 cd "$reports/witness"
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 4 "" "$label.cfg" FlightLatePipeWitness.tla >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    Deadlock)
-      test "$status" != 0
-      grep -q '^Error: Deadlock reached' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: Invariant $expected is violated" "$label.log" ;;
-  esac
-  printf 'witness/%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*(violated|reached)|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
+  if [ "$2" = Deadlock ]; then
+    flight_four "$1" FlightLatePipeWitness "$2" -q '^Error: Deadlock reached'
+  else
+    flight_four "$1" FlightLatePipeWitness "$2" -Eq "^Error: Invariant $2 is violated"
+  fi
+  flight_summary '(^Error:.*(violated|reached)|distinct states found, 0|No error has been found)' witness/
 }
 
 only() { # label fault property

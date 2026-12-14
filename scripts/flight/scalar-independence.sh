@@ -16,21 +16,8 @@ cp "$root/tree/l4/flight-wire/manual-configs/FlightScalarIndependence.collapse.c
 cd "$reports"
 
 run() {
-  label=$1 expected=$2 status=0
-  module=${3:-FlightScalarIndependence}
-  engine_tlc 4 "" "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: Invariant $expected is violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0)' "$label.log" | tr '\n' ' '
-  printf '\n'
+  flight_four "$1" "${3:-FlightScalarIndependence}" "$2" -Eq "^Error: Invariant $2 is violated"
+  flight_summary '(^Error:.*violated|distinct states found, 0)'
 }
 
 only() { # label base fault invariant...

@@ -2,6 +2,7 @@
 # Usage: $0 <new report directory>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 test "$#" = 1
 . "$(dirname -- "$0")/../model-engine.sh"
 engine_everystate
@@ -15,19 +16,9 @@ cd "$1"
 engine_sha256 > checker.sha256
 
 run() {
-  label=$1 expected=$2 workers=$3 status=0
-  "$engine_bin" -workers "$workers" -coverage 1 -config "$label.cfg" "${4:-FlightSingleShot}" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      rg -q 'Model checking completed. No error has been found' "$label.log"
-      rg -q '0 states left on queue' "$label.log" ;;
-    *)
-      test "$status" != 0
-      rg -q "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
-  esac
-  printf '%s: %s\n' "$label" "$expected"
+  flight_record "$1" engine_coverage "$3" "$1.cfg" "${4:-FlightSingleShot}"
+  engine_verdict "$label.log" "$status" "$2" "^Error: (Invariant|Temporal property) $2 (is|was) violated" drained
+  printf '%s: %s\n' "$label" "$2"
 }
 
 sed 's/"mixed"/"zero"/' mixed.cfg >zero.cfg

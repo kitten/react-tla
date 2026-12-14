@@ -13,23 +13,12 @@ cp "$root/tree/l4/flight-wire/manual-configs/FlightWordCertificate.single.cfg" "
 cd "$reports"
 
 run() {
-  label=$1 expected=$2 status=0
-  engine_tlc 4 "" "$label.cfg" FlightWordCertificate.tla >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass)
-      test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    assumption)
-      test "$status" != 0
-      grep -q '^Error: Assumption .* is false' "$label.log" ;;
-    *)
-      test "$status" != 0
-      grep -Eq "^Error: (Invariant|Action property|Temporal property) $expected (is|was) violated" "$label.log" ;;
-  esac
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*(violated|is false)|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
-  printf '\n'
+  if [ "$2" = assumption ]; then
+    flight_four "$1" FlightWordCertificate "$2" -q '^Error: Assumption .* is false'
+  else
+    flight_four "$1" FlightWordCertificate "$2" -Eq "^Error: (Invariant|Action property|Temporal property) $2 (is|was) violated"
+  fi
+  flight_summary '(^Error:.*(violated|is false)|distinct states found, 0|No error has been found)'
 }
 
 only() { # label base fault property [sed]

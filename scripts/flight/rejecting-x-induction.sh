@@ -12,12 +12,6 @@ cp "$dir/FlightRejectingXInduction.alt.cfg" "$reports/alt.cfg"
 cd "$reports"
 
 for label in main alt; do
-  status=0
-  engine_tlc 4 "" "$label.cfg" FlightRejectingXInduction.tla >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  test "$status" = 0
-  grep -q 'Model checking completed. No error has been found' "$label.log"
-  printf '%s: pass ' "$label"
-  grep -E 'distinct states found' "$label.log" | tr '\n' ' '
-  printf '\n'
+  flight_four "$label" FlightRejectingXInduction pass
+  flight_summary 'distinct states found'
 done

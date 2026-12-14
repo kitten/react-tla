@@ -54,28 +54,51 @@ flight_print_profile() {
   rg "(${2:-^Error:.*violated}|states generated|No error has been found)" "$1.log"
 }
 
-# Run a staged profile and require its specific passing or negative verdict.
-# An optional fourth argument preserves a launcher's exact violation pattern.
-check_flight_model() {
-  label=$1 module=$2 expected=$3 status=0
-  engine_tlc 4 "" "$label.cfg" "$module.tla" >"$label.log" 2>&1 || status=$?
+# Set label and status. Record the exit before checking any diagnostics.
+flight_record() {
+  label=$1 status=0
+  shift
+  "$@" >"$label.log" 2>&1 || status=$?
   printf '%s\n' "$status" >"$label.exit"
+}
+
+flight_require() { # expected verdict, grep options and violation pattern
+  expected=$1
+  shift
   if test "$expected" = pass; then
     test "$status" = 0
     grep -q 'Model checking completed. No error has been found' "$label.log"
   else
     test "$status" != 0
-    if test "$#" = 4; then
-      grep -Eq "$4" "$label.log"
-    elif test "${flight_refines_location:-}" && test "$expected" = Refines; then
-      grep -Eq '^Error: Action property line .* of module FlightOrdinaryHints is violated' "$label.log"
-    else
-      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log"
-    fi
+    grep "$@" "$label.log"
   fi
-  printf '%s: %s ' "$label" "$expected"
-  grep -E '(^Error:.*violated|distinct states found, 0|No error has been found)' "$label.log" | tr '\n' ' '
+}
+
+flight_four() { # label, module, verdict, optional grep arguments
+  module=$2 expected=$3
+  flight_record "$1" engine_tlc 4 "" "$1.cfg" "$module.tla"
+  shift 3
+  if [ "$#" -eq 0 ]; then
+    set -- -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated"
+  fi
+  flight_require "$expected" "$@"
+}
+
+flight_summary() {
+  printf '%s: %s ' "${2:-}$label" "$expected"
+  grep -E "$1" "$label.log" | tr '\n' ' '
   printf '\n'
+}
+
+check_flight_model() {
+  if test "$#" = 4; then
+    flight_four "$1" "$2" "$3" -Eq "$4"
+  elif test "${flight_refines_location:-}" && test "$3" = Refines; then
+    flight_four "$@" -Eq '^Error: Action property line .* of module FlightOrdinaryHints is violated'
+  else
+    flight_four "$@"
+  fi
+  flight_summary '(^Error:.*violated|distinct states found, 0|No error has been found)'
 }
 
 # These render checks use the lock-matched offline tree's checker directly.

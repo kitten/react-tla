@@ -2,6 +2,7 @@
 # Q69 finite hint/text slice and demand profiles. Usage: $0 <new report dir>
 set -eu
 . "$(dirname -- "$0")/worker.sh"
+. "$flight_root/scripts/flight/model-check.sh"
 test "$#" = 1
 mkdir "$1"
 out=$(cd "$1" && pwd)
@@ -16,16 +17,8 @@ cp "$dir/FlightHintDemand.alt.cfg" "$out/live.cfg"
 cd "$out"
 
 run() {
-  label=$1 module=$2 expected=$3 workers=$4 status=0
-  "$engine_bin" -workers "$workers" -coverage 1 -config "$label.cfg" \
-    "$module.tla" >"$label.log" 2>&1 || status=$?
-  printf '%s\n' "$status" >"$label.exit"
-  case $expected in
-    pass) test "$status" = 0
-      grep -q 'Model checking completed. No error has been found' "$label.log" ;;
-    *) test "$status" != 0
-      grep -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated" "$label.log" ;;
-  esac
+  flight_record "$1" engine_coverage "$4" "$1.cfg" "$2.tla"
+  flight_require "$3" -Eq "^Error: (Invariant|Temporal property) $3 (is|was) violated"
   printf '%s: %s\n' "$label" "$expected"
 }
 
