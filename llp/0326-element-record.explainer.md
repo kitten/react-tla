@@ -75,13 +75,12 @@ an enabled step to occur, and both allow stuttering without fairness.
 
 ## Model
 
-`Create` stringifies the numeric fixture key and chooses the explicit
-child over the config child. `JSX` chooses between the separate and
-spread keys. `Clone` selects each override or the stored field.
-`Make` constructs the symbolic element tag and a false enumerable-key
-flag. The static JSX profile sets the array flag in `Examples`; the
-model represents the single array entry as the child field plus that
-flag. `Valid` compares only the tag of an admitted record.
+`Create` and `JSX` implement the key and child choices of B1.
+`Clone` chooses each supplied override or its stored field. `Make`
+uses a symbolic tag and a false enumerable-key flag. `Examples`
+sets the static JSX array flag, representing the singleton array by
+its entry in the child field plus that flag. `Valid` compares only
+the tag of an admitted record.
 
 ## Rulings
 

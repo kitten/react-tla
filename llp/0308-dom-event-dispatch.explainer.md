@@ -102,9 +102,8 @@ In both, plain capture reaches a two-handler queue. Stop in its first
 handler and return to reach the native-only and synthetic cases. A full
 plain capture and bubble reaches two retained identities. In the portal
 case the root capture wrapper has an empty queue, and portal capture and
-bubble can both enter and log. Only the primary reaches the `sibling`,
-`nested` and direct `scroll` cases. The caller sets the portal topology and
-no stop directly with `Cases = {}`. Its `Next` can finish all four wrappers,
+bubble can both enter and log. The `scroll` case in the primary is direct.
+The caller sets the portal topology and no stop directly with `Cases = {}`. Its `Next` can finish all four wrappers,
 including the empty ancestor deliveries. There is no fairness, so a checked
 prefix or an enabled next action does not imply eventual completion.
 

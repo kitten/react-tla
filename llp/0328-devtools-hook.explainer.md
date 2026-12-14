@@ -121,20 +121,16 @@ Notifications preserve the attachment set, so B3 can use the prior
 attachment as its guard while requiring the post-state membership.
 A repeated notification may still dispatch each time.
 
-The caller's `CallerNext` first selects a fresh, in-capacity injection
-and then a commit whose ID and token are admitted. The commit inserts
-`a` and the attached ID dispatches that membership. B4 checks this
-one caller and its availability, with B3 supplying the separate
-dispatch correspondence checked by the standalone profiles.
+The caller's `CallerNext` uses the capacity and admission guards for
+B4's injection and mount. B3 supplies the separate dispatch
+correspondence checked by the standalone profiles.
 
-The replay starts at cursor zero. An enabled non-stuttering
-`TraceNext` advances it by one and applies the fixed input for that
-row. Repeated availability at proper prefixes therefore gives a path
-through the whole finite word. Comparison at positive cursors covers
-every row of that path. All three specifications admit stuttering
-without a fairness condition. Their configurations disable deadlock
-checking. Availability shows that a step is possible while eventual
-delivery remains unproved.
+From cursor zero, each enabled, non-stuttering `TraceNext` applies the
+fixed next input and advances one row. B5's proper-prefix enabledness
+therefore gives a path through the whole word, with comparison at every
+positive cursor. All three specifications admit stuttering without
+fairness, and all configurations disable deadlock checking. Enabledness
+does not establish eventual delivery.
 
 ## Rulings
 
