@@ -322,7 +322,9 @@ test('Flight distinguishes first cached match from a unique root-bound productio
       .toEqual({ name: 'react', sha256: sha256('tampered') });
     expect(check).toThrow(expect.objectContaining({ actual: 2, expected: 1 }));
     delete load.cache[file];
-    expect(check).toThrow(other);
+    mkdirSync(join(dir, 'build-extra/cjs'), { recursive: true });
+    writeFileSync(other, 'original');
+    expect(check).toThrow(expect.objectContaining({ code: 'ERR_ASSERTION', message: other }));
     delete load.cache[other];
     expect(check).toThrow(expect.objectContaining({ actual: 0, expected: 1 }));
   });
