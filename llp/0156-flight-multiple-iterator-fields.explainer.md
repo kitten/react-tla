@@ -1464,15 +1464,14 @@ this for host read code.
    LLP 0143 B7). Its position against the other rows is fixed only
    under a premise of step 5.
 
-**Host effects and Q61.** As in B13, this section makes no claim
-about what a host does with a dispatch.
+**Host effects and Q61.** The dispatch limit of B13 applies.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B21 proposes carrying `MH`
 to the final tree for the container, with no claim on host effects.
 Its B22 and B23 propose the same comparisons for `MXH` and `MBH`, with
 the added premise SI of stable input for `MBH`. Its B24 proposes a comparison for the
 classes of B15, and its B25 for `MRFH` of B16.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Blob root fields.** B15 reads this section for the inputs of
   LLP 0158 B12–B14 and `MX1`, and B16 for `MRF` of LLP 0159 B19, whose
@@ -1636,13 +1635,12 @@ and LLP 0158 B1–B9.
    (LLP 0157 B6 or LLP 0158 B8), with step 5 for close.
 8. **The dispatch list.** The dispatch correspondence to establish is exactly one dispatch per `Hcert` entry in order, using the cases of B14 step 8.
 
-**Host effects and Q61.** As in B14, this section makes no claim
-about what a host does with a dispatch.
+**Host effects and Q61.** The dispatch limit of B14 applies.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B24 proposes carrying these
 classes to the final tree for the container, with no claim on host
 effects.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Blob root fields with hints.** B16 covers `MRF` of LLP 0159 B19.
 - **A hint in the method function of an `X` field, other hint sites
@@ -1886,15 +1884,14 @@ the hint queue. By KR and LLP 0159 B19 item 6, no hint argument is a
 node of a tree. A ping and a hint write the shared flush flag, and
 step 3 shows that this changes only when a flush runs.
 
-**Host effects and Q61.** As in B14, this section makes no claim
-about what a host does with a dispatch.
+**Host effects and Q61.** The dispatch limit of B14 applies.
 [LLP 0162](0162-flight-final-tree-lift.explainer.md) B25 proposes carrying
 `MRFH` to the final tree for the container, through a slice transfer
 `ST-F` for the root, list and Promise groups of LLP 0159 B19 over the
 re-split of step 6, with SIP for the part rows of the Blobs of the
 trees and no claim on host effects.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRF`.** As in LLP 0159 B10 and the list beyond
   B19 of that LLP. B17 reads this section for the long texts of
@@ -2053,7 +2050,7 @@ what a host does with a dispatch.
 text chunks added, and puts the hint-free inputs of `MRL` in its set
 `D`.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRL`.** As in the list beyond B20 of LLP 0159.
   B18 reads this section for `undefined` of `MRU` of LLP 0159 B21.
@@ -2202,7 +2199,7 @@ what a host does with a dispatch.
 `undefined` slots read, and puts the hint-free inputs of `MRU` in its
 set `D`.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRU`.** As in the list beyond B21 of LLP 0159. An
   array hole is first: it needs an observation rule for holes. B19
@@ -2352,7 +2349,7 @@ what a host does with a dispatch.
 special numbers read, and puts the hint-free inputs of `MRS` in its
 set `D`.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRS`.** As in the list beyond B22 of LLP 0159. B20
   reads `NaN` and the infinities as Map keys and Set members
@@ -2431,7 +2428,7 @@ what a host does with a dispatch.
 `MRKH` to the final tree for the container, and puts the hint-free
 inputs of `MRK` in its set `D`.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRK`.** As in the list beyond B23 of LLP 0159. B21
   reads BigInt values (`MRIH`), and B22 reads BigInt keys and members
@@ -2546,7 +2543,7 @@ what a host does with a dispatch.
 `MRIH` to the final tree for the container, and puts the hint-free
 inputs of `MRI` in its set `D`.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRI`.** As in the list beyond B24 of LLP 0159. B22
   reads BigInt Map keys and Set members (`MRGH`). An array hole stays
@@ -2635,7 +2632,7 @@ what a host does with a dispatch.
 `MRGH` to the final tree for the container, and puts the hint-free
 inputs of `MRG` in its set `D`.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRG`.** As in the list beyond B25 of LLP 0159. An
   array hole stays outside. B23 reads valid Date values (`MRDH`),
@@ -2927,7 +2924,7 @@ what a host does with a dispatch. No LLP 0162 lift is given for
 `MRAMQXD` or `MRAMQXDH`: the renderer identity reads stay undeclared,
 and the lift stays deferred. No new observation and no ruling.
 
-**Limits.** Each names its first missing obligation.
+**Limits.**
 
 - **Inputs outside `MRAMQXD`.** As in the list of LLP 0159 B36:
   cross-holder positions with a list holder, first homes in a Promise
@@ -3149,7 +3146,7 @@ retention and agreement of each handle. No ID, debt unit or row of a
 handle depends on another handle, except by the order of the shared
 counters and queues. No new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Array returns.** A dense-array `ri` gets a `_debugInfo` property
   (LLP 0126 B8). That property is the first missing fact, and there
@@ -3508,7 +3505,7 @@ item 3, the bounds of server item 4, the merged word of server item 5
 routing, retention and agreement of the client. No new observation and
 no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Promise-result Blob fields.** The development Promise path calls
   the thenable forwarders (line 1707 and, in its fulfilment callback,
@@ -3938,7 +3935,7 @@ debt and close of server item 10, and the routing, exposure,
 registration service, retention and agreement of the client. With `n = 0`, the intended grant is at row 0 in the fill form or the
 first `then` in the subscription form. No new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Dates.** B29 admits no Date. B31 adds the Dates of B30 beside the
   fields of B28 and B29.
@@ -4066,7 +4063,7 @@ agreement of B27 and one decoded Date per new slot. A Date adds no ID, debt unit
 capture, row, metadata or readiness edge. No new observation and no
 ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Dates in item and return trees, or as a whole item or return.**
   The production outcome domain of B1 is that of LLP 0107, which has
@@ -4189,7 +4186,7 @@ counts of IDs, pending units, captures, rows, timing rows, dependencies
 and retains are the same. The row text and the timing values can
 differ. No new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Dates elsewhere.** Shared Dates and invalid Dates are open, as in
   B30. B36 adds nested Dates in item trees and record returns
@@ -4441,7 +4438,7 @@ import rows merged by LLP 0135, the lemma of server item 7 in place of
 `N` first on main, and one registry symbol per key on the client. No
 new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Symbols in item or return trees, or as a whole item or return.**
   Open. The production outcome domain of B1 is that of LLP 0107, which
@@ -4693,7 +4690,7 @@ the root waits of client item 2, the retention of client item 3, the
 metadata scope of client item 5, and one registry symbol per key and
 one client Date per Date slot. No new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Symbols beside Dates with no Blob field.** B33 needs a direct or
   Promise Blob field. B34 covers these inputs.
@@ -4891,7 +4888,7 @@ units of B27, no timing row, the lemma of B32 server item 7 in place of
 slots only, one registry symbol per key and one client Date per Date
 slot. No new observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Symbols and Dates elsewhere.** Symbols in item or return trees,
   the element sentinel key, whole-item or whole-return Dates, and
@@ -5155,7 +5152,7 @@ B35 inherits the corresponding development premises.
    as in production. The client metadata of B27 client item 6 is outside the
    observation, with no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Repeatable `X` fields.** LLP 0157 B18 adds them, with this section
   as a lemma.
@@ -5405,7 +5402,7 @@ rows, import rows, dependencies and retains are intended to match. The row text,
 the flush cuts, `m` and the timing values can differ. No new
 observation and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Production.** B36 has no production class. B37 gives the
   production join on the ordinary part of `M` of B10 and on the root
@@ -5711,7 +5708,7 @@ outcome Date replaced by `null`, the counts of IDs, pending units,
 rows, import rows and dependencies are the same. The row text and the
 flush cuts can differ. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Repeatable `X` fields.** LLP 0157 B20 adds them, with this section
   as a lemma.
@@ -6097,7 +6094,7 @@ needs equal counts of IDs, pending units, rows, import rows and
 dependencies. The row text
 and the flush cuts can differ. No new outcome shape and no ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **Root Blob fields with one field.** Not in `ME1T`. B39 gives the
   separate classes `MRE1T` and `MR1T`: one single-shot field with the
@@ -6361,7 +6358,7 @@ import rows and dependencies. The
 row text and the flush cuts can differ. No new outcome shape and no
 ruling.
 
-**Limits.** Each names its first missing fact where it is known.
+**Limits.**
 
 - **One `X` field with root Blob fields.** LLP 0157 B22 gives
   `MXRE1T`, `MXRE1T0`, `MX1RT` and `MX1RT0`, with this section as a
@@ -6817,15 +6814,12 @@ counted failures.
 
 ## Verification and completion
 
-Use the lockfile-matched Everystate 0.4.7. From the current checkout, run
-the ordinary configurations and their registered controls with the
-focused selector below. `multi-handle` also selects the manual zero
-profile and expects `NoInterleave` and `NoReservedSurplus` to fail.
-`mixed-iterators` includes reserved and fast witnesses for main and alt
-and also exercises repeatable profiles. `mixed-owed` runs separate
-safety and fair passes with the bound's reachability probes. These
-configurations disable deadlock checking. The temporal properties
-provide the stated progress checks. Use unused report paths.
+Use lockfile-matched Everystate 0.4.7 and fresh report paths. The focused
+selector includes ordinary configs and registered controls. `multi-handle`
+adds manual zero and expects `NoInterleave` and `NoReservedSurplus` to fail.
+`mixed-iterators` covers main and alt reserved and fast witnesses and the
+repeatable profiles. `mixed-owed` runs separate safety and fair passes with reachability probes.
+Deadlock checking is off. Temporal properties check progress.
 
 Run the [reference and pairing checks in LLP 0001](0001-project-setup.guide.md#verify) on the same checkout.
 
@@ -6843,18 +6837,15 @@ pnpm flight mixed-iterators -- reports/mixed-iterators "$checker"
 pnpm flight mixed-owed -- reports/mixed-owed "$checker"
 ```
 
-The named Flight source launchers check the artifact stamps and React
-source checkout against the invoking checkout's `react.sha`. Their
-success on a newer revision is a comparison on that revision. To replay
-the `f732f2ad70f3` evidence use the same lockfile and the historical
-React stamp, source checkout and Flight build. Repository commit
-`9637fcccd3b7f5898644af5338f4bc4d245b8778` retains that pin and the
-direct launchers predating `pnpm flight`. Prepare it in a separate
-checkout. Install with `pnpm install --frozen-lockfile`. If matching
-artifacts are unavailable, use that checkout's `pnpm build:react` and
-`pnpm build:flight`. B47 also needs the matching DOM build and harness
-dependencies in the historical checkout. To inspect a cited source
-line, read the committed file in that checkout's React repository.
+Source launchers check build stamps and source against the invoking
+checkout's `react.sha`. A newer pin provides a separate comparison. For the
+`f732f2ad70f3` evidence, use a separate checkout at
+`9637fcccd3b7f5898644af5338f4bc4d245b8778` with direct launchers
+that predate `pnpm flight`,
+`pnpm install --frozen-lockfile` and matching stamped Flight artifacts and
+React source. Build missing artifacts there with `pnpm build:react` and
+`pnpm build:flight`. B47 also requires the matching DOM build and harness
+dependencies. Read cited lines from that checkout's committed React source.
 
 ```sh
 git -C .react/source show 'f732f2ad70f3:packages/react-client/src/ReactFlightClient.js' \
@@ -6886,13 +6877,10 @@ shows the argument order and build mode for both the single and paired
 runs. The alternate renderer script keeps its direct path and takes
 the matching workspace root with the build and dependencies.
 
-For a source rewrite, compare the selected sites and their outcomes,
-including terminal `done`, own `value` presence, retained versus fresh
-identity, and the designated callback logs in the profiles that check
-them. B43 compares the literal producer words and observed dispatch at
-the certified cuts. B47 checks the complete submitted list, stable
-primary rendering and passive delivery within the same run. The replay
-commands can expose a mismatch on those inputs. The exhaustive model
-checks test the bounded transition systems under their stated premises.
-The source-only extensions in B2–B39 still require their own
-correspondence. This evidence adds no gate grade.
+For a rewrite, compare site selection, terminal `done`, own `value`,
+retained versus fresh identity, and the designated callback logs. At
+B43's certified cuts compare literal words and dispatch. B47 requires
+the complete list, stable primary render and passive delivery in one run.
+Replays catch mismatches on those inputs. Exhaustive exploration covers
+the bounded transitions under their premises. B2–B39 still need their
+own source correspondence. This evidence adds no gate grade.
