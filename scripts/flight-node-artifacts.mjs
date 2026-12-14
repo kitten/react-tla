@@ -9,6 +9,7 @@ import { compileFunction } from 'node:vm';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
+export const flightFileHash = file => sha256(readFileSync(file));
 export const readFlightPin = () => readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
 
 export function assertFlightStamps(pin, files) {
@@ -29,17 +30,37 @@ export function loadHarnessReact(target, require) {
 export function wireBundleHashes(load, compare = (a, b) => a.file.localeCompare(b.file)) {
   return Object.keys(load.cache).flatMap(path => {
     const match = path.match(/\/node_modules\/((?:react(?:-dom|-server-dom-webpack)?|scheduler)\/.*\.js)$/);
-    return match ? [{ file: match[1], sha256: sha256(readFileSync(path)) }] : [];
+    return match ? [{ file: match[1], sha256: flightFileHash(path) }] : [];
   }).sort(compare);
 }
 
 export function webpackBundleEntries(load) {
   return Object.keys(load.cache).filter(file => /\/react-server-dom-webpack\//.test(file))
-    .map(file => [file.split('/react-server-dom-webpack/').at(-1), sha256(readFileSync(file))]);
+    .map(file => [file.split('/react-server-dom-webpack/').at(-1), flightFileHash(file)]);
 }
 
 export function flightVersions(load, packages) {
   return Object.fromEntries(packages.map(pkg => [pkg, load(pkg + '/package.json').version]));
+}
+
+export function checkHarnessVersions(load, target, pin, stamps) {
+  const expected = {
+    react: '19.3.1', 'react-dom': '19.3.1', 'react-server-dom-webpack': '19.3.1',
+    'react-reconciler': '0.34.0', scheduler: '0.28.0',
+  };
+  const versions = flightVersions(load, Object.keys(expected));
+  if (target === 'pin') {
+    assertFlightStamps(pin, stamps.map(stamp => new URL('../.react/' + stamp, import.meta.url)));
+  } else {
+    assert.deepEqual(versions, expected);
+  }
+  return versions;
+}
+
+export function uniqueFlightBundle(files, name, mode, message = name) {
+  const matches = files.filter(file => file.endsWith(`/cjs/${name}.${mode}.js`));
+  assert.equal(matches.length, 1, message);
+  return matches[0];
 }
 
 export function checkTerminalBuild(target, versions, source, pin) {
@@ -57,7 +78,7 @@ export function terminalBundleHashes(load, target, build, mode) {
   ).map(path => {
     if (target === 'pin') assert(path.startsWith(fileURLToPath(build)), path);
     assert(path.endsWith('.' + mode + '.js'), path);
-    return [basename(path), sha256(readFileSync(path))];
+    return [basename(path), flightFileHash(path)];
   }));
 }
 
@@ -76,7 +97,7 @@ export function loadHarnessPair(target, require) {
 export function flightNodePairHashes(load, mode) {
   const bundles = Object.keys(load.cache)
     .filter(file => /[/]cjs[/]react-server-dom-webpack-(server|client)\.node\./.test(file))
-    .sort().map(file => ({ name: basename(file), sha256: sha256(readFileSync(file)) }));
+    .sort().map(file => ({ name: basename(file), sha256: flightFileHash(file) }));
   assert.deepEqual(bundles.map(bundle => bundle.name), [
     `react-server-dom-webpack-client.node.${mode}.js`,
     `react-server-dom-webpack-server.node.${mode}.js`,
@@ -88,7 +109,7 @@ export function reactAndFlightHashes(load) {
   return Object.keys(load.cache)
     .filter(path => /\/(react|react-server-dom-webpack)\//.test(path)).sort()
     .map(path => ({ name: path.match(/\/(react|react-server-dom-webpack)\/.*$/)[0].slice(1),
-      sha256: sha256(readFileSync(path)) }));
+      sha256: flightFileHash(path) }));
 }
 
 export function assertFlightHead(pin, source, timeout) {
@@ -102,7 +123,7 @@ export function flightBundlePath(load, pkg, name, mode) {
 export function cachedFlightHash(load, suffix, name) {
   const file = Object.keys(load.cache).find(path => path.endsWith(suffix));
   assert(file, name);
-  return { name, sha256: sha256(readFileSync(file)) };
+  return { name, sha256: flightFileHash(file) };
 }
 
 // Source probes supply their stamp policy and keep their mode and bundle checks.
@@ -188,11 +209,9 @@ export function loadFlightNodeArtifacts(target, artifactCheckout) {
   const client = load(binding + '/client.node');
   const artifacts = ['react.react-server', 'react-dom.react-server',
     binding + '-server.node', binding + '-client.node'].map(name => {
-    const suffix = `/cjs/${name}.${process.env.NODE_ENV}.js`;
-    const files = Object.keys(load.cache).filter(path => path.endsWith(suffix));
-    assert.equal(files.length, 1, name);
-    assert(files[0].startsWith(bundleRoot + '/'), files[0]);
-    return { name, sha256: sha256(readFileSync(files[0])) };
+    const file = uniqueFlightBundle(Object.keys(load.cache), name, process.env.NODE_ENV);
+    assert(file.startsWith(bundleRoot + '/'), file);
+    return { name, sha256: flightFileHash(file) };
   });
   return { server, client, pin, versions, artifacts };
 }

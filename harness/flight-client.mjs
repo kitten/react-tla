@@ -1,42 +1,29 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PassThrough, Writable } from 'node:stream';
 import { mock } from 'node:test';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
+import {
+  checkHarnessVersions, flightFileHash, readFlightPin, uniqueFlightBundle,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
-const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+const pin = readFlightPin();
 const built = new URL('../.react/source/build/node_modules/', import.meta.url);
 const load = createRequire(target === 'pin' ? built : import.meta.url);
-const expectedVersions = {
-  react: '19.3.1', 'react-dom': '19.3.1', 'react-server-dom-webpack': '19.3.1',
-  'react-reconciler': '0.34.0', scheduler: '0.28.0',
-};
-const versions = Object.fromEntries(Object.keys(expectedVersions).map(pkg => [
-  pkg, load(pkg + '/package.json').version,
-]));
-if (target === 'pin') {
-  for (const stamp of ['built', 'flight']) {
-    assert.equal(readFileSync(new URL('../.react/' + stamp + '.sha', import.meta.url), 'utf8').trim(), pin);
-  }
-} else {
-  assert.deepEqual(versions, expectedVersions);
-}
+const versions = checkHarnessVersions(load, target, pin, ['built.sha', 'flight.sha']);
 const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
 const artifacts = [
   'react-server-dom-webpack-server.node', 'react-server-dom-webpack-client.node',
   'react.react-server', 'react-dom.react-server',
 ].map(name => {
-  const files = Object.keys(load.cache).filter(file => file.endsWith(`/cjs/${name}.${process.env.NODE_ENV}.js`));
-  assert.equal(files.length, 1, name);
-  if (target === 'pin') assert(files[0].startsWith(decodeURIComponent(built.pathname)));
-  return { name, sha256: createHash('sha256').update(readFileSync(files[0])).digest('hex') };
+  const file = uniqueFlightBundle(Object.keys(load.cache), name, process.env.NODE_ENV);
+  if (target === 'pin') assert(file.startsWith(decodeURIComponent(built.pathname)));
+  return { name, sha256: flightFileHash(file) };
 });
 const provenance = { pin: target === 'pin' ? pin : null, versions, artifacts };
 const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };

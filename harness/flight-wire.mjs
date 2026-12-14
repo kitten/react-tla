@@ -1,38 +1,27 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate, setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { compileFunction } from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { checkOrderedObjectStream } from './flight-wire-ordered.mjs';
 import { checkProducerPlacement } from './flight-wire-producer.mjs';
 import { checkBranchingRows, checkCyclicRows } from './flight-wire-cycle.mjs';
 import { checkDeferredPath, checkMulticycleRows } from './flight-wire-multicycle.mjs';
 import { checkWireScope } from './flight-wire-scope.mjs';
+import {
+  checkHarnessVersions, compileFlightNodeServer, flightBundlePath, flightFileHash, readFlightPin, uniqueFlightBundle,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));
 const mode = process.env.NODE_ENV;
 assert(['development', 'production'].includes(mode));
-const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').trim();
+const pin = readFlightPin();
 const built = new URL('../.react/source/build/node_modules/', import.meta.url);
 const load = createRequire(target === 'pin' ? built : import.meta.url);
-const expected = {
-  react: '19.3.1', 'react-dom': '19.3.1', 'react-server-dom-webpack': '19.3.1',
-  'react-reconciler': '0.34.0', scheduler: '0.28.0',
-};
-const versions = Object.fromEntries(Object.keys(expected).map(p => [p, load(p + '/package.json').version]));
-if (target === 'pin') {
-  for (const stamp of ['built', 'dom', 'flight']) {
-    assert.equal(readFileSync(new URL('../.react/' + stamp + '.sha', import.meta.url), 'utf8').trim(), pin);
-  }
-} else assert.deepEqual(versions, expected);
-
+const versions = checkHarnessVersions(load, target, pin, ['built.sha', 'dom.sha', 'flight.sha']);
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');
 const window = new JSDOM('<body></body>').window;
 globalThis.window = window;
@@ -46,14 +35,10 @@ assert(load('react').__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPG
 // relative-resolution cache. Bundle source and JS realm are unchanged.
 const serverFiles = [];
 function serverBundle(pkg, name, imports = {}) {
-  const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.' + mode + '.js');
-  const require = createRequire(file);
-  const module = { exports: {} };
-  compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
-    { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-    module, file, dirname(file));
+  const file = flightBundlePath(load, pkg, name, mode);
+  const exports = compileFlightNodeServer(file, imports);
   serverFiles.push(file);
-  return module.exports;
+  return exports;
 }
 const serverReact = serverBundle('react', 'react.react-server');
 const serverDOM = serverBundle('react-dom', 'react-dom.react-server', { react: serverReact });
@@ -63,10 +48,9 @@ const artifacts = [
   'react-server-dom-webpack-server.node', 'react-server-dom-webpack-client.node',
   'react.react-server', 'react-dom.react-server', 'react', 'react-dom', 'react-dom-client',
 ].map(name => {
-  const files = [...Object.keys(load.cache), ...serverFiles].filter(file => file.endsWith(`/cjs/${name}.${mode}.js`));
-  assert.equal(files.length, 1, name);
-  if (target === 'pin') assert(pathToFileURL(files[0]).href.startsWith(built.href));
-  return { name, sha256: createHash('sha256').update(readFileSync(files[0])).digest('hex') };
+  const file = uniqueFlightBundle([...Object.keys(load.cache), ...serverFiles], name, mode);
+  if (target === 'pin') assert(pathToFileURL(file).href.startsWith(built.href));
+  return { name, sha256: flightFileHash(file) };
 });
 
 const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };

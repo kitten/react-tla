@@ -1,34 +1,22 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Writable } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import {
+  checkHarnessVersions, flightFileHash, readFlightPin, uniqueFlightBundle,
+} from '../scripts/flight-node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['release', 'pin'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
 const root = new URL('../', import.meta.url);
-const pin = readFileSync(new URL('react.sha', root), 'utf8').trim();
+const pin = readFlightPin();
 const release = createRequire(import.meta.url);
 const load = target === 'pin'
   ? createRequire(new URL('.react/source/build/node_modules/', root))
   : release;
-const packages = {
-  react: '19.3.1', 'react-dom': '19.3.1', 'react-server-dom-webpack': '19.3.1',
-  'react-reconciler': '0.34.0', scheduler: '0.28.0',
-};
-const versions = Object.fromEntries(Object.keys(packages).map(pkg => [
-  pkg, load(pkg + '/package.json').version,
-]));
-if (target === 'pin') {
-  for (const stamp of ['built.sha', 'flight.sha']) {
-    assert.equal(readFileSync(new URL('.react/' + stamp, root), 'utf8').trim(), pin);
-  }
-} else {
-  assert.deepEqual(versions, packages);
-}
+const versions = checkHarnessVersions(load, target, pin, ['built.sha', 'flight.sha']);
 const server = load('react-server-dom-webpack/server.node');
 const React = load('react');
 assert.equal(typeof React.use, 'function');
@@ -37,13 +25,11 @@ const artifactNames = [
 ];
 const artifacts = artifactNames.map(name => {
   const suffix = `/cjs/${name}.${process.env.NODE_ENV}.js`;
-  const entries = Object.keys(load.cache).filter(file => file.endsWith(suffix));
-  assert.equal(entries.length, 1, `Expected one loaded ${suffix}`);
-  const [file] = entries;
+  const file = uniqueFlightBundle(Object.keys(load.cache), name, process.env.NODE_ENV, `Expected one loaded ${suffix}`);
   if (target === 'pin') {
     assert(file.startsWith(fileURLToPath(new URL('.react/source/build/', root))));
   }
-  return { name, sha256: createHash('sha256').update(readFileSync(file)).digest('hex') };
+  return { name, sha256: flightFileHash(file) };
 });
 const provenance = { pin: target === 'pin' ? pin : null, versions, artifacts };
 const manifest = Object.freeze({});
