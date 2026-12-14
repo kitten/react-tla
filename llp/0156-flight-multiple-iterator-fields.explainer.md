@@ -7,8 +7,9 @@
 ## Intent and status
 
 Executable evidence covers fixed authors, caller programs and service
-assumptions. Every-size claims remain open under Q67–Q69. Verification and
-completion gives current model checks and the matching historical checkout.
+assumptions. Claims outside those bounds, including every-size claims,
+remain open under Q67–Q69. Verification and completion gives current
+model checks and the matching historical checkout.
 
 [LLP 0134](0134-flight-producer-word-certificate.explainer.md) admits
 at most one iterator field in its joint root. This LLP describes a
