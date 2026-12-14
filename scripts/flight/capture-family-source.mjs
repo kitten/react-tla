@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, checker, child, layout, write, schedule, instrument] = process.argv.slice(2);
 assert(artifacts && out && checker && process.env.NODE_ENV === 'production',
@@ -14,7 +14,7 @@ assert(artifacts && out && checker && process.env.NODE_ENV === 'production',
 const here = fileURLToPath(import.meta.url);
 const { pin, load } = openPinnedFlightNode(artifacts, { gitTimeout: 3000 });
 const entry = role => 'react-server-dom-webpack/' + role + '.node';
-const bundle = role => flightNodeBundlePath(load, role);
+const bundle = role => flightProductionNodeBundlePath(load, role);
 const pear = '$🍐';
 const turn = () => new Promise(resolve => setImmediate(resolve));
 const step = (action, fields, params) => ({

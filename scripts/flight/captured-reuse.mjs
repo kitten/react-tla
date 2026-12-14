@@ -2,24 +2,19 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, capture, mode, bit] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight captured-reuse --mode production -- <pinned .react dir>');
 assert.equal(process.env.NODE_ENV, 'production');
 const here = fileURLToPath(import.meta.url);
 const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { pin, load } = openPinnedFlightNode(artifacts, { source });
 const rows = ['', '2:K0', '3:Y2', '0:Q[null,[]]', '4:Q["0",["3"]]', '4:F["1"]',
   '1:Q["0",[]]', '1:Z["2",1]', '0:["$@1","$@1","$y3"]', '1:"$$🍐"'];
 const rootBatch = [1, 2, 3, 4, 5, 8];

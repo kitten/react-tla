@@ -6,14 +6,14 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifacts, out, session, variant] = process.argv.slice(2);
 assert(artifacts && out && process.env.NODE_ENV === 'production',
   'pnpm flight capture-pressure-source --mode production -- <.react> <new-report-dir>');
 const { pin, load } = openPinnedFlightNode(artifacts);
 const entry = role => 'react-server-dom-webpack/' + role + '.node';
-const bundle = role => flightNodeBundlePath(load, role);
+const bundle = role => flightProductionNodeBundlePath(load, role);
 const probe = (role, edits, observe) => {
   const filename = bundle(role);
   let js = readFileSync(filename, 'utf8');

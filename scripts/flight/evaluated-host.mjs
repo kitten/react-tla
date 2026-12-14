@@ -1,34 +1,22 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { compileFunction } from 'node:vm';
+import { compileFlightNodeServer, openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const { JSDOM } = createRequire(new URL('../../harness/package.json', import.meta.url))('jsdom');
 
 assert(process.argv[2], 'usage: pnpm flight evaluated-host --mode production -- <pinned .react directory>');
 assert.equal(process.env.NODE_ENV, 'production');
 const artifacts = resolve(process.argv[2]);
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built', 'flight', 'dom']) {
-  assert.equal(readFileSync(join(artifacts, stamp + '.sha'), 'utf8').trim(), pin);
-}
-const source = join(artifacts, 'source');
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { pin, load } = openPinnedFlightNode(artifacts, { stamps: ['built.sha', 'flight.sha', 'dom.sha'] });
 
 function serverBundle(pkg, name, imports = {}) {
   const file = join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
-  const require = createRequire(file);
-  const module = { exports: {} };
-  compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
-    { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-    module, file, dirname(file));
-  return module.exports;
+  return compileFlightNodeServer(file, imports);
 }
 
 const pkg = 'react-server-dom-webpack';

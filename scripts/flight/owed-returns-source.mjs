@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, profile, capture] = process.argv.slice(2);
 assert(artifacts && reports && checker,
@@ -14,13 +14,7 @@ assert(artifacts && reports && checker,
 assert(profile === undefined || profile === '--text-yields' || profile === 'record-yield');
 const direct = profile === '--text-yields';
 assert.equal(process.env.NODE_ENV, 'production');
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { load } = openPinnedFlightNode(artifacts);
 const href = 'https://example.test';
 const item = { leaf: '$' + 'a'.repeat(1365) };
 const text = 'é'.repeat(1366);

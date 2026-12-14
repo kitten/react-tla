@@ -4,22 +4,16 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, channel, payload, bit] = process.argv.slice(2);
 assert(artifacts && process.env.NODE_ENV === 'development');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['flight.sha', 'built.sha']) {
-  assert.equal(readFileSync(resolve(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', resolve(artifacts, 'source'), 'rev-parse', 'HEAD'],
-  { encoding: 'utf8', timeout: 3000 }).trim(), pin);
-const require = createRequire(resolve(artifacts, 'source/build/node_modules/react/package.json'));
+const { pin, load: require } = openPinnedFlightNode(resolve(artifacts), { stamps: ['flight.sha', 'built.sha'], gitTimeout: 3000 });
 const React = require('react');
 const marker = 'joint metadata ledger marker';
 const hostWord = 'hello';

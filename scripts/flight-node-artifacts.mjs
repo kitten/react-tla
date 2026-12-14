@@ -8,6 +8,7 @@ import { compileFunction } from 'node:vm';
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
+// Source probes supply their stamp policy and keep their mode and bundle checks.
 export function openPinnedFlightNode(artifacts, {
   source = resolve(artifacts, 'source'),
   stamps = ['built.sha', 'flight.sha'],
@@ -29,7 +30,7 @@ export function requireFlightNodeEntry(require, packages, role) {
   return require(name);
 }
 
-export function flightNodeBundlePath(load, role) {
+export function flightProductionNodeBundlePath(load, role) {
   const entry = load.resolve('react-server-dom-webpack/' + role + '.node');
   return join(dirname(entry), 'cjs', 'react-server-dom-webpack-' + role + '.node.production.js');
 }
@@ -41,22 +42,23 @@ export function compileFlightNodeProbe(filename, source, observe) {
   return module.exports;
 }
 
+export function compileFlightNodeServer(file, imports = {}) {
+  const require = createRequire(file);
+  const module = { exports: {} };
+  compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
+    { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
+    module, file, dirname(file));
+  return module.exports;
+}
+
 export function loadProductionFlightBundles(load) {
   const bundle = (pkg, name) => join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
-  function serverBundle(file, imports = {}) {
-    const require = createRequire(file);
-    const module = { exports: {} };
-    compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
-      { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-      module, file, dirname(file));
-    return module.exports;
-  }
   const pkg = 'react-server-dom-webpack';
   const serverFile = bundle(pkg, pkg + '-server.node');
   const clientFile = bundle(pkg, pkg + '-client.node');
-  const react = serverBundle(bundle('react', 'react.react-server'));
-  const reactDOM = serverBundle(bundle('react-dom', 'react-dom.react-server'), { react });
-  const { renderToPipeableStream } = serverBundle(serverFile, { react, 'react-dom': reactDOM });
+  const react = compileFlightNodeServer(bundle('react', 'react.react-server'));
+  const reactDOM = compileFlightNodeServer(bundle('react-dom', 'react-dom.react-server'), { react });
+  const { renderToPipeableStream } = compileFlightNodeServer(serverFile, { react, 'react-dom': reactDOM });
   const { createFromNodeStream } = load(pkg + '/client.node');
   const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
   return { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, manifest };

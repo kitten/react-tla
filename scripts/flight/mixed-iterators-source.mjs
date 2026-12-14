@@ -2,24 +2,18 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles } from '../flight-mixed-iterator-fixture.mjs';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, bin, capture] = process.argv.slice(2);
 assert(artifacts && reports && bin,
   'usage: pnpm flight mixed-iterators-source -- <pinned .react> <new report dir> <native-everystate>');
 assert.equal(process.env.NODE_ENV, 'production');
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 3000 }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { load } = openPinnedFlightNode(artifacts, { gitTimeout: 3000 });
 if (capture) {
   const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
   const handles = profiles[capture];

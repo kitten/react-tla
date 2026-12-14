@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
@@ -14,6 +13,7 @@ import { loadProductionFlight } from '../flight-production-replay.mjs';
 import { passiveObserver } from '../flight-iterator-passive-observer.mjs';
 import { recordProfiles } from '../flight-record-yield-fixture.mjs';
 import { produceOutcomeBlobs } from '../flight-outcome-blob-fixture.mjs';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const blobs = process.argv[2] === '--blob-outcomes';
 const recordYields = process.argv[2] === '--record-yields';
@@ -23,13 +23,7 @@ const returns = longFields || textYields || process.argv[2] === '--returns';
 const [artifacts, out, capture] = process.argv.slice(returns || recordYields || blobs ? 3 : 2);
 assert(artifacts && out, 'usage: pnpm flight iterator-callbacks-source --mode production -- [--returns|--text-yield-returns|--long-fields|--record-yields|--blob-outcomes] <.react dir> <new report dir>');
 assert.equal(process.env.NODE_ENV, 'production');
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { load } = openPinnedFlightNode(artifacts);
 const href = 'https://example.test';
 const hinted = label => label.startsWith('hint-');
 

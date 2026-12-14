@@ -1,23 +1,15 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { fixture, profiles as mixed } from '../flight-mixed-iterator-fixture.mjs';
+import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, capture] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight mixed-owed-source -- <pinned .react dir>');
 assert.equal(process.env.NODE_ENV, 'production');
-const source = resolve(artifacts, 'source');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 3000 }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
+const { load } = openPinnedFlightNode(artifacts, { gitTimeout: 3000 });
 const A = '$' + 'a'.repeat(1365);
 const L = 'é'.repeat(1366);
 const profiles = {

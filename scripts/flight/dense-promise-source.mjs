@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
-import { compileFlightNodeProbe, flightNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
+import { compileFlightNodeProbe, flightProductionNodeBundlePath, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, captureMode] = process.argv.slice(2);
 assert(artifacts && reports && checker,
@@ -24,7 +24,7 @@ function record(trace, action, fields, params) {
   trace.push({ action, params, state: fields && { s: { ...fields, '...': 0 } } });
 }
 
-const bundlePath = role => flightNodeBundlePath(load, role);
+const bundlePath = role => flightProductionNodeBundlePath(load, role);
 
 function loadProbedServer(observe) {
   const filename = bundlePath('server');

@@ -1,43 +1,19 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { compileFunction } from 'node:vm';
 import { profiles } from '../flight-plain-text-profiles.mjs';
+import { loadProductionFlightBundles, openPinnedFlightNode, sha256 } from '../flight-node-artifacts.mjs';
 
 const [arg] = process.argv.slice(2);
 assert(arg, 'usage: pnpm flight plain-text-source --mode production -- <pinned .react directory>');
 assert.equal(process.env.NODE_ENV, 'production');
 const artifacts = resolve(arg);
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
-for (const stamp of ['built.sha', 'flight.sha']) {
-  assert.equal(readFileSync(join(artifacts, stamp), 'utf8').trim(), pin);
-}
-const source = join(artifacts, 'source');
-assert.equal(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin);
-const load = createRequire(join(source, 'build/node_modules/react/package.json'));
-const bundle = (pkg, name) => join(dirname(load.resolve(pkg + '/package.json')), 'cjs', name + '.production.js');
-function serverBundle(file, imports = {}) {
-  const require = createRequire(file);
-  const module = { exports: {} };
-  compileFunction(readFileSync(file, 'utf8'), ['exports', 'require', 'module', '__filename', '__dirname'],
-    { filename: file })(module.exports, id => Object.hasOwn(imports, id) ? imports[id] : require(id),
-    module, file, dirname(file));
-  return module.exports;
-}
-const pkg = 'react-server-dom-webpack';
-const serverFile = bundle(pkg, pkg + '-server.node');
-const clientFile = bundle(pkg, pkg + '-client.node');
-const react = serverBundle(bundle('react', 'react.react-server'));
-const reactDOM = serverBundle(bundle('react-dom', 'react-dom.react-server'), { react });
-const { renderToPipeableStream } = serverBundle(serverFile, { react, 'react-dom': reactDOM });
-const { createFromNodeStream } = load(pkg + '/client.node');
-const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
+const { load } = openPinnedFlightNode(artifacts);
+const { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, manifest } =
+  loadProductionFlightBundles(load);
 const stream = () => {
   const input = new PassThrough();
   return [input, finished(input, { signal: AbortSignal.timeout(3000) })];
@@ -161,6 +137,6 @@ assert.throws(() => checkWord(profiles.at(-1), Buffer.concat([rows[0], rows[2], 
 assert.throws(() => checkText(text.normalize('NFD'), text), assert.AssertionError);
 
 for (const file of [serverFile, clientFile]) {
-  console.log(file.split('/').at(-1), createHash('sha256').update(readFileSync(file)).digest('hex'));
+  console.log(file.split('/').at(-1), sha256(readFileSync(file)));
 }
 console.log(profiles.length + ' fixed authors, ' + replays + ' decoded replays, 3 oracle controls');
