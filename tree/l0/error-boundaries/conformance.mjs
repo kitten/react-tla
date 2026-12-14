@@ -1,30 +1,23 @@
 import assert from 'node:assert/strict';
-import { cpSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
-import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
-
-const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
-  : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
+import { checkHostOfferReplay, mapHostTraceWindows, tlaHostTuple as tla } from '../../../kit/host-replay.mjs';
 
 export function checkOffers(events) {
-  return withScratch('rtla-error-boundaries-', scratch => {
-    cpSync(new URL('ErrorBoundariesContract.tla', import.meta.url), join(scratch, 'ErrorBoundariesContract.tla'));
+  return checkHostOfferReplay('rtla-error-boundaries-', import.meta.url, ['ErrorBoundariesContract.tla'], () => {
     const offers = events.map(([kind, args]) => 'Offer(Event(' + tla(kind) + ', ' + tla(args) + '))');
-    writeFileSync(join(scratch, 'Replay.tla'), [
+    const source = [
       '---- MODULE Replay ----', 'EXTENDS ErrorBoundariesContract',
       'ReplayNext ==', ...offers.map(offer => '  \\/ ' + offer),
       'Agrees ==', ...offers.map(offer => '  /\\ ENABLED ' + offer),
       '====', '',
-    ].join('\n'));
-    writeFileSync(join(scratch, 'Replay.cfg'),
-      'CONSTANTS MaxDepth = 0\nValues = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n');
-    const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(completedModelCheck({ status, output }), 'Error-boundaries contract replay failed:\n' + output);
-  });
+    ].join('\n');
+    const config =
+      'CONSTANTS MaxDepth = 0\nValues = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT Agrees\nCHECK_DEADLOCK FALSE\n';
+    return { source, config };
+  }, checkModule, 'Error-boundaries contract replay failed:\n');
 }
 
 const paths = {
@@ -35,23 +28,13 @@ const paths = {
 
 export function project(fixture, trace, { source, mode }) {
   const grey = source === 'main';
-  const raw = trace.filter(e => e.event === 'host:error-boundaries')
-    .map(({ seq, step, op, payload }) => ({ seq, step, op, value: JSON.parse(payload) }));
-  const begins = raw.filter(e => e.op === 'begin');
-  const views = raw.filter(e => e.op === 'view');
-  const steps = fixture.steps.map(e => e.op);
-  assert.deepEqual(begins.map(e => e.step), steps);
-  assert.deepEqual(views.map(e => e.step), steps);
-  if (!grey) assert.ok(!trace.some(e => e.event.startsWith('react:')));
   const events = [];
   let before = ['empty', 0];
-  let consumed = 0;
-  const samples = views.map(({ step, seq, value }, i) => {
-    const begin = begins[i].seq;
-    assert.ok((i === 0 || views[i - 1].seq < begin) && begin < seq,
-      'Expected disjoint step windows in request order');
-    const entries = raw.filter(e => e.seq > begin && e.seq < seq);
-    consumed += entries.length + 2;
+  const samples = mapHostTraceWindows(trace, {
+    event: 'host:error-boundaries', expectedSteps: () => fixture.steps.map(e => e.op),
+    startOp: 'begin', endOp: 'view', grey,
+    outside: 'Error observation outside a step window',
+  }, (_begin, { step, value }, entries, i, within) => {
     assert.ok(entries.every(e => e.step === step && ['publish', 'report', 'caught-by', 'throw'].includes(e.op)));
     const of = op => entries.filter(e => e.op === op);
     const publications = of('publish');
@@ -90,7 +73,7 @@ export function project(fixture, trace, { source, mode }) {
 
     let internal;
     if (grey) {
-      const turn = trace.filter(e => e.seq > begin && e.seq < seq);
+      const turn = trace.filter(within);
       const work = turn.filter(e => e.event === 'react:render-start');
       const passes = turn.filter(e => e.event === 'react:profile' && e.marker === 'render-started');
       const direct = step !== 'fail' && step !== 'transient';
@@ -123,7 +106,6 @@ export function project(fixture, trace, { source, mode }) {
     return { step, view, notification,
       ...(report ? { error: report.cause ?? report.message } : {}), ...(grey ? { internal } : {}) };
   });
-  assert.equal(consumed, raw.length, 'Error observation outside a step window');
   checkOffers(events);
   return samples;
 }

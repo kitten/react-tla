@@ -1,51 +1,36 @@
 import assert from 'node:assert/strict';
-import { cpSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
 import { run } from '../../../kit/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';
-import { completedModelCheck, withScratch } from '../../../kit/host-replay.mjs';
-
-const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'
-  : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
+import { checkHostOfferReplay, mapHostTraceWindows, tlaHostTuple as tla } from '../../../kit/host-replay.mjs';
 
 export function checkOffers(events) {
-  return withScratch('rtla-strict-mode-', scratch => {
-    cpSync(new URL('StrictModeContract.tla', import.meta.url), join(scratch, 'StrictModeContract.tla'));
-    writeFileSync(join(scratch, 'Replay.tla'), [
+  return checkHostOfferReplay('rtla-strict-mode-', import.meta.url, ['StrictModeContract.tla'], () => {
+    const source = [
       '---- MODULE Replay ----', 'EXTENDS StrictModeContract',
       'ReplayNext ==',
       ...events.map(args => '  \\/ Offer(Event(' + args.map(tla).join(', ') + '))'),
       'EachOffered ==',
       ...events.map(args => '  /\\ ENABLED Offer(Event(' + args.map(tla).join(', ') + '))'),
       '====', '',
-    ].join('\n'));
-    writeFileSync(join(scratch, 'Replay.cfg'),
-      'CONSTANTS MaxEffects = 0\nValues = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT EachOffered\nCHECK_DEADLOCK FALSE\n');
-    const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
-    assert.ok(completedModelCheck({ status, output }), 'Strict Mode contract replay failed:\n' + output);
-  });
+    ].join('\n');
+    const config =
+      'CONSTANTS MaxEffects = 0\nValues = {}\nINIT Init\nNEXT ReplayNext\nINVARIANT EachOffered\nCHECK_DEADLOCK FALSE\n';
+    return { source, config };
+  }, checkModule, 'Strict Mode contract replay failed:\n');
 }
 
 export function project(fixture, trace, { source, mode }) {
   const grey = source === 'main';
   const dev = mode === 'development';
-  const raw = trace.filter(e => e.event === 'host:strict-mode')
-    .map(({ seq, step, op, payload }) => ({ seq, step, op, value: JSON.parse(payload) }));
-  const begins = raw.filter(e => e.op === 'begin');
-  const ends = raw.filter(e => e.op === 'end');
-  const steps = fixture.steps.map(e => e.op);
-  assert.deepEqual(begins.map(e => e.step), steps);
-  assert.deepEqual(ends.map(e => e.step), steps);
-  if (!grey) assert.ok(!trace.some(e => e.event.startsWith('react:')));
   const events = [];
-  let consumed = 0;
-  const samples = ends.map(({ step, seq, value }, i) => {
-    const begin = begins[i].seq;
-    assert.ok((i === 0 || ends[i - 1].seq < begin) && begin < seq,
-      'Expected disjoint step windows in request order');
-    const before = begins[i].value;
+  const samples = mapHostTraceWindows(trace, {
+    event: 'host:strict-mode', expectedSteps: () => fixture.steps.map(e => e.op),
+    startOp: 'begin', endOp: 'end', grey,
+    outside: 'Strict Mode observation outside a step window',
+  }, (start, { step, value }, entries, i, within) => {
+    const before = start.value;
     const mount = step === 'mount' || step === 'remount';
     const unmount = step === 'unmount';
     const expected = unmount ? 0 : mount ? 7 : 8;
@@ -55,8 +40,6 @@ export function project(fixture, trace, { source, mode }) {
       ...(!mount ? [['cleanup', [kind, before]]] : []),
       ...(!unmount ? [['setup', [kind, expected]]] : []),
     ];
-    const entries = raw.filter(e => e.seq > begin && e.seq < seq);
-    consumed += entries.length + 2;
     assert.ok(entries.every(e => e.step === step));
     const observed = entries.map(e => [e.op, e.value]);
     events.push([dev, fixture.strict, mount ? 'mount' : unmount ? 'unmount' : 'update',
@@ -64,7 +47,7 @@ export function project(fixture, trace, { source, mode }) {
 
     let internal;
     if (grey) {
-      const turn = trace.filter(e => e.seq > begin && e.seq < seq);
+      const turn = trace.filter(within);
       const work = turn.filter(e => e.event === 'react:render-start');
       const commits = turn.filter(e => e.event === 'react:commit');
       const passes = turn.filter(e => e.event === 'react:profile' && e.marker === 'render-started');
@@ -82,7 +65,6 @@ export function project(fixture, trace, { source, mode }) {
     }
     return { step, value, trace: observed, ...(grey ? { internal } : {}) };
   });
-  assert.equal(consumed, raw.length, 'Strict Mode observation outside a step window');
   checkOffers(events);
   return samples;
 }

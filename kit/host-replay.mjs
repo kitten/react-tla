@@ -1,5 +1,6 @@
+import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import Module from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
@@ -60,6 +61,42 @@ export function stageModelFiles(scratch, base, files) {
   }
 }
 
+export function mapHostTraceWindows(trace, {
+  event, expectedSteps, startOp, endOp, grey, outside,
+}, sample) {
+  const raw = trace.filter(e => e.event === event)
+    .map(({ seq, step, op, payload }) => ({ seq, step, op, value: JSON.parse(payload) }));
+  const begins = raw.filter(e => e.op === startOp);
+  const ends = raw.filter(e => e.op === endOp);
+  const steps = expectedSteps();
+  assert.deepEqual(begins.map(e => e.step), steps);
+  assert.deepEqual(ends.map(e => e.step), steps);
+  if (!grey) assert.ok(!trace.some(e => e.event.startsWith('react:')));
+  let consumed = 0;
+  const samples = ends.map((end, i) => {
+    const begin = begins[i];
+    assert.ok((i === 0 || ends[i - 1].seq < begin.seq) && begin.seq < end.seq,
+      'Expected disjoint step windows in request order');
+    const within = e => e.seq > begin.seq && e.seq < end.seq;
+    const entries = raw.filter(within);
+    consumed += entries.length + 2;
+    return sample(begin, end, entries, i, within);
+  });
+  assert.equal(consumed, raw.length, outside);
+  return samples;
+}
+
+export function checkHostOfferReplay(prefix, base, files, replay, checkModule, failure) {
+  return withScratch(prefix, scratch => {
+    for (const file of files) cpSync(new URL(file, base), join(scratch, file));
+    const { source, config } = replay();
+    writeFileSync(join(scratch, 'Replay.tla'), source);
+    writeFileSync(join(scratch, 'Replay.cfg'), config);
+    const { status, output } = checkModule('Replay.tla', 'Replay.cfg', scratch);
+    assert.ok(completedModelCheck({ status, output }), failure + output);
+  });
+}
+
 export function completedModelCheck({ status, output }) {
   return status === 0 && output.includes('No error has been found');
 }
@@ -81,3 +118,6 @@ export function traceAccepted(result, { firstError = false } = {}) {
 export const tlaHostValue = x => Array.isArray(x) ? '<<' + x.map(tlaHostValue).join(', ') + '>>'
   : typeof x === 'object' ? '[' + Object.entries(x).map(([k,v]) => k + ' |-> ' + tlaHostValue(v)).join(', ') + ']'
   : typeof x === 'boolean' ? (x ? 'TRUE' : 'FALSE') : JSON.stringify(x);
+
+export const tlaHostTuple = value => Array.isArray(value) ? '<<' + value.map(tlaHostTuple).join(', ') + '>>'
+  : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : JSON.stringify(value);
