@@ -313,7 +313,7 @@ applicable decisions.
 1. **Source explanation.** B2–B5 with the cited lines and LLPs 0126, 0142 and 0143.
 2. **Regressions.**
 
-   Run the current and `9637fccc` checks in [LLP 0143](0143-flight-iterator-hints.explainer.md#verification-and-completion).
+   Use the [iterator-hints recipe in LLP 0143](0143-flight-iterator-hints.explainer.md#verification-and-completion) for the current checkout or archive `9637fccc`.
    The script runs the gap
    profile, two witnesses and the control `afteryield`. `pnpm check` runs the main and alt profiles of
    LLP 0143, where `Gap` is 0. Run the LLP reference and pairing checks
