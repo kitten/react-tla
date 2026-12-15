@@ -116,6 +116,9 @@ the JSON output and [follow the evidence](docs/llp-index.md#proof-evidence)
 to the cited ruling or decision.
 [Grade saved conformance reports](llp/0002-using-llp-in-react-tla.guide.md#grade-saved-conformance-reports)
 against the checks you requested and the project's cited allowances.
+[Compare two queue adapters](llp/0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters)
+on the same release workloads. Keep both grades and replay the first
+difference with the recorded inputs.
 
 Use a Git checkout for `pnpm check conformance --per-change` and for
 historical replays. The extracted files have no Git history. Use the
