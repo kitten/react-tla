@@ -1257,7 +1257,7 @@ JS
 )
 ```
 
-At this revision expect 2,041 regular files including the manifests,
+At this revision expect 2,042 regular files including the manifests,
 lockfile, checker inputs and recorded evidence, and 38 relative TLA
 aliases. pnpm 12.14.0 omitted all 38 in the isolated install. The check
 compares file contents and link targets, excluding the package manager's
