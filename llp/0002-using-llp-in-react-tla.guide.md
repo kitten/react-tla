@@ -1014,8 +1014,8 @@ Start with either saved snapshot. The caller supplies two successive
 notifications, each with either current snapshot. At each notification
 it reads the same stable getter, observes the returned token and the
 decision to request work, then saves the current token before the next
-notification. Saving is a caller premise. A request alone guarantees
-no publication. The two tokens represent distinct Object.is classes.
+notification. Saving is a caller premise. A request does not promise
+immediate publication. The two tokens represent distinct Object.is classes.
 Exclude throws, silent writes and subscription changes. The
 [silent-store disagreement](../docs/support/rulings.md#r-001) stays
 outside this claim.
