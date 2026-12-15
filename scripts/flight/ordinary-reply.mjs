@@ -14,7 +14,7 @@ const source = join(checkout, '.react/source');
 const bundles = realpathSync(join(source, 'build/node_modules'));
 const read = path => readFileSync(new URL(path, import.meta.url));
 const pin = read('../../react.sha').toString().trim();
-const manifest = JSON.parse(read('../../docs/support/flight-date-roundtrip/pin.json'));
+const manifest = JSON.parse(read('../../conformance/flight-date-roundtrip/pin.json'));
 
 assert.equal(process.env.NODE_ENV, 'production');
 assert(process.execArgv.includes('--conditions=react-server'));

@@ -8,7 +8,7 @@ import { finished } from 'node:stream/promises';
 import { author, cases, recipe } from './words.mjs';
 
 const checkout = resolve(process.argv[2]);
-const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
+const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
 const manifest = JSON.parse(readFileSync(new URL('../flight-date-roundtrip/pin.json', import.meta.url)));
 assert.equal(manifest.pin, pin);
 assert.equal(process.env.NODE_ENV, 'production');

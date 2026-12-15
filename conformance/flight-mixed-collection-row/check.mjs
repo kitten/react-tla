@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { moduleText } from './graphs.mjs';
 
-assert.deepEqual(readFileSync('pnpm-lock.yaml'), readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url)));
-const modelDir = new URL('../../../tree/l4/flight-wire/', import.meta.url);
+assert.deepEqual(readFileSync('pnpm-lock.yaml'), readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url)));
+const modelDir = new URL('../../tree/l4/flight-wire/', import.meta.url);
 assert.equal(readFileSync(new URL('MixedCollectionGraphs.tla', modelDir), 'utf8'), moduleText);
 
 const command = ['--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate'];

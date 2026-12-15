@@ -16,7 +16,7 @@ const bundles = realpathSync(join(artifacts, 'source/build/node_modules'));
 const load = createRequire(join(bundles, 'resolver.cjs'));
 const read = path => readFileSync(new URL(path, import.meta.url));
 const pin = read('../../react.sha').toString().trim();
-const manifest = JSON.parse(read('../../docs/support/flight-date-roundtrip/pin.json'));
+const manifest = JSON.parse(read('../../conformance/flight-date-roundtrip/pin.json'));
 assertPinnedFlightManifest(manifest, pin, checkout);
 const { renderToPipeableStream } = load('react-server-dom-webpack/server.node');
 const { createFromNodeStream } = load('react-server-dom-webpack/client.node');

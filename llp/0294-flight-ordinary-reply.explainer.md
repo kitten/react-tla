@@ -58,7 +58,7 @@ The observation ends with decoded arguments.
 
 - The [reply runner](../scripts/flight/ordinary-reply.mjs) calls
   both public entry points and records body lengths and fingerprints.
-- The [artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+- The [artifact manifest](../conformance/flight-date-roundtrip/pin.json)
   identifies the matching Node wrappers and loaded production bundles.
 - [Q18](0003-sources-and-rulings.explainer.md#q18) and [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) supply the binding and checked-bound
   decisions.

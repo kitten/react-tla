@@ -77,7 +77,7 @@ The named controls exercise the abstract contract only.
 Set `artifacts` to an existing checkout with a byte-identical lockfile
 and the installed pnpm artifacts. The runner verifies the webpack entrypoints
 and loaded production bundles, including the React and React DOM server
-peers, against the [release artifact record](../docs/support/flight-date-roundtrip/release.json).
+peers, against the [release artifact record](../conformance/flight-date-roundtrip/release.json).
 
 ```sh
 pnpm flight ordinary-multipart --mode production -- "$artifacts"

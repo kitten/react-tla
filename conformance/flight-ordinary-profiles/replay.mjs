@@ -8,7 +8,7 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 
 const artifacts = join(resolve(process.argv[2]), '.react');
-const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
+const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
 const prior = JSON.parse(readFileSync(new URL('../flight-date-roundtrip/pin.json', import.meta.url)));
 assert.equal(prior.pin, pin);
 assert.equal(process.env.NODE_ENV, 'production');

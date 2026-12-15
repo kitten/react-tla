@@ -428,7 +428,7 @@ pnpm check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
 
 The B5–B7 evidence reports give the witness and replay commands. The
 B6 and B7 public runners require the historical
-[artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+[artifact manifest](../conformance/flight-date-roundtrip/pin.json)
 for React `f732f2ad70f3`. To reproduce those runs, use a repository
 archive before the pin refresh (`d5a96215^`) with manifest-matching
 artifacts. The runners stop before capture if the repository pin and
@@ -466,7 +466,7 @@ or other transport is added.
 
 ### Evidence
 
-The [replay](../docs/support/flight-date-roundtrip/replay.mjs) uses only
+The [replay](../conformance/flight-date-roundtrip/replay.mjs) uses only
 `renderToPipeableStream` and `createFromNodeStream` from the public
 webpack Node entry points. It holds authored epochs and fulfillments
 fixed, waits for successful producer completion, and gives the
@@ -475,8 +475,8 @@ default Node readable. It awaits delivery, the decoded root and all
 four designated Promise results. There is no alternate delivery or
 settlement schedule in this check.
 
-The [pin](../docs/support/flight-date-roundtrip/pin.json) and
-[React 19.3.1](../docs/support/flight-date-roundtrip/release.json) agree in production.
+The [pin](../conformance/flight-date-roundtrip/pin.json) and
+[React 19.3.1](../conformance/flight-date-roundtrip/release.json) agree in production.
 The results enumerate the authored and revived equality partitions
 independently of the epochs. Reusing one Date in two fields, two
 indices and two bare Promise results does not preserve its alias
@@ -493,7 +493,7 @@ target (`pin` and `release`) with a separate output directory.
 
 ```sh
 NODE_ENV=production node --conditions=react-server \
-  docs/support/flight-date-roundtrip/replay.mjs "$PWD" pin .react/date-replay-pin
+  conformance/flight-date-roundtrip/replay.mjs "$PWD" pin .react/date-replay-pin
 ```
 
 The reports hash the resolved entry points and loaded production

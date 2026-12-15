@@ -68,7 +68,7 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
-    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/(?:plan-\w+-bound-evidence\.ndjson|[\w-]+-index\.md|react-bug-[\w-]+-draft\.md|external-store-r001\/trace-uses(?:-silent)?\.ndjson)(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/(?:flight-date-roundtrip\/(?:pin|release)\.json|flight-(?:blob-render|promise-rejection|demand-render)\/(?:replay|mixed-framing)\.mjs|plan-\w+-bound-evidence\.ndjson|[\w-]+-index\.md|react-bug-[\w-]+-draft\.md|external-store-r001\/trace-uses(?:-silent)?\.ndjson)(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
       const link = path.includes('/') ? path : 'llp/' + path;
       if (link === decisions + '#decisions' || link.startsWith(decisions + '#q')) continue;
       links.add(link);

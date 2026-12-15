@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import mutants from '../../../tree/l4/flight-wire/ordinary-profiles.mutants.mjs';
+import mutants from '../../tree/l4/flight-wire/ordinary-profiles.mutants.mjs';
 
 const path = 'tree/l4/flight-wire/FlightOrdinaryProfiles';
 const src = readFileSync(path + '.tla', 'utf8');

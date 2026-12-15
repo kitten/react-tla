@@ -87,7 +87,7 @@ records the configured model run, independent fault controls and positive
 replays with observation controls.
 
 The public runner requires the
-[historical artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+[historical artifact manifest](../conformance/flight-date-roundtrip/pin.json)
 for React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a
 manifest-matching build. The focused model check runs from the current
