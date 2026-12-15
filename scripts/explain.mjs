@@ -137,7 +137,7 @@ function recordedRuns() {
 }
 
 function manualLaunchers(files, focused) {
-  const routes = new Map();
+  const routes = new Map(), models = new Map();
   const manual = files.filter(isManualConfig).map(local);
   for (const name of readdirSync(join(root, 'scripts'))) {
     const file = 'scripts/' + name;
@@ -155,6 +155,7 @@ function manualLaunchers(files, focused) {
     if (!script.endsWith('.sh')) continue;
     const shell = read(join(root, 'scripts', script));
     const model = /^model=(?:.*\/)?(Flight\w+)$/m.exec(shell)?.[1];
+    if (model) models.set(id, model);
     const staged = model ? shell.replaceAll('$model.cfg', model + '.cfg') : shell;
     for (const cfg of manual) {
       if (staged.includes('manual-configs/' + basename(cfg)) ||
@@ -163,14 +164,31 @@ function manualLaunchers(files, focused) {
       }
     }
   }
-  return routes;
+  return { routes, models };
+}
+
+function flightContext(key, model, rules) {
+  if (model) {
+    const prefix = 'tree/l4/flight-wire/' + model + '.tla#';
+    return [...rules.values()].filter(rule => rule.props.some(id => id.startsWith(prefix)))
+      .map(rule => 'Related model evidence  ' + rule.details[0]);
+  }
+  const note = 'flight-' + key + '.md';
+  let ruling;
+  for (const line of lines(ledger)) {
+    if (line.startsWith('## ')) ruling = /^## (R-\d+)$/.exec(line)?.[1];
+    if (ruling && line.includes('](' + note + ')')) {
+      return [`Related evidence  ${ruling}  ${ledger}#${ruling.toLowerCase()}  docs/support/${note}`];
+    }
+  }
+  return [];
 }
 
 export async function proofLookup() {
   const { rules, citations, recipes, focused } = documentIndex();
   const files = filesUnder(join(root, 'tree'));
   const mutants = await mutantLocations(files);
-  const launchers = manualLaunchers(files, focused);
+  const { routes: launchers, models } = manualLaunchers(files, focused);
   const evidence = recordedRuns();
   const rows = new Map(), reverse = new Map(), related = new Map();
   for (const [i, line] of lines(table).entries()) {
@@ -213,7 +231,9 @@ export async function proofLookup() {
       const entry = flightCases.get(key);
       const result = [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
         'Checks  ' + Object.keys(entry.checks).join(', ')];
-      if (!citations.has(key)) result.push('Unbound: no direct LLP recipe');
+      if (!citations.has(key)) {
+        result.push(...flightContext(key, models.get(key), rules), 'Unbound: no direct LLP recipe');
+      }
       for (const [number, group] of citations.get(key) ?? []) {
         result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);
         for (const loc of group.recipes) result.push('  Recipe  ' + loc);
