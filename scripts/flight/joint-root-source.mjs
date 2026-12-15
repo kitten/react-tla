@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
 import { setImmediate, setTimeout } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../flight-production-replay.mjs';
+import { loadProductionFlight, replayStream, until } from '../flight-production-replay.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight joint-root-source --mode production -- <stamped-.react-dir>');
@@ -27,11 +25,6 @@ const orders = [
   ['item', 'result', 'terminal'],
   ['item', 'terminal', 'result'],
 ];
-const stream = () => {
-  const io = new PassThrough();
-  return [io, finished(io, { signal: AbortSignal.timeout(3000) })];
-};
-
 async function produce(order, expected, late) {
   const p = Promise.withResolvers(), item = Promise.withResolvers(), terminal = Promise.withResolvers();
   const symbol = Symbol.for(name), date = new Date(iso), x = [7], y = [7];
@@ -42,7 +35,7 @@ async function produce(order, expected, late) {
     await terminal.promise;
     return 'done';
   }
-  const [sink, end] = stream();
+  const [sink, end] = replayStream(3000);
   const chunks = [];
   sink.on('data', chunk => chunks.push(chunk));
   const output = () => Buffer.concat(chunks).toString('utf8');
@@ -83,7 +76,7 @@ async function produce(order, expected, late) {
 
 const keys = (value, names) => assert.deepEqual(Object.keys(value), names.split(' '));
 async function replay(wire, offsets, cuts, program) {
-  const [source, end] = stream();
+  const [source, end] = replayStream(3000);
   const root = createFromNodeStream(source, manifest);
   let cursor = 0, value, fulfilled = 0;
   const yielded = [];

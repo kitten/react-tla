@@ -103,10 +103,9 @@ export function startLedgerCapture(load, writing, mode, text, order) {
   return { chunks, events, request, stream, end, settle: () => settle(outcome), writes: () => writes };
 }
 
-export function readLedgerCapture(here, artifacts, timing, writing) {
-  return JSON.parse(execFileSync(process.execPath, [
-    '--conditions=react-server', here, artifacts, 'capture', timing, String(writing),
-  ], { encoding: 'utf8', timeout: 5000 }));
+export function captureServerJSON(args, timeout) {
+  return JSON.parse(execFileSync(process.execPath, ['--conditions=react-server', ...args],
+    { encoding: 'utf8', timeout }));
 }
 
 export function ledgerConformance(scratch, model) {
@@ -258,14 +257,14 @@ export function captureSequence(renderToPipeableStream, React, Hint, authored) {
   return { chunks, end };
 }
 
-export function replayStream() {
+export function replayStream(timeout) {
   const input = new PassThrough();
-  return [input, finished(input, { signal: AbortSignal.timeout(3000) })];
+  return [input, finished(input, { signal: AbortSignal.timeout(timeout) })];
 }
 
 export function startProfile(renderToPipeableStream, profile, mode, root, value) {
   const { promise, resolve } = Promise.withResolvers();
-  const [sink, end] = replayStream();
+  const [sink, end] = replayStream(3000);
   const chunks = [];
   const rootWritten = Promise.withResolvers();
   let size = 0;

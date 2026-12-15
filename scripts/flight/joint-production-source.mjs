@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { PassThrough, Writable } from 'node:stream';
+import { Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../flight-production-replay.mjs';
+import { loadProductionFlight, replayStream, until } from '../flight-production-replay.mjs';
 
 const [artifacts, modelWords] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight joint-production-source --mode production -- <stamped-.react-dir> [model-words.tla]');
@@ -136,8 +136,7 @@ function author({ home, indexed, role, transport, shared }) {
 
 async function produce(profile, batches, late) {
   const { root, jobs } = author(profile);
-  const sink = new PassThrough();
-  const end = finished(sink, { signal: AbortSignal.timeout(5000) });
+  const [sink, end] = replayStream(5000);
   const chunks = [];
   sink.on('data', chunk => chunks.push(chunk));
   const request = renderToPipeableStream(root, {}, { onError(error) { sink.destroy(error); } });
@@ -268,8 +267,7 @@ function checkCollections({ set, map }, x) {
 }
 
 async function replay({ home, indexed, role, transport, shared }, wire, offsets, cuts, program) {
-  const input = new PassThrough();
-  const end = finished(input, { signal: AbortSignal.timeout(5000) });
+  const [input, end] = replayStream(5000);
   const root = createFromNodeStream(input, manifest);
   let at = 0, value, date, outcome, alias, other;
   const counts = { result: 0, alias: 0 };
@@ -406,6 +404,17 @@ async function replay({ home, indexed, role, transport, shared }, wire, offsets,
   if (role === 'X') assert.equal(seenItems[0], seenItems[1]);
 }
 
+function deliveryOffsets(batches, wire) {
+  let at = 0;
+  const offsets = {}, rowCuts = [];
+  for (const [job, batch] of batches) {
+    for (const text of batch) rowCuts.push(at += Buffer.byteLength(text));
+    offsets[job] = at;
+  }
+  assert.equal(at, wire.length);
+  return { at, offsets, rowCuts };
+}
+
 function* deliveries(rowCuts, length) {
   const boundaries = rowCuts.slice(0, -1);
   for (let mask = 0; mask < 2 ** boundaries.length; mask++) {
@@ -470,13 +479,7 @@ for (const home of ['root', 'result']) {
           const batches = certificate(profile);
           const wire = await produce(profile, batches, false);
           await produce(profile, batches, true);
-          let at = 0;
-          const offsets = {}, rowCuts = [];
-          for (const [job, batch] of batches) {
-            for (const text of batch) rowCuts.push(at += Buffer.byteLength(text));
-            offsets[job] = at;
-          }
-          assert.equal(at, wire.length);
+          const { at, offsets, rowCuts } = deliveryOffsets(batches, wire);
           for (const program of role ? ['results early', 'calls early', 'all late'] : ['results early', 'all late']) {
             for (const cuts of deliveries(rowCuts, at)) {
               await replay(profile, wire, offsets, cuts, program);
@@ -537,13 +540,7 @@ for (const visitors of [['result', 'other'], ['other', 'result']]) {
   const batches = certificate(profile);
   const wire = await produce(profile, batches, false);
   await produce(profile, batches, true);
-  let at = 0;
-  const offsets = {}, rowCuts = [];
-  for (const [job, batch] of batches) {
-    for (const text of batch) rowCuts.push(at += Buffer.byteLength(text));
-    offsets[job] = at;
-  }
-  assert.equal(at, wire.length);
+  const { at, offsets, rowCuts } = deliveryOffsets(batches, wire);
   const entries = [...batches].flatMap(([job, batch]) => {
     const kinds = job === 'root' ? ['symbol', 'set', 'map', 'start', 'root'] :
       job === visitors[0] ? ['binary', 'text', job] :

@@ -14,7 +14,7 @@ const { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, ma
 
 async function produce(profile, latePipe) {
   const { root, calls, expectedCalls } = profile.author();
-  const [sink, end] = replayStream();
+  const [sink, end] = replayStream(3000);
   const chunks = [];
   sink.on('data', bytes => chunks.push(bytes));
   const request = renderToPipeableStream(root, {}, { onError(error) { sink.destroy(error); } });
@@ -90,7 +90,7 @@ function observe(profile, root) {
 }
 
 async function replay(profile, word, ends, timing) {
-  const [input, end] = replayStream();
+  const [input, end] = replayStream(3000);
   const root = createFromNodeStream(input, manifest);
   let calls = 0;
   let value;

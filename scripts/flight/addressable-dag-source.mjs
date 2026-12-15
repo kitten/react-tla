@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../flight-production-replay.mjs';
+import { loadProductionFlight, replayStream, until } from '../flight-production-replay.mjs';
 
 const [artifacts] = process.argv.slice(2);
 assert(artifacts, 'usage: pnpm flight addressable-dag-source --mode production -- <stamped-.react-dir>');
@@ -27,16 +25,11 @@ function expected(rooted, order) {
   ];
 }
 
-const stream = () => {
-  const io = new PassThrough();
-  return [io, finished(io, { signal: AbortSignal.timeout(3000) })];
-};
-
 async function produce(rooted, order, latePipe, rows) {
   const ps = Array.from({ length: 2 }, () => Promise.withResolvers());
   const local = leaf(), shared = leaf();
   const nodes = rooted ? [local, local, shared] : [local, local];
-  const [sink, end] = stream();
+  const [sink, end] = replayStream(3000);
   const chunks = [];
   const wire = () => Buffer.concat(chunks);
   sink.on('data', chunk => chunks.push(chunk));
@@ -67,7 +60,7 @@ async function produce(rooted, order, latePipe, rows) {
 }
 
 async function replay(rooted, order, rows, word, cuts, timing) {
-  const [source, end] = stream();
+  const [source, end] = replayStream(3000);
   const decoded = createFromNodeStream(source, manifest);
   const ends = new Map([[0, rows[0].length]]);
   for (const [i, id] of order.entries()) ends.set(id, ends.get(i ? order[0] : 0) + rows[i + 1].length);

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  feedLedgerWord, ledgerConformance, ledgerSchedules, ledgerTrace, readLedgerCapture,
+  captureServerJSON, feedLedgerWord, ledgerConformance, ledgerSchedules, ledgerTrace,
   rejectLedgerEdits, startLedgerCapture,
 } from '../flight-production-replay.mjs';
 import { flightFileHash, openPinnedFlightNode } from '../flight-node-artifacts.mjs';
@@ -51,7 +51,9 @@ if (capture === 'capture') {
   const conform = ledgerConformance(scratch, model);
 
   async function replay(writing, timing, demand) {
-    const { events, chunks, artifact } = readLedgerCapture(here, artifacts, timing, writing);
+    const { events, chunks, artifact } = captureServerJSON([
+      here, artifacts, 'capture', timing, String(writing),
+    ], 5000);
     const byName = name => events.filter(e => e[0] === name).map(e => e.slice(1));
     assert.deepEqual(events.map(([name, id]) => [name, id]), [
       ['new', 0], ['attempt', 0], ['new', 3], ['attempt', 3], ['new', 4],

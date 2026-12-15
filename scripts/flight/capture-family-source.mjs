@@ -1,7 +1,8 @@
 // LLP 0192 B1 and LLP 0193 B1. The production capture runs in a react-server subprocess.
 import assert from 'node:assert/strict';
 import { checkedTraceOutput, spawnConformance, writeTrace } from '../check-report.mjs';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { captureServerJSON } from '../flight-production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
@@ -394,9 +395,9 @@ async function checkPressure() {
       const writing = [...bits].map(x => x === '1');
       for (const first of [0,1]) {
         const label = [n,bits,first === 0 ? 'early' : 'late'].join('-');
-        const runCapture = (...tail) => JSON.parse(execFileSync(process.execPath, ['--conditions=react-server',
-          here, artifacts, reports, checker, 'capture', String(n), bits, 'pressure-' + first, ...tail],
-        { encoding: 'utf8', timeout: budget() }));
+        const runCapture = (...tail) => captureServerJSON([
+          here, artifacts, reports, checker, 'capture', String(n), bits, 'pressure-' + first, ...tail,
+        ], budget());
         const original = runCapture();
         const sampled = runCapture('probe');
         const transport = host => host.filter(([event]) => ['write','drain','finish'].includes(event));
@@ -495,9 +496,9 @@ if (child === 'pressure') {
       for (const [mode, timing] of [
         ['early-0','early'], ['early-1','mixed'], ['mid-1','mixed'], ['pre-' + (2-n),'late'], ['batch-' + (2-n),'late'],
       ]) {
-        const runCapture = (...tail) => JSON.parse(execFileSync(process.execPath, ['--conditions=react-server',
-          here, artifacts, out, checker, 'capture', String(n), bits, mode, ...tail],
-        { encoding: 'utf8', timeout: budget(5000) }));
+        const runCapture = (...tail) => captureServerJSON([
+          here, artifacts, out, checker, 'capture', String(n), bits, mode, ...tail,
+        ], budget(5000));
         const original = runCapture();
         const sampled = runCapture('probe');
         assert.deepEqual(sampled.events, original.events);

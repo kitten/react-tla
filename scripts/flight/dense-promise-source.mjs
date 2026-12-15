@@ -1,7 +1,8 @@
 // LLP 0188 B1. Observe the pinned server and replay its actual bytes to the pinned reader.
 import assert from 'node:assert/strict';
 import { checkedTraceOutput, spawnConformance, writeTrace } from '../check-report.mjs';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { captureServerJSON } from '../flight-production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -316,9 +317,9 @@ if (captureMode) {
   let traces = 0;
   let control;
   for (const mode of ['pre-settled', 'early-pipe', 'late-pipe']) {
-    const runCapture = (...args) => JSON.parse(execFileSync(process.execPath, ['--conditions=react-server',
-      fileURLToPath(import.meta.url), artifacts, reports, checker, mode, ...args],
-    { encoding: 'utf8', timeout: 5000 }));
+    const runCapture = (...args) => captureServerJSON([
+      fileURLToPath(import.meta.url), artifacts, reports, checker, mode, ...args,
+    ], 5000);
     const original = runCapture();
     const { wire, trace: producer, samples } = runCapture('probe');
     assert.equal(wire, original.wire);

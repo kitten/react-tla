@@ -43,7 +43,7 @@ function equal(actual, expected) {
 }
 
 async function read(profile, word, ends, rootTiming, resultTiming = 'early') {
-  const [input, end] = replayStream();
+  const [input, end] = replayStream(3000);
   const root = createFromNodeStream(input, manifest);
   let offset = 0;
   let rootCalls = 0;
