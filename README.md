@@ -86,6 +86,10 @@ To [reuse a model with your own bounds or extract a schedule fixture](llp/0002-u
 pin the revision containing that guide. The older example pin above
 predates support for collecting the resolved module files.
 
+To run the checker inside another project, [install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
+from a revision containing those instructions. The example pin above
+still needs the source workspace for its checker dependencies.
+
 ### Replay against React
 
 The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,

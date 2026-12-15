@@ -177,3 +177,76 @@ The SHA-256 covers the UTF-8 JSON of the whole fixture, including its
 expectations, and the ordered exchange pairs. Field order matters here.
 Inspect any changed inputs against the pinned sources before adopting
 new hashes.
+
+## Use the checker from a local archive
+
+From a local react-tla clone at a commit containing this section, record
+the full revision and install its archive in a fresh consumer directory.
+Use Node 22 or newer and pnpm's default isolated linker. The checker
+resolves both engines from react-tla's own dependencies.
+
+```sh
+revision=$(git rev-parse --verify HEAD)
+printf '%s\n' "$revision"
+consumer=$(mktemp -d)
+git archive --format=tar.gz --prefix=package/ --output="$consumer/react-tla.tgz" "$revision"
+cd "$consumer"
+cat > package.json <<'JSON'
+{
+  "private": true,
+  "packageManager": "pnpm@12.14.0",
+  "dependencies": { "react-tla": "file:./react-tla.tgz" }
+}
+JSON
+pnpm install
+```
+
+Keep the archive and consumer lockfile with that commit ID. Repeat the
+install with `pnpm install --frozen-lockfile`. Add `--offline` when the
+packages and metadata are cached. Try upgrades in a fresh directory.
+The imports here are paths in that pinned tree. The package has no root
+entry point or command-line binary. Use the [source workspace](../README.md#pin-the-proofs)
+for the full suite and models that depend on symlinks, which can be
+missing from the installed archive.
+
+From the consumer directory, run the [selector profile](0329-library-selector-store.explainer.md#verification-and-completion)
+with one worker. Start with `TLA_CHECKER` and `REACT_TLA_ENGINE` unset.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkModule } from 'react-tla/scripts/checker.mjs'
+import { moduleIndex, moduleLibraries } from 'react-tla/scripts/specs.mjs'
+
+const tree = fileURLToPath(new URL('tree/', import.meta.resolve('react-tla/package.json')))
+const dir = join(tree, 'l5/library-contracts')
+const model = join(dir, 'SelectorStore.tla')
+const libraries = moduleLibraries(tree, moduleIndex(tree), model)
+const cfg = join(dir, 'SelectorStore.alt.cfg')
+const { status, output } = checkModule(model, cfg, process.cwd(), 1, libraries)
+assert.equal(status, 0, output)
+assert.match(output, /No error has been found/)
+assert.match(output, /24 distinct states found, 0 states left on queue\./)
+console.log(output)
+JS
+```
+
+The default is native everystate 0.4.7. To repeat with tla-ts 0.0.10,
+set `REACT_TLA_ENGINE=legacy` before starting Node. This is also the
+alternative when there is no native binary for the platform.
+
+`checkerCommand` in [the driver](../scripts/checker.mjs) shows the executable
+and arguments for a model, config, worker count and library list.
+`TLA_CHECKER` overrides the executable at call time. Quote paths with
+spaces inside the value. The driver splits arguments without a shell
+and supplies `-DTLA-Library` when there are libraries. For Java, include
+`tlc2.TLC` or `-jar` so the driver can insert the property before it.
+
+`checkModule` returns the exit status and stdout followed by stderr.
+`checkModuleAsync` takes the same arguments and returns a promise with
+both streams in arrival order. Check the status and the named diagnostic
+for a counterexample. An undefined invariant is a configuration error.
+Handle launch errors and signal termination as execution errors, even
+if the captured output contains a violation.
