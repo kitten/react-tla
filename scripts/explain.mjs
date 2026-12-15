@@ -224,6 +224,14 @@ export async function proofLookup() {
         result.push('    pnpm check ' + selector);
       }
     }
+    if (module === 'tree/l4/schedule-reduction/ScheduleReductionContract.tla') {
+      const controls = {
+        LocalDiamond: 'gate, history, wrong-local',
+        CertifiedCommits: 'wrong',
+        FixtureDrains: 'stall',
+      };
+      if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/check-schedule-reduction.sh`);
+    }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
     rows.set(id, { owners, result });
     append(reverse, basename(module, '.tla') + '#' + property, id);
@@ -238,9 +246,18 @@ export async function proofLookup() {
       }
       for (const [number, group] of citations.get(key) ?? []) {
         result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);
-        for (const loc of group.recipes) result.push('  Recipe  ' + loc);
+        for (const loc of group.recipes) {
+          const label = key === 'late-pipe-witness' ? (number === '0001' ? 'Usage example' : 'Direct model recipe') : 'Recipe';
+          result.push(`  ${label}  ${loc}`);
+        }
         if (group.recipes.length && related.has(number)) {
-          result.push(`Separate model runs for LLP ${number}`, ...new Set(related.get(number)));
+          result.push(`Separate model runs for LLP ${number}`);
+          for (const run of new Set(related.get(number))) {
+            if (number === '0094' && models.has(key)) {
+              const direct = run.startsWith(`  tree/l4/flight-wire/${models.get(key)}.`);
+              result.push((direct ? '  Case profile' : '  Related LLP profile') + run);
+            } else result.push(run);
+          }
         }
         if (group.historical.length) {
           result.push('Historical name matches only. Check the cited checkout, pin and arguments.');
