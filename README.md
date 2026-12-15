@@ -1,10 +1,31 @@
 # react-tla
 
-TLA+ models and LLPs check React behaviour and provide public contracts
-for models of libraries built on React.
+Explore React behaviour through TLA+ models and numbered explainers (LLPs).
+For a library example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md)
+from a published selection to the check that catches a stale read.
+The [LLP index](docs/llp-index.md) also covers the reconciler, renderers and Flight.
 
-Start with [Project setup](llp/0001-project-setup.guide.md) and browse
-the [LLP index](docs/llp-index.md) for Flight, the reconciler, and renderers.
+## Pin the proofs
+
+Record the full react-tla commit in your project alongside the proof keys
+you use. The [React pin](react.sha) in that revision identifies the React
+source under test. These two revisions can change independently.
+
+From a local react-tla clone containing the chosen commit, extract a clean
+workspace without switching branches. This example uses a verified revision.
+Replace it with another full commit ID to try an upgrade in a fresh directory.
+
+```sh
+revision=6d3f0a45ec023bf34469bbaf25b5e31fbc18d7c5
+proofs=$(mktemp -d)
+git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
+tar -xf "$proofs/source.tar" -C "$proofs"
+cd "$proofs/react-tla"
+```
+
+Run the remaining commands from the extracted root or a clean checkout
+of that revision. Use Node 22 or newer and the pnpm version in
+[package.json](package.json) with the default isolated linker.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -12,12 +33,13 @@ pnpm check --help
 pnpm flight --list
 ```
 
-Run `pnpm build react` to build the pinned React checkout for conformance.
-Use `pnpm check gate` for the full strict gate and `pnpm test` for the test suite.
+With the packages already cached for this workspace, you can install
+offline with `pnpm install --frozen-lockfile --offline`.
 
 ## Find a proof
 
 After install, `pnpm check explain` takes one exact, case-sensitive key.
+It reads local records without building React or running checks.
 
 ```sh
 pnpm check explain '0329#b1'
@@ -26,9 +48,42 @@ pnpm check explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
 pnpm check explain pin-refresh
 ```
 
-Use an LLP behaviour anchor, a module and property (short name or
-repository-relative TLA path, including aliases), or a Flight case ID.
-The lookup reads local records without building React or running checks.
-Follow the LLP line numbers for premises, exclusions and replay instructions.
-Flight results locate recipe mentions, including historical scripts, without
-inferring a property binding from a case name.
+The first three lookups reach the same [behaviour](llp/0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
+by LLP anchor, module and property, or repository-relative TLA path and
+property. Paths can include aliases. The fourth uses a Flight case ID.
+Flight results locate recipe mentions, including historical scripts,
+without inferring a property binding from a case name.
+
+### Run the selector check without building React
+
+Choose the [alternate profile](tree/l5/library-contracts/SelectorStore.alt.cfg)
+from the lookup. Its [recorded run](llp/0329-library-selector-store.explainer.md#verification-and-completion)
+covers 24 distinct states with up to three write or publication steps.
+
+```sh
+pnpm check --only l5/library-contracts/SelectorStore.alt.cfg
+```
+
+Look for `PASS SelectorStore.alt` and a second pass reporting that
+`FreshSelection` caught the mutant “selector read may return a cached
+unequal value”. The final `PARTIAL CHECK` lists the work left out by
+the selector. Before applying the result to your own store, read the
+[boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract).
+For a different library pattern, see [routing through a Suspense cache](llp/0330-library-cache-router.explainer.md).
+
+### Replay against React
+
+The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,
+Corepack and Java. It fetches React if the commit is missing.
+Run `pnpm build react` before
+`pnpm check libraries` to include the library replays against stamped
+React artifacts. See the [verification sequence](llp/0001-project-setup.guide.md#verify)
+for `pnpm test` and the full strict gate, `pnpm check gate`.
+
+A successful gate can include allowed `FAIL` rows. Inspect `checks` in
+the JSON output and [follow the evidence](docs/llp-index.md#proof-evidence)
+to the cited ruling or decision.
+
+Use a Git checkout for `pnpm check conformance --per-change` and for
+historical replays. The extracted files have no Git history. Use the
+checkout, React pin and command recorded in the owning LLP for each run.
