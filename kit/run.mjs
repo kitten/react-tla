@@ -74,9 +74,20 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
   if (leaf === 'root-schedule' && !leafCases) checkViews(fixture);
 }
 
-export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases, timeout: timeoutMs }) {
+export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases, timeout: timeoutMs }, script) {
+  let entry = adapter;
+  if (script !== undefined) {
+    if (!(script instanceof URL) || script.protocol !== 'file:' || script.host || script.search || script.hash) {
+      throw new Error('Expected a local adapter file URL');
+    }
+    if (source !== 'release' || !['development', 'production'].includes(mode) ||
+        !['mutation', 'persistence'].includes(hostMode) || mutatedBundle || leaf || leafCases || cases) {
+      throw new Error('Local adapter trial requires a release empty root or queue fixture');
+    }
+    entry = fileURLToPath(script);
+  }
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
-  const child = spawn(process.execPath, [adapter, source, mode, hostMode], capture.spawnOptions({
+  const child = spawn(process.execPath, [entry, source, mode, hostMode], capture.spawnOptions({
     env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
     stdio: ['pipe', 'pipe', 'pipe'],
   }));

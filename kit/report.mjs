@@ -155,7 +155,7 @@ export async function runReport(args, { gate = false } = {}) {
   return { reports, checks, unexpected, unused, clean, drift };
 }
 
-export async function gradeFixture(variant, fixture, strict = true) {
+export async function gradeFixture(variant, fixture, strict = true, adapter) {
   const { source, mode, hostMode } = variant;
   const check = {
     id: `update-queue/${fixture.id}/${source}/${mode}/${hostMode}`,
@@ -164,7 +164,7 @@ export async function gradeFixture(variant, fixture, strict = true) {
     source, mode, hostMode,
   };
   try {
-    const { version, trace } = await run({ ...variant, fixture });
+    const { version, trace } = await run({ ...variant, fixture }, adapter);
     if (source === 'release' && version !== release.react) throw new Error(`Unexpected React release ${version}`);
     const { accepted, ...evidence } = checkQueue(trace, variant);
     const retention = fixture.id === 'isolated-adjustment-retention' ? [gradeRetention(check, fixture, evidence)] : [];
