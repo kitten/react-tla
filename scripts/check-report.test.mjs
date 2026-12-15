@@ -100,6 +100,42 @@ describe('caller-owned mutants', () => {
   });
 });
 
+function rewriteTrial(change = script => script) {
+  const guide = read(here, '../llp/0002-using-llp-in-react-tla.guide.md');
+  const script = guide.split('## Check a bounded rewrite\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0]
+    .replaceAll("from 'react-tla/", "from './").replace("'react-tla/package.json'", "'./package.json'");
+  return spawnSync(process.execPath, ['--input-type=module'], {
+    cwd: join(here, '..'), input: change(script), encoding: 'utf8',
+    env: { ...process.env, TLA_CHECKER: '', REACT_TLA_ENGINE: 'everystate' },
+  });
+}
+
+test('the rewrite guide checks both inclusions, the independent step and fair completion', () => {
+  const { status, stderr, stdout } = rewriteTrial();
+  expect(status, stderr).toBe(0);
+  expect([...stdout.matchAll(/^(\w+ [\w,]+ \d+) TLC2/gm)].map(m => m[1])).toEqual([
+    'none Related,Forward,Backward,Refines,FixtureDrains 0',
+    'omit Forward 12', 'omit Related,Backward,Refines,FixtureDrains 0',
+    'extra Backward 12', 'extra Refines 13', 'extra Related,Forward,FixtureDrains 0',
+    'cache Related 12', 'cache Forward,Backward,Refines,FixtureDrains 0',
+    'wrong Refines 13', 'wrong Related,Forward,Backward,FixtureDrains 0',
+    'read Refines 13', 'read Related,Forward,Backward,FixtureDrains 0',
+    'stall FixtureDrains 13', 'stall Related,Forward,Backward,Refines 0',
+  ]);
+  expect(stdout.match(/^Error: Action property Refines is violated\.$/gm)).toHaveLength(3);
+  expect(stdout.match(/^Error: Temporal property FixtureDrains was violated\.$/gm)).toHaveLength(1);
+}, 20000);
+
+test('a rewrite cannot substitute a post-step snapshot or omit the service premise', () => {
+  const after = rewriteTrial(s => s.replace('Store!Request(saved,', "Store!Request(saved',"));
+  expect(after.status).toBe(1);
+  expect(after.stdout).toContain('Action property Refines is violated.');
+  const unfair = rewriteTrial(s => s.replace(' /\\ WF_vars(Next)', ''));
+  expect(unfair.status).toBe(1);
+  expect(unfair.stdout).toContain('Temporal property FixtureDrains was violated.');
+}, 20000);
+
+
 describe('output', () => {
   test('state counts come from the last counts line', () => {
     expect(stateCounts(pass)).toEqual({ generated: 1151088, distinct: 534408 });
