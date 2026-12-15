@@ -1,1 +1,0 @@
-../../l1/effects-refs/EffectsRefsContract.tla

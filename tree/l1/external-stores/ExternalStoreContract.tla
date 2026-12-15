@@ -1,1 +1,0 @@
-../../l0/external-store/ExternalStoreContract.tla

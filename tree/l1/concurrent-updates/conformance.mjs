@@ -6,9 +6,14 @@ import { fixtures } from './drive.mjs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const modules = Object.fromEntries([
-  'ConcurrentUpdates', 'ConcurrentUpdatesContract', 'FiberLanesBoundary', 'HookPendingBoundary',
-  'UpdateQueueContract', 'LaneSelection', 'RenderPhaseContract',
-].map((name) => [name, read(`${name}.tla`)]));
+  ['ConcurrentUpdates', 'ConcurrentUpdates.tla'],
+  ['ConcurrentUpdatesContract', 'ConcurrentUpdatesContract.tla'],
+  ['FiberLanesBoundary', 'FiberLanesBoundary.tla'],
+  ['HookPendingBoundary', 'HookPendingBoundary.tla'],
+  ['UpdateQueueContract', '../../l0/update-queue/UpdateQueueContract.tla'],
+  ['LaneSelection', '../../l0/lanes/LaneSelection.tla'],
+  ['RenderPhaseContract', '../../l0/render-phase/RenderPhaseContract.tla'],
+].map(([name, file]) => [name, read(file)]));
 const source = read('TraceUpdates.tla');
 const config = read('TraceUpdates.trace.cfg');
 

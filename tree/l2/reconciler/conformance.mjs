@@ -25,8 +25,18 @@ const tla = value => typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE')
 
 export async function replay(steps) {
   return withScratch('rtla-reconciler-', async scratch => {
-    const files = readdirSync(new URL('.', import.meta.url))
-      .filter(name => name.endsWith('.tla') || name.endsWith('.trace.cfg'));
+    const files = [
+      ...readdirSync(new URL('.', import.meta.url))
+        .filter(name => name.endsWith('.tla') || name.endsWith('.trace.cfg')),
+      '../../l0/child-reconcile/ChildReconcileContract.tla',
+      '../../l1/concurrent-updates/ConcurrentUpdatesContract.tla',
+      '../../l1/context-propagation/ContextPropagationContract.tla',
+      '../../l1/effects-refs/EffectsRefsContract.tla',
+      '../../l1/external-stores/ExternalStoresContract.tla',
+      '../../l1/render-commit/RenderCommitContract.tla',
+      '../../l1/lanes-scheduler-work-loop/StarvationContract.tla',
+      '../../l1/suspense-transitions/SuspenseTransitionsContract.tla',
+    ];
     stageModelFiles(scratch, import.meta.url, files);
     writeFileSync(join(scratch, 'ReconcilerObservation.tla'),
       '---- MODULE ReconcilerObservation ----\nSteps == ' + tla(steps) + '\n====\n');

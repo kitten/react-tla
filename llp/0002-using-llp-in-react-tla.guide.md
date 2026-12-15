@@ -1183,14 +1183,21 @@ Recheck them on each upgrade, including both engines where available.
 | Path under `react-tla/` | Use from the consumer |
 | --- | --- |
 | [package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
-| [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` |
-| [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` |
-| [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `stateCounts` |
-| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch` |
+| [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` (also `react-tla/checker`) |
+| [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` (also `react-tla/specs`) |
+| [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `stateCounts` (also `react-tla/mutants`) |
+| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch` (also `react-tla/host-replay`) |
+| [kit/allowed.mjs](../kit/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
+| [kit/run.mjs](../kit/run.mjs) | `run` (also `react-tla/run`) |
+| [kit/report.mjs](../kit/report.mjs) | `gradeFixture`, `adjustmentCheck` (also `react-tla/report`) |
 
-The private ESM package has no root import, binary or exports map.
-Other reachable helpers, engine installation paths and generated files
-are internal. The [contract boundary](../tree/l5/library-contracts/public-contracts.mjs)
+The private ESM package has no root import or binary. Its `exports` map
+exposes the subpaths above along with `react-tla/contracts/*.tla` and
+`react-tla/tree/*`, and its `files` allow-list scopes packed archives
+to the consumer surface without committed reports (once a package version
+is assigned; `git archive` includes the full revision). Other helpers,
+engine installation paths and generated files remain internal. The
+[contract boundary](../tree/l5/library-contracts/public-contracts.mjs)
 limits which TLA operators a library can assume.
 
 After installation, return to the local clone root with the same
@@ -1258,9 +1265,11 @@ JS
 ```
 
 At this revision expect 2,041 regular files including the manifests,
-lockfile, checker inputs and recorded evidence, and 38 relative TLA
-aliases. pnpm 12.14.0 omitted all 38 in the isolated install. The check
-compares file contents and link targets, excluding the package manager's
+lockfile, checker inputs and recorded evidence, and 3 relative TLA
+aliases (those still read directly by `scripts/pairing.test.mjs` and
+`scripts/flight/wire.mjs` without `-DTLA-Library`). pnpm 12.14.0 omits
+relative symlinks in the isolated install. The check compares file
+contents and link targets, excluding the package manager's
 `node_modules` directory. Run the selector example to check actual
 tool execution. A file match alone cannot establish platform support.
 

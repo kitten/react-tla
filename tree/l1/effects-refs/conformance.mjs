@@ -7,9 +7,13 @@ import { fixtures } from './drive.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const dependencies = Object.fromEntries([
-  'EffectsRefs', 'EffectsRefsContract', 'RefAttachmentBoundary',
-  'EffectsContract', 'RefsContract', 'CommitPhaseContract',
-].map(name => [name, read(name + '.tla')]));
+  ['EffectsRefs', 'EffectsRefs.tla'],
+  ['EffectsRefsContract', 'EffectsRefsContract.tla'],
+  ['RefAttachmentBoundary', 'RefAttachmentBoundary.tla'],
+  ['EffectsContract', '../../l0/effects/EffectsContract.tla'],
+  ['RefsContract', '../../l0/refs/RefsContract.tla'],
+  ['CommitPhaseContract', '../../l0/commit-phase/CommitPhaseContract.tla'],
+].map(([name, file]) => [name, read(file)]));
 const model = read('TraceEffectsRefs.tla');
 const config = read('TraceEffectsRefs.trace.cfg');
 const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '>>'

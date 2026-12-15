@@ -235,8 +235,10 @@ try {
     if (partial) {
       const skipped = [...prepared, ...mutants].filter(item => !item.run);
       const omitted = skipped.filter(item => item.deep);
-      for (const { key, name } of omitted) {
-        console.log(`NOT RUN (deep) ${key} ${name}`);
+      if (options.quick) {
+        for (const { key, name } of omitted) {
+          console.log(`NOT RUN (deep) ${key} ${name}`);
+        }
       }
       console.log(`PARTIAL CHECK: ran ${models.length} of ${specs.length} modules and ${running.length} of ` +
         `${mutants.length} mutants; ${omitted.length} deep items and ` +

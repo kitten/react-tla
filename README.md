@@ -16,7 +16,7 @@ workspace without switching branches. This example uses a verified revision.
 Replace it with another full commit ID to try an upgrade in a fresh directory.
 
 ```sh
-revision=6d3f0a45ec023bf34469bbaf25b5e31fbc18d7c5
+revision=d367477cdb64dcd16ab77c8461f03ae2d87719ef
 proofs=$(mktemp -d)
 git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
 tar -xf "$proofs/source.tar" -C "$proofs"
@@ -78,19 +78,15 @@ Before applying the result to your own store, read the
 For a different library pattern, see [routing through a Suspense cache](llp/0330-library-cache-router.explainer.md).
 
 To try your own model, [check a caller outside the workspace](llp/0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace).
-Run the block in that section from the installed root. The example pin
-above supplies all four contract modules but predates the walkthrough,
-so keep the linked instructions open.
+Run the block in that section from the installed root.
 
 To [reuse a model with your own bounds or extract a schedule fixture](llp/0002-using-llp-in-react-tla.guide.md#reuse-pinned-inputs),
-pin the revision containing that guide. The older example pin above
-predates support for collecting the resolved module files.
+run the examples from the same installed root.
 
-To run the checker inside another project, [install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
-from a revision containing those instructions. The example pin above
-still needs the source workspace for its checker dependencies.
+To run the checker or kit helpers inside another project,
+[install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive).
 Before using the installed copy, [verify its files and imports](llp/0002-using-llp-in-react-tla.guide.md#verify-the-installed-archive).
-Use the extracted source for workspace commands and models that need
+Use the extracted source for workspace commands and models that still need
 relative TLA links. The local dependency can omit those links.
 Then [isolate a fault in your own caller](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant)
 and check that the other properties still hold.

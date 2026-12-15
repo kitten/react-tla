@@ -129,36 +129,66 @@ test('passes the library path to everystate, tla-ts and Java TLC', () => {
 const guide = read(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
 const install = guide.split('## Verify the installed archive\n')[1];
 
-test('loads the documented archive imports with only the two runtime dependencies', () => {
+test('loads the documented archive and semantic exports with the runtime dependencies', () => {
   const pkg = join(root, 'node_modules/react-tla');
-  const copy = path => cpSync(new URL('../' + path, import.meta.url), join(pkg, path));
+  const copy = path => cpSync(new URL('../' + path, import.meta.url), join(pkg, path), {
+    recursive: true,
+    filter: src => !/(?:^|\/)(?:node_modules|generated)(?:\/|$)/.test(src),
+  });
   copy('package.json');
   const manifest = JSON.parse(read(join(pkg, 'package.json')));
   expect(manifest).toMatchObject({
     name: 'react-tla', private: true, type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.14.0',
   });
-  expect(Object.keys(manifest.dependencies).sort()).toEqual(['everystate', 'tla-ts-legacy']);
-  for (const key of ['main', 'exports', 'bin']) expect(manifest).not.toHaveProperty(key);
+  expect(manifest).not.toHaveProperty('version');
+  expect(Object.keys(manifest.dependencies).sort()).toEqual(['2g', 'everystate', 'tla-ts-legacy']);
+  for (const key of ['main', 'bin']) expect(manifest).not.toHaveProperty(key);
+  expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
+  expect(manifest.files).not.toContain('conformance/reports/');
+  expect(manifest.exports).toMatchObject({
+    './checker': './scripts/checker.mjs',
+    './specs': './scripts/specs.mjs',
+    './mutants': './scripts/check-report.mjs',
+    './host-replay': './kit/host-replay.mjs',
+    './gate': './kit/allowed.mjs',
+    './run': './kit/run.mjs',
+    './report': './kit/report.mjs',
+    './contracts/external-store.tla': './tree/l0/external-store/ExternalStoreContract.tla',
+    './tree/*': './tree/*',
+    './package.json': './package.json',
+  });
   for (const dir of ['kit', 'harness']) {
     expect(JSON.parse(read(new URL('../' + dir + '/package.json', import.meta.url))).private).toBe(true);
   }
-  // Keep the engines below react-tla, out of the caller's search path.
+  // Keep runtime dependencies below react-tla, out of the caller's search path.
   mkdirSync(join(pkg, 'node_modules'));
+  const twoG = realpathSync(new URL('../node_modules/2g', import.meta.url));
+  symlinkSync(twoG, join(pkg, 'node_modules/2g'));
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
+  for (const entry of ['react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
-  for (const [, path, names] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
-    copy(path);
-    imports.set('react-tla/' + path, names.replaceAll('`', ''));
+  const aliases = new Map();
+  for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
+    const [, rawNames, alias] = rest.match(/^(.+?)(?: \(also `([^`]+)`\))?$/);
+    const names = rawNames.replaceAll('`', '');
+    imports.set('react-tla/' + path, names);
+    if (alias) aliases.set(alias, names);
   }
   expect([...imports.keys()]).toEqual([
     'react-tla/scripts/checker.mjs', 'react-tla/scripts/specs.mjs',
     'react-tla/scripts/check-report.mjs', 'react-tla/kit/host-replay.mjs',
+    'react-tla/kit/allowed.mjs', 'react-tla/kit/run.mjs', 'react-tla/kit/report.mjs',
   ]);
   for (const [, names, path] of guide.matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
     for (const name of names.split(', ')) expect(imports.get(path)?.split(', ')).toContain(name);
   }
-  const input = [...imports].map(([path, names]) => `import { ${names} } from '${path}'`).join('\n');
+  const input = [
+    ...[...imports].map(([path, names], i) => `import * as p${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in p${i})) throw new Error('${path}:' + k);`),
+    ...[...aliases].map(([path, names], i) => `import * as a${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in a${i})) throw new Error('${path}:' + k);`),
+    `import.meta.resolve('react-tla/contracts/external-store.tla');`,
+    `import.meta.resolve('react-tla/tree/l0/root-schedule/drive.mjs');`,
+  ].join('\n');
   const result = spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
 });

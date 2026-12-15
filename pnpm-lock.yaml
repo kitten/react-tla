@@ -168,6 +168,9 @@ importers:
 
   .:
     dependencies:
+      2g:
+        specifier: 1.0.1
+        version: 1.0.1(typescript@6.0.3)
       everystate:
         specifier: 0.4.7
         version: 0.4.7

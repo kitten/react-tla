@@ -145,8 +145,9 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
 export function replay(steps) {
   return withScratch('rtla-suspense-transitions-', scratch => {
     stageModelFiles(scratch, import.meta.url, ['SuspenseTransitions.tla', 'SuspenseTransitionsContract.tla',
-      'SuspenseTransitionBoundary.tla', 'SuspenseContract.tla', 'TransitionsContract.tla',
-      'RenderCommitContract.tla', 'TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg']);
+      'SuspenseTransitionBoundary.tla', '../../l0/suspense/SuspenseContract.tla',
+      '../../l0/transitions/TransitionsContract.tla', '../render-commit/RenderCommitContract.tla',
+      'TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg']);
     writeFileSync(join(scratch, 'SuspenseTransitionObservation.tla'),
       '---- MODULE SuspenseTransitionObservation ----\nSteps == ' + tla(steps) + '\n====\n');
     const { status, output } = checkModule('TraceSuspenseTransitions.tla', 'TraceSuspenseTransitions.trace.cfg', scratch);

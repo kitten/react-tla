@@ -113,8 +113,9 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
 export function replay(steps) {
   return withScratch('rtla-context-propagation-', scratch => {
     stageModelFiles(scratch, import.meta.url, ['ContextPropagation.tla', 'ContextPropagationContract.tla',
-      'ContextPropagationBoundary.tla', 'ContextContract.tla', 'ConcurrentUpdatesContract.tla',
-      'RenderCommitContract.tla', 'TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg']);
+      'ContextPropagationBoundary.tla', '../../l0/context/ContextContract.tla',
+      '../concurrent-updates/ConcurrentUpdatesContract.tla', '../render-commit/RenderCommitContract.tla',
+      'TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg']);
     writeFileSync(join(scratch, 'ContextPropagationObservation.tla'),
       '---- MODULE ContextPropagationObservation ----\nSteps == ' + tla(steps) + '\n====\n');
     const { status, output } = checkModule('TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg', scratch);

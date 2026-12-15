@@ -22,8 +22,9 @@ export async function replayPair(id, observation) {
   const word = projectPair(observation);
   const {postponed,different} = fixtures[id];
   return withScratch('rtla-pair-', async scratch => {
-    stageModelFiles(scratch, import.meta.url, ['FizzStreamContract.tla','HydrationContract.tla','StreamReceipt.tla',
-      'FizzHydrationContract.tla','TraceFizzHydration.tla','TraceFizzHydration.trace.cfg']);
+    stageModelFiles(scratch, import.meta.url, ['../fizz/FizzStreamContract.tla',
+      '../../l0/hydration/HydrationContract.tla', 'StreamReceipt.tla',
+      'FizzHydrationContract.tla', 'TraceFizzHydration.tla', 'TraceFizzHydration.trace.cfg']);
     writeFileSync(join(scratch,'FizzHydrationObservation.tla'), `---- MODULE FizzHydrationObservation ----
 Kind == "${postponed ? 'prelude' : 'live'}"
 Regions == {"early","late"}

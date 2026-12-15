@@ -4,6 +4,44 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "packageManager": "pnpm@12.14.0",
+  "exports": {
+    "./checker": "./scripts/checker.mjs",
+    "./specs": "./scripts/specs.mjs",
+    "./mutants": "./scripts/check-report.mjs",
+    "./host-replay": "./kit/host-replay.mjs",
+    "./gate": "./kit/allowed.mjs",
+    "./run": "./kit/run.mjs",
+    "./report": "./kit/report.mjs",
+    "./contracts/external-store.tla": "./tree/l0/external-store/ExternalStoreContract.tla",
+    "./contracts/suspense.tla": "./tree/l0/suspense/SuspenseContract.tla",
+    "./contracts/transitions.tla": "./tree/l0/transitions/TransitionsContract.tla",
+    "./contracts/suspense-transitions.tla": "./tree/l1/suspense-transitions/SuspenseTransitionsContract.tla",
+    "./contracts/update-queue.tla": "./tree/l0/update-queue/UpdateQueueContract.tla",
+    "./contracts/render-commit.tla": "./tree/l1/render-commit/RenderCommitContract.tla",
+    "./contracts/reconciler.tla": "./tree/l2/reconciler/ReconcilerContract.tla",
+    "./tree/*": "./tree/*",
+    "./scripts/checker.mjs": "./scripts/checker.mjs",
+    "./scripts/specs.mjs": "./scripts/specs.mjs",
+    "./scripts/check-report.mjs": "./scripts/check-report.mjs",
+    "./kit/host-replay.mjs": "./kit/host-replay.mjs",
+    "./kit/allowed.mjs": "./kit/allowed.mjs",
+    "./kit/run.mjs": "./kit/run.mjs",
+    "./kit/report.mjs": "./kit/report.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "react.sha",
+    "react-native.sha",
+    "conformance/allowed.json",
+    "harness/",
+    "!harness/**/*.test.mjs",
+    "kit/",
+    "!kit/**/*.test.mjs",
+    "scripts/*.mjs",
+    "!scripts/*.test.mjs",
+    "tree/",
+    "!tree/**/*.test.mjs"
+  ],
   "scripts": {
     "build": "sh scripts/build.sh",
     "flight": "node scripts/run-flight.mjs",
@@ -11,6 +49,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "2g": "1.0.1",
     "everystate": "0.4.7",
     "tla-ts-legacy": "npm:tla-ts@0.0.10"
   },

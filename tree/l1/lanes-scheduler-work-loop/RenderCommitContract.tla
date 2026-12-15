@@ -1,1 +1,0 @@
-../render-commit/RenderCommitContract.tla

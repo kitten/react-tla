@@ -130,9 +130,16 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
 
 export function replay(steps) {
   return withScratch('rtla-store-work-', scratch => {
-    for (const name of ['ExternalStores', 'ExternalStoresContract', 'StoreWorkBoundary',
-      'ExternalStoreContract', 'RenderCommitContract', 'ConcurrentUpdatesContract', 'TraceExternalStores']) {
-      writeFileSync(join(scratch, name + '.tla'), readFileSync(new URL(name + '.tla', import.meta.url)));
+    for (const [name, file] of [
+      ['ExternalStores', 'ExternalStores.tla'],
+      ['ExternalStoresContract', 'ExternalStoresContract.tla'],
+      ['StoreWorkBoundary', 'StoreWorkBoundary.tla'],
+      ['ExternalStoreContract', '../../l0/external-store/ExternalStoreContract.tla'],
+      ['RenderCommitContract', '../render-commit/RenderCommitContract.tla'],
+      ['ConcurrentUpdatesContract', '../concurrent-updates/ConcurrentUpdatesContract.tla'],
+      ['TraceExternalStores', 'TraceExternalStores.tla'],
+    ]) {
+      writeFileSync(join(scratch, name + '.tla'), readFileSync(new URL(file, import.meta.url)));
     }
     cpSync(new URL('TraceExternalStores.trace.cfg', import.meta.url), join(scratch, 'Trace.cfg'));
     writeFileSync(join(scratch, 'StoreObservation.tla'),

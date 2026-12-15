@@ -4,12 +4,16 @@ import { check } from '../../../scripts/model-check.mjs';
 import { run } from '../../../kit/run.mjs';
 import { fixtures } from './drive.mjs';
 
-const source = (name) => readFileSync(new URL(`./${name}.tla`, import.meta.url), 'utf8');
+const source = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const dependencies = Object.fromEntries([
-  'RenderCommit', 'EffectListBoundary', 'RenderCommitContract',
-  'RenderPhaseContract', 'CommitPhaseContract', 'EffectsContract',
-].map((name) => [name, source(name)]));
-const traceModel = source('TraceCycle');
+  ['RenderCommit', './RenderCommit.tla'],
+  ['EffectListBoundary', './EffectListBoundary.tla'],
+  ['RenderCommitContract', './RenderCommitContract.tla'],
+  ['RenderPhaseContract', '../../l0/render-phase/RenderPhaseContract.tla'],
+  ['CommitPhaseContract', '../../l0/commit-phase/CommitPhaseContract.tla'],
+  ['EffectsContract', '../../l0/effects/EffectsContract.tla'],
+].map(([name, file]) => [name, source(file)]));
+const traceModel = source('./TraceCycle.tla');
 const config = readFileSync(new URL('./TraceCycle.trace.cfg', import.meta.url), 'utf8');
 const record = (fields) => `[${Object.entries(fields).map(([key, value]) => `${key} |-> ${tla(value)}`).join(', ')}]`;
 function tla(value) {
