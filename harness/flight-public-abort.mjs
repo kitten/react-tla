@@ -1,8 +1,6 @@
 // @ref LLP 0108#b5
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { once } from 'node:events';
-import { PassThrough } from 'node:stream';
+import { holdProducerEnd } from './flight-wire-producer.mjs';
 import {
   assertFlightStamps,
   flightNodePairHashes,
@@ -28,7 +26,11 @@ const {
   renderToPipeableStream,
   createFromNodeStream,
 } = loadHarnessPair(target, require);
-const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };
+const manifest = {
+  moduleMap: {},
+  serverModuleMap: {},
+  moduleLoading: null,
+};
 const literal = 'prepared literal';
 const digest = 'public-abort-fixture';
 const watchdog = setTimeout(() => {
@@ -37,19 +39,17 @@ const watchdog = setTimeout(() => {
 }, 10_000);
 
 async function run(timing) {
-  const producer = new PassThrough();
-  const input = new PassThrough();
-  // Forward every producer write unchanged. Hold back only the end signal.
-  producer.pipe(input, { end: false });
-  const outputEnd = once(producer, 'end');
-  const decoded = createFromNodeStream(input, manifest);
-  const inputEnd = once(input, 'end');
-  const word = createHash('sha256');
-  let bytes = 0;
-  producer.on('data', piece => {
-    bytes += piece.length;
-    word.update(piece);
-  });
+  // Development bytes include the authored abort and render locations below.
+  const {
+    producer,
+    input,
+    outputEnd,
+    decoded,
+    inputEnd,
+    word,
+    bytes,
+  } = holdProducerEnd(createFromNodeStream, manifest);
+
   const reason = new Error('authored render abort');
   const errors = [];
   const request = renderToPipeableStream({
@@ -85,7 +85,7 @@ async function run(timing) {
 
   request.abort(reason);
   await outputEnd;
-  assert(bytes > 0);
+  assert(bytes() > 0);
   assert(producer.writableFinished);
   assert.equal(errors.length, 1);
   assert.equal(errors[0], reason);
@@ -115,7 +115,7 @@ async function run(timing) {
   checkAbort();
   assert.equal((await decoded).literal, literal);
   return {
-    timing, bytes, wordSha256: word.digest('hex'), rejectedBeforeEnd,
+    timing, bytes: bytes(), wordSha256: word.digest('hex'), rejectedBeforeEnd,
     result: { digest: observed.error.digest, literal },
   };
 }

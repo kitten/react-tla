@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { PassThrough, Readable, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
@@ -256,4 +259,43 @@ export async function checkProducerPlacement({ renderToPipeableStream, createFro
   const longText = { length, payloadSHA256: createHash('sha256').update(text).digest('hex') };
   return { runs, longText, repeatedItems, reservation,
     selfCycle: { rows: Buffer.concat(cyclic.buffers).toString(), backpatched: true } };
+}
+
+export function phaseStream() {
+  const stream = new PassThrough();
+  const writes = [];
+  stream.on('data', (bytes) => writes.push(Buffer.from(bytes)));
+  const ended = once(stream, 'end');
+  const initialWrite = once(stream, 'data');
+  const phases = [];
+  const take = () => {
+    assert(writes.length > 0, 'expected producer bytes in each phase');
+    phases.push(Buffer.concat(writes.splice(0)).toString('base64'));
+  };
+  return { stream, initialWrite, ended, phases, take };
+}
+
+export function capturePhases(url, target, anchor, first) {
+  const capture = spawnSync(process.execPath, [
+    '--conditions=react-server', fileURLToPath(url), target, 'capture', anchor, first,
+  ], { encoding: 'utf8', timeout: 10_000 });
+  assert.equal(capture.status, 0, capture.error?.message ?? capture.stderr);
+  return JSON.parse(capture.stdout);
+}
+
+export function holdProducerEnd(createFromNodeStream, manifest) {
+  const producer = new PassThrough();
+  const input = new PassThrough();
+  // Forward every producer write unchanged. Hold back only the end signal.
+  producer.pipe(input, { end: false });
+  const outputEnd = once(producer, 'end');
+  const decoded = createFromNodeStream(input, manifest);
+  const inputEnd = once(input, 'end');
+  const word = createHash('sha256');
+  let bytes = 0;
+  producer.on('data', piece => {
+    bytes += piece.length;
+    word.update(piece);
+  });
+  return { producer, input, outputEnd, decoded, inputEnd, word, bytes: () => bytes };
 }

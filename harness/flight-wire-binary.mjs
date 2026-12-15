@@ -1,12 +1,14 @@
 // @ref LLP 0097#b1
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { capturePhases, phaseStream } from './flight-wire-producer.mjs';
 import {
-  harnessFlightRequire, loadHarnessReact, sha256 as digest, wireBundleHashes,
+  harnessFlightRequire,
+  loadHarnessReact,
+  sha256 as digest,
+  wireBundleHashes,
 } from '../scripts/flight-node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
@@ -105,18 +107,11 @@ if (action === 'capture') {
     map: new Promise((resolve) => { settlers.map = resolve; }),
     set: new Promise((resolve) => { settlers.set = resolve; }),
   };
-  const stream = new PassThrough();
-  const writes = [];
-  stream.on('data', (bytes) => writes.push(Buffer.from(bytes)));
-  const ended = once(stream, 'end');
-  const initialWrite = once(stream, 'data');
+  const {
+    stream, initialWrite, ended, phases, take,
+  } = phaseStream();
   renderToPipeableStream(root, {}).pipe(stream);
 
-  const phases = [];
-  const take = () => {
-    assert(writes.length > 0, 'expected producer bytes in each phase');
-    phases.push(Buffer.concat(writes.splice(0)).toString('base64'));
-  };
   await initialWrite;
   assert(!stream.readableEnded);
   take();
@@ -136,11 +131,7 @@ if (action === 'capture') {
   const results = [];
   for (const anchor of ['root', 'collection', 'changed']) {
     for (const first of ['map', 'set']) {
-      const capture = spawnSync(process.execPath, [
-        '--conditions=react-server', fileURLToPath(import.meta.url), target, 'capture', anchor, first,
-      ], { encoding: 'utf8', timeout: 10_000 });
-      assert.equal(capture.status, 0, capture.error?.message ?? capture.stderr);
-      const report = JSON.parse(capture.stdout);
+      const report = capturePhases(import.meta.url, target, anchor, first);
       const phases = report.phases.map((bytes) => Buffer.from(bytes, 'base64'));
       const expected = fixture(anchor === 'changed');
       const rows = checkRows(phases, expected);

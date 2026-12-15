@@ -1,9 +1,7 @@
 // @ref LLP 0264#b2
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { once } from 'node:events';
+import { holdProducerEnd } from './flight-wire-producer.mjs';
 import { setImmediate as nextImmediate } from 'node:timers/promises';
-import { PassThrough } from 'node:stream';
 import {
   assertFlightStamps,
   flightNodePairHashes,
@@ -29,7 +27,11 @@ const {
   renderToPipeableStream,
   createFromNodeStream,
 } = loadHarnessPair(target, require);
-const manifest = { moduleMap: {}, serverModuleMap: {}, moduleLoading: null };
+const manifest = {
+  moduleMap: {},
+  serverModuleMap: {},
+  moduleLoading: null,
+};
 const literal = 'ordinary root';
 const scalar = 42;
 const digest = 'public-mixed-abort-fixture';
@@ -43,19 +45,17 @@ const watchdog = setTimeout(() => {
 }, 10_000);
 
 async function run(timing) {
-  const producer = new PassThrough();
-  const input = new PassThrough();
-  // Forward every producer write unchanged. Hold back only the end signal.
-  producer.pipe(input, { end: false });
-  const outputEnd = once(producer, 'end');
-  const decoded = createFromNodeStream(input, manifest);
-  const inputEnd = once(input, 'end');
-  const word = createHash('sha256');
-  let bytes = 0;
-  producer.on('data', piece => {
-    bytes += piece.length;
-    word.update(piece);
-  });
+  // Development bytes include the authored abort and render locations below.
+  const {
+    producer,
+    input,
+    outputEnd,
+    decoded,
+    inputEnd,
+    word,
+    bytes,
+  } = holdProducerEnd(createFromNodeStream, manifest);
+
   const reason = new Error('authored render abort');
   const errors = [];
   const child = Promise.withResolvers();
@@ -108,7 +108,7 @@ async function run(timing) {
   }
   request.abort(reason);
   await outputEnd;
-  assert(bytes > 0);
+  assert(bytes() > 0);
   assert(producer.writableFinished);
   assert.equal(input.writableEnded, false);
   assert.equal(input.readableEnded, false);
@@ -145,7 +145,7 @@ async function run(timing) {
   assert.equal((await decoded).literal, literal);
   assert.equal(errors.length, 1);
   assert.equal(errors[0], reason);
-  return { timing, bytes, wordSha256: word.digest('hex'), literal, open, closed };
+  return { timing, bytes: bytes(), wordSha256: word.digest('hex'), literal, open, closed };
 }
 
 try {
