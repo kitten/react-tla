@@ -217,7 +217,7 @@ function intercepted(script, args, result) {
   const { status, signal, stdout, stderr } = spawnSync(process.execPath,
     ['--input-type=module', '-e', program, join(here, script), ...args], { encoding: 'utf8' });
   expect(signal).toBeNull();
-  return { status, calls: stdout.trim().split('\n').map(line => JSON.parse(line)), stderr };
+  return { status, calls: stdout ? stdout.trim().split('\n').map(line => JSON.parse(line)) : [], stderr };
 }
 
 test.each([
@@ -436,4 +436,38 @@ test('Flight slice edges and profile demands retain order and require the last b
     [[1, 2], 'early'], [[1, 2], 'late', 'late'], [[1, 2], 'early'], [[2], 'early'], [[2], 'late', 'late'],
   ]);
   expect(() => finishSlices(null, 4, 5)).toThrow(expect.objectContaining({ actual: 4, expected: 5 }));
+});
+
+test('suite help names the option groups and quick forwards overrides after its defaults', () => {
+  const script = 'check-suite.mjs';
+  const help = spawnSync(process.execPath, [join(here, script), '--help'], { encoding: 'utf8' });
+  expect(help.status).toBe(0);
+  expect(help.stdout).toContain('quick takes model options. gate and conformance take report options');
+  const opts = ['--workers', '2', '--list'];
+  const [model] = intercepted(script, opts, { status: 0 }).calls;
+  expect(model.argv).toEqual(['scripts/check.mjs', ...opts]);
+  expect(intercepted(script, ['quick', ...opts], { status: 0 }).calls).toEqual([
+    { ...model, argv: ['scripts/check.mjs', '--quick', '--jobs', '16', '--workers', '1', ...opts] },
+  ]);
+});
+
+test('Flight flag values use the same positional grammar as the usage message', () => {
+  const args = ['record-return', '--', 'report', 'text', '--jobs'];
+  const [call] = intercepted('run-flight.mjs', [...args, '5'], { status: 0 }).calls;
+  expect(call.argv.slice(-4)).toEqual(['report', 'text', '--jobs', '5']);
+  expect(intercepted('run-flight.mjs', [...args, '05'], { status: 0 })).toEqual({
+    status: 2, calls: [], stderr: 'Flight runner: --jobs requires <jobs:integer>\n',
+  });
+});
+
+test('explicit quick selection includes the deep model and only its own controls', () => {
+  const key = 'l0/update-queue/UpdateQueueRefinement.cfg';
+  const { status, stdout } = spawnSync(process.execPath,
+    [join(here, 'check-suite.mjs'), 'quick', '--list', '--only', key, '--only', key], { encoding: 'utf8' });
+  expect(status).toBe(0);
+  const rows = stdout.trim().split('\n').map(line => line.split('\t'));
+  expect(rows).toContainEqual(['model', 'run', 'deep', key, 'UpdateQueueRefinement']);
+  const selected = rows.filter(row => row[4] === 'UpdateQueueRefinement');
+  expect(selected.length).toBeGreaterThan(1);
+  expect(rows.filter(row => row[1] === 'run')).toEqual(selected);
 });
