@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
 import { loadLLPs } from './llps.mjs';
-import { read, readConfig } from './specs.mjs';
+import { read, readConfig } from '../specs.mjs';
 
 let root;
 const write = (name, value) => writeFileSync(join(root, name), value);
@@ -106,7 +106,7 @@ test('explain separates bare file and archive citations from commands', async ()
     }).join('\n');
   }
   expect(cited('0102#b8', 'LLP file')).toContain('harness/flight-stream-successor.mjs');
-  expect(cited('0102#b8', 'LLP command')).toContain('pnpm exec sh scripts/check-ordered-sequence.sh');
+  expect(cited('0102#b8', 'LLP command')).toContain('pnpm exec sh scripts/model/check-ordered-sequence.sh');
   expect(cited('0149#b14', 'Historical script').match(/scripts\/check-flight-/g)).toHaveLength(4);
   expect(cited('0149#b14', 'LLP command')).not.toMatch(/check-flight-|publication-block\.sh/);
 });
@@ -122,7 +122,7 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
     const routes = result.filter(line => line.startsWith('    Launcher  '));
     expect(routes).toHaveLength(1);
     const [, command, location] = routes[0].trim().split('  ');
-    expect(command).toBe(`pnpm exec sh scripts/check-${name}.sh "$report_dir"`);
+    expect(command).toBe(`pnpm exec sh scripts/model/check-${name}.sh "$report_dir"`);
     expect(location.startsWith('llp/' + owner + '-')).toBe(true);
     const [file, line] = location.split(':');
     expect(read(file).split('\n')[line - 1]).toBe(command);

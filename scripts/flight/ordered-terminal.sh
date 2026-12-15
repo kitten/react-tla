@@ -1,6 +1,6 @@
 #!/bin/sh
 # Run only the standalone model in a fresh evidence directory. The TLC jar
-# argument is used with REACT_TLA_ENGINE=legacy (scripts/model-engine.sh).
+# argument is used with REACT_TLA_ENGINE=legacy (scripts/model/model-engine.sh).
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"

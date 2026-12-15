@@ -7,7 +7,7 @@ test "$#" = 1
 mkdir "$1"
 out=$(cd "$1" && pwd)
 root=$flight_root
-. "$root/scripts/model-engine.sh"
+. "$root/scripts/model/model-engine.sh"
 engine_everystate
 dir=$root/tree/l4/flight-wire
 cp "$dir"/FlightHintDemand.tla "$dir"/FlightHintResplit.tla \

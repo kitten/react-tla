@@ -1,11 +1,11 @@
 import { readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { flightCases } from './flight/command.mjs';
+import { flightCases } from '../flight/command.mjs';
 import { loadLLPs } from './llps.mjs';
-import { configuredSpecs, filesUnder, isManualConfig, read } from './specs.mjs';
+import { configuredSpecs, filesUnder, isManualConfig, read } from '../specs.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const local = file => relative(root, file);
 const lines = file => read(join(root, file)).trimEnd().split('\n');
 const table = 'docs/support/plan-12-bound-table.tsv';
@@ -106,7 +106,7 @@ function documentIndex() {
     }
     for (const [i, line] of text.entries()) {
       const location = file + ':' + (i + 1);
-      const command = /^pnpm exec sh (scripts\/check-[a-z-]+\.sh) "\$report_dir"$/.exec(line);
+      const command = /^pnpm exec sh (scripts\/model\/check-[a-z-]+\.sh) "\$report_dir"$/.exec(line);
       if (command) append(focused, command[1], line + '  ' + location);
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
         if (line.includes('pnpm')) cite(id, 'recipes', location);
@@ -140,15 +140,13 @@ function recordedRuns() {
 function manualLaunchers(files, focused) {
   const routes = new Map(), models = new Map();
   const manual = files.filter(isManualConfig).map(local);
-  for (const name of readdirSync(join(root, 'scripts'))) {
-    const file = 'scripts/' + name;
-    if (!focused.has(file)) continue;
+  for (const [file, commands] of focused) {
     const shell = read(join(root, file));
     for (const [, pattern] of shell.matchAll(/^cp "\$root"\/(tree\/[\w/-]+\/manual-configs\/[\w.*-]+\.cfg) /gm)) {
       const match = new RegExp('^' + pattern.replaceAll('.', '\\.').replaceAll('*', '[^/]*') + '$');
       for (const cfg of manual) {
         if (!match.test(cfg)) continue;
-        for (const route of focused.get(file)) append(routes, cfg, route);
+        for (const route of commands) append(routes, cfg, route);
       }
     }
   }
@@ -230,7 +228,7 @@ export async function proofLookup() {
         CertifiedCommits: 'wrong',
         FixtureDrains: 'stall',
       };
-      if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/check-schedule-reduction.sh`);
+      if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/model/check-schedule-reduction.sh`);
     }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
     rows.set(id, { owners, result });

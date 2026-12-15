@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {loadLLPs} from '../../../scripts/llps.mjs';
+import {loadLLPs} from '../../../scripts/reference/llps.mjs';
 import {inventory} from './inventory.mjs';
 import {packageInventory} from './package-inventory.mjs';
 import {rendererInventory} from './renderer-inventory.mjs';

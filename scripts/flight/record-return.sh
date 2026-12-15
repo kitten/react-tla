@@ -24,8 +24,8 @@
 # case; either one is a partial run and says so. --jobs runs N cases at once,
 # each in its own directory. --java runs the cases in java_ok on Nix Java
 # TLC 2.19 with WORKERS workers and the rest on the default engine
-# (scripts/model-engine.sh). --list prints the cases and runs none. See
-# scripts/check-iteration.md.
+# (scripts/model/model-engine.sh). --list prints the cases and runs none. See
+# scripts/model/check-iteration.md.
 set -eu
 test "$#" -ge 1
 out=$1
@@ -53,7 +53,7 @@ case $java in *[!0-9]*|0*) echo "--java takes a positive worker count" >&2; exit
 deep='split-refines-two split-fair two-records split-service fair resplit resplit-short
   text-two-records text-fair'
 # Cases with the same verdict and distinct state count on Java TLC 2.19 as
-# on tla-ts at 00dfa89 (scripts/check-iteration.md).
+# on tla-ts at 00dfa89 (scripts/model/check-iteration.md).
 java_ok='split-refines split-terminal-first text-split-refines'
 mkdir "$out"
 reports=$(cd "$out" && pwd)
@@ -72,7 +72,7 @@ fi
 . "$(dirname -- "$0")/worker.sh"
 root=$flight_root
 dir=$root/tree/l4/flight-wire
-. "$root/scripts/model-engine.sh"
+. "$root/scripts/model/model-engine.sh"
 engine_setup tla-ts
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightYieldJobs.tla" "$dir/FlightItemLayout.tla" "$dir/FlightSurplusEntryRows.tla" \

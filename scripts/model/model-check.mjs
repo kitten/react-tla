@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads';
-import { engine } from './specs.mjs';
+import { engine } from '../specs.mjs';
 
 // The in-process model check of the tree modules. It takes the options of
 // the tla-ts `check` API that the tree uses (source, config, loadModule,

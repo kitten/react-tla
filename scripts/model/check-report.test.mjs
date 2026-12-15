@@ -2,17 +2,17 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { withScratch } from '../kit/host-replay.mjs';
+import { withScratch } from '../../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
 import {
   assertProductionDigest, cachedFlightHash, openPinnedFlightNode, sha256, wireBundleHashes,
-} from './flight-node-artifacts.mjs';
-import { finishSlices, profileCuts, rows, sliceEdges } from './flight-production-replay.mjs';
+} from '../flight-node-artifacts.mjs';
+import { finishSlices, profileCuts, rows, sliceEdges } from '../flight-production-replay.mjs';
 import {
   assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
   checkReplayLog, everystateArgs, failureReport, headline, modelVerdict,
   mutantVerdict, namedViolation, pool, reportProfile, stateCounts,
-} from './check-report.mjs';
+} from '../check-report.mjs';
 
 const pass = [
   'Progress(113) at 2026-12-10 07:01:34: 1,151,088 states generated, 534,408 distinct states found, 0 states left on queue.',
@@ -189,7 +189,7 @@ describe('pool', () => {
   });
 });
 
-const here = fileURLToPath(new URL('.', import.meta.url));
+const here = fileURLToPath(new URL('../', import.meta.url));
 const read = (dir, file) => readFileSync(join(dir, file), 'utf8');
 
 test('shell profiles retain the checker status and require the named violation', () => {
@@ -217,7 +217,7 @@ test('shell profiles retain the checker status and require the named violation',
 test('one-worker profiles keep the metadir, exit policy and drain guard', () => {
   const run = (code, expected, policy, message, negative = '') => withScratch('flight-one-', cwd => {
     const result = spawnSync('sh', ['-ec', `
-      . "$1/model-engine.sh"
+      . "$1/model/model-engine.sh"
       engine_tlc() { echo "$*" > args; echo "$message" >&2; return "$code"; }
       engine_profile cut input.cfg Example "$2" 'Invariant FIFO is violated' "$3" "$4"
     `, 'sh', here, expected, policy, negative], {
@@ -285,7 +285,7 @@ test('Flight config staging distinguishes plural properties from either spelling
 test('Flight coverage records the supplied workers, config and module in order', () => {
   withScratch('flight-coverage-', cwd => {
     const result = spawnSync('sh', ['-ec', `
-      . "$1/model-engine.sh"
+      . "$1/model/model-engine.sh"
       . "$1/flight/model-check.sh"
       checker() { echo "$*"; echo diagnostic >&2; return 9; }
       engine_bin=checker

@@ -1,7 +1,7 @@
 # Preserve setup order: jar checks validate the engine first. The tla-ts
 # family reserves the output directory before selecting its checker.
 flight_jar_directory() {
-  . "$flight_root/scripts/model-engine.sh"
+  . "$flight_root/scripts/model/model-engine.sh"
   engine_jar_args "$@"
   mkdir "$engine_out"
   root=$flight_root
@@ -18,7 +18,7 @@ flight_ts_reports() {
   reports=$(cd "$1" && pwd)
   root=$flight_root
   dir=$root/tree/l4/flight-wire
-  . "$root/scripts/model-engine.sh"
+  . "$root/scripts/model/model-engine.sh"
   engine_setup tla-ts
 }
 

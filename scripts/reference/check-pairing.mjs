@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { checkPairing } from './pairing.mjs';
 
-const { errors, propertyCount, llpCount } = checkPairing(fileURLToPath(new URL('../', import.meta.url)));
+const { errors, propertyCount, llpCount } = checkPairing(fileURLToPath(new URL('../../', import.meta.url)));
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;

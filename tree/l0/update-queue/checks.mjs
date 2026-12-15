@@ -1,5 +1,5 @@
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
-import { check } from '../../../scripts/model-check.mjs';
+import { check } from '../../../scripts/model/model-check.mjs';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
 import {

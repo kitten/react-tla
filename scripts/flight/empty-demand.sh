@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/worker.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
+. "$(dirname -- "$0")/../model/model-engine.sh"
 engine_everystate
 model=$engine_root/tree/l4/flight-wire/FlightEmptyItemDemand
 reports=$(mktemp -d)

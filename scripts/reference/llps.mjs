@@ -1,5 +1,5 @@
 import { basename, join } from 'node:path';
-import { filesUnder, read } from './specs.mjs';
+import { filesUnder, read } from '../specs.mjs';
 
 export const llpRef = /@ref LLP (\d{4})(?:#([\w-]+))?/g;
 export const tlaRef = /TLA (tree\/[\w./-]+\.tla#[A-Za-z_][\w]*)/g;

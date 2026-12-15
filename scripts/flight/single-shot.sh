@@ -4,7 +4,7 @@ set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"
 test "$#" = 1
-. "$(dirname -- "$0")/../model-engine.sh"
+. "$(dirname -- "$0")/../model/model-engine.sh"
 engine_everystate
 mkdir "$1"
 dir=$engine_root/tree/l4/flight-wire

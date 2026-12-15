@@ -1,5 +1,5 @@
 import { join, relative } from 'node:path';
-import { annotation, configuredSpecs } from './specs.mjs';
+import { annotation, configuredSpecs } from '../specs.mjs';
 import { loadLLPs, propertyRefs, tlaTargets } from './llps.mjs';
 
 const invRef = /\bINV-[A-Z]+\b/g;

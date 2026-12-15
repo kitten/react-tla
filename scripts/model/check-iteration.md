@@ -46,7 +46,7 @@ or multiple jobs are marked non-default even when they run the whole section.
 
 ## Deep items
 
-`scripts/check-deep.mjs` lists the 11 models and 6 mutants that took over
+`scripts/model/check-deep.mjs` lists the 11 models and 6 mutants that took over
 60 s in the full check on tla-ts 0.0.10; `deep` in the focused script
 lists the cases that took over 150 s in the sealed sections. A stale entry in
 `check-deep.mjs` is an error. Run deep items

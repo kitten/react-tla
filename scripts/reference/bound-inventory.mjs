@@ -1,9 +1,9 @@
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadLLPs, propertyRefs } from './llps.mjs';
-import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConfig } from './specs.mjs';
+import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConfig } from '../specs.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const fromRoot = (file) => relative(root, file);
 const tree = join(root, 'tree');
 const lp = loadLLPs(root);

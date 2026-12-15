@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { withScratch } from './host-replay.mjs';
 import * as checker from '../scripts/checker.mjs';
-import * as model from '../scripts/model-check.mjs';
+import * as model from '../scripts/model/model-check.mjs';
 import { checkScheduleScript } from '../tree/l0/root-schedule/host-trace.mjs';
 import { checkCommitTrace } from '../tree/l0/commit-phase/host-trace.mjs';
 import * as context from '../tree/l0/context/checks.mjs';

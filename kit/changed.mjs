@@ -44,7 +44,7 @@ const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf 
 export function selectLeaves(paths) {
   const found = new Set();
   for (const path of paths) {
-    const sharedBuild = path === 'scripts/build.sh';
+    const sharedBuild = path === 'scripts/build.sh' || path === 'scripts/build/java-bin/java';
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }

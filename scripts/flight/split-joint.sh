@@ -2,7 +2,7 @@
 set -eu
 . "$(dirname -- "$0")/worker.sh"
 . "$flight_root/scripts/flight/model-check.sh"
-. "$(dirname -- "$0")/../model-engine.sh"
+. "$(dirname -- "$0")/../model/model-engine.sh"
 test "$#" = 1
 engine_everystate
 mkdir "$1"

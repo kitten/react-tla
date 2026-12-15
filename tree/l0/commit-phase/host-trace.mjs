@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { hostTraceAccepted, hostTraceConfig } from '../../../kit/host-replay.mjs';
-import { check } from '../../../scripts/model-check.mjs';
+import { check } from '../../../scripts/model/model-check.mjs';
 
 const assets = new URL('./', import.meta.url);
 const commitModel = readFileSync(new URL('CommitPhase.tla', assets), 'utf8');

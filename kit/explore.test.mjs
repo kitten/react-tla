@@ -93,6 +93,7 @@ test('per-change selects a changed leaf and its parent', () => {
     .toEqual(['child-reconcile', 'reconciler', 'class-components', 'core-api']);
   expect(selectLeaves(['tree/l3/fragment-refs/FragmentListeners.tla']))
     .toContain('core-api');
+  expect(selectLeaves(['scripts/build/java-bin/java'])).toEqual(selectLeaves(['scripts/build.sh']));
   expect(selectLeaves(['kit/report.mjs'])).toEqual([]);
 });
 

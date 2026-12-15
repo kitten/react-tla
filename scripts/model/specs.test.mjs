@@ -3,8 +3,8 @@ import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writ
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { checkerCommand, checkModule, checkModuleAsync } from './checker.mjs';
-import { engine, everystatePackage, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
+import { checkerCommand, checkModule, checkModuleAsync } from '../checker.mjs';
+import { engine, everystatePackage, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../specs.mjs';
 
 let root;
 const tree = () => join(root, 'tree');
@@ -126,12 +126,12 @@ test('passes the library path to everystate, tla-ts and Java TLC', () => {
     .toThrow(/sets TLA-Library/);
 });
 
-const guide = read(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
+const guide = read(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
 const install = guide.split('## Verify the installed archive\n')[1];
 
 test('loads the documented archive imports with only the two runtime dependencies', () => {
   const pkg = join(root, 'node_modules/react-tla');
-  const copy = path => cpSync(new URL('../' + path, import.meta.url), join(pkg, path));
+  const copy = path => cpSync(new URL('../../' + path, import.meta.url), join(pkg, path));
   copy('package.json');
   const manifest = JSON.parse(read(join(pkg, 'package.json')));
   expect(manifest).toMatchObject({
@@ -140,7 +140,7 @@ test('loads the documented archive imports with only the two runtime dependencie
   expect(Object.keys(manifest.dependencies).sort()).toEqual(['everystate', 'tla-ts-legacy']);
   for (const key of ['main', 'exports', 'bin']) expect(manifest).not.toHaveProperty(key);
   for (const dir of ['kit', 'harness']) {
-    expect(JSON.parse(read(new URL('../' + dir + '/package.json', import.meta.url))).private).toBe(true);
+    expect(JSON.parse(read(new URL('../../' + dir + '/package.json', import.meta.url))).private).toBe(true);
   }
   // Keep the engines below react-tla, out of the caller's search path.
   mkdirSync(join(pkg, 'node_modules'));
@@ -194,7 +194,7 @@ test('the archive comparison distinguishes omitted aliases from changed links an
 });
 
 test('resolves both checker engines from pinned runtime dependencies', () => {
-  const { dependencies } = JSON.parse(read(new URL('../package.json', import.meta.url)));
+  const { dependencies } = JSON.parse(read(new URL('../../package.json', import.meta.url)));
   expect(dependencies.everystate).toBe('0.4.7');
   expect(dependencies['tla-ts-legacy']).toBe('npm:tla-ts@0.0.10');
   expect(JSON.parse(read(join(everystatePackage, 'package.json')))).toMatchObject({ name: 'everystate', version: '0.4.7' });

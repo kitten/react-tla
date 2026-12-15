@@ -3,7 +3,7 @@ set -eu
 . "$(dirname -- "$0")/model-engine.sh"
 engine_jar_args "$@"
 set -- "$jar" "$engine_out"
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 mkdir "$2"
 cp "$root"/tree/l4/schedule-reduction/ScheduleReductionContract.* "$2/"
 cp "$root"/tree/l4/schedule-reduction/manual-configs/ScheduleReductionContract.zero.cfg "$2/"

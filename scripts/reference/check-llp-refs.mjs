@@ -1,9 +1,9 @@
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { llpRef, loadLLPs } from './llps.mjs';
-import { filesUnder, read } from './specs.mjs';
+import { filesUnder, read } from '../specs.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const docs = loadLLPs(root);
 const indexPaths = ['docs-index', 'test-index', 'source-index'];
 const citation = /`((?:Docs [\w/-]+#[\w-]+)|(?:Test [\w./-]+ "[^"\n]+")|(?:Source [\w./-]+:\d+@[0-9a-f]+))`/g;

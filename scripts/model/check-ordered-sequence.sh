@@ -3,7 +3,7 @@ set -eu
 . "$(dirname -- "$0")/model-engine.sh"
 engine_jar_args "$@"
 set -- "$jar" "$engine_out"
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 mkdir "$2"
 model=$root/tree/l4/ordered-sequence
 cp "$model"/OrderedSequence*.tla "$model"/OrderedSequence*.cfg "$2/"

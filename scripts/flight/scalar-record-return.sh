@@ -7,7 +7,7 @@ test "$#" -ge 1 && test "$#" -le 2
 root=$flight_root
 case ${2:-everystate} in
   everystate)
-    . "$root/scripts/model-engine.sh"
+    . "$root/scripts/model/model-engine.sh"
     engine_everystate
     set -- "$1" "$engine_bin" ;;
   tla-ts)
