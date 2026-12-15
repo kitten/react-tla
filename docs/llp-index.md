@@ -296,3 +296,28 @@ Follow each R-number to the [rulings](support/rulings.md).
 The [pairing review](support/rulings.md#pairing-review-rulings)
 also covers the LLP guide (P1.03) and the
 [renderer API map](support/renderer-api-coverage.md) (S26-10).
+
+### Apply a result to another project
+
+Start with the [pinned workspace and selector check](../README.md#pin-the-proofs).
+Keep the react-tla commit, lookup key and profile together when you
+record a result. On upgrade, compare the rule, bounds and evidence at
+both revisions before carrying the result forward.
+
+- **Check the scope.** For `0329#b1`, follow `FreshSelection` to the
+  [selector store’s boundary contract](../llp/0329-library-selector-store.explainer.md#boundary-contract).
+  For `0330#b1`, follow `CacheCorrespondence` to the
+  [cache router’s boundary contract](../llp/0330-library-cache-router.explainer.md#boundary-contract).
+  [LLP 0005 B2](../llp/0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition)
+  covers the obligations for composition and rewrite equivalence.
+- **Identify the run.** Match the full configuration path to the run
+  record above. For a replay, check the [build prerequisites](../llp/0001-project-setup.guide.md#build-react)
+  and the LLP’s verification section. An archived launcher may exist
+  only at the cited commit.
+- **Investigate a disagreement.** Use [LLP 0003](../llp/0003-sources-and-rulings.explainer.md#behaviour)
+  to interpret the source tag and trace the counterexample. For an
+  allowed failure, match the check ID and build to the
+  [allow-list](../conformance/allowed.json) and follow the citation to
+  the [ruling](support/rulings.md) or [decision](decisions.md).
+  [LLP 0004 B3](../llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+  explains why the failure remains visible in a successful gate.
