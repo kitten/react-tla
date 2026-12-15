@@ -341,7 +341,7 @@ separates receipt, effects and owed service.
 
 ## R-106
 
-Plan 9 round 3 coordinator, Q69. NATIVE DEFINITIONS, CONSTRUCTORS
+Plan 9 round 3, Q69. NATIVE DEFINITIONS, CONSTRUCTORS
 AND JOINT PRODUCTION. Adopt the exact finite credit and named
 obstructions in the [four producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81).
 This ruling leaves all four rows open.

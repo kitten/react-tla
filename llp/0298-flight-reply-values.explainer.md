@@ -7,7 +7,7 @@
 ## Intent and status
 
 Record one finite positive reply check for five independently authored
-data profiles. The evidence starts at react-tla coordinator `ffdb6202`.
+data profiles. The evidence starts at react-tla `ffdb6202`.
 
 ## Behaviour
 

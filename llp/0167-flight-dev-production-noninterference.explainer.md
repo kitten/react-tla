@@ -162,7 +162,7 @@ shows.
 
 ## Invariants
 
-No INV entry. The coordinator decides whether to add one.
+No INV entry. Adding one requires a separate decision.
 
 ## Model
 

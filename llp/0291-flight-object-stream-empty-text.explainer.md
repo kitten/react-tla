@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-This is bounded evidence for the direct empty TEXT dimension at coordinator
+This is bounded evidence for the direct empty TEXT dimension at
 base `2f19a1ec`. The author is an ordinary object ReadableStream with a
 record holding one fresh native one-part Blob, then an empty string, and
 optionally one nonempty string before normal close. The root has one

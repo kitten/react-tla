@@ -254,7 +254,7 @@ render lanes 2 then 256).
 
 ## R-012
 
-Lanes, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Lanes, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0011 B8, `TraceLanes.NeverAccepted`.
 
 The trace checker could infer an arbitrary entangled set from disappeared

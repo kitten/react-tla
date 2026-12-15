@@ -224,7 +224,7 @@ respectively.
 
 ### Unpatched timing-on build and replay
 
-The positive probe ran at coordinator base `ae0df445130c408a6b62631b418e2d7ca5050b1b`.
+The positive probe ran at base `ae0df445130c408a6b62631b418e2d7ca5050b1b`.
 The isolated React source was exported from commit
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, tree
 `9ff4191010e20f6195017a743780ed0fedd81215`. The source status and diff
@@ -261,7 +261,7 @@ digests were:
 | `react-server-dom-webpack-server.node.development.js` | `76a75b78af415f94900fd061c883ef5b5a144a98ba182e795a327e7007aff3d5` |
 | `react-server-dom-webpack-client.node.development.js` | `4cabcbb0121304b83b6cb71528a134b7dd115dea6804cdd170001722c3818832` |
 
-From the coordinator checkout, with lock-matched Everystate 0.4.7
+From the recorded checkout, with lock-matched Everystate 0.4.7
 available on PATH, the probe exited zero:
 
 ```sh
@@ -287,7 +287,7 @@ observes row receipt and reader settlement.
 
 ## R-101
 
-Plan 9 round 3 coordinator. ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
+Plan 9 round 3. ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
 CORRESPONDENCE. LLP 0163 supplies the conditional installation-before-
 owner argument. Checked coverage still needs each of the production
 ready prefix, B7 ready prefix, and production ready successor. At

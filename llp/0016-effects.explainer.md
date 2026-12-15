@@ -218,7 +218,7 @@ and Q45 stay as recorded.
 
 ## R-061
 
-Effects, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Effects, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0016 B2 and B6, `TraceEffects.NeverAccepted`.
 
 The generated checker discarded empty cleanup/setup lists. A planted

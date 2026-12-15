@@ -365,8 +365,8 @@ not check them.
 ## Rulings
 
 Q64 remains one counted FAIL with its
-exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65) (Phil, 2026-12-06 17:18
-GMT) puts late and prompt `pipe()` in scope as INV-WIRE schedules and
+exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65)
+puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited
 case is allow-listed, as one counted FAIL. See the
 [local draft](../conformance/react-bug-q65-draft.md). Q62 remains open

@@ -557,7 +557,7 @@ corrected match. No exception was added.
 
 ## R-158
 
-Plan 14c coordinator. REACT-BUG in React 19.3.1, corrected on refreshed
+Plan 14c. REACT-BUG in React 19.3.1, corrected on refreshed
 main. A render that applies only identity updates, and changes no state,
 now removes those updates from the current base queue before the render
 can be discarded. React 19.3.1 keeps the identity. After the interrupted

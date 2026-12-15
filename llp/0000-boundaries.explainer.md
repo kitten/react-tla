@@ -66,7 +66,7 @@ pair each behaviour rule with checked properties under @ref LLP 0002#pairing.
 
 ## R-120
 
-Plan 11, coordinator coverage ruling. Class state and lifecycle parity,
+Plan 11, coverage ruling. Class state and lifecycle parity,
 PureComponent's shallow comparison and the base class's updater behavior
 remain assigned to Plan 13 under Q21. ReactBaseClasses.js defines these
 surfaces. LLP 0023 B1–B5 check the error-boundary seam. That seam does
@@ -74,7 +74,7 @@ not establish general class parity.
 
 ## R-121
 
-Plan 11, coordinator coverage ruling under Q56. The ViewTransition
+Plan 11, coverage ruling under Q56. The ViewTransition
 component and transition type admission, gesture transitions and the
 Compiler memo-cache ABI remain assigned to Plan 14. At the pin the
 ViewTransition token reaches the reconciler via ReactClient.js,
@@ -85,7 +85,7 @@ transition contract does not establish gesture or view semantics.
 
 ## R-122
 
-Plan 11, coordinator coverage ruling under Q56. Record unmodeled runtime
+Plan 11, coverage ruling under Q56. Record unmodeled runtime
 families for the Plan 14 expansion. The relevant source groups are
 ReactChildren.js and jsx/ReactJSXElement.js for record construction and
 traversal, ReactMemo.js and ReactHooks.js for memo and event hooks,
@@ -102,7 +102,7 @@ Plan 14 owns those paths.
 
 ## R-123
 
-Plan 11, coordinator coverage ruling under Q56. Preserve the bounded
+Plan 11, coverage ruling under Q56. Preserve the bounded
 nodes listed for partly covered APIs and assign their missing behavior
 to Plan 14. The inventory states each missing facet. ReactHooks.js
 exposes more dispatcher paths than these nodes exercise, including
@@ -114,7 +114,7 @@ selected one-bit-ledger cases and leave general aggregation open. These are corr
 
 ## R-124
 
-Plan 11, coordinator coverage ruling. Version and private internals
+Plan 11, coverage ruling. Version and private internals
 are recorded as build surface entries with no library behavioral
 contract. Profiler, act, captureOwnerStack and useDebugValue behavior
 remain in the Plan 14 API sweep under Q56. DevTools integration is
@@ -124,7 +124,7 @@ ReactOwnerStack.js, ReactHooks.js and ReactVersion.js.
 
 ## R-125
 
-Plan 11, coordinator coverage ruling. The Flow exports of the literal
+Plan 11, coverage ruling. The Flow exports of the literal
 index are compile-time aliases and are erased from the checked
 JavaScript entry points. Record them separately from runtime behavior.
 Static type checking and Flow alias consistency remain for the
@@ -132,7 +132,7 @@ Plan 14 full surface audit under Q56.
 
 ## R-126
 
-Plan 11, coordinator Q55 coverage ruling. The DOM event map references
+Plan 11, Q55 coverage ruling. The DOM event map references
 LLPs 0306–0310 and R-115–R-119. The Fabric event map references LLPs
 0304–0305 and R-113–R-114. These are the existing checked profiles.
 Broader plugin families, root topologies, blockers, platform listeners
@@ -141,7 +141,7 @@ Plan 14 full surface audit. This map makes no new cutoff claim.
 
 ## R-148
 
-Plan 14b coordinator. Uncovered static-tool and compatibility surfaces
+Plan 14b. Uncovered static-tool and compatibility surfaces
 under Q56. The compiler workspace package manifests separate the plugin,
 diagnostics adapter, runtime compatibility package, healthcheck CLI,
 editor integration, tool server, and fixture and development utilities.
@@ -154,7 +154,7 @@ The package coverage rows record the exact affected entries.
 
 ## R-149
 
-Plan 14b coordinator. Uncovered test and inspection helpers under Q56.
+Plan 14b. Uncovered test and inspection helpers under Q56.
 The pinned `JestReact.js` checks pending scheduler yields before matching
 the renderer's visible result. `ReactSuspenseTestUtils.js` swaps a dispatcher
 and retries on a thenable. The noop and test renderer implementation files
@@ -165,7 +165,7 @@ or mocked event behavior in the package coverage rows.
 
 ## R-150
 
-Plan 14b coordinator. Uncovered alternate hosts and platform adapters
+Plan 14b. Uncovered alternate hosts and platform adapters
 under Q56. The pinned ART host config issues vector drawing operations
 covered by its own tests. The markup server links Flight decode to Fizz
 and has explicit HTML-only rejection paths. The Facebook DOM server
@@ -178,7 +178,7 @@ under Q17 and bundler resolution remains excluded under Q18/Q73.
 
 ## R-151
 
-Plan 14b coordinator. Uncovered element inspection, refresh and resource
+Plan 14b. Uncovered element inspection, refresh and resource
 cache behavior under Q56. At the pin, `ReactIs.js` branches separately
 on an outer element or portal brand, a reserved symbol type, and wrapper
 type markers. The package tests cover these branches. LLP 0326 checks the
@@ -192,7 +192,7 @@ Suspense or server cache profiles.
 
 ## R-152
 
-Plan 14b coordinator. Uncovered selector and compatibility shim behavior
+Plan 14b. Uncovered selector and compatibility shim behavior
 under Q56. At the pin, `useSubscription.js` calls the shim with the provided
 subscription pair. The fallback client uses its own effect checks and the
 fallback server reads a snapshot directly. The selector package tracks the
@@ -204,7 +204,7 @@ The fallback and selector branches remain uncovered.
 
 ## R-154
 
-Plan 14b coordinator. Residual core runtime coverage at the pin under
+Plan 14b. Residual core runtime coverage at the pin under
 Q56. The [API table](../tree/l5/api-coverage/react-api-coverage.md) distinguishes the checked
 projections from the uncovered facets. `ReactCacheClient.js` and
 `ReactCacheServer.js` select different dispatch behavior. The request
@@ -222,7 +222,7 @@ inspection stays under Q57.
 
 ## R-155
 
-Plan 14b coordinator, model and inventory corrections. The initial
+Plan 14b, model and inventory corrections. The initial
 element model accepted the scalar projection of the static JSX call.
 The replay now supplies the original element brand and observes the
 array shape in TLA. Development and production on the pin and release

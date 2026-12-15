@@ -248,7 +248,7 @@ that match the script are outside the named `MaxCommits` bound.
 
 ## R-051
 
-Commit phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Commit phase, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0015 B7, `HostCommit.NeverAccepted`.
 
 Empty input and the single observation `prepare` both passed the host

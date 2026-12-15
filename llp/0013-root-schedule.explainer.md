@@ -884,7 +884,7 @@ supersedes that explanation of the trigger.
 
 ## R-033
 
-Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0013 B7, `RootScheduleContract` and `HostSchedule`.
 
 The forward rule required an installed gesture task and a pure sync
@@ -913,7 +913,7 @@ microtask.
 
 ## R-034
 
-Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0013 B7 and `HostSchedule`.
 
 On pinned development and production, a gesture on r1 and a default
@@ -936,7 +936,7 @@ entry on 19.3.1. Q49 grades both channels through `RootScheduleContract` with
 
 ## R-035
 
-Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rule and check are LLP 0013 B2 and `HostSchedule.NeverAccepted`.
 
 On the pin and 19.3.1 in development and production, default or
@@ -955,7 +955,7 @@ fails the same-root replay.
 
 ## R-036
 
-Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 On the experimental pin in development and production, queue a
@@ -975,7 +975,7 @@ prioritizes the gesture over ordinary work fails the replay.
 
 ## R-037
 
-Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0013 B2 and B7 and `HostSchedule.NeverAccepted`.
 
 On the experimental pin, development and production with both hosts,
@@ -997,7 +997,7 @@ bypasses the scheduler's suspended-commit guard leaves a task and fails
 
 ## R-038
 
-Root schedule, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 On the experimental pin, development and production with both hosts, queue
@@ -1016,7 +1016,7 @@ that suppresses this restart fails
 ## R-039
 
 Root schedule, 2026-12-03. REACT-BUG on the experimental pin only. Ruled
-under Q4 by the Plan 3 coordinator. This affects LLP 0013 B7 and the
+under Q4 in Plan 3. This affects LLP 0013 B7 and the
 `HostSchedule.NeverAccepted` check. The expected suspension boundary is
 COMMENTED. The scheduler replay and callback observations are OBSERVED.
 
@@ -1122,7 +1122,7 @@ tracked task. The forward contract models the observed behavior. A
 
 ## R-040
 
-Root schedule, 2026-12-03. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-03. MODEL-ERROR. Plan 3 ruling.
 This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
 
 The former model treated a null root callback as proof that there was
@@ -1151,7 +1151,7 @@ consume one callback per detached turn.
 
 ## R-043
 
-Root schedule, 2026-12-03. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Root schedule, 2026-12-03. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0013 B3 and B8,
 `RootScheduleContract.RenderedGestureLeavesNoTask` and
 `HostSchedule.NeverAccepted`. All observations are from a temporary

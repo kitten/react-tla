@@ -309,7 +309,7 @@ accepts scheduling from inside it.
 
 ## R-023
 
-Scheduler, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Scheduler, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0012 B8, `SchedulerGeneratedCases.ExpiryOverridesYield`.
 
 Generated main logs were compared with themselves. Before the correction,

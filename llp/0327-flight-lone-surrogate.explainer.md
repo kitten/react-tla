@@ -88,7 +88,7 @@ short lone unit, paired surrogate and ASCII inputs are route controls.
 
 ## R-157
 
-Plan 14c coordinator. REACT-BUG in React 19.3.1, corrected on refreshed
+Plan 14c. REACT-BUG in React 19.3.1, corrected on refreshed
 main. Encoding a nested string of 1,024 ASCII units followed by
 `U+D800` through a raw text row changes the last unit to `U+FFFD`.
 Public Node Flight reproduces this in development and production.

@@ -279,7 +279,7 @@ leave the host leaf unbegun.
 
 ## R-041
 
-Render phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Render phase, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0014 B8, `HostRender.NeverAccepted`.
 
 For `yield / complete` on the pin, development and production, component
@@ -291,7 +291,7 @@ continued walk from an observed restart. See LLP 0014.
 
 ## R-042
 
-Render phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Render phase, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
 Affected rules and checks are LLP 0014 B3 and B8, and `HostRender.NeverAccepted`.
 
 On pinned React and React 19.3.1, development and production, three

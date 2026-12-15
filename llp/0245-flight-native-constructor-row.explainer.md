@@ -8,7 +8,7 @@
 ## Intent and status
 
 The ordinary successful Blob/FormData producer row stays open. This evidence
-rechecks the earlier LLP 0245 assessment at `c8e7d60` on coordinator base
+rechecks the earlier LLP 0245 assessment at `c8e7d60` on base
 `9a084a7`. [LLP 0098 B4–B5](0098-flight-wire-constructors.explainer.md#b4-successful-reads-publish-parts-before-the-blob-input-model)
 provide the existing finite producer and client slice.
 
@@ -156,7 +156,7 @@ EOF coverage concerns clean complete delivery.
 
 ## R-096
 
-Plan 9 round 3 coordinator, Q4 and R-094. REACT-BUG for the exact
+Plan 9 round 3, Q4 and R-094. REACT-BUG for the exact
 ordinary Blob/FormData completed pair in [LLP 0245](0245-flight-native-constructor-row.explainer.md).
 The pinned webpack Node production word is 243 bytes with SHA-256
 `8a392bf3b0add8abe3495008a00998db4673de4d855916f72cd37e660bfbc62a`.
@@ -171,7 +171,7 @@ that pair and its audited schedules.
 
 ## R-097
 
-Plan 9 round 3 coordinator, Q4 and Q54. UNDOCUMENTED authored File
+Plan 9 round 3, Q4 and Q54. UNDOCUMENTED authored File
 metadata loss and receive-time generation in the ordinary constructor
 path. The type and ordered bytes ride the wire. In the audited Node
 fixtures the FormData reader supplies name `blob` and a

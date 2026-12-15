@@ -17,8 +17,8 @@ The pnpm store and cache live under the ignored `.react/` directory.
 Use Vitest for tests. If lint is needed, use oxlint and oxfmt.
 
 Make small local commits.
-[Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work-in-the-private-repository)
-permits pushing completed work in this private repository.
+[Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
+permits pushing completed work on the project’s private remote.
 Never open or update a pull request, merge, publish, tag, deploy, bump versions,
 file upstream, or handle secrets. Keep credentials and machine-local paths out
 of tracked files. Keep side effects in this workspace, the React checkout or

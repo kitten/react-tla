@@ -136,7 +136,7 @@ observations.
 
 ## R-001
 
-Phil Pluckthun, 2026-12-01, Q6: UNDOCUMENTED React behaviour. A silent
+Q6: UNDOCUMENTED React behaviour. A silent
 mid-render external store write caused a torn commit on the published spike
 build. The [silent replay](../conformance/external-store-r001/trace-uses-silent.ndjson) and
 [notifying replay](../conformance/external-store-r001/trace-uses.ndjson) show the difference.
