@@ -1760,3 +1760,5 @@ settlements, consumed bytes and capability observations retained.
 Demand may change the fulfilled offset at E. The archived local
 error and interrupted EOF checks do not establish this concrete
 same-program comparison. LLP 0257's successful bound stands.
+
+See the [producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81), the [Plan 12 review](0090-flight.explainer.md#plan-12-review-of-earlier-rulings) and the [Plan 14b recheck](0090-flight.explainer.md#plan-14b-review-of-flight-checked-bounds).

@@ -166,7 +166,7 @@ states for each exhausted profile. This evidence concerns the configured
 messages, words, actions, fairness, value alphabets and dependent
 assumptions. It establishes no wider Flight grammar, alternate
 producer-to-client correspondence, or Q62 pass. The Plan 12
-[ruling review](../docs/support/plan-12-ruling-review.md) keeps the temporary R-103–R-107
+[ruling review](0090-flight.explainer.md#plan-12-review-of-earlier-rulings) keeps the temporary R-103–R-107
 obstructions and distinguishes Row 70's unintegrated archive from
 checks in the landed tree. R-108–R-110 retain their specific profiles.
 The [bound audit](../docs/support/plan-12-bound-audit.md) gives the separate Q60 argument

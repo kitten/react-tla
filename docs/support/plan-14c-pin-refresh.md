@@ -17,7 +17,7 @@ Q1a requires an isolated pin change with a report diff. The build scripts
 consume `react.sha` and stamp each built surface. The API coverage,
 package inventory, and [bound table](plan-12-bound-table.tsv) provide the
 comparison baseline. Historical source anchors name the revision at which
-their observations were made. The [Flight review](plan-14b-flight-review.md)
+their observations were made. The [Flight review](../../llp/0090-flight.explainer.md#plan-14b-review-of-flight-checked-bounds)
 retains Row 70 for Q70 end review.
 
 The refresh selects the `facebook/react` main ref returned on December 12,

@@ -24,7 +24,7 @@ a runtime trace and a cutoff argument as distinct evidence.
   profiles reached the single-worker time cap.
 - The historical Q68 corpus sweep is in react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`. Its
   scope limits are recorded in the paired LLPs and rulings.
-- [Ruling review](plan-12-ruling-review.md) preserves the boundaries on
+- [Ruling review](../../llp/0090-flight.explainer.md#plan-12-review-of-earlier-rulings) preserves the boundaries on
   the earlier evidence, including the distinction between checked
   profiles, historical results and Plan 11 coverage dispositions.
 - The [inventory script](../../scripts/bound-inventory.mjs) prints

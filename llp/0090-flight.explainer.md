@@ -55,7 +55,7 @@ completion, and all other identity comparisons still apply. Q54 expects a generi
 Error for Error data in production and retains development content subject
 to separately documented diagnostic transformations. Q54 also permits
 plain records to lose own enumerable string-keyed fields set to
-`undefined`, not array positions. The [production Date qualification](../docs/support/flight-date-roundtrip.md)
+`undefined`, not array positions. The [production Date qualification](0133-flight-date-symbol.explainer.md#authored-date-round-trip-historical-r-092)
 applies only to round-trip identity. Arrival-order equality is unchanged.
 Server output alone establishes neither claim. LLP 0093 defines the checked
 slice and the remaining general obligation. This overview rule is prose-only.
@@ -237,7 +237,7 @@ Q62 remains unmet.
 ## R-153
 
 Plan 14b coordinator. Final Q69 disposition of the finite profiles in
-R-103–R-107. The [Flight recheck](../docs/support/plan-14b-flight-review.md) names each
+R-103–R-107. The [Flight recheck](0090-flight.explainer.md#plan-14b-review-of-flight-checked-bounds) names each
 landed profile, its premise and the separate correspondence left for end
 review. No claimed cutoff extends those profiles. R-104 Row 70 stays open
 under R-100. The pinned public Node reader can transfer a buffer that
@@ -260,3 +260,115 @@ The R-093 collector checks both orders for both collection kinds and
 three cuts per order. It returns the same split/preserved observations
 at the refreshed pin. The existing production main allowances remain
 exact and keep their original governing decisions.
+
+## Plan 12 review of earlier rulings
+
+The baseline is `59ea39d2059772037b3c490b3513999f51d6443e`. The
+[bound audit](../docs/support/plan-12-bound-audit.md) describes the new search evidence.
+The [original rulings](0090-flight.explainer.md#r-103) retain their evidence and limits.
+A model run checks the declared profile. Runtime correspondence requires
+the designated author, delivery path and complete observation.
+
+### Temporary Q70 dispositions
+
+| Ruling | Revisited evidence | Disposition |
+| --- | --- | --- |
+| R-103 | Reviewed rows 59, 61, 64, 73 and 74 against LLPs 0283, 0282, 0273, 0290 and 0262 and the [deferred-writer profile](../docs/support/flight-deferred-successor-bound.md). The existing reservation model begins with a same-array certificate. The writer proof obligation still needs a cyclic wait. The outcome and partial-slot models start at abstract lifecycle inputs. The transport envelope supplies abstract observations independently of the pinned ordinary program. | Retain finite profile credit for conditional reservation, acyclic transfer, slot outcomes and the transport projections. The public-author certificate, cyclic writer route, chunk admission, retained Node prelude and joint mixed-program comparisons stay open for Plan 14. |
+| R-104 | Reviewed rows 65, 66, 69 and 70. The object-stream checks cover fixed empty-text/view, queued error and post-close cancel programs. The native byte schedules cover the designated default and admitted BYOB reads, with narrower terminal evidence. Row 70 has two captured words and a 105-order abstract paired drain with an exclusive-storage premise. | Retain each narrow bound. Direct-view header cuts, full terminal repetitions, fulfilled-byte error offsets and the paired public delivery correspondence remain open. |
+| R-105 | Reviewed rows 67 and 68 plus framing, callback, completion and renderer cells. The positive relay and error runs are separate. A finite FIFO partition or callback model cannot certify the producer that creates the word or the timing of native jobs. The Q64 and Q65 paired React traces retain their differing completed outcomes. | Keep the bounded successful, archived rejecting and separate abstract service profiles. LLP 0250 indexes those fixtures and provides no independent bound. Retain both enrolled failures, and keep final-empty dispatch, wider writer/service correspondence and the original rejecting renderer bridge open. |
+| R-106 | Reviewed rows 52, 54, 55 and 81 against the [four producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81). The checked registered-home runs fix the admitted constructor or owner roles. R-093 and R-096 retain their exact enrolled failures. | Keep the stated finite profiles. Fresh owner registration, unregistered constructor admission, shared slot agreement, authored metadata and joint rejecting publication remain separate obligations. |
+| R-107 | Reviewed the pinned ordinary reply, release multipart, multi-build reply values, three-slot invocation and two-form checks against LLPs 0294–0298. The 1,183-state invocation profile has five named faults, including the previously omitted settlement fault. The data-only result replay begins with a selected callable and the form-state model receives a trusted resolved action. | Retain those exact finite profiles. Public Node action selection through pre-hydration submission and destination render remains open under Q18. |
+
+#### R-104 Row 70
+
+[LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
+records an archived Everystate 0.4.7 check with 243,750 distinct states,
+ten controls and six witnesses. The two captured 156-byte words and the
+105 abstract orders use one fixed author, successful service, two fixed
+windows and two ordered object effects. The model erases native
+allocation and default-read segmentation. Three writer positions
+times 35 merges gives the order count within that grammar. A larger
+grammar or a delivery path that can detach a retained backing store
+can change the verdict. The finite enumeration therefore supplies no
+Q60 cutoff. The archived module names six properties at
+`fa03a8e249271bb8256c00141fed70f5611c3215`, which is outside landed
+ancestry. The landed corpus holds the historical report and prose
+premises. It has no executable Row 70 checker.
+
+[R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) records the stopped runtime verification.
+The current tree supplies no admitted public delivery path enforcing the
+isolation premise and no completed same-program native drain of both
+streams on such a path. The older isolated positive replays support the
+two captured words only. Retain the temporary Q70 disposition and its
+runtime obstruction for end review.
+
+### Remaining earlier rulings
+
+| Ruling | Audit reference and scope |
+| --- | --- |
+| R-108 | Twelve named observation, hint, rejecting-controller and scalar-return configurations. The standalone liveness credit is restricted to the specific successful and failing profiles in LLP 0152 B14. The broader scalar-return induction and liveness remain open. |
+| R-109 | Configured hint flush and re-split, scalar and record return, publication block and surplus-induction profiles. The generator-gap configuration belongs to the separate script profiles. The record/text alternates change the return kind. These checks give no arbitrary-length publication or caller cutoff. |
+| R-110 | Two configured entry-transport profiles, including alternate generator gap and accepting service. The separately checked pressure-handoff witness establishes reachability within its profile. Archived layout and transport proof output supplies no Q69 coverage. |
+| R-111 | Fabric surface primary, alternate and zero-budget caller. Ordered application and single-surface premises remain. The two-child native trace does not establish coalesced or out-of-order offer correspondence. |
+| R-112 | Fabric scalar key primary, alternate and zero-budget caller. Pin trace distinguishes an unpublished reset from the subsequent non-empty patch that omits the key. Concurrent multi-key and detached-target paths remain open. |
+| R-113 | Fabric fixed and legacy priority profiles and the two-request lane caller. The runtime trace covers targeted events and actual React request lanes. Arbitrary listener routes and event queue composition remain open. |
+| R-114 | Fabric unique queue primary, alternate and zero-budget caller. Pending arrivals during batch drain are model coverage. Longer queues and overlapping beats remain open. |
+| R-115 | DOM listener primary, alternate and zero-budget caller. The 21-registration trace is restricted to the witnessed container, portal, owner-document and scroll cases. |
+| R-116 | DOM extraction primary and alternate. The seven deliveries cover the listed click, focus, scroll and input/change cases. Arbitrary plugin and host histories remain open. |
+| R-117 | DOM dispatch primary, alternate and zero-budget portal caller. The observed routes and first-handler stops do not cover arbitrary trees or nested dispatch. |
+| R-118 | DOM admission primary, alternate and zero-budget caller. The schedule inputs separate explicit flush opportunities from priority selection for one root. Cross-root concurrent scheduling remains open. |
+| R-119 | DOM hydration handoff primary, alternate and zero-budget caller. The four traces cover the stated mouse slot and click paths with one retained boundary. Additional blockers and replacement markup remain open. |
+| R-120 | Plan 11 class coverage disposition. LLP 0023 B1–B5 supply the modeled boundary seam. Class parity remains Plan 13. |
+| R-121 | Plan 11 Plan 14 disposition for view transitions, gestures and Compiler runtime. |
+| R-122 | Plan 11 Plan 14 disposition for unmodeled runtime families, including Fragment. |
+| R-123 | Plan 11 partial API coverage disposition. The linked LLP rules provide existing finite profiles, and the uncovered dispatcher, lifecycle and other API facets remain Plan 14 work. |
+| R-124 | Plan 11 metadata and diagnostics disposition. Plan 14 owns API behavior under Q56 and Plan 15 owns the Q57 DevTools integration. |
+| R-125 | Plan 11 Flow declaration disposition. The static shapes are tracked outside runtime Q69 coverage. |
+| R-126 | Plan 11 Q55 map to the existing Fabric and DOM profiles of R-113–R-119. Broader paths remain Plan 14 work. |
+
+R-108–R-119 identify checked profiles. R-120–R-126 identify coverage
+dispositions. Their numbers provide no additional search or bound credit.
+
+## Plan 14b review of Flight checked bounds
+
+The [Plan 12 review](0090-flight.explainer.md#plan-12-review-of-earlier-rulings) supplies the earlier
+temporary dispositions. This recheck compared the landed configurations,
+finite search records, adapter boundary and pinned decoder implementation.
+State counts below are distinct Everystate 0.4.7 states from the checked
+[ledger](../docs/support/plan-12-bound-evidence.ndjson). Each finite search earns final Q69
+credit within its stated premises. Plan 14b reran 18 of the named profiles
+and their 128 targeted mutants. All profile counts matched and each mutant
+failed at its designated property. The remaining correspondence items are
+listed for Q4 end review.
+
+| Ruling | Final checked scope | End-review items |
+| --- | --- | --- |
+| R-103 | Row 59 starts from a supplied reservation (3,962 states). Row 61 checks acyclic writer transfer (48 and 25 states). Rows 64 and 73 check abstract outcomes and lifecycle inputs (3,330 and 240). Row 74 checks ordinary and envelope transports separately (36, 1,134 and 144,896). | Public-author reachability, a cyclic writer route, producer chunk admission, the Node prelude and a joint mixed-program observation. |
+| R-104 | Rows 65 and 66 retain the fixed empty-text, empty-view and error programs (990, 221 and 35). Row 69 retains the successful LLP 0257 default and admitted BYOB profiles. | Direct-view header cuts, repeated terminal reads and fulfilled-byte error offsets remain under R-101/R-102. Row 70 remains blocked under R-100 and earns no positive model or public correspondence credit. |
+| R-105 | Successful relay, separate conceptual dispatch and service, and archived rejecting profiles. The landed framing and two callback models contribute 100, 43,614 and 64,140 states. | Final-empty dispatch and agreement with wider producer/writer/service histories and rejecting renderer bridge. Q64/Q65 remain enrolled failures. |
+| R-106 | The finite registered-home profiles in the [producer review](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81) stand. Binary owner, metadata and joint production searches reach 10,519, 4 and 721,345 states. | Fresh-owner registration, unregistered constructors, shared-slot agreement, metadata from the authors and jointly rejecting publication. R-093/R-096 remain enrolled failures and R-097 retains observation-only status. |
+| R-107 | Ordinary reply (20), multipart (4), value-domain reply (21), invocation (1,183), and form program (3,600). The form model begins with a resolved action. | End-to-end public pre-hydration selection and destination rendering for a real submission. Binding-specific manifest resolution remains excluded under Q18/Q73. |
+
+### R-104 Row 70 (Plan 14b)
+
+The public Node path sends each `data` chunk to `processBinaryChunk`
+(`packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:79–84`).
+At the pin, `ReactFlightClient.js:6287–6335` passes a view for a byte
+payload ending at the chunk boundary or a partial payload continuing into
+the next chunk. Enqueue can detach its backing buffer. The same file at
+5484–5511 can retain an incoming buffer for aligned typed-array payloads
+and at 5877–5886 can retain the original unsigned-byte chunk. A prior live
+view of that allocation therefore invalidates the exclusive-storage premise.
+The same-process copy path at 6167–6169 does not supply a public Node
+contract. Neither the general Node wrapper nor the admitted runtime harness
+guarantees frame-aligned delivery of fresh allocations.
+
+The landed [LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
+records two 156-byte producer words, 105 abstract orders and a historical
+243,750-state search. That search erased buffer ownership and individual
+default-read segmentation, and its executable profile is outside landed
+ancestry. Historical isolated replays cover the captured words. The missing
+evidence is an admitted public path enforcing isolation at the parser
+callback and a paired trace of both complete default drains on that path.
+Retain the obstruction at end review per Q70. The checked schedules for
+the other R-104 rows earn their own finite credit.

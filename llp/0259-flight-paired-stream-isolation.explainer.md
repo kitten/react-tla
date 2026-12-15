@@ -188,3 +188,5 @@ Closure still needs an admitted public delivery path that enforces
 the isolation premise and a completed trace of both actual default
 reader drains under the same designated consumer program. Row 70 is
 open with this obstruction for Phil's end review.
+
+Compare [Plan 12 Row 70](0090-flight.explainer.md#r-104-row-70) and [Plan 14b Row 70](0090-flight.explainer.md#r-104-row-70-plan-14b) with [R-153](0090-flight.explainer.md#r-153).

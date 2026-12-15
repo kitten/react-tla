@@ -311,6 +311,10 @@ owning LLP. The historical reference to the former ledger in Decisions
 refers to these records. See [LLP 0002](0002-using-llp-in-react-tla.guide.md#pairing-review-rulings)
 for the separate pairing dispositions.
 
+[R-092 in LLP 0093](0093-flight-wire.explainer.md#r-092) is the Map bug.
+The [historical R-092 in LLP 0133](0133-flight-date-symbol.explainer.md#authored-date-round-trip-historical-r-092)
+qualifies only the authored Date round trip.
+
 ## Plan 17 end-of-run rulings digest
 
 Ready for Phil’s Q4 review. The review baseline is react-tla
@@ -354,7 +358,7 @@ See the [ledger sign-off](0003-sources-and-rulings.explainer.md#phils-q4-review-
   allocation. The missing evidence is a supported public delivery path
   with exclusive storage and both completed default drains of the same
   reader program. Phil accepted the boundary for Q70 end review. See the
-  [Plan 14b Row 70 review](../docs/support/plan-14b-flight-review.md#r-104-row-70) and
+  [Plan 14b Row 70 review](0090-flight.explainer.md#r-104-row-70-plan-14b) and
   [LLP 0259](0259-flight-paired-stream-isolation.explainer.md).
 - **Broader checks.** The baseline reproduced five root-scheduling
   failures, a StrictMode injection failure and two queue mutant survivors.
