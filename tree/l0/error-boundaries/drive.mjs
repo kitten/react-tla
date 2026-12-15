@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 const scenarios = {
   'nearest-and-reset': ['mount', 'increment', 'fail', 'repair-input', 'replace-key'],
   'fallback-throws': ['mount', 'fail'],

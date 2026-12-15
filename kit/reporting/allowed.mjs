@@ -2,7 +2,7 @@ import { permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { alphabet, wordKey } from '../replay/explore.mjs';
-import { transitionPositions } from '../../harness/transition-counter.mjs';
+import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
 import {
   isCollectionAliasId, matchesCollectionAliasFailure,
   latePipeOwedItemId, matchesLatePipeOwedItemFailure, matchesRejectingRepeatableFailure, rejectingRepeatableId,

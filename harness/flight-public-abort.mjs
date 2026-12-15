@@ -1,6 +1,6 @@
 // @ref LLP 0108#b5
 import assert from 'node:assert/strict';
-import { holdProducerEnd } from './flight-wire-producer.mjs';
+import { holdProducerEnd } from './flight/flight-wire-producer.mjs';
 import {
   assertFlightStamps,
   flightNodePairHashes,

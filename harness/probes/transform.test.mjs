@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { instrument } from './probes/transform.mjs';
+import { instrument } from './transform.mjs';
 
 const source = [
   'function markUpdateLaneFromFiberToRoot(fiber, update, lane) {}',

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { pool } from '../../scripts/check-report.mjs';
 import { evaluateGate } from './allowed.mjs';
 import { selectLeaves } from './changed.mjs';
-import { release } from '../../harness/load-react.mjs';
+import { release } from '../../harness/adapter/load-react.mjs';
 import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
 import { run, runWorker } from '../replay/run.mjs';
@@ -102,7 +102,7 @@ export async function report(args, { fullDefault = false, changed } = {}) {
     throw new Error('--write-reports requires both sources, modes and hosts');
   }
   if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
-  await import('../../harness/generate-trace-types.mjs');
+  await import('../../harness/trace/generate-trace-types.mjs');
   const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();
   const reports = sources.flatMap((source) => modes.map((mode) => ({
     build: source === 'main' ? {

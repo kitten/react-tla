@@ -1,7 +1,7 @@
 import { renameSync, unlinkSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { release } from '../../harness/load-react.mjs';
+import { release } from '../../harness/adapter/load-react.mjs';
 
 const directory = new URL('../../conformance/reports/', import.meta.url);
 

@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { loadReact } from '../../../harness/load-react.mjs';
-import { makeHost } from '../../../harness/host.mjs';
+import { loadReact } from '../../../harness/adapter/load-react.mjs';
+import { makeHost } from '../../../harness/adapter/host.mjs';
 
 const mode = process.argv[2];
 const hostMode = process.argv[3];

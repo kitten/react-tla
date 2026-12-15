@@ -8,15 +8,15 @@ import {
   flightFileHash,
   readFlightPin,
   uniqueFlightBundle,
-} from '../scripts/flight/shared/node-artifacts.mjs';
+} from '../../scripts/flight/shared/node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['release', 'pin'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../../', import.meta.url);
 const pin = readFlightPin();
-const release = createRequire(import.meta.url);
+const release = createRequire(new URL('../package.json', import.meta.url));
 const load = target === 'pin'
   ? createRequire(new URL('.react/source/build/node_modules/', root))
   : release;

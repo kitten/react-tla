@@ -2,3 +2,4 @@ node_modules/
 /.react/
 /.t3/
 /harness/generated/
+/harness/trace/generated/

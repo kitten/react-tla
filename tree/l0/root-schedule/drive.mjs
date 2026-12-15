@@ -1,8 +1,8 @@
-import { fixtureDriver, flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
+import { fixtureDriver, flushWithMicrotasks, withUpdatePriority } from '../../../harness/adapter/drive.mjs';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadReact } from '../../../harness/load-react.mjs';
+import { loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
 import { onGestureHost } from './host-trace.mjs';
 import { neighbourhoodFixtures } from './neighbourhood.mjs';

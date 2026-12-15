@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
-import { capturePhases, phaseStream } from './flight-wire-producer.mjs';
+import { capturePhases, phaseStream } from './flight/flight-wire-producer.mjs';
 import {
   harnessFlightRequire,
   loadHarnessReact,

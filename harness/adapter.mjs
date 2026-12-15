@@ -6,8 +6,8 @@ import { makeSuspenseTransitionsFixture } from '../tree/l1/suspense-transitions/
 import { makeEffectsRefsFixture } from '../tree/l1/effects-refs/drive.mjs';
 import { createInterface } from 'node:readline';
 import { flushEventLogger } from '2g';
-import { loadReact } from './load-react.mjs';
-import { makeHost } from './host.mjs';
+import { loadReact } from './adapter/load-react.mjs';
+import { makeHost } from './adapter/host.mjs';
 import { fixtures, makeQueueFixture } from '../tree/l0/update-queue/drive.mjs';
 import { makeLaneFixture } from '../tree/l0/lanes/drive.mjs';
 import { makeScheduleFixture } from '../tree/l0/root-schedule/drive.mjs';
@@ -22,10 +22,10 @@ import { makeErrorBoundariesFixture } from '../tree/l0/error-boundaries/drive.mj
 import { makeActivityFixture } from '../tree/l0/activity/drive.mjs';
 import { makeExternalStoreFixture } from '../tree/l0/external-store/drive.mjs';
 import { makeRefsFixture } from '../tree/l0/refs/drive.mjs';
-import { makeTransitionCounter, transitionPositions } from './transition-counter.mjs';
+import { makeTransitionCounter, transitionPositions } from './adapter/transition-counter.mjs';
 import { makeCycleFixture } from '../tree/l1/render-commit/drive.mjs';
 import { makeConcurrentFixture } from '../tree/l1/concurrent-updates/drive.mjs';
-import { observe } from './observation.mjs';
+import { observe } from './adapter/observation.mjs';
 
 const [source, mode, hostMode] = process.argv.slice(2);
 if (!['main', 'release'].includes(source) ||

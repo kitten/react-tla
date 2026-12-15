@@ -5,11 +5,11 @@ import { finished } from 'node:stream/promises';
 import { setImmediate, setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { checkOrderedObjectStream } from './flight-wire-ordered.mjs';
-import { checkProducerPlacement } from './flight-wire-producer.mjs';
-import { checkBranchingRows, checkCyclicRows } from './flight-wire-cycle.mjs';
-import { checkDeferredPath, checkMulticycleRows } from './flight-wire-multicycle.mjs';
-import { checkWireScope } from './flight-wire-scope.mjs';
+import { checkOrderedObjectStream } from './flight/flight-wire-ordered.mjs';
+import { checkProducerPlacement } from './flight/flight-wire-producer.mjs';
+import { checkBranchingRows, checkCyclicRows } from './flight/flight-wire-cycle.mjs';
+import { checkDeferredPath, checkMulticycleRows } from './flight/flight-wire-multicycle.mjs';
+import { checkWireScope } from './flight/flight-wire-scope.mjs';
 import {
   checkHarnessVersions,
   compileFlightNodeServer,

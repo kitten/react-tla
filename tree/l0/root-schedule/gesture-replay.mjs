@@ -1,7 +1,7 @@
-import { withUpdatePriority } from '../../../harness/drive.mjs';
+import { withUpdatePriority } from '../../../harness/adapter/drive.mjs';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadReact } from '../../../harness/load-react.mjs';
+import { loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeGestureHost } from './gesture-host.mjs';
 
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';

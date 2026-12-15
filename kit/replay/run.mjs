@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { driveFixture } from '../../harness/drive.mjs';
+import { driveFixture } from '../../harness/adapter/drive.mjs';
 import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../../harness/adapter.mjs', import.meta.url));

@@ -1,4 +1,4 @@
-import { makeHost } from '../../../harness/host.mjs';
+import { makeHost } from '../../../harness/adapter/host.mjs';
 
 // Gesture host for the pinned experimental build. startViewTransition is
 // absent: defining it sends ordinary commits down the view-transition path.

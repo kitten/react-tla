@@ -1,4 +1,4 @@
-import { fixtureDriver, flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { fixtureDriver, flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 
 export const { fixtures, drive } = fixtureDriver(import.meta.url, { drain: false });
 

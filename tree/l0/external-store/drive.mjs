@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 export const fixtures = [
   { id: 'subscription-lifecycle', steps: ['mount', 'notify', 'bump', 'replace', 'bump', 'unmount', 'bump'] },
   { id: 'notification-between-readers', steps: ['mount', 'slice', 'bump', 'flush'] },

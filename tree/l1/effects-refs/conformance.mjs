@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { check } from '../../../scripts/model/model-check.mjs';
-import { release } from '../../../harness/load-react.mjs';
+import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
 import { fixtures } from './drive.mjs';
 

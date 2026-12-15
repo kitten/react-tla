@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const cwd = fileURLToPath(new URL('.', import.meta.url));
-const schema = JSON.parse(execFileSync('pnpm', ['exec', '2g', 'typegen', '--format', 'json'], {
+const cwd = fileURLToPath(new URL('..', import.meta.url));
+const schema = JSON.parse(execFileSync('pnpm', ['exec', '2g', 'typegen', '--project', 'trace/tsconfig.json', '--format', 'json'], {
   cwd,
   encoding: 'utf8',
 }));

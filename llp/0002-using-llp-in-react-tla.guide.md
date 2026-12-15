@@ -409,10 +409,10 @@ A null position skips seeking. Positions 0–9 select the transition counter
 before the case, with observations suppressed during the seek. Interactive
 queue operations are `update`, `adjust`, `clear-adjustment`, `yield` and `drain`.
 Generated steps can also use `commit`. For `lanes` and `root-schedule` the
-[fixture driver](../harness/drive.mjs) sends an initial drain, or the adapter
+[fixture driver](../harness/adapter/drive.mjs) sends an initial drain, or the adapter
 performs it inside each batch case. Other leaf payloads follow their own drivers.
 
-The [observer](../harness/observation.mjs) sends 2g events separately.
+The [observer](../harness/adapter/observation.mjs) sends 2g events separately.
 Capture starts with the child. The adapter flushes the event logger before
 `stepped`, `explored` and `idle`. Keep capture open through child close.
 The kit takes the event name from `_e`, strips transport metadata and checks
@@ -1257,7 +1257,7 @@ JS
 )
 ```
 
-At this revision expect 2,049 regular files including the manifests,
+At this revision expect 2,051 regular files including the manifests,
 lockfile, checker inputs and recorded evidence, and 38 relative TLA
 aliases. pnpm 12.14.0 omitted all 38 in the isolated install. The check
 compares file contents and link targets, excluding the package manager's

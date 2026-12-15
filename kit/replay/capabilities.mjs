@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fixtures } from '../../tree/l0/root-schedule/drive.mjs';
-import { release } from '../../harness/load-react.mjs';
+import { release } from '../../harness/adapter/load-react.mjs';
 
 const gestureFixtures = new Set(fixtures.filter(({ gesture }) => gesture).map(({ id }) => id));
 const modules = {

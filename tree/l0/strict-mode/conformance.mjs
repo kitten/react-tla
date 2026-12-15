@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { release } from '../../../harness/load-react.mjs';
+import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { fixtures } from './drive.mjs';

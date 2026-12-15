@@ -26,7 +26,7 @@ if (calculationMutant !== unpublishedCalculationMutant(contractMutants.toReverse
 const contractFile = new URL('../../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
 const contract = revised(readFileSync(contractFile, 'utf8'), calculationMutant.find, calculationMutant.replace);
 
-await import('../../harness/generate-trace-types.mjs');
+await import('../../harness/trace/generate-trace-types.mjs');
 const fixture = fixtures.find(({ id }) => id === 'rebase');
 const bundles = makeMutants();
 for (const { mode, bundle, sha } of bundles) {

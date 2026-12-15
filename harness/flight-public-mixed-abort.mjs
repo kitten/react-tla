@@ -1,6 +1,6 @@
 // @ref LLP 0264#b2
 import assert from 'node:assert/strict';
-import { holdProducerEnd } from './flight-wire-producer.mjs';
+import { holdProducerEnd } from './flight/flight-wire-producer.mjs';
 import { setImmediate as nextImmediate } from 'node:timers/promises';
 import {
   assertFlightStamps,

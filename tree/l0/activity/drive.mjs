@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 export const fixtures = Object.entries({
   lifecycle: ['visible', 'increment', 'hide', 'hidden-increment', 'reveal'],
   prerender: ['hidden-mount', 'drain-hidden', 'reveal'],

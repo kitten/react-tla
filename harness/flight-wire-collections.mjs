@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
-import { capturePhases, phaseStream } from './flight-wire-producer.mjs';
+import { capturePhases, phaseStream } from './flight/flight-wire-producer.mjs';
 import {
   assertFlightStamps, harnessFlightRequire, loadHarnessReact,
   readFlightPin, sha256 as digest, wireBundleHashes,

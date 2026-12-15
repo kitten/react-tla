@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 export const fixtures = Object.entries({
   'insert-at-each-position': ['b', 'ab', 'acb', 'acbd'],
   'rotate-and-reverse': ['abcd', 'bcda', 'adcb', 'bcda'],

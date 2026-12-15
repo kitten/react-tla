@@ -1,4 +1,4 @@
-import { flushWithMicrotasks, withUpdatePriority } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks, withUpdatePriority } from '../../../harness/adapter/drive.mjs';
 import { readFileSync } from 'node:fs';
 
 export const fixtures = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url), 'utf8'));
