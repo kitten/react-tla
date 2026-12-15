@@ -11,21 +11,20 @@ USAGE
 
 target=${1:-}
 case $target in
-  react|dom|fizz|test-renderer|fabric|flight) shift ;;
   --help|-h) usage; exit 0 ;;
-  *) usage >&2; exit 2 ;;
-esac
-case $target:$# in
-  *:0) ;;
-  dom:2|test-renderer:2) test -n "$1" && test -n "$2" || { usage >&2; exit 2; } ;;
-  fizz:1) test -n "$1" || { usage >&2; exit 2; } ;;
-  *) usage >&2; exit 2 ;;
-esac
+  react|fabric|flight) test "$#" -eq 1 ;;
+  dom|test-renderer)
+    test "$#" -eq 1 || { test "$#" -eq 3 && test -n "$2" && test -n "$3"; } ;;
+  fizz) test "$#" -eq 1 || { test "$#" -eq 2 && test -n "$2"; } ;;
+  *) false ;;
+esac || { usage >&2; exit 2; }
+shift
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 build_state=$root/.react
 checkout=$build_state/source
 core_stamp=$build_state/built.sha
+modules=build/node_modules
 pin=$(cat "$root/react.sha")
 
 # Rollup writes shared packages even when a caller asks for just one target.
@@ -39,11 +38,10 @@ trap 'rmdir "$lock"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-rollup=scripts/rollup/build.js
-node_types=NODE_DEV,NODE_PROD
-runtimes=react/jsx-runtime,react/jsx-dev-runtime,react/compiler-runtime
-partial_rollup() {
-  node "$rollup" "$1" --type="$2" --unsafe-partial
+rollup_node() {
+  bundles=$1
+  shift
+  RELEASE_CHANNEL=experimental node scripts/rollup/build.js "$bundles" --type=NODE_DEV,NODE_PROD "$@"
 }
 
 prepare_checkout() {
@@ -120,10 +118,10 @@ build_target() (
     test "$(cat "$core_stamp")" = "$pin"
   fi
 
-  stamp=$build_state/$target.sha
   package=
-  prepare_target() { :; }
-  build_bundles() { RELEASE_CHANNEL=experimental partial_rollup "$bundles" "$node_types"; }
+  stamp=$build_state/$target.sha
+  prepare_target() { instrument_host "$host" "$instrument" "$mutation"; }
+  build_bundles() { rollup_node "$bundles" --unsafe-partial; }
   . "$root/scripts/build/$target.sh"
   scratch=$(mktemp -d "$build_state/build.XXXXXXXX")
   completed=0
@@ -144,12 +142,7 @@ build_target() (
       esac
     done
   fi
-  if [ -n "$package" ]; then
-    package=build/node_modules/$package
-    instrument_host "$host" "$instrument" "$mutation"
-  else
-    prepare_target
-  fi
+  prepare_target
   if [ -n "$mutation" ]; then
     mv "$package" "$scratch/package"
   elif [ "$target" = react ]; then

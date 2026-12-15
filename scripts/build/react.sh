@@ -1,6 +1,8 @@
 stamp=$core_stamp
-bundles=react/index,react.react-server,$runtimes,react-reconciler/index,react-reconciler/constants,scheduler/index,scheduler/unstable_mock
+bundles=react/index,react.react-server,react/jsx-runtime,react/jsx-dev-runtime,react/compiler-runtime,react-reconciler/index,react-reconciler/constants,scheduler/index,scheduler/unstable_mock
+
+prepare_target() { :; }
 
 build_bundles() {
-  time env RELEASE_CHANNEL=experimental node "$rollup" "$bundles" --type="$node_types"
+  time env RELEASE_CHANNEL=experimental node scripts/rollup/build.js "$bundles" --type=NODE_DEV,NODE_PROD
 }

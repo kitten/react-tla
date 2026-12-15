@@ -1,4 +1,4 @@
-package=react-dom
+package=$modules/react-dom
 bundles=react-dom-server.node
 mutant_bundle=$bundles
 host=packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js
