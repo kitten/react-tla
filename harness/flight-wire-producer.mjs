@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { once } from 'node:events';
-import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { PassThrough, Readable, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
@@ -260,6 +257,11 @@ export async function checkProducerPlacement({ renderToPipeableStream, createFro
   return { runs, longText, repeatedItems, reservation,
     selfCycle: { rows: Buffer.concat(cyclic.buffers).toString(), backpatched: true } };
 }
+
+// Keep imports below the placement fixture whose source coordinates enter the development wire.
+import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 
 export function phaseStream() {
   const stream = new PassThrough();

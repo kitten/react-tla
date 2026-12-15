@@ -28,9 +28,7 @@ const {
   createFromNodeStream,
 } = loadHarnessPair(target, require);
 const manifest = {
-  moduleMap: {},
-  serverModuleMap: {},
-  moduleLoading: null,
+  moduleMap: {}, serverModuleMap: {}, moduleLoading: null,
 };
 const literal = 'ordinary root';
 const scalar = 42;
@@ -54,7 +52,9 @@ async function run(timing) {
     inputEnd,
     word,
     bytes,
-  } = holdProducerEnd(createFromNodeStream, manifest);
+  } = holdProducerEnd(
+    createFromNodeStream, manifest,
+  );
 
   const reason = new Error('authored render abort');
   const errors = [];

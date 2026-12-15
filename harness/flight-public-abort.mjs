@@ -27,9 +27,7 @@ const {
   createFromNodeStream,
 } = loadHarnessPair(target, require);
 const manifest = {
-  moduleMap: {},
-  serverModuleMap: {},
-  moduleLoading: null,
+  moduleMap: {}, serverModuleMap: {}, moduleLoading: null,
 };
 const literal = 'prepared literal';
 const digest = 'public-abort-fixture';
@@ -48,7 +46,9 @@ async function run(timing) {
     inputEnd,
     word,
     bytes,
-  } = holdProducerEnd(createFromNodeStream, manifest);
+  } = holdProducerEnd(
+    createFromNodeStream, manifest,
+  );
 
   const reason = new Error('authored render abort');
   const errors = [];
