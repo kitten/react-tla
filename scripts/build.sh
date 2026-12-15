@@ -25,6 +25,7 @@ esac
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 build_state=$root/.react
 checkout=$build_state/source
+core_stamp=$build_state/built.sha
 pin=$(cat "$root/react.sha")
 
 # Rollup writes shared packages even when a caller asks for just one target.
@@ -38,15 +39,16 @@ trap 'rmdir "$lock"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-rollup_node() {
-  bundles=$1
-  shift
-  RELEASE_CHANNEL=experimental node scripts/rollup/build.js "$bundles" --type=NODE_DEV,NODE_PROD "$@"
+rollup=scripts/rollup/build.js
+node_types=NODE_DEV,NODE_PROD
+runtimes=react/jsx-runtime,react/jsx-dev-runtime,react/compiler-runtime
+partial_rollup() {
+  node "$rollup" "$1" --type="$2" --unsafe-partial
 }
 
 prepare_checkout() {
   mkdir -p "$checkout"
-  rm -f "$build_state/built.sha" "$build_state/test-renderer.sha" "$build_state/dom.sha"
+  rm -f "$core_stamp" "$build_state/test-renderer.sha" "$build_state/dom.sha"
   cd "$checkout"
   if [ ! -d .git ]; then
     git init -q
@@ -115,12 +117,12 @@ build_target() (
   cd "$checkout"
   test "$(git rev-parse HEAD)" = "$pin"
   if [ "$target" != react ]; then
-    test "$(cat "$build_state/built.sha")" = "$pin"
+    test "$(cat "$core_stamp")" = "$pin"
   fi
 
   package=
   prepare_target() { :; }
-  build_bundles() { rollup_node "$bundles" --unsafe-partial; }
+  build_bundles() { RELEASE_CHANNEL=experimental partial_rollup "$bundles" "$node_types"; }
   . "$root/scripts/build/$target.sh"
   stamp=$build_state/$stamp.sha
   scratch=$(mktemp -d "$build_state/build.XXXXXXXX")
