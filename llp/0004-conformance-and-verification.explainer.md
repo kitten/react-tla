@@ -189,7 +189,7 @@ schedules or other inputs.
 ## Bound audit
 
 Regenerate the [property table](../conformance/bound-table.tsv)
-with `node scripts/bound-inventory.mjs --table`. Match full configuration
+with `node scripts/reference/bound-inventory.mjs --table`. Match full configuration
 keys against [all seven runs](../README.md#proof-evidence), including
 both histories where R-158 replaces counts. Treat the original counts
 below as historical. The [collection control](0096-flight-wire-collections.explainer.md#collection-row-boundary)
@@ -234,7 +234,7 @@ limit the fixture space remain visible in the property table.
 
 | Templates | Concrete words and grading |
 | --- | --- |
-| Context, Effects, Lanes, Refs and UpdateQueue | Per-leaf `fixtures.json` and generated words in `kit/leaves.mjs` and `kit/explore.mjs`; respective `tree/l0/*/checks.mjs` replay the projected observations against the template. The queue generated profile uses the configured word bound and transition positions from the strict report. |
+| Context, Effects, Lanes, Refs and UpdateQueue | Per-leaf `fixtures.json` and generated words in `kit/replay/leaves.mjs` and `kit/replay/explore.mjs`; respective `tree/l0/*/checks.mjs` replay the projected observations against the template. The queue generated profile uses the configured word bound and transition positions from the strict report. |
 | Hydration and DOMHydration | The host and semantic replay passes of `tree/l3/dom/hydration-conformance.mjs`. The checked-in runner fixes the fixtures and generates both observation modules. |
 | Updates, ContextPropagation, EffectsRefs, ExternalStores, Starvation, Cycle, SuspenseTransitions | Runner-owned fixture definitions and observation modules in the respective `tree/l1/*/conformance.mjs` files. |
 | Reconciler | Fixture definitions and projections in `tree/l2/reconciler/conformance.mjs`. |

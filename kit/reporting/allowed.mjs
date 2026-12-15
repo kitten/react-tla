@@ -1,7 +1,7 @@
 import { permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { loadLLPs } from '../scripts/llps.mjs';
+import { loadLLPs } from '../../scripts/reference/llps.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { alphabet, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
