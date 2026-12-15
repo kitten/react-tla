@@ -286,7 +286,7 @@ configured profile in the run records for
 [14c](support/plan-14c-bound-evidence.ndjson),
 [15](support/plan-15-bound-evidence.ndjson) and
 [16](support/plan-16-bound-evidence.ndjson).
-The three UpdateQueue profiles have records in both 12 and 14c.
+For the three UpdateQueue profiles recorded in both ledgers, [R-158](support/rulings.md#r-158) identifies the Plan 14c counts as superseding Plan 12.
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
 verification section. For a gate result, find the [report](../conformance/reports/)
