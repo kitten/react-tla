@@ -82,6 +82,10 @@ Run the block in that section from the installed root. The example pin
 above supplies all four contract modules but predates the walkthrough,
 so keep the linked instructions open.
 
+To [reuse a model with your own bounds or extract a schedule fixture](llp/0002-using-llp-in-react-tla.guide.md#reuse-pinned-inputs),
+pin the revision containing that guide. The older example pin above
+predates support for collecting the resolved module files.
+
 ### Replay against React
 
 The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,
