@@ -41,7 +41,10 @@ for (const [llp, doc] of lp) {
 }
 
 const manualConfigs = treeFiles.filter(isManualConfig);
-const extra = manualConfigs.concat(filesUnder(join(root, 'docs/support')))
+const extra = manualConfigs.concat(
+  filesUnder(join(root, 'conformance/flight-collection-row-boundary')),
+  filesUnder(join(root, 'conformance/runner-evaluation-everystate')),
+)
   .filter((path) => path.endsWith('.cfg')).map((path) => {
     const { properties, rest } = readConfig(read(path));
     const cfg = fromRoot(path);
@@ -53,7 +56,7 @@ const extra = manualConfigs.concat(filesUnder(join(root, 'docs/support')))
       properties: Object.fromEntries(properties) };
   });
 
-const rowBoundary = 'docs/support/flight-collection-row-boundary/';
+const rowBoundary = 'conformance/flight-collection-row-boundary/';
 const boundaryConfig = rowBoundary + 'actual.cfg';
 const boundaryModel = rowBoundary + 'FlightCollectionRowBoundary.tla';
 const identityProfile = boundaryConfig + '#identity';
@@ -85,6 +88,8 @@ function printBoundTable() {
   const records = ledgers.flatMap((name) => read(join(root, 'conformance', name)).trim().split('\n'));
   for (const line of records) {
     const record = JSON.parse(line);
+    // The sealed Plan 12 ledger uses the original location for these three profiles.
+    record.cfg = record.cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#)/, boundaryConfig);
     if (!known.has(record.cfg)) throw Error(`Unknown evidence: ${record.cfg}`);
     if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {
       throw Error(`Incomplete passing evidence: ${record.cfg}`);

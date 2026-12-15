@@ -374,11 +374,11 @@ with neither result needed to deliver or grant the other. Each word
 is replayed unchanged with rowwise FIFO, bytewise FIFO (including
 cuts before the newline) and demand after normal EOF. Every replay completes. Identity differs after both results fulfill.
 
-The [paired model](../docs/support/flight-collection-row-boundary/FlightCollectionRowBoundary.tla)
+The [paired model](../conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla)
 checks the two orders with separate demands, FIFO, publication and
 fair completion. Whole ASCII rows use LLP 0100 B1. The public replay
 checks payload and order. Identity requires both results and EOF.
-Run `pnpm exec sh docs/support/flight-collection-row-boundary/check.sh`
+Run `pnpm exec sh conformance/flight-collection-row-boundary/check.sh`
 for the actual graph, the named Identity failure (exit 12) and the
 RegisterBare sensitivity control.
 

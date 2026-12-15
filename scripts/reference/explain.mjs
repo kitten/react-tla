@@ -144,7 +144,9 @@ function recordedRuns() {
       const counts = `${generated} generated, ${distinct} distinct`;
       const outcome = `${verdict}${property ? ' ' + property : ''} exit ${status}`;
       const run = `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`;
-      append(evidence, cfg, { run, property });
+      const profile = cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#)/,
+        'conformance/flight-collection-row-boundary/actual.cfg');
+      append(evidence, profile, { run, property });
     }
   }
   return evidence;
@@ -214,7 +216,8 @@ export async function proofLookup() {
     const authority = (ruling.startsWith('R-') ? local(rulings.get(ruling).file) : decisions) + '#' + ruling.toLowerCase();
     const result = [`${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`, `${disposition}  ${authority}`];
     for (const cfg of profiles.split(', ')) {
-      const manual = isManualConfig(cfg) || cfg.startsWith('docs/');
+      const boundary = module === 'conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla';
+      const manual = isManualConfig(cfg) || boundary;
       const trace = cfg.endsWith('.trace.cfg');
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
       result.push(`  ${kind}  ${cfg}${controls.split(', ').includes(cfg) ? ' (control)' : ''}`);
@@ -225,10 +228,10 @@ export async function proofLookup() {
       }
       for (const loc of recipes.get(cfg) ?? []) result.push('    Recipe  ' + loc);
       for (const command of launchers.get(cfg) ?? []) result.push('    Launcher  ' + command);
-      if (manual && !cfg.startsWith('docs/') && !recipes.has(cfg) && !launchers.has(cfg)) {
+      if (manual && !boundary && !recipes.has(cfg) && !launchers.has(cfg)) {
         result.push('    Recipe  see LLP Verification and completion');
       }
-      if (cfg.startsWith('docs/')) result.push('    Recipe  ' + local(rulings.get('R-093').file) + '#collection-row-boundary');
+      if (boundary) result.push('    Recipe  ' + local(rulings.get('R-093').file) + '#collection-row-boundary');
       if (!trace && !manual) {
         const selector = cfg.replace(/^tree\/(?:addons\/([\w-]+)\/)?/, (_, addon) =>
           addon ? `--addon ${addon} --only ` : '--only ');
@@ -282,6 +285,9 @@ export async function proofLookup() {
       try { key = relative(realpathSync(root), realpathSync(join(root, file))) + '#' + property; }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
+    // Accept original full-path selectors without opening a file at that path.
+    key = key.replace(/^docs\/support\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
+      'conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#');
     const rule = rules.get(key);
     const ids = rule ? [...new Set(rule.props)] : rows.has(key) ? [key] : reverse.get(key);
     if (!ids) return;

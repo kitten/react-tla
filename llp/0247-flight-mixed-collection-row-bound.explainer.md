@@ -101,7 +101,7 @@ continues to record both enrolled failures.
 The [verification record](../docs/support/flight-mixed-collection-row.md#verification)
 records the exhaustive model run, faults and public replays. Run the
 separate R-093 registration control with
-`pnpm exec sh docs/support/flight-collection-row-boundary/check.sh`.
+`pnpm exec sh conformance/flight-collection-row-boundary/check.sh`.
 That model checks publication and completion with the unregistered
 placement, demonstrates the identity counterexample, then checks
 identity with registration enabled.
