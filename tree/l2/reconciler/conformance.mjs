@@ -186,17 +186,21 @@ function grey(inputs, trace, events) {
   });
 }
 
-export async function gradeReconciler(variant) {
+export async function gradeReconciler(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const rows = [];
   for (const [name, inputs] of Object.entries(cases)) {
     const row = { id: ['reconciler', name, variant.source, variant.mode, variant.hostMode].join('/'),
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     try {
-      const { trace, version } = await run({ ...variant, leaf: 'reconciler', fixture: { steps: inputs } });
+      const { trace, version } = await run({
+        ...variant, leaf: 'reconciler', fixture: { steps: inputs },
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       const events = trace.filter(e => e.event === 'host:reconciler')
         .map(e => ({ ...e, data: JSON.parse(e.data) }));
       if (variant.source === 'release') {
-        assert.equal(version, release.react);
+        assert.equal(version, expectedVersion ?? release.react);
         assert.ok(!trace.some(e => e.event.startsWith('react:')));
       }
       const { steps, observed } = project(inputs, events);

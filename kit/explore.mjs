@@ -108,7 +108,13 @@ function splitQueueTrace(trace, batch) {
   return cases.map((events, index) => ({ ...batch[index], events }));
 }
 
-export async function* replay(variant, inputs, width = 4) {
+function adapterTarget(options) {
+  if (!options) return {};
+  return options instanceof URL ? { adapter: options } : options;
+}
+
+export async function* replay(variant, inputs, width = 4, options) {
+  const { adapter, expectedVersion } = adapterTarget(options);
   const all = Array.isArray(inputs) ? inputs : [...inputs];
   const groups = [...replayBatches(all)];
   const done = new Array(groups.length);
@@ -130,9 +136,10 @@ export async function* replay(variant, inputs, width = 4) {
       const batch = groups[index];
       const { trace } = await run({
         ...variant,
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
         cases: batch.map(({ sequence, position }) => ({ steps: stepsFor(sequence), position })),
         timeout: 120_000,
-      });
+      }, adapter);
       done[index] = splitQueueTrace(trace, batch);
       signal();
     }
@@ -177,13 +184,14 @@ function minimize({ sequence, position }, failures) {
   return current;
 }
 
-export async function exploreShard({ variant, inputs, checkSeed }) {
-  return gradeCases(variant, inputs, makeTraceChecker({ seed: checkSeed }), 1);
+export async function exploreShard({ variant, inputs, checkSeed, adapterHref, expectedVersion }) {
+  const adapter = adapterHref ? new URL(adapterHref) : undefined;
+  return gradeCases(variant, inputs, makeTraceChecker({ seed: checkSeed }), 1, { adapter, expectedVersion });
 }
 
-async function gradeCases(variant, inputs, checker, width) {
+async function gradeCases(variant, inputs, checker, width, options) {
   const cases = [];
-  for await (const { sequence, position, events } of replay(variant, inputs, width)) {
+  for await (const { sequence, position, events } of replay(variant, inputs, width, options)) {
     const result = await checker(events, variant);
     cases.push({
       sequence, position, accepted: result.accepted, publications: result.publications,
@@ -193,7 +201,8 @@ async function gradeCases(variant, inputs, checker, width) {
   return cases;
 }
 
-export async function explore(variant, checker, limit = bound, baseline) {
+export async function explore(variant, checker, limit = bound, baseline, options) {
+  const { adapter, expectedVersion } = adapterTarget(options);
   const started = performance.now();
   let words = 0;
   const all = [];
@@ -203,7 +212,7 @@ export async function explore(variant, checker, limit = bound, baseline) {
   }
   let cases;
   if (checker) {
-    cases = await gradeCases(variant, all, checker);
+    cases = await gradeCases(variant, all, checker, 4, { adapter, expectedVersion });
   } else {
     const groups = [...replayBatches(all)];
     const shardCount = Math.min(4, Math.max(1, groups.length));
@@ -214,7 +223,11 @@ export async function explore(variant, checker, limit = bound, baseline) {
       if (slice.length) slices.push(slice);
     }
     cases = (await Promise.all(slices.map(inputs =>
-      runWorker('./explore-shard.mjs', 'Explore shard', { variant, inputs, checkSeed: seed })))).flat();
+      runWorker('./explore-shard.mjs', 'Explore shard', {
+        variant, inputs, checkSeed: seed,
+        ...(adapter ? { adapterHref: adapter.href } : {}),
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      })))).flat();
   }
   const failures = new Map();
   const publications = [];

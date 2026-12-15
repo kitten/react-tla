@@ -155,17 +155,21 @@ export function replay(steps) {
   });
 }
 
-export async function gradeSuspenseTransitions(variant) {
+export async function gradeSuspenseTransitions(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   return Promise.all(Object.entries(fixtures).map(async ([kind, script]) => {
     const { source, mode, hostMode } = variant;
     const row = { id: ['suspense-transitions', kind, source, mode, hostMode].join('/'),
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     try {
       const ops = script.split(' ');
-      const { trace, version } = await run({ ...variant, leaf: 'suspense-transitions',
-        fixture: { steps: ops.map(op => ({ op, kind })) } });
+      const { trace, version } = await run({
+        ...variant, leaf: 'suspense-transitions',
+        fixture: { steps: ops.map(op => ({ op, kind })) },
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       if (source === 'release') {
-        assert.equal(version, release.react);
+        assert.equal(version, expectedVersion ?? release.react);
         assert.ok(!trace.some(e => e.event.startsWith('react:')));
       }
       const observations = trace.filter(e => e.event === 'host:suspense')

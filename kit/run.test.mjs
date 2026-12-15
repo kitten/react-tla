@@ -1,9 +1,14 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { captureEvents } from '2g/api';
+import { explore } from './explore.mjs';
+import { runReport } from './report.mjs';
 import { run, runWorker } from './run.mjs';
+import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
 
 vi.mock('2g/api', async original => ({ captureEvents: vi.fn((await original()).captureEvents) }));
 const variant = { source: 'release', mode: 'production', hostMode: 'persistence' };
@@ -166,15 +171,131 @@ test('a missing row, broken observer or crashed adapter cannot count as coverage
   trial(example.replace('installEventLogger()', 'process.exit(7)'), 'Adapter closed before ready');
 }, 50000);
 
-test('a local adapter cannot replace pinned, mutated, leaf or generated runs', async () => {
+test('a local adapter still rejects pinned, mutated, unsupported-leaf and malformed targets', async () => {
   const url = new URL('../harness/adapter.mjs', import.meta.url);
-  for (const overrides of [{ source: 'main' }, { mutatedBundle: 'other' }, { leaf: 'lanes' }, { cases: [] }]) {
-    await expect(run({ ...variant, ...overrides }, url)).rejects.toThrow('release empty root or queue fixture');
+  for (const overrides of [{ source: 'main' }, { mutatedBundle: 'other' }]) {
+    await expect(run({ ...variant, ...overrides }, url)).rejects.toThrow('release build without a mutated bundle');
   }
+  for (const leaf of ['lanes', 'unknown-leaf']) {
+    await expect(run({ ...variant, leaf, fixture: { steps: [] } }, url)).rejects.toThrow(`does not support leaf: ${leaf}`);
+  }
+  await expect(run({ ...variant, leafCases: [] }, url)).rejects.toThrow('leafCases requires a release leaf');
+  await expect(run({ ...variant, expectedVersion: '  ' }, url)).rejects.toThrow('non-empty adapter version');
+  await expect(run({ ...variant, expectedVersion: '19.3.1' })).rejects.toThrow('expectedVersion requires a local adapter');
   for (const script of [null, 'adapter.mjs', new URL('data:,other'), new URL('?other', url)]) {
     await expect(run(variant, script)).rejects.toThrow('local adapter file URL');
   }
 });
+
+test('a local adapter can run release leaf fixtures, leaf batches and generated queue exploration', async () => {
+  const url = new URL('../harness/adapter.mjs', import.meta.url);
+  const ctx = await run({ ...variant, leaf: 'context', fixture: contextFixtures[0] }, url);
+  expect(ctx.version).toBe('19.3.1');
+  expect(ctx.trace.length).toBeGreaterThan(0);
+  expect(ctx.trace.every(e => e.event.startsWith('host:'))).toBe(true);
+
+  const batch = await run({
+    ...variant, leaf: 'render-phase',
+    leafCases: [{ steps: [{ op: 'begin' }] }, { steps: [{ op: 'yield' }, { op: 'complete' }] }],
+  }, url);
+  expect(batch.trace.filter(e => e.event === 'host:leaf-case-status').map(e => [e.index, e.ok]))
+    .toEqual([[0, 1], [1, 1]]);
+
+  const queueBatch = await run({
+    ...variant,
+    cases: [{ steps: [{ op: 'update', priority: 'sync', id: 1 }], position: null }],
+  }, url);
+  expect(queueBatch.trace.filter(e => e.event === 'host:queue-case')).toHaveLength(1);
+
+  const explored = await explore(variant, undefined, 1, undefined, url);
+  expect(explored.evidence.words).toBe(16);
+  expect(explored.evidence.mismatches).toBe(0);
+  expect(explored.evidence.runs).toBeGreaterThan(16);
+}, 30000);
+
+test('a local adapter verifies an explicit expectedVersion on the ready handshake', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rtla-adapter-version-'));
+  try {
+    const file = join(dir, 'custom-adapter.mjs');
+    writeFileSync(file, `
+import { createRequire } from 'node:module';
+import { createInterface } from 'node:readline';
+import { resolve } from 'node:path';
+const require = createRequire(resolve(${JSON.stringify(fileURLToPath(new URL('../harness/package.json', import.meta.url)))}));
+const { installEventLogger, events, flushEventLogger } = require('2g');
+const [source, mode, hostMode] = process.argv.slice(2);
+installEventLogger();
+const log = events('host');
+let seq = 0;
+const emit = (name, fields = {}) => log(name, { ...fields, seq: seq++ });
+const input = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
+const next = async () => JSON.parse((await input.next()).value);
+const reply = row => process.stdout.write(JSON.stringify(row) + '\\n');
+await next();
+reply({ op: 'ready', protocol: 1, source, mode, hostMode, version: '19.4.0-custom' });
+await next();
+reply({ op: 'mounted' });
+await next();
+emit('commit-start');
+emit('commit-phase', { phase: 'prepare' });
+emit('commit-phase', { phase: 'reset' });
+emit('commit-end', { childCount: 0 });
+await flushEventLogger();
+reply({ op: 'idle', childCount: 0 });
+`);
+    const url = pathToFileURL(file);
+    const ok = await run({ ...variant, expectedVersion: '19.4.0-custom' }, url);
+    expect(ok.version).toBe('19.4.0-custom');
+    await expect(run(variant, url)).rejects.toThrow('handshake');
+    await expect(run({ ...variant, expectedVersion: '19.3.1' }, url)).rejects.toThrow('handshake');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('conformance CLI runs selected adapter areas, writes a report file and rejects invalid combinations', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rtla-conformance-cli-'));
+  try {
+    const out = join(dir, 'nested', 'report.json');
+    const cli = spawnSync(process.execPath, [
+      fileURLToPath(new URL('./cli.mjs', import.meta.url)),
+      '--adapter', 'harness/adapter.mjs',
+      '--leaf', 'empty-root',
+      '--leaf', 'context',
+      '--leaf', 'root-schedule',
+      '--mode', 'production',
+      '--host', 'mutation',
+      '--report', out,
+    ], { cwd: new URL('../', import.meta.url), encoding: 'utf8', timeout: 30000 });
+    expect(cli.status, cli.stderr).toBe(0);
+    const summary = JSON.parse(cli.stdout);
+    expect(summary).toMatchObject({ report: out, failed: 0, skipped: 0, unexpected: 0, unused: 0, clean: true });
+    expect(summary.checks).toBeGreaterThan(15);
+    const saved = JSON.parse(readFileSync(out, 'utf8'));
+    expect(saved.unexpected).toEqual([]);
+    expect(saved.unused).toEqual([]);
+    expect(saved.reports).toHaveLength(1);
+    expect(saved.reports[0].build).toMatchObject({
+      source: 'release', mode: 'production', observation: 'black-box', adapter: 'harness/adapter.mjs',
+    });
+    const ids = saved.reports[0].checks.map(row => row.id);
+    expect(ids).toContain('empty-root/release/production/mutation');
+    expect(ids.some(id => id.startsWith('context/'))).toBe(true);
+    expect(ids).toContain('root-schedule/generated/release/production/mutation');
+    expect(saved.reports[0].checks.every(row => row.status === 'PASS')).toBe(true);
+
+    await expect(runReport(['--adapter', 'harness/adapter.mjs'], { gate: true })).rejects.toThrow('gate rejects');
+    await expect(runReport(['--leaf', 'context'], { gate: true })).rejects.toThrow('gate rejects');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--source', 'main'])).rejects.toThrow('--source release');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--leaf', 'noop'])).rejects.toThrow('does not support leaf: noop');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--leaf', 'lanes'])).rejects.toThrow('does not support leaf: lanes');
+    await expect(runReport(['--leaf', 'not-a-leaf'])).rejects.toThrow('Unknown leaf: not-a-leaf');
+    await expect(runReport(['--adapter-version', '19.4.0'])).rejects.toThrow('--adapter-version requires --adapter');
+    await expect(runReport(['--adapter', 'harness/missing-adapter.mjs'])).rejects.toThrow('Local adapter not found');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 40000);
 
 const comparison = guide.split('## Compare two queue adapters\n')[1];
 const pair = comparison.split('```sh\n')[1].split('\n```')[0];

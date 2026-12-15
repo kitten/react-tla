@@ -149,13 +149,17 @@ const serialize = (s) =>
   `[op |-> ${JSON.stringify(s.op)}, lane |-> ${JSON.stringify(s.lane)}, ` +
   `value |-> <<${s.value.join(',')}>>, extra |-> <<${s.extra.map((lane) => JSON.stringify(lane)).join(',')}>>]`;
 
-export async function gradeConcurrentUpdates(variant) {
+export async function gradeConcurrentUpdates(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   return Promise.all(fixtures.map(async (fixture) => {
     const { source: build, mode, hostMode } = variant;
     const base = { id: `concurrent-updates/${fixture.id}/${build}/${mode}/${hostMode}`,
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     try {
-      const { trace } = await run({ ...variant, leaf: 'concurrent-updates', fixture });
+      const { trace } = await run({
+        ...variant, leaf: 'concurrent-updates', fixture,
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       const { windows, steps } = project(fixture, trace, build === 'main');
       const observation = `---- MODULE UpdateObservation ----\nSteps == <<${steps.map(serialize).join(',')}>>\n====\n`;
       const result = await check({ source, config, workers: 1,

@@ -69,20 +69,24 @@ export function project(fixture, trace, { source, mode }) {
   return samples;
 }
 
-export async function gradeStrictMode(variant, fixture, mutatedBundle) {
+export async function gradeStrictMode(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: ['strict-mode', fixture.id, variant.source, variant.mode, variant.hostMode].join('/'),
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: 'strict-mode', fixture, mutatedBundle });
-    if (variant.source === 'release') assert.equal(version, release.react);
+    const { trace, version } = await run({
+      ...variant, leaf: 'strict-mode', fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') assert.equal(version, expectedVersion ?? release.react);
     return { ...row, status: 'PASS', observed: project(fixture, trace, variant) };
   } catch (error) {
     return { ...row, status: 'FAIL', finding: error.message };
   }
 }
 
-export async function gradeStrictModeFixtures(variant) {
+export async function gradeStrictModeFixtures(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeStrictMode(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeStrictMode(variant, fixture, undefined, target));
   return rows;
 }

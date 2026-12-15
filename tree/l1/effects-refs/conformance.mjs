@@ -78,7 +78,8 @@ function internalEvidence(trace, marker, prior) {
   return { renderLanes: render[0].lanes, commitLanes: commit[0].lanes, pending: root[0].pendingLanes };
 }
 
-export async function gradeEffectsRefs(variant) {
+export async function gradeEffectsRefs(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const rows = [];
   for (const fixture of fixtures) {
     const { source, mode, hostMode } = variant;
@@ -86,9 +87,12 @@ export async function gradeEffectsRefs(variant) {
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     let observed;
     try {
-      const { trace, version } = await run({ ...variant, leaf: 'effects-refs', fixture });
+      const { trace, version } = await run({
+        ...variant, leaf: 'effects-refs', fixture,
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       if (source === 'release') {
-        assert.equal(version, release.react);
+        assert.equal(version, expectedVersion ?? release.react);
         assert.ok(!trace.some(e => e.event.startsWith('react:')));
       }
       const markers = trace.filter(e => e.event === 'host:effects-refs');

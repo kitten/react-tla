@@ -115,16 +115,20 @@ export function replay(steps) {
   });
 }
 
-export async function gradeStarvation(variant) {
+export async function gradeStarvation(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   return Promise.all(cases.map(async test => {
     const { source, mode, hostMode } = variant;
     const row = { id: [leaf, test.id, source, mode, hostMode].join('/'),
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     try {
       const inputs = stepsFor(test);
-      const { trace, version } = await run({ ...variant, leaf, fixture: { steps: inputs } });
+      const { trace, version } = await run({
+        ...variant, leaf, fixture: { steps: inputs },
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       if (source === 'release') {
-        assert.equal(version, release.react);
+        assert.equal(version, expectedVersion ?? release.react);
         assert.ok(!trace.some(e => e.event.startsWith('react:')));
       }
       const { steps, observations } = project(test, inputs, trace);

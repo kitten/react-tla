@@ -58,6 +58,27 @@ const scheduleAlphabet = ['schedule', 'transition', 'flush', 'continue'];
 export const laneBound = 4;
 export { schedulerBound };
 export const scheduleBound = 4;
+export const adapterLeaves = Object.freeze([
+  'root-schedule', 'context', 'render-phase', 'commit-phase', 'effects', 'refs',
+  'concurrent-updates', 'effects-refs', 'render-commit', 'suspense',
+  'suspense-transitions', 'lanes-scheduler-work-loop', 'context-propagation',
+  'transitions', 'activity', 'child-reconcile', 'reconciler', 'strict-mode',
+  'error-boundaries', 'external-store', 'external-stores',
+]);
+export const allLeaves = Object.freeze([
+  'lanes', 'scheduler', ...adapterLeaves,
+  'noop', 'test-renderer', 'fizz-hydration', 'fizz', 'hydration',
+  'dom-singletons', 'dom-resources', 'dom-host', 'class-components', 'core-api',
+]);
+
+function adapterTarget(options) {
+  if (!options) return {};
+  return options instanceof URL ? { adapter: options } : options;
+}
+
+function versionField({ expectedVersion }) {
+  return expectedVersion !== undefined ? { expectedVersion } : {};
+}
 
 function pinnedScheduler(mode) {
   const file = fileURLToPath(new URL(
@@ -99,7 +120,8 @@ function fixtureSourceTag(leaf, fixture) {
   return fixture.sourceTag ?? 'OBSERVED';
 }
 
-export async function gradeLeaves(variant, leaves = null) {
+export async function gradeLeaves(variant, leaves = null, options) {
+  const target = adapterTarget(options);
   const want = (name) => !leaves || leaves.has(name);
   const checks = [];
   if (variant.source === 'main' && want('lanes')) {
@@ -113,36 +135,42 @@ export async function gradeLeaves(variant, leaves = null) {
     checks.push(await gradeSchedulerGenerator(variant));
   }
   if (want('root-schedule')) {
-    for (const fixture of scheduleFixtures) checks.push(await gradeSchedule(variant, fixture));
-    for (const fixture of claimedOrdinaryFixtures) checks.push(await gradeSchedule(variant, fixture, true));
-    checks.push(await gradeScheduleGenerator(variant));
+    for (const fixture of scheduleFixtures) {
+      if (target.adapter && onGestureHost(fixture)) continue;
+      checks.push(await gradeSchedule(variant, fixture, false, target));
+    }
+    for (const fixture of claimedOrdinaryFixtures) {
+      if (target.adapter && onGestureHost(fixture)) continue;
+      checks.push(await gradeSchedule(variant, fixture, true, target));
+    }
+    checks.push(await gradeScheduleGenerator(variant, target));
   }
   if (want('context')) {
-    for (const fixture of contextFixtures) checks.push(await gradeContext(variant, fixture));
+    for (const fixture of contextFixtures) checks.push(await gradeContext(variant, fixture, target));
   }
   if (want('render-phase')) {
-    for (const fixture of renderFixtures) checks.push(await gradeHost(variant, 'render-phase', fixture));
-    checks.push(await gradeWordGenerator(variant, 'render-phase', renderAlphabet, 4, renderWord));
+    for (const fixture of renderFixtures) checks.push(await gradeHost(variant, 'render-phase', fixture, target));
+    checks.push(await gradeWordGenerator(variant, 'render-phase', renderAlphabet, 4, renderWord, target));
   }
   if (want('commit-phase')) {
-    for (const fixture of commitFixtures) checks.push(await gradeHost(variant, 'commit-phase', fixture));
-    checks.push(await gradeCommitGenerator(variant));
+    for (const fixture of commitFixtures) checks.push(await gradeHost(variant, 'commit-phase', fixture, target));
+    checks.push(await gradeCommitGenerator(variant, target));
   }
   if (want('effects')) {
-    for (const fixture of effectFixtures) checks.push(await gradeHost(variant, 'effects', fixture));
-    checks.push(await gradeEffectGenerator(variant));
+    for (const fixture of effectFixtures) checks.push(await gradeHost(variant, 'effects', fixture, target));
+    checks.push(await gradeEffectGenerator(variant, target));
   }
-  if (want('concurrent-updates')) checks.push(...await gradeConcurrentUpdates(variant));
-  if (want('effects-refs')) checks.push(...await gradeEffectsRefs(variant));
-  if (want('render-commit')) checks.push(...await gradeCycle(variant));
-  if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant));
-  if (want('suspense-transitions')) checks.push(...await gradeSuspenseTransitions(variant));
-  if (want('lanes-scheduler-work-loop')) checks.push(...await gradeStarvation(variant));
-  if (want('context-propagation')) checks.push(...await gradeContextPropagation(variant));
-  if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant));
-  if (want('activity')) checks.push(...await gradeActivityFixtures(variant));
-  if (want('child-reconcile')) checks.push(...await gradeChildReconcileFixtures(variant));
-  if (want('reconciler')) checks.push(...await gradeReconciler(variant));
+  if (want('concurrent-updates')) checks.push(...await gradeConcurrentUpdates(variant, target));
+  if (want('effects-refs')) checks.push(...await gradeEffectsRefs(variant, target));
+  if (want('render-commit')) checks.push(...await gradeCycle(variant, target));
+  if (want('suspense')) checks.push(...await gradeSuspenseFixtures(variant, target));
+  if (want('suspense-transitions')) checks.push(...await gradeSuspenseTransitions(variant, target));
+  if (want('lanes-scheduler-work-loop')) checks.push(...await gradeStarvation(variant, target));
+  if (want('context-propagation')) checks.push(...await gradeContextPropagation(variant, target));
+  if (want('transitions')) checks.push(...await gradeTransitionsFixtures(variant, target));
+  if (want('activity')) checks.push(...await gradeActivityFixtures(variant, target));
+  if (want('child-reconcile')) checks.push(...await gradeChildReconcileFixtures(variant, target));
+  if (want('reconciler')) checks.push(...await gradeReconciler(variant, target));
   if (want('noop')) checks.push(...await gradeNoop(variant));
   if (want('test-renderer')) checks.push(...await gradeTestHost(variant));
   if (want('fizz-hydration')) checks.push(...await gradePairing(variant));
@@ -154,17 +182,17 @@ export async function gradeLeaves(variant, leaves = null) {
     checks.push(...await gradeDOMHost(variant));
     checks.push(...await gradeDOMEvents(variant));
   }
-  if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant));
-  if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant));
-  if (want('external-store')) checks.push(...await gradeExternalStores(variant));
-  if (want('external-stores')) checks.push(...await gradeStoreWork(variant));
+  if (want('strict-mode')) checks.push(...await gradeStrictModeFixtures(variant, target));
+  if (want('error-boundaries')) checks.push(...await gradeErrorBoundariesFixtures(variant, target));
+  if (want('external-store')) checks.push(...await gradeExternalStores(variant, target));
+  if (want('external-stores')) checks.push(...await gradeStoreWork(variant, target));
 
   if (want('class-components')) checks.push(...await gradeClassComponents(variant));
   if (want('core-api')) checks.push(...await gradeCoreApi(variant));
 
   if (want('refs')) {
-    for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture));
-    checks.push(await gradeRefGenerator(variant));
+    for (const fixture of refFixtures) checks.push(await gradeHost(variant, 'refs', fixture, target));
+    checks.push(await gradeRefGenerator(variant, target));
   }
   return checks;
 }
@@ -303,7 +331,7 @@ function scheduleEndpointMatches(fixture, trace) {
     last.log.split('|').some((entry) => entry.startsWith(`${root}:`)));
 }
 
-async function gradeSchedule(variant, fixture, claimedOrdinary = false) {
+async function gradeSchedule(variant, fixture, claimedOrdinary = false, target = {}) {
   const id = `root-schedule/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const sourceTag = fixtureSourceTag('root-schedule', fixture);
   const gestureHost = onGestureHost(fixture);
@@ -316,7 +344,7 @@ async function gradeSchedule(variant, fixture, claimedOrdinary = false) {
   try {
     const trace = gestureHost
       ? await observeGesture(variant.mode, variant.hostMode, fixture, variant.source)
-      : (await run({ ...variant, leaf: 'root-schedule', fixture })).trace;
+      : (await run({ ...variant, leaf: 'root-schedule', fixture, ...versionField(target) }, target.adapter)).trace;
     const { accepted: modelAccepted } = await checkScheduleTrace(fixture, trace, variant.source);
     const accepted = modelAccepted && scheduleEndpointMatches(fixture, trace);
     return check(id, variant, accepted ? 'PASS' : 'FAIL', {
@@ -386,7 +414,7 @@ function scheduleSteps(word) {
   };
 }
 
-async function gradeScheduleGenerator(variant) {
+async function gradeScheduleGenerator(variant, target = {}) {
   const id = `root-schedule/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const words = [...sequences(scheduleBound, scheduleAlphabet)];
   const runnable = words.filter(scheduleGrammar);
@@ -394,7 +422,7 @@ async function gradeScheduleGenerator(variant) {
   const invalid = rejected.length;
   await verifyDisabledWords('root-schedule', 'RootSchedule', 'GeneratedScheduleInput', rejected);
   const fixtures = runnable.map(scheduleSteps);
-  const observed = await leafTraces(variant, 'root-schedule', fixtures);
+  const observed = await leafTraces(variant, 'root-schedule', fixtures, undefined, target);
   const failures = new Map();
   let ran = 0;
   for (let index = 0; index < runnable.length; index += 1) {
@@ -428,11 +456,13 @@ function caseOk(trace) {
   return trace?.some((event) => event.event === 'host:leaf-case-status' && event.ok === 1);
 }
 
-async function leafTraces(variant, leaf, cases, mutatedBundle) {
+async function leafTraces(variant, leaf, cases, mutatedBundle, target = {}) {
   const traces = [];
   for (let start = 0; start < cases.length; start += 80) {
     const group = cases.slice(start, start + 80);
-    const { trace } = await run({ ...variant, leaf, leafCases: group, mutatedBundle });
+    const { trace } = await run({
+      ...variant, leaf, leafCases: group, mutatedBundle, ...versionField(target),
+    }, target.adapter);
     const split = splitCases(trace);
     if (split.length !== group.length) throw new Error(`${leaf} explore returned ${split.length} of ${group.length}`);
     traces.push(...split);
@@ -474,7 +504,7 @@ async function hostModel(leaf, trace, fixture) {
   return { accepted: true };
 }
 
-async function gradeHost(variant, leaf, fixture) {
+async function gradeHost(variant, leaf, fixture, target = {}) {
   const id = `${leaf}/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const sourceTag = fixtureSourceTag(leaf, fixture);
   try {
@@ -484,7 +514,7 @@ async function gradeHost(variant, leaf, fixture) {
     if (leaf === 'refs' && !checkRefs(fixture.steps).accepted) {
       return check(id, variant, 'FAIL', { sourceTag, finding: 'Ref fixture is not a model behaviour' });
     }
-    const { trace } = await run({ ...variant, leaf, fixture });
+    const { trace } = await run({ ...variant, leaf, fixture, ...versionField(target) }, target.adapter);
     const result = await hostModel(leaf, trace, fixture);
     if (result.outside || result.unwindSuffix) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} fixture was not checked to completion` });
     if (!result.accepted) return check(id, variant, 'FAIL', { sourceTag, finding: `${leaf} trace is not a model behaviour` });
@@ -500,7 +530,7 @@ export function gradeCommitGenerator(variant, options) {
 
 async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture, {
   words = [...sequences(bound, alphabet)].filter((word) => word.length > 0),
-  mutatedBundle,
+  mutatedBundle, adapter, expectedVersion,
 } = {}) {
   const id = `${leaf}/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const failures = new Map();
@@ -510,7 +540,7 @@ async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture, {
   let stutter = 0;
   let unwindSuffix = 0;
   const fixtures = words.map(toFixture);
-  const traces = await leafTraces(variant, leaf, fixtures, mutatedBundle);
+  const traces = await leafTraces(variant, leaf, fixtures, mutatedBundle, { adapter, expectedVersion });
   for (let index = 0; index < words.length; index += 1) {
     const word = words[index];
     if (!caseOk(traces[index])) {
@@ -534,12 +564,15 @@ async function gradeWordGenerator(variant, leaf, alphabet, bound, toFixture, {
 
 const effectBound = 4;
 
-export async function gradeEffectGenerator(variant, { mutatedBundle, words = [...sequences(effectBound, effectsAlphabet)].filter((word) => word.length) } = {}) {
+export async function gradeEffectGenerator(variant, {
+  mutatedBundle, adapter, expectedVersion,
+  words = [...sequences(effectBound, effectsAlphabet)].filter((word) => word.length),
+} = {}) {
   const id = `effects/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const inactive = words.filter((word) => !word.some((symbol) => symbol === 'mount' || symbol === 'update'));
   await verifyDisabledWords('effects', 'Effects', 'GeneratedEffectsInput', inactive);
   const fixtures = words.map(prepareEffectsReplay);
-  const traces = await leafTraces(variant, 'effects', fixtures.map(({ steps }) => ({ steps })), mutatedBundle);
+  const traces = await leafTraces(variant, 'effects', fixtures.map(({ steps }) => ({ steps })), mutatedBundle, { adapter, expectedVersion });
   const failures = new Map();
   let ran = 0;
   let stutter = 0;
@@ -560,7 +593,7 @@ export async function gradeEffectGenerator(variant, { mutatedBundle, words = [..
 
 const refCache = new Map();
 
-async function gradeRefGenerator(variant) {
+async function gradeRefGenerator(variant, target = {}) {
   const id = `refs/generated/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const words = [...sequences(refWordBound, refAlphabet)].filter((word) => word.length);
   const cases = words.map((word) => ({ word, ...refWordCase(word) }));
@@ -568,7 +601,7 @@ async function gradeRefGenerator(variant) {
   const rejected = cases.filter(({ status }) => status === 'invalid').map(({ word }) => word);
   let outside = 0;
   await verifyDisabledWords('refs', 'Refs', 'GeneratedRefsInput', rejected);
-  const traces = await leafTraces(variant, 'refs', playable.map(({ fixture }) => fixture));
+  const traces = await leafTraces(variant, 'refs', playable.map(({ fixture }) => fixture), undefined, target);
   const failures = new Map();
   let ran = 0;
   for (const [index, { word, fixture, status }] of playable.entries()) {
@@ -596,14 +629,14 @@ async function gradeRefGenerator(variant) {
     });
 }
 
-async function gradeContext(variant, fixture) {
+async function gradeContext(variant, fixture, target = {}) {
   const id = `context/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`;
   const sourceTag = fixture.sourceTag ?? 'DERIVED';
   try {
     if (!checkContext(fixture.steps).accepted) {
       return check(id, variant, 'FAIL', { sourceTag, finding: 'Context fixture is not a model behaviour' });
     }
-    await run({ ...variant, leaf: 'context', fixture });
+    await run({ ...variant, leaf: 'context', fixture, ...versionField(target) }, target.adapter);
     return check(id, variant, 'PASS', { sourceTag });
   } catch (error) {
     return check(id, variant, 'FAIL', { sourceTag, finding: error.message });

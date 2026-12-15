@@ -8,6 +8,14 @@ import { driveFixture } from '../harness/drive.mjs';
 import { captureEvents } from '2g/api';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
+export const releaseAdapterLeaves = Object.freeze([
+  'reconciler', 'lanes-scheduler-work-loop', 'child-reconcile', 'root-schedule',
+  'context', 'context-propagation', 'render-phase', 'render-commit',
+  'concurrent-updates', 'commit-phase', 'effects', 'effects-refs', 'refs',
+  'external-store', 'suspense', 'suspense-transitions', 'transitions',
+  'activity', 'strict-mode', 'error-boundaries',
+]);
+const releaseLeafSet = new Set(releaseAdapterLeaves);
 
 function checkObservations(trace, leaf, fixture, leafCases, cases) {
   let index = 0, open = false, views = [];
@@ -74,17 +82,31 @@ function checkObservations(trace, leaf, fixture, leafCases, cases) {
   if (leaf === 'root-schedule' && !leafCases) checkViews(fixture);
 }
 
-export async function run({ source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases, timeout: timeoutMs }, script) {
+export async function run({
+  source, mode, hostMode, fixture, cases, mutatedBundle, leaf, leafCases,
+  timeout: timeoutMs, expectedVersion,
+}, script) {
   let entry = adapter;
   if (script !== undefined) {
     if (!(script instanceof URL) || script.protocol !== 'file:' || script.host || script.search || script.hash) {
       throw new Error('Expected a local adapter file URL');
     }
     if (source !== 'release' || !['development', 'production'].includes(mode) ||
-        !['mutation', 'persistence'].includes(hostMode) || mutatedBundle || leaf || leafCases || cases) {
-      throw new Error('Local adapter trial requires a release empty root or queue fixture');
+        !['mutation', 'persistence'].includes(hostMode) || mutatedBundle) {
+      throw new Error('Local adapter requires a release build without a mutated bundle');
+    }
+    if (leaf !== undefined && !releaseLeafSet.has(leaf)) {
+      throw new Error(`Local adapter does not support leaf: ${leaf}`);
+    }
+    if (leafCases !== undefined && !leaf) {
+      throw new Error('Local adapter leafCases requires a release leaf');
+    }
+    if (expectedVersion !== undefined && (typeof expectedVersion !== 'string' || !expectedVersion.trim())) {
+      throw new Error('Expected a non-empty adapter version string');
     }
     entry = fileURLToPath(script);
+  } else if (expectedVersion !== undefined) {
+    throw new Error('expectedVersion requires a local adapter');
   }
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
   const child = spawn(process.execPath, [entry, source, mode, hostMode], capture.spawnOptions({
@@ -120,10 +142,13 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   try {
     const keyed = ['child-reconcile', 'reconciler'].includes(leaf) ? { leaf } : {};
     const ready = await exchange({ op: 'hello', protocol: 1, ...keyed }, 'ready');
-    const manifest = new URL(source === 'main' ? '../.react/source/build/node_modules/react/package.json'
-      : '../harness/package.json', import.meta.url);
-    const metadata = JSON.parse(readFileSync(manifest, 'utf8'));
-    const version = source === 'main' ? metadata.version : metadata.dependencies.react;
+    let version = expectedVersion;
+    if (version === undefined) {
+      const manifest = new URL(source === 'main' ? '../.react/source/build/node_modules/react/package.json'
+        : '../harness/package.json', import.meta.url);
+      const metadata = JSON.parse(readFileSync(manifest, 'utf8'));
+      version = source === 'main' ? metadata.version : metadata.dependencies.react;
+    }
     if (ready.protocol !== 1 || ready.source !== source ||
         ready.mode !== mode || ready.hostMode !== hostMode || !ready.version || ready.version !== version) {
       throw new Error('Adapter handshake did not identify the requested build');

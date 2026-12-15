@@ -139,12 +139,16 @@ function project(fixture, trace, grey) {
   };
 }
 
-export async function gradeExternalStore(variant, fixture, mutatedBundle) {
+export async function gradeExternalStore(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: `${name}/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`,
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: name, fixture, mutatedBundle });
-    if (variant.source === 'release') same(version, release.react, 'Loaded React release');
+    const { trace, version } = await run({
+      ...variant, leaf: name, fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') same(version, expectedVersion ?? release.react, 'Loaded React release');
     return { ...row, status: 'PASS', observed: project(fixture, trace, variant.source === 'main'),
       ...(fixture.id === 'silent-between-readers-r001' ? { ruling: 'R-001' } : {}) };
   } catch (error) {
@@ -152,8 +156,8 @@ export async function gradeExternalStore(variant, fixture, mutatedBundle) {
   }
 }
 
-export async function gradeExternalStores(variant) {
+export async function gradeExternalStores(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeExternalStore(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeExternalStore(variant, fixture, undefined, target));
   return rows;
 }

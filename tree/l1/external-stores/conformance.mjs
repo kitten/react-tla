@@ -149,17 +149,21 @@ export function replay(steps) {
   });
 }
 
-export async function gradeStoreWork(variant) {
+export async function gradeStoreWork(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const rows = [];
   for (const fixture of fixtures) {
     const { source, mode, hostMode } = variant;
     const row = { id: ['external-stores', fixture.id, source, mode, hostMode].join('/'),
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     try {
-      const { trace, version } = await run({ ...variant, leaf: 'external-store',
-        fixture: { steps: fixture.input.split(' ').map(op => ({ op })) } });
+      const { trace, version } = await run({
+        ...variant, leaf: 'external-store',
+        fixture: { steps: fixture.input.split(' ').map(op => ({ op })) },
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       if (source === 'release') {
-        assert.equal(version, release.react);
+        assert.equal(version, expectedVersion ?? release.react);
         assert.ok(!trace.some(e => e.event.startsWith('react:')));
       }
       const { steps, views } = project(fixture, trace);

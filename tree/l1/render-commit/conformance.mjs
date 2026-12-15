@@ -179,7 +179,8 @@ function pinnedEvidence(fixture, trace, mode) {
   });
 }
 
-export async function gradeCycle(variant) {
+export async function gradeCycle(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const results = [];
   for (const fixture of fixtures) {
     const { source: build, mode, hostMode } = variant;
@@ -187,7 +188,10 @@ export async function gradeCycle(variant) {
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     let windows;
     try {
-      const { trace } = await run({ ...variant, leaf: 'render-commit', fixture });
+      const { trace } = await run({
+        ...variant, leaf: 'render-commit', fixture,
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       windows = trace.filter(({ event }) => event === 'host:cycle-window').map(({ data }) => JSON.parse(data));
       assert.equal(windows.length, fixture.steps.length);
       const phases = build === 'main' ? pinnedEvidence(fixture, trace, mode) : undefined;

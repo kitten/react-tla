@@ -110,20 +110,24 @@ export function project(fixture, trace, { source, mode }) {
   return samples;
 }
 
-export async function gradeErrorBoundaries(variant, fixture, mutatedBundle) {
+export async function gradeErrorBoundaries(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: ['error-boundaries', fixture.id, variant.source, variant.mode, variant.hostMode].join('/'),
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: 'error-boundaries', fixture, mutatedBundle });
-    if (variant.source === 'release') assert.equal(version, release.react);
+    const { trace, version } = await run({
+      ...variant, leaf: 'error-boundaries', fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') assert.equal(version, expectedVersion ?? release.react);
     return { ...row, status: 'PASS', observed: project(fixture, trace, variant) };
   } catch (error) {
     return { ...row, status: 'FAIL', finding: error.message };
   }
 }
 
-export async function gradeErrorBoundariesFixtures(variant) {
+export async function gradeErrorBoundariesFixtures(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeErrorBoundaries(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeErrorBoundaries(variant, fixture, undefined, target));
   return rows;
 }

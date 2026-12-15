@@ -445,10 +445,22 @@ hold the subject fixed while changing the producer. Use only trusted local
 code. The adapter executes with your permissions.
 
 The [kit](../kit/run.mjs) accepts a local file URL as the second argument
-to `run` for a release empty root or queue fixture. The [fixture grader](../kit/report.mjs)
-accepts it after the strictness argument and passes it to the same session.
+to `run` for a release empty root, queue fixture, generated queue batch
+(`cases`), release leaf fixture (`leaf`), or release leaf batch (`leafCases`).
+Pass `expectedVersion` alongside the local URL when checking a custom React
+version string on the `ready` handshake (omitting it checks against the
+harness release version). The [fixture grader](../kit/report.mjs) accepts the
+URL (and optional `expectedVersion`) after the strictness argument, and
+`replay` and `explore` in [explore.mjs](../kit/explore.mjs) accept it for
+generated queue batches. For multi-area runs from the existing suite command,
+`pnpm check conformance --adapter <path>` defaults to `--source release`,
+accepts repeatable `--leaf <name>` selectors (or runs all 23 adapter-driven
+release areas when `--leaf` is omitted, excluding non-Protocol-1 `gestureHost`
+`root-schedule` fixtures), and accepts `--adapter-version <ver>` and
+`--report <path>` to save the JSON report. `pnpm check gate`, `--write-reports`,
+`--scheduled`, `--per-change` and `--source main|both` reject `--adapter`.
 Omitting the URL keeps the built-in adapter. The kit still chooses each step,
-validates both channels and checks the build identity. This trial keeps
+validates both channels and checks the build identity. This keeps
 [protocol 1](#follow-an-adapter-session) unchanged.
 
 Here the caller requests three exact check IDs for release production
@@ -1188,8 +1200,8 @@ Recheck them on each upgrade, including both engines where available.
 | [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `stateCounts` (also `react-tla/mutants`) |
 | [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch` (also `react-tla/host-replay`) |
 | [kit/allowed.mjs](../kit/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
-| [kit/run.mjs](../kit/run.mjs) | `run` (also `react-tla/run`) |
-| [kit/report.mjs](../kit/report.mjs) | `gradeFixture`, `adjustmentCheck` (also `react-tla/report`) |
+| [kit/run.mjs](../kit/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
+| [kit/report.mjs](../kit/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
 
 The private ESM package has no root import or binary. Its `exports` map
 exposes the subpaths above along with `react-tla/contracts/*.tla` and

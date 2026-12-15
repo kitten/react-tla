@@ -165,20 +165,24 @@ function project(fixture, trace, grey) {
   };
 }
 
-export async function gradeTransitions(variant, fixture, mutatedBundle) {
+export async function gradeTransitions(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: `transitions/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`,
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: 'transitions', fixture, mutatedBundle });
-    if (variant.source === 'release') assert.equal(version, release.react);
+    const { trace, version } = await run({
+      ...variant, leaf: 'transitions', fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') assert.equal(version, expectedVersion ?? release.react);
     return { ...row, status: 'PASS', observed: project(fixture, trace, variant.source === 'main') };
   } catch (error) {
     return { ...row, status: 'FAIL', finding: error.message };
   }
 }
 
-export async function gradeTransitionsFixtures(variant) {
+export async function gradeTransitionsFixtures(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeTransitions(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeTransitions(variant, fixture, undefined, target));
   return rows;
 }

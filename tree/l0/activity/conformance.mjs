@@ -126,20 +126,24 @@ function project(fixture, trace, grey) {
   return samples;
 }
 
-export async function gradeActivity(variant, fixture, mutatedBundle) {
+export async function gradeActivity(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: `activity/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`,
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: 'activity', fixture, mutatedBundle });
-    if (variant.source === 'release') assert.equal(version, release.react);
+    const { trace, version } = await run({
+      ...variant, leaf: 'activity', fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') assert.equal(version, expectedVersion ?? release.react);
     return { ...row, status: 'PASS', observed: project(fixture, trace, variant.source === 'main') };
   } catch (error) {
     return { ...row, status: 'FAIL', finding: error.message };
   }
 }
 
-export async function gradeActivityFixtures(variant) {
+export async function gradeActivityFixtures(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeActivity(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeActivity(variant, fixture, undefined, target));
   return rows;
 }

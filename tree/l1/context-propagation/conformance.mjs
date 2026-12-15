@@ -123,16 +123,20 @@ export function replay(steps) {
   });
 }
 
-export async function gradeContextPropagation(variant) {
+export async function gradeContextPropagation(variant, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   return Promise.all(cases.map(async test => {
     const { source, mode, hostMode } = variant;
     const row = { id: ['context-propagation', test.id, source, mode, hostMode].join('/'),
       sourceTag: 'DERIVED', level: 'MUST', ...variant };
     try {
       const inputs = fixture(test);
-      const { trace, version } = await run({ ...variant, leaf: 'context-propagation', fixture: { steps: inputs } });
+      const { trace, version } = await run({
+        ...variant, leaf: 'context-propagation', fixture: { steps: inputs },
+        ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+      }, adapter);
       if (source === 'release') {
-        assert.equal(version, release.react);
+        assert.equal(version, expectedVersion ?? release.react);
         assert.ok(!trace.some(e => e.event.startsWith('react:')));
       }
       const events = trace.filter(e => e.event === 'host:context-propagation')

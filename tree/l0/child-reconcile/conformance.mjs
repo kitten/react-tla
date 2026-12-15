@@ -80,12 +80,16 @@ export function project(fixture, trace, source) {
   });
 }
 
-export async function gradeChildReconcile(variant, fixture, mutatedBundle) {
+export async function gradeChildReconcile(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: ['child-reconcile', fixture.id, variant.source, variant.mode, variant.hostMode].join('/'),
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: 'child-reconcile', fixture, mutatedBundle });
-    if (variant.source === 'release') assert.equal(version, release.react);
+    const { trace, version } = await run({
+      ...variant, leaf: 'child-reconcile', fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') assert.equal(version, expectedVersion ?? release.react);
     const observed = project(fixture, trace, variant.source);
     checkSamples(observed);
     return { ...row, status: 'PASS', observed };
@@ -94,8 +98,8 @@ export async function gradeChildReconcile(variant, fixture, mutatedBundle) {
   }
 }
 
-export async function gradeChildReconcileFixtures(variant) {
+export async function gradeChildReconcileFixtures(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeChildReconcile(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeChildReconcile(variant, fixture, undefined, target));
   return rows;
 }

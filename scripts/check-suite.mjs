@@ -37,7 +37,8 @@ Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.
 Suites: ${[...suites.keys()].join(', ')}.
 ${accepting('model')} takes model options. ${accepting('report')} take report options such as
---source, --mode, --host and --per-change.`;
+--source, --mode, --host and --per-change; conformance also accepts
+--leaf <name>, --adapter <path>, --adapter-version <ver> and --report <path>.`;
 
 function run() {
   if (args.length === 1 && args[0] === '--help') {

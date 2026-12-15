@@ -139,20 +139,24 @@ function project(fixture, trace, grey) {
     ...(grey ? { signals } : {}) };
 }
 
-export async function gradeSuspense(variant, fixture, mutatedBundle) {
+export async function gradeSuspense(variant, fixture, mutatedBundle, target = {}) {
+  const { adapter, expectedVersion } = target instanceof URL ? { adapter: target } : target;
   const row = { id: `suspense/${fixture.id}/${variant.source}/${variant.mode}/${variant.hostMode}`,
     ...variant, sourceTag: 'DERIVED', level: 'MUST' };
   try {
-    const { trace, version } = await run({ ...variant, leaf: 'suspense', fixture, mutatedBundle });
-    if (variant.source === 'release') assert.equal(version, release.react);
+    const { trace, version } = await run({
+      ...variant, leaf: 'suspense', fixture, mutatedBundle,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (variant.source === 'release') assert.equal(version, expectedVersion ?? release.react);
     return { ...row, status: 'PASS', observed: project(fixture, trace, variant.source === 'main') };
   } catch (error) {
     return { ...row, status: 'FAIL', finding: error.message };
   }
 }
 
-export async function gradeSuspenseFixtures(variant) {
+export async function gradeSuspenseFixtures(variant, target) {
   const rows = [];
-  for (const fixture of fixtures) rows.push(await gradeSuspense(variant, fixture));
+  for (const fixture of fixtures) rows.push(await gradeSuspense(variant, fixture, undefined, target));
   return rows;
 }
