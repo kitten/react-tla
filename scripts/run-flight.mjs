@@ -3,78 +3,72 @@ import { parseArgs } from 'node:util';
 import { modelEngine, runInherited } from '../kit/host-replay.mjs';
 import { flightCases, flightCommand } from './flight/command.mjs';
 
+const helpModes = [...new Set([...flightCases.values()].flatMap(entry => entry.modes ?? []))];
 const help = `Usage:
   pnpm flight --list
   pnpm flight --describe <case>
-  pnpm flight <case> [--mode development|production] [-- <case arguments>]
+  pnpm flight <case> [--mode ${helpModes.join('|')}] [-- <case arguments>]
 
 Use --describe to see the case's inputs, expected outcomes, and artifact requirements.
 Pass case arguments after -- in the order shown by --describe.
 For cases with a legacy TLC jar, set REACT_TLA_ENGINE=legacy and pass the jar
 before the report directory.`;
 
-function argumentMatches(value, spec) {
-  if (Array.isArray(spec)) return value !== '' && spec.includes(value);
-  if (!value || value.startsWith('-')) return false;
-  return !spec.endsWith(':integer') || /^[1-9]\d*$/.test(value);
-}
-
-function optional(spec) {
-  return Array.isArray(spec) ? spec[0] === '' : spec.startsWith('?');
+function argument(spec) {
+  if (Array.isArray(spec)) {
+    const choices = spec.filter(Boolean).join('|');
+    const optional = spec[0] === '';
+    return { optional, label: optional ? `[${choices}]` : `(${choices})`,
+      matches: value => value !== '' && spec.includes(value) };
+  }
+  const optional = spec.startsWith('?');
+  return { optional, label: optional ? `[<${spec.slice(1)}>]` : `<${spec}>`,
+    matches: value => Boolean(value) && !value.startsWith('-')
+      && (!spec.endsWith(':integer') || /^[1-9]\d*$/.test(value)) };
 }
 
 function fits(args, form, rest) {
-  if (!form.length) return !args.length || Boolean(rest && args.every((value) => argumentMatches(value, rest)));
-  const [spec, ...remainingForm] = form;
-  const [value, ...remainingArgs] = args;
-  return (value !== undefined && argumentMatches(value, spec) && fits(remainingArgs, remainingForm, rest))
-    || (optional(spec) && fits(args, remainingForm, rest));
-}
-
-function formatArgument(spec) {
-  if (Array.isArray(spec)) {
-    const choices = spec.filter(Boolean).join('|');
-    return optional(spec) ? `[${choices}]` : `(${choices})`;
-  }
-  return optional(spec) ? `[<${spec.slice(1)}>]` : `<${spec}>`;
+  if (!form.length) return !args.length || (rest && args.every(rest.matches));
+  const [first, ...remaining] = form;
+  return (first.matches(args[0]) && fits(args.slice(1), remaining, rest))
+    || (first.optional && fits(args, remaining, rest));
 }
 
 function validateArgs(entry, args) {
-  let forms = entry.forms ?? [entry.args];
+  const forms = (entry.forms ?? [entry.args]).map(form => form.map(argument));
   if (entry.jar) {
     const engine = modelEngine(process.env.REACT_TLA_ENGINE, () => 'REACT_TLA_ENGINE must be legacy or everystate');
-    forms = forms.map((form) => [engine === 'legacy' ? 'tlc-jar' : '?tlc-jar', ...form]);
+    const jar = argument(engine === 'legacy' ? 'tlc-jar' : '?tlc-jar');
+    for (const form of forms) form.unshift(jar);
   }
-  if (entry.flags && !argumentMatches(args[0], entry.args[0])) {
-    throw new Error(`"${entry.id}" requires ${formatArgument(entry.args[0])} before its flags`);
+  const rest = entry.rest && argument(entry.rest);
+  const flags = new Map(Object.entries(entry.flags ?? {}).map(([flag, param]) =>
+    [flag, param === true ? null : argument(param)]));
+  const [first, second] = forms[0];
+  if (flags.size && !first.matches(args[0])) {
+    throw new Error(`"${entry.id}" requires ${first.label} before its flags`);
   }
-  if (entry.id === 'record-return' && args[1] && !args[1].startsWith('-')
-      && !entry.args[1].includes(args[1])) {
+  if (entry.id === 'record-return' && args[1] && !args[1].startsWith('-') && !second.matches(args[1])) {
     throw new Error('Select record or text before passing record-return case labels');
   }
 
   const positionals = [];
-  const seenFlags = new Set();
+  const seen = new Set();
   for (let i = 0; i < args.length; i++) {
     const value = args[i];
-    if (!Object.hasOwn(entry.flags ?? {}, value)) {
-      positionals.push(value);
-      continue;
-    }
-    if (seenFlags.has(value)) throw new Error(`Duplicate case flag ${value}`);
-    seenFlags.add(value);
-    const parameter = entry.flags[value];
-    if (parameter !== true && !argumentMatches(args[++i], parameter)) {
-      throw new Error(`${value} requires ${formatArgument(parameter)}`);
+    if (!flags.has(value)) positionals.push(value);
+    else {
+      if (seen.has(value)) throw new Error(`Duplicate case flag ${value}`);
+      seen.add(value);
+      const param = flags.get(value);
+      if (param && !param.matches(args[++i])) throw new Error(`${value} requires ${param.label}`);
     }
   }
-
-  if (!forms.some((form) => fits(positionals, form, entry.rest))) {
-    const usage = forms.map((form) => form.map(formatArgument).join(' ')).join(' or ');
-    const flags = Object.entries(entry.flags ?? {}).map(([flag, parameter]) =>
-      parameter === true ? `[${flag}]` : `[${flag} ${formatArgument(parameter)}]`);
-    const expected = [usage, ...flags].filter(Boolean).join(' ') || 'no arguments';
-    throw new Error(`Invalid arguments for "${entry.id}". Expected ${expected}${entry.rest ? ` [<${entry.rest}> ...]` : ''}.`);
+  if (!forms.some(form => fits(positionals, form, rest))) {
+    const usage = forms.map(form => form.map(arg => arg.label).join(' ')).join(' or ');
+    const options = [...flags].map(([flag, param]) => param ? `[${flag} ${param.label}]` : `[${flag}]`);
+    const expected = [usage, ...options].filter(Boolean).join(' ') || 'no arguments';
+    throw new Error(`Invalid arguments for "${entry.id}". Expected ${expected}${rest ? ` [${rest.label} ...]` : ''}.`);
   }
 }
 
