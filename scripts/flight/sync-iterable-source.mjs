@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
+import { replayStream } from '../flight-production-replay.mjs';
 import { boundProfiles } from '../flight-sync-iterable-bound.mjs';
 import { leaves, profiles } from '../flight-sync-iterable-profiles.mjs';
 import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
@@ -12,14 +11,10 @@ assert.equal(process.env.NODE_ENV, 'production');
 const { load } = openPinnedFlightNode(resolve(arg));
 const { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, manifest } =
   loadProductionFlightBundles(load);
-const stream = () => {
-  const input = new PassThrough();
-  return [input, finished(input, { signal: AbortSignal.timeout(3000) })];
-};
 
 async function produce(profile, latePipe) {
   const { root, calls, expectedCalls } = profile.author();
-  const [sink, end] = stream();
+  const [sink, end] = replayStream();
   const chunks = [];
   sink.on('data', bytes => chunks.push(bytes));
   const request = renderToPipeableStream(root, {}, { onError(error) { sink.destroy(error); } });
@@ -95,7 +90,7 @@ function observe(profile, root) {
 }
 
 async function replay(profile, word, ends, timing) {
-  const [input, end] = stream();
+  const [input, end] = replayStream();
   const root = createFromNodeStream(input, manifest);
   let calls = 0;
   let value;

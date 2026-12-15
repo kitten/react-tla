@@ -5,10 +5,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadProductionFlight } from '../flight-production-replay.mjs';
+import { finishSlices, loadProductionFlight, sliceEdges } from '../flight-production-replay.mjs';
 import { produceRootBlob, profiles, sourceOrders } from '../flight-root-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);
@@ -71,10 +70,7 @@ async function replay({ emitted, bytes, blobs, labels, ends, end }, offsets) {
       assert.equal(closes, 0);
       from = to;
     }
-    assert.equal(from, end);
-    const drained = finished(input, { signal: AbortSignal.timeout(3000) });
-    input.end();
-    await drained;
+    await finishSlices(input, from, end);
     assert.deepEqual(errors, []);
     assert.equal(closes, 1);
     assert.deepEqual(pending, []);
@@ -131,11 +127,9 @@ try {
       const layout = { ...captured, ...landmarks(captured.emitted) };
       const { cuts, end } = layout;
       let edges = 0;
-      for (const [i, from] of cuts.entries()) {
-        for (const to of cuts.slice(i + 1)) {
-          await replay(layout, [from, to, end].filter((p, j, list) => p && p !== list[j - 1]));
-          edges++;
-        }
+      for (const offsets of sliceEdges(cuts, end)) {
+        await replay(layout, offsets);
+        edges++;
       }
       const everyCut = cuts.slice(1);
       await replay(layout, everyCut);

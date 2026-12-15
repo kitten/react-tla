@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { captureSequence } from '../flight-production-replay.mjs';
 import { openPinnedFlightNode } from '../flight-node-artifacts.mjs';
 
 const [artifacts, reports, checker, profile, capture] = process.argv.slice(2);
@@ -40,13 +41,7 @@ if (capture) {
     for (const value of yields) yield direct ? value : { ...value };
     return returns[capture];
   }
-  const stream = new PassThrough();
-  const chunks = [];
-  stream.on('data', bytes => chunks.push(bytes));
-  const end = finished(stream, { signal: AbortSignal.timeout(3000) });
-  renderToPipeableStream({ h: React.createElement(Hint), sequence: authored() }, {}, {
-    onError(error) { stream.destroy(error); },
-  }).pipe(stream);
+  const { chunks, end } = captureSequence(renderToPipeableStream, React, Hint, authored);
   await end;
   process.stdout.write(Buffer.concat(chunks).toString('base64'));
 } else {

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
-import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
+import { profileCuts, replayStream, startProfile } from '../flight-production-replay.mjs';
 import { setImmediate } from 'node:timers/promises';
 import { profiles } from '../flight-plain-text-profiles.mjs';
 import { loadProductionFlightBundles, openPinnedFlightNode, flightFileHash } from '../flight-node-artifacts.mjs';
@@ -13,28 +12,12 @@ const artifacts = resolve(arg);
 const { load } = openPinnedFlightNode(artifacts);
 const { serverFile, clientFile, renderToPipeableStream, createFromNodeStream, manifest } =
   loadProductionFlightBundles(load);
-const stream = () => {
-  const input = new PassThrough();
-  return [input, finished(input, { signal: AbortSignal.timeout(3000) })];
-};
 
 async function produce(profile, mode) {
-  const { promise, resolve: settle } = Promise.withResolvers();
-  const [sink, end] = stream();
-  const chunks = [];
-  const rootWritten = Promise.withResolvers();
-  let size = 0;
-  sink.on('data', bytes => {
-    chunks.push(bytes);
-    size += bytes.length;
-    if (size >= profile.root.length) rootWritten.resolve();
-  });
-  if (mode === 'settled') settle(profile.text);
-  const request = renderToPipeableStream(profile.author(promise), {}, {
-    onError(error) { sink.destroy(error); },
-  });
+  const { request, settle, sink, end, chunks, rootWritten } =
+    startProfile(renderToPipeableStream, profile, mode, profile.root, profile.text);
   if (mode === 'late') {
-    settle(profile.text);
+    settle();
     await setImmediate();
   }
   request.pipe(sink);
@@ -42,7 +25,7 @@ async function produce(profile, mode) {
     await Promise.race([rootWritten.promise, end]);
     assert.deepEqual(Buffer.concat(chunks), profile.root, 'root precedes held result');
     assert(!sink.writableEnded, 'cannot close with a held result');
-    settle(profile.text);
+    settle();
   }
   await end;
   const word = Buffer.concat(chunks);
@@ -61,7 +44,7 @@ function checkText(actual, expected) {
 }
 
 async function read(profile, word, ends, rootTiming, resultTiming = 'early') {
-  const [input, end] = stream();
+  const [input, end] = replayStream();
   const root = createFromNodeStream(input, manifest);
   let offset = 0;
   let rootCalls = 0;
@@ -114,13 +97,7 @@ async function replay(...args) {
 for (const profile of profiles) {
   const word = await produce(profile, profile.promise ? 'early' : 'plain');
   const bytewise = Array.from({ length: word.length }, (_, i) => i + 1);
-  for (let cut = 1; cut < word.length; cut++) {
-    await replay(profile, word, [cut, word.length], 'early');
-    await replay(profile, word, [cut, word.length], 'late', 'late');
-  }
-  await replay(profile, word, bytewise, 'early');
-  await replay(profile, word, [word.length], 'early');
-  await replay(profile, word, [word.length], 'late', 'late');
+  for (const args of profileCuts(word.length, bytewise)) await replay(profile, word, ...args);
   await replay(profile, await produce(profile, 'late'), [word.length], 'early');
   if (profile.promise) {
     await replay(profile, word, bytewise, 'early', 'late');

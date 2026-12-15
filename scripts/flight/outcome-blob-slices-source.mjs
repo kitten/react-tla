@@ -1,8 +1,7 @@
 // LLP 0158 B36. Replay positive landmarks through the public production client.
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
-import { loadProductionFlight } from '../flight-production-replay.mjs';
+import { finishSlices, loadProductionFlight, sliceEdges } from '../flight-production-replay.mjs';
 import { orders, owners, produceOutcomeBlobs } from '../flight-outcome-blob-fixture.mjs';
 
 const [artifacts] = process.argv.slice(2);
@@ -103,10 +102,7 @@ for (const windows of [1, 2]) for (const order of orders) {
         assert.equal(Boolean(values[1]), passed('C') && passed('U'));
         from = to;
       }
-      assert.equal(from, end);
-      const drained = finished(input, { signal: AbortSignal.timeout(3000) });
-      input.end();
-      await drained;
+      await finishSlices(input, from, end);
       assert.equal(closes, 1);
       assert.deepEqual(lines, []);
       assert.deepEqual(errors, []);
@@ -124,8 +120,8 @@ for (const windows of [1, 2]) for (const order of orders) {
   }
 
   let edges = 0;
-  for (const [i, from] of cuts.entries()) for (const to of cuts.slice(i + 1)) {
-    await replay([from, to, end].filter((p, index, list) => p && p !== list[index - 1]));
+  for (const offsets of sliceEdges(cuts, end)) {
+    await replay(offsets);
     edges++;
   }
   await replay(cuts.slice(1));

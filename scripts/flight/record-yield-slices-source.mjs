@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { finishSlices, sliceEdges } from '../flight-production-replay.mjs';
 
 const [artifacts, checker, mode] = process.argv.slice(2);
 assert(artifacts && checker,
@@ -78,10 +78,7 @@ for (const [label, writer] of Object.entries(writers)) {
         assert.equal(closes, 0);
         from = to;
       }
-      assert.equal(from, end);
-      const drained = finished(input, { signal: AbortSignal.timeout(3000) });
-      input.end();
-      await drained;
+      await finishSlices(input, from, end);
       assert.equal(closes, 1);
       assert.deepEqual(pending, []);
       const model = await root;
@@ -96,11 +93,9 @@ for (const [label, writer] of Object.entries(writers)) {
   // Exercise each edge in a full replay, and the path taking every cut.
   // The model exhausts paths, not just these edge witnesses.
   let edges = 0;
-  for (const [i, from] of cuts.entries()) {
-    for (const to of cuts.slice(i + 1)) {
-      await replay([from, to, end].filter((p, index, list) => p && p !== list[index - 1]));
-      edges++;
-    }
+  for (const offsets of sliceEdges(cuts, end)) {
+    await replay(offsets);
+    edges++;
   }
   await replay(cuts.slice(1));
   console.log(label + ': ' + end + ' bytes, ' + cuts.length + ' landmarks, ' + edges + ' edges and all-cuts path');

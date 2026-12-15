@@ -231,3 +231,63 @@ export function rejectLedgerEdits(conform, trace, wrongHandles, rootRow) {
   [partial[root - 1], partial[root]] = [partial[root], partial[root - 1]];
   conform('reject-model-before-lf', partial, true);
 }
+
+export function* sliceEdges(cuts, end) {
+  for (const [i, from] of cuts.entries()) {
+    for (const to of cuts.slice(i + 1)) {
+      yield [from, to, end].filter((p, j, list) => p && p !== list[j - 1]);
+    }
+  }
+}
+
+export function finishSlices(input, from, end) {
+  assert.equal(from, end);
+  const drained = finished(input, { signal: AbortSignal.timeout(3000) });
+  input.end();
+  return drained;
+}
+
+export function captureSequence(renderToPipeableStream, React, Hint, authored) {
+  const stream = new PassThrough();
+  const chunks = [];
+  stream.on('data', bytes => chunks.push(bytes));
+  const end = finished(stream, { signal: AbortSignal.timeout(3000) });
+  renderToPipeableStream({ h: React.createElement(Hint), sequence: authored() }, {}, {
+    onError(error) { stream.destroy(error); },
+  }).pipe(stream);
+  return { chunks, end };
+}
+
+export function replayStream() {
+  const input = new PassThrough();
+  return [input, finished(input, { signal: AbortSignal.timeout(3000) })];
+}
+
+export function startProfile(renderToPipeableStream, profile, mode, root, value) {
+  const { promise, resolve } = Promise.withResolvers();
+  const [sink, end] = replayStream();
+  const chunks = [];
+  const rootWritten = Promise.withResolvers();
+  let size = 0;
+  sink.on('data', bytes => {
+    chunks.push(bytes);
+    size += bytes.length;
+    if (size >= root.length) rootWritten.resolve();
+  });
+  const settle = () => resolve(value);
+  if (mode === 'settled') settle();
+  const request = renderToPipeableStream(profile.author(promise), {}, {
+    onError(error) { sink.destroy(error); },
+  });
+  return { request, settle, sink, end, chunks, rootWritten };
+}
+
+export function* profileCuts(length, bytewise) {
+  for (let cut = 1; cut < length; cut++) {
+    yield [[cut, length], 'early'];
+    yield [[cut, length], 'late', 'late'];
+  }
+  yield [bytewise, 'early'];
+  yield [[length], 'early'];
+  yield [[length], 'late', 'late'];
+}
