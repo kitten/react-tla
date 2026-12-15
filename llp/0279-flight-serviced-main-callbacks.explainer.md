@@ -23,7 +23,7 @@ writable finish. Check the complete bytes against the authored fixture.
 Feed those bytes to public `createFromNodeStream` in two writes, with the
 first ending at the newline of the root model at ID 0. The suffix ends
 with the second handle's C, followed by a single normal EOF. The
-[framing check](../docs/support/flight-demand-render/mixed-framing.mjs)
+[framing check](../conformance/flight-demand-render/mixed-framing.mjs)
 assigns row roles independently of fixture construction, checks byte
 spans and dependency references, and matches the client probe's row
 IDs, tags and bodies. The model projects consecutive row receipts

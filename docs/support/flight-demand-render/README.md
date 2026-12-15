@@ -120,7 +120,7 @@ runtime replay directly and adds no model or model verdict.
 
 ```sh
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir>
+  node conformance/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir>
 ```
 
 Expect 24 JSON reports and `24 paired pinned Flight/React DOM replays passed`.
@@ -145,7 +145,7 @@ of the author's captured flush placement.
 ```sh
 pnpm flight demand-render -- <offline-worktree> <new-model-report-dir>
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --composition
+  node conformance/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --composition
 ```
 
 Expect three exhausted graphs and 69 positive composition replays.
@@ -174,7 +174,7 @@ adjacent record.
 ```sh
 pnpm flight demand-render -- <offline-worktree> <new-model-report-dir> --record-yields
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --record-yields
+  node conformance/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --record-yields
 ```
 
 Expect three exhausted graphs and 36 positive composition replays.
@@ -189,7 +189,7 @@ offline worktree and everystate 0.4.7.
 ```sh
 pnpm flight demand-render -- <offline-worktree> <new-model-report-dir> --long-fields
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --long-fields
+  node conformance/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --long-fields
 ```
 
 The one-field graph exhausts 2362 generated and 1038 distinct states
@@ -221,7 +221,7 @@ actual wake paths and stable primary commits.
 ```sh
 pnpm flight demand-render -- <offline-worktree> <new-model-report-dir> --text-yield-returns
 NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node docs/support/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --text-yield-returns
+  node conformance/flight-demand-render/replay.mjs <offline-worktree> <new-report-dir> --text-yield-returns
 ```
 
 Expect three exhausted graphs, three mixed-submission witnesses, one

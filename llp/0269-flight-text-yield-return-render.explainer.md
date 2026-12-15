@@ -190,7 +190,7 @@ on the last profile of each mode (`text` and `b18-text`) and violates
 arguments. For the pinned source runs use the replay from that archive
 with its matched runtime artifacts as in LLP 0254.
 
-The [pinned renderer replay](../docs/support/flight-demand-render/replay.mjs)
+The [pinned renderer replay](../conformance/flight-demand-render/replay.mjs)
 passed 108 direct-text and 72 record-yield cases. The nine policies
 cover full and prefix root capture, intermediate demand, pending
 terminal after the writer, all-fast demand at C and after EOF,

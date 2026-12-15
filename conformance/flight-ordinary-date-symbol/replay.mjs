@@ -7,7 +7,7 @@ import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 
 const [build, out] = process.argv.slice(2).map(path => resolve(path));
-const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
+const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
 assert.equal(process.env.NODE_ENV, 'production');
 assert(process.execArgv.includes('--conditions=react-server'));
 for (const stamp of ['built', 'flight']) {

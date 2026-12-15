@@ -6,9 +6,9 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../../../scripts/flight-production-replay.mjs';
-import { orders, produceOutcomeBlobs } from '../../../scripts/flight-outcome-blob-fixture.mjs';
-import { produceRootBlob, profiles, sourceOrders } from '../../../scripts/flight-root-blob-fixture.mjs';
+import { loadProductionFlight, until } from '../../scripts/flight-production-replay.mjs';
+import { orders, produceOutcomeBlobs } from '../../scripts/flight-outcome-blob-fixture.mjs';
+import { produceRootBlob, profiles, sourceOrders } from '../../scripts/flight-root-blob-fixture.mjs';
 
 const [artifactArg, reportArg] = process.argv.slice(2);
 assert(artifactArg && reportArg, 'usage: replay.mjs <offline worktree> <new report directory>');
@@ -16,9 +16,9 @@ const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
 const artifacts = join(worktree, '.react');
 assert.deepEqual(readFileSync(join(worktree, 'pnpm-lock.yaml')),
-  readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url)));
+  readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url)));
 assert.equal(readFileSync(join(artifacts, 'dom.sha'), 'utf8'),
-  readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8'));
+  readFileSync(new URL('../../react.sha', import.meta.url), 'utf8'));
 const flight = loadProductionFlight(artifacts);
 const load = createRequire(join(artifacts, 'source/build/node_modules/react/package.json'));
 const { JSDOM } = createRequire(join(worktree, 'harness/package.json'))('jsdom');
