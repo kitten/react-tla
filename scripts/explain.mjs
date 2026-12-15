@@ -208,7 +208,7 @@ export async function proofLookup() {
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
       result.push(`  ${kind}  ${cfg}${controls.split(', ').includes(cfg) ? ' (control)' : ''}`);
       for (const { run, property: target } of evidence.get(cfg) ?? []) {
-        const label = target && target !== property ? `Configuration association only for ${property} · ` : '';
+        const label = paired && target && target !== property ? `Configuration association only for ${property} · ` : '';
         result.push('    ' + label + run);
         for (const owner of owners) append(related, owner.split('#')[0], `  ${cfg}  ${run}`);
       }
