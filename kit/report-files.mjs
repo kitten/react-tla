@@ -1,5 +1,7 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { renameSync, unlinkSync } from 'node:fs';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
+import { release } from '../harness/load-react.mjs';
 
 const directory = new URL('../conformance/reports/', import.meta.url);
 
@@ -12,12 +14,54 @@ function stableReport(report) {
   return { ...report, checks: report.checks.map(({ wallMs, ...check }) => check) };
 }
 
-export async function writeCommittedReports(reports) {
-  await mkdir(directory, { recursive: true });
+export async function writeCommittedReports(reports, destination = directory) {
+  const pin = (await readFile(new URL('../react.sha', import.meta.url), 'utf8')).trim();
+  const lanes = new Set(['main/development', 'main/production', 'release/development', 'release/production']);
   for (const report of reports) {
-    const file = new URL(filename(report), directory);
-    await writeFile(file, JSON.stringify(stableReport(report), null, 2) + '\n');
+    const { source, mode, observation, sha } = report.build;
+    const current = source === 'main' ? observation === 'grey-box' && sha === pin
+      : observation === 'black-box' && isDeepStrictEqual(report.build.release, release);
+    if (!current || !lanes.delete(`${source}/${mode}`) || report.grading !== 'strict' ||
+        !['mutation', 'persistence'].every(host => report.checks.some(row =>
+          row.id === `update-queue/generated/${source}/${mode}/${host}`))) {
+      throw new Error('Expected full strict reports');
+    }
   }
+  if (lanes.size) throw new Error('Expected full strict reports');
+  if (!destination.pathname.endsWith('/')) throw new Error('Expected a report directory URL');
+  await mkdir(destination, { recursive: true });
+  const stage = new URL('.staging/', destination);
+  await mkdir(stage);
+  const pending = [];
+  const installed = [];
+  try {
+    for (const report of reports) {
+      const name = filename(report);
+      const file = new URL(name, destination);
+      const staged = new URL(name, stage);
+      const backup = new URL(name + '.old', stage);
+      await writeFile(staged, JSON.stringify(stableReport(report), null, 2) + '\n');
+      const exists = await copyFile(file, backup).then(() => true, error => {
+        if (error.code !== 'ENOENT') throw error;
+        return false;
+      });
+      pending.push({ file, staged, backup, exists });
+    }
+    for (const item of pending) {
+      renameSync(item.staged, item.file);
+      installed.push(item);
+    }
+  } catch (error) {
+    while (installed.length) {
+      const { file, backup, exists } = installed.at(-1);
+      if (exists) renameSync(backup, file);
+      else unlinkSync(file);
+      installed.pop();
+    }
+    await rm(stage, { recursive: true });
+    throw error;
+  }
+  await rm(stage, { recursive: true });
 }
 
 export async function reportDrift(reports, variants, ids = null) {
