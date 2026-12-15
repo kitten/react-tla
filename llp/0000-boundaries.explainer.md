@@ -205,7 +205,7 @@ The fallback and selector branches remain uncovered.
 ## R-154
 
 Plan 14b coordinator. Residual core runtime coverage at the pin under
-Q56. The [API table](../docs/support/react-api-coverage.md) distinguishes the checked
+Q56. The [API table](../tree/l5/api-coverage/react-api-coverage.md) distinguishes the checked
 projections from the uncovered facets. `ReactCacheClient.js` and
 `ReactCacheServer.js` select different dispatch behavior. The request
 cache in `ReactCacheImpl.js` follows argument identities and stores

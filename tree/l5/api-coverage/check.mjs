@@ -9,8 +9,8 @@ import {rendererInventory} from './renderer-inventory.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
-const inventoryFile = 'docs/support/react-api-exports.json';
-const tableFile = 'docs/support/react-api-coverage.md';
+const inventoryFile = 'tree/l5/api-coverage/react-api-exports.json';
+const tableFile = 'tree/l5/api-coverage/react-api-coverage.md';
 const modes = {
   I: 'index', C: 'clientSource', F: 'fallbackDevelopmentSource',
   D: 'development', P: 'production', SD: 'serverDevelopment', SP: 'serverProduction',
@@ -35,7 +35,7 @@ function checkCoverageEvidence({name, refs, scope, ruling, llps, rulings}) {
     const id = /^\[(R-\d+)\]/.exec(ruling)?.[1];
     const owner = rulings.get(id);
     assert.ok(owner, `Unknown ruling for ${name}`);
-    const path = relative(fileURLToPath(new URL('docs/support/', root)), owner.file);
+    const path = relative(fileURLToPath(new URL('tree/l5/api-coverage/', root)), owner.file);
     assert.equal(ruling, `[${id}](${path}#${id.toLowerCase()})`, `Unknown ruling for ${name}`);
   } else assert.ok(rules.length, `No checked rule or ruling for ${name}`);
   for (const rule of rules) {
@@ -54,7 +54,7 @@ function checkCoverageEvidence({name, refs, scope, ruling, llps, rulings}) {
 
 function checkRendererTables(llps, rulings) {
   const pinned = rendererInventory();
-  assert.deepEqual(pinned, JSON.parse(read('docs/support/renderer-api-exports.json')), 'Renderer export inventory drifted');
+  assert.deepEqual(pinned, JSON.parse(read('tree/l5/api-coverage/renderer-api-exports.json')), 'Renderer export inventory drifted');
   const dom = pinned['react-dom'];
   const server = pinned['react-dom/server'];
   const reconciler = pinned['react-reconciler'];
@@ -80,7 +80,7 @@ function checkRendererTables(llps, rulings) {
   const counts = Object.fromEntries([...pending].map(([pkg, names]) => [pkg, names.size]));
   let current;
   const sections = new Set();
-  for (const line of read('docs/support/renderer-api-coverage.md').split('\n')) {
+  for (const line of read('tree/l5/api-coverage/renderer-api-coverage.md').split('\n')) {
     if (line.startsWith('## ')) {
       const pkg = line.slice(3);
       assert.ok(pending.has(pkg) && !sections.has(pkg), `Unknown or duplicate renderer section ${pkg}`);
@@ -105,10 +105,10 @@ function checkRendererTables(llps, rulings) {
 
 function checkPackageTable(llps, rulings) {
   const pinned = packageInventory();
-  assert.deepEqual(pinned, JSON.parse(read('docs/support/react-package-inventory.json')),
+  assert.deepEqual(pinned, JSON.parse(read('tree/l5/api-coverage/react-package-inventory.json')),
     'Pinned React package inventory drifted');
   const pending = new Set(pinned.packages.map(pkg => pkg.name));
-  for (const line of read('docs/support/react-package-coverage.md').split('\n')) {
+  for (const line of read('tree/l5/api-coverage/react-package-coverage.md').split('\n')) {
     if (!line.startsWith('| `')) continue;
     const [label, source, disposition, ...extra] = line.split('|').slice(1, -1).map(field => field.trim());
     const name = /^`([^`]+)`$/.exec(label)?.[1];

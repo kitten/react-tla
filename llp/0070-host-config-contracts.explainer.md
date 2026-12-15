@@ -108,7 +108,7 @@ under R-129.
 ## R-139
 
 Plan 14a, Q56/Q72. RENDERER EXPORT CORRESPONDENCE. The four
-[export tables](../docs/support/renderer-api-coverage.md) make claims only for the
+[export tables](../tree/l5/api-coverage/renderer-api-coverage.md) make claims only for the
 specified contract projections. Build markers, factory interop
 markers and private internals carry no library contract. Client and
 SSR entry modules reject the react-server condition at the pin.

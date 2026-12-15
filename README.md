@@ -440,7 +440,7 @@ Follow each R-number to the [rulings](llp/0003-sources-and-rulings.explainer.md#
 
 The [pairing review](llp/0002-using-llp-in-react-tla.guide.md#pairing-review-rulings)
 also covers the LLP guide (P1.03) and the
-[renderer API map](docs/support/renderer-api-coverage.md) (S26-10).
+[renderer API map](tree/l5/api-coverage/renderer-api-coverage.md) (S26-10).
 
 ### Apply a result to another project
 

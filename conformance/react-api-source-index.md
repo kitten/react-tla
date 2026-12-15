@@ -4,8 +4,8 @@ The [Plan 14a source reading](../docs/support/plan-14a-core-api.md) records the 
 pinned core and renderer API baseline.
 
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-The [export inventory](../docs/support/react-api-exports.json) records source names and
-actual package own-property names. The [coverage table](../docs/support/react-api-coverage.md)
+The [export inventory](../tree/l5/api-coverage/react-api-exports.json) records source names and
+actual package own-property names. The [coverage table](../tree/l5/api-coverage/react-api-coverage.md)
 records the matching LLP rules and outstanding behavior.
 
 | Source relative to the pin | What it establishes |
