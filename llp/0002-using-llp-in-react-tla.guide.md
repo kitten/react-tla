@@ -778,3 +778,68 @@ Only a successful exit grades all three runs. A legal prefix, an end
 marker supplied by the producer or a digest computed from the received
 file alone cannot establish completion. Credit covers these observations
 and choices only, with the [trace limit](../docs/support/rulings.md#r-129).
+
+## Grade saved conformance reports
+
+From a prepared checkout, capture the exit status with the report.
+Keep the path and status together when moving the result to another
+project. A signal or missing status cannot pass.
+
+```sh
+report=$(mktemp)
+code=0
+pnpm check conformance --strict --mode both --host both > "$report" || code=$?
+```
+
+Use the installed proof revision you chose independently for grading.
+
+The third argument to [evaluateGate](../kit/allowed.mjs) is an ordered
+inventory you trust. Here it comes from the four committed reports.
+A caller can instead supply the planned `build`, `grading` and ordered
+`checks` without any verdicts. Keep each check's `id`, `source`, `mode`,
+`hostMode`, `sourceTag`, `level` and, where present, `version`, `seed`,
+`bound`, `words` and `runs`. Never take the plan from the output being
+graded. The two-argument call alone checks allowances.
+
+```sh
+pnpm exec node --input-type=module - "$report" "$code" <<'JS'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { evaluateGate } from './kit/allowed.mjs'
+
+const [file, exit] = process.argv.slice(2)
+const pin = readFileSync('react.sha', 'utf8').trim()
+const expected = ['grey-box-' + pin.slice(0, 12), 'black-box-19.3.1'].flatMap(prefix =>
+  ['development', 'production'].map(mode =>
+    JSON.parse(readFileSync('conformance/reports/' + prefix + '-' + mode + '.json'))))
+const variants = expected.flatMap(({ build: { source, mode } }) =>
+  ['mutation', 'persistence'].map(hostMode => ({ source, mode, hostMode })))
+const { reports, unexpected, unused } = JSON.parse(readFileSync(file))
+const checks = reports.flatMap(r => r.checks)
+const options = { reports, variants, complete: true }
+// An older evaluator that ignores the inventory must fail this control.
+await assert.rejects(evaluateGate(checks, options, []), /Invalid report selection/)
+const result = await evaluateGate(checks, options, expected)
+console.log(JSON.stringify(result))
+assert.deepEqual(result, { unexpected, unused })
+assert.deepEqual(result, { unexpected: [], unused: [] })
+assert.equal(exit, '0')
+JS
+```
+
+The [allowances and skip prerequisites](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+still apply. Inspect the retained `FAIL` rows. This checks reported
+verdicts and coverage. It does not rerun the observations, check API
+coverage or measure drift. Use `pnpm check gate` for those checks.
+
+For a partial job, supply only its independently selected variants and
+ordered checks and set `complete: false`. An omitted check then gives no
+credit and does not consume an allowance. Keep standard grading separate
+from strict grading. Use the historical main pair only with its own
+full SHA and selected variants, separately from the current four.
+
+Report regeneration stages all four files before replacing any. A
+replacement error rolls back files already installed. Each rename is
+atomic. Readers should wait for successful completion before reading
+the set. After a hard stop, inspect the staging directory and backups
+before retrying. Run the gate again without writes to check drift.

@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { withScratch } from './host-replay.mjs';
+import { writeCommittedReports } from './report-files.mjs';
 import { expect, test } from 'vitest';
 import { evaluateGate } from './allowed.mjs';
 
@@ -292,4 +296,78 @@ test('R-096 retains one combined FAIL for the exact pinned Blob/FormData pair', 
   expect(assess(failure, { ...entry, finding: undefined }).unexpected).toEqual([failure.id]);
   expect(assess({ ...failure, ruling: 'R-097' }, { ...entry, citation: 'R-097' }).unexpected).toEqual([failure.id]);
   expect(() => assess(failure, { ...entry, id: 'R-096', finding: undefined })).toThrow(/requires an exact Flight fixture/);
+});
+
+const build = { source: 'main', mode: 'development', sha: 'a'.repeat(40), observation: 'grey-box' };
+const variants = [{ source: build.source, mode: build.mode, hostMode: 'mutation' }];
+const plan = [{ build, grading: 'strict', checks: ['empty-root', 'update-queue/rebase'].map(name =>
+  ({ ...variants[0], id: name + '/main/development/mutation', level: 'MUST', sourceTag: 'DERIVED' })) }];
+
+function trial() {
+  const reports = structuredClone(plan);
+  for (const check of reports[0].checks) check.status = 'PASS';
+  return reports;
+}
+
+function grade(reports, expected = plan, complete = false) {
+  return evaluateGate(reports.flatMap(r => r.checks), { reports, variants, complete }, expected);
+}
+
+test('a saved job needs the requested reports and ordered checks even without saved verdicts', async () => {
+  expect(await grade(trial())).toEqual({ unexpected: [], unused: [] });
+  for (const change of [
+    reports => reports.pop(),
+    reports => reports.push(...reports),
+    ([r]) => r.checks.reverse(),
+    ([r]) => r.checks.shift(),
+    ([r]) => { r.checks[1] = r.checks[0]; },
+    ([r]) => { r.build.sha = 'b'.repeat(40); },
+    ([r]) => { r.checks[0].hostMode = 'persistence'; },
+    ([r]) => { r.checks[0].status = 'INFO'; },
+  ]) {
+    const reports = trial();
+    change(reports);
+    await expect(grade(reports)).rejects.toThrow(/report|check/);
+  }
+});
+
+test('standard, strict and partial report selections stay distinct', async () => {
+  await expect(grade(trial(), plan, true)).rejects.toThrow('Incomplete strict');
+  const reports = trial();
+  reports[0].grading = 'standard';
+  await expect(grade(reports)).rejects.toThrow('report identity');
+  expect(await grade(reports, structuredClone(reports))).toEqual({ unexpected: [], unused: [] });
+  await expect(grade(reports, reports, true)).rejects.toThrow('report grading');
+});
+
+test('the report inventory does not waive a new failure or a stale allowance', async () => {
+  const reports = trial();
+  const [first, second] = reports[0].checks;
+  first.status = 'FAIL';
+  second.id = 'update-queue/retain-render-adjustments/main/development/mutation';
+  const expected = structuredClone(reports);
+  expect(await grade(reports, expected)).toEqual({ unexpected: [first.id], unused: [second.id] });
+});
+
+test('a late staging error leaves all committed report bytes intact', async () => {
+  const base = new URL('../conformance/reports/', import.meta.url);
+  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').slice(0, 12);
+  const names = ['black-box-19.3.1', 'grey-box-' + pin].flatMap(prefix =>
+    ['development', 'production'].map(mode => prefix + '-' + mode + '.json'));
+  const original = names.map(name => readFileSync(new URL(name, base), 'utf8'));
+  const reports = original.map(text => JSON.parse(text));
+  await withScratch('reports-', async dir => {
+    const dest = pathToFileURL(dir + '/');
+    const read = () => names.map(name => readFileSync(new URL(name, dest), 'utf8'));
+    const write = () => writeCommittedReports(reports, dest);
+    await write();
+    expect(read()).toEqual(original);
+    reports[0].checks[0].version = 'changed';
+    reports[3].checks[0].value = 1n;
+    await expect(write()).rejects.toThrow(/BigInt/);
+    expect(read()).toEqual(original);
+    delete reports[3].checks[0].value;
+    await write();
+    expect(JSON.parse(read()[0])).toEqual(reports[0]);
+  });
 });
