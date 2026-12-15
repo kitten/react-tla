@@ -145,6 +145,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   for (const key of ['main', 'bin']) expect(manifest).not.toHaveProperty(key);
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
   expect(manifest.files).not.toContain('conformance/reports/');
+  expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
   expect(manifest.exports).toMatchObject({
     './checker': './scripts/checker.mjs',
     './specs': './scripts/specs.mjs',

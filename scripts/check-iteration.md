@@ -2,8 +2,10 @@
 
 The exhaustive commands are unchanged and stay the gate for an exact commit:
 `pnpm check` and each focused script with no options. The commands below
-are for iteration. Each one prints a `PARTIAL` line, lists the deep items
-that it did not run, and is not a pass of the exhaustive command.
+are for iteration. Each one prints a `PARTIAL` line and is not a pass of
+the exhaustive command. `--quick` (and the focused scripts) lists each
+skipped deep item; `check.mjs --only` without `--quick` prints only the
+`PARTIAL CHECK` counts.
 
 ```sh
 pnpm check quick                       # node scripts/check.mjs --quick --jobs 16 --workers 1

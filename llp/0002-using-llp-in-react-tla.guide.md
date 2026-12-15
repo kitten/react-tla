@@ -1194,9 +1194,14 @@ Recheck them on each upgrade, including both engines where available.
 The private ESM package has no root import or binary. Its `exports` map
 exposes the subpaths above along with `react-tla/contracts/*.tla` and
 `react-tla/tree/*`, and its `files` allow-list scopes packed archives
-to the consumer surface without committed reports (once a package version
-is assigned; `git archive` includes the full revision). Other helpers,
-engine installation paths and generated files remain internal. The
+to the consumer surface without committed reports or `docs/` (once a
+package version is assigned; `git archive` includes the full revision).
+`evaluateAllowList` works from a `files`-filtered archive with a
+caller-supplied allow-list and citation set; `evaluateGate` still reads
+`docs/decisions.md` and `docs/support/rulings.md` until rulings relocate
+out of `docs/`, so run `evaluateGate` from the source tree or a
+`git archive` install. Other helpers, engine installation paths and
+generated files remain internal. The
 [contract boundary](../tree/l5/library-contracts/public-contracts.mjs)
 limits which TLA operators a library can assume.
 
