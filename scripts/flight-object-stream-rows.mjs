@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { Writable } from 'node:stream';
+import { setImmediate } from 'node:timers/promises';
 
 // Only the admitted row alphabet. An incomplete final row is not emitted.
 export function scan(wire, dev) {
@@ -31,4 +33,18 @@ export function scan(wire, dev) {
     offset = end;
   }
   return { rows, offset };
+}
+
+export function pressureSink(chunks, highWaterMark, onDrain) {
+  let pressure = false;
+  const sink = new Writable({
+    highWaterMark,
+    write(chunk, encoding, callback) {
+      chunks.push(Buffer.from(chunk));
+      pressure ||= sink.writableNeedDrain;
+      setImmediate().then(() => callback());
+    },
+  });
+  sink.on('drain', onDrain);
+  return { sink, pressure: () => pressure };
 }

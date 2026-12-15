@@ -4,11 +4,11 @@ import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PassThrough, Writable } from 'node:stream';
+import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadPinnedFlight, loadProductionFlight, until } from '../flight-production-replay.mjs';
-import { scan } from '../flight-object-stream-rows.mjs';
+import { pressureSink, scan } from '../flight-object-stream-rows.mjs';
 
 const [artifacts, mode] = process.argv.slice(2);
 const requireTiming = mode === '--development-timing';
@@ -45,20 +45,11 @@ async function capture(profile, order, highWaterMark) {
       else controller.close();
     },
   });
-  let pressure = false;
-  const sink = new Writable({
-    highWaterMark,
-    write(chunk, encoding, callback) {
-      chunks.push(Buffer.from(chunk));
-      pressure ||= sink.writableNeedDrain;
-      setImmediate().then(() => callback());
-    },
-  });
-  sink.on('drain', () => drains++);
+  const { sink, pressure } = pressureSink(chunks, highWaterMark, () => drains++);
   const finish = once(sink, 'finish');
   renderToPipeableStream({ stream: authored }, {}, { onError(error) { sink.destroy(error); } }).pipe(sink);
   await finish;
-  assert.equal(dev ? pressure : drains > 0, highWaterMark === 1, `${profile} ${order} Writable pressure`);
+  assert.equal(dev ? pressure() : drains > 0, highWaterMark === 1, `${profile} ${order} Writable pressure`);
   const wire = Buffer.concat(chunks);
   const { rows, offset } = scan(wire, dev);
   assert.equal(offset, wire.length);
