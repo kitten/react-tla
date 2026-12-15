@@ -154,7 +154,7 @@ Q28, Q29, Q30 and Q31 were decided on 2026-12-01. Q32 through Q46 were decided i
 
 | # | Decision | Effect |
 |---|---|---|
-| Q22 | <a id="q22"></a>Skip React-tRace. | No differential run; it stays in [prior art](../docs/support/prior-art.md) as background only. |
+| Q22 | <a id="q22"></a>Skip React-tRace. | No differential run; it stays in [prior art](../conformance/source-index.md#prior-art) as background only. |
 | Q23 | <a id="q23"></a>Upstream drafts in `docs/support` only; filing waits for Phil. | |
 | Q24 | <a id="q24"></a>gqqql citation rule via indexes. | LLPs cite `Docs <page>#<anchor>`, `Test <file> "<title>"`, `Source <file>:<line>@<sha>` through [indexes](0002-using-llp-in-react-tla.guide.md#behaviour-explainers) in `conformance/` (originally `docs/support/`); no external URLs in LLPs. |
 | Q25 | <a id="q25"></a>Copy graphql-tla patterns, shared package only for a third project. | |

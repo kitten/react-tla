@@ -1246,3 +1246,14 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - [graphql-tla](https://github.com/JoviDeCroock/graphql-tla) at `b74c41c`. See `docs/conformance.md`, `adapters/graphql-js/adapter.mjs:191–306` for resolver calls and settlement, and `kit/execution/check.mjs:720–795` for temporary trace modules.
 - Phil Pluckthun's [2g](https://github.com/kitten/2g) at `14ab6bb` (`2g@1.0.1`). See `src/events.ts` for the Node event producer, `src/commands/typegen/index.ts` for the registry schema and `2g/api` for child capture.
 - react-tla at `99ba4edb24b21db27b7eb7ccc4a4962eeaf5e408`. See `spike/harness.cjs`, `spike/probes/manifest.json`, `spike/probes/transform.mjs` and `spike/run-prod-probed.cjs` for the DevTools hook and instrumented rebase experiments.
+
+## Node v24.12.0
+
+- [writable.js#L451-L509](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L451-L509) — sampled capacity
+- [writable.js#L546-L583](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L546-L583) — sampled capacity
+- [writable.js#L613-L718](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L613-L718) — sampled capacity
+- [writable.js#L742-L794](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L742-L794) — sampled capacity
+- [writable.js#L458-L704](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L458-L704) — split halt pressure
+- [callback.cc#L145-L188](https://github.com/nodejs/node/blob/v24.12.0/src/api/callback.cc#L145-L188) — split halt pressure
+- [task_queues.js#L56-L99](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/process/task_queues.js#L56-L99) — split halt pressure
+- [timers.js#L454-L521](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/timers.js#L454-L521) — split halt pressure
