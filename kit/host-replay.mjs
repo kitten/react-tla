@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
 
-export function runInherited(executable, argv, { cwd, env, unknownSignal } = {}) {
+export function runInherited({ executable, argv, cwd, env }, { unknownSignal } = {}) {
   const { error, status, signal } = spawnSync(executable, argv, { cwd, env, stdio: 'inherit' });
   return { error, status: status ?? (128 + (constants.signals[signal] ?? unknownSignal)) };
 }

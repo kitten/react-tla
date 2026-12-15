@@ -5,12 +5,13 @@ const libraryProfiles = [
   'SelectorStore', 'SelectorStore.alt', 'SelectorStoreCaller',
   'CacheRouter', 'CacheRouter.alt', 'CacheRouterCaller',
 ];
-const withOptions = (...step) => ({ steps: [step], acceptsOptions: true });
+const withOptions = (options, ...step) => ({ options, steps: [step] });
+const defaults = withOptions('model', model);
 const suite = (...steps) => ({ steps });
 const suites = new Map([
-  ['quick', withOptions(model, '--quick', '--jobs', '16', '--workers', '1')],
-  ['gate', withOptions('kit/gate.mjs')],
-  ['conformance', withOptions('kit/cli.mjs')],
+  ['quick', withOptions('model', model, '--quick', '--jobs', '16', '--workers', '1')],
+  ['gate', withOptions('report', 'kit/gate.mjs')],
+  ['conformance', withOptions('report', 'kit/cli.mjs')],
   ['pairing', suite(['scripts/check-pairing.mjs'])],
   ['llp-refs', suite(['scripts/check-llp-refs.mjs'])],
   ['leaf-mutants', suite(['kit/leaf-self-test.mjs'])],
@@ -25,6 +26,7 @@ const suites = new Map([
     ['tree/addons/devtools/check-traces.mjs'],
   )],
 ]);
+const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');
 const args = process.argv.slice(2);
 const usage = `Usage:
   pnpm check [model options]
@@ -34,7 +36,7 @@ const usage = `Usage:
 Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.
 Suites: ${[...suites.keys()].join(', ')}.
-quick takes model options. gate and conformance take report options such as
+${accepting('model')} takes model options. ${accepting('report')} take report options such as
 --source, --mode, --host and --per-change.`;
 
 function run() {
@@ -43,30 +45,27 @@ function run() {
     return 0;
   }
 
-  const [name, ...options] = args;
-  if (name === undefined || name.startsWith('-')) return runNode([model, ...args]);
-
-  const selected = suites.get(name);
-  if (!selected || (options.length && !selected.acceptsOptions)) {
+  const name = args[0];
+  const named = name !== undefined && !name.startsWith('-');
+  const selected = named ? suites.get(name) : defaults;
+  const options = named ? args.slice(1) : args;
+  if (!selected || (options.length && !selected.options)) {
     console.error(selected ? `${name} takes no options.` : `Unknown check suite: ${name}`);
     console.error(usage);
     return 1;
   }
 
   for (const step of selected.steps) {
-    const status = runNode([...step, ...options]);
+    const { error, status } = runInherited({
+      executable: process.execPath, argv: [...step, ...options], cwd: new URL('../', import.meta.url),
+    });
+    if (error) {
+      console.error(error.message);
+      return 1;
+    }
     if (status !== 0) return status;
   }
   return 0;
-}
-
-function runNode(argv) {
-  const { error, status } = runInherited(process.execPath, argv, { cwd: new URL('../', import.meta.url) });
-  if (error) {
-    console.error(error.message);
-    return 1;
-  }
-  return status;
 }
 
 if (args[0] === 'explain') {

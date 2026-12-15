@@ -127,8 +127,7 @@ function run(argv) {
     throw new Error('The pinned native-constructor case requires production mode');
   }
 
-  const { executable, argv: childArgs, cwd, env } = flightCommand(entry, caseArgs, { mode });
-  const { status, error } = runInherited(executable, childArgs, { cwd, env, unknownSignal: 0 });
+  const { status, error } = runInherited(flightCommand(entry, caseArgs, { mode }), { unknownSignal: 0 });
   if (error) throw error;
   return status;
 }
