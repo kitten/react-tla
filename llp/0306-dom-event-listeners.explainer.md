@@ -58,7 +58,7 @@ TLA tree/l3/dom/events/DOMListenersCaller.tla#CallerDocument
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for DOMPluginEventSystem.js, ReactDOMRoot.js and ReactFiberConfigDOM.js.
 
 ## Invariants

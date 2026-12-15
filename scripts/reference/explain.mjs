@@ -64,8 +64,8 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
-    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
-      links.add(path.startsWith('docs/') ? path : 'llp/' + path);
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/[\w-]+-index\.md(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+      links.add(path.includes('/') ? path : 'llp/' + path);
     }
   }
   const locations = [];

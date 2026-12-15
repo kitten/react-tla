@@ -23,9 +23,9 @@ Verification and completion. Add Boundary contract for compositions.
 Number Behaviour headings `B1:`, `B2:` and so on. Cite in-repo material
 only. For upstream evidence use the `Docs <page>#<anchor>`,
 `Test <file> "<title>"`, and `Source <file>:<line>@<sha>` forms in the
-[docs](../docs/support/docs-index.md), [test](../docs/support/test-index.md),
-and [source](../docs/support/source-index.md) indexes. Put external links in
-support files.
+[docs](../conformance/docs-index.md), [test](../conformance/test-index.md),
+and [source](../conformance/source-index.md) indexes. Keep external links in
+those indexes.
 
 Place standalone check profiles in the model node's `manual-configs/`
 directory. Their launchers select them explicitly, and the bound inventory

@@ -2316,7 +2316,7 @@ negative control and a pinned React observation carry distinct evidence.
 
 ### P1 · Core and host contracts
 
-Pinned source, upstream test locations and historical documentation are indexed in the [source index](source-index.md), [test index](test-index.md) and [docs index](docs-index.md).
+Pinned source, upstream test locations and historical documentation are indexed in the [source index](../../conformance/source-index.md), [test index](../../conformance/test-index.md) and [docs index](../../conformance/docs-index.md).
 
 #### S01 · Foundations
 

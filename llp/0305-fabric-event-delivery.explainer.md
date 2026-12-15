@@ -78,7 +78,7 @@ event emitter with a null handle.
 
 ## Sources
 
-See the [Fabric source index](../docs/support/react-native-source-index.md)
+See the [Fabric source index](../conformance/react-native-source-index.md)
 for EventQueue.cpp, EventQueueProcessor.cpp, UIManagerBinding.cpp and
 ReactFabricEventEmitter.js. The native beat flushes state updates
 before detaching events. The queue model projects only the event

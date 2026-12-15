@@ -69,7 +69,7 @@ TLA tree/l3/dom/events/DOMDispatch.tla#EventLifetime
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for DOMPluginEventSystem.js, SyntheticEvent.js and SimpleEventPlugin.js.
 
 ## Invariants

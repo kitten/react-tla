@@ -72,7 +72,7 @@ null patch.
 ## Sources
 
 See the NativeDOM, UIManager.cpp and DynamicPropsUtilities.cpp entries
-in the [Fabric source index](../docs/support/react-native-source-index.md).
+in the [Fabric source index](../conformance/react-native-source-index.md).
 In the pinned source the holder is patched before visiting the surface
 registry and attempting the imperative shadow commit. The ordinary
 profiles assume that commit succeeds. The later native batching path

@@ -8,7 +8,7 @@ const docs = loadLLPs(root);
 const indexPaths = ['docs-index', 'test-index', 'source-index'];
 const citation = /`((?:Docs [\w/-]+#[\w-]+)|(?:Test [\w./-]+ "[^"\n]+")|(?:Source [\w./-]+:\d+@[0-9a-f]+))`/g;
 const citations = new Set(indexPaths.flatMap((index) =>
-  [...read(join(root, 'docs/support', index + '.md')).matchAll(citation)].map((match) => match[1]),
+  [...read(join(root, 'conformance', index + '.md')).matchAll(citation)].map((match) => match[1]),
 ));
 const errors = [];
 for (const { file, text } of docs.values()) {

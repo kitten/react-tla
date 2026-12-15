@@ -68,7 +68,7 @@ queued mouse event still awaits the completion notification.
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for ReactDOMEventListener.js, ReactDOMEventReplaying.js and
 ReactFiberConfigDOM.js.
 

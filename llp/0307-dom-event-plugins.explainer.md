@@ -41,7 +41,7 @@ TLA tree/l3/dom/events/DOMPlugins.tla#SimpleBeforeChange
 
 ## Sources
 
-See the [source index](../docs/support/dom-event-source-index.md) for
+See the [source index](../conformance/dom-event-source-index.md) for
 DOMPluginEventSystem.js, SimpleEventPlugin.js and ChangeEventPlugin.js.
 
 ## Invariants

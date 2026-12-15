@@ -65,7 +65,7 @@ root selection or render.
 
 ## Sources
 
-See the [Fabric source index](../docs/support/react-native-source-index.md)
+See the [Fabric source index](../conformance/react-native-source-index.md)
 for EventQueueProcessor.cpp, ReactFiberConfigFabric.js and the ordinary
 update lane selection in ReactFiberWorkLoop.js.
 

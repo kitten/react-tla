@@ -56,7 +56,7 @@ transactions in order. Observation is at transaction completion.
 
 ## Sources
 
-See the [Fabric source index](../docs/support/react-native-source-index.md)
+See the [Fabric source index](../conformance/react-native-source-index.md)
 for ShadowTree.cpp, MountingCoordinator.cpp and the platform pull sites.
 The native coordinator builds a diff from its pulled base. The model
 records a target revision number and makes its snapshot assignment

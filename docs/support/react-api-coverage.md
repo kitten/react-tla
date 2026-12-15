@@ -7,7 +7,7 @@ identifies the behavior still open. Checked rules apply to their existing
 profiles and assumptions.
 
 The pin, source files, mode definitions and machine-readable inventory
-are in the [source index](react-api-source-index.md).
+are in the [source index](../../conformance/react-api-source-index.md).
 
 ## Runtime exports
 

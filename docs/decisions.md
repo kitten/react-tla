@@ -58,7 +58,7 @@ Q28, Q29, Q30 and Q31 were decided on 2026-12-01. Q32 through Q46 were decided i
 |---|---|---|
 | Q22 | Skip React-tRace. | No differential run; it stays in [prior art](support/prior-art.md) as background only. |
 | Q23 | Upstream drafts in `docs/support` only; filing waits for Phil. | |
-| Q24 | gqqql citation rule via indexes. | LLPs cite `Docs <page>#<anchor>`, `Test <file> "<title>"`, `Source <file>:<line>@<sha>` through indexes in `docs/support/`; no external URLs in LLPs. |
+| Q24 | gqqql citation rule via indexes. | LLPs cite `Docs <page>#<anchor>`, `Test <file> "<title>"`, `Source <file>:<line>@<sha>` through [indexes](../llp/0002-using-llp-in-react-tla.guide.md#behaviour-explainers) in `conformance/` (originally `docs/support/`); no external URLs in LLPs. |
 | Q25 | Copy graphql-tla patterns, shared package only for a third project. | |
 | Q26 | Seed a dedicated private repository from the brief and LLP corpus, with project setup as its first goal. | Do not record machine-local checkout paths in the repository. |
 | Q27 | Name react-tla. | No longer a placeholder. |

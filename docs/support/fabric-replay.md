@@ -1,6 +1,6 @@
 # Fabric replay and observation boundaries
 
-See the [pinned source index](react-native-source-index.md) for the React
+See the [pinned source index](../../conformance/react-native-source-index.md) for the React
 and React Native source locations.
 
 The persistence seam is completeRoot:

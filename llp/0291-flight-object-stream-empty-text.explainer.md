@@ -63,7 +63,7 @@ passes each item to `emitChunk`. The direct string path calls
 payload as an atomic pair. The webpack Node client forwards Buffer
 input to the byte parser. The parser edge is
 `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
-in the [source index](../docs/support/source-index.md). In that function,
+in the [source index](../conformance/source-index.md). In that function,
 the length-state branch computes the end index as the current index
 plus the remaining length. A complete row calls the T decoder, which
 passes the decoded string to the installed controller's

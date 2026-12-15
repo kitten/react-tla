@@ -62,7 +62,7 @@ separately from a queued request.
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for ReactDOMEventListener, ReactDOMUpdatePriority, ReactDOMUpdateBatching
 and the root scheduler.
 
