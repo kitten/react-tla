@@ -7,9 +7,10 @@ import { describe, expect, test } from 'vitest';
 import {
   assertProductionDigest, cachedFlightHash, openPinnedFlightNode, sha256, wireBundleHashes,
 } from './flight-node-artifacts.mjs';
-import { rows } from './flight-production-replay.mjs';
+import { finishSlices, profileCuts, rows, sliceEdges } from './flight-production-replay.mjs';
 import {
-  assertListedViolation, checkBound, everystateArgs, failureReport, headline, modelVerdict,
+  assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
+  checkReplayLog, everystateArgs, failureReport, headline, modelVerdict,
   mutantVerdict, namedViolation, pool, reportProfile, stateCounts,
 } from './check-report.mjs';
 
@@ -396,4 +397,43 @@ test('partial Fabric build invalidates its stamp and releases the lock and backu
     expect(readdirSync(state).sort()).toEqual(['built.sha', 'source']);
     expect(read(state, 'built.sha')).toBe('pin\n');
   });
+});
+
+test('Flight replay requires the named violation and saves the log before grading', () => {
+  withScratch('replay-log-', dir => {
+    const reject = (status, output) => checkReplayLog(dir, 'trial', { status, output }, true);
+    const violation = 'Invariant Replay is violated';
+    reject(12, violation);
+    expect(() => reject(0, violation)).toThrow();
+    expect(() => reject(12, 'Invariant Other is violated')).toThrow();
+    expect(read(dir, 'trial.log')).toBe('Invariant Other is violated');
+    expect(() => checkReplayLog(dir, 'trial', { status: 0, output: '' }, false)).toThrow();
+  });
+});
+
+test('Flight conformance keeps exact status, stream order and the failed demand cause', () => {
+  withScratch('replay-check-', dir => {
+    const file = join(dir, 'trace');
+    const child = [process.execPath, '-e',
+      'process.stdout.write(process.argv.slice(1).join(" ")); process.stderr.write("!"); process.exitCode = 20'];
+    checkConformance(child, ['spec'], {}, 20, { logFile: file });
+    expect(read(dir, 'trace')).toBe('conform spec!');
+    expect(() => checkConformance(child, [], {}, 1, { trace: [3] })).toThrow('conform![3]');
+    const demand = () => checkDemandTrace(child, file, [{ x: '\n' }, {}], ['-arg'], 'spec', 5000, () => 'cut');
+    expect(demand).toThrow(expect.objectContaining({
+      message: 'Trace failed (cut): conform -arg -trace ' + file + ' spec', cause: expect.objectContaining({ status: 20 }),
+    }));
+    expect(read(dir, 'trace')).toBe('{"x":"\\n"}\n{}\n');
+    const failure = { stdout: 'partial', error: new Error('stopped') };
+    expect(() => checkedTraceOutput(file, failure, 0, String)).toThrow('stopped');
+    expect(read(dir, 'trace')).toBe('partial');
+  });
+});
+
+test('Flight slice edges and profile demands retain order and require the last byte', () => {
+  expect([...sliceEdges([0, 2, 4, 5], 5)]).toEqual([[2, 5], [4, 5], [5], [2, 4, 5], [2, 5], [4, 5]]);
+  expect([...profileCuts(2, [1, 2])]).toEqual([
+    [[1, 2], 'early'], [[1, 2], 'late', 'late'], [[1, 2], 'early'], [[2], 'early'], [[2], 'late', 'late'],
+  ]);
+  expect(() => finishSlices(null, 4, 5)).toThrow(expect.objectContaining({ actual: 4, expected: 5 }));
 });
