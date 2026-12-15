@@ -363,3 +363,74 @@ The middle run must finish with a trace and only the named violation
 An execution error, unnamed violation or failing complement gives no
 isolation credit. The workspace suite still grades its existing mutants
 one result at a time.
+
+## Follow an adapter session
+
+Use the installed source tree. In a module at its root, this exercises the
+release empty root without building React. Inspect both returned fields.
+
+```js
+import { run } from './kit/run.mjs'
+const { version, trace } = await run({
+  source: 'release', mode: 'production', hostMode: 'mutation',
+})
+console.log(version, trace)
+```
+
+[LLP 0004 B1–B2](0004-conformance-and-verification.explainer.md#b1-the-kit-controls-adapter-steps)
+defines the two channels. The [kit](../kit/run.mjs) starts the fixed
+[adapter](../harness/adapter.mjs) with source (`main` or `release`), mode
+(`development` or `production`) and host mode (`mutation` or `persistence`),
+in that order. `NODE_ENV` must match the mode. The [loader](../harness/load-react.mjs)
+checks the main build stamp against `react.sha` or the three release
+package versions against the harness dependencies.
+
+Send one JSON object per line on stdin and wait for one stdout line before
+sending the next. Every object has an `op`. The first request is
+`{"op":"hello","protocol":1}`. Only `child-reconcile` and `reconciler` add
+`leaf` here, so the host can set up keyed children before mounting. That
+choice must match the subsequent leaf. The `ready` reply echoes `protocol`
+and identifies `source`, `mode`, `hostMode` and the React `version`. The kit
+checks all five against the request and the corresponding package metadata.
+
+Choose one route. Replies below carry just `op` unless another field is shown.
+
+| Route | Requests and replies in order |
+| --- | --- |
+| Empty root | `mount` with `fixture: "empty"` → `mounted`, then `flush` → `idle` with `childCount: 0` |
+| Queue fixture | `mount` with a [fixture ID](../tree/l0/update-queue/fixtures.json) in `fixture` → `mounted`, then `drain` and each fixture step → `stepped` each |
+| Queue batch | `explore` with `cases` → `explored`. Each case has `steps` and `position`. The adapter drains before and after those steps. |
+| Leaf fixture | `leaf-mount` with `leaf` → `mounted`, then `leaf-step` with a `step` object → `stepped` each |
+| Leaf batch | `leaf-explore` with `leaf` and `cases` → `explored`. Each case supplies its own `steps` array. |
+
+The kit chooses the order. For generated queues [stepsFor and positionsFor](../kit/explore.mjs)
+supply update labels, priorities, adjustments, yields and transition groups.
+A null position skips seeking. Positions 0–9 select the transition counter
+before the case, with observations suppressed during the seek. Interactive
+queue operations are `update`, `adjust`, `clear-adjustment`, `yield` and `drain`.
+Generated steps can also use `commit`. For `lanes` and `root-schedule` the
+[fixture driver](../harness/drive.mjs) sends an initial drain, or the adapter
+performs it inside each batch case. Other leaf payloads follow their own drivers.
+
+The [observer](../harness/observation.mjs) sends 2g events separately.
+Capture starts with the child. The adapter flushes the event logger before
+`stepped`, `explored` and `idle`. Keep capture open through child close.
+The kit takes the event name from `_e`, strips transport metadata and checks
+a single gapless `seq` starting at zero across the session. Release admits
+only `host:*`. Main also observes `react:*`. For the example, read commit
+start, prepare, reset and commit end with zero children, in order.
+
+Queue batches mark each zero-based index with `host:queue-case`. Match
+requests and drains to the chosen steps. Leaf batches bracket each index
+with `host:leaf-case` and `host:leaf-case-status`. A driver failure gives
+`ok: 0` and the next case still runs. Success gives `ok: 1`. For example,
+[ordinary root schedules](../tree/l0/root-schedule/drive.mjs) emit one
+`host:schedule-view` per microtask, yield, resume or preempt. The kit checks
+order, root and observation fields before the model grader checks behaviour.
+
+After the final reply the kit closes stdin and requires clean exit, no
+extra reply and completed capture. Diagnostics use stderr. The deadline
+covers the whole session, normally 15 seconds or, for leaf batches, the
+larger of 15 seconds and 250 ms per case. A caller can supply `timeout` in
+milliseconds. A timeout kills the child. A malformed exchange, early close
+or incomplete batch cannot supply a successful run.
