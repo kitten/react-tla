@@ -5,7 +5,7 @@ production `then` at the first yield of f1, in the four exact successful
 [terminal/surplus fixtures](flight-mixed-iterators-bound.md) at React
 `f732f2ad70f3`. The source is the same experimental webpack Node main
 build, with ledgers on and no authored ledger use. There is no additional
-root field. The [owed-initialization evidence](flight-mixed-owed-evidence.md)
+root field. The [owed-initialization evidence](../../llp/0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization)
 attaches at every call in the four fixed programs. This check instead
 owes three registrations at the selected yield only.
 

@@ -640,3 +640,7 @@ applicable decisions.
    exact committed archive. No runtime, wire or boundary probe is part
    of this LLP.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+See [Q69 finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order).

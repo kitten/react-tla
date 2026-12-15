@@ -1474,3 +1474,7 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
    whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+See [Q69 ruling for LLPs 0152–0154](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and [Q69 finite ruling for callbacks on successful record-yield returns](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns).

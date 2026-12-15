@@ -810,7 +810,7 @@ FAILs stay enrolled. Q62 remains unmet with no qualified pass. See the
 
 ### Q69 bounded owed-return cells
 
-The [audited four-call ruling](flight-owed-returns-bound.md) closes
+The [audited four-call ruling](../../llp/0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) closes
 the terminal, surplus, and completion cells in each of LLPs
 0152–0154 at the exact profiles named there. The table's broader
 scope and evidence markers do not extend these closures to byte
@@ -818,12 +818,12 @@ slicing, callback delivery, or composition and Q61.
 
 ### Q69 bounded text-yield returns and callback order
 
-- [LLPs 0145, 0147 and 0148](flight-text-yield-return-bound.md) close
+- [LLPs 0145, 0147 and 0148](../../llp/0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148) close
   terminal, surplus and owed completion in their shared row for the
   exact five-call programs. The pre-existing source evidence remains
   broader than this model bound. Raw slicing, callback delivery and
   composition/Q61 do not close here.
-- [LLP 0126 and LLPs 0143–0144](flight-iterator-callback-evidence.md)
+- [LLP 0126 and LLPs 0143–0144](../../llp/0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order)
   close one attachment/callback cell each for the exact programs,
   one observed ordinal at a time. The hint-model abstraction starts
   at regular-row dispatch; pinned replay uses the hint-first word.
@@ -840,7 +840,7 @@ completion, callbacks, slicing and composition/Q61 stay open.
 
 ### Q69 bounded root Blob-field iterator cells
 
-[LLP 0159 B37](flight-root-blob-owed-bound.md#q69-finite-ruling) closes
+[LLP 0159 B37](../../llp/0159-flight-blob-root-fields.explainer.md#q69-finite-ruling) closes
 terminal, surplus, and owed initialized completion for the two exact
 one-reader profiles beside a direct root Blob and a Promise-of-Blob.
 Completion requires initialized cells or initialized fast-path
@@ -849,7 +849,7 @@ composition and Q61 stay open.
 
 ### Q69 bounded outcome Blob iterator cells
 
-[LLP 0158 B35](flight-outcome-blob-owed-bound.md#q69-finite-ruling)
+[LLP 0158 B35](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md#q69-finite-ruling)
 closes terminal, surplus and owed initialized completion for a single
 reader, one Blob yield, one distinct Blob return and two surplus
 calls at the two exact read-window bounds. This does not close
@@ -857,14 +857,14 @@ slicing, callback delivery, composition or Q61.
 
 ### Q69 bounded return-writer callbacks
 
-[The return-callback ruling](flight-return-callback-evidence.md) closes
+[The return-callback ruling](../../llp/0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns) closes
 one attachment/callback cell each in LLPs 0152–0154, at terminal
 ordinal two in the four exact record-yield programs. TLA+ checks
 delivery and order on profile labels; pinned JavaScript checks decoded
 payload and identity. Other ordinals, the shared LLP 0145/0147/0148
 row, and composition/Q61 stay outside this ruling.
 
-[The shared text-yield callback ruling](flight-text-yield-return-callback-evidence.md)
+[The shared text-yield callback ruling](../../llp/0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields)
 closes one attachment/callback cell for LLPs 0145/0147/0148 at ordinal
 three in the exact two-yield, five-call profiles. It checks only that
 listener site. Byte slicing and composition/Q61 remain open.
@@ -881,7 +881,7 @@ exact landmark sets of the three words. The empty row dispatches
 only after its lookahead byte arrives and leaves that byte available
 to the next row. Arbitrary cuts and broader pressure remain open.
 
-[The LLP 0149 callback ruling](flight-long-fields-callback-evidence.md)
+[The LLP 0149 callback ruling](../../llp/0149-flight-iterator-record-long-fields.explainer.md#q69-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return)
 closes one attachment/callback cell for the three exact long-field
 words at terminal ordinal two only. Other sites, broader programs
 and composition/Q61 stay outside the ruling.
@@ -923,7 +923,7 @@ closes one word/blocks/slicing cell each in LLPs 0156–0157 for the
 two exact field-gated main words at the stated landmarks. Alternate
 profiles, different publication orders and pressure stay outside.
 
-[The mixed-root initialized completion ruling](flight-mixed-owed-evidence.md)
+[The mixed-root initialized completion ruling](../../llp/0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization)
 closes one bounded completion cell each in LLPs 0156–0157, for the
 four exact main and alternate programs. Completion includes writable
 finish, every handle's close loop, clean EOF and initialized results

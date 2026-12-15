@@ -2,7 +2,7 @@
 
 [LLP 0158 B36](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md#b36-check-attachments-and-callbacks-for-the-two-blob-outcomes)
 closes the **Attachments and callbacks** cell only for the following
-slice of the [B35 profiles](flight-outcome-blob-owed-bound.md). The
+slice of the [B35 profiles](../../llp/0158-flight-blob-leaves-mixed-root.explainer.md#llp-0158-outcome-blob-iterator-bound). The
 root is `{sequence: g}` in the pinned production webpack Node main
 path, with no authored ledger use. The single-shot generator yields
 one whole native Blob and returns a distinct whole native Blob. Both

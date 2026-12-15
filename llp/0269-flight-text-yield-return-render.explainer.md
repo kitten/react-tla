@@ -129,8 +129,8 @@ witnesses establish the controller result and writer ownership.
 ## Boundary contract
 
 Use the pinned webpack Node production client and the exact programs,
-receipt and ordinary EOF of the [shared controller bound](../docs/support/flight-text-yield-return-bound.md).
-For B5 use the [B18 controller bound](../docs/support/flight-owed-returns-bound.md).
+receipt and ordinary EOF of the [shared controller bound](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148).
+For B5 use the [B18 controller bound](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154).
 Use the hint dispatcher, stable receipt and re-split premises of
 LLP 0162 B13 and the read, write, job and container sample premises of
 LLP 0162 B1–B8. Later host demand and submission use B4.

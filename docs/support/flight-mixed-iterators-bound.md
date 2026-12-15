@@ -106,7 +106,7 @@ Neither model represents initialization by an owed attachment, or the
 separate close-loop cursor and wake service. The repeatable projection
 also does not model writable close or EOF. The native runs end and
 initialize their particular owed sites, but that does not check joint
-completion over the bounded schedules. The [separate initialized-completion ruling](flight-mixed-owed-evidence.md)
+completion over the bounded schedules. The [separate initialized-completion ruling](../../llp/0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization)
 checks those additional obligations for four exact programs.
 
 No promotion of word/blocks/slicing, attachments/callbacks or

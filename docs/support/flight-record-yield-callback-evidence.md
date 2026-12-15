@@ -18,7 +18,7 @@ field has its own text definition. The root has one DNS hint from a
 component and one single-shot iterator. With one retained reader,
 four zero-argument calls are owed independently of delivery. Only
 the selected cell is subscribed to. The program is the
-[existing callback program](flight-iterator-callback-evidence.md)
+[existing callback program](../../llp/0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order)
 with three direct registrations in order (`f, marker, f`), one
 same-cell direct registration inside the first invocation of `f`,
 and one separately scheduled native subscription. Callbacks return

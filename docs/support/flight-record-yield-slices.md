@@ -2,7 +2,7 @@
 
 This Q69 ruling closes one **word/blocks/slicing** cell each in LLPs 0152–0154,
 only for the four exact B18 profiles in the
-[owed return runbook](flight-owed-returns-bound.md) and the bounded cuts
+[owed return runbook](../../llp/0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and the bounded cuts
 below. The two LLP 0153 profiles share one family cell. This evidence
 does not extend the terminal, surplus, attachment/callback, completion
 or composition/Q61 cells.

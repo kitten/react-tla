@@ -319,3 +319,7 @@ applicable decisions.
    LLP 0143, where `Gap` is 0. Run the LLP reference and pairing checks
    listed in LLP 0142.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+See [Q69 ruling for LLPs 0143–0144](0143-flight-iterator-hints.explainer.md#q69-ruling-for-llps-01430144) and [Q69 finite ruling for iterator attachment and callback order](0126-flight-iterator-producer.explainer.md#q69-finite-ruling-for-iterator-attachment-and-callback-order).

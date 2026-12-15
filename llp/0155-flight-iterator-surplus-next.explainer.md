@@ -2260,7 +2260,7 @@ pinned client is the prose of B2–B7 and of LLP 0152 B4 and B11.
 ### B18: Q69 bound for a completed program across the return writers
 
 The checked profiles and source replay are in the
-[owed return runbook](../docs/support/flight-owed-returns-bound.md).
+[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154).
 In each profile, one record item with one long field precedes the
 terminal. One reader owes four zero-argument calls and a resolve
 listener at each site. This is the smallest demand length that can

@@ -2,7 +2,7 @@
 
 This Q69 ruling closes one bounded word/blocks/slicing cell shared by
 LLPs 0145, 0147 and 0148. Use only the three existing five-call profiles
-of the [direct-text yield bound](flight-text-yield-return-bound.md), with
+of the [direct-text yield bound](../../llp/0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148), with
 React `f732f2ad70f3`, webpack Node production and one reader. This check
 does not extend terminal, surplus, callback, completion or Q61 claims.
 

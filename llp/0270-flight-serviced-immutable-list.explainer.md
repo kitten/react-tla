@@ -99,7 +99,7 @@ general demand or renderer lift under LLP 0162 B16–B18.
 ## Boundary contract
 
 Use the exact successful authors, wire words and call order of
-[the owed-result evidence](../docs/support/flight-mixed-owed-evidence.md).
+[the owed-result evidence](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).
 Use a healthy main-only transport, the pinned production client and
 default root, and the declared two-write relay. Passive subscriptions
 from the earlier owed-result program are absent in this renderer replay

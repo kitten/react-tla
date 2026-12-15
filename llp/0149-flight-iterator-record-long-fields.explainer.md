@@ -469,7 +469,7 @@ payloads to ordered field labels.
 TLA tree/l4/flight-wire/FlightDemandRender.tla#LongFieldReadiness
 
 Apply LLP 0254 B1–B3 to the three exact B11–B13 profiles at the
-[complete-row boundary](../docs/support/flight-long-fields-return-bound.md).
+[complete-row boundary](0149-flight-iterator-record-long-fields.explainer.md#q69-ruling-for-llp-0149).
 Keep LLP 0162 B1–B8's default production root, job, write, read and
 service premises. The host owes the three calls independently of
 settlement and hint effects. It stores the actual chunks returned by
@@ -591,13 +591,13 @@ The original profiles of B9 are in
 [`scripts/flight/publication-block.sh`](../scripts/flight/publication-block.sh). The model omits row content, IDs, the text, the client cells
 and the dispatcher. B2–B8 explain the source behavior. Those source arguments leave the every-size extension open.
 B11–B12 add the finite transport and row-boundary checks described in
-the [Q69 runbook](../docs/support/flight-long-fields-return-bound.md).
+the [Q69 runbook](0149-flight-iterator-record-long-fields.explainer.md#q69-ruling-for-llp-0149).
 The ordinary transport and row-boundary configs both select one long
 field. Their alternate configs add service at the same bound. The
 standalone runner covers the two-field cases. In the transport model
 `Want = 0` disables consumption. The row-boundary model instead owes
 three calls under `Fair` and observes payload labels.
-B13 has separate [callback evidence](../docs/support/flight-long-fields-callback-evidence.md).
+B13 has separate [callback evidence](0149-flight-iterator-record-long-fields.explainer.md#q69-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return).
 The ordinary and alternate callback configs select the distinct
 two-field profile at ordinal two. The standalone runner checks all
 three profiles and activates the writer-pending and deferred-recipe
@@ -644,3 +644,223 @@ and no Q66 claim.
    checker path after the report directory. Use `NODE_ENV=production`
    for the source launches.
 4. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+## Q69 finite ruling for callbacks on the LLP 0149 long-field return
+
+This ruling closes **attachments and callbacks** only at ordinal two of the
+[three exact LLP 0149 words](0149-flight-iterator-record-long-fields.explainer.md#q69-ruling-for-llp-0149).
+Keep the pinned webpack Node production build, single-shot reader,
+one nonempty text yield, two repeated DNS calls producing one hint
+row, and three zero-argument calls. Only the terminal cell receives
+listeners. This evidence adds no result to the other Q69 cells,
+composition or Q61.
+
+[LLP 0149 B13](0149-flight-iterator-record-long-fields.explainer.md#b13-attach-and-deliver-on-the-bounded-terminal-result)
+reuses the audited callback machine. The receipt prefix advances
+through the item, text definitions, writer and done row. The writer
+recipe uses ordered keys `first`, `middle` and optionally `last`,
+with references to IDs 3 and 4 and inline null. Both text definitions
+remain present in the equal word. The model compares each callback's
+materialized ordered slots with an independent expected sequence.
+The C row, not the writer, supplies the selected result recipe.
+
+Direct registration is distinct from issuing the call. A pending
+registration appends to the list. Dispatch or attachment can initialize
+the recipe and synchronously deliver, with nested registration and
+delivery inside the first callback. Native subscription, assimilation
+and reaction are distinct steps. Synchronous work within one invocation
+or wake is atomic in the model. Safety does not assume fairness.
+Service adds weak fairness for the modeled external actions and
+native jobs. Completion requires EOF, all three calls and all the
+selected callbacks, not settlement or delivery at the other two cells.
+
+### Verification of callbacks
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --long-fields <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --long-fields \
+  <pinned-instrumented-.react-dir> <new-source-report-dir>
+```
+
+Everystate 0.4.7 with four workers, action coverage and no symmetry.
+
+| Record | Generated / distinct per safety or service run | Depth |
+| --- | ---: | ---: |
+| One field | 752 / 349 | 16 |
+| Two distinct fields | 850 / 387 | 17 |
+| Two equal fields | 850 / 387 | 17 |
+
+All six queues exhausted. Each word detects dropped repeat, reversed
+wake, wrong argument, deferred reentry, premature native reaction,
+missing reaction fairness and delivery on the writer. The distinct
+word also rejects swapped writer references. Exclusion checks witness
+the pending list at the writer and the deferred recipe after C before
+EOF for each word. The shared checker registers the distinct word
+and all ten controls, including the alternate service config.
+
+The pinned server capture checks the exact bytes, including the single
+hint row, definition headers, payloads, writer JSON and final done
+reference. The bytewise replay verifies actual dispatch and EOF and
+uses public `next()`, direct `then` and native Promise reactions.
+The five schedules per word cover early attachment, attachment at the
+writer with surplus demand after EOF, deferred attachment after C,
+direct registrations split around a native reaction, and late demand
+and attachment after EOF. Each invocation receives exactly one
+argument with undefined receiver, the same iterator result object
+with an own `value`, a plain value record with the expected key order,
+and the actual full strings. The projection uses those observed field
+values. A microtask fence distinguishes assimilation from reaction.
+All 15 traces conform. The 15 negative traces alter nested order,
+repeat delivery, writer-time delivery, native reaction placement or
+one field payload, once per word.
+
+These samples do not exhaust byte partitions or Node schedules.
+There is no additional claim about producer or transport progress,
+backpressure, other hint programs or return shapes, other ordinals,
+cross-cell or cross-reader reentry, exceptions, rejection, development,
+or a Q60 cutoff.
+
+## Q69 ruling for LLP 0149
+
+At the profiles below, support **word, blocks and slicing at the explicit
+whole-row boundary**, **calls through the terminal ordinal**, **one surplus
+call**, and **completion of the fixed three-call program**. The slicing
+part of the first cell does not extend to arbitrary byte partitions.
+The [separate callback ruling](0149-flight-iterator-record-long-fields.explainer.md#q69-finite-ruling-for-callbacks-on-the-llp-0149-long-field-return)
+covers terminal ordinal two only. [LLP 0149 B14](0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer) closes **Composition and Q61** for the three exact complete-row programs and their positional renderer.
+No Q60 cutoff, full LLP 0149 coverage or producer row closure follows.
+
+### Exact profile and seam
+
+Use LLP 0149 B1's pinned experimental webpack Node production family with
+one successful single-shot handle, root field `h` returning null and one
+nonempty text yield `"item"`. The fixed return is a fresh plain record in
+creation order `first`, `middle` (null), and optionally `last`. Take
+the first string as a leading dollar followed by 1365 ASCII `a` units.
+If present, the last string is either the same string or 1366 copies of
+`é`. All are Unicode scalar strings and take the direct content path.
+The model's two distinct text labels stand for these strings, and the
+equal profile uses the same label in both slots. There is no claim about
+testing UTF-8 byte lengths, arbitrary fields or cross-wire object identity.
+
+Two admitted short hint calls use the same key and produce one actual hint
+row. For one field both calls run at the root hint component. For two
+fields the second call also repeats the first and runs in the generator before
+its first suspension. Use the host, allocation, flag, inert hint
+effects and service premises of LLP 0149. Use an ordinary non-reentering
+consumer with no dependency on the hint. Demand is exactly three
+zero-argument `next()` calls with readers, in order after acquiring the
+root. Calls can straddle any completed row or EOF. The reader is part
+of a demand step, not a separate `then` or application callback event.
+
+The exact transport constants are in the runner. Common values are
+`View=8`, `Accepting=FALSE`, `Prefix=0`, `Want=0`, `NItems=1`,
+`Recs={}`, `RetText=FALSE`, `NCalls=2`, `Repeats={2}`, `NRoot=2`,
+`HBytes={102,202}`, `HDirect={}`. Both profiles use the stream start,
+root, text item, one or two text definitions, writer and done in that
+order. The yield pair and the definition pairs are atomic. With one
+field, the block is entries 4–6 and `Gap=0`. With two, it is entries
+4–7 and `Gap=1`. The model uses normalized lengths, not actual encoded
+lengths or the real 4096-byte view. Its direct definition entries can
+take either host result. Extra modeled writes from a normalized
+view fill do not establish concrete reachability of a pressure cut.
+
+`FlightLongFieldsTransport` reuses `FlightRecordReturnDemand` and
+`FlightRecordReturnCertificate`, checking ID and unit conservation,
+definition order, publication, writer/owner references, flush and row
+FIFO, erasure and close. `Want=0` disables this transport model's
+demand, which is checked independently at the row boundary. Both parts
+use `FlightSurplusEntryRows` with no record yields, one text item, the
+same writer at ID 2 and the same return definitions. At the interface
+one `Receive` is a complete nonempty regular row. The replay admits a
+hint before, between or after the regular rows as an observer stutter,
+even at placements not exercised by the transport. It preserves real
+regular row order without claiming one model step per host callback
+or any re-splitting of partial rows. The nonempty item excludes the
+special empty-header lookahead.
+
+### Source correspondence
+
+- LLP 0149 B3 identifies the writer allocation, field-ordered text
+  allocation and final owner. In the exact profiles the row at ID 2
+  carries the ordered keys with references `"$3"` and, if present,
+  `"$4"`, with null inline. The final row is `1:C"$2"\n`. A second
+  equal string still allocates its own ID and consumes both pair units.
+  The checked certificate tracks the reference *set* and the replay
+  separately tracks the ordered recipe. It verifies substitution of
+  strings at the right keys, not the JSON emitter.
+- LLP 0149 B4 supplies the receipt interpretation. A completed text
+  definition initializes its chunk without JSON interpretation and
+  the writer row resolves a recipe. Only terminal demand initializes
+  that writer for the observed return. Re-reading completion does not
+  substitute the terminal object into the surplus ordinal.
+- LLP 0149 B8 and LLP 0155 describe the controller path. Before close,
+  demand may reserve a slot. The item resolves its slot and the close
+  row supplies the terminal recipe and undefined to already reserved
+  surplus slots. A surplus call made after close uses the undefined
+  fast path. At this interface these outcomes coincide for an atomic
+  demand with a reader and no reentry. Transport completion checks
+  accepted rows, close and hint dispatch tokens, not host effects.
+  Replay EOF must follow the full word and may precede any demand.
+
+### Run and interpret
+
+Use the checkout's installed native everystate 0.4.7. An existing local
+native binary can be passed as the second argument. No installation,
+network or build is required for the model checks.
+
+```sh
+pnpm --offline --config.verify-deps-before-run=false flight long-fields-return -- <new-report-dir> [native-everystate]
+pnpm --offline --config.verify-deps-before-run=false check llp-refs
+pnpm --offline --config.verify-deps-before-run=false check pairing
+```
+
+The checker SHA-256 for the verified run was
+`4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
+Safety runs have no fairness. Transport liveness adds the existing
+weak service fairness and checks all dispatch and close at
+`TransportDone`. Replay liveness adds weak fairness of `Receive`,
+`Hint`, `EOF` and `Request`, and checks all three observations and EOF
+at `OwedProgram`.
+
+| Profile | Safety and liveness | Generated / distinct | Depth |
+| --- | --- | ---: | ---: |
+| One-field transport | PASS | 590 / 315 | 32 |
+| Two-field transport | PASS | 827 / 430 | 35 |
+| One-field replay | PASS | 96 / 48 | 12 |
+| Two-field replay, distinct | PASS | 114 / 56 | 13 |
+| Two-field replay, equal | PASS | 114 / 56 | 13 |
+
+All positive queues exhausted. All 13 lifted transport actions have
+nonzero distinct coverage in both profiles. Replay distinct/generated
+coverage for `Receive`, `Hint`, `Request`, `EOF` is 6/36, 7/22,
+30/33, 4/4 with one field, and 7/44, 8/26, 36/39, 4/4 with two fields
+in either equality profile. The controls reject swapped writer slots
+at `FieldValues`, replaying the return on surplus at `OrdinalResults`
+and removing owed request fairness at `OwedProgram`. No pressure-cut
+check or reachability witness is part of this batch.
+
+### Pinned source replay
+
+With an existing stamped pinned `pnpm flight build` artifact, run:
+
+```sh
+pnpm --offline --config.verify-deps-before-run=false flight long-fields-return-source --mode production -- <local-.react-dir> \
+  <new-report-dir> <native-everystate>
+```
+
+Nine native `everystate conform` traces passed. For each of the three
+records, capture the exact production server bytes with the repeated
+`prefetchDNS` call and check the literal word, including the single
+hint row, both field ID and UTF-8 length where applicable, the ordered
+writer JSON and the done reference. Replay that word to the production
+client in complete rows. Check actual row dispatch and close probes,
+root value and all three observed results. Conform the projections with
+all demand early, mixed (terminal requested between the first definition
+and the writer, surplus after done), and all demand after EOF.
+
+These traces compare actual payloads before abstracting them to their
+labels. They corroborate the row-boundary safety seam, not arbitrary
+partitions, backpressure reachability, liveness or callback equivalence.

@@ -3098,3 +3098,7 @@ still require the simulation and service proofs.
 B13–B22 remain source-only proposals. The pinned native replays in
 B23–B29 concern their fixed production programs. This LLP adds no gate
 row or grade.
+
+<!-- Ruling records -->
+
+See [Q69 finite ruling for mixed-root owed initialization](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).

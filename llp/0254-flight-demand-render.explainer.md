@@ -128,7 +128,7 @@ continue to come from LLP 0162 B5–B7.
 
 Use the exact pinned successful profiles and transport premises in the
 [LLP 0126 bound](../docs/support/flight-single-shot-bound.md) and
-[LLPs 0143–0144 bound](../docs/support/flight-hint-demand-bound.md).
+[LLPs 0143–0144 bound](0143-flight-iterator-hints.explainer.md#q69-ruling-for-llps-01430144).
 The hinted comparison uses the inert dispatcher, stable receipt and
 legal re-split premises there and observes the React container.
 Demand is independent of hint effects and prior settlements.
