@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { withScratch } from '../../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
 import {
-  assertProductionDigest, cachedFlightHash, openPinnedFlightNode, sha256, wireBundleHashes,
+  assertProductionDigest, cachedFlightHash, harnessFlightRequire, openPinnedFlightNode, sha256, wireBundleHashes,
 } from '../flight/shared/node-artifacts.mjs';
 import { finishSlices, profileCuts, rows, sliceEdges } from '../flight/shared/production-replay.mjs';
 import {
@@ -371,6 +371,27 @@ test('Flight iterable bounds require the Error prefix and distinguish safety fro
     expect(() => check(12, 'Error: Temporal property Completes was violated')).toThrow();
     expect(() => check(13, 'Temporal property Completes was violated')).toThrow();
     expect(() => check(13, 'Error: Invariant Completes is violated')).toThrow();
+  });
+});
+
+test('Flight harnesses resolve pinned React from the caller checkout by default', () => {
+  withScratch('flight-harness-react-', dir => {
+    const caller = pathToFileURL(join(dir, 'checkout/harness/replay.mjs'));
+    const makeReact = path => {
+      const pkg = join(dir, path, 'node_modules/react');
+      mkdirSync(pkg, { recursive: true });
+      writeFileSync(join(pkg, 'package.json'), '{"name":"react","main":"index.js"}');
+      writeFileSync(join(pkg, 'index.js'), '');
+      return realpathSync(pkg);
+    };
+    const pinned = makeReact('checkout/.react/source/build');
+    const release = makeReact('checkout/harness');
+    const external = makeReact('external-artifacts/source/build');
+    const pinEntry = join(external, 'package.json');
+
+    expect(harnessFlightRequire('pin', caller).resolve('react')).toBe(join(pinned, 'index.js'));
+    expect(harnessFlightRequire('pin', caller, pinEntry).resolve('react')).toBe(join(external, 'index.js'));
+    expect(harnessFlightRequire('release', caller, pinEntry).resolve('react')).toBe(join(release, 'index.js'));
   });
 });
 

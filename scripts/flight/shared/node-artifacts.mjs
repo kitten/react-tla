@@ -19,8 +19,9 @@ export function assertFlightStamps(pin, files, directory) {
   }
 }
 
+// The default resolves from the caller in harness/, while an explicit entry selects replay artifacts.
 export function harnessFlightRequire(target, caller, pinEntry = new URL(
-  '../../../.react/source/build/node_modules/react/package.json', caller)) {
+  '../.react/source/build/node_modules/react/package.json', caller)) {
   return createRequire(target === 'pin' ? pinEntry : caller);
 }
 
