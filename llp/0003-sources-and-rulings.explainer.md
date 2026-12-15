@@ -395,7 +395,7 @@ The release checks can be rerun with
 `pnpm flight pin-refresh --mode production -- release`
 and the development equivalent for the text case. The refreshed Flight
 bundle was unavailable at the runner's expected path. Its confirmation
-here relies on the [pin-refresh record](../docs/support/plan-14c-pin-refresh.md) and the
+here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evidence) and the
 [committed conformance reports](../conformance/reports).
 
 ### Existing drafts and notes

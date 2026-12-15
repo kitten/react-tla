@@ -6,7 +6,7 @@ The Q68 sweep starts at `f2e3c58a` and covers the four Flight rounds.
 | --- | --- | --- |
 | 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Round 1 evidence](flight-server-round-1.md) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
 | 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Round 2 evidence](flight-client-round-2-audit-fixes.md) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
-| 3 · Wire | Reviewed all 35 producer and observed-role rows and 78 iterator cells. Added a per-registration check that native notification consumes its own J2 job and a mutant that substitutes allocation identity for rendered labels. Corrected evidence grades and the failure tally. [Round 3 sweep](flight-wire-round-3-evidence.md#q68-exit-review) | The new properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional Q61 read-syntax lifts remain frozen. |
+| 3 · Wire | Reviewed all 35 producer and observed-role rows and 78 iterator cells. Added a per-registration check that native notification consumes its own J2 job and a mutant that substitutes allocation identity for rendered labels. Corrected evidence grades and the failure tally. [Round 3 sweep](../../llp/0093-flight-wire.explainer.md#flight-verification-runs) | The new properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional Q61 read-syntax lifts remain frozen. |
 | 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Round 4 evidence](flight-actions-round-4.md) | The result model abstracts bytes as offsets. Public Node form correspondence and a Q60 cutoff remain open. |
 
 The refinement shares the artifact provenance checks between the Round 4
@@ -64,7 +64,7 @@ proofs concern historical checker results or open obligations.
 - [flight-wire-all-orders.md](flight-wire-all-orders.md)
 - [flight-wire-coverage-matrix.md](flight-wire-coverage-matrix.md)
 - [flight-wire-decoder.md](flight-wire-decoder.md)
-- [flight-wire-multicycle.md](flight-wire-multicycle.md)
+- [flight-wire-multicycle.md](../../llp/0093-flight-wire.explainer.md#multi-cycle-controls)
 - [flight-wire-round-3.md](flight-wire-round-3.md)
 - [Rulings](../../llp/0003-sources-and-rulings.explainer.md#category-counts)
 - [0093-flight-wire.explainer.md](../../llp/0093-flight-wire.explainer.md)
@@ -163,7 +163,7 @@ against the recorded bounds.
 
 - [flight-wire-all-orders.md](flight-wire-all-orders.md)
 - [flight-wire-coverage-matrix.md](flight-wire-coverage-matrix.md)
-- [flight-wire-round-3-evidence.md](flight-wire-round-3-evidence.md)
+- [flight-wire-round-3-evidence.md](../../llp/0093-flight-wire.explainer.md#flight-verification-runs)
 - [Rulings](../../llp/0003-sources-and-rulings.explainer.md#category-counts)
 - [0108-flight-lifecycle.explainer.md](../../llp/0108-flight-lifecycle.explainer.md)
 - [0143-flight-iterator-hints.explainer.md](../../llp/0143-flight-iterator-hints.explainer.md)

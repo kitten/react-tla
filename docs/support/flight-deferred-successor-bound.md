@@ -2,10 +2,10 @@
 
 Base `57df1e3`, React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 This evidence concerns [LLP 0093 B17](../../llp/0093-flight-wire.explainer.md#b17-a-deferred-selection-needs-its-writer-and-migration-does-not-pay).
-The [existing acyclic producer control](flight-wire-multicycle.md) puts
+The [existing acyclic producer control](../../llp/0093-flight-wire.explainer.md#multi-cycle-controls) puts
 the Map writer on the anchor's own `map` field. The reader waits on the
 anchor, whose readiness implies that the writer has committed. The
-[fixed cyclic correspondence](flight-cyclic-row-bound.md) allows cuts
+[fixed cyclic correspondence](../../llp/0093-flight-wire.explainer.md#cyclic-row-bound) allows cuts
 through already installed allocations with stable read footprints. A
 deferred selection needs the writer of each slot in its actual read
 footprint, including the mapper's reads.

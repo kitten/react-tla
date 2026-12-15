@@ -3,7 +3,7 @@
 Round 4 covers client replies, server action invocation, and progressive
 form state. Round 3 remains local with Q62 unmet. Its checked bounds,
 retained failures, and named obstructions are in the
-[Round 3 evidence](flight-wire-round-3-evidence.md).
+[Round 3 evidence](../../llp/0093-flight-wire.explainer.md#flight-verification-runs).
 
 ## Correspondence to establish
 

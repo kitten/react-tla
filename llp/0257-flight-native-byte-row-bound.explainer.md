@@ -144,7 +144,7 @@ This section owns the shared `native-byte-producer` model and
 All four everystate 0.4.7 searches exhausted their graphs and checked
 the temporal properties. The four LLP 0211 mutation controls failed
 their intended properties, and its six reachability witnesses were
-found. The [original audit](../docs/support/flight-wire-round-3-evidence.md#q69-successful-native-byte-streams)
+found. The [original audit](0093-flight-wire.explainer.md#q69-successful-native-byte-streams)
 used `f732f2ad70f3334c7631b4cf7da413b0471521ea`. A replay with stamped
 webpack Node production artifacts at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
 on Node v24.22.3 matched all 177,159 programs in the table, 453 post-EOF

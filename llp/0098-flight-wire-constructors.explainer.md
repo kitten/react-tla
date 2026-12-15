@@ -435,7 +435,7 @@ as a bare result and at a record field respectively. Both settlement
 orders complete and preserve iteration: Map pairs `["a",7], ["b",7]` or
 Set members `"b", "a"`. Bare-first produces two native objects and
 field-first produces one. The published bare constructor marker leaves
-no retained authored-identity registration. The [paired-order audit](../docs/support/flight-collection-row-boundary.md)
+no retained authored-identity registration. The [paired-order audit](0096-flight-wire-collections.explainer.md#collection-row-boundary)
 checks publication and completion, detects the identity failure, and
 uses the counterfactual registration control to isolate that edge.
 Wider admission needs a checked producer registration simulation

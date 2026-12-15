@@ -185,10 +185,10 @@ function flightContext(key, model, rules, rulings) {
     return [...rules.values()].filter(rule => rule.props.some(id => id.startsWith(prefix)))
       .map(rule => 'Related model evidence  ' + rule.details[0]);
   }
-  const note = 'docs/support/flight-' + key + '.md';
+  const anchor = '#' + key;
   for (const [ruling, { file, section }] of rulings) {
-    if (section.includes('](../' + note + ')')) {
-      return [`Related evidence  ${ruling}  ${local(file)}#${ruling.toLowerCase()}  ${note}`];
+    if (section.includes('](' + basename(file) + anchor + ')')) {
+      return [`Related evidence  ${ruling}  ${local(file)}#${ruling.toLowerCase()}  ${local(file)}${anchor}`];
     }
   }
   return [];
@@ -228,7 +228,7 @@ export async function proofLookup() {
       if (manual && !cfg.startsWith('docs/') && !recipes.has(cfg) && !launchers.has(cfg)) {
         result.push('    Recipe  see LLP Verification and completion');
       }
-      if (cfg.startsWith('docs/')) result.push('    Recipe  ' + dirname(cfg) + '.md#reproduction');
+      if (cfg.startsWith('docs/')) result.push('    Recipe  ' + local(rulings.get('R-093').file) + '#collection-row-boundary');
       if (!trace && !manual) {
         const selector = cfg.replace(/^tree\/(?:addons\/([\w-]+)\/)?/, (_, addon) =>
           addon ? `--addon ${addon} --only ` : '--only ');

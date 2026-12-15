@@ -198,7 +198,7 @@ row boundaries include the zero-body comma. The native distinct replay
 advances both cursors in lockstep. Unequal cursor advancement and demand
 interleaved with partial receipt are exercised in the model.
 
-The [original audit](../docs/support/flight-wire-round-3-evidence.md#q69-synchronous-iterable-producer-rows)
+The [original audit](0093-flight-wire.explainer.md#q69-synchronous-iterable-producer-rows)
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea` used the
 [LLP 0131 bundle digests](0131-flight-sync-self-iterator.explainer.md#verification-and-completion).
 The same 28 authors and 1,092 replays passed at

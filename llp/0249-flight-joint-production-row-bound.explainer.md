@@ -166,7 +166,7 @@ gives the exact predecessor with one result and one `x` handle.
 gives the reservation and rank arguments and their family premises.
 [LLP 0157 B8](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b8-the-ledger-flag-bridge-extends-to-mx)
 covers the mixed repeatable source bridge.
-The [closed-outline admission audit](../docs/support/flight-collection-row-boundary.md)
+The [closed-outline admission audit](0096-flight-wire-collections.explainer.md#collection-row-boundary)
 identifies when successful publication fails to create an actual
 retained registration. Here the exact backward paths through
 `$0:set` and the first result's `:set` field establish the two

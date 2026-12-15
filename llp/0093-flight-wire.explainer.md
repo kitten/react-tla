@@ -1339,7 +1339,7 @@ orders, but producer registration, outline publication and forwarding do
 **not** imply writer-before-selection. The independently forwarded
 result sees the committed Map in both runs. The post-drain object
 difference is Map versus null, not merely an identity relation or an
-early snapshot. [Runtime evidence](../docs/support/flight-wire-multicycle.md)
+early snapshot. [Runtime evidence](0093-flight-wire.explainer.md#multi-cycle-controls)
 checks the two schedules, every permutation of the four complete rows,
 and unmodified bytes. `FlightWireWriterCut` contracts the two cited
 schedules into delivery, cut and wake steps. It checks the cut-time
@@ -1461,7 +1461,7 @@ optional probe budget. The alternate adds a third petal and an off-root
 side row with zero probes. `Offer` has no budget parameter. The mutants
 install an uncut returning wait, select a wrong shell, drop a deferred
 reattachment, skip count payment and notify before the drain.
-[Runtime evidence](../docs/support/flight-wire-multicycle.md) separately
+[Runtime evidence](0093-flight-wire.explainer.md#multi-cycle-controls) separately
 checks actual producer bytes and legal logical-row delivery schedules.
 
 The B17 model starts with abstract reserved obligations and an explicit
@@ -1560,7 +1560,7 @@ and the [scope replay](../docs/support/flight-wire-scope.md). See also
 [ordered decoder evidence](../docs/support/flight-wire-decoder.md),
 [producer placement evidence](../docs/support/flight-wire-producer.md),
 [cyclic row evidence](../docs/support/flight-wire-cycle.md) and
-[multi-cycle and deferred-path evidence](../docs/support/flight-wire-multicycle.md).
+[multi-cycle and deferred-path evidence](0093-flight-wire.explainer.md#multi-cycle-controls).
 Full-grammar round-trip is not established. R-092 records a completed-model
 discrepancy. The deferred-path harness exercises both the ordinary path
 and the eligible cut using captured bytes. The lazy migration check uses
@@ -1691,7 +1691,7 @@ continuation sees the side Map is not yet available. With the same rows
 and order but demand after delivery, the first continuation sees the Map.
 Both pin and React 19.3.1 show the difference in both modes. Retaining the
 early result and inspecting it after the final synchronous dispatch
-observes the complete graph as well. See the [paired control](../docs/support/flight-wire-multicycle.md).
+observes the complete graph as well. See the [paired control](0093-flight-wire.explainer.md#multi-cycle-controls).
 This refutes treating first root fulfillment as a complete observation
 for this domain. It is not a Q53 identity exception, a Q54 round-trip loss,
 or a waiver of arrival-order comparison at complete delivery. No public
@@ -1707,7 +1707,7 @@ logical-row order. The producer's original bytes also give null.
 Both the pin and React 19.3.1 show this in development and production.
 The cut reads the own destination before its constructor writes there.
 The paid alias is never replayed. See [LLP 0093 B17](0093-flight-wire.explainer.md#b17-a-deferred-selection-needs-its-writer-and-migration-does-not-pay)
-and the [paired control](../docs/support/flight-wire-multicycle.md).
+and the [paired control](0093-flight-wire.explainer.md#multi-cycle-controls).
 Unlike R-091 this difference persists after drain. Q53 does not equate
 null with a Map, and Q54 has no documented intentional loss here. No
 equivalence, arrival-order or final-tree qualification and no upstream action.
@@ -1735,7 +1735,7 @@ actual registrations. Optional Q61 read-syntax lifts remain frozen.
 ## R-098
 
 Plan 9 round 3 coordinator, Q69. FIXED CYCLIC GRAPHS. Close the row at the five
-[captured cyclic authors](../docs/support/flight-cyclic-row-bound.md) with bounded
+[captured cyclic authors](0093-flight-wire.explainer.md#cyclic-row-bound) with bounded
 ownership and completed-observation correspondence for the audited
 self-row knot, ring, root-branched ring, closed petals, and petals
 with off-root side debt. For those words, observe after all reachable
@@ -1777,3 +1777,175 @@ and 19.3.1 in both modes. The client deletes the key in the record walk
 string-keyed undefined record fields. Keep array positions and the
 presence control in the [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay).
 No upstream filing.
+
+## Cyclic row bound
+
+At local base `c8c1f5e`, the pinned production webpack Node Flight
+server and client support the following finite bound for ordinary successful
+values. Each author has one immutable captured word. The completed read
+compares the rooted graph with the author, including own slots, ordered
+Map entries, and closing aliases. The first root Promise continuation
+gives a completed read for the first four authors. For the fifth,
+sample the retained graph after every reachable row has arrived, root
+demand has run, and synchronous fills have drained.
+
+| Author | Producer model row IDs in order | Replay schedules | Distinct checker states |
+| --- | --- | ---: | ---: |
+| Root with `knot = [knot]` and `alias = knot` | 0 | 160 | 14 |
+| Root's inline home with one Map, whose leaf links back to home | 1, 0 | 8 | 30 |
+| Same ring with a separate side Map on home | 1, 2, 0 | 30 | 82 |
+| Two petals, left then right, with distinct Maps and leaf records sharing home | 1, 2, 0 | 30 | 74 |
+| Same petals with a separate side Map on the left leaf | 2, 1, 3, 0 | 144 | 190 |
+
+Permute captured rows for the decoder only. Split each before its
+terminator and vary first demand at whole-row prefixes and after EOF.
+Root, left, right, side with demand after root exposes a missing Map at
+first continuation, then fills the same object. These 372 schedules
+give no general producer-order reduction.
+
+Use the existing lock-matched build and Everystate 0.4.7 for both runs.
+For the recorded replay, run from checkout `39ba62ce` with the `.react`
+directory stamped for React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+```sh
+NODE_ENV=production node --conditions=react-server scripts/check-flight-cyclic-row-bound.mjs \
+  <pinned-.react-directory> <everystate-binary>
+```
+
+For a refreshed-pin rerun, use the current checkout and its `.react`
+directory stamped for React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
+
+```sh
+pnpm flight cyclic-row-bound --mode production -- \
+  <pinned-.react-directory> <everystate-binary>
+```
+
+Run the primary model checks in the corresponding checkout.
+
+```sh
+node scripts/check.mjs --only FlightWireCycle --only FlightWireBranchCycle \
+  --only FlightWireMultiCycle --jobs 3 --workers 1
+```
+
+Each replay reuses the existing positive ring and petal harnesses.
+Its report counts only the five matched authors, with larger ring
+controls also exercised by those harnesses. Temporary specializations
+check the one-row ring and the two-petal star with the left leaf as side
+owner. The six applied registered faults are rejected for unstable
+selection, omitted cut, attached cycle, wrong shell, lost listener, and
+unpaid count. A separate reachability check witnesses root notice while
+at least one debt remains. The last command checks the three primary
+configurations and their ten registered faults.
+
+This supports a Q69 ruling at the five exact authors, at the recorded
+producer words and replay bounds. A larger producer comparison still
+needs common authored instances across the proposed production choices.
+A larger client graph needs a destination key per reference when row
+pairs repeat, and a correspondence for every new mapper footprint.
+Several handlers or shells per chunk would require a new justification
+of the chunk-equality return test and the wake responsible for each debt.
+
+## Multi-cycle controls
+
+Run `pnpm flight wire -- .react/flight-wire-scope/multicycle/replay`
+for each host build (source and 19.3.1), both modes and both field
+traversals. Decode each capture first, then permute whole rows with
+prelude first and the last byte withheld at each checkpoint. Per
+traversal all 30 closed-SCC schedules show both Maps pointing home
+at first continuation. The 144 off-root schedules admit the missing
+side Map above, but all complete with the authored graph.
+
+For two strong thenables the acyclic deferred writer precedes the
+reader across all 24 row orders. Keep same-ID attachments together.
+In the cyclic control, `deferredCut.wireBase64` retains the original
+bytes. The forwarded Map is always the anchor. With root first and
+forward last, entries before anchor leave a null alias, anchor before
+entries restores the cycle. Eight orders preserve the alias and 16
+lose it. Original bytes lose it too. Both outcomes are drained.
+This is the Map defect in R-092, independent of early visibility.
+
+## Flight verification runs
+
+These are independent historical runs, with the owner links giving the
+applicable bounds. Do not sum overlapping profiles. The initial sweep at
+`8a2d4f6` did not close Q62. For later row dispositions see R-103 through
+R-106 and the separate pairing review. The full early run log is at
+`1a41df10a89ddde26777898639dc76d01fe8f4f6`.
+
+
+### Paired stream audit
+
+The candidate paired-stream batch `fa03a8e` remains unintegrated. The independent audit reproduced its 243,750-state model, ten fault controls and six witnesses under the explicit buffer-isolation premise. The combined native harness has no positive-only entry point, so the audit did not rerun it. The broader paired-stream row stays open. Counts are unchanged.
+
+- **Q69 complete development endpoints** — [LLP 0239](0239-flight-complete-endpoints.explainer.md#rulings) records the audited split greeting slice. The existing abstract checks exhausted 72, 256 and 28 distinct states. The pinned development replay passed twelve positive schedules across two argument profiles, two replay settings and three deliveries. Reading after both EOFs succeeds, but the app is already readable once both complete words arrive, even before either EOF. Joint service with active ledgers or other ordinary and sequence writers is still open.
+- **Q69 ordinary Date and registry symbol** — `531146d` evidence closes one producer and observed-role row at the [LLP 0133 ruling](0133-flight-date-symbol.explainer.md#rulings). The bound is the union of B5, the five ordinary B6 profiles and B7. B7 exhausted 15,960 distinct states, caught five registered mutants, and matched 48 pinned productions and 144 reads. The audit also reproduced B5 and B6. R-092 continues to distinguish authored Date alias loss from decoded slot identity. Larger DAGs and combinations outside the ruled union remain outside the bound.
+
+### Q69 synchronous iterable producer rows
+
+The audited `7ef77d8` evidence closes the self-iterator and distinct iterable rows at the [LLP 0240 rulings](0240-flight-sync-iterable-row-bound.explainer.md#rulings). Nine authors per branch cover the retained self cursor and the independent array cursors for scalar and already homed object yields. Ten first-seen object controls stay outside the distinct-iterable credit. The fair graph exhausted 2,260 distinct states, nine controls and six witnesses fired, and the pinned replay matched 1,092 reads.
+
+- **Q69 capture families under write pressure** — Evidence in `477f002` is filed under [LLP 0241](0241-flight-capture-pressure-bound.explainer.md#rulings), closes the B13 row at its explicit finite bound. Safety and service each exhausted 1,401,240 distinct states. All 12 selected controls fired. Six native schedules cover direct root and ledger stops, staging overflow, and repeated real drains. Q48 carries the separate intra-row sticky capacity obligation.
+- **Q69 mixed closed-outline collection admission** — `deedd33` account identifies an admitted Map/Set author whose completed alias partition differs between two legal settlement orders. Both orders preserve iteration and complete. The documented input test continues to admit the author. The source registration premise for a bare Promise result is open. LLP 0117 B4 keeps its two-word bound, and LLP 0096 B3 keeps its distinct four-word bound under the registered-home premise. The open-row tally and counted failures are unchanged.
+- **Q69 Error as data** — `746fe5b` evidence closes the Error-as-data row at the [LLP 0246 ruling](0246-flight-error-data-bound.explainer.md#rulings). The three credited graphs preserve their mode-specific values and admitted aliases in development and production. The graph exhausted 592 states with fair completion and rejected four faults. Twenty pinned captures and over 11,900 public replays passed. The exact development replay count varies with the diagnostic time-origin prefix width. Unhomed and cause-first placements are controls outside the credited graphs.
+- **Q69 complete development endpoints with joint service** — `00b1deb` model and native evidence close the healthy endpoint row at the [LLP 0244 ruling](0244-flight-split-joint-service.explainer.md#rulings). The bound includes the LLP 0239 greetings and two joint authors with an ordinary Promise, single-shot sequence, console replay and a bit-ledger total. The joint graph exhausted 1,620 states, caught 14 faults and maps to 3,176 pinned deliveries.
+- **Q69 successful async sequence producer evidence** — [LLP 0250 envelope](0250-flight-async-sequence-row-bound.explainer.md#rulings) records the profiles with same-author framing, ownership, observed roles and fair completion. The broader single-shot and repeatable rows remain open for the unruled callback, composition and rejection obligations.
+- **Q69 addressable acyclic Map and Set** — [LLP 0243 ruling](0243-flight-addressable-collection-bound.explainer.md#rulings) closes the producer row at the 312 registered-home schedules from the revised `bddac9c` snapshot. Five dependency graphs exhausted 7,972 states. Three model faults and 936 observation perturbations were caught. All 1,248 pinned positive replays passed. The bound covers thirteen positive 16-byte binary kinds and leaves zero-width definitions, wider nesting, mixed kinds and other writer schedules open.
+- **Q69 in-band metadata and ledger roles** — `4fc6863` evidence closes the metadata and ledger row at the [LLP 0251 ruling](0251-flight-metadata-ledger-bound.explainer.md#rulings). Eight exact inline and split authors passed 128 pinned deliveries. The fair graph exhausted 4,392 states, caught five faults and reached five witnesses. The total is gated by main EOF even when the Promise still waits on its debug owner. The pinned client boundary uses ordinary outlined references. Temporary references and broader topologies remain open.
+- **Q69 native binary windows** — [LLP 0242 bound](0242-flight-binary-window-bound.explainer.md#rulings) covers 26 exact profiles over all thirteen Q18 kinds, with positive root and Promise definitions and empty iterator items. Safety and service each exhausted 13,127 states. Six faults were detected. The pinned replays matched 3,312 root/iterator and 1,344 Promise runs. The row remains open for other definition naming and reservation routes and ordinary empty definitions.
+- **Q69 mixed-root attachment and callback cells** — `025e352` evidence closes the LLP 0156 and LLP 0157 attachment and callback cells at the [LLP 0253 ruling](0253-flight-mixed-site-pair-callback-bound.explainer.md#rulings). The exact programs admit two passive top-level registrations per run. All 556 configurations exhausted 879,683 TLA+ states, seven faults were caught, and 3,000 pinned replays conformed. Native callbacks were observed in checkpoint batches. Earlier reentry and one-adoption evidence keeps its separate scope. The iterator tally is 16 open, 60 bounded closed, and two counted FAILs.
+
+### Q69 successful native byte streams
+
+The audited [LLP 0257 bound](0257-flight-native-byte-row-bound.explainer.md#rulings) in `bea18a5` and `cda79ba` extends the successful evidence to four authors, with default and admitted minimum-one BYOB programs, ordered payload receipt, and local completion. The native audit reproduced 177,159 schedules and 457 controls. The full row stays open for error, cancellation and the remaining service cases.
+
+- **Q69 renderer composition for single-shot, hint and record yields** — [LLP 0254 ruling](0254-flight-demand-render.explainer.md#rulings) closes the LLP 0126 and LLPs 0143–0144 composition cells at the three exact modeled profiles. The pinned replay matched 69 runs, including intermediate and post-EOF demand and admitted hint erasure and re-splitting. [LLP 0267 ruling](0267-flight-record-yield-render.explainer.md#rulings) closes the LLPs 0150–0151 composition cell at its three exact four-call programs. The 36 replays matched ordered writer readiness, renderer wake registrations and primary commit. Combined user callbacks remain outside that composition bound. Each ruling uses the existing final-tree projection and conditional React service. The iterator tally is 13 open, 63 bounded closed, and two counted FAILs.
+- **Q69 long-field return composition** — [LLP 0149 B14 ruling](0149-flight-iterator-record-long-fields.explainer.md#b14-compose-the-exact-three-call-programs-with-the-positional-renderer) closes the composition cell for the three exact complete-row programs. 1,038, 1,302 and 1,302 distinct states and 36 pinned replays with the existing renderer reads. The iterator tally moves to 12 open, 64 bounded closed, and two counted FAILs.
+- **Round 3 observation and capture rulings** — - [R-093](0096-flight-wire-collections.explainer.md#r-093) rules the pinned mixed closed-outline Map/Set disagreement as a React bug. The alias partition stays observable. The exact audited pairs are unpassed, with an allowance limited to those pairs. The React 19.3.1 production replay reproduced the same four words and both alias partitions. Audited enrollment `d4cf385` adds two retained producer FAILs to the pinned report. These are findings within one open row, separate from the iterator cell tally. - [R-094](0098-flight-wire-constructors.explainer.md#r-094) compares completed runs of the same designated consumer program and retains every serviced outcome, including the consumed prefix and terminal when designated. An unpaid interrupted program remains outside completed-pair equality. - [R-095](0093-flight-wire.explainer.md#r-095) admits serviced later immutable-list submission for exact programs with pinned React correspondence. Checked composition must carry each actual returned chunk and registration through stable primary commit with existing read syntax. These dispositions leave the closure counts pending their corresponding checks and leave the two Q64/Q65 allowances as recorded.
+- **R-094 checked transport certificates** — [LLP 0262 envelope](0262-flight-transport-envelope.explainer.md) exhausted 1,134 per-run and 144,896 paired states. Thirteen registered faults were caught. A receipt cut can leave a fixed-list program unpaid while a read-through-terminal program has completed. The checked comparison retains every serviced result and can witness disagreement between completed runs. Concrete same-program transfer for failure, cancellation and configured partial responses remains open.
+- **R-095 mixed-root immutable call lists** — [LLP 0270 bound](0270-flight-serviced-immutable-list.explainer.md) in `dbdc9e3` closes two composition cells for the four exact LLP 0156/0157 programs. The safety and fair graphs each exhausted at 98 distinct states for three profiles and 170 for repeatable main. All 26 controls fired. Each of the 31 pinned replays retained the actual chunks and committed its frozen list. Repeatable-main surplus stays shared when reserved and distinct when fresh. The iterator tally is 10 open, 66 bounded closed and two counted FAILs.
+- **R-095 outlined returns and mixed surplus** — [LLP 0269 bound](0269-flight-text-yield-return-render.explainer.md#rulings) closes the shared LLP 0145/0147/0148 composition cell and the three LLP 0152–0154 composition cells. Seven outlined-return graphs exhausted, seven mixed-route witnesses were reached, and nine shared faults were caught. All 180 outlined-return replays preserved the actual captured chunks and reached stable primary commit. The merged checker also passed 141 existing composition replays. The iterator tally is 6 open, 70 bounded closed and two counted FAILs.
+- **R-095 Blob outcome and root-field composition** — [LLP 0271 bound](0271-flight-blob-render.explainer.md#rulings) in `7f3295c` closes the LLP 0158 and LLP 0159 composition cells at their four exact profiles. Each fair graph exhausted, two mixed-route witnesses were reached, and 54 pinned replays matched. The shared checker reproduced the primary and alternate configurations and caught all six registered controls, including omitted commit fairness. The iterator tally is 4 open, 72 bounded closed and two counted FAILs.
+- **Q69 mixed collections with moving registered homes** — [LLP 0247](0247-flight-mixed-collection-row-bound.explainer.md) adds eight authored products in both writer orders. The Set home moves between the private Map pair list and a registered result field. The checked words combine distinct Promise keys and members with equal fulfillments, retained array aliases, outlined text, and positive 16-byte Uint8Array or DataView windows. 78,768 distinct states, six model faults, 16 producer words, 48 public replays, and 48 observation controls. The mixed producer row stays open, with both exact R-093 FAILs retained.
+- **Q69 explicit per-slot Promise rejection** — [LLP 0264 B6–B8](0264-flight-ordinary-terminal-evidence.explainer.md#rulings) closes the fixed ordinary rejection row for two native Promise slots and two subscriptions per slot. The bound covers both E-row orders, complete same-slot receipt, fair grant and service, and retained pending and late observations in both modes. The pin preserves the authored digests, preserves the development messages, and redacts the production messages. 2,696 distinct states, six named faults, and 16 pinned public replays. Other reason graphs, dependencies, and iterator rejection are outside this bound.
+- **Q69 joint ordinary production** — [LLP 0249 B1–B3](0249-flight-joint-production-row-bound.explainer.md#rulings) adds bounded positive credit for 12 joint authors with registered collection homes, sequence-free or with one successful single-shot or repeatable sequence. 52 words over 104 captures and 74,136 public replays. The paired model exhausted 337,624 distinct states and caught all eight faults. Joint Root 9 keeps its own scope. First materialization as a bare shared collection result remains outside the positive bound, with both exact R-093 failures retained. The joint producer row stays open for broader registration and schedules, including late symbol writers and flush pressure. The tally stays at 18 open and 17 bounded closed.
+- **Q69 accepted scalar abort** — [LLP 0264](0264-flight-ordinary-terminal-evidence.explainer.md#rulings) closes the fixed attached three-sibling cut with the kept scalar written and fulfilled before abort. Both cancelled siblings retain their original slots and receive one shared revived Error with the authored digest and mode-specific message. Twelve public cases across the pin and React 19.3.1. The model exhausted 9,352 distinct states and the combined branch caught all fifteen named abort faults. The capacity-paused queued-unwritten cut retains source and model evidence under LLP 0108 B9.
+- **Q69 successful object-stream profiles** — [LLP 0263](0263-flight-object-stream-development-bound.explainer.md#rulings) records partial credit for the exact nonempty production and patched-development authors. The shared checker passed three configurations and fourteen controls. The native reruns included 48 mixed production and 48 patched-development replays. The full row still needs unpatched B7 timing-D observations across the four Blob placements, empty direct items, and zero-length owned view definitions in ready models. Producer totals remain 17 open and 18 bounded closed.
+- **Q69 ordinary Blob and FormData completed observations** — [LLP 0245](0245-flight-native-constructor-row.explainer.md) checks identical complete words with the same consumer program under early and post-EOF demand. The two retained null slots in the early shared author and both aliases in the late author. [R-096](0245-flight-native-constructor-row.explainer.md#r-096) rules the exact combined pinned production pair a React bug. [R-097](0245-flight-native-constructor-row.explainer.md#r-097) records the separate undocumented File name and timestamp loss and receiver generation. The row stays open. Producer totals stay 17 open and 18 bounded closed. The R-096 checker enrollment is tracked separately.
+- **Q69 evaluated host and suspended child** — [LLP 0248](0248-flight-evaluated-host-row.explainer.md#rulings) connects contextual producer retry, decoder chunk identity and readiness, and the final primary tree for twelve pinned production authors. 1,321 distinct states in each bridge configuration, thirteen faults, 24 ordinary mounts, and 24 matched probe traces. The row remains open for broader contextual work and renderer programs. R-088 and the Q66 freeze stay in force. Producer totals remain 17 open and 18 bounded closed.
+- **Q69 archived Q65 owed service** — [LLP 0272](0272-flight-rejecting-x-owed.explainer.md#rulings) joins receipt, dispatch, and direct callback service for the three designated post-EOF calls in the archived Q65 pair. Both schedules deliver all three notifications and keep the differing second outcome. The 68-state paired check, the 20-state abstract residual control, and all five faults. The residual illustrates a completed notification program with a row still undispatched. A concrete final-empty dispatch correspondence remains open. The iterator tally stays four open, 72 bounded closed, and two counted FAILs.
+- **R-096 exact failure enrollment** — The pinned production report retains one combined ordinary Blob/FormData FAIL under [R-096](0245-flight-native-constructor-row.explainer.md#r-096). Ten checker tests and graded the committed 2,638-row report with zero unexpected failures and zero unused allowances. The exact allowance preserves all previous report rows. The two R-093 producer FAILs and this one R-096 FAIL span two open producer rows. The two iterator FAILs remain Q64 and Q65.
+- **Q69 cyclic ownership and completed demand** — [R-098](0093-flight-wire.explainer.md#r-098) gives bounded credit to five captured cyclic authors. The five finite graphs and six specialized faults, plus 372 matched replay schedules. These include the five captured producer orders and separate decoder permutations. The side-last decoder witness preserves R-091: first notice can precede the off-root write. General producer-order comparison and larger handler graphs stay open.
+- **Q69 configured partial receiver** — [LLP 0273](0273-flight-partial-slot.explainer.md#rulings) checks one retained slot with two probes, configured EOF and weak marker policy, and completion without credit for an unreceived fulfilled value. 240 distinct states and all six faults. An admitted Node producer lifecycle and any resume correspondence remain open. Producer totals stay 17 open and 18 bounded closed.
+- **Q69 successful sequence correspondence after R-095** — [LLP 0250](0250-flight-async-sequence-row-bound.explainer.md) and the landed composition checks cover the same fixed authors and call lists for the two LLP 0126 B12 words, four LLP 0152–0154 return words, LLP 0156 and LLP 0157 main words, and the LLP 0158 and LLP 0159 Blob profiles. [LLP 0270](0270-flight-serviced-immutable-list.explainer.md) also checks both mixed alternates at its exact root-prefix/rest relay. The broader landmark slicing bound still applies to the two main words. The application callback and renderer registration evidence concerns separate programs. Their concurrent service needs a checked transfer. The single-shot and repeatable producer rows also retain broader writer, schedule, and rejection obligations. Producer totals remain 17 open and 18 bounded closed, with no change to Q63 or the iterator tally.
+- **Q69 positive binary return owners** — [LLP 0274](0274-flight-binary-owners.explainer.md#rulings) adds a fresh explicit async-sequence return beside the ordinary root fields for each of the 13 positive native kinds. Definition install precedes reference. The outline, sequence handle, and reserved read cell retain their separate roles. 10,519 distinct states per configuration, seven faults, and 3,681 public replays. The remaining reservation routes and ordinary empty definitions keep row 52 open.
+- **Q69 acyclic deferred writer correspondence** — The [B17 acyclic bound](../docs/support/flight-deferred-successor-bound.md) ties the production FIFO word and six complete-row decoder orders to the original slot writer. A transferred reference keeps its unpaid obligation until it can read the committed Map. 48 and 25 distinct states in the existing abstract configurations and detected all five registered faults. The concrete evidence is source-derived. Cyclic cut eligibility and writer readiness remain open.
+- **Q69 paired stream isolation** — [LLP 0259](0259-flight-paired-stream-isolation.explainer.md#rulings) records conditional evidence for two witnessed successful words and a 105-order default-reader abstraction under exclusive backing storage. The abstract audit reproduced 243,750 distinct states, ten faults, and six witnesses. The positive runtime evidence is historical. The row remains open for a concrete admitted isolation path and same-program correspondence through both actual reader drains. Producer totals stay 17 open and 18 bounded closed.
+- **Q69 mixed alternate callback and renderer service** — [LLP 0275](0275-flight-serviced-alternate-callbacks.explainer.md#boundary-contract) checks one passive observer per issued site and stable primary rendering together for the two alternate words at the LLP 0270 two-write relay. 216 distinct states per profile, five faults, 28 matched replays, and 31 baseline replays. The exact suffix covers the empty text successor byte in single-shot alternate, and repeatable alternate keeps the long-first reader order. Other attachment schedules, native adoption, broader framing and the general producer rows remain open. Tallies stay unchanged.
+- **Q69 joint production under writable pressure** — [LLP 0276](0276-flight-joint-production-pressure.explainer.md#rulings) checks accepting and backpressured words for two root-home joint authors. Four captures, eight replays, a 632,051-state combined graph, and both new faults. Under pressure the second result grants the retained Set before the first result's missing symbol arrives. Both first-result subscriptions then grant the same object. This supplements LLP 0249 for the fixed late-pipe pressure schedules. The broader joint row stays open. Producer totals remain 17 open and 18 bounded closed.
+- **Q69 archived rejecting-word framing** — [LLP 0277](0277-flight-rejecting-x-framing.explainer.md#rulings) records bounded framing credit for the three archived complete Q64 and Q65 words. 100 quotient states and six faults. The interval reduction preserves completed-row dispatch across every positive contiguous offer of those words. Broader publication and final-empty dispatch remain open. All serviced outcomes stay in the comparison, and the iterator tally stays four open, 72 bounded closed, and two counted FAILs.
+- **Q69 archived rejecting callback service** — [LLP 0278](0278-flight-rejecting-x-callbacks.explainer.md#rulings) checks two passive direct or native registrations on the four archived Q64/Q65 schedules. 43,614 distinct states and all eight faults. The projection retains every designated outcome, including Q64 A3 and Q65 A2, and checks cell binding, common error reason, optional callback silence, and separate native jobs. Broader attachment programs and reentrant error delivery remain open. The iterator tally stays four open, 72 bounded closed, and two counted FAILs.
+- **Q69 rejecting renderer boundary** — The four archived schedules retain the full call vectors checked by [LLP 0278](0278-flight-rejecting-x-callbacks.explainer.md). A renderer with fixed reads of A1 and B1 would see the same fulfilled values within each pair under the existing read syntax and primary service premises. The differing Q64 A3 and Q65 A2 observations remain in the completed comparison. Both pairs fail full decoded equality. The composition cell remains open for pinned renderer correspondence on the exact call list and actual React registrations. No renderer conformance or new Q61 credit is claimed for these rejecting programs.
+- **Q69 mixed main callback and renderer service** — [LLP 0279](0279-flight-serviced-main-callbacks.explainer.md#boundary-contract) joins passive callback service and stable primary commit for the seven- and ten-call main programs at the fixed LLP 0270 relay. 342 and 489 states, all seven controls, 34 main replays, 59 regressions, and 4,116 separate landmark edges. Prefix observers receive every designated outcome, including the shared retained cells. Deferred observers see the same values after the stable commit. Broader publication, flush, slice and callback programs remain open. The producer and iterator tallies are unchanged.
+- **Q69 fixed cycles and evaluated-host closures** — The closure review counts [R-098](0093-flight-wire.explainer.md#r-098) for the original fixed cyclic dimensions. The five authors cover self-row patching, simple and root-branched cycles, closed petals, and off-root debt, including ownership and completed observation. Producer totals move to 16 open and 19 bounded closed. [R-099](0237-flight-evaluated-host.explainer.md#r-099) closes the evaluated-host and lazy row at the LLP 0237 and LLP 0248 profiles. The checked bridge covers contextual producer retry, decoded target identity and readiness, and a stable primary commit with the existing renderer reads. Producer totals move to 15 open and 20 bounded closed. The producer and iterator FAILs are unchanged.
+- **Q69 ordinary object-stream terminal cuts** — [LLP 0281](0281-flight-object-error-cuts.explainer.md#rulings) checks one two-item producer and a serial reader through rejection plus one post-EOF read. 35 states, both consumed-cut witnesses, and four faults. Only the two-item archive contains the complete read program. The queued-error archive supplies the one-item prefix and first rejection, and its repeat rejection is source-derived. Preserve the distinct consumed histories and the separate successful post-close cancel program. No counted failure or allowance is added. Producer totals stay 15 open and 20 bounded closed.
+- **Q69 lazy and weak writer admission** — [LLP 0282](0282-flight-outcome-slot.explainer.md#rulings) checks one outcome slot and a competing abortable task. 3,330 distinct states, seven faults, and the completed probe witnesses. A dropped weak notification creates no writer debt. An admitted but unreceived row stays owed even when the receiver halts. A lazy wake remains separate from the retry result. Concrete weak producer-to-receiver correspondence and broader retry and alias graphs remain open. R-099 keeps its separate successful lazy scope. Producer totals remain 15 open and 20 bounded closed.
+- **Q69 nested strong reservation service** — [LLP 0283](0283-flight-reservation-service.explainer.md#rulings) checks both strong lookups, fair service, and the later alias and distinct copy under a supplied same-array certificate. 3,962 distinct states and eight faults. The historical word receives the definition before the forwarding row. The reverse order is abstract only. Public-author reachability remains open, and producer totals remain 15 open and 20 bounded closed.
+
+### Q69 ordinary-only incomplete transport
+
+[LLP 0092](0092-flight-client.explainer.md#b1-a-row-is-not-a-read) and the archived client checks support an ordinary-only program that observes a fulfilled root and then its child callback. With the same authored fulfillment, a retained complete child row supplies that fulfillment. The root-only receipt cut completes the callback with the missing-slot transport error. An explicit authored E retains its own rejection when received. The analogous omitted-E comparison is source-derived. This bounds ordinary-slot service under normal non-partial EOF. The mixed ordinary/stream comparison in [LLP 0262](0262-flight-transport-envelope.explainer.md) still needs concrete correspondence. No tally change. The row 65 artifact inventory found no verified unpatched timing-on pair at the pin. The three distinct stamped local trees had matching patched development bundles, with the component performance track disabled. Omission of D is therefore expected in the 48 recorded development replays. The timing-on model still needs a matched runtime observation for the four nonempty B7 placements.
+
+- **Q69 key-first mixed collection reservation** — LLP 0247 also checks the key-first corner with Set-outline array homes and a positive 16-byte Uint8Array. The Map-first producer reserves both handles at its first pair keys. The Set-first producer reserves them in the Set and reuses them as Map keys. 18 total words, 54 replays, 54 observation controls, 78,768 distinct states, and six model faults. Both R-093 failures remain enrolled, and row 54 remains open.
+- **Q69 archived single-shot rejection frontiers** — [LLP 0284](0284-flight-iterator-application-error.explainer.md#rulings) checks separate abstract slot programs at frontier four with five calls and frontier three with four calls. 19 and 15 distinct states and all eight faults. The bound retains the item outcomes, authored error provenance and digest, every surplus call, and normal EOF. It leaves diagnostic equivalence, framing and general producer delivery outside the slot certificate. Row 67 remains open alongside its separate successful bound.
+- **Q69 fresh File metadata correspondence** — [LLP 0285](0285-flight-fresh-file-metadata.explainer.md) checks the same encoded recipe for two authored metadata pairs and retains the raw generated name and timestamp at both sampled clock values. The fresh values agree on ordered entries, MIME, and bytes. The full authored fields and the two clock samples differ in the respective literal comparisons. All four states, and the shared checker caught four registered faults. R-097 retains the raw observations. Row 55 remains open.
+- **Q69 joint first-visitor definitions** — [LLP 0249 B5](0249-flight-joint-production-row-bound.explainer.md#b5-charge-a-shared-binary-identity-and-outlined-text-slot-to-the-first-result-visitor) checks the shared binary and outlined-text definitions in both visit orders of a successful registered-home joint author. Four captures, 32,776 public replays, the 721,345-state combined model, and all eleven controls. The first visitor writes both definitions, and the later result uses its retained field. The original registration and Ordinary Rejecting X obligations remain open.
+- **Abstract local object-stream cancellation** — [LLP 0286](0286-flight-object-local-cancel.explainer.md) checks the completed post-close cancel program. The archived driver sends its commands in one turn. Two additional tail-release timings are abstract schedules. All modeled completions keep the first read, fulfill the tail, observe EOF, discard the unread second value, and then return done with undefined. 16 distinct states and five faults. Row 66's concrete pair and wider cancellation obligations remain open. No tally change.
+- **Abstract two-call repeatable reader certificate** — [LLP 0288](0288-flight-rejecting-x-two-calls.explainer.md) checks a separate two-call-per-reader program under the accepting word certificate. It retains all four site outcomes and both passive registrations. Both readers receive the same item and retained rejection under the stated service premises. The model allows row dispatch to interleave within a received slice. Concrete host checkpoints and producer-to-demand correspondence remain open. Q64 and Q65 retain their original programs and counted FAILs.
+- **Row 70 runtime verification obstruction** — [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) records that automatic safety review stopped runtime verification. Row 70 stays open with the conditional LLP 0259 bound. Closure needs an admitted public delivery path enforcing isolation and a completed trace of both actual default-reader drains under the same designated consumer program. This obstruction is listed for end review. No tally change.
+- **Q69 unpatched B7 timing-D verification** — The independently audited unpatched build at the React pin supplies the previously missing runtime evidence for the four nonempty B7 Blob placements. [LLP 0263](0263-flight-object-stream-development-bound.explainer.md#verification-and-completion) records build provenance and bundle digests. Eight captures with D at the pending Blob ID, including after C, and 48 conforming row, byte and burst replays. Row 65 remains open for empty direct items and zero-length owned view definitions. The LLP 0288 offer refinement dispatches all rows completed by one offer in order within that action. Native jobs drain at a separate checkpoint. 63,330 distinct states, ten controls on the refined model, and all fourteen archived framing and callback controls. The concrete producer and host correspondence remains open. The original Q64 and Q65 programs and FAILs stand.
+- **Q69 ordinary transport callback program** — [LLP 0290](0290-flight-ordinary-transport-observation.explainer.md#rulings) checks the same root-then-child callback program through normal non-partial EOF. The exact rerun generated 42 states, exhausted 26 distinct states, and caught all five named faults. A missing-slot callback completes the program while leaving the authored result unpaid. The omitted-E case remains source-derived. Mixed and stream correspondence remain open. No tally change.
+- **Q69 B12 passive application and renderer service** — [LLP 0289](0289-flight-single-shot-render-callbacks.explainer.md#rulings) checks each B12 ordinal separately with a passive observer and the production renderer in the same run. 36 replays, 9,336 zero-yield and 22,194 mixed distinct states, and four faults. Every run issues the full call list, preserves the reserved and fresh surplus shapes, and commits the frozen capture. React coverage is aggregate. The individual registration correspondence uses LLP 0254. Row 67 remains open for broader writers, delivery and demand programs, and rejecting or stopped obligations. No tally change.
+- **Q69 object-stream direct empty text** — [LLP 0291](0291-flight-object-stream-empty-text.explainer.md#rulings) checks an empty direct text item followed by nonempty text or local C. 96 public replays across production, patched development, and unpatched timing-on development, plus four selected models and eighteen controls. An offer ending at the comma leaves the item pending. The successor byte dispatches it exactly once and remains available to the next row. Empty direct views and zero-length owned definitions remain open. No tally change.
+- **Row 65 owned-view header-cut obstruction** — [R-101](0263-flight-object-stream-development-bound.explainer.md#r-101) records missing checked correspondence for zero-length owned views in the production and B7 ready prefixes and the production ready successor. The source argument orders the definition before its owner reads it. The outstanding check must carry the header cut through installation of the distinct owned value and through the owner's single ordered enqueue and drain. Row 65 stays open for end review.
+- **Q69 direct empty object-stream view** — [LLP 0292](0292-flight-object-stream-empty-uint8.explainer.md#rulings) records the archived C-followed drains and a conditional model for final and nonfinal direct views. The shared checker passed the 221-state model, six faults, and four completion witnesses. The archived stream's waiting head masks first-byte readiness from the reader. The nonfinal placement and other timing cuts remain conditional. Owned definitions remain outside this bound.
+- **Q69 positive cross-task binary path** — [LLP 0293](0293-flight-binary-retained-path.explainer.md) checks one nested record path across two distinct Promise owners. 285 stock replays and three instrumented boundary traces. The later recipe names the model owner. Its nested binary lookup finds the already installed definition, and both results retain one view allocation. Other reservation routes remain open. No tally change.

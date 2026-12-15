@@ -372,3 +372,21 @@ evidence is an admitted public path enforcing isolation at the parser
 callback and a paired trace of both complete default drains on that path.
 Retain the obstruction at end review per Q70. The checked schedules for
 the other R-104 rows earn their own finite credit.
+
+## Pin refresh evidence
+
+The pre-refresh gate at `9637fcccd3b7f5898644af5338f4bc4d245b8778`
+(React `f732f2ad70f3334c7631b4cf7da413b0471521ea`) and the new one at React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` both graded 10,629 checks with
+zero unexpected, unused or drift. React 19.3.1, reconciler 0.34.0 and
+scheduler 0.28.0 covered both release labels. See R-156 for the retained
+Flight failures and [R-157](0327-flight-lone-surrogate.explainer.md#r-157)
+for the U+FFFD difference. Of 475,981 runs over 54,241 queue words per
+mode and host, main matched and each release axis added one final
+publication on 382 runs. [R-158](0010-update-queue.explainer.md#r-158)
+covers the identity no-op and the replacement counts.
+
+The added ReactSuspenseThrottle module reads shared feature flags.
+The noop loader supplies the experimental and profiling constants.
+The element and compiler checks load both JSX runtimes and compiler-runtime.
+The DOM build supplies the inventory's server entry.
