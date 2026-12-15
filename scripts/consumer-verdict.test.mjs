@@ -330,6 +330,26 @@ describe('consumerVerdict', () => {
     };
     expect(consumerVerdict({ ...base, pristine: progressOnlyDrained }).pass).toBe(false);
 
+    for (const badCountsLine of [
+      '10 states generated, 8 distinct states found, 0,000 states left on queue.',
+      '10 states generated, 8 distinct states found, 00 states left on queue.',
+      '10 states generated, 8 distinct states found, , states left on queue.',
+      '10 states generated, 8 distinct states found',
+      '10 states generated, 8 distinct states found,  0 states left on queue.',
+      ' 10 states generated, 8 distinct states found, 0 states left on queue.',
+    ]) {
+      const bad = {
+        status: 0,
+        output: [
+          '2 states generated, 2 distinct states found, 0 states left on queue.',
+          'Model checking completed. No error has been found.',
+          badCountsLine,
+          'Finished in 00s',
+        ].join('\n'),
+      };
+      expect(consumerVerdict({ ...base, pristine: bad }).pass, badCountsLine).toBe(false);
+    }
+
     const commaDrained = {
       status: 0,
       output: [

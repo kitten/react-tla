@@ -216,7 +216,7 @@ const finishedRun = run => typeof run?.output === 'string' && !run.error && !run
 
 function finalCountsDrained(output) {
   const last = lastMatch(output, /([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue\.)?/g);
-  if (!last?.[3] || number(last[3]) !== 0) return false;
+  if (last?.[3] !== '0') return false;
   return output.lastIndexOf('\n', last.index) + 1 === last.index;
 }
 
