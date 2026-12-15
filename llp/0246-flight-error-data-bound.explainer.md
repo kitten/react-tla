@@ -18,7 +18,7 @@ authored identity preservation.
 ### B1: Derive the ordered writer inventory
 
 Prose-only for repository pairing. The standalone model checks `Inventory`.
-The [word oracle](../scripts/flight-error-data-profiles.mjs) fixes five
+The [word oracle](../scripts/flight/text/fixtures/error-data-profiles.mjs) fixes five
 authors in each mode. Every Error has an explicit two-frame stack. The
 server filter keeps one frame. The default environment is `Fixture`.
 The AggregateError has an empty message, name `HarvestError` and authored

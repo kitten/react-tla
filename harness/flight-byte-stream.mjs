@@ -9,7 +9,7 @@ import {
   flightVersions,
   sha256 as sha,
   terminalBundleHashes,
-} from '../scripts/flight-node-artifacts.mjs';
+} from '../scripts/flight/shared/node-artifacts.mjs';
 
 const [target, producer] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

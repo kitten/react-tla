@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
-. "$(dirname -- "$0")/worker.sh"
-. "$flight_root/scripts/flight/model-check.sh"
+flight_helpers=$(dirname -- "$0")/shared
+. "$flight_helpers/worker.sh"
+. "$flight_root/scripts/flight/shared/model-check.sh"
 flight_jar_reports "$@"
 models=$root/tree/l4/flight-wire
 model=$models/FlightCapturePressure

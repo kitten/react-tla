@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import {
   assertFlightHead, assertPinnedFlightManifest, assertProductionDigest, flightFileHash, sha256,
-} from '../flight-node-artifacts.mjs';
+} from './shared/node-artifacts.mjs';
 
 const [artifactCheckout] = process.argv.slice(2);
 assert(artifactCheckout, 'usage: pnpm flight ordinary-reply -- <artifact checkout>');

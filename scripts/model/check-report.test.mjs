@@ -6,8 +6,8 @@ import { withScratch } from '../../kit/host-replay.mjs';
 import { describe, expect, test } from 'vitest';
 import {
   assertProductionDigest, cachedFlightHash, openPinnedFlightNode, sha256, wireBundleHashes,
-} from '../flight-node-artifacts.mjs';
-import { finishSlices, profileCuts, rows, sliceEdges } from '../flight-production-replay.mjs';
+} from '../flight/shared/node-artifacts.mjs';
+import { finishSlices, profileCuts, rows, sliceEdges } from '../flight/shared/production-replay.mjs';
 import {
   assertListedViolation, checkBound, checkConformance, checkDemandTrace, checkedTraceOutput,
   checkReplayLog, everystateArgs, failureReport, headline, modelVerdict,
@@ -203,7 +203,7 @@ test('shell profiles retain the checker status and require the named violation',
       }
       property=$2 code=$3
       check_flight_model control Example FIFO
-    `, 'sh', join(here, 'flight/model-check.sh'), property, String(status)], { cwd, encoding: 'utf8' });
+    `, 'sh', join(here, 'flight/shared/model-check.sh'), property, String(status)], { cwd, encoding: 'utf8' });
     expect(read(cwd, 'args')).toBe('<4>\n<>\n<control.cfg>\n<Example.tla>\n');
     expect(read(cwd, 'control.exit')).toBe(status + '\n');
     expect(read(cwd, 'control.log')).toBe('Error: Invariant ' + property + ' is violated.\n');
@@ -251,7 +251,7 @@ test('offline render cases check lock, banner and exit 12 before accepting a wit
     writeFileSync(join(cwd, 'pnpm-lock.yaml'), lock);
     const result = spawnSync('sh', ['-ec', `
       flight_root=$1/..
-      . "$1/flight/model-check.sh"
+      . "$1/flight/shared/model-check.sh"
       flight_render_setup . report "$2"
       flight_render_violation "$report" "$report/probe.log" ExcludeMixed -workers 1 Example
     `, 'sh', here, name], { cwd, encoding: 'utf8', env: { ...process.env, version, code: String(code) } });
@@ -274,7 +274,7 @@ test('Flight config staging distinguishes plural properties from either spelling
       . "$1"
       flight_config PROPERTIES one base Fair 's/N = 1/N = 2/' 'INVARIANT C' 'PROPERTY Z'
       flight_config PROPERT two base Fair 's/N = 1/N = 2/' 'INVARIANT C'
-    `, 'sh', join(here, 'flight/model-check.sh')], { cwd });
+    `, 'sh', join(here, 'flight/shared/model-check.sh')], { cwd });
     expect(result.status).toBe(0);
     expect(read(cwd, 'base.cfg')).toBe(input);
     expect(read(cwd, 'one.cfg')).toBe('SPECIFICATION Fair\nN = 2\nPROPERTY X\nINVARIANT C\nPROPERTY Z\n');
@@ -286,7 +286,7 @@ test('Flight coverage records the supplied workers, config and module in order',
   withScratch('flight-coverage-', cwd => {
     const result = spawnSync('sh', ['-ec', `
       . "$1/model/model-engine.sh"
-      . "$1/flight/model-check.sh"
+      . "$1/flight/shared/model-check.sh"
       checker() { echo "$*"; echo diagnostic >&2; return 9; }
       engine_bin=checker
       flight_record sample engine_coverage auto input.cfg Example.tla
@@ -319,16 +319,17 @@ test.each([
   ['inline-tokens', 'nil', 'FlightInlineTokens', 20000],
 ])('%s checks the first profile offline and rejects incomplete output', (id, label, model, timeout) => {
   withScratch('flight-node-', dir => {
+    const script = 'flight/text/' + id + '.mjs';
     const report = join(dir, 'report');
     const stdout = 'everystate 0.4.7\nModel checking completed. No error has been found.\n';
     const stderr = '42 states generated, 21 distinct states found, ';
-    const run = intercepted('flight/' + id + '.mjs', [report], { status: 0, stdout, stderr });
+    const run = intercepted(script, [report], { status: 0, stdout, stderr });
     expect(run.calls).toStrictEqual([{ command: 'pnpm', timeout, argv: ['--config.verify-deps-before-run=false',
       '--offline', 'exec', 'everystate', '-workers', '1', join(report, label, model + '.tla')] }]);
     expect(read(report, label + '/check.log')).toBe(stdout + stderr);
     expect(run.status).toBe(1);
     expect(run.stderr).toContain('TypeError');
-    const failed = intercepted('flight/' + id + '.mjs', [join(dir, 'timeout')],
+    const failed = intercepted(script, [join(dir, 'timeout')],
       { status: null, error: { message: 'checker timeout', code: 'ETIMEDOUT' } });
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain('checker timeout');

@@ -9,7 +9,7 @@ import {
   flightFileHash,
   readFlightPin,
   uniqueFlightBundle,
-} from '../scripts/flight-node-artifacts.mjs';
+} from '../scripts/flight/shared/node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));

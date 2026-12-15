@@ -5,8 +5,8 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { loadProductionFlight, until } from '../flight-production-replay.mjs';
-import { assertPinnedFlightManifest, assertProductionDigest } from '../flight-node-artifacts.mjs';
+import { loadProductionFlight, until } from './shared/production-replay.mjs';
+import { assertPinnedFlightManifest, assertProductionDigest } from './shared/node-artifacts.mjs';
 
 const checkout = realpathSync(resolve(process.argv[2]));
 assert.equal(process.env.NODE_ENV, 'production');

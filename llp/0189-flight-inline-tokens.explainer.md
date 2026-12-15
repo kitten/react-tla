@@ -101,7 +101,7 @@ LLP 0108 supplies the ready-recipe retention premise for normal EOF.
 ## Model
 
 The checked configs use the exact LF-inclusive row byte counts in
-[the fixtures](../scripts/flight-inline-token-profiles.mjs). Each receive
+[the fixtures](../scripts/flight/text/fixtures/inline-token-profiles.mjs). Each receive
 chooses any strictly later cursor no farther than already published bytes.
 There is no partition symmetry or sampling. Root and result availability,
 pipe, producer close, input EOF, demands and grants are separate steps.

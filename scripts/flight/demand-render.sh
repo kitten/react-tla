@@ -1,7 +1,8 @@
 #!/bin/sh
 # Usage: $0 <lock-matched offline worktree> <new report directory> [--record-yields|--long-fields|--text-yield-returns|--record-yield-returns]
 set -eu
-. "$(dirname -- "$0")/worker.sh"
+flight_helpers=$(dirname -- "$0")/shared
+. "$flight_helpers/worker.sh"
 mode=${3-}
 case "$#:${3:-}" in
   3:--record-yields) profiles='one-record adjacent-records record-text'; config=FlightDemandRender.cfg; base=hint ;;
@@ -11,7 +12,7 @@ case "$#:${3:-}" in
   3:--record-yield-returns) profiles='b18-scalar b18-record-inline b18-record-long b18-text'; config=FlightDemandRender.alt.cfg; base=scalar ;;
   *) exit 2 ;;
 esac
-. "$flight_root/scripts/flight/model-check.sh"
+. "$flight_root/scripts/flight/shared/model-check.sh"
 flight_render_setup "$1" "$2" 'expected everystate 0.4.7'
 for profile in $profiles; do
   sed "s/\"$base\"/\"$profile\"/" "$config" >"$report/$profile.cfg"

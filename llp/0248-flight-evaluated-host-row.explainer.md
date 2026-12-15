@@ -245,7 +245,7 @@ Model fairness is conditional on those service premises.
   and `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`.
   In the same pin, `ReactChildFiber.js` opens the lazy child and
   `ReactFiberCommitWork.js` attaches Suspense retry listeners.
-- [Bridge probes](../scripts/flight-evaluated-host-probes.mjs) insert
+- [Bridge probes](../scripts/flight/object-streams/fixtures/evaluated-host-probes.mjs) insert
   observation callbacks in in-memory copies of the stamped Flight
   production bundles. The public matched runs use the original bundles,
   and the DOM renderer is the original in both runs.

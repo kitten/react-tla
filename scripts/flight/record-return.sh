@@ -69,7 +69,8 @@ if test -n "$java"; then
   jvm=$(sed -n 's/^exec "\([^"]*\)".*/\1/p' "$tlaplus/bin/tlc")
   test -f "$jar" && test -x "$jvm"
 fi
-. "$(dirname -- "$0")/worker.sh"
+flight_helpers=$(dirname -- "$0")/shared
+. "$flight_helpers/worker.sh"
 root=$flight_root
 dir=$root/tree/l4/flight-wire
 . "$root/scripts/model/model-engine.sh"

@@ -203,7 +203,7 @@ or a partly consumed cursor with a newly published one.
 ### B6: Exhaust the finite synchronous iterator pair
 
 Check six exact webpack Node production authors in the
-[profile fixtures](../scripts/flight-sync-iterable-profiles.mjs), three
+[profile fixtures](../scripts/flight/iterators/fixtures/sync-iterable-profiles.mjs), three
 for each branch. Both have a later direct alias of `sequence`, discard
 a nonempty synchronous return, and cover the empty list, the list
 `[undefined, -0, "$é"]`, and the list `[a, b, a]` with distinct

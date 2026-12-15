@@ -9,7 +9,7 @@ import {
   loadHarnessReact,
   sha256 as digest,
   wireBundleHashes,
-} from '../scripts/flight-node-artifacts.mjs';
+} from '../scripts/flight/shared/node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));

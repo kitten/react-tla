@@ -21,8 +21,9 @@
 # reachability in admitted runs.
 # Usage: pnpm flight yield-induction -- <new report dir>
 set -eu
-. "$(dirname -- "$0")/worker.sh"
-. "$flight_root/scripts/flight/model-check.sh"
+flight_helpers=$(dirname -- "$0")/shared
+. "$flight_helpers/worker.sh"
+. "$flight_root/scripts/flight/shared/model-check.sh"
 flight_ts_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlocks.tla" "$dir/FlightYieldCertificate.tla" \

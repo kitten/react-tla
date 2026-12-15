@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const bounds = JSON.parse(readFileSync(new URL('../flight-split-debug-halt.bounds.json', import.meta.url)));
+const bounds = JSON.parse(readFileSync(new URL('./split-stream/bounds/split-debug-halt.bounds.json', import.meta.url)));
 const M = 0;
 const D = 1;
 const H = 'P:<empty>';

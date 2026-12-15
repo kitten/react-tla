@@ -1,8 +1,9 @@
 #!/bin/sh
 # Abstract slot service only. No React, transport or boundary probe.
 set -eu
-. "$(dirname -- "$0")/worker.sh"
-. "$flight_root/scripts/flight/model-check.sh"
+flight_helpers=$(dirname -- "$0")/shared
+. "$flight_helpers/worker.sh"
+. "$flight_root/scripts/flight/shared/model-check.sh"
 flight_jar_directory "$@"
 model=$root/tree/l4/flight-wire/FlightRejectingX
 flight_stage_profiles "$model" "$engine_out"

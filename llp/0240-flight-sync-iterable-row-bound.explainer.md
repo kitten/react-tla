@@ -19,7 +19,7 @@ branch. The control does not extend the identity-preserving row.
 
 Prose-only for repository pairing. The standalone
 [model](../tree/l4/flight-wire/FlightSyncIterableBound.tla) checks
-`Inventory`. The [fixture generator](../scripts/flight-sync-iterable-bound.mjs)
+`Inventory`. The [fixture generator](../scripts/flight/iterators/fixtures/sync-iterable-bound.mjs)
 uses the following orders, where adjacency means successive yields.
 
 | Parameter | Values |
