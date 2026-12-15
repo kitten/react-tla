@@ -89,7 +89,7 @@ function printBoundTable() {
   for (const line of records) {
     const record = JSON.parse(line);
     // The sealed Plan 12 ledger uses the original location for these three profiles.
-    record.cfg = record.cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#)/, boundaryConfig);
+    record.cfg = record.cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#(?:identity|registered)$)/, boundaryConfig);
     if (!known.has(record.cfg)) throw Error(`Unknown evidence: ${record.cfg}`);
     if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {
       throw Error(`Incomplete passing evidence: ${record.cfg}`);

@@ -50,6 +50,18 @@ function reviewMentions() {
   return result;
 }
 
+// Include supporting evidence cited by LLPs, without collecting arbitrary
+// conformance links (for example reports or the gate policy).
+const evidencePaths = [
+  /^[\w-]+-index\.md$/,
+  /^plan-\w+-bound-evidence\.ndjson$/,
+  /^react-bug-[\w-]+-draft\.md$/,
+  /^external-store-r001\/trace-uses(?:-silent)?\.ndjson$/,
+  /^flight-date-roundtrip\/(?:pin|release)\.json$/,
+  /^flight-(?:blob-render|promise-rejection|demand-render)\/replay\.mjs$/,
+  /^flight-demand-render\/mixed-framing\.mjs$/,
+];
+
 function evidenceLocations(file, text, mentions) {
   const commands = [], files = [], historical = [], revisions = new Map(), links = new Set();
   const command = /\b(?:pnpm|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=)\b/;
@@ -68,7 +80,11 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
-    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/(?:flight-date-roundtrip\/(?:pin|release)\.json|flight-(?:blob-render|promise-rejection|demand-render)\/(?:replay|mixed-framing)\.mjs|plan-\w+-bound-evidence\.ndjson|[\w-]+-index\.md|react-bug-[\w-]+-draft\.md|external-store-r001\/trace-uses(?:-silent)?\.ndjson)(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+      if (path.startsWith('conformance/')) {
+        const file = path.slice('conformance/'.length).split('#')[0];
+        if (!evidencePaths.some(pattern => pattern.test(file))) continue;
+      }
       const link = path.includes('/') ? path : 'llp/' + path;
       if (link === decisions + '#decisions' || link.startsWith(decisions + '#q')) continue;
       links.add(link);
@@ -144,7 +160,7 @@ function recordedRuns() {
       const counts = `${generated} generated, ${distinct} distinct`;
       const outcome = `${verdict}${property ? ' ' + property : ''} exit ${status}`;
       const run = `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`;
-      const profile = cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#)/,
+      const profile = cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#(?:identity|registered)$)/,
         'conformance/flight-collection-row-boundary/actual.cfg');
       append(evidence, profile, { run, property });
     }
