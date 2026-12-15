@@ -77,6 +77,11 @@ Before applying the result to your own store, read the
 [boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract).
 For a different library pattern, see [routing through a Suspense cache](llp/0330-library-cache-router.explainer.md).
 
+To try your own model, [check a caller outside the workspace](llp/0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace).
+Run the block in that section from the installed root. The example pin
+above supplies all four contract modules but predates the walkthrough,
+so keep the linked instructions open.
+
 ### Replay against React
 
 The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,
