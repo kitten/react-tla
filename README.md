@@ -91,6 +91,9 @@ from a revision containing those instructions. The example pin above
 still needs the source workspace for its checker dependencies.
 Then [isolate a fault in your own caller](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant)
 and check that the other properties still hold.
+[Check a bounded rewrite](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite)
+to see whether a one-bit cache preserves a listener's observable choices
+in both directions. Test the result and eventual completion separately.
 
 ### Replay against React
 

@@ -999,3 +999,176 @@ fixture now fails. Keep both findings.
 This compares a finite set of observations. It gives no credit for
 unrun schedules, progress or general equivalence. The full gate still
 checks the generated words and their individual counterexamples.
+
+## Check a bounded rewrite
+
+Can one bit replace a stored snapshot in a listener's change test?
+Try this in the [consumer directory](#use-the-checker-from-a-local-archive)
+with the default native checker. Leave `REACT_TLA_ENGINE` and
+`TLA_CHECKER` unset. Model the decision at
+[LLP 0019 B3](0019-external-store.explainer.md#b3)
+and the [read at B1](0019-external-store.explainer.md#b1). Use only
+`Request` and `Reads` from the [public boundary](../tree/l5/library-contracts/public-contracts.mjs).
+
+Start with either saved snapshot. The caller supplies two successive
+notifications, each with either current snapshot. At each notification
+it reads the same stable getter, observes the returned token and the
+decision to request work, then saves the current token before the next
+notification. Saving is a caller premise. A request alone guarantees
+no publication. The two tokens represent distinct Object.is classes.
+Exclude throws, silent writes and subscription changes. The
+[silent-store disagreement](../docs/support/rulings.md#r-001) stays
+outside this claim.
+
+Apply [LLP 0005 B2](0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition).
+Match the initial token, then the ordered triples of input, return and
+request, and finally completion. Hide the representation and stuttering.
+`rewrite` selects one implementation for a whole run. The other saved
+field tracks the same inputs for comparison. `Token` is a bijection, and
+`Related` checks the correspondence initially and after every step.
+
+Before either notification, `Forward` checks that the cache offers
+every direct triple. `Backward` rules out extra triples. These are the
+actual choices of `Step`, including the input. Matching a choice appends
+the same triple and restores related states, so induction gives both
+inclusions for every prefix. Each version can then finish after exactly
+two notifications. Weak fairness of the caller's `Next` rules out
+permanent stuttering while a step stays enabled. Each step advances the
+history or finishes. `FixtureDrains` checks eventual completion separately.
+Deadlock checking is off because completion is terminal.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { hash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { withScratch } from 'react-tla/kit/host-replay.mjs'
+import { checkModule } from 'react-tla/scripts/checker.mjs'
+import { modelVerdict, stateCounts } from 'react-tla/scripts/check-report.mjs'
+
+const name = 'ExternalStoreContract.tla'
+const pinned = new URL('tree/l0/external-store/' + name, import.meta.resolve('react-tla/package.json'))
+const contract = readFileSync(pinned)
+assert.equal(hash('sha256', contract),
+  '7a419fc245eb0efbbbe6beb104a7d7217d216efb2561d0ae9da8084a0cf4e007')
+
+const model = String.raw`
+---- MODULE Consumer ----
+EXTENDS Naturals, Sequences
+CONSTANT Fault
+VARIABLES rewrite, saved, bit, history, done
+vars == <<rewrite, saved, bit, history, done>>
+Tokens == {"off", "on"}
+Store == INSTANCE ExternalStoreContract
+  WITH Snapshots <- Tokens, Subscriptions <- {}, observation <- history
+
+Token(b) == IF b THEN "on" ELSE "off"
+Event(t, q) == [current |-> t, requested |-> q,
+                returned |-> IF Fault = "read" THEN "off" ELSE t]
+Direct == {Event(t, Fault # "wrong" /\ t # saved) : t \in Tokens}
+Inputs == IF Fault = "omit" /\ Len(history) = 1 THEN {FALSE} ELSE BOOLEAN
+Cached ==
+  {Event(Token(b), Fault # "wrong" /\ (IF bit THEN ~b ELSE b)) : b \in Inputs}
+  \cup (IF Fault = "extra" /\ Len(history) = 1 THEN {Event(Token(bit), TRUE)} ELSE {})
+
+Init == /\ rewrite \in BOOLEAN
+        /\ saved \in Tokens /\ bit = (saved = "on")
+        /\ history = <<>> /\ done = FALSE
+Step ==
+  /\ Len(history) < 2
+  /\ \E e \in (IF rewrite THEN Cached ELSE Direct) :
+       /\ history' = Append(history, e)
+       /\ saved' = e.current
+       /\ bit' = IF rewrite /\ Fault = "cache" /\ Len(history) = 1
+                 THEN bit ELSE (e.current = "on")
+  /\ UNCHANGED <<rewrite, done>>
+Finish ==
+  /\ Len(history) = 2 /\ ~done
+  /\ ~(rewrite /\ Fault = "stall")
+  /\ done' = TRUE /\ UNCHANGED <<rewrite, saved, bit, history>>
+Next == Step \/ Finish
+Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
+
+Related == Token(bit) = saved
+Forward == Len(history) < 2 => Direct \subseteq Cached
+Backward == Len(history) < 2 => Cached \subseteq Direct
+Valid ==
+  IF Len(history') = Len(history) + 1
+  THEN LET e == history'[Len(history')]
+       IN Store!Request(saved, e.current, e.requested) /\ Store!Reads(e.current, e.returned)
+  ELSE UNCHANGED <<saved, bit, history>>
+Refines == [][Valid]_vars
+FixtureDrains == <>done
+====
+`
+const checks = {
+  Related: 'Invariant', Forward: 'Invariant', Backward: 'Invariant',
+  Refines: 'Action property', FixtureDrains: 'Temporal property',
+}
+
+function run(fault, selected, failure) {
+  const config = ['SPECIFICATION Spec', 'CHECK_DEADLOCK FALSE', 'CONSTANT Fault = "' + fault + '"',
+    ...selected.map(p => (checks[p] === 'Invariant' ? 'INVARIANT ' : 'PROPERTY ') + p)]
+  const result = withScratch('react-tla-', dir => {
+    writeFileSync(join(dir, name), contract)
+    writeFileSync(join(dir, 'Consumer.tla'), model)
+    writeFileSync(join(dir, 'Consumer.cfg'), config.join('\n') + '\n')
+    return checkModule('Consumer.tla', 'Consumer.cfg', dir, 1)
+  })
+  const { status, output } = result
+  console.log(fault, selected.join(','), status, output)
+  const errors = output.match(/^Error:.*$/gm) ?? []
+  assert.match(output, /^Finished in /m)
+  if (!failure) {
+    assert.ok(modelVerdict(result).pass, output)
+    assert.deepEqual(errors, [])
+    assert.ok(stateCounts(output).distinct > 0)
+    assert.match(output, /^[\d,]+ states generated, [\d,]+ distinct states found, 0 states left on queue\.$/m)
+    if (fault === 'none') assert.equal(stateCounts(output).distinct, 44)
+    return
+  }
+  const kind = checks[failure]
+  const temporal = kind === 'Temporal property'
+  assert.equal(status, kind === 'Invariant' ? 12 : 13, output)
+  assert.deepEqual(errors, [
+    'Error: ' + kind + ' ' + failure + (temporal ? ' was' : ' is') + ' violated.',
+    temporal ? 'Error: The following behavior constitutes a counter-example:'
+             : 'Error: The behavior up to this point is:',
+  ])
+  assert.match(output, /^State 2:/m)
+}
+
+const all = Object.keys(checks)
+run('none', all)
+for (const [fault, failures] of Object.entries({
+  omit: ['Forward'], extra: ['Backward', 'Refines'], cache: ['Related'],
+  wrong: ['Refines'], read: ['Refines'], stall: ['FixtureDrains'],
+})) {
+  for (const property of failures) run(fault, [property], property)
+  run(fault, all.filter(p => !failures.includes(p)))
+}
+JS
+```
+
+Expect 44 distinct states with an empty queue on `none`. Both initial
+tokens, both implementations and all four two-input words per initial
+token are reachable. Equal and changed inputs exercise both request
+decisions. The driver checks each expected violation alone, then requires
+the remaining properties to pass together on that same fault.
+
+| Fault | Expected evidence |
+| --- | --- |
+| `omit` | On the second choice the cache loses `"on"`. `Forward` fails with exit 12. `Backward` and the contract still pass. |
+| `extra` | A spurious request on equality breaks `Backward` (12) and independently breaks `Refines` (13). `Forward` still passes. |
+| `cache` | Keeping the old bit on the final change breaks `Related` (12) even with no further read. |
+| `wrong`, `read` | Both implementations suppress requests or both always return `"off"`. Both inclusions hold. The action property `Refines` fails (13) against the independent contract. |
+| `stall` | The rewrite disables completion. Fairness cannot enable it. Both inclusions and the action check pass, but the temporal property `FixtureDrains` fails (13). |
+
+`Refines` checks the projected step against the saved **pre-step**
+snapshot. It makes no claim about React's internal transitions. Applying
+this result to code requires justifying the projection and service
+premise for that code. See also the [schedule reduction controls](0105-schedule-reduction.explainer.md#verification-and-completion).
+[Q62](0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice)
+and the [general L1–L6 correspondence](0162-flight-final-tree-lift.explainer.md)
+remain open.
