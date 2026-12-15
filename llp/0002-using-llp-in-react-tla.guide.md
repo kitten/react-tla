@@ -378,7 +378,7 @@ console.log(version, trace)
 ```
 
 [LLP 0004 B1–B2](0004-conformance-and-verification.explainer.md#b1-the-kit-controls-adapter-steps)
-defines the two channels. The [kit](../kit/run.mjs) starts the fixed
+defines the two channels. By default the [kit](../kit/run.mjs) starts the
 [adapter](../harness/adapter.mjs) with source (`main` or `release`), mode
 (`development` or `production`) and host mode (`mutation` or `persistence`),
 in that order. `NODE_ENV` must match the mode. The [loader](../harness/load-react.mjs)
@@ -434,3 +434,166 @@ covers the whole session, normally 15 seconds or, for leaf batches, the
 larger of 15 seconds and 250 ms per case. A caller can supply `timeout` in
 milliseconds. A timeout kills the child. A malformed exchange, early close
 or incomplete batch cannot supply a successful run.
+
+## Try a local adapter
+
+Run this block with `sh` from an [installed source revision](../README.md#pin-the-proofs)
+containing this example. Use the default checker. No pinned React build
+is needed. The program in the temporary directory owns its protocol loop
+and 2g encoding. It shares the release loader, host and queue driver to
+hold the subject fixed while changing the producer. Use only trusted local
+code. The adapter executes with your permissions.
+
+The [kit](../kit/run.mjs) accepts a local file URL as the second argument
+to `run` for a release empty root or queue fixture. The [fixture grader](../kit/report.mjs)
+accepts it after the strictness argument and passes it to the same session.
+Omitting the URL keeps the built-in adapter. The kit still chooses each step,
+validates both channels and checks the build identity. This trial keeps
+[protocol 1](#follow-an-adapter-session) unchanged.
+
+Here the caller requests three exact check IDs for release production
+with a mutation host. Empty root and rebase are mandatory. Interrupt is
+optional **for this trial only**. The adapter owner supplies `claims`
+separately from the exchange. An unsupported optional case stays visible
+as unclaimed. Every requested claim must yield exactly one passing check
+in request order, including an optional case once claimed. Unknown and
+duplicate IDs fail. Never derive the mandatory set from the claims.
+
+```sh
+set -eu
+pnpm --filter react-tla-harness run generate:trace-types >&2
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+: > "$dir/checks"
+cat > "$dir/adapter.mjs" <<'JS'
+import assert from 'node:assert/strict'
+import { appendFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { createInterface } from 'node:readline'
+import { pathToFileURL } from 'node:url'
+
+const load = path => import(pathToFileURL(resolve(path)))
+const { loadReact } = await load('harness/load-react.mjs')
+const { makeHost } = await load('harness/host.mjs')
+const { makeQueueFixture } = await load('tree/l0/update-queue/drive.mjs')
+const require = createRequire(resolve('harness/package.json'))
+const { installEventLogger, events, flushEventLogger } = require('2g')
+const [source, mode, hostMode] = process.argv.slice(2)
+assert.equal(source, 'release')
+assert.equal(mode, process.env.NODE_ENV)
+installEventLogger()
+const log = events('host')
+let seq = 0
+function emit(name, fields = {}) {
+  log(name, { ...fields, seq: seq++ })
+}
+
+const input = createInterface({ input: process.stdin })[Symbol.asyncIterator]()
+const next = async () => JSON.parse((await input.next()).value)
+const reply = row => process.stdout.write(JSON.stringify(row) + '\n')
+assert.deepEqual(await next(), { op: 'hello', protocol: 1 })
+let host
+const build = loadReact(source, mode, (react, constants) => {
+  host = makeHost(react, constants, emit, hostMode)
+  return host.config
+})
+const { react, reconciler, constants, scheduler } = build
+reply({ op: 'ready', protocol: 1, source, mode, hostMode, version: react.version })
+const { op, fixture } = await next()
+assert.equal(op, 'mount')
+const raise = error => { throw error }
+const root = reconciler.createContainer(host.container, constants.ConcurrentRoot,
+  null, false, null, '', raise, raise, raise, () => {}, null)
+if (fixture === 'empty') {
+  reconciler.updateContainer(react.createElement(react.Fragment), root, null, null)
+  reply({ op: 'mounted' })
+  assert.deepEqual(await next(), { op: 'flush' })
+  host.drainMicrotasks()
+  scheduler.unstable_flushAllWithoutAsserting()
+  host.drainMicrotasks()
+  await flushEventLogger()
+  reply({ op: 'idle', childCount: host.container.children.length })
+  assert.ok((await input.next()).done)
+} else {
+  assert.ok(fixture === 'rebase', 'unsupported fixture')
+  const queue = makeQueueFixture(build, host, root, emit)
+  reply({ op: 'mounted' })
+  for await (const line of input) {
+    queue.step(JSON.parse(line))
+    await flushEventLogger()
+    reply({ op: 'stepped' })
+  }
+}
+appendFileSync(new URL('./checks', import.meta.url), fixture + '\n')
+JS
+
+claims='["empty-root/release/production/mutation","update-queue/rebase/release/production/mutation"]'
+pnpm exec node --input-type=module - "$dir/adapter.mjs" "$claims" <<'JS'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { run } from './kit/run.mjs'
+import { gradeFixture } from './kit/report.mjs'
+import { fixtures } from './tree/l0/update-queue/drive.mjs'
+
+const adapter = pathToFileURL(process.argv[2])
+const variant = { source: 'release', mode: 'production', hostMode: 'mutation' }
+const axis = [variant.source, variant.mode, variant.hostMode].join('/')
+const empty = 'empty-root/' + axis
+const rebase = 'update-queue/rebase/' + axis
+const interrupt = 'update-queue/interrupt/' + axis
+const known = new Map([[empty, 'empty'], [rebase, 'rebase'], [interrupt, 'interrupt']])
+const required = [empty, rebase]
+const requested = [...required, interrupt]
+const claimed = JSON.parse(process.argv[3])
+
+for (const ids of [requested, claimed]) {
+  assert.ok(Array.isArray(ids), 'missing ID list')
+  assert.equal(new Set(ids).size, ids.length, 'duplicate ID')
+  for (const id of ids) assert.ok(known.has(id), 'unknown ID: ' + id)
+}
+for (const id of required) {
+  assert.ok(requested.includes(id), 'missing request: ' + id)
+  assert.ok(claimed.includes(id), 'missing claim: ' + id)
+}
+console.error('requested', requested, 'claimed', claimed)
+console.error('unclaimed', requested.filter(id => !claimed.includes(id)))
+const selected = requested.filter(id => claimed.includes(id))
+const checks = []
+for (const id of selected) {
+  if (id === empty) {
+    const { version } = await run(variant, adapter)
+    checks.push({ id, ...variant, version, level: 'MUST', sourceTag: 'DERIVED', status: 'PASS' })
+  } else {
+    const fixture = fixtures.find(f => f.id === known.get(id))
+    checks.push(...await gradeFixture(variant, fixture, true, adapter))
+  }
+}
+assert.deepEqual(checks.map(row => row.id), selected, 'missing or unexpected row')
+for (const row of checks) assert.equal(row.status, 'PASS', row.finding)
+const dispatched = readFileSync(new URL('./checks', adapter), 'utf8')
+assert.equal(dispatched, selected.map(id => known.get(id) + '\n').join(''), 'adapter dispatch mismatch')
+console.error('observed', checks.map(row => row.id))
+console.log(JSON.stringify({ checks }))
+JS
+```
+
+Expect two `PASS` rows on stdout, with version `19.3.1` and rebase
+publications `["", "13", "1234"]`. Stderr shows the requested, claimed,
+unclaimed and observed IDs. The temporary dispatch log also checks that
+the supplied program actually handled the mounts. This catches an older
+kit that ignores extra arguments. The log alone gives no evidence of
+model agreement. Rebase still needs the [queue check](0010-update-queue.explainer.md)
+and the expected publications.
+
+Try removing the rebase claim. The caller fails before starting either
+session. Adding `update-queue/interrupt/release/production/mutation` to
+the claims without extending the adapter fails at mount. To exercise it,
+also allow `interrupt` beside `rebase` at the fixture assertion. The same
+queue driver can perform the extra yield.
+
+This is a caller-owned partial run. It gives no credit for an unclaimed
+check and cannot supply a `SKIP` or an allowance to the repository gate.
+The [release gesture prerequisite](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+and full strict coverage still apply there.

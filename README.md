@@ -97,6 +97,9 @@ and check that the other properties still hold.
 [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session)
 to inspect an empty root on the release build and see how the kit pairs
 step replies with separately captured observations.
+[Try a local adapter](llp/0002-using-llp-in-react-tla.guide.md#try-a-local-adapter)
+to run the same checks from a separate process and compare requested
+checks with declared and observed coverage.
 
 The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,
 Corepack and Java. It fetches React if the commit is missing.

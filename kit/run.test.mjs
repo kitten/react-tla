@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { captureEvents } from '2g/api';
@@ -108,4 +109,69 @@ test('a dispatch worker keeps its first outcome and labels an exit without a res
   `)).resolves.toEqual([42, []]);
   await expect(dispatch('throw new Error("worker failed")')).rejects.toThrow('worker failed');
   await expect(dispatch('process.exit(7)')).rejects.toThrow('Pair worker exited with status 7');
+});
+
+const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+const example = guide.split('## Try a local adapter\n')[1].split('```sh\n')[1].split('\n```')[0];
+const empty = 'empty-root/release/production/mutation';
+const rebase = 'update-queue/rebase/release/production/mutation';
+const interrupt = 'update-queue/interrupt/release/production/mutation';
+
+function trial(script, failure) {
+  const result = spawnSync('sh', [], {
+    cwd: new URL('../', import.meta.url), input: script + '\n', encoding: 'utf8', timeout: 15000,
+    env: { ...process.env, REACT_TLA_ENGINE: 'everystate', TLA_CHECKER: '' },
+  });
+  expect(result.status, result.stderr).toBe(failure ? 1 : 0);
+  if (failure) {
+    expect(result.stderr).toContain(failure);
+    expect(result.stdout).toBe('');
+    return;
+  }
+  return { checks: JSON.parse(result.stdout).checks, coverage: result.stderr };
+}
+
+function claims(...ids) {
+  const declaration = JSON.stringify([empty, rebase]);
+  expect(example).toContain(declaration);
+  return example.replace(declaration, JSON.stringify(ids));
+}
+
+test('a local adapter runs the strict queue check and leaves an optional case unclaimed', () => {
+  const { checks, coverage } = trial(example);
+  expect(checks.map(row => [row.id, row.level, row.status, row.version])).toEqual([
+    [empty, 'MUST', 'PASS', '19.3.1'], [rebase, 'MUST', 'PASS', '19.3.1'],
+  ]);
+  expect(checks[1].publications).toEqual(['', '13', '1234']);
+  expect(coverage).toContain("unclaimed [ '" + interrupt + "' ]");
+}, 20000);
+
+test('claimed optional coverage needs a working adapter and follows request order', () => {
+  const script = claims(interrupt, rebase, empty);
+  trial(script, 'unsupported fixture');
+  const { checks } = trial(script.replace("fixture === 'rebase'", "['rebase', 'interrupt'].includes(fixture)"));
+  expect(checks.map(row => row.id)).toEqual([empty, rebase, interrupt]);
+  expect(checks[2].publications).toEqual(['', '2', '12']);
+}, 35000);
+
+test('the caller rejects missing, repeated and unknown claims before grading', () => {
+  trial(claims(empty), 'missing claim: ' + rebase);
+  trial(claims(empty, rebase, rebase), 'duplicate ID');
+  trial(claims(empty, rebase, rebase.replace('mutation', 'persistence')), 'unknown ID');
+}, 50000);
+
+test('a missing row, broken observer or crashed adapter cannot count as coverage', () => {
+  trial(example.replace('checks.push(...await gradeFixture(variant, fixture, true, adapter))', ''), 'missing or unexpected row');
+  trial(example.replace('log(name,', "if (name !== 'queue-request') log(name,"), 'Unexpected queue drain');
+  trial(example.replace('installEventLogger()', 'process.exit(7)'), 'Adapter closed before ready');
+}, 50000);
+
+test('a local adapter cannot replace pinned, mutated, leaf or generated runs', async () => {
+  const url = new URL('../harness/adapter.mjs', import.meta.url);
+  for (const overrides of [{ source: 'main' }, { mutatedBundle: 'other' }, { leaf: 'lanes' }, { cases: [] }]) {
+    await expect(run({ ...variant, ...overrides }, url)).rejects.toThrow('release empty root or queue fixture');
+  }
+  for (const script of [null, 'adapter.mjs', new URL('data:,other'), new URL('?other', url)]) {
+    await expect(run(variant, script)).rejects.toThrow('local adapter file URL');
+  }
 });
