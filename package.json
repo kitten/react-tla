@@ -10,10 +10,12 @@
     "check": "node scripts/check-suite.mjs",
     "test": "vitest run"
   },
-  "devDependencies": {
+  "dependencies": {
     "everystate": "0.4.7",
+    "tla-ts-legacy": "npm:tla-ts@0.0.10"
+  },
+  "devDependencies": {
     "tla-ts": "0.0.20",
-    "tla-ts-legacy": "npm:tla-ts@0.0.10",
     "vitest": "4.0.18"
   }
 }

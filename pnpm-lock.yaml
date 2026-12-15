@@ -167,16 +167,17 @@ packageExtensionsChecksum: sha256-hil1Y8ONC/vPH8Zf1tG2GkePAZxAhbigWovhIYfJ+qc=
 importers:
 
   .:
-    devDependencies:
+    dependencies:
       everystate:
         specifier: 0.4.7
         version: 0.4.7
-      tla-ts:
-        specifier: 0.0.20
-        version: 0.0.20
       tla-ts-legacy:
         specifier: npm:tla-ts@0.0.10
         version: tla-ts@0.0.10
+    devDependencies:
+      tla-ts:
+        specifier: 0.0.20
+        version: 0.0.20
       vitest:
         specifier: 4.0.18
         version: 4.0.18(jsdom@26.1.0)
