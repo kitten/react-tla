@@ -10310,6 +10310,30 @@ the listed ID, then its own Blob model.
 | Both models after C, yield first | writer, C, Y block, U block | 5 | 3 | 4 | 5+w |
 | Both models after C, return first | writer, C, U block, Y block | 5+w | 3 | 4 | 5 |
 
+Pinned source sites for the successful paths:
+
+- `Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`
+  collects windows and pings the Blob task on done.
+- `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
+  allocates binary IDs and
+  `Source packages/react-server/src/ReactFlightServer.js:6566@f732f2ad70f3`
+  queues the atomic header/content pair.
+- `Source packages/react-server/src/ReactFlightServer.js:2074@f732f2ad70f3`
+  emits the yield, and
+  `Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`
+  and `Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`
+  put the return outline ahead of `C`.
+- `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`
+  drains the ordered queues, and
+  `Source packages/react-server/src/ReactFlightServer.js:8211@f732f2ad70f3`
+  closes after pending output drains.
+- `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
+  preserves parser state and buffered bytes across input slices.
+  `Source packages/react-client/src/ReactFlightClient.js:5859@f732f2ad70f3`
+  dispatches a completed binary row, and
+  `Source packages/react-client/src/ReactFlightClient.js:2902@f732f2ad70f3`
+  constructs the Blob from the resolved parts and type.
+
 The production replay checks each increasing landmark pair with its
 contiguous prefix and suffix, plus one path taking every cut. Each
 receive uses an independent backing allocation and stable bytes. The
