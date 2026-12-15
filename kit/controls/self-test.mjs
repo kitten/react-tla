@@ -2,15 +2,15 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { legacyPackage } from '../scripts/specs.mjs';
-import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
-import contractMutants from '../tree/l0/update-queue/updateQueueContract.mutants.mjs';
-import modelMutants from '../tree/l0/update-queue/updateQueue.mutants.mjs';
-import { bound, positionsFor, replay, sequences } from './explore.mjs';
-import { makeMutants } from '../mutants/react/make.mjs';
-import { fixtures } from '../tree/l0/update-queue/drive.mjs';
-import { evaluateGate } from './allowed.mjs';
-import { gradeFixture } from './report.mjs';
+import { legacyPackage } from '../../scripts/specs.mjs';
+import { makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
+import contractMutants from '../../tree/l0/update-queue/updateQueueContract.mutants.mjs';
+import modelMutants from '../../tree/l0/update-queue/updateQueue.mutants.mjs';
+import { bound, positionsFor, replay, sequences } from '../replay/explore.mjs';
+import { makeMutants } from '../../mutants/react/make.mjs';
+import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
+import { evaluateGate } from '../reporting/allowed.mjs';
+import { gradeFixture } from '../reporting/report.mjs';
 
 function unpublishedCalculationMutant(mutants) {
   const matches = mutants.filter(({ name, file }) =>
@@ -23,10 +23,10 @@ const calculationMutant = unpublishedCalculationMutant(contractMutants);
 if (calculationMutant !== unpublishedCalculationMutant(contractMutants.toReversed())) {
   throw new Error('Unpublished-calculation selection depends on manifest order');
 }
-const contractFile = new URL('../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
+const contractFile = new URL('../../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
 const contract = revised(readFileSync(contractFile, 'utf8'), calculationMutant.find, calculationMutant.replace);
 
-await import('../harness/generate-trace-types.mjs');
+await import('../../harness/generate-trace-types.mjs');
 const fixture = fixtures.find(({ id }) => id === 'rebase');
 const bundles = makeMutants();
 for (const { mode, bundle, sha } of bundles) {
@@ -42,13 +42,13 @@ for (const { mode, bundle, sha } of bundles) {
 }
 
 const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile.js')).href);
-const file = new URL('../tree/l0/update-queue/updateQueue.ts', import.meta.url);
+const file = new URL('../../tree/l0/update-queue/updateQueue.ts', import.meta.url);
 const original = readFileSync(file, 'utf8');
 const check = makeTraceChecker();
 // The generated trace checker decides reachability of runtime observations.
 // These faults instead violate the configured model's drained-order invariant.
 const invariantMutants = modelMutants.filter(({ selfTest }) => selfTest === 'invariant');
-const modelRunner = fileURLToPath(new URL('../scripts/check.mjs', import.meta.url));
+const modelRunner = fileURLToPath(new URL('../../scripts/check.mjs', import.meta.url));
 if (invariantMutants.length > 0) {
   execFileSync(process.execPath, [modelRunner, '--timings',
     ...invariantMutants.flatMap(({ name }) => ['--only', name])], { stdio: 'inherit' });
@@ -95,7 +95,7 @@ for (const { mode, bundle } of bundles) {
   if (!rejected) throw new Error(`Generated replay accepted every mutated ${mode} trace`);
 }
 
-const traceFile = new URL('../tree/l0/update-queue/TraceUpdateQueue.tla', import.meta.url);
+const traceFile = new URL('../../tree/l0/update-queue/TraceUpdateQueue.tla', import.meta.url);
 const traceSource = readFileSync(traceFile, 'utf8');
 function revised(source, find, replacement) {
   if (source.split(find).length !== 2) throw new Error(`Expected one trace mutation site for ${find}`);

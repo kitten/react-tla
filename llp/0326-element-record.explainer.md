@@ -99,7 +99,7 @@ Run `pnpm check --only ElementRecord --only ElementRecord.alt --only ElementReco
 The primary permits two probes over the seven shapes. The alternate
 allows one probe over `jsxKey`, `cloneNullRef` and `ordinary`.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs element-record main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs element-record main development mutation`.
 Repeat for `release` and both modes. This fixture uses the public
 React and JSX entry points without a renderer. It compares seven
 shapes in production and adds a dynamic `jsxDEV` case in development.

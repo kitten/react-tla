@@ -96,7 +96,7 @@ Dynamic row sizes and hot reload are outside the profiles.
 
 ```sh
 pnpm check --only CompilerCache --only CompilerCache.alt --only CompilerCacheCaller
-NODE_ENV=development node kit/core-api.mjs compiler-cache main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs compiler-cache main development mutation
 ```
 
 The selectors include seven model mutants for wrong row, policy,

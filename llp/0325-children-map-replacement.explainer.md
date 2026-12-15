@@ -75,7 +75,7 @@ The primary allows two probes over `same`, `changed`, `group` and
 
 From a workspace set up by LLP 0001, compare `react.sha` with
 `.react/built.sha` and the React checkout HEAD for the main replay, then run
-`NODE_ENV=development pnpm exec node kit/core-api.mjs children main development mutation`.
+`NODE_ENV=development pnpm exec node kit/replay/core-api.mjs children main development mutation`.
 Repeat with `source` set to `release` and replace both occurrences of
 `development` with `production` for production runs. The gate runs the
 same React.Children operations for the persistence host setting.

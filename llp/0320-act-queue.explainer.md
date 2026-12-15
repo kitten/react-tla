@@ -80,7 +80,7 @@ rejection, diagnostics and suspended continuations remain open.
 
 ```sh
 pnpm check --only ActQueue --only ActQueue.alt --only ActQueueCaller
-NODE_ENV=development node kit/core-api.mjs act main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs act main development mutation
 ```
 
 The selectors include five model mutants. With the

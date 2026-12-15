@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { release } from '../../../harness/load-react.mjs';
-import { run } from '../../../kit/run.mjs';
+import { run } from '../../../kit/replay/run.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { firstCheckerError, reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 

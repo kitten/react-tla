@@ -22,7 +22,7 @@ test('the adapter rejects incomplete sessions, mixed routes and invalid determin
     [[hello, { ...explore, cases: [{ steps: [], position: 10 }] }], 'Invalid requested transition'],
     [[hello, { ...explore, cases: [{ steps: [{ op: 'update', id: 1, priority: 'other' }], position: null }] }], 'Invalid queue step'],
   ]) {
-    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url)),
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../harness/adapter.mjs', import.meta.url)),
       variant.source, variant.mode, variant.hostMode], {
       input: messages.map(message => JSON.stringify(message) + '\n').join(''),
       env: { ...process.env, NODE_ENV: variant.mode }, encoding: 'utf8', timeout: 5000,
@@ -111,7 +111,7 @@ test('a dispatch worker keeps its first outcome and labels an exit without a res
   await expect(dispatch('process.exit(7)')).rejects.toThrow('Pair worker exited with status 7');
 });
 
-const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+const guide = readFileSync(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
 const example = guide.split('## Try a local adapter\n')[1].split('```sh\n')[1].split('\n```')[0];
 const empty = 'empty-root/release/production/mutation';
 const rebase = 'update-queue/rebase/release/production/mutation';
@@ -119,7 +119,7 @@ const interrupt = 'update-queue/interrupt/release/production/mutation';
 
 function trial(script, failure) {
   const result = spawnSync('sh', [], {
-    cwd: new URL('../', import.meta.url), input: script + '\n', encoding: 'utf8', timeout: 15000,
+    cwd: new URL('../../', import.meta.url), input: script + '\n', encoding: 'utf8', timeout: 15000,
     env: { ...process.env, REACT_TLA_ENGINE: 'everystate', TLA_CHECKER: '' },
   });
   expect(result.status, result.stderr).toBe(failure ? 1 : 0);
@@ -167,7 +167,7 @@ test('a missing row, broken observer or crashed adapter cannot count as coverage
 }, 50000);
 
 test('a local adapter cannot replace pinned, mutated, leaf or generated runs', async () => {
-  const url = new URL('../harness/adapter.mjs', import.meta.url);
+  const url = new URL('../../harness/adapter.mjs', import.meta.url);
   for (const overrides of [{ source: 'main' }, { mutatedBundle: 'other' }, { leaf: 'lanes' }, { cases: [] }]) {
     await expect(run({ ...variant, ...overrides }, url)).rejects.toThrow('release empty root or queue fixture');
   }
@@ -188,7 +188,7 @@ function compareQueue(input, status, change) {
     input = setup + '\n' + input.replace('candidate=$baseline', 'candidate="$dir/adapter.mjs"');
   }
   const run = spawnSync('sh', [], {
-    cwd: new URL('../', import.meta.url), input: input + '\n', encoding: 'utf8', timeout: 30000,
+    cwd: new URL('../../', import.meta.url), input: input + '\n', encoding: 'utf8', timeout: 30000,
     env: { ...process.env, revision: '1'.repeat(40), REACT_TLA_ENGINE: 'everystate', TLA_CHECKER: '' },
   });
   expect(run.status, run.stderr).toBe(status);

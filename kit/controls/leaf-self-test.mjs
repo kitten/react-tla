@@ -1,35 +1,35 @@
-import { gradeChildReconcile } from '../tree/l0/child-reconcile/conformance.mjs';
-import { fixtures as childReconcileFixtures } from '../tree/l0/child-reconcile/drive.mjs';
-import { gradeStrictMode } from '../tree/l0/strict-mode/conformance.mjs';
-import { fixtures as strictModeFixtures } from '../tree/l0/strict-mode/drive.mjs';
-import { gradeErrorBoundaries } from '../tree/l0/error-boundaries/conformance.mjs';
-import { fixtures as errorBoundaryFixtures } from '../tree/l0/error-boundaries/drive.mjs';
-import { gradeActivity } from '../tree/l0/activity/conformance.mjs';
-import { fixtures as activityFixtures } from '../tree/l0/activity/drive.mjs';
-import { gradeTransitions } from '../tree/l0/transitions/conformance.mjs';
-import { fixtures as transitionsFixtures } from '../tree/l0/transitions/drive.mjs';
-import { gradeSuspense } from '../tree/l0/suspense/conformance.mjs';
-import { fixtures as suspenseFixtures } from '../tree/l0/suspense/drive.mjs';
-import { gradeExternalStore } from '../tree/l0/external-store/conformance.mjs';
-import { fixtures as storeFixtures } from '../tree/l0/external-store/drive.mjs';
+import { gradeChildReconcile } from '../../tree/l0/child-reconcile/conformance.mjs';
+import { fixtures as childReconcileFixtures } from '../../tree/l0/child-reconcile/drive.mjs';
+import { gradeStrictMode } from '../../tree/l0/strict-mode/conformance.mjs';
+import { fixtures as strictModeFixtures } from '../../tree/l0/strict-mode/drive.mjs';
+import { gradeErrorBoundaries } from '../../tree/l0/error-boundaries/conformance.mjs';
+import { fixtures as errorBoundaryFixtures } from '../../tree/l0/error-boundaries/drive.mjs';
+import { gradeActivity } from '../../tree/l0/activity/conformance.mjs';
+import { fixtures as activityFixtures } from '../../tree/l0/activity/drive.mjs';
+import { gradeTransitions } from '../../tree/l0/transitions/conformance.mjs';
+import { fixtures as transitionsFixtures } from '../../tree/l0/transitions/drive.mjs';
+import { gradeSuspense } from '../../tree/l0/suspense/conformance.mjs';
+import { fixtures as suspenseFixtures } from '../../tree/l0/suspense/drive.mjs';
+import { gradeExternalStore } from '../../tree/l0/external-store/conformance.mjs';
+import { fixtures as storeFixtures } from '../../tree/l0/external-store/drive.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { makeLeafMutants } from '../mutants/react/leaves.mjs';
-import { gradeCommitGenerator, gradeEffectGenerator, gradeSchedulerGenerator } from './leaves.mjs';
-import { run } from './run.mjs';
-import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
-import { fixtures as effectFixtures } from '../tree/l0/effects/drive.mjs';
-import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
-import { checkTrace, project, projectionAgrees } from '../tree/l0/lanes/checks.mjs';
-import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
-import { checkScheduleTrace } from '../tree/l0/root-schedule/host-trace.mjs';
-import { fixtures as schedulerFixtures, replay } from '../tree/l0/scheduler/drive.mjs';
-import { checkRenderTrace, renderScript, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
-import { checkCommitScript } from '../tree/l0/commit-phase/host-trace.mjs';
-import { fixtures as refFixtures } from '../tree/l0/refs/drive.mjs';
+import { makeLeafMutants } from '../../mutants/react/leaves.mjs';
+import { gradeCommitGenerator, gradeEffectGenerator, gradeSchedulerGenerator } from '../replay/leaves.mjs';
+import { run } from '../replay/run.mjs';
+import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
+import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
+import { fixtures as laneFixtures } from '../../tree/l0/lanes/drive.mjs';
+import { checkTrace, project, projectionAgrees } from '../../tree/l0/lanes/checks.mjs';
+import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../../tree/l0/root-schedule/drive.mjs';
+import { checkScheduleTrace } from '../../tree/l0/root-schedule/host-trace.mjs';
+import { fixtures as schedulerFixtures, replay } from '../../tree/l0/scheduler/drive.mjs';
+import { checkRenderTrace, renderScript, renderViews } from '../../tree/l0/render-phase/host-trace.mjs';
+import { checkCommitScript } from '../../tree/l0/commit-phase/host-trace.mjs';
+import { fixtures as refFixtures } from '../../tree/l0/refs/drive.mjs';
 
-const require = createRequire(fileURLToPath(new URL('../harness/package.json', import.meta.url)));
+const require = createRequire(fileURLToPath(new URL('../../harness/package.json', import.meta.url)));
 const planted = makeLeafMutants();
 const lane = laneFixtures.find(({ id }) => id === 'independent-deferred-stays-pending');
 const schedule = scheduleFixtures.find(({ id }) => id === 'sync-leaves-no-task');
@@ -78,7 +78,7 @@ for (const { mode, bundle } of planted.scheduler) {
   }
   if (!rejected) throw new Error(`Scheduler mutant was accepted in ${mode}`);
   const pin = fileURLToPath(new URL(
-    `../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
+    `../../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
     import.meta.url,
   ));
   const control = replay(task, require(pin));
@@ -199,7 +199,7 @@ for (const { mode, bundle } of planted.scheduler) {
   const variant = { source: 'main', mode, hostMode: 'mutation' };
   const witness = ['schedule', 'advance', 'yield-now'];
   const pin = fileURLToPath(new URL(
-    `../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
+    `../../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
     import.meta.url,
   ));
   assert.equal((await gradeSchedulerGenerator(variant, require(pin), [witness])).status, 'PASS');

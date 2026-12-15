@@ -3,14 +3,14 @@ import { hash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
-import { withScratch } from './host-replay.mjs';
-import * as checker from '../scripts/checker.mjs';
-import * as model from '../scripts/model/model-check.mjs';
-import { checkScheduleScript } from '../tree/l0/root-schedule/host-trace.mjs';
-import { checkCommitTrace } from '../tree/l0/commit-phase/host-trace.mjs';
-import * as context from '../tree/l0/context/checks.mjs';
-import * as effects from '../tree/l0/effects/checks.mjs';
-import * as refs from '../tree/l0/refs/checks.mjs';
+import { withScratch } from '../host-replay.mjs';
+import * as checker from '../../scripts/checker.mjs';
+import * as model from '../../scripts/model/model-check.mjs';
+import { checkScheduleScript } from '../../tree/l0/root-schedule/host-trace.mjs';
+import { checkCommitTrace } from '../../tree/l0/commit-phase/host-trace.mjs';
+import * as context from '../../tree/l0/context/checks.mjs';
+import * as effects from '../../tree/l0/effects/checks.mjs';
+import * as refs from '../../tree/l0/refs/checks.mjs';
 
 const commit = ['prepare', 'snapshot', 'mutation', 'reset', 'layout', 'passive'];
 
@@ -32,7 +32,7 @@ test.each([
   ['Refs', refs, 'cd86c95a33bfd194cf72cf3bb642953bd619d006bc5fc4950d92b7d81661769f'],
 ])(
   '%s checks the staged trace and rejects ill-typed acceptance', (name, host, digest) => {
-    const base = new URL('../tree/l0/' + name.toLowerCase() + '/', import.meta.url);
+    const base = new URL('../../tree/l0/' + name.toLowerCase() + '/', import.meta.url);
     const [{ steps }] = JSON.parse(readFileSync(new URL('fixtures.json', base), 'utf8'));
     const accepted = 'Error: Invariant NeverAccepted is violated.\n';
     const check = vi.spyOn(checker, 'checkModule');
@@ -59,7 +59,7 @@ test.each([
 test('fixture drivers mount, drain only the scheduled hosts, and stop on a failed exchange', async () => {
   const fixture = { id: 'sample', steps: [{ op: 'first' }, { op: 'last' }] };
   for (const leaf of ['context', 'effects', 'refs', 'update-queue', 'lanes', 'root-schedule']) {
-    const { drive } = await import(`../tree/l0/${leaf}/drive.mjs`);
+    const { drive } = await import(`../../tree/l0/${leaf}/drive.mjs`);
     const messages = [];
     await expect(drive(async (request, expected) => {
       messages.push([request, expected]);
@@ -92,9 +92,9 @@ test('an ill-typed commit is rejected while a schedule checker failure is fatal'
 });
 
 test('one-shot hosts preserve exit and diagnostic policies and clean up on failure', async () => {
-  const { accept: dom } = await import('../tree/l3/dom/conformance.mjs');
-  const { accept: renderer } = await import('../tree/l3/test/conformance.mjs');
-  const { replay: noop } = await import('../tree/l3/noop/conformance.mjs');
+  const { accept: dom } = await import('../../tree/l3/dom/conformance.mjs');
+  const { accept: renderer } = await import('../../tree/l3/test/conformance.mjs');
+  const { replay: noop } = await import('../../tree/l3/noop/conformance.mjs');
   const output = 'header\nError: Invariant NeverAccepted is violated.\nmore';
   const check = vi.spyOn(checker, 'checkModuleAsync');
   try {
@@ -112,7 +112,7 @@ test('one-shot hosts preserve exit and diagnostic policies and clean up on failu
 });
 
 function offlineGrade(change, afterCapture = () => {}) {
-  const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+  const guide = readFileSync(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
   const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[2];
   const input = block.split("<<'JS'\n")[1].split('\nJS\n')[0];
   const revision = '1'.repeat(40);

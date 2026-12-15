@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { driveFixture } from '../harness/drive.mjs';
+import { driveFixture } from '../../harness/drive.mjs';
 import { captureEvents } from '2g/api';
 
-const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
+const adapter = fileURLToPath(new URL('../../harness/adapter.mjs', import.meta.url));
 
 function checkObservations(trace, leaf, fixture, leafCases, cases) {
   let index = 0, open = false, views = [];
@@ -120,8 +120,8 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
   try {
     const keyed = ['child-reconcile', 'reconciler'].includes(leaf) ? { leaf } : {};
     const ready = await exchange({ op: 'hello', protocol: 1, ...keyed }, 'ready');
-    const manifest = new URL(source === 'main' ? '../.react/source/build/node_modules/react/package.json'
-      : '../harness/package.json', import.meta.url);
+    const manifest = new URL(source === 'main' ? '../../.react/source/build/node_modules/react/package.json'
+      : '../../harness/package.json', import.meta.url);
     const metadata = JSON.parse(readFileSync(manifest, 'utf8'));
     const version = source === 'main' ? metadata.version : metadata.dependencies.react;
     if (ready.protocol !== 1 || ready.source !== source ||

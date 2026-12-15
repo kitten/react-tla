@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { fixtures } from '../tree/l0/update-queue/drive.mjs';
-import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
-import { selectLeaves } from './changed.mjs';
+import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
+import { makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
+import { selectLeaves } from '../reporting/changed.mjs';
 import { alphabet, bound, explore, positionsFor, replay, sequences, stepsFor } from './explore.mjs';
 
 test('enumerates each word through the configured bound exactly once', () => {
@@ -94,25 +94,30 @@ test('per-change selects a changed leaf and its parent', () => {
   expect(selectLeaves(['tree/l3/fragment-refs/FragmentListeners.tla']))
     .toContain('core-api');
   expect(selectLeaves(['scripts/build/java-bin/java'])).toEqual(selectLeaves(['scripts/build.sh']));
-  expect(selectLeaves(['kit/report.mjs'])).toEqual([]);
+  expect(selectLeaves(['kit/replay/core-api.mjs']))
+    .toEqual(selectLeaves(['llp/0317-memoization.explainer.md']));
+  for (const file of ['leaves.mjs', 'word-guards.mjs', 'capabilities.mjs']) {
+    expect(selectLeaves(['kit/replay/' + file])).toEqual(selectLeaves(['kit/host-replay.mjs']));
+  }
+  expect(selectLeaves(['kit/reporting/report.mjs'])).toEqual([]);
 });
 
 test('a clean per-change gate regenerates nothing', async () => {
-  const { report } = await import('./report.mjs');
-  const { reportDrift } = await import('./report-files.mjs');
+  const { report } = await import('../reporting/report.mjs');
+  const { reportDrift } = await import('../reporting/report-files.mjs');
   const result = await report(['--strict', '--per-change'], { fullDefault: true, changed: [] });
   expect(result.checks).toEqual([]);
   expect(await reportDrift(result.reports, result.variants, result.scope)).toEqual([]);
 });
 
 test('report writes require the full strict gate', async () => {
-  const { report } = await import('./report.mjs');
+  const { report } = await import('../reporting/report.mjs');
   await expect(report(['--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
   await expect(report(['--strict', '--scheduled', '--write-reports'])).rejects.toThrow(/requires --strict and rejects --scheduled and --per-change/);
 });
 
 test('report writes cannot replace a partial matrix', async () => {
-  const { report } = await import('./report.mjs');
+  const { report } = await import('../reporting/report.mjs');
   await expect(report(['--strict', '--write-reports', '--source', 'main'], { fullDefault: true }))
     .rejects.toThrow(/requires both sources, modes and hosts/);
 });

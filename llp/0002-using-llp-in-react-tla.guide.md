@@ -370,7 +370,7 @@ Use the installed source tree. In a module at its root, this exercises the
 release empty root without building React. Inspect both returned fields.
 
 ```js
-import { run } from './kit/run.mjs'
+import { run } from './kit/replay/run.mjs'
 const { version, trace } = await run({
   source: 'release', mode: 'production', hostMode: 'mutation',
 })
@@ -378,7 +378,7 @@ console.log(version, trace)
 ```
 
 [LLP 0004 B1–B2](0004-conformance-and-verification.explainer.md#b1-the-kit-controls-adapter-steps)
-defines the two channels. By default the [kit](../kit/run.mjs) starts the
+defines the two channels. By default the [kit](../kit/replay/run.mjs) starts the
 [adapter](../harness/adapter.mjs) with source (`main` or `release`), mode
 (`development` or `production`) and host mode (`mutation` or `persistence`),
 in that order. `NODE_ENV` must match the mode. The [loader](../harness/load-react.mjs)
@@ -403,7 +403,7 @@ Choose one route. Replies below carry just `op` unless another field is shown.
 | Leaf fixture | `leaf-mount` with `leaf` → `mounted`, then `leaf-step` with a `step` object → `stepped` each |
 | Leaf batch | `leaf-explore` with `leaf` and `cases` → `explored`. Each case supplies its own `steps` array. |
 
-The kit chooses the order. For generated queues [stepsFor and positionsFor](../kit/explore.mjs)
+The kit chooses the order. For generated queues [stepsFor and positionsFor](../kit/replay/explore.mjs)
 supply update labels, priorities, adjustments, yields and transition groups.
 A null position skips seeking. Positions 0–9 select the transition counter
 before the case, with observations suppressed during the seek. Interactive
@@ -444,8 +444,8 @@ and 2g encoding. It shares the release loader, host and queue driver to
 hold the subject fixed while changing the producer. Use only trusted local
 code. The adapter executes with your permissions.
 
-The [kit](../kit/run.mjs) accepts a local file URL as the second argument
-to `run` for a release empty root or queue fixture. The [fixture grader](../kit/report.mjs)
+The [kit](../kit/replay/run.mjs) accepts a local file URL as the second argument
+to `run` for a release empty root or queue fixture. The [fixture grader](../kit/reporting/report.mjs)
 accepts it after the strictness argument and passes it to the same session.
 Omitting the URL keeps the built-in adapter. The kit still chooses each step,
 validates both channels and checks the build identity. This trial keeps
@@ -533,8 +533,8 @@ pnpm exec node --input-type=module - "$dir/adapter.mjs" "$claims" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { run } from './kit/run.mjs'
-import { gradeFixture } from './kit/report.mjs'
+import { run } from './kit/replay/run.mjs'
+import { gradeFixture } from './kit/reporting/report.mjs'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 
 const adapter = pathToFileURL(process.argv[2])
@@ -793,7 +793,7 @@ pnpm check conformance --strict --mode both --host both > "$report" || code=$?
 
 Use the installed proof revision you chose independently for grading.
 
-The third argument to [evaluateGate](../kit/allowed.mjs) is an ordered
+The third argument to [evaluateGate](../kit/reporting/allowed.mjs) is an ordered
 inventory you trust. Here it comes from the four committed reports.
 A caller can instead supply the planned `build`, `grading` and ordered
 `checks` without any verdicts. Keep each check's `id`, `source`, `mode`,
@@ -805,7 +805,7 @@ graded. The two-argument call alone checks allowances.
 pnpm exec node --input-type=module - "$report" "$code" <<'JS'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { evaluateGate } from './kit/allowed.mjs'
+import { evaluateGate } from './kit/reporting/allowed.mjs'
 
 const [file, exit] = process.argv.slice(2)
 const pin = readFileSync('react.sha', 'utf8').trim()
@@ -877,8 +877,8 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { release } from './harness/load-react.mjs'
-import { evaluateGate } from './kit/allowed.mjs'
-import { adjustmentCheck, gradeFixture } from './kit/report.mjs'
+import { evaluateGate } from './kit/reporting/allowed.mjs'
+import { adjustmentCheck, gradeFixture } from './kit/reporting/report.mjs'
 import { fixtures } from './tree/l0/update-queue/drive.mjs'
 
 const [revision, baseline, candidate] = process.argv.slice(2)

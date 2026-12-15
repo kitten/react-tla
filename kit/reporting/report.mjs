@@ -3,19 +3,19 @@ import { appendFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { pool } from '../scripts/check-report.mjs';
+import { pool } from '../../scripts/check-report.mjs';
 import { evaluateGate } from './allowed.mjs';
 import { selectLeaves } from './changed.mjs';
-import { release } from '../harness/load-react.mjs';
-import { fixtures } from '../tree/l0/update-queue/drive.mjs';
-import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
-import { run, runWorker } from './run.mjs';
-import { bound, explore, replay, seed, wordKey } from './explore.mjs';
-import { gradeLeaves } from './leaves.mjs';
+import { release } from '../../harness/load-react.mjs';
+import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
+import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
+import { run, runWorker } from '../replay/run.mjs';
+import { bound, explore, replay, seed, wordKey } from '../replay/explore.mjs';
+import { gradeLeaves } from '../replay/leaves.mjs';
 import { pinnedFlightFindings } from './flight-wire-findings.mjs';
 import { reportDrift, writeCommittedReports } from './report-files.mjs';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../../', import.meta.url);
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 
 const allSources = ['main', 'release'];
@@ -102,7 +102,7 @@ export async function report(args, { fullDefault = false, changed } = {}) {
     throw new Error('--write-reports requires both sources, modes and hosts');
   }
   if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
-  await import('../harness/generate-trace-types.mjs');
+  await import('../../harness/generate-trace-types.mjs');
   const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();
   const reports = sources.flatMap((source) => modes.map((mode) => ({
     build: source === 'main' ? {

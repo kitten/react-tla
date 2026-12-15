@@ -89,7 +89,7 @@ Run `pnpm check --only FragmentNormalization --only FragmentNormalization.alt --
 The primary allows two probes over the five pairs described above.
 The alternate allows one probe over `nested`, `keyed` and `refed`.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs fragment main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs fragment main development mutation`.
 Repeat for `release`, both modes, and the persistence host setting.
 Each fixture renders one pair in a fresh root, reads the committed
 child state token before and after, and rejects the opposite verdict.

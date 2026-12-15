@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { transitionPositions } from '../harness/transition-counter.mjs';
-import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
+import { transitionPositions } from '../../harness/transition-counter.mjs';
+import { makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
 import { run, runWorker } from './run.mjs';
 
 export const bound = 4;

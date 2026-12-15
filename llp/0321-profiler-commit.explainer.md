@@ -83,7 +83,7 @@ bound. DevTools is optional under Q57.
 
 ```sh
 pnpm check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerCommitCaller
-NODE_ENV=development node kit/core-api.mjs profiler main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs profiler main development mutation
 ```
 
 The selectors include five model mutants for callback order, phase,

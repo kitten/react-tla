@@ -1,4 +1,4 @@
-import { coreApiDirectories } from './core-api.mjs';
+import { coreApiDirectories } from '../replay/core-api.mjs';
 
 export const leafParents = {
   noop: [],
@@ -49,7 +49,7 @@ export function selectLeaves(paths) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
     if (coreApiDirectories.some(prefix => path.startsWith(prefix)) ||
-        /^llp\/(?:031[5-9]|032[0-6])-/.test(path) || path === 'kit/core-api.mjs') found.add('core-api');
+        /^llp\/(?:031[5-9]|032[0-6])-/.test(path) || path === 'kit/replay/core-api.mjs') found.add('core-api');
     if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||
         /^llp\/031[1-4]-/.test(path)) found.add('class-components');
     if (path.startsWith('tree/l3/dom/') || sharedBuild || path === 'scripts/build/dom.sh') {
@@ -61,7 +61,7 @@ export function selectLeaves(paths) {
     if (sharedBuild || path === 'scripts/build/fizz.sh' || path.startsWith('llp/0077-')) found.add('fizz');
     if (path.startsWith('llp/0076-') || path.startsWith('llp/0080-')) found.add('fizz-hydration');
     if (sharedBuild || path === 'scripts/build/test-renderer.sh') found.add('test-renderer');
-    if (path.startsWith('harness/') || ['kit/leaves.mjs', 'kit/word-guards.mjs', 'kit/capabilities.mjs',
+    if (path.startsWith('harness/') || ['kit/replay/leaves.mjs', 'kit/replay/word-guards.mjs', 'kit/replay/capabilities.mjs',
       'kit/host-replay.mjs'].includes(path)) {
       for (const leaf of Object.keys(leafParents)) found.add(leaf);
     }

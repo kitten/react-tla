@@ -92,7 +92,7 @@ are outside the bound.
 
 ```sh
 pnpm check --only UseId --only UseId.alt --only UseIdCaller
-NODE_ENV=development node kit/core-api.mjs use-id main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs use-id main development mutation
 ```
 
 The selectors include six model mutants for family, prefix and occurrence

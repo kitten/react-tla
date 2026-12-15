@@ -1,5 +1,5 @@
 import {fileURLToPath} from 'node:url';
-import {observeJson} from './host-replay.mjs';
+import {observeJson} from '../host-replay.mjs';
 
 const cases = {
   'element-record': ['l0/element-record', 'observeElementRecord'],
@@ -39,6 +39,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       !['main', 'release'].includes(source) || !['development', 'production'].includes(mode) ||
       !['mutation', 'persistence'].includes(hostMode)) throw Error('Invalid core API fixture command');
   const [dir, method] = cases[name];
-  const suite = await import(`../tree/${dir}/conformance.mjs`);
+  const suite = await import(`../../tree/${dir}/conformance.mjs`);
   console.log(JSON.stringify(await suite[method]({source, mode, hostMode})));
 }

@@ -111,7 +111,7 @@ commits are outside these profiles.
 
 ```sh
 pnpm check --only ViewTransitionCommit --only ViewTransitionCommit.alt --only ViewTransitionCommitCaller
-NODE_ENV=development node kit/core-api.mjs view-transition main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs view-transition main development mutation
 ```
 
 The selectors include six model mutants for duplicate types, sync

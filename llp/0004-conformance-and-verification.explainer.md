@@ -117,7 +117,7 @@ pinned main run of the same mode and host.
 Run the full gate and commands expected to take more than about two
 minutes in the background. Log output to a file and check it every few
 minutes while continuing work. Between full gates, `--per-change` uses
-[the changed-path selectors](../kit/changed.mjs) to choose changed leaves
+[the changed-path selectors](../kit/reporting/changed.mjs) to choose changed leaves
 and their affected neighbours. It compares only the checks it regenerates.
 A clean checkout gives an empty selection.
 The full strict gate still runs in the background after the changes

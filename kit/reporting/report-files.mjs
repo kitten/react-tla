@@ -1,9 +1,9 @@
 import { renameSync, unlinkSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { release } from '../harness/load-react.mjs';
+import { release } from '../../harness/load-react.mjs';
 
-const directory = new URL('../conformance/reports/', import.meta.url);
+const directory = new URL('../../conformance/reports/', import.meta.url);
 
 function filename({ build }) {
   const identity = build.source === 'main' ? build.sha.slice(0, 12) : build.release.react;
@@ -15,7 +15,7 @@ function stableReport(report) {
 }
 
 export async function writeCommittedReports(reports, destination = directory) {
-  const pin = (await readFile(new URL('../react.sha', import.meta.url), 'utf8')).trim();
+  const pin = (await readFile(new URL('../../react.sha', import.meta.url), 'utf8')).trim();
   const lanes = new Set(['main/development', 'main/production', 'release/development', 'release/production']);
   for (const report of reports) {
     const { source, mode, observation, sha } = report.build;

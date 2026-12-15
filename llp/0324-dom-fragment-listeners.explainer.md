@@ -101,7 +101,7 @@ or once registration. The alternate admits four operations over
 other with once registration. The caller selects all thirteen actions
 directly.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs fragment-listeners main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs fragment-listeners main development mutation`.
 Repeat for `release` and both modes. The fixture uses JSDOM and a
 direct native event, checks object ref identity during insertion and
 deletion, and constrains the five dispatch counts and final ref at

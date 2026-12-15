@@ -1,4 +1,4 @@
-import {checkApiCoverage} from '../tree/l5/api-coverage/check.mjs';
+import {checkApiCoverage} from '../../tree/l5/api-coverage/check.mjs';
 import { runReport } from './report.mjs';
 
 try {

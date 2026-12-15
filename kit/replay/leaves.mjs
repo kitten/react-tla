@@ -1,56 +1,56 @@
 import { gradeCoreApi } from './core-api.mjs';
-import { gradeClassComponents } from '../tree/l2/class-reconciler/conformance.mjs';
-import { gradePairing } from '../tree/l4/fizz-hydration/conformance.mjs';
-import { gradeFizz } from '../tree/l4/fizz/conformance.mjs';
-import { gradeHydration } from '../tree/l3/dom/hydration-conformance.mjs';
-import { gradeDOMSingletons } from '../tree/l3/dom/singletons-conformance.mjs';
-import { gradeDOMResources } from '../tree/l3/dom/resources-conformance.mjs';
-import { gradeDOMEvents } from '../tree/l3/dom/events/conformance.mjs';
-import { gradeDOMHost } from '../tree/l3/dom/conformance.mjs';
-import { gradeTestHost } from '../tree/l3/test/conformance.mjs';
-import { gradeNoop } from '../tree/l3/noop/conformance.mjs';
-import { gradeReconciler } from '../tree/l2/reconciler/conformance.mjs';
-import { gradeChildReconcileFixtures } from '../tree/l0/child-reconcile/conformance.mjs';
-import { gradeStarvation } from '../tree/l1/lanes-scheduler-work-loop/conformance.mjs';
-import { gradeContextPropagation } from '../tree/l1/context-propagation/conformance.mjs';
-import { gradeSuspenseTransitions } from '../tree/l1/suspense-transitions/conformance.mjs';
-import { gradeStoreWork } from '../tree/l1/external-stores/conformance.mjs';
+import { gradeClassComponents } from '../../tree/l2/class-reconciler/conformance.mjs';
+import { gradePairing } from '../../tree/l4/fizz-hydration/conformance.mjs';
+import { gradeFizz } from '../../tree/l4/fizz/conformance.mjs';
+import { gradeHydration } from '../../tree/l3/dom/hydration-conformance.mjs';
+import { gradeDOMSingletons } from '../../tree/l3/dom/singletons-conformance.mjs';
+import { gradeDOMResources } from '../../tree/l3/dom/resources-conformance.mjs';
+import { gradeDOMEvents } from '../../tree/l3/dom/events/conformance.mjs';
+import { gradeDOMHost } from '../../tree/l3/dom/conformance.mjs';
+import { gradeTestHost } from '../../tree/l3/test/conformance.mjs';
+import { gradeNoop } from '../../tree/l3/noop/conformance.mjs';
+import { gradeReconciler } from '../../tree/l2/reconciler/conformance.mjs';
+import { gradeChildReconcileFixtures } from '../../tree/l0/child-reconcile/conformance.mjs';
+import { gradeStarvation } from '../../tree/l1/lanes-scheduler-work-loop/conformance.mjs';
+import { gradeContextPropagation } from '../../tree/l1/context-propagation/conformance.mjs';
+import { gradeSuspenseTransitions } from '../../tree/l1/suspense-transitions/conformance.mjs';
+import { gradeStoreWork } from '../../tree/l1/external-stores/conformance.mjs';
 
-import { gradeEffectsRefs } from '../tree/l1/effects-refs/conformance.mjs';
-import { gradeStrictModeFixtures } from '../tree/l0/strict-mode/conformance.mjs';
-import { gradeErrorBoundariesFixtures } from '../tree/l0/error-boundaries/conformance.mjs';
-import { gradeActivityFixtures } from '../tree/l0/activity/conformance.mjs';
-import { gradeTransitionsFixtures } from '../tree/l0/transitions/conformance.mjs';
-import { gradeSuspenseFixtures } from '../tree/l0/suspense/conformance.mjs';
-import { gradeExternalStores } from '../tree/l0/external-store/conformance.mjs';
-import { gradeConcurrentUpdates } from '../tree/l1/concurrent-updates/conformance.mjs';
-import { gradeCycle } from '../tree/l1/render-commit/conformance.mjs';
+import { gradeEffectsRefs } from '../../tree/l1/effects-refs/conformance.mjs';
+import { gradeStrictModeFixtures } from '../../tree/l0/strict-mode/conformance.mjs';
+import { gradeErrorBoundariesFixtures } from '../../tree/l0/error-boundaries/conformance.mjs';
+import { gradeActivityFixtures } from '../../tree/l0/activity/conformance.mjs';
+import { gradeTransitionsFixtures } from '../../tree/l0/transitions/conformance.mjs';
+import { gradeSuspenseFixtures } from '../../tree/l0/suspense/conformance.mjs';
+import { gradeExternalStores } from '../../tree/l0/external-store/conformance.mjs';
+import { gradeConcurrentUpdates } from '../../tree/l1/concurrent-updates/conformance.mjs';
+import { gradeCycle } from '../../tree/l1/render-commit/conformance.mjs';
 import { verifyDisabledWords } from './word-guards.mjs';
 import { gestureEntry, gestureSkipReason } from './capabilities.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { sequences, shrinkSequence } from './explore.mjs';
 import { run } from './run.mjs';
-import { fixtures as laneFixtures } from '../tree/l0/lanes/drive.mjs';
-import { checkTrace, deferredClassCount, observeLanes, project, projectionAgrees } from '../tree/l0/lanes/checks.mjs';
-import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../tree/l0/root-schedule/drive.mjs';
-import { project as projectSchedule } from '../tree/l0/root-schedule/checks.mjs';
-import { checkScheduleTrace, onGestureHost } from '../tree/l0/root-schedule/host-trace.mjs';
-import { fixtures as contextFixtures } from '../tree/l0/context/drive.mjs';
-import { fixtures as schedulerFixtures, replay as replayScheduler } from '../tree/l0/scheduler/drive.mjs';
-import { gradeSchedulerWords, schedulerAlphabet, schedulerBound } from '../tree/l0/scheduler/generated.mjs';
-import { checkRenderTrace, renderViews } from '../tree/l0/render-phase/host-trace.mjs';
-import { commitAlphabet, commitWord, commitWordBound } from '../tree/l0/commit-phase/generated.mjs';
-import { checkCommitScript } from '../tree/l0/commit-phase/host-trace.mjs';
-import { fixtures as effectFixtures } from '../tree/l0/effects/drive.mjs';
-import { effectsAlphabet, prepareEffectsReplay, checkEffectsReplay } from '../tree/l0/effects/generated.mjs';
-import { checkFixture as checkEffects } from '../tree/l0/effects/checks.mjs';
-import { checkFixture as checkContext } from '../tree/l0/context/checks.mjs';
-import { fixtures as refFixtures } from '../tree/l0/refs/drive.mjs';
-import { refAlphabet, refObservations, refRegistrationBound, refWordBound, refWordCase } from '../tree/l0/refs/generated.mjs';
-import { checkFixture as checkRefs } from '../tree/l0/refs/checks.mjs';
+import { fixtures as laneFixtures } from '../../tree/l0/lanes/drive.mjs';
+import { checkTrace, deferredClassCount, observeLanes, project, projectionAgrees } from '../../tree/l0/lanes/checks.mjs';
+import { claimedOrdinaryFixtures, fixtures as scheduleFixtures, observeGesture } from '../../tree/l0/root-schedule/drive.mjs';
+import { project as projectSchedule } from '../../tree/l0/root-schedule/checks.mjs';
+import { checkScheduleTrace, onGestureHost } from '../../tree/l0/root-schedule/host-trace.mjs';
+import { fixtures as contextFixtures } from '../../tree/l0/context/drive.mjs';
+import { fixtures as schedulerFixtures, replay as replayScheduler } from '../../tree/l0/scheduler/drive.mjs';
+import { gradeSchedulerWords, schedulerAlphabet, schedulerBound } from '../../tree/l0/scheduler/generated.mjs';
+import { checkRenderTrace, renderViews } from '../../tree/l0/render-phase/host-trace.mjs';
+import { commitAlphabet, commitWord, commitWordBound } from '../../tree/l0/commit-phase/generated.mjs';
+import { checkCommitScript } from '../../tree/l0/commit-phase/host-trace.mjs';
+import { fixtures as effectFixtures } from '../../tree/l0/effects/drive.mjs';
+import { effectsAlphabet, prepareEffectsReplay, checkEffectsReplay } from '../../tree/l0/effects/generated.mjs';
+import { checkFixture as checkEffects } from '../../tree/l0/effects/checks.mjs';
+import { checkFixture as checkContext } from '../../tree/l0/context/checks.mjs';
+import { fixtures as refFixtures } from '../../tree/l0/refs/drive.mjs';
+import { refAlphabet, refObservations, refRegistrationBound, refWordBound, refWordCase } from '../../tree/l0/refs/generated.mjs';
+import { checkFixture as checkRefs } from '../../tree/l0/refs/checks.mjs';
 
-const require = createRequire(fileURLToPath(new URL('../harness/package.json', import.meta.url)));
+const require = createRequire(fileURLToPath(new URL('../../harness/package.json', import.meta.url)));
 const laneAlphabet = ['mark', 'ping', 'suspend', 'expire', 'select'];
 // `transition` names the second update so one word can schedule sync and a
 // transition on one root. `schedule` stays the sync update. Length stays 4.
@@ -61,7 +61,7 @@ export const scheduleBound = 4;
 
 function pinnedScheduler(mode) {
   const file = fileURLToPath(new URL(
-    `../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
+    `../../.react/source/build/node_modules/scheduler/cjs/scheduler-unstable_mock.${mode}.js`,
     import.meta.url,
   ));
   return require(file);

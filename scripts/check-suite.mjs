@@ -10,12 +10,12 @@ const defaults = withOptions('model', model);
 const suite = (...steps) => ({ steps });
 const suites = new Map([
   ['quick', withOptions('model', model, '--quick', '--jobs', '16', '--workers', '1')],
-  ['gate', withOptions('report', 'kit/gate.mjs')],
-  ['conformance', withOptions('report', 'kit/cli.mjs')],
+  ['gate', withOptions('report', 'kit/reporting/gate.mjs')],
+  ['conformance', withOptions('report', 'kit/reporting/cli.mjs')],
   ['pairing', suite(['scripts/reference/check-pairing.mjs'])],
   ['llp-refs', suite(['scripts/reference/check-llp-refs.mjs'])],
-  ['leaf-mutants', suite(['kit/leaf-self-test.mjs'])],
-  ['self-test', suite(['kit/self-test.mjs'])],
+  ['leaf-mutants', suite(['kit/controls/leaf-self-test.mjs'])],
+  ['self-test', suite(['kit/controls/self-test.mjs'])],
   ['api-coverage', suite(['tree/l5/api-coverage/check.mjs'])],
   ['libraries', suite(
     [model, ...libraryProfiles.flatMap(profile => ['--only', profile])],

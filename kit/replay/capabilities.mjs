@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fixtures } from '../tree/l0/root-schedule/drive.mjs';
-import { release } from '../harness/load-react.mjs';
+import { fixtures } from '../../tree/l0/root-schedule/drive.mjs';
+import { release } from '../../harness/load-react.mjs';
 
 const gestureFixtures = new Set(fixtures.filter(({ gesture }) => gesture).map(({ id }) => id));
 const modules = {
-  main: '../.react/source/build/node_modules/react/index.js',
-  release: '../harness/node_modules/react/index.js',
+  main: '../../.react/source/build/node_modules/react/index.js',
+  release: '../../harness/node_modules/react/index.js',
 };
 
 export const gestureEntry = 'react.unstable_startGestureTransition';

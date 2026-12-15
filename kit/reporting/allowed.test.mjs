@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { withScratch } from './host-replay.mjs';
+import { withScratch } from '../host-replay.mjs';
 import { writeCommittedReports } from './report-files.mjs';
 import { expect, test } from 'vitest';
 import { evaluateGate } from './allowed.mjs';
@@ -50,7 +50,7 @@ test('generated class requires its configuration, word and position, and stays u
 });
 
 test('only a declared, actually absent source capability permits a skip', async () => {
-  const { gestureEntry, gestureSkipReason } = await import('./capabilities.mjs');
+  const { gestureEntry, gestureSkipReason } = await import('../replay/capabilities.mjs');
   const { evaluateAllowList } = await import('./allowed.mjs');
   const skipped = { id: 'root-schedule/gesture-schedules-task/release/development/mutation',
     status: 'SKIP', source: 'release', mode: 'development', hostMode: 'mutation',
@@ -79,10 +79,10 @@ test('Q64 allows only the sealed pinned failure and leaves it in the failed tall
   const { readFile } = await import('node:fs/promises');
   const { rejectingRepeatableFinding } = await import('./flight-wire-findings.mjs');
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-  const pin = (await read('../react.sha')).trim();
+  const pin = (await read('../../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const failure = rejectingRepeatableFinding(variant, pin);
-  const { build, checks } = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
+  const { build, checks } = JSON.parse(await read(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
   expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
   const scoped = [failure];
@@ -134,11 +134,11 @@ test('Q65 allows only the audited LLP 0138 pinned failure and leaves it in the f
     latePipeOwedItemFinding, pinnedFlightFindings, rejectingRepeatableFinding,
   } = await import('./flight-wire-findings.mjs');
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-  const pin = (await read('../react.sha')).trim();
+  const pin = (await read('../../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
   const failure = latePipeOwedItemFinding(variant, pin);
   const q64 = rejectingRepeatableFinding(variant, pin);
-  const { build, checks } = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
+  const { build, checks } = JSON.parse(await read(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   expect(build).toMatchObject({ source: 'main', mode: 'production', observation: 'grey-box', sha: pin });
   expect(checks.filter(({ id }) => id === failure.id)).toEqual([failure]);
   expect(checks.filter(({ ruling }) => ruling === 'Q64' || ruling === 'Q65')).toEqual([q64, failure]);
@@ -198,9 +198,9 @@ test('R-093 retains two FAIL rows in the exact pinned report', async () => {
   const { readFile } = await import('node:fs/promises');
   const { pinnedFlightFindings } = await import('./flight-wire-findings.mjs');
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-  const pin = (await read('../react.sha')).trim();
+  const pin = (await read('../../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
-  const report = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
+  const report = JSON.parse(await read(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   const { build } = report;
   const flight = report.checks.filter(({ id }) => id.startsWith('flight-wire/'));
   const failures = flight.filter(({ ruling }) => ruling === 'R-093');
@@ -247,9 +247,9 @@ test('R-096 retains one combined FAIL for the exact pinned Blob/FormData pair', 
   const { nativeConstructorAliasId, pinnedFlightFindings } = await import('./flight-wire-findings.mjs');
   const { evaluateAllowList } = await import('./allowed.mjs');
   const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
-  const pin = (await read('../react.sha')).trim();
+  const pin = (await read('../../react.sha')).trim();
   const variant = { source: 'main', mode: 'production', hostMode: 'mutation' };
-  const report = JSON.parse(await read(`../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
+  const report = JSON.parse(await read(`../../conformance/reports/grey-box-${pin.slice(0, 12)}-production.json`));
   const failures = report.checks.filter(({ ruling }) => ruling === 'R-096');
   expect(failures).toEqual(pinnedFlightFindings(variant, pin).filter(({ id }) => id === nativeConstructorAliasId));
   expect(failures.map(({ id, status }) => [id, status])).toEqual([[nativeConstructorAliasId, 'FAIL']]);
@@ -287,7 +287,7 @@ test('R-096 retains one combined FAIL for the exact pinned Blob/FormData pair', 
     expect((await grade(changed)).unexpected).toEqual([changed.id]);
   }
 
-  const entry = JSON.parse(await read('../conformance/allowed.json')).find(({ id }) => id === failure.id);
+  const entry = JSON.parse(await read('../../conformance/allowed.json')).find(({ id }) => id === failure.id);
   const assess = (check, allowed) => evaluateAllowList([check], [allowed], new Set(['R-096', 'R-097']), {
     reports: [{ build, checks: [check] }],
   });
@@ -350,7 +350,7 @@ test('the report inventory does not waive a new failure or a stale allowance', a
 });
 
 test('saved queue grades need consistent counts and observations behind every replay identity', async () => {
-  const file = new URL('../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const file = new URL('../../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
   const { build, grading, checks } = JSON.parse(readFileSync(file));
   const row = checks.find(check => check.id.startsWith('update-queue/generated/'));
   const { source, mode, hostMode } = row;
@@ -381,8 +381,8 @@ test('saved queue grades need consistent counts and observations behind every re
 });
 
 test('a late staging error leaves all committed report bytes intact', async () => {
-  const base = new URL('../conformance/reports/', import.meta.url);
-  const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').slice(0, 12);
+  const base = new URL('../../conformance/reports/', import.meta.url);
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').slice(0, 12);
   const names = ['black-box-19.3.1', 'grey-box-' + pin].flatMap(prefix =>
     ['development', 'production'].map(mode => prefix + '-' + mode + '.json'));
   const original = names.map(name => readFileSync(new URL(name, base), 'utf8'));

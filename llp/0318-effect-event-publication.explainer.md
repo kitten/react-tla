@@ -95,7 +95,7 @@ multiple hooks are outside the profiles.
 
 ```sh
 pnpm check --only EffectEvent --only EffectEvent.alt --only EffectEventCaller
-NODE_ENV=development node kit/core-api.mjs effect-event main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs effect-event main development mutation
 ```
 
 The selectors include six model mutants for early or stale installation,

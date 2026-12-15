@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { check } from '../../../scripts/model/model-check.mjs';
 import { test } from 'vitest';
 
-import { run } from '../../../kit/run.mjs';
-import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
+import { run } from '../../../kit/replay/run.mjs';
+import { verifyDisabledWords } from '../../../kit/replay/word-guards.mjs';
 import { claimedOrdinaryFixtures, fixtures, observeGesture } from './drive.mjs';
 import { checkScheduleScript, checkScheduleTrace, scheduleScript } from './host-trace.mjs';
 import replayMutants from './replay-mutants.mjs';

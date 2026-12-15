@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { deferredClassCount, observeLanes } from '../tree/l0/lanes/checks.mjs';
+import { deferredClassCount, observeLanes } from '../../tree/l0/lanes/checks.mjs';
 
 test('only demand above the checked deferred-class count is outside', () => {
   const pending = (count) => ((1 << count) - 1) << 8;

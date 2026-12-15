@@ -93,7 +93,7 @@ The primary allows two probes over `same`, `empty`, `missing`,
 `changed`, `ref`, `custom` and `customDifferent`. The alternate
 allows one probe over `missing`, `changed`, `ref` and `custom`.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs memoization main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs memoization main development mutation`.
 Repeat for `release`, both modes, and the persistence host setting.
 Each of the seven cases checks agreement between callback and value
 identity, computation count, and the memoized component render count

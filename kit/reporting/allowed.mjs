@@ -1,15 +1,15 @@
-import { permitsSkip } from './capabilities.mjs';
+import { permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { alphabet, wordKey } from './explore.mjs';
-import { transitionPositions } from '../harness/transition-counter.mjs';
+import { alphabet, wordKey } from '../replay/explore.mjs';
+import { transitionPositions } from '../../harness/transition-counter.mjs';
 import {
   isCollectionAliasId, matchesCollectionAliasFailure,
   latePipeOwedItemId, matchesLatePipeOwedItemFailure, matchesRejectingRepeatableFailure, rejectingRepeatableId,
   matchesNativeConstructorAliasFailure, nativeConstructorAliasId,
 } from './flight-wire-findings.mjs';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../../', import.meta.url);
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
 const rulingId = /^R-\d+$/;
 const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
