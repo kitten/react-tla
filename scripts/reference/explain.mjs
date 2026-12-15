@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const local = file => relative(root, file);
 const lines = file => read(join(root, file)).trimEnd().split('\n');
 const table = 'docs/support/plan-12-bound-table.tsv';
-const index = 'docs/llp-index.md';
+const index = 'README.md';
 const ledger = 'docs/support/rulings.md';
 
 function append(map, key, value) {
@@ -83,11 +83,16 @@ function documentIndex() {
   const reviews = reviewMentions();
   const docs = loadLLPs(root);
   const entries = lines(index);
+  const start = entries.indexOf('## LLP index');
+  const end = entries.indexOf('## Proof evidence', start + 1);
+  if (start < 0 || end < 0) throw new Error('Missing LLP index or proof evidence in ' + index);
   const rules = new Map(), citations = new Map(), recipes = new Map(), focused = new Map();
   for (const [number, doc] of docs) {
     const file = local(doc.file);
     const text = doc.text.split('\n');
-    const entry = entries.findIndex(line => line.includes('](../' + file + ')')) + 1;
+    const entry = entries.findIndex((line, i) => i > start && i < end &&
+      line.startsWith(`- [${number} · `) && line.includes(`](${file})`)) + 1;
+    if (!entry) throw new Error(`Missing LLP ${number} in ${index}`);
     const sections = text.flatMap((line, i) => line.startsWith('## ') && line !== '## Intent and status'
       ? [line.slice(3) + ' ' + (i + 1)] : []);
     const guide = `${index}:${entry} · LLP lines: ${sections.join(', ')}`;

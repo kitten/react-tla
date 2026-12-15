@@ -69,8 +69,8 @@ test('reads plural configuration sections, uppercase properties and trailing dir
 });
 
 test('the proof index names every LLP once, including guides and prose-only documents', () => {
-  const index = read('docs/llp-index.md');
-  const links = [...index.matchAll(/^- \[(\d{4}) · .+?\]\(\.\.\/(llp\/[^)]+)\)/gm)];
+  const index = read('README.md');
+  const links = [...index.matchAll(/^- \[(\d{4}) · .+?\]\((llp\/[^)]+)\)/gm)];
   expect(links.map(([, id, file]) => [id, file]).sort())
     .toEqual([...loadLLPs('.')].map(([id, doc]) => [id, doc.file]).sort());
 });
@@ -78,6 +78,8 @@ test('the proof index names every LLP once, including guides and prose-only docu
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {
   const lookup = await proofLookup();
   const store = lookup('0329#b1');
+  const row = read('README.md').split('\n').findIndex(line => line.startsWith('- [0329 · ')) + 1;
+  expect(store).toContainEqual(expect.stringMatching(`^README\\.md:${row} · LLP lines:`));
   expect(store).toEqual(lookup('SelectorStore#FreshSelection'));
   expect(store).toEqual(lookup('tree/l5/library-contracts/SelectorStore.tla#FreshSelection'));
   expect(store.join('\n')).toMatch(/R-163[\s\S]+SelectorStore\.alt\.cfg[\s\S]+SelectorStore\.cfg[\s\S]+Mutant/);

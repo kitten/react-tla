@@ -111,7 +111,7 @@ when editing the rule and property. Run `pnpm check llp-refs` and
 Record the proof revision, subject revision or release, profile or fixture,
 checker and command, mode and host where relevant, expected result and
 actual exit and diagnostic. Preserve the original run alongside a rerun.
-Use the [evidence index](../docs/llp-index.md#proof-evidence) to find the
+Use the [evidence index](../README.md#proof-evidence) to find the
 matching record. A newer run can have the same configuration name.
 
 ## Plan a serial run
@@ -186,11 +186,11 @@ and any outstanding attribution questions with the relevant evidence.
 
 | Material | Where to check provenance |
 | --- | --- |
-| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../docs/llp-index.md), file history and cited sources. Credit [prior work](../conformance/source-index.md#prior-art) separately from dependencies. |
+| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../README.md#llp-index), file history and cited sources. Credit [prior work](../conformance/source-index.md#prior-art) separately from dependencies. |
 | Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/trace/generate-trace-types.mjs). |
 | React code, excerpts, probes and patches | Check the cited commit in the [source index](../conformance/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../conformance/react-native-source-index.md) for Fabric. |
 | Quotations, tests and fixtures | Follow the [documentation](../conformance/docs-index.md) and [test](../conformance/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
-| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../docs/llp-index.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
+| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../README.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
 
 There is no project licence in the root manifest or at the repository
 root. Review the proposed file set with the repository owner before any

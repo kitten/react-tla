@@ -2281,7 +2281,7 @@ for the cross-checks and broader-check follow-up.
 These P1–P11 dispositions assess the pairing reports and their LLP
 proof limits at repo commit `361399f5e431bc7790d75fc1aec8342e40932244`
 and the current [React pin](../../react.sha). Historical checks retain
-their recorded React revisions and profiles. The [LLP index](../llp-index.md)
+their recorded React revisions and profiles. The [LLP index](../../README.md#llp-index)
 locates numbered documents. The [bound table](plan-12-bound-table.tsv)
 and [R-127–R-129](#r-127) identify configured properties, fixtures
 and exact checked bounds.
