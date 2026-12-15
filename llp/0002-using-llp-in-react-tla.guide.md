@@ -1217,6 +1217,7 @@ import { fileURLToPath } from 'node:url'
 const source = realpathSync(process.argv[2])
 const installed = dirname(fileURLToPath(import.meta.resolve('react-tla/package.json')))
 assert.equal(installed, realpathSync('node_modules/react-tla'))
+assert.ok(installed.startsWith(realpathSync('node_modules') + sep), 'Expected a local installation')
 let files = 0, aliases = 0, omitted = 0
 function compare(dir) {
   const entries = new Set(readdirSync(join(installed, dir)))
@@ -1259,8 +1260,8 @@ JS
 At this revision expect 2,041 regular files including the manifests,
 lockfile, checker inputs and recorded evidence, and 38 relative TLA
 aliases. pnpm 12.14.0 omitted all 38 in the isolated install. The check
-compares file contents and link targets, excluding package-manager
-shims under `node_modules`. Run the selector example to check actual
+compares file contents and link targets, excluding the package manager's
+`node_modules` directory. Run the selector example to check actual
 tool execution. A file match alone cannot establish platform support.
 
 Use the [installed source tree](../README.md#pin-the-proofs) for examples

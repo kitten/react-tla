@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
@@ -123,6 +124,73 @@ test('passes the library path to everystate, tla-ts and Java TLC', () => {
   expect(() => checkerCommand('M.tla', 'M.cfg', 1, ['/x'], 'tlc')).toThrow(/must name tlc2.TLC/);
   expect(() => checkerCommand('M.tla', 'M.cfg', 1, ['/x'], 'java -DTLA-Library=/z -cp t.jar tlc2.TLC'))
     .toThrow(/sets TLA-Library/);
+});
+
+const guide = read(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
+const install = guide.split('## Verify the installed archive\n')[1];
+
+test('loads the documented archive imports with only the two runtime dependencies', () => {
+  const pkg = join(root, 'node_modules/react-tla');
+  const copy = path => cpSync(new URL('../' + path, import.meta.url), join(pkg, path));
+  copy('package.json');
+  const manifest = JSON.parse(read(join(pkg, 'package.json')));
+  expect(manifest).toMatchObject({
+    name: 'react-tla', private: true, type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.14.0',
+  });
+  expect(Object.keys(manifest.dependencies).sort()).toEqual(['everystate', 'tla-ts-legacy']);
+  for (const key of ['main', 'exports', 'bin']) expect(manifest).not.toHaveProperty(key);
+  for (const dir of ['kit', 'harness']) {
+    expect(JSON.parse(read(new URL('../' + dir + '/package.json', import.meta.url))).private).toBe(true);
+  }
+  // Keep the engines below react-tla, out of the caller's search path.
+  mkdirSync(join(pkg, 'node_modules'));
+  symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
+  symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
+  const imports = new Map();
+  for (const [, path, names] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
+    copy(path);
+    imports.set('react-tla/' + path, names.replaceAll('`', ''));
+  }
+  expect([...imports.keys()]).toEqual([
+    'react-tla/scripts/checker.mjs', 'react-tla/scripts/specs.mjs',
+    'react-tla/scripts/check-report.mjs', 'react-tla/kit/host-replay.mjs',
+  ]);
+  for (const [, names, path] of guide.matchAll(/^import \{ (.+) \} from '(react-tla\/.+)'$/gm)) {
+    for (const name of names.split(', ')) expect(imports.get(path)?.split(', ')).toContain(name);
+  }
+  const input = [...imports].map(([path, names]) => `import { ${names} } from '${path}'`).join('\n');
+  const result = spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input, encoding: 'utf8' });
+  expect(result.status, result.stderr).toBe(0);
+});
+
+test('the archive comparison distinguishes omitted aliases from changed links and missing inputs', () => {
+  const pkg = join(root, 'node_modules/react-tla');
+  const source = join(root, 'source');
+  mkdirSync(join(source, 'tree'), { recursive: true });
+  writeFileSync(join(source, 'package.json'), '{"name":"react-tla","private":true}');
+  writeFileSync(join(source, 'tree/M.tla'), 'original');
+  cpSync(source, pkg, { recursive: true });
+  symlinkSync('M.tla', join(source, 'tree/A.tla'));
+  const input = install.split("<<'JS'\n")[1].split('\nJS\n')[0];
+  function verify(status, message) {
+    const result = spawnSync(process.execPath, ['--input-type=module', '-', source],
+      { cwd: root, input, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(status);
+    expect(status ? result.stderr : result.stdout).toContain(message);
+  }
+  verify(0, 'aliases: 1, omitted: 1');
+  const alias = join(pkg, 'tree/A.tla');
+  symlinkSync('M.tla', alias);
+  verify(0, 'aliases: 1, omitted: 0');
+  rmSync(alias);
+  symlinkSync('../package.json', alias);
+  verify(1, join('tree', 'A.tla'));
+  rmSync(alias);
+  const model = join(pkg, 'tree/M.tla');
+  writeFileSync(model, 'changed');
+  verify(1, join('tree', 'M.tla'));
+  rmSync(model);
+  verify(1, 'Missing ' + join('tree', 'M.tla'));
 });
 
 test('resolves both checker engines from pinned runtime dependencies', () => {
