@@ -1,4 +1,3 @@
-stamp=flight
 bundles=react.react-server,react-dom.react-server,react-server-dom-webpack-server.node,react-server-dom-webpack-client.node
 
 prepare_target() {

@@ -1,8 +1,5 @@
-stamp=fizz
-package=build/node_modules/react-dom
-mutant_bundle=react-dom-server.node
+package=react-dom
 bundles=react-dom-server.node
-
-prepare_target() {
-  instrument_host packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js tree/l4/fizz/instrument.mjs "$mutation"
-}
+mutant_bundle=$bundles
+host=packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js
+instrument=tree/l4/fizz/instrument.mjs

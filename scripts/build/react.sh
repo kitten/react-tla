@@ -1,4 +1,4 @@
-stamp=built
+stamp=$core_stamp
 bundles=react/index,react.react-server,$runtimes,react-reconciler/index,react-reconciler/constants,scheduler/index,scheduler/unstable_mock
 
 build_bundles() {

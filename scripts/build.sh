@@ -120,11 +120,11 @@ build_target() (
     test "$(cat "$core_stamp")" = "$pin"
   fi
 
+  stamp=$build_state/$target.sha
   package=
   prepare_target() { :; }
   build_bundles() { RELEASE_CHANNEL=experimental partial_rollup "$bundles" "$node_types"; }
   . "$root/scripts/build/$target.sh"
-  stamp=$build_state/$stamp.sha
   scratch=$(mktemp -d "$build_state/build.XXXXXXXX")
   completed=0
   trap restore_build EXIT
@@ -144,7 +144,12 @@ build_target() (
       esac
     done
   fi
-  prepare_target
+  if [ -n "$package" ]; then
+    package=build/node_modules/$package
+    instrument_host "$host" "$instrument" "$mutation"
+  else
+    prepare_target
+  fi
   if [ -n "$mutation" ]; then
     mv "$package" "$scratch/package"
   elif [ "$target" = react ]; then

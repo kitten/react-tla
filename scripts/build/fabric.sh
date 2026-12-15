@@ -1,5 +1,3 @@
-stamp=fabric
-
 prepare_target() {
   git diff --quiet HEAD -- packages/react-native-renderer packages/react packages/react-reconciler
 }
