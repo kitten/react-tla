@@ -70,11 +70,17 @@ export function checkerCommand(tla, config, workers, libraries = [], override = 
   return { executable, args: [...prefix, '-workers', String(workers), '-config', config, tla] };
 }
 
+function interrupted(signal, output) {
+  return new Error(`Checker terminated by ${signal}\n${output}`);
+}
+
 export function checkModule(tla, config, cwd, workers = 1, libraries = []) {
   const { executable, args } = checkerCommand(tla, config, workers, libraries);
   const result = spawnSync(executable, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
-  return { status: result.status, output: result.stdout + result.stderr };
+  const output = result.stdout + result.stderr;
+  if (result.signal) throw interrupted(result.signal, output);
+  return { status: result.status, output };
 }
 
 export function checkModuleAsync(tla, config, cwd, workers = 1, libraries = []) {
@@ -87,6 +93,9 @@ export function checkModuleAsync(tla, config, cwd, workers = 1, libraries = []) 
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });
     child.on('error', reject);
-    child.on('close', (status) => resolve({ status, output }));
+    child.on('close', (status, signal) => {
+      if (signal) reject(interrupted(signal, output));
+      else resolve({ status, output });
+    });
   });
 }
