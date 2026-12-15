@@ -42,6 +42,47 @@ describe('verdicts', () => {
   });
 });
 
+describe('caller-owned mutants', () => {
+  const good = { status: 0, output: pass + '\nFinished in 00s' };
+  const fault = {
+    status: 12,
+    output: [
+      'Error: Invariant NotifyOK is violated.',
+      'Error: The behavior up to this point is:',
+      'State 1: <Initial predicate>',
+      '3 states generated, 3 distinct states found, 1 states left on queue.',
+      'Finished in 00s',
+    ].join('\n'),
+  };
+  const grade = runs => mutantVerdict(runs, 'NotifyOK', 'INVARIANT');
+
+  test('requires a full pristine and complement pass around the named violation', () => {
+    expect(grade([good, fault, { ...good }]).pass).toBe(true);
+    expect(grade([good, fault, good]).pass).toBe(false);
+    for (const bad of [fault, { ...good, status: 1 }, { ...good, output: pass },
+      { ...good, output: good.output.replaceAll('0 states left', '2 states left') }]) {
+      expect(grade([bad, fault, good]).pass).toBe(false);
+      expect(grade([good, fault, bad]).pass).toBe(false);
+    }
+    expect(grade([good, fault]).pass).toBe(false);
+  });
+
+  test('rejects wrong targets, incomplete output and execution errors separately from legacy grades', () => {
+    for (const bad of [good, { ...fault, status: 151 }, { ...fault, status: null }, { ...fault, signal: 'SIGTERM' },
+      { ...fault, output: fault.output.replace('NotifyOK', 'NotifyOK2') },
+      { ...fault, output: fault.output.replace('State 1:', '') },
+      { ...fault, output: fault.output + '\nError: Invariant ReadOK is violated.' }]) {
+      expect(grade([good, bad, { ...good }]).pass).toBe(false);
+    }
+    const live = { status: 13, output: fault.output.replace('Invariant NotifyOK is', 'Temporal property Live was')
+      .replace('The behavior up to this point is', 'The following behavior constitutes a counter-example') };
+    expect(mutantVerdict([good, live, { ...good }], 'Live', 'PROPERTY').pass).toBe(true);
+    const unnamed = { ...live, output: live.output.replace('property Live was', 'properties were') };
+    expect(mutantVerdict(unnamed, 'Live', 'PROPERTY').pass).toBe(true);
+    expect(mutantVerdict([good, unnamed, { ...good }], 'Live', 'PROPERTY').pass).toBe(false);
+  });
+});
+
 describe('output', () => {
   test('state counts come from the last counts line', () => {
     expect(stateCounts(pass)).toEqual({ generated: 1151088, distinct: 534408 });

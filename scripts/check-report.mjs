@@ -185,7 +185,35 @@ export function modelVerdict({ status, output }) {
   return { pass: false, expected: 'exit 0 and "No error has been found"' };
 }
 
-export function mutantVerdict({ status, output }, property, section) {
+function isolatedVerdict(runs, property, section) {
+  const [pristine, target, complement] = runs;
+  const finished = run => typeof run?.output === 'string' && !run.error && !run.signal &&
+    /^Finished in /m.test(run.output) && stateCounts(run.output).distinct > 0;
+  const clean = run => finished(run) && modelVerdict(run).pass && completed.test(run.output) &&
+    drained.test(run.output) && !/^\s*Error:/m.test(run.output);
+  if (runs.length !== 3 || pristine === complement) {
+    return { pass: false, expected: 'separate pristine, target and complement runs' };
+  }
+  if (!clean(pristine)) return { pass: false, expected: 'pristine model to pass' };
+
+  const errors = finished(target) ? target.output.match(/^[ \t]*Error:.*$/gm) ?? [] : [];
+  const violation = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+) (?:is|was) violated\.$/);
+  const invariant = violation?.[1] === 'Invariant';
+  const trace = violation?.[1] === 'Temporal property'
+    ? 'Error: The following behavior constitutes a counter-example:'
+    : 'Error: The behavior up to this point is:';
+  if (!violation || violation[2] !== property || section !== (invariant ? 'INVARIANT' : 'PROPERTY') ||
+      target.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== trace ||
+      !/^State 1:/m.test(target.output) || completed.test(target.output)) {
+    return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
+  }
+  if (!clean(complement)) return { pass: false, expected: 'all remaining properties to pass on the mutant' };
+  return { pass: true };
+}
+
+export function mutantVerdict(result, property, section) {
+  if (Array.isArray(result)) return isolatedVerdict(result, property, section);
+  const { status, output } = result;
   const named = new RegExp(`Error: (?:Invariant|Action property|Temporal property) ${property}\\b[^\\n]*violated`);
   const unnamed = section === 'PROPERTY' &&
     /Error: (?:Action property line [^\n]+ is violated|Temporal properties were violated)/.test(output);
