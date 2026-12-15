@@ -4,7 +4,7 @@ import { checkedTraceOutput, spawnConformance, writeTrace } from '../check-repor
 import { spawnSync } from 'node:child_process';
 import { captureServerJSON } from '../flight-production-replay.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';

@@ -94,8 +94,7 @@ export function startLedgerCapture(load, writing, mode, text, order) {
   globalThis.__rtlaFlight = (...event) => events.push(event);
   if (mode === 'settled') settle(outcome);
   const { data: d, ledgers: [t] } = React.captureLedgers(p, [ledger]);
-  const stream = new PassThrough();
-  const end = finished(stream, { signal: AbortSignal.timeout(3000) });
+  const [stream, end] = replayStream(3000);
   stream.on('data', bytes => chunks.push(bytes.toString('base64')));
   const request = renderToPipeableStream(order(d, p, t), {}, {
     onError(error) { stream.destroy(error); },
