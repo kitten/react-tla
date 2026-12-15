@@ -17,7 +17,7 @@ The pnpm store and cache live under the ignored `.react/` directory.
 Use Vitest for tests. If lint is needed, use oxlint and oxfmt.
 
 Make small local commits.
-[Q71](../docs/decisions.md#q71-push-completed-work-in-the-private-repository)
+[Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work-in-the-private-repository)
 permits pushing completed work in this private repository.
 Never open or update a pull request, merge, publish, tag, deploy, bump versions,
 file upstream, or handle secrets. Keep credentials and machine-local paths out
@@ -156,7 +156,7 @@ Save the smallest replay, the expected reading and its source, and the
 observed difference. Separate a checker or adapter error from a model
 counterexample. Look for an existing decision or ruling before proposing
 a new finding. Follow [LLP 0003](0003-sources-and-rulings.explainer.md#rulings)
-and [Q4 and Q23](../docs/decisions.md). Keep the verdict and its basis in
+and [Q4 and Q23](0003-sources-and-rulings.explainer.md#decisions). Keep the verdict and its basis in
 [the ledger](../docs/support/rulings.md). A draft or a passing gate cannot
 settle a disagreement.
 

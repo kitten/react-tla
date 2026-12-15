@@ -29,7 +29,7 @@ producer outcomes, the same demand program and the same writable
 configuration. Only the pipe time is different. Existing decisions
 already admit pipe time as a schedule parameter (B1). The two runs
 give different serviced `next()` outcomes. This LLP records that
-pair. [Q65](../docs/decisions.md) puts both pipe times in scope and
+pair. [Q65](0003-sources-and-rulings.explainer.md#q65) puts both pipe times in scope and
 rules the pair a React bug at the pin. Q65 does not extend Q64 and does
 not advance Q62.
 
@@ -365,7 +365,7 @@ not check them.
 ## Rulings
 
 Q64 remains one counted FAIL with its
-exact allowance. [Q65](../docs/decisions.md) (Phil, 2026-12-06 17:18
+exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65) (Phil, 2026-12-06 17:18
 GMT) puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited
 case is allow-listed, as one counted FAIL. See the

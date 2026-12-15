@@ -1841,7 +1841,7 @@ written again without bound. The ledger bypass also violates
 ## Rulings
 
 Q64 remains a counted FAIL with its exact allowance. Q62 remains open without a
-qualified pass or round-wide cutoff. The [decision index](../docs/decisions.md)
+qualified pass or round-wide cutoff. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
 records the counted failures. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 

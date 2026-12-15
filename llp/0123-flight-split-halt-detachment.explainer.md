@@ -233,7 +233,7 @@ See B5. No implementation simulation or runtime correspondence probe.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. This source explanation is not a Q60 cutoff or round-wide
 convergence claim. A byte-level witness reaching sampled pressure with the same
 diagnostic construction would need its own source-derived word and capacity

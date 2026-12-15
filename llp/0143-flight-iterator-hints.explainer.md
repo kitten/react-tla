@@ -678,7 +678,7 @@ the rules.
 ## Rulings
 
 Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](../docs/decisions.md) records the
+qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
 applicable decisions.
 
 ## Verification and completion

@@ -146,9 +146,9 @@ counts, byte cuts or callback programs.
 
 The rejected-sequence obligation remains separate and includes
 serviced calls beyond the first rejection under Q63.
-[Q64](../docs/decisions.md) remains one exact counted FAIL for the
+[Q64](0003-sources-and-rulings.explainer.md#q64) remains one exact counted FAIL for the
 audited rejecting repeatable pair and its surplus disagreement.
-[Q65](../docs/decisions.md) remains one exact counted FAIL for the
+[Q65](0003-sources-and-rulings.explainer.md#q65) remains one exact counted FAIL for the
 audited authored-item disagreement under late versus prompt pipe.
 Their exact allowances remain in force. Q62 still has no qualified
 pass. These bounds supply no Q60 cutoff. Composition and optional

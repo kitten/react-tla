@@ -498,7 +498,7 @@ client cells and the dispatcher. B2–B7 explain the source behavior. Checked cr
 
 Q64 and Q65 each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
-and no Q66 claim. The [decision index](../docs/decisions.md) names the
+and no Q66 claim. The [decision index](0003-sources-and-rulings.explainer.md#decisions) names the
 next question.
 
 ## Verification and completion

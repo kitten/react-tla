@@ -2441,7 +2441,7 @@ separately ruled profiles.
 Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
 still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The wrapper
 shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
-[decision index](../docs/decisions.md) records the applicable decisions.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
 

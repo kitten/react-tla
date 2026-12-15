@@ -465,6 +465,6 @@ both revisions before carrying the result forward.
   full check ID. For a generated update-queue failure, look up each
   counterexample’s `ruling` and find its build and host in `scope`.
   Follow the citation to the [ruling](docs/support/rulings.md) or
-  [decision](docs/decisions.md).
+  [decision](llp/0003-sources-and-rulings.explainer.md#decisions).
   [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
   explains why the failure remains visible in a successful gate.

@@ -544,7 +544,7 @@ refused by the `ASSUME`. Each property has a fault control.
 ## Rulings
 
 Q64 remains one counted FAIL with its exact allowance. Q62 remains open with no
-qualified pass. The [decision index](../docs/decisions.md) records the counted
+qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
 failures.
 
 ## Verification and completion

@@ -397,7 +397,7 @@ shared-shell family and supplies no general Q60 cutoff.
 
 R-092 applies standing Q53 to the scoped authored Date round trip. Q64 remains a
 counted FAIL with its exact allowance. Q62 is open without a qualified pass. The
-[decision index](../docs/decisions.md) records the counted failures.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 The existing B5 ruling accepts the checked seam at the six exact B5
 profiles without closing the row by itself.

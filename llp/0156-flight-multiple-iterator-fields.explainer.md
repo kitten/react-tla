@@ -6771,7 +6771,7 @@ replay runners.
 
 The pin, Q1–Q65, R-087 and R-088 are unchanged. Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains unmet, with no qualified pass. No Q60 cutoff and no Q66. The
-[decision index](../docs/decisions.md) names the next question and the
+[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion

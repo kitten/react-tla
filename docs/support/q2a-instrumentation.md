@@ -3,11 +3,11 @@
 Status: decided. Phil adopted the recommendation below as Q2a, with two
 additions: Q2c (yarn 1 via corepack only inside the React checkout) and Q2d
 (re-enable React's profiling markers in the main build with a one-line flag
-patch; probes fill gaps). See [Decisions](../decisions.md). The two follow-up
+patch; probes fill gaps). See [Decisions](../../llp/0003-sources-and-rulings.explainer.md#decisions). The two follow-up
 questions this note ended with are answered by Q2c and Q2d.
 
 Context: Q2 (grey-box from the start) and Q2b (black-box on releases too) are
-decided ([Decisions](../decisions.md)). Phil on Q2a, verbatim: "Check what
+decided ([Decisions](../../llp/0003-sources-and-rulings.explainer.md#decisions)). Phil on Q2a, verbatim: "Check what
 graphql-tla does. The TLAs should be derived, so we don't need to keep
 anything around. Consequently, we could consider a patched fork with patches
 kept locally maybe? Also check if "2g" (github.com/kitten/2g) gives you

@@ -100,12 +100,16 @@ export async function evaluateGate(checks, options, expected) {
   const [allowed, rulings, decisions] = await Promise.all([
     readFile(new URL('conformance/allowed.json', root), 'utf8').then(JSON.parse),
     readFile(new URL('docs/support/rulings.md', root), 'utf8'),
-    readFile(new URL('docs/decisions.md', root), 'utf8'),
+    readFile(new URL('llp/0003-sources-and-rulings.explainer.md', root), 'utf8'),
   ]);
-  const citations = new Set([
-    ...[...rulings.matchAll(/^## (R-\d+)\b/gm)].map(([, id]) => id),
-    ...[...decisions.matchAll(/^\| (Q\d+[a-z]?|NS|Driver) \|/gm)].map(([, id]) => id),
-  ]);
+  const citations = new Set([...rulings.matchAll(/^## (R-\d+)\b/gm)].map(([, id]) => id));
+  const sections = decisions.split(/^## Decisions$/m);
+  if (sections.length !== 2) throw new Error('Expected one Decisions section in LLP 0003');
+  const records = sections[1].split(/^## /m, 1)[0];
+  for (const [, id] of records.matchAll(/^\| (Q\d+[a-z]?|NS|Driver) \|/gm)) {
+    if (citations.has(id)) throw new Error(`Duplicate decision ${id} in LLP 0003`);
+    citations.add(id);
+  }
   return evaluateAllowList(checks, allowed, citations, options);
 }
 

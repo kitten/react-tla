@@ -1,6 +1,6 @@
 # Plan 9 wire scope replay
 
-[Q52](../decisions.md) qualifies the [public INV-WIRE contract](../../llp/0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice)
+[Q52](../../llp/0003-sources-and-rulings.explainer.md#q52) qualifies the [public INV-WIRE contract](../../llp/0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice)
 for backing-buffer identity only. This replay checks the loss recorded
 in R-082 and an ordinary record alias loss outside Q52, recorded in
 R-083. The existing Suspense fallback, partial reveal and bounded schedule

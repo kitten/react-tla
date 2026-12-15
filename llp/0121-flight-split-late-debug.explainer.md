@@ -194,7 +194,7 @@ See the [checker](../scripts/flight/split-late-debug.mjs) and
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. This is neither round-wide convergence nor a Q60 cutoff. A
 next independent obligation is the split output and client handle lifecycle when
 the halt job wins, including how a halted handle relates to normal second EOF.

@@ -10092,7 +10092,7 @@ B22 applies and the Date observation of LLP 0133 B1 for a bare result,
 as they stand, and makes no ruling. B32 applies the observations that
 B22 applies and the symbol observation of LLP 0133 B4 for a bare
 result, as they stand, and makes no ruling. B33 and B34 make no
-ruling. The [decision index](../docs/decisions.md) names the next question and the
+ruling. The [decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion

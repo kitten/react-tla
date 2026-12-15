@@ -2957,7 +2957,7 @@ Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
 the exact dependency. B13–B22 make no ruling. The
-[decision index](../docs/decisions.md) names the next question and the
+[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion

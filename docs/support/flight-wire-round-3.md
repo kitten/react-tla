@@ -67,7 +67,7 @@ or snapshot drift. The rows match the round 2 run excluding wall time.
 
 ## Q53 scope check
 
-[Q53](../decisions.md) qualifies ordinary record identity in the
+[Q53](../../llp/0003-sources-and-rulings.explainer.md#q53) qualifies ordinary record identity in the
 round-trip comparison only. The historical
 [Q52 scope replay](flight-wire-scope.md) remains unchanged. Its
 record and backing witnesses still run, including the changed-field

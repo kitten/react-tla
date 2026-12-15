@@ -391,7 +391,7 @@ pairs to smaller legal completing pairs.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. The resource configurations and public fixtures supply
 bounded evidence. The whole-family comparison remains open. The preceding public
 accepted-abort SHA256SUMS digest is

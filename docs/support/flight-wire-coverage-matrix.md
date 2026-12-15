@@ -3,7 +3,7 @@
 Baseline `fdbd0a648b43ee0a43c691be86dee8b811b4c149`. Use the
 [schedule relation and quantifier](flight-wire-all-orders.md), the
 [Q18 inventory](../../llp/0093-flight-wire.explainer.md) and
-[Q61–Q63](../decisions.md). Fix the binding, mode, configuration, authored
+[Q61–Q63](../../llp/0003-sources-and-rulings.explainer.md#q61). Fix the binding, mode, configuration, authored
 input and external outcomes before comparing schedules. An abort cut, a
 stream's consumed cut, and an iterator's reservation frontier are not
 automatically fixed by those choices. The table records what happens

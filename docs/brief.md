@@ -3,9 +3,9 @@
 Written 2026-12-01 from Phil Pluckthun's messages and his decisions in the
 grilling session of the same day, to seed the repository and the coding
 thread. The message excerpts below omit internal coordination details; the requirements below are the
-structured reading, with decision ids in brackets (`decisions.md` beside this
-file lists every decision; there are no open questions, and new ones are
-numbered from the next free number in `docs/decisions.md`). See the
+structured reading, with decision ids in brackets (see the
+[decision record](../llp/0003-sources-and-rulings.explainer.md#decisions) for the original
+numbering and subsequent amendments). See the
 [coverage tree](../llp/0000-boundaries.explainer.md), [rulings](support/rulings.md) and [pinned React source map](../conformance/source-index.md#react-sources).
 
 ## Message excerpts

@@ -386,7 +386,7 @@ partition stay in force for this case.
 
 Q62 still has no qualified pass. The source explanation describes all completing
 schedules for the named family and neither changes what is legal under Q62 nor
-supplies a cutoff or qualified pass. The [decision index](../docs/decisions.md)
+supplies a cutoff or qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
 records the counted failures.
 
 ## Verification and completion

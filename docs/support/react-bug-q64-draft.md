@@ -1,6 +1,6 @@
 # Draft: Flight repeatable async iterable changes a surplus next() result with delivery timing
 
-Local draft only, not filed. [Q64](../decisions.md) classifies this as
+Local draft only, not filed. [Q64](../../llp/0003-sources-and-rulings.explainer.md#q64) classifies this as
 a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 This is a pinned-source result backed by an abstract slot model, not
 a newly executed React reproduction.

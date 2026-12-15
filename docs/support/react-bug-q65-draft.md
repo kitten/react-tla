@@ -1,6 +1,6 @@
 # Draft: Flight repeatable async iterable changes an item result with pipe() time
 
-Local draft only, not filed. [Q65](../decisions.md) classifies this as
+Local draft only, not filed. [Q65](../../llp/0003-sources-and-rulings.explainer.md#q65) classifies this as
 a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 This is a pinned-source result with abstract model witnesses. No React
 build ran, no runtime test exists, and no wire probe was taken. The

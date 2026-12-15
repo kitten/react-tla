@@ -66,7 +66,7 @@ model check rejects it. Adapter and checker errors are not mutant kills.
 
 ## Sources
 
-[Decisions](../docs/decisions.md) Q1–Q2d, Q12–Q15 and Q25.
+[Decisions](0003-sources-and-rulings.explainer.md#decisions) Q1–Q2d, Q12–Q15 and Q25.
 `Source scripts/jest/setupHostConfigs.js:250@f732f2ad70f3` substitutes the
 mock scheduler. `Source packages/shared/ReactFeatureFlags.js:251@f732f2ad70f3`
 defines the profiler build condition.

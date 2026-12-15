@@ -988,7 +988,7 @@ wire slicing or composition coverage.
 
 Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
 still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
-[decision index](../docs/decisions.md) records the applicable decisions.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
 

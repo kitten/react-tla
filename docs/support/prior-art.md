@@ -1,7 +1,7 @@
 # Prior art (searched 2026-12-01)
 
 Background only. React-tRace is not used as a differential oracle (decision
-Q22 in [Decisions](../decisions.md)).
+Q22 in [Decisions](../../llp/0003-sources-and-rulings.explainer.md#decisions)).
 
 ## Formal semantics of React
 

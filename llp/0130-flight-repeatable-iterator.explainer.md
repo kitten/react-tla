@@ -1384,11 +1384,11 @@ analysis. This does not establish general INV-WIRE.
 [R-105](../docs/support/rulings.md#r-105) records the exact successful and archived rejecting bounds. The extensions described here remain open outside that checked scope.
 
 Q63 retains the serviced surplus outcome in completed decoded equality.
-[Q64](../docs/decisions.md) classifies the audited pair as a pinned React bug
+[Q64](0003-sources-and-rulings.explainer.md#q64) classifies the audited pair as a pinned React bug
 and allow-lists only its gate failure. See the [local draft and
 seals](../docs/support/react-bug-q64-draft.md). B12–B17 make no ruling and leave
 Q1–Q65, R-087 and R-088 unchanged. Q62 has no qualified pass. The [decision
-index](../docs/decisions.md) records the counted failures.
+index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 ## Verification and completion
 

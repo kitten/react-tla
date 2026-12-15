@@ -190,7 +190,7 @@ See the [checker](../scripts/flight/split-debug-halt.mjs) and
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. This is neither round-wide convergence nor a Q60 cutoff.
 Sampled main detachment with outstanding debug producer debt remains an
 independent obligation.

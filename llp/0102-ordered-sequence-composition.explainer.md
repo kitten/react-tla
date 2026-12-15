@@ -291,7 +291,7 @@ for the bounded adapter, without treating real service as automatic.
 
 ## Rulings
 
-Q62 rules out a qualified pass. The [decision index](../docs/decisions.md)
+Q62 rules out a qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
 records the counted failures. The prior exact-commit Q61 evidence is separate
 (SHA256SUMS digest
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`). This unit

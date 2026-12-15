@@ -244,7 +244,7 @@ TLA tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired
   defines the ten-position cycle. `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:2232@f732f2ad70f3`
   gives the effective entangled selection seen in R-010.
 
-- B6, DERIVED (Q31 in `docs/decisions.md` and R-003).
+- B6, DERIVED ([Q31](0003-sources-and-rulings.explainer.md#q31) and R-003).
   `Source packages/react-reconciler/src/ReactFiberHooks.js:1631@f732f2ad70f3`
   records a calculated value before publication, and
   `Source packages/react-reconciler/src/ReactFiberHooks.js:3724@f732f2ad70f3`

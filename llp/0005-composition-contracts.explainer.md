@@ -86,7 +86,7 @@ TLA tree/l0/scheduler/ScheduleBoundary.tla#ContinuationKeepsExpiration
 
 ## Sources
 
-[Decisions](../docs/decisions.md) Q7–Q10 state the composition checks.
+[Decisions](0003-sources-and-rulings.explainer.md#q7) Q7–Q10 state the composition checks.
 Q28 records the queue and lanes boundary.
 `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:189@f732f2ad70f3`
 is an example writer of shared fiber and ancestor lane fields.

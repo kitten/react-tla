@@ -205,7 +205,7 @@ ordinary graph to the authored destinations of LLP 0107.
 
 ## Rulings
 
-Q62 is unrelaxed. The [decision index](../docs/decisions.md) records the counted
+Q62 is unrelaxed. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
 failures. This profile does not cover other roots of diagnostic work,
 replay-enabled service, profiling, ledgers or split routing. The inline timing
 extension in LLP 0114 does not cover general async-sequence forwarding.

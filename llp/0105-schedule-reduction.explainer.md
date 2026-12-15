@@ -276,7 +276,7 @@ concrete transfers remain open beyond the recorded finite checks.
 ## Rulings
 
 Q1–Q61 and existing comparisons remain unchanged. Q62 has no qualified pass. The
-[decision index](../docs/decisions.md) records the counted failures. No
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures. No
 round-wide cutoff or expansion of an equivalence is established.
 
 ## Verification and completion

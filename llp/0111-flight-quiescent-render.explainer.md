@@ -293,7 +293,7 @@ abstract argument, not eligibility of untested React renderers.
 
 Q1–Q64, R-088 and the full decoded obligation are unchanged. Q62 has no
 qualified pass and Q64 remains a counted FAIL. The [decision
-index](../docs/decisions.md) records the counted failures. Still needed are the
+index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures. Still needed are the
 general producer schedule and decoder correspondence and the uncovered
 compositions listed in LLP 0093. No renderer theorem proves framing, writer
 placement or completion, identity and revival across mixed graphs, or

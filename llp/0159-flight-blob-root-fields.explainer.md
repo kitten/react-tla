@@ -6845,7 +6845,7 @@ and the Promise handle identity of LLP 0107 B1. It adds no ruling and
 no observation.
 B15,
 B16 and B18 add no observation. The
-[decision index](../docs/decisions.md) names the next question and the
+[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion

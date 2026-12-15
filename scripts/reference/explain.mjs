@@ -11,6 +11,7 @@ const lines = file => read(join(root, file)).trimEnd().split('\n');
 const table = 'docs/support/plan-12-bound-table.tsv';
 const index = 'README.md';
 const ledger = 'docs/support/rulings.md';
+const decisions = 'llp/0003-sources-and-rulings.explainer.md';
 
 function append(map, key, value) {
   if (!map.has(key)) map.set(key, []);
@@ -39,7 +40,8 @@ function reviewMentions() {
   const text = lines(ledger);
   for (let i = text.indexOf('## Pairing review rulings') + 1; i < text.length; i++) {
     if (!/^(?:\| (?:P\d+\.\d+|F\d+ |S\d+-\d+ \/)|\d+\. \*\*)/.test(text[i])) continue;
-    for (const [, first, last = first] of text[i].matchAll(/\b(0\d{3})(?:–(0\d{3}))?\b/g)) {
+    // A link to a decision does not make the disposition a review of LLP 0003.
+    for (const [, first, last = first] of text[i].replaceAll(decisions, '').matchAll(/\b(0\d{3})(?:–(0\d{3}))?\b/g)) {
       for (let n = Number(first); n <= Number(last); n++) append(result, String(n).padStart(4, '0'), i + 1);
     }
   }
@@ -65,7 +67,9 @@ function evidenceLocations(file, text, mentions) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
     for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/[\w-]+-index\.md(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
-      links.add(path.includes('/') ? path : 'llp/' + path);
+      const link = path.includes('/') ? path : 'llp/' + path;
+      if (link === decisions + '#decisions' || link.startsWith(decisions + '#q')) continue;
+      links.add(link);
     }
   }
   const locations = [];
@@ -89,7 +93,9 @@ function documentIndex() {
   const rules = new Map(), citations = new Map(), recipes = new Map(), focused = new Map();
   for (const [number, doc] of docs) {
     const file = local(doc.file);
-    const text = doc.text.split('\n');
+    // The decision history is authority for other LLPs, not a set of proof recipes.
+    const body = file === decisions ? doc.text.split(/^## Decisions$/m, 1)[0] : doc.text;
+    const text = body.split('\n');
     const entry = entries.findIndex((line, i) => i > start && i < end &&
       line.startsWith(`- [${number} · `) && line.includes(`](${file})`)) + 1;
     if (!entry) throw new Error(`Missing LLP ${number} in ${index}`);
@@ -97,7 +103,7 @@ function documentIndex() {
       ? [line.slice(3) + ' ' + (i + 1)] : []);
     const guide = `${index}:${entry} · LLP lines: ${sections.join(', ')}`;
     const context = evidenceLocations(file, text, reviews.get(number));
-    const suites = [...new Set(doc.text.match(/pnpm check (?:libraries|devtools)\b/g) ?? [])];
+    const suites = [...new Set(body.match(/pnpm check (?:libraries|devtools)\b/g) ?? [])];
     for (const [anchor, { line, targets }] of doc.rules) {
       const key = number + '#' + anchor;
       const location = file + ':' + line;
@@ -203,7 +209,7 @@ export async function proofLookup() {
     const paired = owners.some(key => rules.get(key).props.includes(id));
     for (const key of owners) if (!rules.get(key).props.includes(id)) rules.get(key).props.push(id);
     const ruling = disposition.split(':')[0];
-    const authority = ruling.startsWith('R-') ? ledger + '#' + ruling.toLowerCase() : 'docs/decisions.md';
+    const authority = (ruling.startsWith('R-') ? ledger : decisions) + '#' + ruling.toLowerCase();
     const result = [`${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`, `${disposition}  ${authority}`];
     for (const cfg of profiles.split(', ')) {
       const manual = isManualConfig(cfg) || cfg.startsWith('docs/');

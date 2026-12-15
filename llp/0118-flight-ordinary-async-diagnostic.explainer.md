@@ -261,7 +261,7 @@ argument above justify which edges this graph omits.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. Q48 bounds and profiles are in the configs. Primary checks
 one prefix milestone and a scalar result with replay enabled. Alternate
 uses two prefix milestones, an absent or empty result, and either replay

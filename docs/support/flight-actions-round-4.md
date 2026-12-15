@@ -14,7 +14,7 @@ retained failures, and named obstructions are in the
 | Progressive form state | A matching destination reuses the submitted action state. An ordinary action contributes no reusable state. Distinct forms retain their independent state. | A valid pre-hydration submission and an observation of the destination after render. The local action-state queue contract supplies a separate ordering result. |
 | Action result | The consumer receives the value of the designated invocation according to the admitted Flight value projection. | Evidence for the invocation-to-result association and the Flight result leg. A standalone data-only replay can establish the latter. |
 
-[Q18](../decisions.md#order-tooling-and-gate) selects the webpack Node transport and
+[Q18](../../llp/0003-sources-and-rulings.explainer.md#order-tooling-and-gate) selects the webpack Node transport and
 keeps bundler integration outside the plan. Data-only fixtures can use
 empty manifests. A model that starts with a resolved callable gives a
 conditional invocation or form-state result. The public producer and
@@ -99,7 +99,7 @@ with `pin` and `release` in each of `development` and `production`.
 
 Each checked scope identifies the producer, receiver, schedules and
 observations, and pairs its LLP rules with TLA+ checks and named controls.
-[Q69](../decisions.md#q69-model-checking-evidence) calls for a Q60 justified
+[Q69](../../llp/0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) calls for a Q60 justified
 bound or a ruling that records the checked finite scope. The project
 conformance matrix distinguishes the pinned main build and the unmodified
 release, each in development and production. Record the runs actually

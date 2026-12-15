@@ -41,7 +41,7 @@ so the result can be reused by callers within the same scope.
 
 ## Sources
 
-[Brief](../docs/brief.md#goal) and [decisions](../docs/decisions.md)
+[Brief](../docs/brief.md#goal) and [decisions](0003-sources-and-rulings.explainer.md#decisions)
 Q16–Q22, Q56–Q57, Q69, Q72 and NS record the scope.
 
 ## Invariants
