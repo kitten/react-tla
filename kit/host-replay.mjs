@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import Module, { createRequire } from 'node:module';
 import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
@@ -8,6 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
+const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+const releaseReactVersion = JSON.parse(
+  readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
+).dependencies.react;
+const replayCountsLine = /^([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue)?\.$/gm;
+const canonicalCount = /^(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)$/;
+const tlaIdentifier = /^[A-Za-z_]\w*$/;
 
 export function runInherited({ executable, argv, cwd, env }, { unknownSignal } = {}) {
   const { error, status, signal } = spawnSync(executable, argv, { cwd, env, stdio: 'inherit' });
@@ -261,4 +268,184 @@ export function runFixtureChecks(fixtures, checkFixture) {
     }
   }
   if (failed) process.exitCode = 1;
+}
+
+export function reactTlaRevision(root = repoRoot) {
+  const dir = typeof root === 'string' ? root : fileURLToPath(root);
+  if (existsSync(join(dir, '.git'))) {
+    const env = { ...process.env };
+    delete env.GIT_DIR;
+    delete env.GIT_WORK_TREE;
+    try {
+      const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, env, encoding: 'utf8' }).trim();
+      if (/^[0-9a-f]{40}$/.test(revision)) return revision;
+    } catch {
+      // Fall through to package metadata if .git cannot be read.
+    }
+  }
+  const manifestPath = join(dir, 'package.json');
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    for (const key of ['gitHead', 'version']) {
+      if (Object.hasOwn(manifest, key) && typeof manifest[key] === 'string' && manifest[key].trim()) {
+        return manifest[key].trim();
+      }
+    }
+  }
+  return null;
+}
+
+function finalReplayCounts(output) {
+  const matches = [...output.matchAll(replayCountsLine)];
+  const last = matches.at(-1);
+  if (!last || last[3] !== '0') return null;
+  if (!canonicalCount.test(last[1]) || !canonicalCount.test(last[2])) return null;
+  const generated = Number(last[1].replaceAll(',', ''));
+  const distinct = Number(last[2].replaceAll(',', ''));
+  if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct)) return null;
+  return { generated, distinct };
+}
+
+export function replayLibraryTrace({
+  model,
+  config,
+  rows,
+  checkModule,
+  libraries = [],
+  reactVersion,
+  expectedReactVersion = releaseReactVersion,
+  reactTlaRevision: suppliedRevision,
+  drainedKind = 'drained',
+  witnessName = 'Witness',
+  prefix = 'react-tla-library-replay-',
+  workers = 1,
+  root = repoRoot,
+} = {}) {
+  if (typeof model !== 'string' || !tlaIdentifier.test(model)) {
+    throw new TypeError('model must be a valid TLA+ module name');
+  }
+  if (typeof witnessName !== 'string' || !tlaIdentifier.test(witnessName)) {
+    throw new TypeError('witnessName must be a valid TLA+ identifier');
+  }
+  if (typeof config !== 'string' || !config.trim()) {
+    throw new TypeError('config must be a non-empty config file path');
+  }
+  if (typeof checkModule !== 'function') {
+    throw new TypeError('checkModule must be a function');
+  }
+  if (!Array.isArray(libraries) && typeof libraries !== 'function') {
+    throw new TypeError('libraries must be an array or resolver function');
+  }
+  if (typeof drainedKind !== 'string' || !drainedKind.trim()) {
+    throw new TypeError('drainedKind must be a non-empty string');
+  }
+  if (typeof expectedReactVersion !== 'string' || !expectedReactVersion.length || expectedReactVersion !== expectedReactVersion.trim()) {
+    throw new TypeError('expectedReactVersion must be a non-empty string without surrounding whitespace');
+  }
+  if (!Number.isSafeInteger(workers) || workers < 1) {
+    throw new TypeError('workers must be a positive integer');
+  }
+
+  const loadedReactVersion = typeof reactVersion === 'string' && reactVersion.length > 0 && reactVersion === reactVersion.trim()
+    ? reactVersion
+    : null;
+  const detectedRevision = reactTlaRevision(root);
+  const explicitRevision = typeof suppliedRevision === 'string' && suppliedRevision.length > 0 && suppliedRevision === suppliedRevision.trim()
+    ? suppliedRevision
+    : null;
+  const revision = suppliedRevision !== undefined ? explicitRevision : detectedRevision;
+
+  const fail = (reason, extra = {}) => ({
+    accepted: false,
+    reason,
+    rows: Array.isArray(rows) ? rows.length : 0,
+    lastKind: null,
+    drainedCount: 0,
+    reactVersion: loadedReactVersion,
+    expectedReactVersion,
+    reactTlaRevision: revision,
+    states: null,
+    status: null,
+    output: null,
+    ...extra,
+  });
+
+  if (suppliedRevision !== undefined) {
+    if (explicitRevision === null) return fail('reactTlaRevision must be a non-empty string without surrounding whitespace');
+    if (detectedRevision !== null && explicitRevision !== detectedRevision) {
+      return fail(`react-tla revision mismatch: ${explicitRevision} !== ${detectedRevision}`);
+    }
+  } else if (revision === null) {
+    return fail('Missing react-tla revision');
+  }
+
+  if (loadedReactVersion === null) return fail('Missing loaded React version');
+  if (loadedReactVersion !== expectedReactVersion) {
+    return fail(`Unexpected React version ${loadedReactVersion} (expected ${expectedReactVersion})`);
+  }
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return fail(`Replay trace must be a non-empty array ending with a "${drainedKind}" row`);
+  }
+  let drainedCount = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (typeof row !== 'object' || row === null || Array.isArray(row) ||
+        !Object.hasOwn(row, 'kind') || typeof row.kind !== 'string' || row.kind.length === 0) {
+      return fail(`Invalid observation row at index ${i}`);
+    }
+    if (row.kind === drainedKind) drainedCount += 1;
+  }
+  const lastKind = rows[rows.length - 1].kind;
+  if (lastKind !== drainedKind) {
+    return fail(`Replay trace must end with a "${drainedKind}" row (got "${lastKind}")`, { lastKind, drainedCount });
+  }
+
+  const configText = readFileSync(config);
+  const witnessSource = tlaTraceValue(rows);
+
+  return withScratch(prefix, scratch => {
+    const file = join(scratch, 'LibraryReplay.tla');
+    const cfg = join(scratch, 'LibraryReplay.cfg');
+    writeFileSync(file, [
+      '---- MODULE LibraryReplay ----',
+      `EXTENDS ${model}`,
+      `${witnessName} == ${witnessSource}`,
+      '====',
+      '',
+    ].join('\n'));
+    writeFileSync(cfg, configText);
+    const resolvedLibraries = typeof libraries === 'function' ? libraries(file) : libraries;
+    const run = checkModule(file, cfg, scratch, workers, resolvedLibraries);
+    const output = typeof run?.output === 'string' ? run.output : null;
+    const status = typeof run?.status === 'number' ? run.status : null;
+    const base = { lastKind, drainedCount, status, output };
+
+    if (!run || typeof run !== 'object' || run.error || run.signal) {
+      return fail('Checker did not complete normally', base);
+    }
+    if (!output || !completedModelCheck(run) || /^Error:/m.test(output) || !/^Finished in /m.test(output)) {
+      const diagnostic = output ? (firstCheckerError(output) ?? `Checker exited with status ${status}`) : 'Missing checker output';
+      return fail(diagnostic, base);
+    }
+    const states = finalReplayCounts(output);
+    if (!states) {
+      return fail('Checker output did not end with a drained queue (0 states left on queue)', base);
+    }
+    if (states.distinct < rows.length + 1) {
+      return fail(`Incomplete trace replay: ${states.distinct} distinct states for ${rows.length} rows`, { ...base, states });
+    }
+    return {
+      accepted: true,
+      rows: rows.length,
+      lastKind,
+      drainedCount,
+      reactVersion: loadedReactVersion,
+      expectedReactVersion,
+      reactTlaRevision: revision,
+      states,
+      status,
+      output,
+    };
+  });
 }
