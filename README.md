@@ -422,16 +422,16 @@ for the caller assumptions and library examples.
 ## Proof evidence
 
 [Look up a proof](#find-a-proof) or find its `NNNN#bN` in the
-[bound table](conformance/plan-12-bound-table.tsv). Search for each full
+[bound table](conformance/bound-table.tsv). Search for each full
 configured profile in the run records for
-[12](conformance/plan-12-bound-evidence.ndjson),
-[13](conformance/plan-13-bound-evidence.ndjson),
-[14a](conformance/plan-14a-bound-evidence.ndjson),
-[14b](conformance/plan-14b-bound-evidence.ndjson),
-[14c](conformance/plan-14c-bound-evidence.ndjson),
-[15](conformance/plan-15-bound-evidence.ndjson) and
-[16](conformance/plan-16-bound-evidence.ndjson).
-For the three UpdateQueue profiles recorded in both ledgers, [R-158](llp/0010-update-queue.explainer.md#r-158) identifies the Plan 14c counts as superseding Plan 12.
+[the baseline](conformance/baseline-bound-evidence.ndjson),
+[class components](conformance/class-components-bound-evidence.ndjson),
+[core React APIs](conformance/core-api-bound-evidence.ndjson),
+[element records and Flight scalar independence](conformance/element-and-scalar-bound-evidence.ndjson),
+[the React pin refresh](conformance/pin-refresh-bound-evidence.ndjson),
+[DevTools](conformance/devtools-bound-evidence.ndjson) and
+[library contracts](conformance/library-contracts-bound-evidence.ndjson).
+For the three UpdateQueue profiles, the pin refresh counts supersede the baseline counts under [R-158](llp/0010-update-queue.explainer.md#r-158).
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
 verification section. For a gate result, find the [report](conformance/reports/)

@@ -236,7 +236,7 @@ histories, hidden callbacks or changing props across a pending rebase.
 [LLPs 0311–0314](0311-class-update-queue.explainer.md) pair
 the class models with the published queue, render/commit and reconciler
 contracts. R-130 through R-133 describe the checked profiles. The
-[search ledger](../conformance/plan-13-bound-evidence.ndjson) records the main,
+[search ledger](../conformance/class-components-bound-evidence.ndjson) records the main,
 alternate and zero-budget caller for each of the four executable
 model groups. Thirty-two named model mutants exercised the checks.
 

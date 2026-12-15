@@ -2,13 +2,13 @@ import { readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flightCases } from '../flight/command.mjs';
-import { loadLLPs } from './llps.mjs';
+import { ledgers, loadLLPs } from './llps.mjs';
 import { configuredSpecs, filesUnder, isManualConfig, read } from '../specs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const local = file => relative(root, file);
 const lines = file => read(join(root, file)).trimEnd().split('\n');
-const table = 'conformance/plan-12-bound-table.tsv';
+const table = 'conformance/bound-table.tsv';
 const index = 'README.md';
 const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
 const decisions = 'llp/0003-sources-and-rulings.explainer.md';
@@ -54,7 +54,6 @@ function reviewMentions() {
 // conformance links (for example reports or the gate policy).
 const evidencePaths = [
   /^[\w-]+-index\.md$/,
-  /^plan-\w+-bound-evidence\.ndjson$/,
   /^react-bug-[\w-]+-draft\.md$/,
   /^external-store-r001\/trace-uses(?:-silent)?\.ndjson$/,
   /^flight-date-roundtrip\/(?:pin|release)\.json$/,
@@ -83,7 +82,7 @@ function evidenceLocations(file, text, mentions) {
     for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(conformance\/[^)]+|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
       if (path.startsWith('conformance/')) {
         const file = path.slice('conformance/'.length).split('#')[0];
-        if (!evidencePaths.some(pattern => pattern.test(file))) continue;
+        if (!ledgers.includes(file) && !evidencePaths.some(pattern => pattern.test(file))) continue;
       }
       const link = path.includes('/') ? path : 'llp/' + path;
       if (link === decisions + '#decisions' || link.startsWith(decisions + '#q')) continue;
@@ -152,8 +151,7 @@ function documentIndex(rulings) {
 
 function recordedRuns() {
   const evidence = new Map();
-  for (const name of readdirSync(join(root, 'conformance')).sort()) {
-    if (!/^plan-.*-bound-evidence\.ndjson$/.test(name)) continue;
+  for (const name of ledgers) {
     const file = 'conformance/' + name;
     for (const [i, line] of lines(file).entries()) {
       const { cfg, verdict, status, property, generated, distinct, ruling } = JSON.parse(line);

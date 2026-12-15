@@ -124,7 +124,7 @@ control. The wrapped selector package remains outside this profile under
 | `SelectorStore.alt.cfg` | Values `{0,1,3}`, up to three write or publication steps | 24 |
 | `SelectorStoreCaller.cfg` | Values `{0,1}`, zero explorer budget, two caller steps | 3 |
 
-The counts match the [Plan 16 evidence](../conformance/plan-16-bound-evidence.ndjson)
+The counts match the [library contract evidence](../conformance/library-contracts-bound-evidence.ndjson)
 on everystate 0.4.7. Deadlock checking is disabled. The specs admit
 stuttering and impose no fairness, so availability in B3 does not require
 a drain ever to occur. The exploration counts supply no cutoff.

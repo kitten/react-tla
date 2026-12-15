@@ -1,6 +1,6 @@
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadLLPs, propertyRefs } from './llps.mjs';
+import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConfig } from '../specs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -72,15 +72,6 @@ const gateReports = filesUnder(join(root, 'conformance/reports'))
 const sections = { profiles, properties: [...properties.values()], rules, extra, gateReports };
 
 function printBoundTable() {
-  const ledgers = [
-    'plan-12-bound-evidence.ndjson',
-    'plan-13-bound-evidence.ndjson',
-    'plan-14a-bound-evidence.ndjson',
-    'plan-14b-bound-evidence.ndjson',
-    'plan-14c-bound-evidence.ndjson',
-    'plan-15-bound-evidence.ndjson',
-    'plan-16-bound-evidence.ndjson',
-  ];
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
   known.add(identityProfile);
   known.add(registeredProfile);
@@ -88,7 +79,7 @@ function printBoundTable() {
   const records = ledgers.flatMap((name) => read(join(root, 'conformance', name)).trim().split('\n'));
   for (const line of records) {
     const record = JSON.parse(line);
-    // The sealed Plan 12 ledger uses the original location for these three profiles.
+    // The sealed baseline ledger uses the original location for these three profiles.
     record.cfg = record.cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#(?:identity|registered)$)/, boundaryConfig);
     if (!known.has(record.cfg)) throw Error(`Unknown evidence: ${record.cfg}`);
     if (record.verdict === 'pass' && (record.status !== 0 || !Number.isInteger(record.distinct))) {

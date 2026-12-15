@@ -151,7 +151,7 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 After the [workspace setup and pinned React build](0001-project-setup.guide.md),
 run `pnpm check devtools`, `pnpm check pairing` and `pnpm check llp-refs`.
 The add-on suite runs the three model profiles and four model controls
-before replay. The [Plan 15 evidence archive](../conformance/plan-15-bound-evidence.ndjson)
+before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
 records the three model passes with Everystate 0.4.7.
 
 | Profile | Bound and distinct states | Reachable cases |

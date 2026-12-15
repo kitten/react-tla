@@ -150,8 +150,8 @@ and drift separately, and prints queue totals per configuration.
 
 Plan 12, Q69. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
 The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) and
-[property table](../conformance/plan-12-bound-table.tsv) give the exact configurations
-and [Everystate 0.4.7 search counts](../conformance/plan-12-bound-evidence.ndjson).
+[property table](../conformance/bound-table.tsv) give the exact configurations
+and [Everystate 0.4.7 search counts](../conformance/baseline-bound-evidence.ndjson).
 Credit each listed operator for the positive profiles in its row, under
 their configured assumptions. This includes fixed callers with zero
 exploration budget and finite exploratory configurations. It gives no
@@ -160,8 +160,8 @@ cutoff across roots, events, schedules, tree sizes or host modes.
 ## R-128
 
 Plan 12, Q69. FLIGHT CONFIGURED PROFILES. Credit each operator at its
-exact passing profiles in the [property table](../conformance/plan-12-bound-table.tsv).
-The [search record](../conformance/plan-12-bound-evidence.ndjson) records distinct
+exact passing profiles in the [property table](../conformance/bound-table.tsv).
+The [search record](../conformance/baseline-bound-evidence.ndjson) records distinct
 states for each exhausted profile. This evidence concerns the configured
 messages, words, actions, fairness, value alphabets and dependent
 assumptions. It establishes no wider Flight grammar, alternate
@@ -175,7 +175,7 @@ for the injective-renaming predicate alone.
 ## R-129
 
 Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
-operators in the [property table](../conformance/plan-12-bound-table.tsv) for the finite
+operators in the [property table](../conformance/bound-table.tsv) for the finite
 words supplied by their [replay runners](0004-conformance-and-verification.explainer.md#trace-profiles).
 The template configuration fixes the model settings, and each runner
 supplies the observed words or steps. Acceptance checks that those
@@ -188,7 +188,7 @@ schedules or other inputs.
 
 ## Bound audit
 
-Regenerate the [property table](../conformance/plan-12-bound-table.tsv)
+Regenerate the [property table](../conformance/bound-table.tsv)
 with `node scripts/bound-inventory.mjs --table`. Match full configuration
 keys against [all seven runs](../README.md#proof-evidence), including
 both histories where R-158 replaces counts. Treat the original counts

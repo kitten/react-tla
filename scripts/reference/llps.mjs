@@ -1,6 +1,18 @@
 import { basename, join } from 'node:path';
 import { filesUnder, read } from '../specs.mjs';
 
+// Keep run order independent of filenames. The table uses the last run
+// for each profile (R-158), while explain shows the complete history.
+export const ledgers = [
+  'baseline-bound-evidence.ndjson',
+  'class-components-bound-evidence.ndjson',
+  'core-api-bound-evidence.ndjson',
+  'element-and-scalar-bound-evidence.ndjson',
+  'pin-refresh-bound-evidence.ndjson',
+  'devtools-bound-evidence.ndjson',
+  'library-contracts-bound-evidence.ndjson',
+];
+
 export const llpRef = /@ref LLP (\d{4})(?:#([\w-]+))?/g;
 export const tlaRef = /TLA (tree\/[\w./-]+\.tla#[A-Za-z_][\w]*)/g;
 

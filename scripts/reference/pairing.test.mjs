@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
-import { loadLLPs } from './llps.mjs';
+import { ledgers, loadLLPs } from './llps.mjs';
 import { read, readConfig } from '../specs.mjs';
 
 let root;
@@ -86,7 +86,7 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(lookup('tree/l0/root-schedule/ScheduleBoundary.tla#SyncBlocksStart'))
     .toEqual(lookup('ScheduleBoundary#SyncBlocksStart'));
   const queue = lookup('UpdateQueue#screenMatchesReference').join('\n');
-  expect(queue).toMatch(/0010#b1[\s\S]+0010#b2[\s\S]+plan-12-bound-evidence[\s\S]+plan-14c-bound-evidence/);
+  expect(queue).toMatch(/0010#b1[\s\S]+0010#b2[\s\S]+baseline-bound-evidence[\s\S]+pin-refresh-bound-evidence/);
   expect(lookup('0162#b1')).toContain('Prose-only: no configured property');
   expect(lookup('FlightEntryTransportLive#NoPressureHandoffWithUnreadPrefix').join('\n'))
     .toMatch(/Unbound[\s\S]+Manual.*handoff.cfg[\s\S]+expected-violation NoPressureHandoffWithUnreadPrefix exit 12/);
@@ -142,6 +142,10 @@ test('explain accepts one exact key and rejects unknown keys and extra options',
 });
 
 test('explain preserves both recorded histories for each repeated profile', async () => {
+  const links = read('README.md').matchAll(/\]\(conformance\/([\w-]+-bound-evidence\.ndjson)\)/g);
+  expect([...links].map(([, file]) => file)).toEqual(ledgers);
+  expect(readdirSync('conformance').filter(name => name.endsWith('-bound-evidence.ndjson')).sort())
+    .toEqual([...ledgers].sort());
   const lookup = await proofLookup();
   expect(lookup('0022#b1').join('\n')).toMatch(/f732f2ad70f3 at \d+, \d+.*bd1b10d8245d at \d+/);
   expect(lookup('0010#b1').join('\n')).toContain('f732f2ad70f3 at ');
@@ -152,8 +156,8 @@ test('explain preserves both recorded histories for each repeated profile', asyn
   ]) {
     const runs = lookup(key).filter(line => line.includes(' generated, '));
     expect(runs).toEqual([
-      expect.stringContaining(first + ' distinct  conformance/plan-12-bound-evidence.ndjson:'),
-      expect.stringContaining(second + ' distinct  conformance/plan-14c-bound-evidence.ndjson:'),
+      expect.stringContaining(first + ' distinct  conformance/baseline-bound-evidence.ndjson:'),
+      expect.stringContaining(second + ' distinct  conformance/pin-refresh-bound-evidence.ndjson:'),
     ]);
   }
 });
@@ -165,7 +169,7 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   const historical = lookup('action-result').join('\n');
   expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
   expect(historical).not.toContain('Separate model runs');
-  expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/plan-14c/);
+  expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/pin-refresh-bound-evidence/);
   for (const id of ['collection-row-boundary', 'cyclic-row-bound', 'ordinary-identity', 'scalar-record-return', 'warning-replay']) {
     expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
   }
