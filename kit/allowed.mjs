@@ -15,6 +15,12 @@ const rulingId = /^R-\d+$/;
 const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
 const fixtureId = /^[a-z0-9-]+\/[a-z0-9-]+\/((?:main|release)\/(?:development|production)\/(?:mutation|persistence))$/;
 
+const count = value => Number.isSafeInteger(value) && value >= 0;
+const publications = values => Array.isArray(values) && values.length > 0 &&
+  values.every(value => typeof value === 'string');
+const observation = result => typeof result.accepted === 'boolean' &&
+  publications(result.publications) && count(result.observedCalculations);
+
 function checkInventory(checks, { reports, variants, complete }, expected) {
   const active = new Set(variants.map(variantKey));
   if (!active.size || active.size !== variants.length || [...active].some(key => !validVariant.test(key)) ||
@@ -51,15 +57,27 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
       }
       if (row.id.startsWith('update-queue/generated/')) {
         const words = row.counterexamples.map(witnessKey);
-        if (!Number.isSafeInteger(row.mismatches) || row.mismatches < words.length ||
+        const { differential } = row;
+        const differingWitnesses = row.counterexamples.filter(w => w.pinned !== undefined).length;
+        if (!count(row.matched) || !count(row.mismatches) || !count(row.observedCalculations) ||
+            row.mismatches < words.length ||
+            (row.source === 'release' && (!differential || differential.compared !== row.runs ||
+              !count(differential.different) || differential.different < differingWitnesses ||
+              differential.different > row.mismatches)) ||
             row.matched + row.mismatches !== row.runs || new Set(words).size !== words.length ||
             row.status !== (row.mismatches === 0 ? 'PASS' : 'FAIL') ||
             (words.length === 0) !== (row.mismatches === 0)) {
           throw new Error(`Invalid generated result: ${row.id}`);
         }
-        for (const { replays } of row.counterexamples) {
+        for (const witness of row.counterexamples) {
+          const { replays } = witness;
+          if (!observation(witness) || witness.accepted ||
+              ((witness.ruling === 'R-158' || witness.pinned !== undefined) && !publications(witness.pinned))) {
+            throw new Error(`Invalid generated witness: ${row.id}`);
+          }
           const keys = replays.map(variantKey);
-          if (keys.length !== 8 || new Set(keys).size !== 8 || !keys.every(k => validVariant.test(k))) {
+          if (keys.length !== 8 || new Set(keys).size !== 8 || !keys.every(k => validVariant.test(k)) ||
+              !replays.every(observation)) {
             throw new Error(`Incomplete generated replay: ${row.id}`);
           }
         }

@@ -349,6 +349,37 @@ test('the report inventory does not waive a new failure or a stale allowance', a
   expect(await grade(reports, expected)).toEqual({ unexpected: [first.id], unused: [second.id] });
 });
 
+test('saved queue grades need consistent counts and observations behind every replay identity', async () => {
+  const file = new URL('../conformance/reports/black-box-19.3.1-production.json', import.meta.url);
+  const { build, grading, checks } = JSON.parse(readFileSync(file));
+  const row = checks.find(check => check.id.startsWith('update-queue/generated/'));
+  const { source, mode, hostMode } = row;
+  const expected = [{ build, grading, checks: [row] }];
+  const assess = check => {
+    const reports = [{ build, grading, checks: [check] }];
+    return evaluateGate([check], { reports, variants: [{ source, mode, hostMode }], complete: false }, expected);
+  };
+  expect(await assess(row)).toEqual({ unexpected: [], unused: [] });
+  for (const change of [
+    r => { r.matched = -1; r.mismatches = r.runs + 1; },
+    r => { delete r.differential; },
+    r => { r.differential.compared--; },
+    r => { r.differential.different = 0; },
+    r => { r.differential.different = r.mismatches + 1; },
+    r => { r.observedCalculations = -1; },
+    (_, w) => { w.accepted = true; },
+    (_, w) => { delete w.pinned; },
+    (_, w) => { delete w.publications; },
+    (_, w) => { w.replays = w.replays.map(({ source, mode, hostMode }) => ({ source, mode, hostMode })); },
+    (_, w) => { w.replays[0].publications = [false]; },
+    (_, w) => { delete w.replays[0].accepted; },
+  ]) {
+    const copy = structuredClone(row);
+    change(copy, copy.counterexamples[0]);
+    await expect(assess(copy)).rejects.toThrow(/generated/);
+  }
+});
+
 test('a late staging error leaves all committed report bytes intact', async () => {
   const base = new URL('../conformance/reports/', import.meta.url);
   const pin = readFileSync(new URL('../react.sha', import.meta.url), 'utf8').slice(0, 12);
