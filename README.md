@@ -64,10 +64,16 @@ covers 24 distinct states with up to three write or publication steps.
 pnpm check --only l5/library-contracts/SelectorStore.alt.cfg
 ```
 
-Look for `PASS SelectorStore.alt` and a second pass reporting that
-`FreshSelection` caught the mutant “selector read may return a cached
-unequal value”. The final `PARTIAL CHECK` lists the work left out by
-the selector. Before applying the result to your own store, read the
+Look for both lines, in either order.
+
+```text
+PASS SelectorStore.alt
+PASS selector read may return a cached unequal value caught by FreshSelection (SelectorStore.alt)
+```
+
+The second line above confirms that the check caught the planted fault.
+The final `PARTIAL CHECK` lists the work left out by the selector.
+Before applying the result to your own store, read the
 [boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract).
 For a different library pattern, see [routing through a Suspense cache](llp/0330-library-cache-router.explainer.md).
 
