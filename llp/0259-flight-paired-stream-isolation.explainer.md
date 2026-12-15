@@ -141,7 +141,7 @@ and B1.
 
 ## Rulings
 
-Historical Q69 evidence is conditional on this one fixed author,
+Historical [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) evidence is conditional on this one fixed author,
 its two witnessed successful producer schedules, and the finite
 105-order default-reader abstraction under B1 and accepting service.
 The original report records 628 isolated positive replays across the

@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-Bound the 312 phased producer schedules in the
+Under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), bound the 312 phased producer schedules in the
 [collection evidence](../docs/support/flight-addressable-collection-row.md).
 They cover three registered-home shapes, independent Map and Set
 iteration reversals, both settlement orders, and thirteen binary kinds

@@ -504,7 +504,7 @@ dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
 
 ## Rulings
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 

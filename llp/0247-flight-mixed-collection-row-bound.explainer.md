@@ -93,7 +93,7 @@ shared even when the writer results have had no public demand.
 ## Rulings
 
 The [exact family and its limits](../docs/support/flight-mixed-collection-row.md)
-give a bounded positive slice of Q69. [R-093](../docs/support/rulings.md#r-093)
+give a bounded positive slice of [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence). [R-093](../docs/support/rulings.md#r-093)
 continues to record both enrolled failures.
 
 ## Verification and completion

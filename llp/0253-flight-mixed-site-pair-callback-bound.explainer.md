@@ -77,7 +77,7 @@ JavaScript chunk and result identity.
 
 ## Rulings
 
-**LLP 0156 Q69 ruling.** Close the successful attachment and
+**LLP 0156 [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Close the successful attachment and
 callback cells for the main and alternate single-shot programs with
 seven call sites each, under B1–B3.
 

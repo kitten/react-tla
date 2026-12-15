@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, R-094, pinned webpack Node main Flight
+**Systems:** [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), R-094, pinned webpack Node main Flight
 
 ## Intent and status
 

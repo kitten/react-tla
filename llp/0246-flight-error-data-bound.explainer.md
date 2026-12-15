@@ -143,7 +143,7 @@ not model arbitrary JS execution or imply a serializer refinement.
 
 ## Rulings
 
-**Proposed Q69 ruling.** Accept bounded producer and observed-role
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Accept bounded producer and observed-role
 credit for the root, homed and aggregate-first authors in B1, at the
 pinned webpack Node main public API in both modes, under the projection
 in B2 and accepting FIFO/EOF service in B3. In development this

@@ -108,7 +108,7 @@ to be reachable by the synchronous parts of Node and Flight.
 
 ## Rulings
 
-This is Q69 bounded eligibility for the named matrix row, at these exact
+This is [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded eligibility for the named matrix row, at these exact
 authors on the pinned experimental production webpack Node path. It
 is not an all-size cutoff. The same text prefix is used in both
 placements, with a supplementary code point, composed accented

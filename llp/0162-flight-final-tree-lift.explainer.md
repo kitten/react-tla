@@ -14025,7 +14025,7 @@ remains open.
 
 ## Rulings
 
-Q61 limits the lift to renderers that do not retain delivery history.
+[Q61](0003-sources-and-rulings.explainer.md#q61) limits the lift to renderers that do not retain delivery history.
 Q64 and Q65 each remain one exact counted FAIL. Q70 accepts the
 recorded checked bounds and enrolled failures for Round 3 landing.
 Q62 has no qualified pass, and general arrival-order coverage remains

@@ -397,7 +397,7 @@ for one class, and B4 is a regression.
 
 ## Rulings
 
-B8 records the local Q69 checked bounds for delivery and drain.
+B8 records the local [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) checked bounds for delivery and drain.
 Q61-Q65 and R-088 are unchanged. Q64 and Q65 remain the two exact
 counted failures.
 

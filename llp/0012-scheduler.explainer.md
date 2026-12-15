@@ -138,7 +138,7 @@ TLA tree/l0/scheduler/GeneratedSchedulerInput.tla#NoInvalidWordCompletes
   gives immediate work a timeout of -1, and
   `Source packages/scheduler/src/forks/Scheduler.js:380@f732f2ad70f3`
   adds that timeout to the start time. The checked numbers are the
-  order-preserving scale decided in Q36, not those millisecond values.
+  order-preserving scale decided in [Q36](0003-sources-and-rulings.explainer.md#q36), not those millisecond values.
 - B2, DERIVED. The same schedule callback parks a delayed task until its
   start time.
   `Source packages/scheduler/src/forks/Scheduler.js:397@f732f2ad70f3`

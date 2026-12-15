@@ -121,7 +121,7 @@ INV-TEAR and INV-STARVE at L1 are not claimed here.
 `ActivityContract` has a last-observation variable for enumeration.
 A library may use the pure relations or `Allows(Event(kind, args))` in
 its own actions, without sharing that variable. `Offer` additionally
-records the observation for a caller that wants it. Q48 explorer bounds
+records the observation for a caller that wants it. [Q48](0003-sources-and-rulings.explainer.md#q48) explorer bounds
 are constants set in the configurations. Only `Next` and its enumerators
 use those bounds. The primary checks paths of length one through two
 and scripts of length zero through one over `{0, 1}`. The alternate

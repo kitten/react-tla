@@ -53,7 +53,7 @@ fixture allowance with a specific finding requires both that finding
 and its cited ruling on the failure row. A generated update-queue
 allowance instead names its ruling and lists the exact minimized words
 and counter positions for each build and host variant it covers.
-The Q64, Q65, R-093 and R-096 Flight failure rows each need to appear
+The [Q64](0003-sources-and-rulings.explainer.md#q64), [Q65](0003-sources-and-rulings.explainer.md#q65), R-093 and R-096 Flight failure rows each need to appear
 exactly once, in the unique main production grey-box report for a React
 commit audited for that finding. These rows record source-backed
 counterexamples as listed under [R-156](../docs/support/rulings.md#r-156).

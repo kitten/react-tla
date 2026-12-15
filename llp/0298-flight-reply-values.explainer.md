@@ -92,7 +92,7 @@ projection and completion contract.
 
 ## Rulings
 
-Proposed Q69 credit for the five listed arguments with complete-body
+Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) credit for the five listed arguments with complete-body
 delivery under Q18. General cutoffs for argument values, mixed
 profiles, and delivery schedules remain open.
 

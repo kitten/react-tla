@@ -164,7 +164,7 @@ contents. Seventeen controls exercise the live operators.
 Accept only the four exact nonempty, two-definition, one-root and
 one-strong-Promise profiles in B1 under the stated source and FIFO seam.
 Require both safety invariants, conditional completion and all seventeen
-controls at this bound. There is no Q60 cutoff argument. Exclude other
+controls at this bound. There is no [Q60](0003-sources-and-rulings.explainer.md#q60) cutoff argument. Exclude other
 kinds, lengths, words, IDs, placements, inputs with mutations or effects,
 streams, other counts or shapes of handles and aliases, extra demand,
 abnormal close, host backpressure or reachability, and other builds or

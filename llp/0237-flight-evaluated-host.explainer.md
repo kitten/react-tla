@@ -139,7 +139,7 @@ all abstract prefix progressions, not all concrete host schedules.
 
 ## Rulings
 
-This Q69 ruling records a slice only. R-088 is unchanged and the broader
+This [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling records a slice only. R-088 is unchanged and the broader
 matrix row stays open. The bound is exactly two synchronous component
 calls, three fixed HTML host
 elements, the one 141-byte word and one fresh successful mount on this

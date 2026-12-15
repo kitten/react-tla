@@ -194,7 +194,7 @@ object identity.
 No new projection or failure in this fragment. Byte windows use Q52,
 and the scalar oracle does not hide a change in negative zero, NaN, or
 array index presence. The existing source-documented own-undefined
-record loss remains R-087. Q1–Q54 are unchanged. Q61 governs the separate final-tree implication.
+record loss remains R-087. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 ## Verification and completion
 

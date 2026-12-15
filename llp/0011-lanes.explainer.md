@@ -57,7 +57,7 @@ lanes, then searches pinged lanes if that set is empty. Thus a higher
 pinged transition competing with a lower unsuspended transition can win
 in the symbolic model while React prefers the fresh lane. The suspended
 fixture observes one transition resuming after a ping. The leaf gives
-sync unconditional eligibility when pending (Q33). Suspended sync belongs
+sync unconditional eligibility when pending ([Q33](0003-sources-and-rulings.explainer.md#q33)). Suspended sync belongs
 with suspense (Plan 5).
 
 TLA tree/l0/lanes/Lanes.tla#suspendedNeedsPing

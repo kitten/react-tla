@@ -139,7 +139,7 @@ the empty control.
 
 ## Rulings
 
-Q64 and Q65 retain their exact counted FAILs. This is bounded Q69
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) retain their exact counted FAILs. This is bounded Q69
 evidence for review, with no general cutoff or proposed waiver.
 
 ## Verification and completion

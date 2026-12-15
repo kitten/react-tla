@@ -121,7 +121,7 @@ Node and React jobs.
 
 ## Rulings
 
-The bounded Composition and Q61 ruling holds for these three words,
+The bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) ruling holds for these three words,
 the fixed four-position renderer program and the final container
 under the boundary contract. It uses the existing read rules and
 leaves the optional Q61 read-syntax lift frozen.

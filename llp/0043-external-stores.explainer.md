@@ -129,7 +129,7 @@ replay actions can exceed those limits.
 ## Rulings
 
 [R-001](../docs/support/rulings.md#r-001) classifies the leaf's observed
-silent-store tear as UNDOCUMENTED (Q6). B4 requires notification of
+silent-store tear as UNDOCUMENTED ([Q6](0003-sources-and-rulings.explainer.md#q6)). B4 requires notification of
 active readers and the synchronous-work handoff in B1.
 
 ## Verification and completion

@@ -188,7 +188,7 @@ Readings are acquired separately. The provider assignment is fixed by the
 tree and both consumers must show its admitted value. The subscription
 environment delivers store notification/version changes before sealing.
 The store reads published in the same frame must agree. Under R-001 and
-Q6, this does not require React to detect silent store changes.
+[Q6](0003-sources-and-rulings.explainer.md#q6), this does not require React to detect silent store changes.
 
 TLA tree/l2/reconciler/Reconciler.tla#Coherent
 

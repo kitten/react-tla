@@ -605,7 +605,7 @@ exclusions to witness their named states.
 
 ## Rulings
 
-The bounded **Composition and Q61** cell for the three exact
+The bounded **Composition and [Q61](0003-sources-and-rulings.explainer.md#q61)** cell for the three exact
 complete-row LLP 0149 programs is satisfied by B14 for the positional
 renderer and its declared container observation. The direct transfer
 uses the existing read and service premises. Optional Q61 lifts

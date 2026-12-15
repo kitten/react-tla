@@ -122,7 +122,7 @@ TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3849@f732f2ad70f3`
   can hand those passes to a view transition as separate callbacks, and
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3866@f732f2ad70f3`
-  otherwise runs them in one call. Decided Q39: this leaf may observe
+  otherwise runs them in one call. Decided [Q39](0003-sources-and-rulings.explainer.md#q39): this leaf may observe
   that gap, and the animation stays out.
   `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`
   leaves view transitions enabled.

@@ -583,7 +583,7 @@ LLP 0153 B11–B14 are read through B8 and are not changed.
 
 [R-108](../docs/support/rulings.md#r-108) records the one-cell notification profiles and [R-105](../docs/support/rulings.md#r-105) records exact successful iterator service profiles. The every-size callback claims described here remain open.
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66.
 

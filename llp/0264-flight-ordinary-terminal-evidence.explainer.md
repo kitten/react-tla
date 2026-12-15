@@ -284,7 +284,7 @@ remain paired with LLPs 0091, 0092 and 0108.
 
 ## Rulings
 
-**Bounded Q69 closure for explicit per-slot rejection at B6–B8.**
+**Bounded [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) closure for explicit per-slot rejection at B6–B8.**
 Accept per-registration agreement for the pinned webpack Node fixture
 with two independent native Promise tasks and the two fixed benign
 Error/digest pairs. The mode-specific projection and distinct owners

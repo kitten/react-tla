@@ -319,7 +319,7 @@ and consumes four bytes, exercising both the prefix and fill checks.
 
 ## Rulings
 
-No change to Q1–Q54, including Q48, or to the render domain in Q61. The two configs use constants for two versus three items and
+No change to Q1–Q54, including Q48, or to the render domain in [Q61](0003-sources-and-rulings.explainer.md#q61). The two configs use constants for two versus three items and
 immediate versus independently delayed iterator return readiness. Both
 fully explore their finite states without an explorer budget. The
 separate Q48 byte configs change word length, byte values, row

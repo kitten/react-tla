@@ -48,7 +48,7 @@ Offer all outstanding classes to lane selection at the start. The
 abstract selection consumes the offer, not the real root bit; offers are
 replenished after abort or for later attempts. Use the chosen root class
 for the walk and the full selected set for the queue's included classes
-(Q28). Select any extra classes only as explicit live deferred
+([Q28](0003-sources-and-rulings.explainer.md#q28)). Select any extra classes only as explicit live deferred
 entanglement input, not by inferring them from missing lanes after a
 commit. Resume keeps the selection and candidate. Restart abandons the
 partial walk and starts again, reoffering the live classes; a sync attempt

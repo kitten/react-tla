@@ -155,7 +155,7 @@ can occur in the interposed-result order.
 
 ## Rulings
 
-Eligible for Q69 bounded positive evidence only at Joint Root 9,
+Eligible for [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded positive evidence only at Joint Root 9,
 with these three words, FIFO row-prefix schedules and three demand
 programs. No whole-row eligibility or Q60 cutoff follows. In
 particular, there is no coverage here for a symbol definition after

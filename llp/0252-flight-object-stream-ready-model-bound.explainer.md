@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Q69, pinned webpack Node main production Flight
+**Systems:** [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), pinned webpack Node main production Flight
 **Date:** 2026-12-11
 
 ## Intent and status

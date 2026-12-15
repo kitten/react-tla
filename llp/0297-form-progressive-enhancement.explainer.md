@@ -100,7 +100,7 @@ those collisions or for collisions in hashed hook keys.
 
 ## Rulings
 
-Under Q69 the checked bound is two forms, at most one successful
+Under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) the checked bound is two forms, at most one successful
 submission per form, two user-data choices and four destination variants
 per response. The scope assumes distinct keys and covers abstract
 postback association. Browser execution, hydration, reference resolution,

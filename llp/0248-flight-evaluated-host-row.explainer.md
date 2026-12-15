@@ -281,7 +281,7 @@ bytewise receipt for each late run.
 
 ## Rulings
 
-**Proposed Q69 disposition.** Record the synchronous LLP 0237 slice,
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** Record the synchronous LLP 0237 slice,
 the B1–B4 suspended picture evidence and the B5–B8 bounded bridge.
 The bridge covers 12 exact successful authors with one target and
 one fresh mount each, with the two specified receipt and demand

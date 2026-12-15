@@ -65,7 +65,7 @@ surplus calls and late reads into retained slots.
 
 ## Sources
 
-- [Q63, Q64 and Q65](0003-sources-and-rulings.explainer.md#q63) retain the full observations
+- [Q63](0003-sources-and-rulings.explainer.md#q63), [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) retain the full observations
   and the two counted FAILs. The archived evidence is indexed in the
   [wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable).
 - LLP 0100 B1 gives the complete-row dispatch rule. LLP 0138 B1–B6

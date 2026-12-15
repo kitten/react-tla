@@ -127,7 +127,7 @@ The leaf makes no eventual delivery or wire-equivalence claim.
 ## Model
 
 `MaxSlots`, `Values`, `Escaped`, and explorer-only `MaxEvents` are
-constants configured under Q48. Neither the public relation nor its
+constants configured under [Q48](0003-sources-and-rulings.explainer.md#q48). Neither the public relation nor its
 alphabet consults `MaxEvents`. The internal parser abstracts one
 in-progress newline row as binary prefix, zero or more continuation
 pieces and final delimiter. `MaxPieces` bounds this exploration

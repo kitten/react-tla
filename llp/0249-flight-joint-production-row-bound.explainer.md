@@ -254,7 +254,7 @@ evidence for that proof at these inputs.
 
 ## Rulings
 
-**Proposed Q69 row ruling.** Grant bounded positive producer and
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) row ruling.** Grant bounded positive producer and
 observed-role eligibility for the successful joint main-only
 production row at exactly the B1–B3 family. Keep the original
 matrix row open beyond that bound. Preserve Joint Root 9's

@@ -112,7 +112,7 @@ The successful wire slice is checked in [LLP 0093](0093-flight-wire.explainer.md
 ## Model
 
 `MaxSlots`, `Values` and the exhaustive-driver budget `MaxEvents` come from
-the caller or config (Q48). `Offer` has no event counter. The public exhaustive
+the caller or config ([Q48](0003-sources-and-rulings.explainer.md#q48)). `Offer` has no event counter. The public exhaustive
 driver counts public events, and the work driver counts visible steps
 and bounds attempts per task. Stuttering is allowed, with no fairness
 assumed. A general cutoff for slots, events and attempts remains open.

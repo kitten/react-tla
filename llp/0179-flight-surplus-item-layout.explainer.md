@@ -211,7 +211,7 @@ producers.
 
 ## Rulings
 
-No ruling is added or changed. Q60 governs B5. No Q60 cutoff and no Q62
+No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B5. No Q60 cutoff and no Q62
 qualified pass.
 
 ## Verification and completion

@@ -620,7 +620,7 @@ can render a transition despite a null root task, and the tracked task
 that a sync pass in another callback leaves to restart the gesture. R-040 records the
 former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
-@ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
+@ref LLP 0003#rulings is the process. [Q32](0003-sources-and-rulings.explainer.md#q32) is closed by the first gesture
 observation.
 
 ## Verification and completion

@@ -262,7 +262,7 @@ only the live operators:
 
 ## Rulings
 
-Q1–Q68 are unchanged. Q60 governs B3. Q59 is not used. No Q61 lift is
+Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B3. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
 
 ## Verification and completion

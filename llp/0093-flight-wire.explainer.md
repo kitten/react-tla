@@ -1541,7 +1541,7 @@ independent equivalence, public caveat and conformance control without a new
 question. R-087 records deliberate omission of undefined plain-record
 fields. Other discrepancies follow the ordinary Q4 ruling method without
 stopping for a new question. The round-trip projections do not weaken
-decoded arrival-order equality. R-088 records the Q61 render-domain ruling
+decoded arrival-order equality. R-088 records the [Q61](0003-sources-and-rulings.explainer.md#q61) render-domain ruling
 and its paired producer witness. R-089 records the byte-stream boundary projection.
 R-090 qualifies only the unanchored stream-item array identity comparison under Q53.
 R-091 records off-root visibility before full delivery. R-092 records a

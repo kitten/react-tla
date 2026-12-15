@@ -87,7 +87,7 @@ projection at observation and abstracts away the parser and callable. Each abstr
 
 ## Rulings
 
-The model covers the existing finite result-leg bound in R-107. A Q60
+The model covers the existing finite result-leg bound in R-107. A [Q60](0003-sources-and-rulings.explainer.md#q60)
 cutoff for additional records or schedules remains open.
 
 ## Verification and completion

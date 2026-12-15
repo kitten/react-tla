@@ -76,7 +76,7 @@ comparator calls is observed.
 
 ## Rulings
 
-R-136 records the checked Q69 bounds. Unequal list lengths, changing
+R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. Unequal list lengths, changing
 list presence, cache lifetime across discarded work, StrictMode,
 hot reload, and comparator effects remain open. These checks can
 detect an inverted reuse or render decision at the fixture boundary.

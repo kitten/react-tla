@@ -109,7 +109,7 @@ positions permits one decoder run per word and schedule.
 
 ## Rulings
 
-**Proposed Q69 ruling.** Accept bounded credit across the successful
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Accept bounded credit across the successful
 producer and observed roles of the native byte ReadableStream matrix
 row for the four authors below. The bound covers ordered publication
 and close, FIFO payload partitions, default and admitted minimum-one

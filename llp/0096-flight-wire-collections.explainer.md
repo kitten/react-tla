@@ -265,7 +265,7 @@ producer placement, or establish coverage of all collection graphs.
 ## Rulings
 
 No new Q53 identity exception or Q54 content projection arises in this
-fragment. Q1–Q54 are unchanged. Q61 governs the separate final-tree implication. B3 records a Q69 ruling for the four exact words. The full INV-WIRE obligation is not closed.
+fragment. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication. B3 records a Q69 ruling for the four exact words. The full INV-WIRE obligation is not closed.
 
 ## Verification and completion
 

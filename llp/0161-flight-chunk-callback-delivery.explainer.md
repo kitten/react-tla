@@ -2345,7 +2345,7 @@ the chunks of this LLP.
 
 ## Rulings
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. Q62 is closed with no qualified pass, and its coverage
 requirement is not met. No Q60 cutoff and no Q66.
 

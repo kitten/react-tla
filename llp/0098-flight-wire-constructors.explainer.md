@@ -264,7 +264,7 @@ includes these fields. The metadata-only control varies authored name
 and lastModified without changing bytes, type or entry order. Both
 inputs reconstruct with the same default name and a receive-time
 timestamp rather than their authored metadata. Q1–Q54 and standing
-rulings are unchanged. Q61 governs the separate final-tree implication.
+rulings are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 For the two exact authors and normal successful service above,
 B4–B5 give the bounded Q69 constructor-content and distinct-allocation

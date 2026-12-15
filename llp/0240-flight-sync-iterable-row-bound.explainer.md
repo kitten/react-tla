@@ -148,7 +148,7 @@ different partition.
 
 ## Rulings
 
-Proposed Q69 wording, separate from the shared ruling and counts.
+Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) wording, separate from the shared ruling and counts.
 
 1. **Successful synchronous self-iterator producer and observed-role
    row.** Eligible for bounded credit for the nine self authors in B1,

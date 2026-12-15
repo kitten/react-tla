@@ -135,7 +135,7 @@ are outside this model.
 
 ## Rulings
 
-This is a Q69 finite receiver and observation candidate for review.
+This is a [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) finite receiver and observation candidate for review.
 An admitted Node producer bound still needs an exact author and normal
 end schedule with the configured client, and a correspondence from
 authored occurrences through task creation or reservation to the

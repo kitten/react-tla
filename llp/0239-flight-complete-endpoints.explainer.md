@@ -104,7 +104,7 @@ across the two captures, with replay on and off.
 
 ## Rulings
 
-Q69 evidence is limited to the exact split greeting and the twelve sampled
+[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) evidence is limited to the exact split greeting and the twelve sampled
 deliveries above. The complete endpoint row remains open, in particular for
 joint service with active ledgers or other ordinary or sequence writers.
 This is not a cutoff and does not change the producer-row tally.

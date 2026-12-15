@@ -186,7 +186,7 @@ TLA tree/l0/render-phase/RenderPhaseContractChecked.tla#AttemptBoundIsExact
   does not schedule a scheduler task for sync work, so this walk does not
   consult the yield flag for sync.
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1117@f732f2ad70f3`
-  also disables time slicing for expired work. Decided Q37: this leaf
+  also disables time slicing for expired work. Decided [Q37](0003-sources-and-rulings.explainer.md#q37): this leaf
   still honors the yield flag. Expiration that must not yield is a Plan 5
   hand-off with INV-STARVE.
   `Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`,

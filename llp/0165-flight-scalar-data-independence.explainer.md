@@ -375,7 +375,7 @@ leave decoded Dates unrenamed (`StepViolationPreserved`).
 
 ## Rulings
 
-None. This LLP uses Q60 and Q62 as ruled and asks no new question.
+None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60) and Q62 as ruled and asks no new question.
 
 ## Verification and completion
 

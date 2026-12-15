@@ -290,7 +290,7 @@ has no checker configuration. The archived producer-word registration staged it 
 
 ## Rulings
 
-No ruling is added or changed. Q60 governs B4. No Q60 cutoff and no
+No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. No Q60 cutoff and no
 Q62 qualified pass.
 
 ## Verification and completion

@@ -506,7 +506,7 @@ counts. The standard checker verifies the named controls at count two:
 
 ## Rulings
 
-Q1–Q68 are unchanged. Q60 governs B4. Q59 is not used. No Q61 lift is
+Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
 
 ### Q69 ruling for B8

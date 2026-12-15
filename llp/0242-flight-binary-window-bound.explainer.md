@@ -163,7 +163,7 @@ The shared checker registers each mutation against a single property.
 
 ## Rulings
 
-**Proposed finite Q69 ruling for row 52's producer and observed roles
+**Proposed finite [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling for row 52's producer and observed roles
 at the 26 exact profiles in B1–B4.** Across all 13 kinds this supports
 the positive root definition and same-root alias, the direct positive
 one-Promise fulfillment via a fresh definition, and the supported empty

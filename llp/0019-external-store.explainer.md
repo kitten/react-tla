@@ -114,7 +114,7 @@ boundary, not an assumption that all reads were checked.
 
 ## Rulings
 
-[R-001](../docs/support/rulings.md#r-001) stays UNDOCUMENTED under Q6 and qualifies INV-TEAR.
+[R-001](../docs/support/rulings.md#r-001) stays UNDOCUMENTED under [Q6](0003-sources-and-rulings.explainer.md#q6) and qualifies INV-TEAR.
 `silent-between-readers-r001` publishes `[0,1]` after a silent write.
 The unchanged first read was not offered for review. The notifying
 counterpart publishes only `[1,1]` after the write. A separate silent

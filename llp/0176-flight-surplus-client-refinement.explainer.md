@@ -952,7 +952,7 @@ and B9 for the distinct B12 claims.
 
 ## Rulings
 
-No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
+No ruling is added or changed. No [Q60](0003-sources-and-rulings.explainer.md#q60) cutoff and no Q62 qualified pass.
 
 ## Verification and completion
 

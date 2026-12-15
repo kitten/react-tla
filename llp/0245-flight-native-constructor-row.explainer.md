@@ -114,7 +114,7 @@ the exact generated name while retaining all remaining entry contents.
 The authored name and lastModified fields remain part of the authored
 comparison under R-097.
 
-**Q69 disposition.** The ordinary constructor row stays open.
+**[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** The ordinary constructor row stays open.
 The existing fresh, metadata-projected evidence remains the LLP 0098
 slice. Full closure requires checked source and model correspondence
 for the receiver fields and for the authored metadata observations.

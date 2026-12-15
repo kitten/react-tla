@@ -169,7 +169,7 @@ for final reads. It does not model Fiber's scheduling algorithm.
 
 ## Rulings
 
-The bounded Composition and Q61 cells for LLP 0126 and LLPs
+The bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) cells for LLP 0126 and LLPs
 0143–0144 are satisfied for this renderer, program and observation.
 Closure uses a direct bounded transfer with the existing renderer
 boundary and needs no optional Q61 lift. Wider programs, read sets,

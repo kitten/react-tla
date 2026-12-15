@@ -116,7 +116,7 @@ Those configurations retain their authored families.
 
 ## Rulings
 
-Proposed finite Q69 credit for this nested record path and the tested
+Proposed finite [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) credit for this nested record path and the tested
 successful Promise schedule. The row-wide residual still requires
 matching every enabled pre-install name or reservation to its writer
 and client owner. Other cross-recipe and nested carriers, constructor

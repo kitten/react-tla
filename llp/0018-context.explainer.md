@@ -46,7 +46,7 @@ uses 0, 1, and 2, where model equality agrees with Object.is.
 
 The revised bit records that the value read in this commit differs from the
 provider's previous committed value. It does not claim that React skipped
-calling the consumer. Decided Q35: the skip belongs with render. The model
+calling the consumer. Decided [Q35](0003-sources-and-rulings.explainer.md#q35): the skip belongs with render. The model
 does not represent the propagation walk. The host replay checks its
 visible result when an unchanged inner provider bails out.
 

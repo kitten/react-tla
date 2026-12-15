@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Apply R-095 to the bounded Composition and Q61 cells of LLP 0158 B35
+Apply R-095 to the bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) cells of LLP 0158 B35
 and LLP 0159 B37 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Each program retains every returned iterator chunk and submits its
 complete list once in a serviced host continuation after the root

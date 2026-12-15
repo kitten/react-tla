@@ -111,7 +111,7 @@ TLA tree/l0/effects/TraceEffects.tla#NeverAccepted
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:19@f732f2ad70f3`
   and
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:20@f732f2ad70f3`
-  are the layout and passive kinds. Decided Q43: a missing deps list is a
+  are the layout and passive kinds. Decided [Q43](0003-sources-and-rulings.explainer.md#q43): a missing deps list is a
   different input shape.
   Insertion is
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:18@f732f2ad70f3`

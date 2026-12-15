@@ -136,7 +136,7 @@ does not establish eventual delivery.
 
 ## Rulings
 
-R-159 records the finite configuration accounting under Q69. R-129
+R-159 records the finite configuration accounting under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence). R-129
 gives finite-word credit to the trace template as instantiated by its
 runner. R-160 records a model error in the original callback
 expectation. At roots `a` and `c`, deletion of a single host child

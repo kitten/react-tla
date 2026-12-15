@@ -104,7 +104,7 @@ receipt alone supplies neither demand nor native job service.
 ## Sources
 
 - LLP 0277 B1–B3 supplies the complete archived words and their
-  full-dispatch boundary. LLP 0272 B1–B3 derives the Q65 normal-service
+  full-dispatch boundary. LLP 0272 B1–B3 derives the [Q65](0003-sources-and-rulings.explainer.md#q65) normal-service
   word orders and the post-EOF call sites.
 - LLP 0130 B6–B10 and LLP 0139 B4–B6 supply the Q64 demand milestones,
   cursor rule, cell identity and error frontier.
