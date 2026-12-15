@@ -1,5 +1,90 @@
-import { expect, test } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { expect, test, vi } from 'vitest';
+import { captureEvents } from '2g/api';
 import { run, runWorker } from './run.mjs';
+
+vi.mock('2g/api', async original => ({ captureEvents: vi.fn((await original()).captureEvents) }));
+const variant = { source: 'release', mode: 'production', hostMode: 'persistence' };
+
+test('the adapter rejects incomplete sessions, mixed routes and invalid deterministic choices', () => {
+  const hello = { op: 'hello', protocol: 1 };
+  const leaf = { op: 'leaf-mount', leaf: 'root-schedule' };
+  const explore = { op: 'explore', cases: [] };
+  for (const [messages, reason] of [
+    [[{ ...hello, protocol: 2 }], 'Invalid handshake'],
+    [[hello, { op: 'mount', fixture: 'empty' }], 'Incomplete adapter session'],
+    [[hello, explore, explore], 'Explore on a fresh adapter'],
+    [[hello, leaf, { op: 'flush' }], 'Mount before flushing'],
+    [[{ ...hello, leaf: 'reconciler' }, leaf], 'Invalid leaf mount'],
+    [[hello, leaf, { op: 'leaf-step', step: { op: 'yield' } }], 'Expected initial leaf drain'],
+    [[hello, { ...explore, cases: [{ steps: [], position: 10 }] }], 'Invalid requested transition'],
+    [[hello, { ...explore, cases: [{ steps: [{ op: 'update', id: 1, priority: 'other' }], position: null }] }], 'Invalid queue step'],
+  ]) {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url)),
+      variant.source, variant.mode, variant.hostMode], {
+      input: messages.map(message => JSON.stringify(message) + '\n').join(''),
+      env: { ...process.env, NODE_ENV: variant.mode }, encoding: 'utf8', timeout: 5000,
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('Error: ' + reason);
+  }
+});
+
+test('a ready reply must identify the exact version and stdout must end after the last reply', async () => {
+  for (const [edit, reason] of [
+    ["if (message.op === 'ready') message.version = 'other'", 'handshake'],
+    ["if (message.op === 'idle') write(line)", 'trailing adapter reply'],
+  ]) {
+    const code = `const write = process.stdout.write.bind(process.stdout)
+      process.stdout.write = line => {
+        const message = JSON.parse(line)
+        ${edit}
+        return write(JSON.stringify(message) + '\\n')
+      }`;
+    vi.stubEnv('NODE_OPTIONS', '--import=data:text/javascript,' + encodeURIComponent(code));
+    try { await expect(run(variant)).rejects.toThrow(reason); }
+    finally { vi.unstubAllEnvs(); }
+  }
+});
+
+test('a driver rejection remains a case result and the batch continues', async () => {
+  const leafCases = [{ steps: [{ op: 'unknown' }] }, { steps: [{ op: 'begin' }] }];
+  const { trace } = await run({ ...variant, leaf: 'render-phase', leafCases });
+  expect(trace.filter(e => e.event === 'host:leaf-case-status').map(e => [e.index, e.ok]))
+    .toEqual([[0, 0], [1, 1]]);
+});
+
+test('schedule observations follow the requested steps even with contiguous sequence numbers', async () => {
+  const fixture = { steps: [{ op: 'microtask' }, { op: 'yield' }] };
+  const input = { ...variant, leaf: 'root-schedule', leafCases: [fixture] };
+  const { trace } = await run(input);
+  expect(trace.at(-1)).toMatchObject({ event: 'host:leaf-case-status', index: 0, ok: 1 });
+  const capture = captureEvents.getMockImplementation();
+  for (const [change, reason] of [
+    [events => {
+      const [a, b] = events.filter(e => e._e === 'host:schedule-view');
+      [a.op, b.op] = [b.op, a.op];
+    }, 'schedule observation'],
+    [events => events.splice(events.findLastIndex(e => e._e === 'host:schedule-view'), 1), 'schedule observation'],
+    [events => events.at(-1).index++, 'case status'],
+  ]) {
+    captureEvents.mockImplementationOnce(options => {
+      const channel = capture(options);
+      const attach = channel.attach.bind(channel);
+      channel.attach = child => {
+        const stream = attach(child);
+        return { async collect() {
+          const events = await stream.collect();
+          change(events);
+          return events.map((e, seq) => ({ ...e, seq }));
+        } };
+      };
+      return channel;
+    });
+    await expect(run(input)).rejects.toThrow(reason);
+  }
+});
 
 test.each(['development', 'production'])('captures a release empty mount in %s', async (mode) => {
   const result = await run({ source: 'release', mode, hostMode: 'mutation' });

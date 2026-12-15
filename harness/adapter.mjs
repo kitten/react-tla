@@ -36,7 +36,8 @@ if (!['main', 'release'].includes(source) ||
 const emit = observe(source);
 const reply = (message) => process.stdout.write(JSON.stringify(message) + '\n');
 const raise = (error) => { throw error; };
-let host, build, mounted, queue, leafFixture;
+let host, build, keyedLeaf, queue, leaf, leafFixture;
+let phase = 'hello';
 const leafMakers = {
   reconciler: makeReconcilerFixture,
   'lanes-scheduler-work-loop': (build, host, root, emit) => makeStarvationFixture(build, host, root, emit, source === 'main'),
@@ -61,23 +62,60 @@ const leafMakers = {
   'error-boundaries': makeErrorBoundariesFixture,
 };
 const drainsFirst = new Set(['lanes', 'root-schedule']);
+const keyed = new Set(['child-reconcile', 'reconciler']);
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const only = (value, ...keys) => Object.keys(value).every(key => key === 'op' || keys.includes(key));
+const batch = (cases, name) => Array.isArray(cases) && cases.every(item =>
+  record(item) && Array.isArray(item.steps) && item.steps.every(step => validStep(step, name)));
+
+function validStep(step, name) {
+  if (!record(step)) return false;
+  if (name !== 'root-schedule') return true;
+  return [undefined, 'r1', 'r2'].includes(step.root) &&
+    (step.op === 'update'
+      ? only(step, 'root', 'lane') && [undefined, 'sync', 'concurrent', 'blocking', 'default'].includes(step.lane)
+      : only(step, 'root') && ['drain', 'microtask', 'yield', 'resume', 'preempt'].includes(step.op));
+}
+
+function canStart(leaf) {
+  return phase === 'ready' && typeof leaf === 'string' && Object.hasOwn(leafMakers, leaf) &&
+    (keyed.has(leaf) ? leaf : undefined) === keyedLeaf;
+}
+
+function queueStep(step) {
+  const { op, id, priority, kind, group, unless, optional } = step;
+  const label = Number.isSafeInteger(id);
+  const lane = priority === 'sync' || priority === 'transition';
+  if (op === 'update' && only(step, 'id', 'priority', 'kind', 'group') && label && lane &&
+      [undefined, 'append', 'identity', 'value'].includes(kind) &&
+      [undefined, 'transition-a', 'transition-b'].includes(group)) return;
+  if (op === 'adjust' && only(step, 'id', 'priority', 'unless') && label && (lane || priority === undefined) &&
+      (unless === undefined || typeof unless === 'string')) return;
+  if (op === 'yield' && only(step, 'optional') && (optional === undefined || typeof optional === 'boolean')) return;
+  if (['drain', 'clear-adjustment', 'commit'].includes(op) && only(step)) return;
+  throw new Error('Invalid queue step');
+}
 
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   const request = JSON.parse(line);
+  if (!record(request) || typeof request.op !== 'string') throw new Error('Invalid adapter request');
   switch (request.op) {
     case 'hello': {
-      if (build || request.protocol !== 1) throw new Error('Invalid handshake');
-      const keyedChildren = ['child-reconcile', 'reconciler'].includes(request.leaf);
+      if (phase !== 'hello' || request.protocol !== 1 || !only(request, 'protocol', 'leaf') ||
+          (request.leaf !== undefined && !keyed.has(request.leaf))) throw new Error('Invalid handshake');
+      keyedLeaf = request.leaf;
+      const keyedChildren = keyedLeaf !== undefined;
       build = loadReact(source, mode, (react, constants) => {
         host = makeHost(react, constants, emit, hostMode, { moveOnAppend: keyedChildren });
         return host.config;
       }, { keyedChildren });
       if (source === 'main') build.reconciler.injectIntoDevTools();
+      phase = 'ready';
       reply({ op: 'ready', protocol: 1, source, mode, hostMode, version: build.react.version });
       break;
     }
     case 'mount': {
-      if (!build || mounted || (request.fixture !== 'empty' &&
+      if (phase !== 'ready' || keyedLeaf || !only(request, 'fixture') || (request.fixture !== 'empty' &&
           !fixtures.some(({ id }) => id === request.fixture))) throw new Error('Invalid mount');
       const { react, reconciler } = build;
       const root = createRoot();
@@ -86,12 +124,14 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       } else {
         queue = makeQueueFixture(build, host, root, emit);
       }
-      mounted = true;
+      phase = queue ? 'queue-drain' : 'empty';
       reply({ op: 'mounted' });
       break;
     }
     case 'explore': {
-      if (!build || mounted) throw new Error('Explore on a fresh adapter');
+      if (phase !== 'ready' || keyedLeaf) throw new Error('Explore on a fresh adapter');
+      if (!only(request, 'cases') || !batch(request.cases)) throw new Error('Invalid queue batch');
+      phase = 'done';
       const counter = makeTransitionCounter(build, host, createRoot({ children: [] }), emit);
       let allocated = false;
       for (const [index, { steps, position }] of request.cases.entries()) {
@@ -106,7 +146,10 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
         host.container.children = [];
         const fixture = makeQueueFixture(build, host, createRoot(), emit);
         fixture.step({ op: 'drain' });
-        for (const step of steps) fixture.step(step);
+        for (const step of steps) {
+          queueStep(step);
+          fixture.step(step);
+        }
         fixture.step({ op: 'drain' });
       }
       await flushEventLogger();
@@ -114,28 +157,34 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       break;
     }
     case 'leaf-mount': {
-      const maker = leafMakers[request.leaf];
-      if (!build || mounted || !maker) throw new Error('Invalid leaf mount');
+      if (!only(request, 'leaf') || !canStart(request.leaf)) throw new Error('Invalid leaf mount');
+      leaf = request.leaf;
+      const maker = leafMakers[leaf];
       const error = channel => (value, info) => leafFixture.error(channel, value, info);
       const root = request.leaf === 'error-boundaries'
         ? createRoot(host.container, error('caught'), error('uncaught'), error('recoverable'))
         : createRoot(host.container, request.leaf === 'transitions' ? () => {} : raise);
       leafFixture = maker(build, host, root, emit);
-      mounted = true;
+      phase = drainsFirst.has(request.leaf) ? 'leaf-drain' : 'leaf';
       reply({ op: 'mounted' });
       break;
     }
     case 'leaf-step': {
       if (!leafFixture) throw new Error('Mount a leaf before stepping');
+      if (!only(request, 'step') || !validStep(request.step, leaf)) throw new Error('Invalid leaf step');
+      if (phase === 'leaf-drain' && request.step.op !== 'drain') throw new Error('Expected initial leaf drain');
+      phase = 'leaf';
       await leafFixture.step(request.step);
       await flushEventLogger();
       reply({ op: 'stepped' });
       break;
     }
     case 'leaf-explore': {
+      if (!only(request, 'leaf', 'cases') || !canStart(request.leaf) || !batch(request.cases, request.leaf)) {
+        throw new Error('Invalid leaf explore');
+      }
       const maker = leafMakers[request.leaf];
-      if (!build || mounted || !maker || !Array.isArray(request.cases)) throw new Error('Invalid leaf explore');
-      mounted = true;
+      phase = 'done';
       for (const [index, fixture] of request.cases.entries()) {
         emit('leaf-case', { index });
         host.container.children = [];
@@ -155,7 +204,8 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       break;
     }
     case 'flush': {
-      if (!mounted) throw new Error('Mount before flushing');
+      if (phase !== 'empty' || !only(request)) throw new Error('Mount before flushing');
+      phase = 'done';
       host.drainMicrotasks();
       build.scheduler.unstable_flushAllWithoutAsserting();
       host.drainMicrotasks();
@@ -169,6 +219,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     case 'yield':
     case 'drain':
       if (!queue) throw new Error('Mount a queue fixture before stepping');
+      if (phase === 'queue-drain' && request.op !== 'drain') throw new Error('Expected initial queue drain');
+      queueStep(request);
+      phase = 'queue';
       queue.step(request);
       await flushEventLogger();
       reply({ op: 'stepped' });
@@ -177,7 +230,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
       throw new Error(`Unknown adapter operation: ${request.op}`);
   }
 }
-
+if (!['done', 'queue', 'leaf'].includes(phase)) throw new Error(`Incomplete adapter session: ${phase}`);
 
 function createRoot(container = host.container, onCaughtError = raise, onUncaughtError = raise, onRecoverableError = raise) {
   const { reconciler, constants } = build;
