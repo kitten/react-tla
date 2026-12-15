@@ -147,3 +147,149 @@ The cursor advances independently of the explorer and checks the supplied
 word, including rejection of an altered drain and an inserted stale frame.
 An admissible prefix can pass. Completeness of the capture and the choice
 of drain checkpoints come from the fixture.
+
+### Check a caller outside the workspace
+
+You can check your own observations against the four
+[Plan 16 contracts](../tree/l5/library-contracts/public-contracts.mjs).
+Run this block from the installed source root. It copies the modules to a
+fresh directory and writes a caller and its own configuration there.
+`Replay` is a scratch model. It needs neither a React build nor a trace.
+
+The caller writes one bit to a store, records whether it requested a
+refresh, then reads the store. Both starting bits and both writes are
+possible, including an unchanged write. Next it starts an independent
+navigation like the one in [LLP 0330](0330-library-cache-router.explainer.md).
+Request 2 keeps page 11 visible at boundary 1 until page 12 is ready.
+The caller produces these observations without consulting the contracts.
+The invariants project them onto the public relations.
+
+- `Snapshot` preserves `Object.is` equality on the two ordinary bits.
+  Neither string token collides with the unreadable marker `"throws"`.
+  Passing integers directly makes the checker compare unlike domains
+  when it tests for that marker.
+- Check notifications at stage 1 and reads at stage 2. The guards keep
+  each projection on the record shape that supplies its fields.
+- Check pending work and frame changes only at publications (3 and 5).
+  The unfinished set contains request 2 at retention and is empty at
+  reveal. The input, base, optimistic value and action flag stay fixed.
+  At reveal, `ShowContent` checks readiness and boundary identity through
+  the contract. The caller separately requires the requested page value.
+
+```sh
+(
+set -eu
+work=$(mktemp -d)
+cp tree/l0/external-store/ExternalStoreContract.tla \
+   tree/l0/suspense/SuspenseContract.tla \
+   tree/l0/transitions/TransitionsContract.tla \
+   tree/l1/suspense-transitions/SuspenseTransitionsContract.tla "$work/"
+
+cat > "$work/Replay.tla" <<'TLA'
+---- MODULE Replay ----
+EXTENDS Naturals
+VARIABLES stage, source, observation, screen, previous, ready
+vars == <<stage, source, observation, screen, previous, ready>>
+
+Store == INSTANCE ExternalStoreContract
+  WITH Snapshots <- {"off", "on"}, Subscriptions <- {}, observation <- observation
+Boundary == INSTANCE SuspenseContract
+  WITH Identities <- {1}, observation <- screen
+Transition == INSTANCE TransitionsContract
+  WITH Values <- {}, Requests <- {2}, MaxCallbackCount <- 0,
+       MaxOptimisticLength <- 0, WaitingQueueLength <- 0, observation <- screen
+Frames == INSTANCE SuspenseTransitionsContract WITH visible <- screen
+
+Snapshot(bit) == IF bit = 0 THEN "off" ELSE "on"
+Frame(value, pending) ==
+  [view |-> "content", identity |-> 1, value |-> value, pending |-> pending]
+PublicFrame(f) ==
+  Frames!Frame(f.view, f.identity, f.value, f.pending, 0, 10, 10, FALSE)
+
+Init ==
+  /\ stage = 0 /\ source \in {0, 1} /\ observation = [kind |-> "idle"]
+  /\ screen = Frame(11, FALSE) /\ previous = screen /\ ready = FALSE
+
+Write(bit) ==
+  /\ source' = bit
+  /\ observation' = [kind |-> "notify", before |-> source, current |-> bit,
+                     requested |-> source # bit]
+  /\ UNCHANGED <<screen, previous, ready>>
+Read ==
+  /\ observation' = [kind |-> "read", returned |-> source]
+  /\ UNCHANGED <<source, screen, previous, ready>>
+Present(f) ==
+  /\ previous' = screen /\ screen' = f
+  /\ UNCHANGED <<source, observation, ready>>
+Settle ==
+  /\ ready' = TRUE
+  /\ UNCHANGED <<source, observation, screen, previous>>
+
+Next ==
+  /\ stage < 5 /\ stage' = stage + 1
+  /\ CASE stage = 0 -> \E bit \in {0, 1}: Write(bit)
+       [] stage = 1 -> Read
+       [] stage = 2 -> Present(Frame(11, TRUE))
+       [] stage = 3 -> Settle
+       [] stage = 4 -> Present(Frame(12, FALSE))
+Spec == Init /\ [][Next]_vars
+
+Request ==
+  IF stage = 1 THEN
+    /\ observation.kind = "notify"
+    /\ Store!Request(Snapshot(observation.before), Snapshot(observation.current),
+                     observation.requested)
+  ELSE TRUE
+Reads ==
+  IF stage = 2 THEN
+    /\ observation.kind = "read"
+    /\ Store!Reads(Snapshot(source), Snapshot(observation.returned))
+  ELSE TRUE
+Pending ==
+  IF stage \in {3, 5} THEN
+    Transition!Pending({2}, IF stage = 3 THEN {2} ELSE {},
+                       IF screen.pending THEN {2} ELSE {})
+  ELSE TRUE
+Allows ==
+  IF stage \in {3, 5} THEN
+    Frames!Allows(PublicFrame(previous), PublicFrame(screen),
+                  "transition", stage = 5)
+  ELSE TRUE
+ShowContent ==
+  IF stage = 5 THEN
+    /\ Boundary!ShowContent([identity |-> previous.identity],
+          [view |-> screen.view, identity |-> screen.identity], ready, 1)
+    /\ screen.value = 12
+  ELSE TRUE
+====
+TLA
+cat > "$work/Replay.cfg" <<'CFG'
+SPECIFICATION Spec
+CHECK_DEADLOCK FALSE
+INVARIANTS Request Reads Pending Allows ShowContent
+CFG
+pnpm exec everystate -workers 1 -config "$work/Replay.cfg" "$work/Replay.tla"
+echo "Scratch model in $work"
+)
+```
+
+With everystate 0.4.7 expect 14 distinct states and an empty queue.
+For a negative control, replace only `Snapshot(observation.current)` in
+`Request` with `Snapshot(observation.before)` and rerun the block. A
+changed write still requests a refresh, but the mapping now presents
+two equal snapshots. Expect an invariant violation of `Request` (exit 12).
+Omit just `Request` from the scratch configuration to check that the other
+four invariants still pass.
+
+The `WITH` mappings bind each instance's parameters and variables.
+Use only the relations listed for each module in the Plan 16 import
+check above. That check scans the repository's library models. The
+checker can resolve private helpers in a scratch model too, so check
+your imports separately.
+
+This example covers these five steps and their prefixes, without checking
+refinement of a complete transition system. Stage 5 is terminal, so
+deadlock checking is off. Stuttering is allowed and nothing requires a
+read, settlement or reveal eventually to occur. Applying this check to
+a library still requires justifying its event mapping, equality classes
+and possible interleavings.
