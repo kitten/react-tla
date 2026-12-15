@@ -1,8 +1,7 @@
 import { performance } from 'node:perf_hooks';
-import { Worker } from 'node:worker_threads';
 import { transitionPositions } from '../harness/transition-counter.mjs';
 import { makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
-import { run } from './run.mjs';
+import { run, runWorker } from './run.mjs';
 
 export const bound = 4;
 export const seed = 0;
@@ -83,11 +82,11 @@ export function* positionsFor(sequence) {
   }
 }
 
-function* batches(inputs, size) {
+function* replayBatches(inputs) {
   let batch = [];
   for (const input of inputs) {
     batch.push(input);
-    if (batch.length === size) {
+    if (batch.length === 1536) {
       yield batch;
       batch = [];
     }
@@ -111,7 +110,7 @@ function splitQueueTrace(trace, batch) {
 
 export async function* replay(variant, inputs, width = 4) {
   const all = Array.isArray(inputs) ? inputs : [...inputs];
-  const groups = [...batches(all, 1536)];
+  const groups = [...replayBatches(all)];
   const done = new Array(groups.length);
   const waiters = [];
   const signal = () => {
@@ -179,9 +178,12 @@ function minimize({ sequence, position }, failures) {
 }
 
 export async function exploreShard({ variant, inputs, checkSeed }) {
-  const checker = makeTraceChecker({ seed: checkSeed });
+  return gradeCases(variant, inputs, makeTraceChecker({ seed: checkSeed }), 1);
+}
+
+async function gradeCases(variant, inputs, checker, width) {
   const cases = [];
-  for await (const { sequence, position, events } of replay(variant, inputs, 1)) {
+  for await (const { sequence, position, events } of replay(variant, inputs, width)) {
     const result = await checker(events, variant);
     cases.push({
       sequence, position, accepted: result.accepted, publications: result.publications,
@@ -189,24 +191,6 @@ export async function exploreShard({ variant, inputs, checkSeed }) {
     });
   }
   return cases;
-}
-
-function shardInWorker(data) {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./explore-shard.mjs', import.meta.url), { workerData: data, execArgv: [] });
-    let settled = false;
-    worker.once('message', (result) => {
-      settled = true;
-      resolve(result);
-    });
-    worker.once('error', (error) => {
-      settled = true;
-      reject(error);
-    });
-    worker.once('exit', (code) => {
-      if (!settled && code !== 0) reject(new Error(`Explore shard exited with status ${code}`));
-    });
-  });
 }
 
 export async function explore(variant, checker, limit = bound, baseline) {
@@ -217,26 +201,20 @@ export async function explore(variant, checker, limit = bound, baseline) {
     words++;
     for (const input of positionsFor(word)) all.push(input);
   }
-  const groups = [...batches(all, 1536)];
-  const shardCount = Math.min(4, Math.max(1, groups.length));
-  const size = Math.ceil(groups.length / shardCount);
-  const slices = [];
-  for (let index = 0; index < shardCount; index += 1) {
-    const slice = groups.slice(index * size, (index + 1) * size).flat();
-    if (slice.length) slices.push(slice);
-  }
   let cases;
   if (checker) {
-    cases = [];
-    for await (const { sequence, position, events } of replay(variant, all)) {
-      const result = await checker(events, variant);
-      cases.push({
-        sequence, position, accepted: result.accepted, publications: result.publications,
-        observedCalculations: result.observedCalculations ?? 0, finding: result.finding,
-      });
-    }
+    cases = await gradeCases(variant, all, checker);
   } else {
-    cases = (await Promise.all(slices.map((inputs) => shardInWorker({ variant, inputs, checkSeed: seed })))).flat();
+    const groups = [...replayBatches(all)];
+    const shardCount = Math.min(4, Math.max(1, groups.length));
+    const size = Math.ceil(groups.length / shardCount);
+    const slices = [];
+    for (let index = 0; index < shardCount; index += 1) {
+      const slice = groups.slice(index * size, (index + 1) * size).flat();
+      if (slice.length) slices.push(slice);
+    }
+    cases = (await Promise.all(slices.map(inputs =>
+      runWorker('./explore-shard.mjs', 'Explore shard', { variant, inputs, checkSeed: seed })))).flat();
   }
   const failures = new Map();
   const publications = [];

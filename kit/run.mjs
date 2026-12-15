@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { driveFixture } from '../harness/drive.mjs';
@@ -91,4 +92,15 @@ export async function run({ source, mode, hostMode, fixture, cases, mutatedBundl
     clearTimeout(timeout);
     output.close();
   }
+}
+
+export function runWorker(script, label, workerData) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL(script, import.meta.url), { workerData, execArgv: [] });
+    worker.once('message', resolve);
+    worker.once('error', reject);
+    worker.once('exit', code => {
+      if (code !== 0) reject(new Error(`${label} exited with status ${code}`));
+    });
+  });
 }

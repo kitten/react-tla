@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { Worker } from 'node:worker_threads';
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +9,7 @@ import { selectLeaves } from './changed.mjs';
 import { release } from '../harness/load-react.mjs';
 import { fixtures } from '../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../tree/l0/update-queue/checks.mjs';
-import { run } from './run.mjs';
+import { run, runWorker } from './run.mjs';
 import { bound, explore, replay, seed, wordKey } from './explore.mjs';
 import { gradeLeaves } from './leaves.mjs';
 import { pinnedFlightFindings } from './flight-wire-findings.mjs';
@@ -70,24 +69,6 @@ export async function gradePair({ mode, hostMode, sources, strict, generate, sch
   return bySource;
 }
 
-function gradePairInWorker(data) {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./pair-worker.mjs', import.meta.url), { workerData: data, execArgv: [] });
-    let settled = false;
-    worker.once('message', (result) => {
-      settled = true;
-      resolve(result);
-    });
-    worker.once('error', (error) => {
-      settled = true;
-      reject(error);
-    });
-    worker.once('exit', (code) => {
-      if (!settled && code !== 0) reject(new Error(`Pair worker exited with status ${code}`));
-    });
-  });
-}
-
 function changedPaths() {
   const cwd = fileURLToPath(root);
   const tracked = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd, encoding: 'utf8' });
@@ -134,7 +115,7 @@ export async function report(args, { fullDefault = false, changed } = {}) {
   const pairs = modes.flatMap((mode) => hosts.map((hostMode) => ({ mode, hostMode })));
   const variants = pairs.flatMap(({ mode, hostMode }) => sources.map((source) => ({ source, mode, hostMode })));
   const leaves = values['per-change'] ? selectLeaves(changed ?? changedPaths()) : null;
-  const graded = await pool(pairs, 4, (pair) => gradePairInWorker({
+  const graded = await pool(pairs, 4, (pair) => runWorker('./pair-worker.mjs', 'Pair worker', {
     ...pair,
     sources,
     strict: values.strict,
