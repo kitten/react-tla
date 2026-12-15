@@ -31,7 +31,7 @@ Find an LLP by topic below or [trace its evidence](#proof-evidence).
 - [0012 · Scheduler tasks](../llp/0012-scheduler.explainer.md)
 - [0013 · Root scheduling](../llp/0013-root-schedule.explainer.md)
 - [0014 · Render phase](../llp/0014-render-phase.explainer.md)
-- [0015 · Commit phase](../llp/0015-commit-phase.explainer.md)
+- [0015 · Commit phase](../llp/0015-commit-phase.explainer.md) · [B4 owed-passive replay](../tree/l0/commit-phase/owed-passive.mjs) on the pinned development build with `pnpm exec node tree/l0/commit-phase/owed-passive.mjs`
 - [0016 · Effects](../llp/0016-effects.explainer.md)
 - [0017 · Refs](../llp/0017-refs.explainer.md)
 - [0018 · Context](../llp/0018-context.explainer.md)
