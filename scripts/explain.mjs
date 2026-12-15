@@ -83,7 +83,7 @@ function documentIndex() {
   const reviews = reviewMentions();
   const docs = loadLLPs(root);
   const entries = lines(index);
-  const rules = new Map(), citations = new Map(), recipes = new Map();
+  const rules = new Map(), citations = new Map(), recipes = new Map(), focused = new Map();
   for (const [number, doc] of docs) {
     const file = local(doc.file);
     const text = doc.text.split('\n');
@@ -106,6 +106,8 @@ function documentIndex() {
     }
     for (const [i, line] of text.entries()) {
       const location = file + ':' + (i + 1);
+      const command = /^pnpm exec sh (scripts\/check-[a-z-]+\.sh) "\$report_dir"$/.exec(line);
+      if (command) append(focused, command[1], line + '  ' + location);
       for (const [, id] of line.matchAll(/\bflight\s+(?:--describe\s+)?([a-z][\w-]*)\b/g)) {
         if (line.includes('pnpm')) cite(id, 'recipes', location);
       }
@@ -116,7 +118,7 @@ function documentIndex() {
     }
   }
 
-  return { rules, citations, recipes };
+  return { rules, citations, recipes, focused };
 }
 
 function recordedRuns() {
@@ -134,9 +136,21 @@ function recordedRuns() {
   return evidence;
 }
 
-function manualLaunchers(files) {
+function manualLaunchers(files, focused) {
   const routes = new Map();
-  const manual = files.filter(isManualConfig);
+  const manual = files.filter(isManualConfig).map(local);
+  for (const name of readdirSync(join(root, 'scripts'))) {
+    const file = 'scripts/' + name;
+    if (!focused.has(file)) continue;
+    const shell = read(join(root, file));
+    for (const [, pattern] of shell.matchAll(/^cp "\$root"\/(tree\/[\w/-]+\/manual-configs\/[\w.*-]+\.cfg) /gm)) {
+      const match = new RegExp('^' + pattern.replaceAll('.', '\\.').replaceAll('*', '[^/]*') + '$');
+      for (const cfg of manual) {
+        if (!match.test(cfg)) continue;
+        for (const route of focused.get(file)) append(routes, cfg, route);
+      }
+    }
+  }
   for (const [id, { script }] of flightCases) {
     if (!script.endsWith('.sh')) continue;
     const shell = read(join(root, 'scripts', script));
@@ -145,7 +159,7 @@ function manualLaunchers(files) {
     for (const cfg of manual) {
       if (staged.includes('manual-configs/' + basename(cfg)) ||
           (shell.includes('flight_stage_profiles ') && basename(cfg) === model + '.zero.cfg')) {
-        append(routes, local(cfg), 'pnpm flight --describe ' + id);
+        append(routes, cfg, 'pnpm flight --describe ' + id);
       }
     }
   }
@@ -153,10 +167,10 @@ function manualLaunchers(files) {
 }
 
 export async function proofLookup() {
-  const { rules, citations, recipes } = documentIndex();
+  const { rules, citations, recipes, focused } = documentIndex();
   const files = filesUnder(join(root, 'tree'));
   const mutants = await mutantLocations(files);
-  const launchers = manualLaunchers(files);
+  const launchers = manualLaunchers(files, focused);
   const evidence = recordedRuns();
   const rows = new Map(), reverse = new Map(), related = new Map();
   for (const [i, line] of lines(table).entries()) {

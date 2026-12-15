@@ -111,6 +111,25 @@ test('explain separates bare file and archive citations from commands', async ()
   expect(cited('0149#b14', 'LLP command')).not.toMatch(/check-flight-|publication-block\.sh/);
 });
 
+test('explain follows the focused zero profiles to their own shell recipes', async () => {
+  const lookup = await proofLookup();
+  for (const [key, name, owner] of [
+    ['OrderedSequence#OrdinalPrefix', 'ordered-sequence', '0102'],
+    ['OrderedSequenceAdapter#AdapterGrants', 'ordered-sequence', '0102'],
+    ['ScheduleReductionContract#LocalDiamond', 'schedule-reduction', '0105'],
+  ]) {
+    const result = lookup(key);
+    const routes = result.filter(line => line.startsWith('    Launcher  '));
+    expect(routes).toHaveLength(1);
+    const [, command, location] = routes[0].trim().split('  ');
+    expect(command).toBe(`pnpm exec sh scripts/check-${name}.sh "$report_dir"`);
+    expect(location.startsWith('llp/' + owner + '-')).toBe(true);
+    const [file, line] = location.split(':');
+    expect(read(file).split('\n')[line - 1]).toBe(command);
+    expect(result).not.toContain('    Recipe  see LLP Verification and completion');
+  }
+});
+
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
   expect(run('pin-refresh')).toMatchObject({ status: 0, stdout: expect.stringContaining('llp/0327-'), stderr: '' });
