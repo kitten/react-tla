@@ -378,24 +378,48 @@ test('suite and Flight dispatch preserve child signals and stop at the failed st
     .toStrictEqual({ status: 143, stderr: '', calls: [{ ...call, mode: 'production', argv }] });
 });
 
+function partialBuild(cwd, target, node) {
+  mkdirSync(join(cwd, 'scripts/build'), { recursive: true });
+  for (const file of ['build.sh', `build/${target}.sh`]) copyFileSync(join(here, file), join(cwd, 'scripts', file));
+  const state = join(cwd, '.react');
+  mkdirSync(join(state, 'source'), { recursive: true });
+  for (const file of ['react.sha', '.react/built.sha', `.react/${target}.sha`]) writeFileSync(join(cwd, file), 'pin\n');
+  const result = spawnSync('sh', ['-ec', `
+    export RELEASE_CHANNEL=caller
+    git() { case "$1" in rev-parse) echo pin ;; diff) : ;; *) exit 99 ;; esac; }
+    node() { ${node}; }
+    . "$0"
+  `, join(cwd, 'scripts/build.sh'), target], { cwd, encoding: 'utf8' });
+  return { state, result };
+}
+
 test('partial Fabric build invalidates its stamp and releases the lock and backup', () => {
   withScratch('build-failure-', cwd => {
-    mkdirSync(join(cwd, 'scripts/build'), { recursive: true });
-    for (const file of ['build.sh', 'build/fabric.sh']) copyFileSync(join(here, file), join(cwd, 'scripts', file));
-    const state = join(cwd, '.react');
-    mkdirSync(join(state, 'source'), { recursive: true });
-    for (const file of ['react.sha', '.react/built.sha', '.react/fabric.sha']) writeFileSync(join(cwd, file), 'pin\n');
-    const result = spawnSync('sh', ['-ec', `
-      git() { case "$1" in rev-parse) echo pin ;; diff) : ;; *) exit 99 ;; esac; }
-      node() { echo "$*"; test "$2" = react-native-renderer/fabric || return 7; }
-      . "$0"
-    `, join(cwd, 'scripts/build.sh'), 'fabric'], { cwd, encoding: 'utf8' });
+    const { state, result } = partialBuild(cwd, 'fabric',
+      'test "$RELEASE_CHANNEL" = caller; echo "$*"; test "$2" = react-native-renderer/fabric || return 7');
     expect([result.status, result.signal, result.stderr]).toEqual([7, null, '']);
     expect(result.stdout).toBe(
       'scripts/rollup/build.js react-native-renderer/fabric --type=RN_OSS_DEV,RN_OSS_PROD --unsafe-partial\n' +
       'scripts/rollup/build.js react/jsx-runtime,react/jsx-dev-runtime,react/compiler-runtime --type=NODE_DEV,NODE_PROD --unsafe-partial\n');
     expect(readdirSync(state).sort()).toEqual(['built.sha', 'source']);
     expect(read(state, 'built.sha')).toBe('pin\n');
+  });
+});
+
+test('Fizz builds its instrumented host without a stamp, then restores and stamps it', () => {
+  withScratch('build-fizz-', cwd => {
+    const host = 'packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js';
+    const file = join(cwd, '.react/source', host);
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, 'clean');
+    const { state, result } = partialBuild(cwd, 'fizz', `case "$1" in
+      */tree/l4/fizz/instrument.mjs) echo probe > "$2";;
+      *) test ! -e ../fizz.sha; test "$(cat ${host})" = probe; echo "$RELEASE_CHANNEL $*";;
+    esac`);
+    expect([result.status, result.stderr, result.stdout]).toEqual([0, '',
+      'experimental scripts/rollup/build.js react-dom-server.node --type=NODE_DEV,NODE_PROD --unsafe-partial\n']);
+    expect(readFileSync(file, 'utf8')).toBe('clean');
+    expect(read(state, 'fizz.sha')).toBe('pin\n');
   });
 });
 
