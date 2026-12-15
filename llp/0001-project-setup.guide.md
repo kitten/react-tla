@@ -186,7 +186,7 @@ and any outstanding attribution questions with the relevant evidence.
 
 | Material | Where to check provenance |
 | --- | --- |
-| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../docs/llp-index.md), file history and cited sources. Credit [prior work](../docs/support/prior-art.md) separately from dependencies. |
+| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../docs/llp-index.md), file history and cited sources. Credit [prior work](../conformance/source-index.md#prior-art) separately from dependencies. |
 | Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/trace/generate-trace-types.mjs). |
 | React code, excerpts, probes and patches | Check the cited commit in the [source index](../conformance/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../conformance/react-native-source-index.md) for Fabric. |
 | Quotations, tests and fixtures | Follow the [documentation](../conformance/docs-index.md) and [test](../conformance/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |

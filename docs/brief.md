@@ -6,7 +6,7 @@ thread. The message excerpts below omit internal coordination details; the requi
 structured reading, with decision ids in brackets (`decisions.md` beside this
 file lists every decision; there are no open questions, and new ones are
 numbered from the next free number in `docs/decisions.md`). See the
-[coverage tree](../llp/0000-boundaries.explainer.md), [rulings](support/rulings.md) and [pinned React source map](support/react-sources.md).
+[coverage tree](../llp/0000-boundaries.explainer.md), [rulings](support/rulings.md) and [pinned React source map](../conformance/source-index.md#react-sources).
 
 ## Message excerpts
 

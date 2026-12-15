@@ -66,7 +66,7 @@ argument order and state ownership, preserves the destination URL, and
 reuses the result when the form key and signature match. Plain actions
 publish no reusable state. The offline audit reproduced 3,600 distinct Everystate
 0.4.7 states and detected all twelve named controls. The model assumes a
-trusted, resolved callable. The [source evidence](form-progressive-enhancement.md)
+trusted, resolved callable. The [source evidence](../../conformance/docs-index.md#form-progressive-enhancement-evidence)
 includes authored React form tests on other bindings. A Q18-compatible
 pre-hydration submission and destination render would supply the missing
 public Node correspondence.
