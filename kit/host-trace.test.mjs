@@ -1,7 +1,9 @@
+import { spawnSync } from 'node:child_process';
 import { hash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
+import { withScratch } from './host-replay.mjs';
 import * as checker from '../scripts/checker.mjs';
 import * as model from '../scripts/model-check.mjs';
 import { checkScheduleScript } from '../tree/l0/root-schedule/host-trace.mjs';
@@ -107,4 +109,48 @@ test('one-shot hosts preserve exit and diagnostic policies and clean up on failu
   } finally {
     check.mockRestore();
   }
+});
+
+function offlineGrade(change, afterCapture = () => {}) {
+  const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+  const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[2];
+  const input = block.split("<<'JS'\n")[1].split('\nJS\n')[0];
+  const revision = '1'.repeat(40);
+  const identity = [revision, readFileSync('react.sha', 'utf8').trim(), Array(7).fill('2'.repeat(64))];
+  const runs = [
+    [['production', 'mutation', 'selectors', 'batched'], [
+      [0, { kind: 'frame', selected: [0, 0] }], [1, { kind: 'write', value: 1 }],
+    ]],
+    [['production', 'mutation', 'router', 'obsolete-first'], []],
+    [['production', 'mutation', 'router', 'latest-first'], []],
+  ];
+  change(runs);
+  const digest = hash('sha256', JSON.stringify([identity, runs]));
+  return withScratch('react-tla-libraries-', dir => {
+    const recording = join(dir, 'recording');
+    const receipt = join(dir, 'receipt');
+    writeFileSync(receipt, JSON.stringify([identity, digest]));
+    afterCapture(runs);
+    writeFileSync(recording, JSON.stringify([identity, runs]));
+    const result = spawnSync(process.execPath, ['--input-type=module', '-', revision, recording, receipt],
+      { input, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stdout).not.toContain('complete');
+    return result;
+  });
+}
+
+test('the offline guide accepts a legal prefix without crediting a complete workload', () => {
+  const prefix = offlineGrade(() => {});
+  expect(prefix.stdout).toContain('selectors batched prefix accepted 2');
+  expect(prefix.stderr).toContain('actions and drains');
+  const stale = offlineGrade(runs => runs[0][1].push([2, { kind: 'drained', selected: [0, 0] }]));
+  expect(stale.stderr).toContain('Invariant ReplaySelectors is violated');
+});
+
+test('the offline guide distinguishes changed bytes, requested choices and event order', () => {
+  const reorder = runs => runs[0][1].reverse();
+  expect(offlineGrade(() => {}, reorder).stderr).toContain('recording changed');
+  expect(offlineGrade(reorder).stderr).toContain('observation order');
+  expect(offlineGrade(runs => runs.reverse()).stderr).toContain('requested runs');
 });
