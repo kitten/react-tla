@@ -597,3 +597,184 @@ This is a caller-owned partial run. It gives no credit for an unclaimed
 check and cannot supply a `SKIP` or an allowance to the repository gate.
 The [release gesture prerequisite](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
 and full strict coverage still apply there.
+
+## Recheck library observations offline
+
+A [selector write](0329-library-selector-store.explainer.md#b4-apply-every-captured-input-and-frame-in-order) can be
+the last event in a legal prefix. A [navigation](0330-library-cache-router.explainer.md#b6-replay-the-captured-navigation-and-cache-schedule)
+can be too. Neither tells you that the recorder finished. Here the caller
+checks the observations against the existing trace models, then checks
+that the requested workload ran to its last drain.
+
+Start in a clean checkout of your chosen [proof revision](../README.md#pin-the-proofs)
+with [React built](0001-project-setup.guide.md#build-react). This example
+records the selector batches and both router settlement orders. Keep the
+receipt in trusted storage separate from the recording. The receipt binds
+your proof revision, React pin and build bytes to the exact ordered file.
+It assumes a trusted capture process and an unchanged build during capture.
+An untrusted party supplying both files could replace them together.
+
+```sh
+revision=$(git rev-parse HEAD)
+recording=$(mktemp)
+receipt=$(mktemp)
+pnpm exec node --input-type=module - "$revision" "$recording" "$receipt" <<'JS'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { hash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { replayJsonSync } from './kit/host-replay.mjs'
+
+const [revision, recording, receipt] = process.argv.slice(2)
+const mode = 'production', host = 'mutation'
+const pin = readFileSync('react.sha', 'utf8')
+assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), revision)
+assert.equal(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), '')
+assert.ok(!process.env.RTLA_MUTATED_BUNDLE, 'unexpected reconciler override')
+function build() {
+  assert.equal(readFileSync('.react/built.sha', 'utf8'), pin, 'stale stamp')
+  assert.equal(execFileSync('git', ['-C', '.react/source', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), pin.trim())
+  const files = ['react/index', 'scheduler/unstable_mock', 'react-reconciler/constants',
+    'react/cjs/react.' + mode, 'scheduler/cjs/scheduler-unstable_mock.' + mode,
+    'react-reconciler/cjs/react-reconciler-constants.' + mode,
+    'react-reconciler/cjs/react-reconciler.' + mode]
+  return files.map(file => hash('sha256', readFileSync('.react/source/build/node_modules/' + file + '.js')))
+}
+
+const identity = [revision, pin.trim(), build()]
+const runs = []
+for (const [pattern, order] of [
+  ['selectors', 'batched'], ['router', 'obsolete-first'], ['router', 'latest-first']
+]) {
+  const args = [mode, host, pattern, order]
+  const rows = replayJsonSync('tree/l5/library-contracts/replay.mjs', args)
+  runs.push([args, rows.map((row, i) => [i, row])])
+}
+assert.deepEqual(build(), identity[2], 'build changed during capture')
+const bytes = JSON.stringify([identity, runs])
+writeFileSync(recording, bytes)
+writeFileSync(receipt, JSON.stringify([identity, hash('sha256', bytes)]))
+JS
+```
+
+Grade from an installed source archive of the same exact `revision`.
+Pass the two paths above in the same shell or restore them from your
+own storage. Set `revision` from your project pin, independently of the
+recording. Use the default native checker. This step needs no Git, React
+artifacts or running adapter.
+
+```sh
+pnpm exec node --input-type=module - "$revision" "$recording" "$receipt" <<'JS'
+import assert from 'node:assert/strict'
+import { hash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { completedModelCheck, tlaTraceValue, withScratch } from './kit/host-replay.mjs'
+import { checkModule } from './scripts/checker.mjs'
+import { moduleIndex, moduleLibraries } from './scripts/specs.mjs'
+import { library, tree } from './tree/l5/library-contracts/public-contracts.mjs'
+
+const [revision, recording, receipt] = process.argv.slice(2)
+const [expected, digest] = JSON.parse(readFileSync(receipt))
+const bytes = readFileSync(recording)
+assert.equal(hash('sha256', bytes), digest, 'recording changed')
+const transcript = JSON.parse(bytes)
+assert.ok(Array.isArray(transcript) && transcript.length === 2)
+const [identity, runs] = transcript
+assert.ok(Array.isArray(identity) && identity.length === 3 && Array.isArray(identity[2]))
+assert.deepEqual(identity, expected, 'capture identity')
+assert.match(revision, /^[0-9a-f]{40}$/)
+assert.equal(identity[0], revision, 'proof revision')
+assert.equal(identity[1], readFileSync('react.sha', 'utf8').trim(), 'React pin')
+assert.equal(identity[2].length, 7)
+for (const sha of identity[2]) assert.match(sha, /^[0-9a-f]{64}$/)
+
+const mode = 'production', host = 'mutation'
+assert.ok(runs.every(run => Array.isArray(run) && run.length === 2))
+assert.deepEqual(runs.map(([args]) => args), [
+  [mode, host, 'selectors', 'batched'],
+  [mode, host, 'router', 'obsolete-first'],
+  [mode, host, 'router', 'latest-first']
+], 'requested runs')
+
+function fields(row, ...names) {
+  assert.deepEqual(Object.keys(row).sort(), names.sort(), 'observation fields')
+}
+function decode(event, i, selectors) {
+  assert.ok(Array.isArray(event) && event.length === 2, 'numbered observation')
+  const [index, row] = event
+  assert.equal(index, i, 'observation order')
+  const { kind, screen, selected } = row
+  if (selectors && kind === 'write') {
+    fields(row, 'kind', 'value')
+    assert.ok(Number.isSafeInteger(row.value))
+  } else if (selectors) {
+    assert.ok(['frame', 'drained'].includes(kind))
+    fields(row, 'kind', 'selected')
+    assert.ok(Array.isArray(selected) && selected.length === 2 && selected.every(Number.isSafeInteger))
+  } else if (kind === 'navigate' || kind === 'settle') {
+    fields(row, 'kind', 'route')
+    assert.ok([2, 3].includes(row.route))
+  } else {
+    assert.ok(['frame', 'peek', 'drained'].includes(kind))
+    fields(row, 'kind', 'screen')
+    fields(screen, 'view', 'route', 'value', 'pending')
+    assert.ok(['fallback', 'content'].includes(screen.view) && typeof screen.pending === 'boolean')
+    assert.ok(Number.isSafeInteger(screen.route) && Number.isSafeInteger(screen.value))
+  }
+  return row
+}
+
+const modules = moduleIndex(tree)
+function replay(model, rows) {
+  withScratch('react-tla-libraries-', dir => {
+    const file = join(dir, 'LibraryReplay.tla')
+    const cfg = join(library, model + '.trace.cfg')
+    writeFileSync(file, ['---- MODULE LibraryReplay ----', 'EXTENDS ' + model,
+      'Witness == ' + tlaTraceValue(rows), '====', ''].join('\n'))
+    const result = checkModule(file, cfg, dir, 1, moduleLibraries(tree, modules, file))
+    assert.ok(completedModelCheck(result), result.output)
+    const count = result.output.match(/(\d+) distinct states found, 0 states left on queue\./)
+    assert.equal(Number(count?.[1]), rows.length + 1, 'incomplete checker output')
+  })
+}
+
+for (const [args, events] of runs) {
+  const selectors = args[2] === 'selectors'
+  const model = selectors ? 'SelectorStoreTrace' : 'CacheRouterTrace'
+  const rows = events.map((event, i) => decode(event, i, selectors))
+  assert.ok(rows.length >= 2, 'missing mount or first action')
+  replay(model, rows.slice(0, 2))
+  console.log(...args, 'prefix accepted', 2)
+  replay(model, rows)
+
+  const settle = args[3] === 'latest-first' ? [3, 2] : [2, 3]
+  const navigate = route => [['navigate', route], 'peek', 'drained']
+  const workload = selectors
+    ? [[1], [3], [2, 0], [0], [3, 2]].flatMap(batch => [...batch, 'drained'])
+    : [...navigate(2), ...navigate(3), ...settle.flatMap(r => [['settle', r], 'drained']), ...navigate(2)]
+  const observed = rows.filter(e => e.kind !== 'frame').map(e =>
+    e.kind === 'write' ? e.value : 'route' in e ? [e.kind, e.route] : e.kind)
+  assert.deepEqual(observed, workload, 'actions and drains')
+  assert.equal(rows[0].kind, 'frame', 'mount')
+  for (const [i, row] of rows.entries()) {
+    if (row.kind === 'navigate') assert.equal(rows[i + 1]?.kind, 'peek', 'immediate peek')
+  }
+  assert.equal(rows.at(-1).kind, 'drained', 'last drain')
+  console.log(...args, 'complete', rows.length)
+}
+JS
+```
+
+On the recorded pin expect 17 observations for the selectors and 18
+for each router order. The checker visits the initial state and one
+state per observation. The first call checks a two-event prefix.
+The second call checks the entire word.
+Frames can vary between actions. The receipt protects even identical
+repeated publications, while the workload check requires every batch,
+peek, settlement and drain in order.
+
+Only a successful exit grades all three runs. A legal prefix, an end
+marker supplied by the producer or a digest computed from the received
+file alone cannot establish completion. Credit covers these observations
+and choices only, with the [trace limit](../docs/support/rulings.md#r-129).

@@ -100,6 +100,9 @@ step replies with separately captured observations.
 [Try a local adapter](llp/0002-using-llp-in-react-tla.guide.md#try-a-local-adapter)
 to run the same checks from a separate process and compare requested
 checks with declared and observed coverage.
+[Recheck library observations offline](llp/0002-using-llp-in-react-tla.guide.md#recheck-library-observations-offline)
+to grade saved selector and router runs without restarting React. The
+example checks a legal prefix and the complete workload separately.
 
 The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,
 Corepack and Java. It fetches React if the commit is missing.
