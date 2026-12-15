@@ -140,7 +140,7 @@ TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerObserves
 - DERIVED B4 from LLP 0040 and LLP 0060.
 - TESTED B5, ``Test packages/react-dom/src/__tests__/ReactCompositeComponent-test.js "should warn about `setState` in render"`` and `Test packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js "does not call callbacks that are scheduled by another callback until a later commit"`.
 - DERIVED B7 from the imported actions and fixed caller.
-- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
+- The [pinned reading](0311-class-update-queue.explainer.md#class-replay-profiles) records the implementation and test paths.
 
 ## Invariants
 

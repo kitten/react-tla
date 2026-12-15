@@ -412,7 +412,7 @@ Find an LLP by topic below or [trace its evidence](#proof-evidence).
 
 ### DevTools and library contracts
 
-See the [public contract inventory](docs/support/plan-16-library-contracts-scope.md)
+See the [public contract inventory](llp/0329-library-selector-store.explainer.md#public-contract-inventory)
 for the caller assumptions and library examples.
 
 - [0328 · DevTools hook registration and root notifications](llp/0328-devtools-hook.explainer.md)

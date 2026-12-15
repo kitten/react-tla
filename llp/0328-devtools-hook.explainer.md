@@ -78,7 +78,7 @@ TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
   checks reference identity and forwarding of the received priority.
   The model keeps payload tokens and omits priority and the capture bit.
 - DERIVED B4 from the reusable receive action.
-- OBSERVED B5 from the [pinned replay projection](../docs/support/plan-15-devtools-scope.md).
+- OBSERVED B5 from the [pinned replay projection](0328-devtools-hook.explainer.md#hook-projection).
   The runner reads the hook with `git show` at the revision in
   [react.sha](../react.sha) and uses the matching reconciler build.
   The two revisions compared in the scope note have identical Git blobs
@@ -242,3 +242,14 @@ onPostCommitRootDevTools at the end of the passive flush
 (ReactFiberWorkLoop.js:4874). Both roots retain the corrected replay
 expectation. The hook transition still accepts the callback schedule as
 input.
+
+## Hook projection
+
+The nine deferred DevTools workspaces remain separate from the
+[package inventory](../tree/l5/api-coverage/react-package-coverage.md).
+Run `pnpm check devtools` outside the strict gate. With the pinned shared
+hook and recording backend, compare install-once, descriptor, capabilities,
+per-renderer attachment and membership, sticky unsupported state and
+the recipients and payloads of all three dispatches. Attachment success
+is supplied. This grants no backend tree, profiler, console, general
+listener, bridge, Flight integration or frontend coverage.

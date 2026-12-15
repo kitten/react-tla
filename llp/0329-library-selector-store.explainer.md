@@ -338,3 +338,39 @@ Every captured frame now applies the same read guard when a request is
 owed. An identical frame without an owed request must still match the
 selected pair. The altered word inserts the stale frame between the
 same pinned write and publication and is rejected by ReplaySelectors.
+
+## Public contract inventory
+
+Use the [API](../tree/l5/api-coverage/react-api-coverage.md),
+[renderer](../tree/l5/api-coverage/renderer-api-coverage.md) and
+[package](../tree/l5/api-coverage/react-package-coverage.md) maps to
+separate composition inputs from public observations. [CacheRouter](0330-library-cache-router.explainer.md)
+and SelectorStore consume only the checked subset.
+
+| Interface | Assumptions and exposed observations | LLP reference |
+| --- | --- | --- |
+| ExternalStoreContract | Cached, readable snapshot equivalence tokens in the selected client profile. Read equality, substitution of subscriptions, request decisions on changed notification or refresh, sampled review and retry. | 0019 B1–B5 |
+| ExternalStoresContract | This composition admits nonempty publications of coherent readings of the same store under the mounted, stable-reader profile. Its ordinal is local to observations. | 0043 B5 |
+| SuspenseContract | One boundary with supplied readiness and stable identity. Waiting preserves the view, fallback retains identity, and a content reveal requires readiness. | 0020 B1, B2, B5 |
+| TransitionsContract | Caller supplies started/unfinished request classes and explicit transition scope. Observes pending, deferred and optimistic values and Action ordering, views and failure. It places no deadline on publication. | 0021 B1–B6 |
+| SuspenseTransitionsContract | One stable boundary, caller-supplied class and completion evidence. Retains revealed content for protected work, exposes a complete frame and keeps its identity. | 0044 B5 |
+| UpdateQueueContract | Authored updater semantics and complete calculation/submission evidence (Q31), distinct publication classes where required. Publishes an ordered fold over the admitted requests and exposes its quiescent value. | 0010 |
+| ChildrenContract, ChildReconcileContract, ContextContract, ContextPropagationContract | Child traversal and identity, or provider/read observations subject to the configured tree and caller-supplied inputs. The coverage map distinguishes public observations from the lower-level tree and propagation state. | 0025, 0018, 0045, 0315, 0325 and API map |
+| EffectsContract, RefsContract, EffectsRefsContract, StrictModeContract, ActivityContract, ErrorBoundariesContract | Effect/attachment publication, development replay, hidden or error observations under the topology and phase premises of the paired profiles. Several interfaces include composition-side timing or ownership. | API map entries for effects, refs, StrictMode, Activity, class error boundaries |
+| HydrationContract, FizzStreamContract, FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract | Host/input, transport and consumer observations under their framed-stream, delivery and supported-value premises. | Renderer map, 0076, 0080, 0090–0094 and Flight coverage matrix |
+| Renderer host and event contracts, Fabric contracts | Renderer-owned protocol, host publication and event handoff, rather than assumptions on ordinary hook callers. | Renderer map and package map, including LLPs 0070, 0072, 0073 and the Fabric and DOM events branches |
+
+Neither contract promises a deadline, publication per notification,
+cache key correctness, cancellation of requests, or freshness of an
+old screen between writes and publication. The models expose explicit
+drain and publication actions. The zero-budget callers test availability
+of their library operations without introducing a liveness premise.
+
+The model boundary is checked transitively. Only the named public
+interfaces above used by these patterns, standard TLA+ modules and the
+library's own modules appear in the allowed import graph. A lexical
+check guards common implementation identifiers in library definitions.
+The import check verifies explicit contract paths as well as names.
+Pinned replays record the public view and library inputs through the
+existing test renderer harness. They take no React-internal fields as
+library inputs.

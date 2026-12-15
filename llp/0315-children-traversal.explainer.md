@@ -125,3 +125,11 @@ a dropped nested path segment. This ruling credits the recorded
 identity-map profiles. Arbitrary child trees, callback-supplied
 replacements, lazy and iterable resolution, and string key escaping
 are outside these profiles.
+
+## Core API evidence
+
+The [original source reading](../conformance/react-api-source-index.md#core-api-reading)
+precedes LLPs 0315–0325. Their [ledger](../conformance/plan-14a-bound-evidence.ndjson)
+records 33 primary, alternate and caller searches. The strict gate
+includes 68 core rows across source and release. R-134 through R-146
+limit credit for legacy entries, source forks and renderer wrappers.

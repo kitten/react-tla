@@ -117,7 +117,7 @@ matching record. A newer run can have the same configuration name.
 ## Plan a serial run
 
 This is a local automation plan. There is no tracked CI workflow.
-The publishing run mentioned in the [checker evaluation](../docs/support/runner-evaluation-everystate.md)
+The publishing run mentioned in the [checker evaluation](0004-conformance-and-verification.explainer.md#checker-comparison)
 describes an upstream tool. The [workspace limits](#workspace) apply here.
 
 1. In a clean extraction, install from the frozen lockfile. Use the offline

@@ -99,7 +99,7 @@ mutants `write-live-value-before-prepare` and
 `reset-publishes-old-snapshot` violate them respectively. See LLP 0071
 for concrete conformance, including the cleanup and superseded attempt.
 LLPs 0071–0073 give the exact explorer settings and direct caller words.
-The [bound audit](../docs/support/plan-12-bound-audit.md) records their
+The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) records their
 profile evidence under R-127 and the separate finite replay evidence
 under R-129.
 

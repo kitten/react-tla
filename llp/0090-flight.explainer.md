@@ -264,7 +264,7 @@ exact and keep their original governing decisions.
 ## Plan 12 review of earlier rulings
 
 The baseline is `59ea39d2059772037b3c490b3513999f51d6443e`. The
-[bound audit](../docs/support/plan-12-bound-audit.md) describes the new search evidence.
+[bound audit](0004-conformance-and-verification.explainer.md#bound-audit) describes the new search evidence.
 The [original rulings](0090-flight.explainer.md#r-103) retain their evidence and limits.
 A model run checks the declared profile. Runtime correspondence requires
 the designated author, delivery path and complete observation.

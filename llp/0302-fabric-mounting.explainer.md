@@ -105,7 +105,7 @@ In the historical checkout, install the lockfile, run `pnpm build:react`
 and then `sh scripts/build-fabric.sh`. In the current checkout the Fabric
 target is `pnpm build fabric`. In a disposable React Native checkout under
 `TMPDIR` at `react-native.sha`, prepare the native Fantom tester and
-JavaScript dependencies following the [Fantom build notes](../docs/support/fabric-replay.md).
+JavaScript dependencies following the [Fantom build notes](0302-fabric-mounting.explainer.md#fabric-replay).
 If the Hermes compiler placeholder needs resolution, install the
 historical version with
 `corepack yarn workspace react-native add hermes-compiler@260318099.0.9 --exact`.
@@ -163,3 +163,36 @@ ordered children, their reversal and an empty root. Coalesced or
 out-of-order offers are model coverage. No cutoff covers larger or
 nested trees, independent surfaces, revision-branch overrides or
 observations between individual platform mutations.
+
+## Fabric replay
+
+Separate completeRoot offers, pulled transactions and ordered host
+application. A competing native commit can coalesce offers. A clone
+may patch retained holder keys even when it never commits. Check
+holder, candidate and published observations separately. Run both event
+priority policies, allowing the native target or payload to disappear.
+
+Build React at `react.sha` using the existing React build setup and run
+`pnpm build fabric`. In a disposable React Native checkout
+under the temporary directory, use the pin in `react-native.sha`, install
+the upstream source dependencies, and build Fantom's OSS tester with
+`corepack yarn workspace @react-native/fantom build`. Use an available
+Android SDK CMake version if the default SDK installation is read-only.
+The local run used CMake 3.22.1 and the Hermes runtime built from the
+sources selected by the native pin. Bootstrapping the upstream checkout
+required resolving its placeholder Hermes compiler version to
+`260318099.0.9`. The replay uses a JavaScript bundle and does not run the
+Hermes bytecode compiler.
+
+Run `pnpm exec node scripts/run-fabric-fantom.mjs <rn-source> .react/source`.
+The runner selects React from its pin for the temporary bundle, probes
+the Fabric publication and ordinary update request seams, and uses
+Metro's direct build so the disposable checkout needs no live watcher
+notification. It restores the checkout files when it exits. It replays
+the observed mounted child sets, imperative prop observations and
+event update lanes and coalesced deliveries with Everystate, with a negative control for each
+trace. Fantom runs both event policies with development and production
+JavaScript over the same native tester. The traces are generated per run.
+
+The finite scopes, counts, runtime observations and open extensions are
+recorded in [R-111–R-114](0302-fabric-mounting.explainer.md#r-111).

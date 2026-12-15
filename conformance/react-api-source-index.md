@@ -1,6 +1,6 @@
 # React API source index
 
-The [Plan 14a source reading](../docs/support/plan-14a-core-api.md) records the earlier
+The [Plan 14a source reading](../llp/0315-children-traversal.explainer.md#core-api-evidence) records the earlier
 pinned core and renderer API baseline.
 
 Pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
@@ -33,3 +33,23 @@ Run `pnpm run check api-coverage` after building the pinned React
 client and server bundles with `pnpm build react` and `pnpm flight build`. The command compares the source object
 named by `react.sha`, the built package under both conditions, and
 the checked map. The strict gate runs this check before conformance.
+
+## Core API reading
+
+Baseline: react-tla `5c11a6012fcf315f133db41a51b08f261598e2cb`.
+React source: `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+| Surface | Implementation under packages/ |
+| --- | --- |
+| Children | `react/src/ReactChildren.js:155–472`, `react/src/__tests__/ReactChildren-test.js` |
+| Fragment | `react-reconciler/src/ReactChildFiber.js:655,1851`, `react-reconciler/src/__tests__/ReactTopLevelFragment-test.js:37,69,138` |
+| memo | `react/src/ReactMemo.js`, `react-reconciler/src/ReactFiberBeginWork.js:470–595` |
+| useCallback and useMemo | `react-reconciler/src/ReactFiberHooks.js:450,2918–2988` |
+| useEffectEvent | `react-reconciler/src/ReactFiberHooks.js:2716`, `react-reconciler/src/__tests__/useEffectEvent-test.js:243,887,925` |
+| useId | `react-reconciler/src/ReactFiberHooks.js:3511–3550`, `react-dom/src/__tests__/ReactDOMUseId-test.js` |
+| act | `react/src/ReactAct.js:29,269`, `react-reconciler/src/__tests__/ReactActWarnings-test.js` |
+| Profiler | `react-reconciler/src/ReactFiberCommitEffects.js:933–1025`, `react/src/__tests__/ReactProfilerComponent-test.internal.js` |
+| ViewTransition and gestures | `react/src/ReactTransitionType.js:19`, `react/src/ReactStartTransition.js:120`, `react-reconciler/src/ReactFiberBeginWork.js:3443`, `react-reconciler/src/ReactFiberGestureScheduler.js:45–251`, `react-dom/src/__tests__/ReactDOMViewTransition-test.js` |
+| Compiler runtime | `react/src/ReactCompilerRuntime.js`, `react-reconciler/src/ReactFiberHooks.js:1169` |
+| Legacy roots | `react-dom/src/client/ReactDOMRootFB.js:140–185`, `shared/ReactFeatureFlags.js:61` |
+| Renderer exports | `react-dom/index.js`, `react-dom/client.js`, `react-dom/server*.js`, `react-dom/package.json`, `react-reconciler/index.js`, `react-reconciler/npm/index.js` |
