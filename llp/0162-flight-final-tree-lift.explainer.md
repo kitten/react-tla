@@ -17,7 +17,7 @@ for renderers that do not retain delivery history
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
 rule (B1–B4) and one concrete witness, the R-088 primary tree (B5).
 Item 5 of the plan for benign checks in the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md) asks
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix) asks
 to lift each covered row to the final tree.
 
 This LLP describes the proposed lift using production source at React
@@ -14104,7 +14104,7 @@ lifts frozen.
    leaves the full source transfer to the refreshed pin open.
 3. **Historical evidence.** The R-088 source and live pair in LLP
    0111 B5 refer to the
-   [Q54 archive](../docs/support/flight-wire-round-3.md#q54-replay).
+   [Q54 archive](0093-flight-wire.explainer.md#q54-replay).
    A recovered copy verified all 146 entries of the sealed manifest
    with digest
    `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.

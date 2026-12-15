@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-The ancillary-role row of the [wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The ancillary-role row of the [wire coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 needs a joint writer and completion account. This family puts active
 in-band metadata, a captured ledger and real argument and model references
 in one successful author. It uses the capture graph of LLP 0112 B9–B10

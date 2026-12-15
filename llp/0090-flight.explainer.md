@@ -64,14 +64,14 @@ slice and the remaining general obligation. This overview rule is prose-only.
 
 ## R-103
 
-Q70 disposition (Phil, 2026-12-12): R-103–R-107 are accepted for
+Q70 disposition: R-103–R-107 are accepted for
 landing at their recorded scopes and will be revisited in Plans 12
 and 14. This includes the blocked runtime verification for Row 70
 under R-104. R-108–R-110 are accepted as final Q69 bounds.
 [R-153](#r-153) records the Plan 14b disposition and remaining
 correspondence items.
 
-Plan 9 round 3 coordinator, Q69. RESERVATION AND LIFECYCLE BOUNDS.
+Plan 9 round 3, Q69. RESERVATION AND LIFECYCLE BOUNDS.
 Credit the exact checks below. The named obstructions leave all
 five producer rows open. There is no cutoff or Q62 pass.
 
@@ -85,7 +85,7 @@ five producer rows open. There is no cutoff or Q62 pass.
 
 ## R-104
 
-Plan 9 round 3 coordinator, Q69. STREAM DRAIN AND TERMINAL BOUNDS.
+Plan 9 round 3, Q69. STREAM DRAIN AND TERMINAL BOUNDS.
 Credit these exact checked scopes. The named obstructions leave
 all four producer rows open.
 
@@ -98,7 +98,7 @@ all four producer rows open.
 
 ## R-105
 
-Plan 9 round 3 coordinator, Q63 and Q69. ASYNC SEQUENCE AND REJECTING
+Plan 9 round 3, Q63 and Q69. ASYNC SEQUENCE AND REJECTING
 ITERATOR BOUNDS. Credit the scopes below. Their named obstructions
 leave both producer rows and all four Ordinary Rejecting X cells open.
 Q64 and Q65 retain their exact programs, full outcome vectors, and FAILs.
@@ -115,7 +115,7 @@ There is no cutoff, new renderer read syntax, or Q62 pass.
 
 ## R-107
 
-Plan 9 round 4 coordinator, Q18 and Q69. ORDINARY REPLIES, ACTION
+Plan 9 round 4, Q18 and Q69. ORDINARY REPLIES, ACTION
 INVOCATION AND FORM STATE. Credit the following finite scopes.
 
 - [LLP 0294](0294-flight-ordinary-reply.explainer.md) covers four
@@ -236,7 +236,7 @@ Q62 remains unmet.
 
 ## R-153
 
-Plan 14b coordinator. Final Q69 disposition of the finite profiles in
+Plan 14b. Final Q69 disposition of the finite profiles in
 R-103–R-107. The [Flight recheck](0090-flight.explainer.md#plan-14b-review-of-flight-checked-bounds) names each
 landed profile, its premise and the separate correspondence left for end
 review. No claimed cutoff extends those profiles. R-104 Row 70 stays open
@@ -247,7 +247,7 @@ no landed Row 70 credit. Existing enrolled failures retain their rulings.
 
 ## R-156
 
-Plan 14c coordinator. Q64, Q65, R-093 and R-096 remain enrolled
+Plan 14c. Q64, Q65, R-093 and R-096 remain enrolled
 for the same production main observations at the refreshed React SHA
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 The public Node Flight replays in `scripts/flight/pin-refresh.mjs`
@@ -714,3 +714,125 @@ have no additional checked credit here.
 The new R-110 probe does not enlarge the checked word alphabet or cut domain.
 It tests a specific interleaving in the primary profile. The full
 `INV-WIRE` arrival-order requirement remains unmet.
+
+## Wire schedule obligations
+
+[Q70](0003-sources-and-rulings.explainer.md#q70-plan-9-landing) authorized the landing at the
+audited checked bounds. General all-orders coverage under Q62 remains open,
+as stated in [LLP 0090](0090-flight.explainer.md).
+There is no qualified pass. Q61 and [R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088) are unchanged.
+
+### Quantified coverage
+
+Fix any in-scope authored input and outcomes, and fix the Q18 binding and
+mode. Let S be its protocol-legal schedules. A schedule includes the
+producer's legal publication choices, delivery of each generated channel
+word in order, and legal demand and service steps. Slicing a word does not
+permute its bytes. Different publication orders can give different words.
+A logical row replay is not evidence that a producer can emit its order.
+Use only the partial orders and interleavings justified for the particular
+interface. In particular, legality does not mean that all permutations of
+distinct IDs are legal. It is also not defined by whether a run succeeds
+or fits the proposed source correspondence below.
+
+The convergence obligation is for every pair in S with completed decoded
+observations, including pairs with different generated words. It compares
+the whole designated observation, including observed identity relations
+and terminal observations, not times of publication. Under Q63 it includes
+all serviced consumer `next()` outcomes, including beyond each reader’s
+first rejection and on late calls into retained slots. The [audited
+rejecting X pair](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable)
+fails this requirement. This is separate from
+proving completion when owed service is provided and from comparing to the
+authored input under the existing round-trip projections.
+
+To compare two schedules, establish that both refine the same
+certificate instance. The full schedule set S can include other pairs. To extend to all of S, establish the producer correspondence and
+refinement for every member of S, or cover remaining pairs by other proofs
+or a justified finite reduction. Results for two fragments with different
+certificates do not establish agreement on their union.
+
+### Q60 reduction test
+
+A finite check of a slice represents all sizes only if it preserves the
+violation in question. For convergence, every violating legal completing
+pair must map to a pair checked at the bound with the same shared input
+constraints, legality, completion and an observable difference. For a
+progress claim the reduction must separately preserve a fair failure to
+complete. A finite alphabet or a check that removes an explorer budget is
+not such an argument.
+
+The abstract certified prefix step motivates this candidate local reduction. Given the inductive invariant, stutter and grants leave
+the prefix intact, regardless of the grant batch size. At a proposed
+publish, first ask whether a next ordinal exists. If not, no append is
+permitted. If it exists but is not ready, no append is permitted either.
+Otherwise the appended entry is the fixed next certificate entry. The
+next owner is either an item, which extends the proper prefix, or the
+terminal, which produces the full log. The case analysis illustrates the empty-prefix, item-append and
+terminal-append shapes. Its extension to arbitrary prefix lengths,
+the concrete refinement and drain remains open. The fixed-graph
+normal-form explanation likewise leaves arbitrary graph depth open.
+
+Another possible reduction would connect legal orders by adjacent swaps.
+For the linear extensions of one fixed finite partial order, one can
+move the first event of the target extension leftwards past incomparable
+events, then repeat on the remaining suffix. Predecessors of that target
+event must already be fixed, and a successor could not stand before it
+in a legal extension. This is a candidate connectivity argument for that schedule
+family. A convergence proof by this route still needs every swap to
+preserve both legality and observations in context, including remaining
+service, and a correspondence between compared words. There is no such
+round-wide argument here. For example, treating two occurrences as
+interchangeable merely because their payloads agree forgets their distinct
+owners. Treating all IDs as symmetric does not preserve dependency shape,
+shared identity, or terminal roles. Bounds on cyclic fixture size,
+successor count or demand positions therefore remain regression coverage.
+No stabilization theorem for those dimensions is established.
+
+### Independent byte and sequence obligations
+
+<a id="independent-abstract-obligation-discharged"></a>
+
+A byte observer can be composed with the sequence view at a disjoint
+interface. Fix an independently certified finite byte sequence B and
+expose bytes in order. Require each successful positive read to return
+exactly the next unconsumed slice, of a length allowed by that read,
+and advance a single consumed offset. Zero-length observations do not
+advance the offset. A successful completed drain observes done after
+consuming all of B. Induction on reads motivates a proposed invariant equating the
+concatenated slices with the prefix of B at the consumed offset. That
+invariant would compare the bytes of completed drains, including for
+empty B, while retaining the boundary distinction in R-089. The
+general transfer to concrete drains remains open.
+
+If each joint step projects to certified sequence steps and these byte
+observer steps or to stutters, the product of their prefix invariants
+is the proposed invariant for the joint schedule. Its general scope
+remains open. Require
+joint completion to include both local completion predicates. This
+would establish agreement of the projected pair. The full comparison still needs to account for
+other state or cross-component identities. It does not assume independent
+scheduling. [LLP 0104](0104-flight-byte-object-product.explainer.md)
+instantiates this product for one authored family on a single main
+response. The family argument describes a common certificate even when the
+generated words differ. Response close supplies neither component's
+service, and this is not an independent sideband close theorem.
+
+### Round-wide obligation ledger
+
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix) maps the producer
+and observation roles to their separate delivery, readiness and
+completion arguments. It records the shared ordinary installation,
+retention and service argument and its limits at the framing and
+shared-error abort boundaries. Its
+[iterator family ledger](0093-flight-wire.explainer.md#iterator-family-ledger)
+separates source explanations, model-only theorems, finite checks, counted
+FAILs and open cells for LLP 0126, LLP 0130 and the iterator
+families of LLPs 0136–0154, surplus calls included. It
+neither changes the pair quantifier nor supplies a new Q60 cutoff.
+
+The sequence bridge has SHA256SUMS digest
+`2a9e8e0a17cf8fb73a697d9bc4237bd01cc6f404dd908e7fdc79a3ddbf148b52`.
+The separate Q61 run has recorded digest
+`dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`.
+Its manifest remains unlocated. Neither supplies a round-wide cutoff.

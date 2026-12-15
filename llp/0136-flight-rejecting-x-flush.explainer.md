@@ -238,7 +238,7 @@ EOF dispatch theorem for it. So its dispatch stays open.
 Prose-only. Healthy write results are already within the admitted
 schedules. [LLP 0112 B13](0112-flight-ordinary-end-to-end.explainer.md#b13-the-capture-family-over-full-words-and-node-backpressure)
 and its row in the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 describe the proposed comparison across write outcomes, drain times
 and pipe times of a healthy writable. LLP 0130 B6 states that its accepting
 writable is a certificate premise, not a restriction on schedule

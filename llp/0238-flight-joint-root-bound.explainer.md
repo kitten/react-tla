@@ -8,7 +8,7 @@
 ## Intent and status
 
 Check the **Joint Root 9** profile for the joint main-only production
-root row of the [coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
+root row of the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 This is one authored root with cross-family identity edges, one
 successful native Promise and one returning single-shot iterator. It is
 not a comparison of separate family checks.

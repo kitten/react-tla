@@ -8,7 +8,7 @@
 ## Intent and status
 
 Check the successful fixed-window producer and demanded observation slice
-of the [native byte ReadableStream matrix row](../docs/support/flight-wire-coverage-matrix.md).
+of the [native byte ReadableStream matrix row](0093-flight-wire.explainer.md#wire-coverage-matrix).
 Use [LLP 0257](0257-flight-native-byte-row-bound.explainer.md) for the
 four-profile bound and the remaining row obligations.
 

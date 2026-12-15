@@ -438,6 +438,6 @@ ruled by the round 3 implementer. `ReactFlightServer.js:1878–1881`
 explicitly distinguishes byte streams, which may split or merge chunks,
 from object streams carrying Uint8Arrays. Observe concatenated bytes,
 BYOB support and terminal outcome, not byte-stream enqueue boundaries.
-The [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay) sends one four-byte
+The [Q54 replay](0093-flight-wire.explainer.md#q54-replay) sends one four-byte
 enqueue and receives two BYOB reads without losing or reordering bytes.
 Object-stream item order and boundaries remain observable.

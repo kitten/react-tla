@@ -8,7 +8,7 @@
 ## Intent and status
 
 This is a finite positive slice of the [evaluated server elements, client
-host elements and fixed inputs row](../docs/support/flight-wire-coverage-matrix.md).
+host elements and fixed inputs row](0093-flight-wire.explainer.md#wire-coverage-matrix).
 Unlike the [R-088 producer/observed-role evidence](0112-flight-ordinary-end-to-end.explainer.md#b14-exhaust-the-r-088-producer-and-observed-roles),
 this fixture evaluates server component closures, composes their keys with
 a terminal host key, and emits no pending branch. The pinned client commits
@@ -190,7 +190,7 @@ and one after demand on the already-ended stream.
 
 ## R-099
 
-Plan 9 round 3 coordinator, Q69. EVALUATED HOST AND LAZY CORRESPONDENCE.
+Plan 9 round 3, Q69. EVALUATED HOST AND LAZY CORRESPONDENCE.
 Close the row at the [LLP 0237 synchronous profile](0237-flight-evaluated-host.explainer.md)
 and the [LLP 0248 suspended profiles](0248-flight-evaluated-host-row.explainer.md#rulings).
 The suspended bound fixes one target under section or picture, using

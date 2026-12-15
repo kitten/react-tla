@@ -139,7 +139,7 @@ A failed proof shows only that the proof uses the edited text.
 Prose-only.
 
 The Q60 reduction test of the
-[all-orders support note](../docs/support/flight-wire-all-orders.md)
+[all-orders support note](0090-flight.explainer.md#wire-schedule-obligations)
 needs each violating step to map to a checked violating step. No such
 map was found for this obligation, for these reasons:
 

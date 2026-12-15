@@ -8,7 +8,7 @@
 
 Propose finite credit for the successful portions of the single-shot
 async generator and repeatable async iterable rows in the
-[producer and observed-role matrix](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role).
+[producer and observed-role matrix](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role).
 The original evidence uses React `f732f2ad70f3334c7631b4cf7da413b0471521ea`
 and each cited profile's build, flags, fixtures and service assumptions.
 The scope is the overlap of the existing producer, framing and owed-demand

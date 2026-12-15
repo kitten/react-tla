@@ -434,7 +434,7 @@ archive before the pin refresh (`d5a96215^`) with manifest-matching
 artifacts. The runners stop before capture if the repository pin and
 manifest disagree. Audit the cited React blobs and run static LLP
 reference and pairing checks on the scoped repository archive. The
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 records the remaining producer, decoder, round-trip and renderer work.
 
 <!-- Ruling records -->

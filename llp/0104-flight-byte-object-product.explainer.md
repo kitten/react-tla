@@ -186,7 +186,7 @@ as individual records, or between this object stream and an iterator.
   [LLP 0102](0102-ordered-sequence-composition.explainer.md) and
   [LLP 0103](0103-flight-sequence-bridge.explainer.md) supply the ordinary
   framing, writer and ordered-effect certificates.
-- [Q62 coverage](../docs/support/flight-wire-all-orders.md) supplies the
+- [Q62 coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
   abstract product and reduction criteria.
 
 ## Invariants

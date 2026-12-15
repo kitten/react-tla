@@ -343,7 +343,7 @@ pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) reco
 
 The source audit uses exact committed inputs, scoped blobs from the
 React pin and static LLP reference and pairing checks. See the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 for the remaining producer, decoder and renderer obligations.
 
 

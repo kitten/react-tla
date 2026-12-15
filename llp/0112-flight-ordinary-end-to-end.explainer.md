@@ -1605,7 +1605,7 @@ authored roles and source-level publication correspondence.
 framing and the rank lemma. [LLP 0105](0105-schedule-reduction.explainer.md)
 supplies the schedule reduction. The local native and scalar inverses,
 ordinary demand rules and existing evidence are indexed in the
-[coverage ledger](../docs/support/flight-wire-coverage-matrix.md).
+[coverage ledger](0093-flight-wire.explainer.md#wire-coverage-matrix).
 [LLP 0109](0109-flight-development-resources.explainer.md) and
 [LLP 0111](0111-flight-quiescent-render.explainer.md) state the independent
 environmental and renderer premises.
@@ -1975,7 +1975,7 @@ Node producer executions publish the same authored settlements in opposite
 orders. The completed decoded values and history-free final DOM agree.
 With the same component definitions, initial state, props, context and
 environment, layout effects can instead retain reveal order and display
-`1,2` versus `2,1`. The [archived replay](../docs/support/flight-wire-round-3.md#q54-replay)
+`1,2` versus `2,1`. The [archived replay](0093-flight-wire.explainer.md#q54-replay)
 covers the pin and React 19.3.1, development and production. INV-WIRE still
 requires completed decoded equality across all legal arrival orders. It
 requires equal final rendered trees with fixed render inputs only for

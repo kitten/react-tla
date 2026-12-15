@@ -93,7 +93,7 @@ Repeated demand observes the same root and constructor destinations.
 ## Sources
 
 [LLP 0093 B8](0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
-and the [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay)
+and the [Q54 replay](0093-flight-wire.explainer.md#q54-replay)
 supply the existing production redaction and development projection
 controls. At pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 `ReactFlightServer.js` lines 5039–5109 place lookup and path registration

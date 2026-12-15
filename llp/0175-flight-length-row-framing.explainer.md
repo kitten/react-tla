@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView gives **W for
 framing**. The outlined plain text row uses the same framer. Until this
 LLP, the framing part of these rows had only the threshold model of

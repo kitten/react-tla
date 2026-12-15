@@ -9,7 +9,7 @@
 
 Proposed Q69 disposition for the evaluated server elements/lazy
 components, client host elements and fixed render inputs row in the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 The row remains open. [LLP 0237](0237-flight-evaluated-host.explainer.md)
 checks a fixed synchronous tree. This candidate adds a finite public
 correspondence for the successful suspended picture path. B5–B8 extend

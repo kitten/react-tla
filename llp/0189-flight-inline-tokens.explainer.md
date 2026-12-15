@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Bound the [inline-token matrix row](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
+Bound the [inline-token matrix row](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role)
 for fixed authors and successful normal Node transport. This supplements
 [LLP 0099 B3](0099-flight-wire-value-eof.explainer.md#b3-inline-scalars-and-valid-dates-retain-their-values)
 and the ordinary producer, framing and observation certificates in LLPs

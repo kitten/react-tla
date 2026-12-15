@@ -10,7 +10,7 @@ Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
 remain open under Q67–Q69.
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView has a second
 missing premise: "Prove role and later nonempty input for any
 additional empty placement rather than deriving either from EOF".

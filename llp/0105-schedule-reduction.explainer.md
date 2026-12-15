@@ -88,7 +88,7 @@ orders proves that condition.
 
 ## Sources
 
-- [Q62 coverage](../docs/support/flight-wire-all-orders.md) supplies the
+- [Q62 coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
   all-orders quantifier and Q60 preservation test.
 - [LLP 0100](0100-flight-row-completion.explainer.md) supplies fixed-word
   framing and the acyclic writer boundary.

@@ -8,7 +8,7 @@
 ## Intent and status
 
 Assess the successful paired byte and two-item object stream
-[matrix row](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
+[matrix row](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role)
 at repository snapshot `cda79ba`, using the audit recorded by `7ad0398`
 and the unintegrated candidate `fa03a8e2`. The projection below is
 conditional on isolation at decoder delivery.
@@ -180,13 +180,13 @@ which records the original fixture, commands and bundle digests.
 
 ## R-100
 
-Plan 9 round 3 coordinator. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
+Plan 9 round 3. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
 The conditional isolation bound in
 [LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
 stands. Automatic safety review stopped the delegated runtime check.
 Closure still needs an admitted public delivery path that enforces
 the isolation premise and a completed trace of both actual default
 reader drains under the same designated consumer program. Row 70 is
-open with this obstruction for Phil's end review.
+open with this obstruction for end review.
 
 Compare [Plan 12 Row 70](0090-flight.explainer.md#r-104-row-70) and [Plan 14b Row 70](0090-flight.explainer.md#r-104-row-70-plan-14b) with [R-153](0090-flight.explainer.md#r-153).

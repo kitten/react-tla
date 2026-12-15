@@ -1393,7 +1393,7 @@ index](0003-sources-and-rulings.explainer.md#decisions) records the counted fail
 ## Verification and completion
 
 The B6–B8 audit is at `611ff304f94876e3c34baeb3b531fc3b7190278b`.
-The [coverage record](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable)
+The [coverage record](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable)
 identifies its verified seal and the remaining obligations.
 
 The original audit sealed exact committed inputs and outputs, the scoped pinned source

@@ -291,5 +291,5 @@ failures.
 
 Use the exact committed archive and scoped pinned React blobs for
 the source audit, and scoped static LLP reference and pairing checks.
-See the [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+See the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 for remaining producer, decoder and renderer obligations.

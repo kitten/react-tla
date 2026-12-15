@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Check the ordinary-only slice of [coverage matrix row 74](../docs/support/flight-wire-coverage-matrix.md)
+Check the ordinary-only slice of [coverage matrix row 74](0093-flight-wire.explainer.md#wire-coverage-matrix)
 and the [transport evidence](0093-flight-wire.explainer.md#q69-ordinary-only-incomplete-transport).
 The input starts with a complete root recipe exposing one ordinary
 Promise child. The designated program observes the fulfilled root and

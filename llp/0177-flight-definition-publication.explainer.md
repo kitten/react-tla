@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView gives its first
 missing concrete premise as an inventory of all routes that can name
 or reserve a definition before its install.
