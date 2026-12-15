@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { captureReplay, checkReplayLog } from '../check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -55,28 +55,17 @@ try {
       .replace('\nInit ==', '\nWords == {' + words.map(render).join(',\n') + '}\nInit ==');
     writeFileSync(join(scratch, 'TraceFlightWire.tla'), source);
     writeFileSync(join(report, name + '.tla.txt'), source);
-    const { status, output } = checkModule('TraceFlightWire.tla', 'TraceFlightWire.cfg', scratch);
-    writeFileSync(join(report, name + '.log'), output);
-    if (reject) {
-      assert.notEqual(status, 0, output);
-      assert.match(output, /Invariant Replay is violated/);
-    } else {
-      assert.equal(status, 0, output);
-      assert.match(output, /No error has been found/);
-    }
+    const result = checkModule('TraceFlightWire.tla', 'TraceFlightWire.cfg', scratch);
+    checkReplayLog(report, name, result, reject);
     console.log(`PASS ${name}`);
   }
   for (const target of targets) {
     for (const mode of modes) for (const order of ['forward', 'reverse']) {
       const name = target + '-' + mode + (order === 'forward' ? '' : '-reverse');
-      const run = spawnSync(process.execPath, ['harness/flight-wire.mjs', target, order], {
-        encoding: 'utf8', env: { ...process.env, NODE_ENV: mode }, timeout: 20_000,
-      });
-      writeFileSync(join(report, name + '.json'), run.stdout ?? '');
-      writeFileSync(join(report, name + '.err'), run.stderr ?? '');
-      if (run.error) throw run.error;
-      assert.equal(run.status, 0, run.stderr);
-      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } = JSON.parse(run.stdout);
+      const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } =
+        captureReplay(report, name, ['harness/flight-wire.mjs', target, order], {
+          mode, timeout: 20_000, format: 'json', saveOnError: true,
+        });
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>
         [blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd]),
       [[false, false], [false, true], [true, false], [true, true]].map(([blocked, split]) =>

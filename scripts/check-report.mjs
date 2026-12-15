@@ -7,6 +7,29 @@ import { join } from 'node:path';
 // command. They don't load the suite's engine or module discovery settings.
 export const offlineEverystate = ['pnpm', '--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate'];
 
+export function captureReplay(report, name, args, { mode, timeout, format, saveOnError }) {
+  const run = spawnSync(process.execPath, args, {
+    env: { ...process.env, NODE_ENV: mode }, encoding: 'utf8', timeout,
+  });
+  if (run.error && !saveOnError) throw run.error;
+  writeFileSync(join(report, name + '.' + format), saveOnError ? run.stdout ?? '' : run.stdout);
+  writeFileSync(join(report, name + '.err'), saveOnError ? run.stderr ?? '' : run.stderr);
+  if (run.error) throw run.error;
+  assert.equal(run.status, 0, run.stderr);
+  return format === 'ndjson' ? run.stdout.trim().split('\n').map(line => JSON.parse(line)) : JSON.parse(run.stdout);
+}
+
+export function checkReplayLog(report, name, { status, output }, reject) {
+  writeFileSync(join(report, name + '.log'), output);
+  if (reject) {
+    assert.notEqual(status, 0, output);
+    assert.match(output, /Invariant Replay is violated/);
+  } else {
+    assert.equal(status, 0, output);
+    assert.match(output, /No error has been found/);
+  }
+}
+
 export function checkVersion(bin, options) {
   const result = spawnSync(bin, ['-h'], { encoding: 'utf8', ...options });
   assert.match(result.stdout, /^everystate 0\.4\.7 /);

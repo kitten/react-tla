@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { captureReplay, checkReplayLog } from '../check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -20,16 +20,9 @@ function replay(name, observed, { grey = false, reject = false } = {}) {
     `Observations == ${words(observed)}\nInternal == ${grey ? 'TRUE' : 'FALSE'}\n====`);
   writeFileSync(join(scratch, 'TraceFlightServer.tla'), instance);
   copyFileSync(join(model, 'TraceFlightServer.trace.cfg'), join(scratch, 'TraceFlightServer.cfg'));
-  const { status, output } = checkModule('TraceFlightServer.tla', 'TraceFlightServer.cfg', scratch);
+  const result = checkModule('TraceFlightServer.tla', 'TraceFlightServer.cfg', scratch);
   writeFileSync(join(report, name + '.tla.txt'), instance);
-  writeFileSync(join(report, name + '.log'), output);
-  if (reject) {
-    assert.notEqual(status, 0, output);
-    assert.match(output, /Invariant Replay is violated/);
-  } else {
-    assert.equal(status, 0, output);
-    assert.match(output, /No error has been found/);
-  }
+  checkReplayLog(report, name, result, reject);
   console.log(`PASS ${name} (${observed.length} fixtures)`);
 }
 
@@ -42,14 +35,10 @@ try {
   for (const target of ['release', 'pin']) {
     for (const mode of ['development', 'production']) {
       const name = `${target}-${mode}`;
-      const result = spawnSync(process.execPath, ['--conditions=react-server', 'harness/flight-server.mjs', target], {
-        env: { ...process.env, NODE_ENV: mode }, encoding: 'utf8', timeout: 10_000,
-      });
-      if (result.error) throw result.error;
-      writeFileSync(join(report, name + '.ndjson'), result.stdout);
-      writeFileSync(join(report, name + '.err'), result.stderr);
-      assert.equal(result.status, 0, result.stderr);
-      const cases = result.stdout.trim().split('\n').map(line => JSON.parse(line));
+      const cases =
+        captureReplay(report, name, ['--conditions=react-server', 'harness/flight-server.mjs', target], {
+          mode, timeout: 10_000, format: 'ndjson', saveOnError: false,
+        });
       assert.deepEqual(cases.map(fixture => fixture.name), expectedNames);
       for (const fixture of cases) {
         if (!baseline.has(fixture.name)) baseline.set(fixture.name, fixture.word);

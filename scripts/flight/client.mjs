@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { captureReplay, checkReplayLog } from '../check-report.mjs';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -30,15 +30,8 @@ function replay(name, fixtures, grey = false, reject = false) {
         `Fixture(${seq(initialStages.map(literal))}, ${seq(word.map(encode))})`))}\nGrey == ${grey ? 'TRUE' : 'FALSE'}`);
   writeFileSync(join(scratch, 'TraceFlightClient.tla'), instance);
   writeFileSync(join(report, name + '.tla.txt'), instance);
-  const { status, output } = checkModule('TraceFlightClient.tla', 'TraceFlightClient.cfg', scratch);
-  writeFileSync(join(report, name + '.log'), output);
-  if (reject) {
-    assert.notEqual(status, 0, output);
-    assert.match(output, /Invariant Replay is violated/);
-  } else {
-    assert.equal(status, 0, output);
-    assert.match(output, /No error has been found/);
-  }
+  const result = checkModule('TraceFlightClient.tla', 'TraceFlightClient.cfg', scratch);
+  checkReplayLog(report, name, result, reject);
   console.log(`PASS ${name} (${fixtures.length} fixtures)`);
 }
 
@@ -52,14 +45,10 @@ try {
   for (const target of ['release', 'pin']) {
     for (const mode of ['development', 'production']) {
       const name = `${target}-${mode}`;
-      const run = spawnSync(process.execPath, ['--conditions=react-server', 'harness/flight-client.mjs', target], {
-        env: { ...process.env, NODE_ENV: mode }, encoding: 'utf8', timeout: 10_000,
-      });
-      writeFileSync(join(report, name + '.ndjson'), run.stdout ?? '');
-      writeFileSync(join(report, name + '.err'), run.stderr ?? '');
-      if (run.error) throw run.error;
-      assert.equal(run.status, 0, run.stderr);
-      const fixtures = run.stdout.trim().split('\n').map(line => JSON.parse(line));
+      const fixtures =
+        captureReplay(report, name, ['--conditions=react-server', 'harness/flight-client.mjs', target], {
+          mode, timeout: 10_000, format: 'ndjson', saveOnError: true,
+        });
       assert.deepEqual(fixtures.map(f => f.name), names);
       const words = fixtures.map(f => publicWord(f.word));
       baseline ??= words;
