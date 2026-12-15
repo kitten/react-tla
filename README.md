@@ -117,6 +117,12 @@ Run `pnpm build react` before
 React artifacts. See the [verification sequence](llp/0001-project-setup.guide.md#verify)
 for `pnpm test` and the full strict gate, `pnpm check gate`.
 
+Use that prepared checkout even for a full `pnpm check conformance --source release`
+run. The [noop host](llp/0071-noop-host.explainer.md#verification-and-completion)
+uses the private renderer from the pinned React checkout and its parser
+dependencies. Strict generated queue comparisons also run the pinned build.
+The release adapter examples above can run from the installed source archive.
+
 A successful gate can include allowed `FAIL` rows. Inspect `checks` in
 the JSON output and [follow the evidence](docs/llp-index.md#proof-evidence)
 to the cited ruling or decision.
