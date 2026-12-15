@@ -1,36 +1,59 @@
 import assert from 'node:assert/strict';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { filesUnder, moduleImports, moduleIndex, read } from '../../../scripts/specs.mjs';
 
 export const library = fileURLToPath(new URL('.', import.meta.url));
 export const tree = fileURLToPath(new URL('../../', import.meta.url));
-const contracts = {
-  ExternalStoreContract: ['l0/external-store', ['Request', 'Reads']],
-  SuspenseContract: ['l0/suspense', ['Content', 'ShowContent']],
-  TransitionsContract: ['l0/transitions', ['Pending']],
-  SuspenseTransitionsContract: ['l1/suspense-transitions', ['Allows', 'Frame']],
-};
-const standard = new Set(['Naturals', 'Integers', 'Sequences']);
+export const contracts = Object.freeze({
+  ExternalStoreContract: Object.freeze(['l0/external-store', Object.freeze(['Request', 'Reads'])]),
+  SuspenseContract: Object.freeze(['l0/suspense', Object.freeze(['Content', 'ShowContent'])]),
+  TransitionsContract: Object.freeze(['l0/transitions', Object.freeze(['Pending'])]),
+  SuspenseTransitionsContract: Object.freeze(['l1/suspense-transitions', Object.freeze(['Allows', 'Frame'])]),
+  UpdateQueueContract: Object.freeze(['l0/update-queue', Object.freeze(['Init', 'Submit', 'Publish', 'Calculate', 'AcknowledgeNoops', 'Behavior'])]),
+  StrictModeContract: Object.freeze(['l0/strict-mode', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer'])]),
+  RenderCommitContract: Object.freeze(['l1/render-commit', Object.freeze(['Init', 'Event', 'Begin', 'Mutation', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
+  ReconcilerContract: Object.freeze(['l2/reconciler', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
+});
+const standard = new Set(['Naturals', 'Integers', 'Sequences', 'FiniteSets']);
 
-export function checkPublicBoundary() {
+export function checkPublicBoundary(target = library) {
   const index = moduleIndex(tree);
-  const local = new Map(filesUnder(library).filter(file => file.endsWith('.tla'))
-    .map(file => [basename(file, '.tla'), file]));
+  const files = Array.isArray(target)
+    ? target
+    : filesUnder(target).filter(file => file.endsWith('.tla'));
+  const local = new Map();
+  for (const file of files) {
+    const name = basename(file, '.tla');
+    assert.ok(!local.has(name), `Duplicate local module: ${name}`);
+    assert.ok(!Object.hasOwn(contracts, name), `Local module shadows public contract: ${name}`);
+    local.set(name, file);
+  }
   const seen = new Set();
 
   function check(name) {
     if (standard.has(name) || seen.has(name)) return;
     seen.add(name);
     assert.ok(local.has(name) || Object.hasOwn(contracts, name), `Non-public dependency: ${name}`);
-    const directory = local.has(name) ? relative(tree, dirname(local.get(name))) : contracts[name][0];
-    assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
-    const source = read(join(tree, directory, name + '.tla'));
+    let source;
+    if (local.has(name)) {
+      const file = resolve(local.get(name));
+      const directory = relative(tree, dirname(file));
+      if (directory === '' || (directory !== '..' && !directory.startsWith('..' + sep) && !isAbsolute(directory))) {
+        assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
+      }
+      source = read(file);
+    } else {
+      const directory = contracts[name][0];
+      assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
+      source = read(join(tree, directory, name + '.tla'));
+    }
     for (const dependency of moduleImports(source)) check(dependency);
     if (!local.has(name)) return;
 
     const definitions = source.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, ' ');
-    assert.doesNotMatch(definitions, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
+    const vocabulary = definitions.replace(/\b(\w+)[ \t]*==\s*INSTANCE\s+ReconcilerContract\b/g, '$1 == INSTANCE ');
+    assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
       `Internal vocabulary in ${name}`);
     for (const [, alias, contract] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
       assert.ok(Object.hasOwn(contracts, contract), `Unexpected instance target: ${contract}`);

@@ -1,0 +1,832 @@
+{
+  "publicAllowList": "tree/l5/library-contracts/public-contracts.mjs",
+  "contracts": [
+    {
+      "module": "ActivityContract",
+      "path": "tree/l0/activity/ActivityContract.tla",
+      "level": "l0",
+      "llps": [
+        "0022"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/activity/ActivityContract.alt.cfg",
+        "tree/l0/activity/ActivityContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ChildReconcileContract",
+      "path": "tree/l0/child-reconcile/ChildReconcileContract.tla",
+      "level": "l0",
+      "llps": [
+        "0025"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l0/child-reconcile/ChildReconcileContract.alt.cfg",
+        "tree/l0/child-reconcile/ChildReconcileContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ChildrenContract",
+      "path": "tree/l0/children-traversal/ChildrenContract.tla",
+      "level": "l0",
+      "llps": [
+        "0315"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "CommitPhaseContract",
+      "path": "tree/l0/commit-phase/CommitPhaseContract.tla",
+      "level": "l0",
+      "llps": [
+        "0015"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences",
+        "FiniteSets",
+        "TLC"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ContextContract",
+      "path": "tree/l0/context/ContextContract.tla",
+      "level": "l0",
+      "llps": [
+        "0018"
+      ],
+      "imports": [
+        "Integers",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l0/context/ContextContract.alt.cfg",
+        "tree/l0/context/ContextContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "EffectsContract",
+      "path": "tree/l0/effects/EffectsContract.tla",
+      "level": "l0",
+      "llps": [
+        "0016"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/effects/EffectsContract.alt.cfg",
+        "tree/l0/effects/EffectsContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ErrorBoundariesContract",
+      "path": "tree/l0/error-boundaries/ErrorBoundariesContract.tla",
+      "level": "l0",
+      "llps": [
+        "0023"
+      ],
+      "imports": [
+        "Sequences",
+        "Integers"
+      ],
+      "configs": [
+        "tree/l0/error-boundaries/ErrorBoundariesContract.alt.cfg",
+        "tree/l0/error-boundaries/ErrorBoundariesContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ExternalStoreContract",
+      "path": "tree/l0/external-store/ExternalStoreContract.tla",
+      "level": "l0",
+      "llps": [
+        "0019"
+      ],
+      "imports": [
+        "Integers"
+      ],
+      "configs": [
+        "tree/l0/external-store/ExternalStoreContract.alt.cfg",
+        "tree/l0/external-store/ExternalStoreContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/external-store.tla",
+      "admittedRelations": [
+        "Request",
+        "Reads"
+      ]
+    },
+    {
+      "module": "HydrationContract",
+      "path": "tree/l0/hydration/HydrationContract.tla",
+      "level": "l0",
+      "llps": [
+        "0076"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/hydration/HydrationContract.alt.cfg",
+        "tree/l0/hydration/HydrationContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "RefsContract",
+      "path": "tree/l0/refs/RefsContract.tla",
+      "level": "l0",
+      "llps": [
+        "0017"
+      ],
+      "imports": [
+        "Integers"
+      ],
+      "configs": [
+        "tree/l0/refs/RefsContract.alt.cfg",
+        "tree/l0/refs/RefsContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "RenderPhaseContract",
+      "path": "tree/l0/render-phase/RenderPhaseContract.tla",
+      "level": "l0",
+      "llps": [
+        "0014"
+      ],
+      "imports": [
+        "Integers",
+        "FiniteSets",
+        "TLC"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "RootScheduleContract",
+      "path": "tree/l0/root-schedule/RootScheduleContract.tla",
+      "level": "l0",
+      "llps": [
+        "0013"
+      ],
+      "imports": [
+        "Integers",
+        "FiniteSets",
+        "Sequences",
+        "TLC"
+      ],
+      "configs": [
+        "tree/l0/root-schedule/RootScheduleContract.alt.cfg",
+        "tree/l0/root-schedule/RootScheduleContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "SchedulerContract",
+      "path": "tree/l0/scheduler/SchedulerContract.tla",
+      "level": "l0",
+      "llps": [
+        "0012"
+      ],
+      "imports": [
+        "Integers",
+        "FiniteSets",
+        "TLC"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "StrictModeContract",
+      "path": "tree/l0/strict-mode/StrictModeContract.tla",
+      "level": "l0",
+      "llps": [
+        "0024"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/strict-mode/StrictModeContract.alt.cfg",
+        "tree/l0/strict-mode/StrictModeContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/strict-mode.tla",
+      "admittedRelations": [
+        "Event",
+        "Allows",
+        "Ordered",
+        "Offer"
+      ]
+    },
+    {
+      "module": "SuspenseContract",
+      "path": "tree/l0/suspense/SuspenseContract.tla",
+      "level": "l0",
+      "llps": [
+        "0020"
+      ],
+      "imports": [],
+      "configs": [
+        "tree/l0/suspense/SuspenseContract.alt.cfg",
+        "tree/l0/suspense/SuspenseContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/suspense.tla",
+      "admittedRelations": [
+        "Content",
+        "ShowContent"
+      ]
+    },
+    {
+      "module": "TransitionsContract",
+      "path": "tree/l0/transitions/TransitionsContract.tla",
+      "level": "l0",
+      "llps": [
+        "0021"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/transitions/TransitionsContract.alt.cfg",
+        "tree/l0/transitions/TransitionsContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/transitions.tla",
+      "admittedRelations": [
+        "Pending"
+      ]
+    },
+    {
+      "module": "UpdateQueueContract",
+      "path": "tree/l0/update-queue/UpdateQueueContract.tla",
+      "level": "l0",
+      "llps": [
+        "0010"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/update-queue.tla",
+      "admittedRelations": [
+        "Init",
+        "Submit",
+        "Publish",
+        "Calculate",
+        "AcknowledgeNoops",
+        "Behavior"
+      ]
+    },
+    {
+      "module": "ConcurrentUpdatesContract",
+      "path": "tree/l1/concurrent-updates/ConcurrentUpdatesContract.tla",
+      "level": "l1",
+      "llps": [
+        "0041"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ContextPropagationContract",
+      "path": "tree/l1/context-propagation/ContextPropagationContract.tla",
+      "level": "l1",
+      "llps": [
+        "0045"
+      ],
+      "imports": [
+        "Integers"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "EffectsRefsContract",
+      "path": "tree/l1/effects-refs/EffectsRefsContract.tla",
+      "level": "l1",
+      "llps": [
+        "0042"
+      ],
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ExternalStoresContract",
+      "path": "tree/l1/external-stores/ExternalStoresContract.tla",
+      "level": "l1",
+      "llps": [
+        "0043"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "StarvationContract",
+      "path": "tree/l1/lanes-scheduler-work-loop/StarvationContract.tla",
+      "level": "l1",
+      "llps": [
+        "0046"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "RenderCommitContract",
+      "path": "tree/l1/render-commit/RenderCommitContract.tla",
+      "level": "l1",
+      "llps": [
+        "0040"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/render-commit.tla",
+      "admittedRelations": [
+        "Init",
+        "Event",
+        "Begin",
+        "Mutation",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ]
+    },
+    {
+      "module": "SuspenseTransitionsContract",
+      "path": "tree/l1/suspense-transitions/SuspenseTransitionsContract.tla",
+      "level": "l1",
+      "llps": [
+        "0044"
+      ],
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/suspense-transitions.tla",
+      "admittedRelations": [
+        "Allows",
+        "Frame"
+      ]
+    },
+    {
+      "module": "ReconcilerContract",
+      "path": "tree/l2/reconciler/ReconcilerContract.tla",
+      "level": "l2",
+      "llps": [
+        "0060"
+      ],
+      "imports": [
+        "Integers",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l2/reconciler/ReconcilerContract.alt.cfg",
+        "tree/l2/reconciler/ReconcilerContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/reconciler.tla",
+      "admittedRelations": [
+        "Init",
+        "Request",
+        "Publication",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ]
+    },
+    {
+      "module": "DOMHostContract",
+      "path": "tree/l3/dom/DOMHostContract.tla",
+      "level": "l3",
+      "llps": [
+        "0073"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l3/dom/DOMHostContract.alt.cfg",
+        "tree/l3/dom/DOMHostContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMResourcesContract",
+      "path": "tree/l3/dom/DOMResourcesContract.tla",
+      "level": "l3",
+      "llps": [
+        "0074"
+      ],
+      "imports": [
+        "Naturals",
+        "FiniteSets",
+        "TLC"
+      ],
+      "configs": [
+        "tree/l3/dom/DOMResourcesContract.alt.cfg",
+        "tree/l3/dom/DOMResourcesContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMSingletonsContract",
+      "path": "tree/l3/dom/DOMSingletonsContract.tla",
+      "level": "l3",
+      "llps": [
+        "0075"
+      ],
+      "imports": [
+        "Naturals",
+        "TLC"
+      ],
+      "configs": [
+        "tree/l3/dom/DOMSingletonsContract.alt.cfg",
+        "tree/l3/dom/DOMSingletonsContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMDispatchContract",
+      "path": "tree/l3/dom/events/DOMDispatchContract.tla",
+      "level": "l3",
+      "llps": [
+        "0308"
+      ],
+      "imports": [
+        "Sequences",
+        "Naturals"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMEventPriorityContract",
+      "path": "tree/l3/dom/events/DOMEventPriorityContract.tla",
+      "level": "l3",
+      "llps": [
+        "0309"
+      ],
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMHydrationEventContract",
+      "path": "tree/l3/dom/events/DOMHydrationEventContract.tla",
+      "level": "l3",
+      "llps": [
+        "0310"
+      ],
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMListenerContract",
+      "path": "tree/l3/dom/events/DOMListenerContract.tla",
+      "level": "l3",
+      "llps": [
+        "0306"
+      ],
+      "imports": [
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "DOMPluginContract",
+      "path": "tree/l3/dom/events/DOMPluginContract.tla",
+      "level": "l3",
+      "llps": [
+        "0307"
+      ],
+      "imports": [
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "NoopContract",
+      "path": "tree/l3/noop/NoopContract.tla",
+      "level": "l3",
+      "llps": [
+        "0070",
+        "0071"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l3/noop/NoopContract.alt.cfg",
+        "tree/l3/noop/NoopContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "TestHostContract",
+      "path": "tree/l3/test/TestHostContract.tla",
+      "level": "l3",
+      "llps": [
+        "0072"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l3/test/TestHostContract.alt.cfg",
+        "tree/l3/test/TestHostContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FabricEventContract",
+      "path": "tree/l4/fabric/FabricEventContract.tla",
+      "level": "l4",
+      "llps": [
+        "0304"
+      ],
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FabricPropContract",
+      "path": "tree/l4/fabric/FabricPropContract.tla",
+      "level": "l4",
+      "llps": [
+        "0303"
+      ],
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FabricQueueContract",
+      "path": "tree/l4/fabric/FabricQueueContract.tla",
+      "level": "l4",
+      "llps": [
+        "0305"
+      ],
+      "imports": [
+        "Sequences",
+        "Naturals"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FabricSurfaceContract",
+      "path": "tree/l4/fabric/FabricSurfaceContract.tla",
+      "level": "l4",
+      "llps": [
+        "0301",
+        "0302"
+      ],
+      "imports": [
+        "Sequences",
+        "Naturals",
+        "FiniteSets"
+      ],
+      "configs": [],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FizzHydrationContract",
+      "path": "tree/l4/fizz-hydration/FizzHydrationContract.tla",
+      "level": "l4",
+      "llps": [
+        "0080"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FizzStreamContract",
+        "HydrationContract",
+        "StreamReceipt"
+      ],
+      "configs": [
+        "tree/l4/fizz-hydration/FizzHydrationContract.alt.cfg",
+        "tree/l4/fizz-hydration/FizzHydrationContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FizzStreamContract",
+      "path": "tree/l4/fizz/FizzStreamContract.tla",
+      "level": "l4",
+      "llps": [
+        "0077"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l4/fizz/FizzStreamContract.alt.cfg",
+        "tree/l4/fizz/FizzStreamContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FlightClientContract",
+      "path": "tree/l4/flight-client/FlightClientContract.tla",
+      "level": "l4",
+      "llps": [
+        "0092"
+      ],
+      "imports": [
+        "Naturals"
+      ],
+      "configs": [
+        "tree/l4/flight-client/FlightClientContract.alt.cfg",
+        "tree/l4/flight-client/FlightClientContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FlightServerContract",
+      "path": "tree/l4/flight-server/FlightServerContract.tla",
+      "level": "l4",
+      "llps": [
+        "0091"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l4/flight-server/FlightServerContract.alt.cfg",
+        "tree/l4/flight-server/FlightServerContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "FlightWireContract",
+      "path": "tree/l4/flight-wire/FlightWireContract.tla",
+      "level": "l4",
+      "llps": [
+        "0093"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FlightServerContract",
+        "FlightClientContract"
+      ],
+      "configs": [
+        "tree/l4/flight-wire/FlightWireContract.alt.cfg",
+        "tree/l4/flight-wire/FlightWireContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
+      "module": "ScheduleReductionContract",
+      "path": "tree/l4/schedule-reduction/ScheduleReductionContract.tla",
+      "level": "l4",
+      "llps": [
+        "0105"
+      ],
+      "imports": [
+        "Integers",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l4/schedule-reduction/ScheduleReductionContract.alt.cfg",
+        "tree/l4/schedule-reduction/ScheduleReductionContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    }
+  ]
+}
