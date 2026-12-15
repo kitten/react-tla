@@ -106,7 +106,7 @@ release, each in development and production. Record the runs actually
 performed and which checks entered the strict report gate. See the
 [conformance and verification LLP](../../llp/0004-conformance-and-verification.explainer.md).
 The checked Round 4 bounds and public form correspondence gap are
-recorded in [R-107](rulings.md#r-107).
+recorded in [R-107](../../llp/0090-flight.explainer.md#r-107).
 
 The integrated offline run at `ef25ef70` passed the five selected
 Everystate configurations and all 24 named controls, checked 1,418

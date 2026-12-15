@@ -213,3 +213,17 @@ and passive `[3, 6]`, with zero padding. The equal-deps layout hook
 contributes nothing to the update. Both an empty changed-deps update
 and an extra equal-deps cleanup/setup fail. Decided Q42, Q43, Q44,
 and Q45 stay as recorded.
+
+<!-- Ruling records -->
+
+## R-061
+
+Effects, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0016 B2 and B6, `TraceEffects.NeverAccepted`.
+
+The generated checker discarded empty cleanup/setup lists. A planted
+always-equal dependency comparison passed the generated cases even
+though the changed-deps fixture rejected it. The same input now checks
+all layout and passive observations, including empty lists. On the pin
+the changed first layout dependency produces `[1,4]`; the mutant
+produces an empty layout list. See LLP 0016.

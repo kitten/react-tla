@@ -119,7 +119,7 @@ for extending these four instances.
 The matrix row combines success and ordinary error. Whole-row credit
 remains open for ordinary error and its observed-prefix and terminal
 behavior across cuts, cancellation and wider cross-handle effects.
-[R-102](../docs/support/rulings.md#r-102) requires a concrete comparison
+[R-102](0093-flight-wire.explainer.md#r-102) requires a concrete comparison
 at the same fulfilled-byte offset at `E`, under the same designated read
 program, retaining every result and capability. The successful programs
 here have no `E` transition.

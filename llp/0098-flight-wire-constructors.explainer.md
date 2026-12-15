@@ -321,3 +321,45 @@ zero-byte profile, plus the four fault controls above.
 `pnpm check` runs main and alt and the registered mutant in
 `tree/l4/flight-wire/wire-constructors.mutants.mjs`. It makes the byte
 control unconditional in alt and violates `BytePrefix`.
+
+<!-- Ruling records -->
+
+## R-094
+
+Plan 9 round 3, Q61–Q63. COMPLETED OBSERVATION. Compare runs of the same
+designated consumer program when both complete, retaining every
+serviced outcome. A partial consumed cut enters that comparison only
+when the program ends there. EOF cannot supply a missing certified
+producer outcome. For object streams retain the consumed items in order
+and the serviced terminal. For byte streams retain the concatenated
+consumed bytes and the serviced terminal. Compare completed observations
+even when the consumed cuts differ. A disagreement needs its own ruling.
+The [archived EOF observations](0098-flight-wire-constructors.explainer.md)
+show why an identical receipt cut or rejection alone cannot establish
+equality. The [lifecycle contract](0108-flight-lifecycle.explainer.md)
+separates receipt, effects and owed service.
+
+## R-106
+
+Plan 9 round 3 coordinator, Q69. NATIVE DEFINITIONS, CONSTRUCTORS
+AND JOINT PRODUCTION. Adopt the exact finite credit and named
+obstructions in the [four producer dispositions](../docs/support/flight-q69-producer-dispositions.md).
+This ruling leaves all four rows open.
+
+- Row 52 credits the checked root, Promise, explicit return and
+  nested retained-path profiles. The **pre-install owner inventory**
+  still needs evidence beyond those words, including ordinary empty
+  definitions and any direct reservation of a fresh definition ID.
+- Row 54 credits the moving registered-home and first-discovery
+  family. **Unregistered bare constructors under written admission**
+  remain the two retained R-093 failures.
+- Row 55 credits the checked fresh constructors and literal metadata
+  projection. **Shared slot disagreement and authored metadata loss**
+  remain under R-096 and R-097.
+- Row 81 credits the checked registered-home success, pressure,
+  and first-visitor definition families. **Joint rejecting publication
+  and retained registration** remain unproved for the original roles.
+
+The disposition checks passed nine selected offline configurations
+and all 34 selected faults. No cutoff, full-suite grade or Q62 pass
+follows. Exact report allowances retain their existing scope.

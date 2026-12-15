@@ -194,7 +194,7 @@ expiration and renders. Warm-up seeks are not part of the model trace.
 
 ## Rulings
 
-[R-012](../docs/support/rulings.md#r-012) records the matcher correction
+[R-012](0011-lanes.explainer.md#r-012) records the matcher correction
 found with a drop-pending mutant. A sync-only render made an independent
 deferred lane disappear in the mutant. The old matcher accepted the loss
 by inferring entanglement from the disappearance. B8 now requires
@@ -236,3 +236,32 @@ is checked separately with `independent-deferred-stays-pending`. Both
 replays complete. The pin claims two different lanes; the plant's
 second request produces no new pending bit and the model rejects that
 observation. A driver or seek failure is not mutant evidence.
+
+<!-- Ruling records -->
+
+## R-011
+
+Lane, 2026-12-02. MODEL-ERROR.
+
+On the pinned build, development, one render of an entangled hook queue
+clears every lane in that queue. `wrap-ten-lane-counter` renders lane 256
+and `pendingLanes` falls from 131328 to 0. `expired-not-starvation`
+renders lane 256 and `pendingLanes` falls from 768 to 0. The older lane
+does not stay pending. `choose` removes the root and the entangled set.
+A sync update and an older transition on separate renders still leave the
+transition pending until its own render (`sync-ahead-of-older-transition`,
+render lanes 2 then 256).
+
+## R-012
+
+Lanes, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0011 B8, `TraceLanes.NeverAccepted`.
+
+The trace checker could infer an arbitrary entangled set from disappeared
+work. On pinned development and production an earlier deferred update
+is still pending after a sync-only render, then renders on its own.
+The drop-pending mutant suppresses that render and the old checker
+accepted its trace. The corrected trace checks the observed effective
+classes against the pending set after each choice. This keeps the
+entangled cases in R-011 without using entanglement to explain lost work.
+See LLP 0011 and `sync-ahead-of-older-transition`.

@@ -104,3 +104,18 @@ dispatch and root update window, with no separate work-lane trace.
 R-136's historical main run uses the archive and matching React
 build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
 The same command in the current checkout uses the SHA from `react.sha`.
+
+<!-- Ruling records -->
+
+## R-136
+
+Plan 14a, Q69. MEMO DECISIONS. The primary allows two comparisons
+over seven fixed profiles, the alternate one comparison over four,
+and the fixed caller provides two profiles with zero explorer budget.
+Everystate exhausted 15, 5 and 3 distinct states. Seven isolated
+mutants were rejected. The seven hook-pair and component decisions
+replay at the pin and on React 19.3.1 in both modes. Each inverted
+decision is rejected. The dependency lists have equal arity whenever
+both are present. These ordinary render pairs do not establish
+StrictMode call counts, hot reload behavior, concurrency across
+pending attempts, or custom comparator side effects.

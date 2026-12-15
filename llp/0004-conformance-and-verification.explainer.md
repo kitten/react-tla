@@ -56,7 +56,7 @@ and counter positions for each build and host variant it covers.
 The [Q64](0003-sources-and-rulings.explainer.md#q64), [Q65](0003-sources-and-rulings.explainer.md#q65), R-093 and R-096 Flight failure rows each need to appear
 exactly once, in the unique main production grey-box report for a React
 commit audited for that finding. These rows record source-backed
-counterexamples as listed under [R-156](../docs/support/rulings.md#r-156).
+counterexamples as listed under [R-156](0090-flight.explainer.md#r-156).
 
 The fixture report cites source-backed rules in the leaf LLPs using
 COMMENTED, or records the pinned observation using OBSERVED. The
@@ -143,3 +143,45 @@ them, `pnpm check gate` reruns the same gate without writes and measures
 drift against the existing reports. The gate reports unexpected, unused,
 and drift separately, and prints queue totals per configuration.
 `--per-change` never writes reports.
+
+<!-- Ruling records -->
+
+## R-127
+
+Plan 12, Q69. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
+The [bound audit](../docs/support/plan-12-bound-audit.md) and
+[property table](../docs/support/plan-12-bound-table.tsv) give the exact configurations
+and [Everystate 0.4.7 search counts](../docs/support/plan-12-bound-evidence.ndjson).
+Credit each listed operator for the positive profiles in its row, under
+their configured assumptions. This includes fixed callers with zero
+exploration budget and finite exploratory configurations. It gives no
+cutoff across roots, events, schedules, tree sizes or host modes.
+
+## R-128
+
+Plan 12, Q69. FLIGHT CONFIGURED PROFILES. Credit each operator at its
+exact passing profiles in the [property table](../docs/support/plan-12-bound-table.tsv).
+The [search record](../docs/support/plan-12-bound-evidence.ndjson) records distinct
+states for each exhausted profile. This evidence concerns the configured
+messages, words, actions, fairness, value alphabets and dependent
+assumptions. It establishes no wider Flight grammar, alternate
+producer-to-client correspondence, or Q62 pass. The Plan 12
+[ruling review](../docs/support/plan-12-ruling-review.md) keeps the temporary R-103–R-107
+obstructions and distinguishes Row 70's unintegrated archive from
+checks in the landed tree. R-108–R-110 retain their specific profiles.
+The [bound audit](../docs/support/plan-12-bound-audit.md) gives the separate Q60 argument
+for the injective-renaming predicate alone.
+
+## R-129
+
+Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
+operators in the [property table](../docs/support/plan-12-bound-table.tsv) for the finite
+words supplied by their [replay runners](../docs/support/plan-12-bound-audit.md#trace-profiles).
+The template configuration fixes the model settings, and each runner
+supplies the observed words or steps. Acceptance checks that those
+observations admit a model path. A deliberately false end condition
+can serve as a reachability oracle, so its expected violation in that
+runner establishes a witness, not an invariant. Expected negative
+controls and the existing strict report allowances retain their
+respective verdicts. No cutoff is claimed for longer words, unseen host
+schedules or other inputs.

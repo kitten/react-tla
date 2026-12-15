@@ -1,6 +1,6 @@
 # Draft: a queued root callback escapes cancellation during a suspended gesture commit
 
-Local draft only. Not filed. See R-039 in [rulings](./rulings.md).
+Local draft only. Not filed. See R-039 in [rulings](../../llp/0013-root-schedule.explainer.md#r-039).
 
 ## Build
 

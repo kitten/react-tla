@@ -243,3 +243,17 @@ though the overall phase order still has layout before passive. A word that runs
 counted separately as stutter only if the script calls for no commit and
 all step observations match. Words with more than two observed commits
 that match the script are outside the named `MaxCommits` bound.
+
+<!-- Ruling records -->
+
+## R-051
+
+Commit phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0015 B7, `HostCommit.NeverAccepted`.
+
+Empty input and the single observation `prepare` both passed the host
+trace checker before it required a completion boundary. A planted
+missing passive mount consequently passed fixtures with a passive flush.
+The phase sequence must reach the endpoint required by the stimulus
+and observed host window. A deliberately observed layout endpoint
+remains valid without claiming passive completion. See LLP 0015.

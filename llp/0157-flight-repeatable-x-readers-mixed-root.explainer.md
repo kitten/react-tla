@@ -2947,7 +2947,7 @@ R-105 leaves wider reader and writer correspondence open.
 
 ## Rulings
 
-[R-105](../docs/support/rulings.md#r-105) records exact successful relay
+[R-105](0090-flight.explainer.md#r-105) records exact successful relay
 intersections under row 68. B9 supplies the separate abstract reader
 regressions, and B23 cites the dispatch-boundary ruling for its exact
 terminal and surplus fixtures. The general mixed-root and reader-count

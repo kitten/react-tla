@@ -10,7 +10,7 @@ const local = file => relative(root, file);
 const lines = file => read(join(root, file)).trimEnd().split('\n');
 const table = 'docs/support/plan-12-bound-table.tsv';
 const index = 'README.md';
-const ledger = 'docs/support/rulings.md';
+const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
 const decisions = 'llp/0003-sources-and-rulings.explainer.md';
 
 function append(map, key, value) {
@@ -38,10 +38,12 @@ async function mutantLocations(files) {
 function reviewMentions() {
   const result = new Map();
   const text = lines(ledger);
-  for (let i = text.indexOf('## Pairing review rulings') + 1; i < text.length; i++) {
+  const start = text.indexOf('## Pairing review rulings');
+  if (start < 0) throw new Error('Missing pairing review in ' + ledger);
+  for (let i = start + 1; i < text.length && !text[i].startsWith('## '); i++) {
     if (!/^(?:\| (?:P\d+\.\d+|F\d+ |S\d+-\d+ \/)|\d+\. \*\*)/.test(text[i])) continue;
-    // A link to a decision does not make the disposition a review of LLP 0003.
-    for (const [, first, last = first] of text[i].replaceAll(decisions, '').matchAll(/\b(0\d{3})(?:–(0\d{3}))?\b/g)) {
+    // Count the reviewed LLPs in the text, not the owners in link destinations.
+    for (const [, first, last = first] of text[i].replace(/\]\([^)]+\)/g, ']').matchAll(/\b(0\d{3})(?:–(0\d{3}))?\b/g)) {
       for (let n = Number(first); n <= Number(last); n++) append(result, String(n).padStart(4, '0'), i + 1);
     }
   }
@@ -83,9 +85,9 @@ function evidenceLocations(file, text, mentions) {
   return locations;
 }
 
-function documentIndex() {
+function documentIndex(rulings) {
   const reviews = reviewMentions();
-  const docs = loadLLPs(root);
+  const docs = loadLLPs(root, rulings);
   const entries = lines(index);
   const start = entries.indexOf('## LLP index');
   const end = entries.indexOf('## Proof evidence', start + 1);
@@ -93,8 +95,8 @@ function documentIndex() {
   const rules = new Map(), citations = new Map(), recipes = new Map(), focused = new Map();
   for (const [number, doc] of docs) {
     const file = local(doc.file);
-    // The decision history is authority for other LLPs, not a set of proof recipes.
-    const body = file === decisions ? doc.text.split(/^## Decisions$/m, 1)[0] : doc.text;
+    // Historical reviews and rulings can cite recipes owned by other LLPs.
+    const body = doc.text.split(/^## Decisions$|^<!-- Ruling records -->$/m, 1)[0];
     const text = body.split('\n');
     const entry = entries.findIndex((line, i) => i > start && i < end &&
       line.startsWith(`- [${number} · `) && line.includes(`](${file})`)) + 1;
@@ -177,25 +179,24 @@ function manualLaunchers(files, focused) {
   return { routes, models };
 }
 
-function flightContext(key, model, rules) {
+function flightContext(key, model, rules, rulings) {
   if (model) {
     const prefix = 'tree/l4/flight-wire/' + model + '.tla#';
     return [...rules.values()].filter(rule => rule.props.some(id => id.startsWith(prefix)))
       .map(rule => 'Related model evidence  ' + rule.details[0]);
   }
-  const note = 'flight-' + key + '.md';
-  let ruling;
-  for (const line of lines(ledger)) {
-    if (line.startsWith('## ')) ruling = /^## (R-\d+)$/.exec(line)?.[1];
-    if (ruling && line.includes('](' + note + ')')) {
-      return [`Related evidence  ${ruling}  ${ledger}#${ruling.toLowerCase()}  docs/support/${note}`];
+  const note = 'docs/support/flight-' + key + '.md';
+  for (const [ruling, { file, section }] of rulings) {
+    if (section.includes('](../' + note + ')')) {
+      return [`Related evidence  ${ruling}  ${local(file)}#${ruling.toLowerCase()}  ${note}`];
     }
   }
   return [];
 }
 
 export async function proofLookup() {
-  const { rules, citations, recipes, focused } = documentIndex();
+  const rulings = new Map();
+  const { rules, citations, recipes, focused } = documentIndex(rulings);
   const files = filesUnder(join(root, 'tree'));
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
@@ -209,7 +210,8 @@ export async function proofLookup() {
     const paired = owners.some(key => rules.get(key).props.includes(id));
     for (const key of owners) if (!rules.get(key).props.includes(id)) rules.get(key).props.push(id);
     const ruling = disposition.split(':')[0];
-    const authority = (ruling.startsWith('R-') ? ledger : decisions) + '#' + ruling.toLowerCase();
+    if (ruling.startsWith('R-') && !rulings.has(ruling)) throw new Error(`Unknown ruling for ${id}: ${ruling}`);
+    const authority = (ruling.startsWith('R-') ? local(rulings.get(ruling).file) : decisions) + '#' + ruling.toLowerCase();
     const result = [`${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`, `${disposition}  ${authority}`];
     for (const cfg of profiles.split(', ')) {
       const manual = isManualConfig(cfg) || cfg.startsWith('docs/');
@@ -251,7 +253,7 @@ export async function proofLookup() {
       const result = [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
         'Checks  ' + Object.keys(entry.checks).join(', ')];
       if (!citations.has(key)) {
-        result.push(...flightContext(key, models.get(key), rules), 'Unbound: no direct LLP recipe');
+        result.push(...flightContext(key, models.get(key), rules, rulings), 'Unbound: no direct LLP recipe');
       }
       for (const [number, group] of citations.get(key) ?? []) {
         result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);

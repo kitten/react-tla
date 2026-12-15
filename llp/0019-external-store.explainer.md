@@ -114,7 +114,7 @@ boundary, not an assumption that all reads were checked.
 
 ## Rulings
 
-[R-001](../docs/support/rulings.md#r-001) stays UNDOCUMENTED under [Q6](0003-sources-and-rulings.explainer.md#q6) and qualifies INV-TEAR.
+[R-001](0019-external-store.explainer.md#r-001) stays UNDOCUMENTED under [Q6](0003-sources-and-rulings.explainer.md#q6) and qualifies INV-TEAR.
 `silent-between-readers-r001` publishes `[0,1]` after a silent write.
 The unchanged first read was not offered for review. The notifying
 counterpart publishes only `[1,1]` after the write. A separate silent
@@ -131,3 +131,16 @@ release stack in development and production on both host types. The pin
 records review entry, compared samples, listener and refresh inputs, and sync
 requests. Release evidence uses only reader, subscription and host
 observations.
+
+<!-- Ruling records -->
+
+## R-001
+
+Phil Pluckthun, 2026-12-01, Q6: UNDOCUMENTED React behaviour. A silent
+mid-render external store write caused a torn commit on the published spike
+build. The [silent replay](../docs/support/external-store-r001/trace-uses-silent.ndjson) and
+[notifying replay](../docs/support/external-store-r001/trace-uses.ndjson) show the difference.
+[LLP 0003](0003-sources-and-rulings.explainer.md#rulings) records
+the qualification to INV-TEAR. [LLP 0019](0019-external-store.explainer.md#rulings)
+records the pinned and release silent-store replay; this does not change
+the ruling.

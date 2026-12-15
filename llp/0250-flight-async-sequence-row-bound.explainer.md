@@ -162,7 +162,7 @@ Evidence is inherited from the cited positive model checks and
 pinned-source replays at repository base `746fe5b`. B1 lists their
 shared scope. Its linked runbooks record exact inputs, configurations,
 exhaustion counts, guarded-route witnesses and source replay commands.
-[R-105](../docs/support/rulings.md#r-105) and [R-153](../docs/support/rulings.md#r-153)
+[R-105](0090-flight.explainer.md#r-105) and [R-153](0090-flight.explainer.md#r-153)
 record the landed dispositions and remaining correspondence obligations.
 
 The source recheck at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`

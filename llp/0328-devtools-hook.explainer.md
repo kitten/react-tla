@@ -212,3 +212,33 @@ from the projected word.
   claim needs a parameterized inductive argument and a refinement from
   JavaScript calls beyond the finite fixtures. A progress claim needs
   an explicit scheduler and justified fairness assumptions.
+
+<!-- Ruling records -->
+
+## R-159
+
+Plan 15, Q69. The DevTools hook primary profile permits two renderer
+IDs, two payload tokens and four receives. Everystate exhausted 547
+distinct states. The alternate permits one renderer, three tokens and
+three receives and exhausted 123. The zero-budget caller checks the
+enabled registration and mount through three states. The four model
+controls reject clearing the unsupported flag, retaining an unmounted
+root, dispatching before membership updates, and requiring exploration
+budget of a caller. The replay invariant additionally checks the full
+16-notification word in each configured mode and host. Two word controls
+reject a missing dispatch and a disabled registration. These profiles
+provide finite credit for LLP 0328. They establish no cutoff over
+renderer counts, root counts or callback histories.
+
+## R-160
+
+Plan 15, MODEL-ERROR in the initial replay expectation. The single-host
+child at root a mounted with a commit alone. Removing it produced
+unmount, commit and post-commit in both pinned modes and host
+configurations, even without a user passive effect. The same sequence
+occurred at root c with an attached backend. The reconciler includes
+ChildDeletion in PassiveMask (ReactFiberFlags.js:122), and calls
+onPostCommitRootDevTools at the end of the passive flush
+(ReactFiberWorkLoop.js:4874). Both roots retain the corrected replay
+expectation. The hook transition still accepts the callback schedule as
+input.

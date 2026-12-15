@@ -492,7 +492,7 @@ row with three 1-byte hint rows. Two mutants break one property each.
 
 The model omits the content of rows, the scalar, the JSON text, the
 client cells and the dispatcher. B2–B7 explain the source behavior. Checked credit is limited to
-[R-109](../docs/support/rulings.md#r-109), for the scalar writer and terminal pair. The every-size extension remains open.
+[R-109](0090-flight.explainer.md#r-109), for the scalar writer and terminal pair. The every-size extension remains open.
 
 ## Rulings
 

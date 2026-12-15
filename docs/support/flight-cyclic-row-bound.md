@@ -32,7 +32,7 @@ side Map is missing. After receipt of the side row, the *same* retained
 graph has both closing aliases and the side Map. Under the captured FIFO
 word the side model row precedes root. [Ring and root-side replays](flight-wire-cycle.md) ·
 [Petal and off-root replays](flight-wire-multicycle.md) ·
-[R-091](rulings.md#r-091)
+[R-091](../../llp/0093-flight-wire.explainer.md#r-091)
 
 ## Correspondence at this bound
 

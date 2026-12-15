@@ -322,3 +322,22 @@ alias read. The native report records 16 replays, covering eager phase
 and bytewise delivery, and post-EOF demand with and without first
 demanding aliases ahead of the sibling results. It includes the exact
 captured words and bundle digests.
+
+<!-- Ruling records -->
+
+## R-093
+
+Plan 9 round 3, Q53 and Q63. REACT-BUG at the pinned webpack Node
+production build. For the exact shared Map and Set authors in the
+[collection admission audit](../docs/support/flight-collection-row-boundary.md), bare
+Promise result first reconstructs two collections and field first
+preserves one. Both legal orders finish with the authored iteration.
+The written LLP 0117 admission test covers both. Bare-result publication
+can skip retained registration of the constructor result. INV-WIRE
+keeps the alias partition observable. The allowance applies only to
+these two authored pairs and their audited schedules. The check must
+retain the disagreement and record it as a failure. A black-box run on React 19.3.1 webpack Node production reproduced both
+partitions and all four wire digests. The release run does not extend the
+pinned allowance. The checker retains two FAIL rows under the exact
+R-093 allowances enrolled in `d4cf385`. No change to producer
+behavior or the Q64 and Q65 allowances.

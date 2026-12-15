@@ -431,14 +431,14 @@ configured profile in the run records for
 [14c](docs/support/plan-14c-bound-evidence.ndjson),
 [15](docs/support/plan-15-bound-evidence.ndjson) and
 [16](docs/support/plan-16-bound-evidence.ndjson).
-For the three UpdateQueue profiles recorded in both ledgers, [R-158](docs/support/rulings.md#r-158) identifies the Plan 14c counts as superseding Plan 12.
+For the three UpdateQueue profiles recorded in both ledgers, [R-158](llp/0010-update-queue.explainer.md#r-158) identifies the Plan 14c counts as superseding Plan 12.
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s
 verification section. For a gate result, find the [report](conformance/reports/)
 for that React revision or release and build mode. See [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report).
-Follow each R-number to the [rulings](docs/support/rulings.md).
+Follow each R-number to the [rulings](llp/0003-sources-and-rulings.explainer.md#category-counts).
 
-The [pairing review](docs/support/rulings.md#pairing-review-rulings)
+The [pairing review](llp/0002-using-llp-in-react-tla.guide.md#pairing-review-rulings)
 also covers the LLP guide (P1.03) and the
 [renderer API map](docs/support/renderer-api-coverage.md) (S26-10).
 
@@ -464,7 +464,7 @@ both revisions before carrying the result forward.
   [allow-list](conformance/allowed.json), look up a fixture by its
   full check ID. For a generated update-queue failure, look up each
   counterexample’s `ruling` and find its build and host in `scope`.
-  Follow the citation to the [ruling](docs/support/rulings.md) or
+  Follow the citation to the [ruling](llp/0003-sources-and-rulings.explainer.md#category-counts) or
   [decision](llp/0003-sources-and-rulings.explainer.md#decisions).
   [LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
   explains why the failure remains visible in a successful gate.

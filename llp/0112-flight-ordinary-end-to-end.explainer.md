@@ -1965,3 +1965,19 @@ Prior renderer SHA256SUMS digest
 `pnpm check` runs main and alt and the mutant in
 `tree/l4/flight-wire/ordinary-identity.mutants.mjs`. It makes the split
 control unconditional in alt and violates `AliasPartition`.
+
+<!-- Ruling records -->
+
+## R-088
+
+Plan 9, Q61. CONTRACT RULING on the render domain. Paired ordinary webpack
+Node producer executions publish the same authored settlements in opposite
+orders. The completed decoded values and history-free final DOM agree.
+With the same component definitions, initial state, props, context and
+environment, layout effects can instead retain reveal order and display
+`1,2` versus `2,1`. The [archived replay](../docs/support/flight-wire-round-3.md#q54-replay)
+covers the pin and React 19.3.1, development and production. INV-WIRE still
+requires completed decoded equality across all legal arrival orders. It
+requires equal final rendered trees with fixed render inputs only for
+renderers that do not retain delivery history. This is a Q61 ruling, not
+a Q54 wire-loss waiver or a Flight protocol bug.

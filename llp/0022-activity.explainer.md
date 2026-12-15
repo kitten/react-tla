@@ -146,7 +146,7 @@ the lane-admission model with their own queue or scheduler assumptions.
 ## Rulings
 
 The paired-reveal case follows the pinned test's ordering.
-[R-001](../docs/support/rulings.md#r-001) qualifies the separate
+[R-001](0019-external-store.explainer.md#r-001) qualifies the separate
 external-store agreement claim. The Activity pair assumes coordinated
 updates to its two observed values.
 

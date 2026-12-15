@@ -61,7 +61,7 @@ represents direct target delivery, which the fixture sees at the native target.
 
 ## Rulings
 
-[R-116](../docs/support/rulings.md#r-116) records the extraction profile.
+[R-116](0307-dom-event-plugins.explainer.md#r-116) records the extraction profile.
 
 ## Verification and completion
 
@@ -83,3 +83,20 @@ edit and repeats input without another edit. The synthetic change capture
 listener runs in the native bubble delivery. The finite check treats tracked
 change as supplied. Verification of arbitrary edit histories and the selection,
 composition, enter/leave and form action plugins remains open.
+
+<!-- Ruling records -->
+
+## R-116
+
+Plan 10a, Q69. FINITE DOM EXTRACTION PROFILE. For LLP 0307, Everystate
+0.4.7 exhausted 321 primary states and 65 alternate states. The primary
+checks two deliveries over five kinds, each with capture/bubble,
+button 0/2 and boolean tracked-change and listener eligibility. The
+alternate checks one delivery over click and input. Four isolated
+mutants were rejected. This is a checked profile without a cutoff for
+other plugins or for deriving eligibility from arbitrary input histories.
+
+Pinned and release development and production each accepted seven
+observed wrapper deliveries including right-click filtering, focus
+normalization, direct scroll, changed and unchanged input and emulated
+change. The reversed extraction control was rejected in all four modes.

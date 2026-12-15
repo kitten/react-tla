@@ -23,7 +23,7 @@ do not depend on it. Those calls stay open.
 The proposed comparison retains the base decoded observation, including
 the iterator, and adds the joined program’s certified hint list in its
 dispatch order. The priority argument uses the premises of LLP 0143 B5.
-[R-109](../docs/support/rulings.md#r-109) records the finite configuration
+[R-109](0090-flight.explainer.md#r-109) records the finite configuration
 with `Gap = 2`. The broader correspondence and Q62 remain open.
 
 ## Behaviour
@@ -300,7 +300,7 @@ calls are admitted, so it says nothing about P-ALS.
 
 The model omits the generator body, request resolution and the async
 context. B2–B5 explain the source behavior. Checked credit is limited to
-[R-109](../docs/support/rulings.md#r-109), for the `Gap = 2` configuration. The every-size extension remains open.
+[R-109](0090-flight.explainer.md#r-109), for the `Gap = 2` configuration. The every-size extension remains open.
 
 ## Rulings
 

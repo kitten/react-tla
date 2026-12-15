@@ -90,7 +90,7 @@ reentrant dispatch also remain outside this profile.
 
 ## Rulings
 
-[R-117](../docs/support/rulings.md#r-117) records the checked profiles.
+[R-117](0308-dom-event-dispatch.explainer.md#r-117) records the checked profiles.
 
 ## Verification and completion
 
@@ -118,3 +118,24 @@ portal log. This supplies complete deliveries for these fixtures beyond the
 model's order-prefix invariant. A routing proof for arbitrary trees still
 needs a relation between actual Fibers, native wrappers and the supplied
 paths.
+
+<!-- Ruling records -->
+
+## R-117
+
+Plan 10a, Q69. FINITE DOM WRAPPER DISPATCH. Everystate 0.4.7
+exhausted 127 primary, 54 alternate and 15 caller states for LLP
+0308. The primary checks five fixture routes for one event, at
+most four native wrappers and at most two handlers per wrapper.
+The alternate uses the ordinary and portal routes. The caller
+runs the portal route with an empty explorer alphabet and checks only caller progress. Six isolated
+mutants were rejected.
+
+Fifteen per-build dispatch traces in pinned and release development
+and production identify handler order, synthetic identity,
+currentTarget during and after each extraction and the original
+target. Native and synthetic stops at the first handler are
+replayed for each route. Reversing the portal trace is rejected.
+The bound covers fixture routes with one handler per logical
+instance per phase, and does not give a cutoff for arbitrary
+trees, nested dispatch or multiple handlers on an instance.

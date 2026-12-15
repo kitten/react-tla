@@ -2,7 +2,7 @@
 
 The baseline is `59ea39d2059772037b3c490b3513999f51d6443e`. The
 [bound audit](plan-12-bound-audit.md) describes the new search evidence.
-The [original rulings](rulings.md#r-103) retain their evidence and limits.
+The [original rulings](../../llp/0090-flight.explainer.md#r-103) retain their evidence and limits.
 A model run checks the declared profile. Runtime correspondence requires
 the designated author, delivery path and complete observation.
 
@@ -32,7 +32,7 @@ Q60 cutoff. The archived module names six properties at
 ancestry. The landed corpus holds the historical report and prose
 premises. It has no executable Row 70 checker.
 
-[R-100](rulings.md#r-100) records the stopped runtime verification.
+[R-100](../../llp/0259-flight-paired-stream-isolation.explainer.md#r-100) records the stopped runtime verification.
 The current tree supplies no admitted public delivery path enforcing the
 isolation premise and no completed same-program native drain of both
 streams on such a path. The older isolated positive replays support the

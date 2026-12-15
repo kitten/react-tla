@@ -167,3 +167,24 @@ display on mount and reveal. At the pin this is also a positive replay
 control for both writes. The published DOM build uses its embedded
 reconciler. The separately resolved `react-reconciler@0.34.0` is verified
 alongside it. Release fixtures observe the public DOM surface.
+
+<!-- Ruling records -->
+
+## R-138
+
+Plan 14a, Q56/Q72. LEGACY DOM ROOT ENTRY POINTS. The pinned
+`react-dom` and `react-dom/client` entries and published React DOM
+19.3.1 lack `render`, `hydrate`, `unmountComponentAtNode` and
+`findDOMNode` in both development and production. At the pin
+`packages/react-dom/src/client/ReactDOMRootFB.js:172–194`
+retains the FB `render` and `unmountComponentAtNode` names as
+throwing stubs. Its `findDOMNode` is still an FB lookup utility.
+The source flag `enableLegacyFBSupport` is event compatibility
+and does not restore the old root API. At the pin the persisted
+reconciler root tag is always `ConcurrentRoot` in
+`ReactFiberRoot.js:59`. Passing the exported legacy tag 0 to
+the pinned reconciler factory's `createContainer` returned tag 1
+in both modes. Concurrent scheduling is covered by LLP 0013 and
+DOM publication by LLP 0073. There is no enabled legacy DOM
+root lifecycle at this pin to model. Earlier React releases
+with a working legacy root fall outside the pinned scope.

@@ -77,7 +77,7 @@ that its child nodes and outcome identities stay stable through
 another host turn.
 
 The continuation, dispatch and React service premises are those of
-[R-095](../docs/support/rulings.md#r-095) and LLP 0254 B3. Both
+[R-095](0093-flight-wire.explainer.md#r-095) and LLP 0254 B3. Both
 native application jobs are owed as in LLP 0126 B13. React's modeled
 wake reaction is owed when its registration resolves.
 

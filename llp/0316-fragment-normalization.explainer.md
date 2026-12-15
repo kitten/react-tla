@@ -99,3 +99,19 @@ descriptions and the refed pair are model observations.
 R-135's historical main run uses the archive and matching React
 build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
 The same command in the current checkout uses the SHA from `react.sha`.
+
+<!-- Ruling records -->
+
+## R-135
+
+Plan 14a, Q69. FRAGMENT NORMALIZATION. Everystate exhausted 11 primary,
+4 alternate and 3 zero-budget caller states. The primary allows two
+observations over five fixed pairs, and the alternate one observation
+over three pairs. The caller supplies the transparent and nested
+profiles. Five isolated mutants were rejected. Four unrefed pairs
+replay at the pin and on React 19.3.1 in development and production.
+The replay rejects the opposite continuity observation for each pair.
+The model checks one layer of top-level normalization and feeds one
+outer sibling to the existing reconciliation contract. The refed case
+covers the normalization guard in the model. DOM Fragment instance
+behavior and larger group topologies need separate evidence.

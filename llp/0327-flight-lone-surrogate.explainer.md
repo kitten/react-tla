@@ -52,7 +52,7 @@ and debug payloads remain outside the checked bound.
 
 ## Rulings
 
-[R-157](../docs/support/rulings.md#r-157) records the release discrepancy
+[R-157](0327-flight-lone-surrogate.explainer.md#r-157) records the release discrepancy
 and the checked profiles.
 
 ## Verification and completion
@@ -83,3 +83,25 @@ Both modes on React 19.3.1 use the lossy text route for the long lone
 surrogate, changing the final unit from U+D800 to U+FFFD. Both modes
 at the refreshed pin preserve U+D800 through the JSON route. The
 short lone unit, paired surrogate and ASCII inputs are route controls.
+
+<!-- Ruling records -->
+
+## R-157
+
+Plan 14c coordinator. REACT-BUG in React 19.3.1, corrected on refreshed
+main. Encoding a nested string of 1,024 ASCII units followed by
+`U+D800` through a raw text row changes the last unit to `U+FFFD`.
+Public Node Flight reproduces this in development and production.
+At `bd1b10d8245d`, the `isWellFormedString` guard routes the same
+authored string through the escaped JSON payload, preserving
+`U+D800`. The short lone-surrogate and long ASCII and paired-surrogate
+controls agree with their expected routes on both builds. The release
+difference is asserted explicitly in `scripts/flight/pin-refresh.mjs`.
+
+LLP 0327 checks one nested string over the four authored profiles
+through two observations, the two long-text alternate cases through
+one observation, and a zero-budget caller. Everystate exhaustion
+reaches 9, 3, and 2 distinct states respectively. The three faults
+check the lossy route, the valid text route, and caller availability.
+Arbitrary string lengths, arbitrary malformed inputs, and debug-side
+emission are outside this finite checked bound.

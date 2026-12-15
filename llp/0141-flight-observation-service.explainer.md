@@ -309,7 +309,7 @@ is the serial drain of LLP 0110 B4.
 ### B8: Eventual notification lemma
 
 The two configured profiles check `AtMostOnce` and `ExactlyOnce`
-under the conditions in [R-108](../docs/support/rulings.md#r-108).
+under the conditions in [R-108](0090-flight.explainer.md#r-108).
 The following premises and explanation describe the open every-size claim.
 
 TLA tree/l4/flight-wire/FlightObservationService.tla#AtMostOnce
@@ -617,7 +617,7 @@ or the development wrapper.
 
 ## Rulings
 
-[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+[R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
 Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no

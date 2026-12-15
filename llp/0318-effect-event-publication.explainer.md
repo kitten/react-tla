@@ -86,7 +86,7 @@ in wrapper identity or commit order outside the fixture.
 
 ## Rulings
 
-[R-137](../docs/support/rulings.md#r-137) records 319 primary states
+[R-137](0318-effect-event-publication.explainer.md#r-137) records 319 primary states
 (three preparations over bodies 1 and 2), 142 alternate states (two
 preparations over 2 and 3) and nine caller states. Activity topology and
 multiple hooks are outside the profiles.
@@ -107,3 +107,22 @@ promise holds the update so the fixture sees 1 before commit and 2
 during insertion and after commit. The replay completes that update.
 Cancellation is exercised by the model and caller word. The replay also
 requires a fresh wrapper and rejects a control with a premature body 2.
+
+<!-- Ruling records -->
+
+## R-137
+
+Plan 14a, Q69. EFFECT EVENT PUBLICATION. Everystate exhausted
+319 primary, 142 alternate and 9 zero-budget caller states. The primary
+allows three preparations over two implementation values, and the
+alternate two preparations over a second pair. The explicit caller
+supplies a canceled attempt and a published one. Six isolated mutants
+were rejected. A pending transition, render-time rejection, insertion
+call and post-commit call replay in all eight pin/release, mode and
+host variants. The replay rejects premature installation. This profile
+covers one mounted hook. Multiple hooks and Activity topology require
+a larger model. Two fixture issues were corrected during verification.
+A scheduler yield could drain the update before the observation, so
+the fixture now holds a descendant on a controlled promise. Production
+throws minified error 440 where development provides the full message,
+and the replay normalizes both to the same rejection.

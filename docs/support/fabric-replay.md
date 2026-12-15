@@ -49,4 +49,4 @@ trace. Fantom runs both event policies with development and production
 JavaScript over the same native tester. The traces are generated per run.
 
 The finite scopes, counts, runtime observations and open extensions are
-recorded in [R-111–R-114](rulings.md#r-111).
+recorded in [R-111–R-114](../../llp/0302-fabric-mounting.explainer.md#r-111).

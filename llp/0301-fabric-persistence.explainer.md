@@ -68,7 +68,7 @@ stuttering and supplies no fairness for publication or mounting.
 
 ## Rulings
 
-[R-111](../docs/support/rulings.md#r-111) records the checked bound.
+[R-111](0302-fabric-mounting.explainer.md#r-111) records the checked bound.
 
 ## Verification and completion
 

@@ -139,9 +139,9 @@ needs explicit assumptions for resource settlement and retry service.
 
 ## Rulings
 
-[R-162](../docs/support/rulings.md#r-162) limits the pending guard to
-publications. [R-163](../docs/support/rulings.md#r-163) records the bounds.
-[R-164](../docs/support/rulings.md#r-164) records why navigation is enabled
+[R-162](0330-library-cache-router.explainer.md#r-162) limits the pending guard to
+publications. [R-163](0329-library-selector-store.explainer.md#r-163) records the bounds.
+[R-164](0330-library-cache-router.explainer.md#r-164) records why navigation is enabled
 only after the first content publication.
 
 ## Verification and completion
@@ -179,3 +179,30 @@ of a missing settlement and of navigation before mount. The pre-mount
 control is accepted by the scratch variant that removes the navigation
 guard. A valid prefix can pass. The fixture supplies the schedule and
 capture completeness.
+
+<!-- Ruling records -->
+
+## R-162
+
+Plan 16, MODEL-ERROR in the first cache-router pending invariant. After
+the first route is visible, record navigation to another route before
+any React work publishes. The initial invariant mistook the current
+request and the last published frame for a single new observation and
+demanded a pending indicator immediately. At the pin in both build and
+host modes, the visible frame stays on the initial page with pending
+false before the first drain. It shows pending true at the subsequent
+waiting publication. LLP 0330 and the TLA predicate now attach the
+pending requirement to a waiting publication. The pre-drain peek stays
+in the replay. The weakened-pending contract control fails the corrected
+property.
+
+## R-164
+
+Plan 16, MODEL-ERROR in the initial router environment. The standalone
+candidate could navigate to route 2 before publishing any page, receive
+that result, and reveal route 2 as its first frame. In the pinned replay
+the app first reveals cached route 1 and exposes navigation during
+layout. The model now admits navigation after that first content
+publication. The negative word navigates to route 2, settles it and
+reveals route 2 as the first frame. It is rejected with the guard and
+accepted by a scratch mutant removing only that guard.

@@ -376,7 +376,7 @@ fails.
 
 ## Rulings
 
-[R-093](../docs/support/rulings.md#r-093) records an admitted pinned failure
+[R-093](0096-flight-wire-collections.explainer.md#r-093) records an admitted pinned failure
 for the exact shared Map and Set authors that alternate bare-result-first
 and field-first publication. Bare-result-first reconstructs two collections
 while field-first preserves one. Both schedules retain the authored

@@ -15,7 +15,7 @@ below. They supply no all-size Plan 9 guarantee under Q69.
 
 Current checked credit for the transport link is `Transport` and
 `TransportSteps` on the two `FlightEntryTransportLive` profiles in
-[R-110](../docs/support/rulings.md#r-110). [R-109](../docs/support/rulings.md#r-109)
+[R-110](0090-flight.explainer.md#r-110). [R-109](0090-flight.explainer.md#r-109)
 records finite step checks for the surplus laws. The associated
 producer/refinement configurations cover their own fixed profiles.
 The every-size live refinement, the general layout instantiation and
@@ -651,7 +651,7 @@ and that the rest holds `NSub + 2 .. reg`.
   `sub` to `wire`. `Read` is `DRead`. `Begin` keeps the empty `sub`.
   Each other step keeps `wire`, `rd`, `dec` and `sub`.
 - The historical `LiveBinding` theorem related `Spec` to `TOK` and
-  `TStep`. [R-110](../docs/support/rulings.md#r-110) records the current
+  `TStep`. [R-110](0090-flight.explainer.md#r-110) records the current
   `Transport` and `TransportSteps` checks at the two finite live profiles.
 - `SubmittedIndex`: under `BInv`, each `n` with `TOK(sub, n)` is
   `NSub`. The historical statement identified the B8 submitted index with the live count.

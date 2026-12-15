@@ -6762,10 +6762,10 @@ words (B43).
 
 ## Rulings
 
-The successful mixed-sequence bounds in [R-105](../docs/support/rulings.md#r-105) apply at the profiles recorded there. The general mixed-field composition remains open.
+The successful mixed-sequence bounds in [R-105](0090-flight.explainer.md#r-105) apply at the profiles recorded there. The general mixed-field composition remains open.
 
-[R-128](../docs/support/rulings.md#r-128) gives the exact configured
-property scopes. [R-129](../docs/support/rulings.md#r-129) gives the
+[R-128](0004-conformance-and-verification.explainer.md#r-128) gives the exact configured
+property scopes. [R-129](0004-conformance-and-verification.explainer.md#r-129) gives the
 trace rule at the words and projected steps supplied by the individual
 replay runners.
 

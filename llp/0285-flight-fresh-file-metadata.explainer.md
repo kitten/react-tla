@@ -93,7 +93,7 @@ and direct Blob distinctness within its own finite slice.
 
 ## Rulings
 
-[R-097](../docs/support/rulings.md#r-097) retains the authored and
+[R-097](0245-flight-native-constructor-row.explainer.md#r-097) retains the authored and
 receiver-generated fields in the comparison. The content projection
 is a separate checked claim, and the full literal comparisons retain
 their disagreements. This correspondence covers the audited successful

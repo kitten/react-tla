@@ -9,7 +9,7 @@ The [core API map](react-api-coverage.md), [renderer map](renderer-api-coverage.
 and [package map](react-package-coverage.md) identify the API and package
 projections and their LLP rules. The [bound audit](plan-12-bound-audit.md)
 distinguishes an exhausted profile from a concrete replay. The
-[ruling ledger](rulings.md) retains R-001 on silent store writes, R-008
+[ruling ledger](../../llp/0003-sources-and-rulings.explainer.md#category-counts) retains R-001 on silent store writes, R-008
 on publication classes, R-152 on the selector package and R-153 on Row
 70. Plan 16 does not grant further Flight delivery coverage.
 

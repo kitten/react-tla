@@ -162,7 +162,7 @@ steps as its exploration bound.
 
 ## Rulings
 
-[R-074](../docs/support/rulings.md#r-074) records the pre-transfer staging
+[R-074](0041-concurrent-updates.explainer.md#r-074) records the pre-transfer staging
 window and why it is separate from the WIP clear-to-bubble window.
 
 ## Verification and completion
@@ -174,3 +174,22 @@ and the strict conformance gate. The conformance scope is main at
 and persistence hosts. The source citations and R-074 describe the
 original `f732f2ad70f3` observations. The committed conformance reports
 also record the windows on the refreshed `bd1b10d8245d` pin.
+
+<!-- Ruling records -->
+
+## R-074
+
+Plan 4 round 2, 2026-12-03 (Q4). INTENDED. Ancestor `childLanes` need
+not include a dispatch that is still staged, even when no WIP clear has
+happened. On pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, after the
+deferred dispatch in `concurrent-updates/resume-after-hook-drain`,
+`root.pendingLanes` and the hook fiber include lane 256, but the parent
+mask is 0 and both hook queue rings are empty. After one slice reads the
+hook, the root and parent still include 256 and the old current hook's
+base queue retains update 1. This holds in development and production,
+mutation and persistence. The release runs exercise the same observable
+yield, resume and commit without claiming internal field observations.
+`Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:90@f732f2ad70f3`
+explicitly defers ancestor propagation. LLP 0041 B1 and B2 model staging
+and propagation separately, without permitting a staged update to
+vanish from the root. No conformance exception or upstream filing.

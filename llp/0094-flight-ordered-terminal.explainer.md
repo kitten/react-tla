@@ -99,7 +99,7 @@ bytes, subject to the view capacity and requested minimum. A read can
 split one enqueue or combine several. A read made after successful
 close and drain returns an empty view with `done: true`. A byte-valued
 *object* stream instead keeps its item boundaries and does not accept a
-BYOB reader. This is the distinction in [R-089](../docs/support/rulings.md#r-089).
+BYOB reader. This is the distinction in [R-089](0094-flight-ordered-terminal.explainer.md#r-089).
 
 ## Sources
 
@@ -428,3 +428,16 @@ and request abort, incomplete/partial transport, multi-shot readers,
 BYOB cases outside the bounded byte-view scope above, and general Q18
 decoded-graph convergence. This does not discharge
 any public final-tree obligation.
+
+<!-- Ruling records -->
+
+## R-089
+
+Plan 9 round 3, Q54 standing instruction. INTENDED byte-stream slicing,
+ruled by the round 3 implementer. `ReactFlightServer.js:1878–1881`
+explicitly distinguishes byte streams, which may split or merge chunks,
+from object streams carrying Uint8Arrays. Observe concatenated bytes,
+BYOB support and terminal outcome, not byte-stream enqueue boundaries.
+The [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay) sends one four-byte
+enqueue and receives two BYOB reads without losing or reordering bytes.
+Object-stream item order and boundaries remain observable.

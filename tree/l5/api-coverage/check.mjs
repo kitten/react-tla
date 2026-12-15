@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
+import {relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadLLPs} from '../../../scripts/reference/llps.mjs';
 import {inventory} from './inventory.mjs';
@@ -31,8 +32,11 @@ function checkCoverageEvidence({name, refs, scope, ruling, llps, rulings}) {
   assert.ok(scope, `Missing scope for ${name}`);
   const rules = refs === '—' ? [] : refs.split(' ');
   if (ruling !== '—') {
-    const match = /^\[(R-\d+)\]\(rulings\.md#(r-\d+)\)$/.exec(ruling);
-    assert.ok(match && rulings.has(match[1]) && match[1].toLowerCase() === match[2], `Unknown ruling for ${name}`);
+    const id = /^\[(R-\d+)\]/.exec(ruling)?.[1];
+    const owner = rulings.get(id);
+    assert.ok(owner, `Unknown ruling for ${name}`);
+    const path = relative(fileURLToPath(new URL('docs/support/', root)), owner.file);
+    assert.equal(ruling, `[${id}](${path}#${id.toLowerCase()})`, `Unknown ruling for ${name}`);
   } else assert.ok(rules.length, `No checked rule or ruling for ${name}`);
   for (const rule of rules) {
     const [, id, anchor] = /^(\d{4})#(b[1-9]\d*)$/.exec(rule) ?? [];
@@ -144,8 +148,8 @@ export function checkApiCoverage() {
     expected.set(name, ['Flow']);
   }
   for (const name of Object.keys(rendererRules)) expected.set(name, ['Renderer']);
-  const llps = loadLLPs(fileURLToPath(root));
-  const rulings = new Set([...read('docs/support/rulings.md').matchAll(/^## (R-\d+)\b/gm)].map(match => match[1]));
+  const rulings = new Map();
+  const llps = loadLLPs(fileURLToPath(root), rulings);
   const table = read(tableFile);
   let withRules = 0;
   let withRulings = 0;

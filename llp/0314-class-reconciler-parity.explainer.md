@@ -166,3 +166,24 @@ and client-visible step availability beyond the tested words.
 Eventual publication or callback delivery needs a separate
 service premise. The composition checks finite safety properties
 without a cutoff for trees, priorities or interleavings.
+
+<!-- Ruling records -->
+
+## R-133
+
+Plan 13, Q69. FINITE JOINED QUEUE AND RECONCILER PUBLICATION.
+Everystate exhausted 739 primary, 97 alternate and 13 zero-budget
+caller states. The primary admits two requests of either priority,
+the alternate one request with a different payload alphabet. The
+caller supplies an explicit deferred/synchronous word and one
+discard. All eight isolated controls were rejected. The queue
+runner replays the same six projected class histories against both
+the queue and joined contracts in all eight variants.
+
+During development the composition allowed a recursive submission
+after its host ticket sealed. Everystate reported RepreparedFrame
+on a two-request counterexample. The submission now requires the
+render window before sealing. The isolated reintroduced late-write
+mutant reproduces the failure. The profiles check one class lifetime,
+one logical root, and the publication and layout projections used
+here. They supply no cutoff for larger trees or arbitrary interleavings.

@@ -13,7 +13,7 @@ claims, remain open under Q67–Q69.
 
 Q61 requires equal final rendered trees with fixed render inputs only
 for renderers that do not retain delivery history
-([R-088](../docs/support/rulings.md#r-088)).
+([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
 rule (B1–B4) and one concrete witness, the R-088 primary tree (B5).
 Item 5 of the plan for benign checks in the
@@ -3226,11 +3226,11 @@ only `v`, `C` and the results of `use`. Equal sampled host observations would re
   `li`. Both schedules use the service and sampling conditions of
   `RS`. In each, the program writes the render input after submission,
   so neither is in the B8 domain. This source example is outside the
-  fixed render inputs of Q61 ([R-088](../docs/support/rulings.md#r-088)).
+  fixed render inputs of Q61 ([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
   It supplies no execution witness or counted FAIL.
 - **A render or a render input outside `f0`.** A `render` call in a
   node other than `f0` first breaks `RS` item 1, which puts the one
-  `render` in `f0`. [R-095](../docs/support/rulings.md#r-095) admits
+  `render` in `f0`. [R-095](0093-flight-wire.explainer.md#r-095) admits
   serviced later submission for the separately checked fixed
   programs, with the list immutable at submission. Those programs
   use their own capture and service correspondence. A node that puts

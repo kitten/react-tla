@@ -121,7 +121,7 @@ syntax and the stable primary projection of B5–B7.
 
 LLP 0158 B2–B7 and B35–B37, LLP 0159 B2–B9 and B37–B39, LLP 0160
 B3–B6, LLP 0162 B3–B9 and B14, and the R-095 entry in the
-[rulings](../docs/support/rulings.md#r-095).
+[rulings](0093-flight-wire.explainer.md#r-095).
 
 ## Invariants
 

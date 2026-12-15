@@ -516,7 +516,7 @@ extension in LLP 0153 B12 and B13 concerns initialization of the
 terminal cell and chunk `U` after the text definition, without an
 object for `r`. Checked coverage of the split invariants, `SListenerLaw`,
 `QSRefines` and the five `QSM` invariants is limited to the text
-configurations listed here and in [R-109](../docs/support/rulings.md#r-109).
+configurations listed here and in [R-109](0090-flight.explainer.md#r-109).
 
 The finite completion checks **for the split consumer** use the
 certificate. Under the transport, call and attachment obligations

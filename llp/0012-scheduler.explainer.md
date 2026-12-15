@@ -277,3 +277,45 @@ rejects a model that treats a cancel without a handle as a no-op. Repeated
 cancel and cancel after completion remain valid no-ops. The expired-yield
 mutant runs its callback only during the final drain and fails this
 segment check in both builds.
+
+<!-- Ruling records -->
+
+## R-021
+
+Scheduler, 2026-12-02. MODEL-ERROR.
+
+Equal expirations are ordered by the scheduling counter, not by the task
+id. On the pinned mock and on scheduler 0.28.0, development and
+production, scheduling `t2` then `t1` at normal priority and flushing
+logs `t2,t1`. The contract and the model break the tie by an `order`
+field on the existing task record.
+`Source packages/scheduler/src/forks/SchedulerMock.js:385@f732f2ad70f3`
+assigns the counter, and
+`Source packages/scheduler/src/SchedulerMinHeap.js:91@f732f2ad70f3`
+uses it to break ties.
+
+## R-022
+
+Scheduler, 2026-12-02. MODEL-ERROR.
+
+A callback may schedule another task. On the pinned mock and on
+scheduler 0.28.0, development and production, `t1`'s callback schedules
+`t2` and the log is `t1,t2`. `Schedule` stays the same action and is
+enabled while a task is running.
+`Source packages/scheduler/src/forks/SchedulerMock.js:220@f732f2ad70f3`
+invokes the running callback, and
+`Source packages/scheduler/src/forks/SchedulerMock.js:342@f732f2ad70f3`
+accepts scheduling from inside it.
+
+## R-023
+
+Scheduler, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0012 B8, `SchedulerGeneratedCases.ExpiryOverridesYield`.
+
+Generated main logs were compared with themselves. Before the correction,
+advancing 5 ms never expired a generated task and the expired-task-yields
+mutant passed all 186 admitted words. On the pinned development and
+production mocks, `schedule / advance / yield-now` now runs its callback
+in the third segment at its 250 ms deadline. The mutant emits it only
+during the final flush. The strict check matches each segment against the
+scheduler model. See LLP 0012.

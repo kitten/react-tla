@@ -169,9 +169,22 @@ and configuration remain in the archive.
 B1 remains an isolation assumption, and B2 remains an unchecked
 projection. The positive runtime evidence used React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Its native harness combines
-the positive runs and the detachment control. [R-100](../docs/support/rulings.md#r-100)
-and [R-153](../docs/support/rulings.md#r-153) retain the runtime
+the positive runs and the detachment control. [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100)
+and [R-153](0090-flight.explainer.md#r-153) retain the runtime
 obstruction. No positive replay was rerun in the audit or in the
 refreshed-pin recheck of the other LLPs. The archive is inspectable
 locally with `git show fa03a8e2:llp/0238-flight-paired-stream-bound.explainer.md`,
 which records the original fixture, commands and bundle digests.
+
+<!-- Ruling records -->
+
+## R-100
+
+Plan 9 round 3 coordinator. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
+The conditional isolation bound in
+[LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
+stands. Automatic safety review stopped the delegated runtime check.
+Closure still needs an admitted public delivery path that enforces
+the isolation premise and a completed trace of both actual default
+reader drains under the same designated consumer program. Row 70 is
+open with this obstruction for Phil's end review.

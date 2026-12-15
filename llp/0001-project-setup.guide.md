@@ -156,24 +156,24 @@ Save the smallest replay, the expected reading and its source, and the
 observed difference. Separate a checker or adapter error from a model
 counterexample. Look for an existing decision or ruling before proposing
 a new finding. Follow [LLP 0003](0003-sources-and-rulings.explainer.md#rulings)
-and [Q4 and Q23](0003-sources-and-rulings.explainer.md#decisions). Keep the verdict and its basis in
-[the ledger](../docs/support/rulings.md). A draft or a passing gate cannot
+and [Q4 and Q23](0003-sources-and-rulings.explainer.md#decisions). Keep the verdict and its basis in the owning LLP or TLA annotation. See
+[the ruling index](0003-sources-and-rulings.explainer.md#category-counts). A draft or a passing gate cannot
 settle a disagreement.
 
 Keep drafts under `docs/support/` and unfiled. Use the
-[existing drafts and notes](../docs/support/plan-17-rulings-digest.md#existing-drafts-and-notes)
+[existing drafts and notes](0003-sources-and-rulings.explainer.md#existing-drafts-and-notes)
 to check the status before working from a report.
 
 - The [gesture draft](../docs/support/react-bug-r039-draft.md) records
-  the original build and hosts. Follow [R-039](../docs/support/rulings.md#r-039)
-  and the [review evidence](../docs/support/plan-17-rulings-digest.md#react-bug-evidence-check)
+  the original build and hosts. Follow [R-039](0013-root-schedule.explainer.md#r-039)
+  and the [review evidence](0003-sources-and-rulings.explainer.md#react-bug-evidence-check)
   for the witness and later check.
 - Keep the original source and model evidence in the
   [surplus read](../docs/support/react-bug-q64-draft.md) and
   [pipe timing](../docs/support/react-bug-q65-draft.md) drafts separate
-  from the later replays in [R-156](../docs/support/rulings.md#r-156).
+  from the later replays in [R-156](0090-flight.explainer.md#r-156).
 - Keep the [superseded draft](../docs/support/flight-wire-undefined-field.md)
-  with [R-087](../docs/support/rulings.md#r-087). Trace each
+  with [R-087](0093-flight-wire.explainer.md#r-087). Trace each
   [documentation gap](../docs/support/docs-gaps.md) to its ruling.
 
 ## Trace the material

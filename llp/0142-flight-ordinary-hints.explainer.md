@@ -375,7 +375,7 @@ Prose-only. Keep three things separate:
    the Q63 call outcomes. B4 and B6 explain the proposed preservation
    when hints are erased. The fixed profiles check `RegisteredCert`,
    `NoSlotWrite` and the other properties listed in
-   [R-108](../docs/support/rulings.md#r-108). Preservation of the full
+   [R-108](0090-flight.explainer.md#r-108). Preservation of the full
    decoded observation beyond those checks remains open.
 2. **Renderer inputs.** The decoded model given to a renderer. The proposed B6 correspondence would match it with the model for `R0`.
 3. **Host hint effects.** The client calls `dispatchHint`, which
@@ -681,7 +681,7 @@ to the model inputs or steps and supply no React failure replay.
 
 ## Rulings
 
-[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+[R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
 Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no

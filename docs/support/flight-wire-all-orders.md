@@ -3,7 +3,7 @@
 [Q70](../../llp/0003-sources-and-rulings.explainer.md#q70-plan-9-landing) authorized the landing at the
 audited checked bounds. General all-orders coverage under Q62 remains open,
 as stated in [LLP 0090](../../llp/0090-flight.explainer.md).
-There is no qualified pass. Q61 and [R-088](rulings.md#r-088) are unchanged.
+There is no qualified pass. Q61 and [R-088](../../llp/0112-flight-ordinary-end-to-end.explainer.md#r-088) are unchanged.
 
 ## Quantified coverage
 
@@ -272,10 +272,10 @@ model runs. Larger fixed high-water marks and other authors stay open.
 
 [LLP 0139](../../llp/0139-flight-rejecting-x-induction.explainer.md)
 describes the proposed controller law, including retained surplus
-and late reads. [R-108](rulings.md#r-108) records the two configured
+and late reads. [R-108](../../llp/0090-flight.explainer.md#r-108) records the two configured
 `FlightRejectingXInduction` checks. [LLP 0140](../../llp/0140-flight-rejecting-x-receipt.explainer.md)
 explains the proposed receipt and settlement argument under service
-premises. [R-105](rulings.md#r-105) identifies the checked archived
+premises. [R-105](../../llp/0090-flight.explainer.md#r-105) identifies the checked archived
 profiles. General receipt and settlement, dispatch of a final empty
 owed item, listener service and broader concrete reachability remain
 open.
@@ -429,7 +429,7 @@ sizes, and a split consumer, with each call and its resolve handler as
 separate steps, against a split certificate. B12–B14 describe the
 proposed safety, refinement and liveness extensions. The fixed
 certificate and relation checks have the bounds in
-[R-109](rulings.md#r-109). Standalone liveness evidence is limited
+[R-109](../../llp/0090-flight.explainer.md#r-109). Standalone liveness evidence is limited
 to the profiles listed in LLP 0153 B14. General liveness, including
 the full-demand case with `Want = NItems + 1`, remains open.
 
@@ -447,7 +447,7 @@ including retained surplus and the post-close fast path. B10 checks
 the abstract client at fixed profiles. B11 and B12 check refinement
 at the selected producer and writer profiles. The two `SurplusInd`
 and `SafetyLaws` step checks have the bounds in
-[R-109](rulings.md#r-109). B12–B17 explain the proposed extensions
+[R-109](../../llp/0090-flight.explainer.md#r-109). B12–B17 explain the proposed extensions
 to other profiles, including projection, transport progress and owed
 calls and attachments. Every-size refinement and completion remain
 open. The checked owed-program profiles and exact completed-program

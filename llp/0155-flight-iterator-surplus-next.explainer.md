@@ -38,7 +38,7 @@ LLP 0154 as its own writer kind and composition. It explains the
 proposed induction from the record and text compositions to B10.
 B13 records historical TLAPS work and two finite step profiles.
 Current credit for `SurplusInd` and `SafetyLaws` is limited to the
-[R-109](../docs/support/rulings.md#r-109) configurations. B14–B17
+[R-109](0090-flight.explainer.md#r-109) configurations. B14–B17
 describe the candidate split mappings, liveness on their images and
 owed-call service. B14 and B17 discuss demand through at least
 `M + 1` calls. B15 and B16 discuss settled model sites, including
@@ -605,7 +605,7 @@ The stand-alone zero-field record profile in
 `DispatchReady`, `MappedLaws`, `ScalarTerminal` and `SurplusRefines`
 with one record item and a bound of four calls. In this profile the
 terminal reads only the writer, and its returned record identity is
-distinct from the writer identity. [R-128](../docs/support/rulings.md#r-128)
+distinct from the writer identity. [R-128](0004-conformance-and-verification.explainer.md#r-128)
 records the exact passing profile.
 
 **Boundary.** The reusable boundary is the sequence of **dispatched
@@ -983,7 +983,7 @@ TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SafetyLaws
 This section records the historical TLAPS argument on
 `FlightSurplusNext` and the separate model check of `SurplusInd`
 and `SafetyLaws` at the two finite profiles in
-[R-109](../docs/support/rulings.md#r-109).
+[R-109](0090-flight.explainer.md#r-109).
 
 **Historical theorem scope.** The archived argument took any
 `M ∈ Nat`, `Recs ⊆ 1 .. M`, writer kind and `K ∈ Nat` admitted by
@@ -1214,7 +1214,7 @@ alternate profile).
 Deleting cells can change cursor position, the close latch boundary
 and whether a wake is current or already advanced. No projection was
 established that retains those relations and preserves both object and
-ordinal witnesses. [R-109](../docs/support/rulings.md#r-109) records
+ordinal witnesses. [R-109](0090-flight.explainer.md#r-109) records
 the two finite `SurplusInd` and `SafetyLaws` checks.
 
 **Historical TLAPS run.** The archived `FlightSurplusNextProof`
@@ -2433,7 +2433,7 @@ the completion of its image.
 
 ## Rulings
 
-[R-109](../docs/support/rulings.md#r-109) records the finite
+[R-109](0090-flight.explainer.md#r-109) records the finite
 `SurplusInd` and `SafetyLaws` step checks. The broader composition
 and liveness arguments do not carry checked credit beyond their
 separately ruled profiles.

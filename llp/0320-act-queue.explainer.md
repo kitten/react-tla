@@ -71,7 +71,7 @@ requires an additional correspondence and progress premise.
 
 ## Rulings
 
-[R-141](../docs/support/rulings.md#r-141) records 54 primary states
+[R-141](0320-act-queue.explainer.md#r-141) records 54 primary states
 (three admissions at depth at most two), 45 alternate states (two
 admissions at depth at most three) and 13 caller states. Overlap,
 rejection, diagnostics and suspended continuations remain open.
@@ -92,3 +92,20 @@ nested return and before resolving the outer barrier, then effects
 1, 2, 3 and return value `done`. A reordered completion control is
 rejected. Run the same variants with `NODE_ENV=production` and
 `production` to check only that the public entry is absent.
+
+<!-- Ruling records -->
+
+## R-141
+
+Plan 14a, Q69. NESTED AWAITED ACT. Everystate exhausted 54 primary,
+45 alternate and 13 zero-budget caller states. The scenario budgets
+are three jobs at depth two, then two jobs at depth three. The fixed
+caller opens two scopes, waits for the outer result and appends work
+during the drain. Five mutants were rejected. In both host modes the
+development pin and release produce no observed effects before the
+outer resolves, followed by effects 1, 2, 3. Production omits the
+entry. The earlier caller deadlocked because the depth check was
+parsed as a separate guard on exit rather than part of the drain
+decision. Parenthesizing the drain condition restores nested exit.
+This profile leaves overlapping scopes, rejection, diagnostic
+timing and suspended continuations open.

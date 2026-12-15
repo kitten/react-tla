@@ -185,3 +185,21 @@ three observation timings, and 142 partitions per timing pair
 (one whole row, every single split, and bytewise). It checks the
 actual pinned final DOM in each replay, including a commit before EOF
 and one after demand on the already-ended stream.
+
+<!-- Ruling records -->
+
+## R-099
+
+Plan 9 round 3 coordinator, Q69. EVALUATED HOST AND LAZY CORRESPONDENCE.
+Close the row at the [LLP 0237 synchronous profile](0237-flight-evaluated-host.explainer.md)
+and the [LLP 0248 suspended profiles](0248-flight-evaluated-host-row.explainer.md#rulings).
+The suspended bound fixes one target under section or picture, using
+use, async return, or lazy, with a direct child or one implicit
+Fragment. It checks saved producer context and retry, the same decoded
+chunk across bind, receipt, initialization and read, and a fresh
+history-free primary commit using the existing reads. The two demand
+regimes are early Suspense and bytewise first demand after EOF. The
+bridge audit reproduced 1,321 distinct states in each configuration,
+13 faults, 24 ordinary mounts, and 24 matched probe traces. R-088 and
+the Q66 freeze stay in force. Other context and renderer programs,
+deeper trees, and multiple or repeated suspensions remain open.

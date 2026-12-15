@@ -9,7 +9,7 @@
 Propose finite producer and observed-role credit for the Error-as-data
 matrix row. Use the successful public server and client paths from
 [LLP 0093 B8](0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
-and [R-084 through R-086](../docs/support/rulings.md#r-084).
+and [R-084 through R-086](0093-flight-wire.explainer.md#r-084).
 The bound includes two successful controls that locate the limits of
 authored identity preservation.
 

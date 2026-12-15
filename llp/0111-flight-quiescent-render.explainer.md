@@ -230,7 +230,7 @@ arbitrary custom operators, effects, host updates or hydration.
 ## Sources
 
 - [LLP 0093's final-tree argument](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)
-  and [R-088](../docs/support/rulings.md#r-088) give the application and
+  and [R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088) give the application and
   counterexample. The heading to label, fixed keyed boundaries and
   resolved branch slots to spans are the corresponding constructors
   and reads. After both reads resolve there is no dependency on the

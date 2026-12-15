@@ -672,7 +672,7 @@ hint bytes alone changes the completions of some slice. Four mutants
 break one property each.
 
 B2–B8 explain the source behavior. Checked credit is limited to
-[R-109](../docs/support/rulings.md#r-109), for the hint flush and re-split configurations. The every-size extension remains open. A pass shows only that the finite profiles satisfy
+[R-109](0090-flight.explainer.md#r-109), for the hint flush and re-split configurations. The every-size extension remains open. A pass shows only that the finite profiles satisfy
 the rules.
 
 ## Rulings

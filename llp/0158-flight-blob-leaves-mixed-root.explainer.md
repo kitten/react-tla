@@ -10067,7 +10067,7 @@ mutants.
 
 ## Rulings
 
-[R-105](../docs/support/rulings.md#r-105) records the fixed successful sequence profiles, including the two root-Blob cases. The wider Blob leaf compositions remain open.
+[R-105](0090-flight.explainer.md#r-105) records the fixed successful sequence profiles, including the two root-Blob cases. The wider Blob leaf compositions remain open.
 
 Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B7
@@ -10123,7 +10123,7 @@ pnpm flight outcome-blob-slices-source --mode production -- "$s36_artifacts"
 The model selectors include registered mutants for their configurations.
 All five configurations disable checker deadlock reporting. B35 and
 temporal B36 check progress by their explicit fairness and completion
-predicates. [R-128](../docs/support/rulings.md#r-128) credits each
+predicates. [R-128](0004-conformance-and-verification.explainer.md#r-128) credits each
 configured operator at its passing profiles in the property table.
 
 B35–B37 give the witness constructions. An expected exclusion failure

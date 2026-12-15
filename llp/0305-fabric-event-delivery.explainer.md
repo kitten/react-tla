@@ -103,8 +103,8 @@ with listener priority require additional contracts.
 
 ## Rulings
 
-[R-113](../docs/support/rulings.md#r-113) and
-[R-114](../docs/support/rulings.md#r-114) record the checked bounds.
+[R-113](0304-fabric-update-priorities.explainer.md#r-113) and
+[R-114](0305-fabric-event-delivery.explainer.md#r-114) record the checked bounds.
 
 ## Verification and completion
 
@@ -132,3 +132,27 @@ the same-target kind barrier. The reversed orders are negative
 replay controls. The runtime fixture enqueues the full input word
 before draining. It leaves the nonunique barrier and arrival during
 drain to the model.
+
+<!-- Ruling records -->
+
+## R-114
+
+Plan 10, Q69. FINITE FABRIC UNIQUE EVENT QUEUE. Credit
+`CoalesceAtNewestTarget` and `DrainDetachedBatch` in
+[FabricEventQueue.cfg](../tree/l4/fabric/FabricEventQueue.cfg) and
+its [alternate](../tree/l4/fabric/FabricEventQueue.alt.cfg).
+Everystate 0.4.7 exhausted 2,561 and 75 distinct states. The primary
+has at most three input events, two targets and two kinds. The
+alternate has two inputs, one target and two kinds. Each input can
+be ordinary or unique. The shape controls check a same-target kind
+barrier, a replacement in a detached batch and a skipped replacement.
+The [fixed-word caller](../tree/l4/fabric/FabricEventQueueCaller.cfg)
+exhausted eight states with four inputs at zero explorer budget.
+
+The separate Fantom replay at the pin distinguishes replacement across another target
+from three events for one target with two kinds. The same replay
+validates the callback order, including the newer event moving into
+the earlier queue position. The finite model also permits arrival
+while a batch is draining. That interleaving is model evidence.
+No cutoff is recorded for longer queues, overlapping beats,
+retention of native targets or composition with all listener routes.

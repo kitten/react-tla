@@ -169,7 +169,7 @@ The shared LLPs 0145/0147/0148 Composition cell closes for the
 three bounded profiles under B4. The four full-list B18 programs have
 the compatible transfer in B5 under the same service. This closes the
 three LLP 0152–0154 composition cells at those profiles under
-[R-095](../docs/support/rulings.md#r-095). For each, the
+[R-095](0093-flight-wire.explainer.md#r-095). For each, the
 comparison fixes the capture size and read syntax. A prefix root capture
 has its own observation. The source argument carries each actual
 registration. The replay observes wake paths and DOM service at the

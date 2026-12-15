@@ -195,3 +195,30 @@ locally blocking publication whenever the retained suffix is nonempty
 preserved the alternate's state invariants and failed the fixed
 caller's `CallerProgress`. A separate service premise is needed for
 eventual delivery.
+
+<!-- Ruling records -->
+
+## R-130
+
+Plan 13, Q69. The class queue and updater run with a three-request
+primary alphabet (merge, functional append and force) and a two-request
+alternate (also object and functional replacement and a nullish result). Both cover
+two eligibility classes, an optional callback on each request, and
+discard or publication. Everystate exhausted 313,237 primary states,
+24,685 alternate states and 11 fixed-caller states. The fixed caller
+uses a zero explorer budget and checks the intermediate synchronous
+result before rebase. Eleven isolated model mutants were rejected.
+
+Pinned and release class traces check the merge, functional append,
+nullish result, internal replacement, force and interruption programs
+with mutation and persistence hosts in development and production.
+The callback replay rejects a duplicated callback history. The pinned
+one-updater recursive submission fixture joins a same-lane append to
+the current scan and development reports the update-function warning.
+An initial
+fixture used the mock scheduler's paint boundary and allowed both
+commits to drain in one observation. The harness now drains synchronous
+work separately from the scheduled deferred task. This was a fixture
+boundary error. The exhaustive profiles use stable props, one visible
+instance and simple field payloads. They give no cutoff for longer
+histories, hidden callbacks or changing props across a pending rebase.

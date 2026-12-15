@@ -6,7 +6,7 @@ thread. The message excerpts below omit internal coordination details; the requi
 structured reading, with decision ids in brackets (see the
 [decision record](../llp/0003-sources-and-rulings.explainer.md#decisions) for the original
 numbering and subsequent amendments). See the
-[coverage tree](../llp/0000-boundaries.explainer.md), [rulings](support/rulings.md) and [pinned React source map](../conformance/source-index.md#react-sources).
+[coverage tree](../llp/0000-boundaries.explainer.md), [rulings](../llp/0003-sources-and-rulings.explainer.md#category-counts) and [pinned React source map](../conformance/source-index.md#react-sources).
 
 ## Message excerpts
 

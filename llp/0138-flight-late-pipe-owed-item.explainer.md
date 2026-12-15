@@ -402,4 +402,4 @@ with no qualified pass. Q66 is next.
    `main` and supply the stamped React artifacts for this checkout.
    The source-derived MUST/FAIL row remains an exact counted allowance
    in the main production grey-box report.
-   [R-156](../docs/support/rulings.md#r-156).
+   [R-156](0090-flight.explainer.md#r-156).

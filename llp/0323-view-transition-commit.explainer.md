@@ -99,7 +99,7 @@ and resolved promises give a replay fixture for one schedule.
 
 ## Rulings
 
-[R-144](../docs/support/rulings.md#r-144) records 417 primary states
+[R-144](0323-view-transition-commit.explainer.md#r-144) records 417 primary states
 (two commits, types `forward` and `selected`, contents empty or
 `next`, gesture support on), 26 alternate states (one commit,
 type `selected`, content `alt`, gesture support off) and ten caller
@@ -123,3 +123,24 @@ using the DOM `mutation` host. The replay drives two sync commits
 actions with zero budget independently of the explorer's two-commit
 cap. The adapter supplies computed style, deterministic rectangles and
 resolved transition promises. The replay rejects a duplicate host type.
+
+<!-- Ruling records -->
+
+## R-144
+
+Plan 14a, Q69. VIEW TRANSITION CAPTURE AND GESTURE ENTRY. Everystate
+exhausted 417 primary, 26 alternate and 10 zero-budget caller states.
+The primary permits two commits, two types and two host contents with
+gesture support. The alternate permits one commit with a different
+host content and gesture support off. Six mutants were rejected.
+A mock DOM host observes no capture on sync mount and two transitions
+with old/new host content, type deduplication and enter/exit delivery
+at the pin and release in both modes. A valid no-work gesture and
+null rejection replay in both pinned modes. React 19.3.1 lacks the
+gesture entry. A missing jsdom style adapter originally let the host
+error path settle the update without the captured callbacks. The
+fixture installs the window's computed-style implementation to
+exercise the intended host path. The regular gesture-lane wait and
+flush profile is still LLP 0013. Native/browser animation behavior,
+nested capture, and gesture timelines with animation-driven commits
+are outside these bounds.

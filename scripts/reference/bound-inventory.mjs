@@ -6,7 +6,8 @@ import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConf
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const fromRoot = (file) => relative(root, file);
 const tree = join(root, 'tree');
-const lp = loadLLPs(root);
+const rulings = new Map();
+const lp = loadLLPs(root, rulings);
 
 const profiles = [];
 const properties = new Map();
@@ -77,8 +78,6 @@ function printBoundTable() {
     'plan-15-bound-evidence.ndjson',
     'plan-16-bound-evidence.ndjson',
   ];
-  const rulings = new Set([...read(join(root, 'docs/support/rulings.md')).matchAll(/^## (R-\d+)\b/gm)]
-    .map(match => match[1]));
   const known = new Set([...profiles, ...extra].map(({ cfg }) => cfg));
   known.add(identityProfile);
   known.add(registeredProfile);

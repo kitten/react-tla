@@ -17,7 +17,7 @@ function slug(heading) {
   return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 }
 
-export function loadLLPs(root) {
+export function loadLLPs(root, rulings) {
   const docs = new Map();
   for (const file of filesUnder(join(root, 'llp'))) {
     const name = basename(file);
@@ -27,6 +27,14 @@ export function loadLLPs(root) {
     const [, id, kind] = parts;
     if (docs.has(id)) throw new Error(`Duplicate LLP number: ${id}`);
     const text = read(file);
+    if (rulings) {
+      for (const section of text.split(/^## /m).slice(1)) {
+        const ruling = /^(R-\d+)\n/.exec(section)?.[1];
+        if (!ruling) continue;
+        if (rulings.has(ruling)) throw new Error(`Duplicate ruling ${ruling} in ${file} and ${rulings.get(ruling).file}`);
+        rulings.set(ruling, { file, section });
+      }
+    }
     const type = kind[0].toUpperCase() + kind.slice(1);
     if (!text.includes(`**Type:** ${type}`) ||
         !/^\*\*Status:\*\* (?:Active|Draft|Deferred)\s*$/m.test(text)) {

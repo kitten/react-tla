@@ -91,3 +91,18 @@ historical main replay, use react-tla archive
 run the same fixture against that archive's `react.sha`. In the
 current checkout, build the SHA from `react.sha` and use the same
 command. LLP 0315 shares this archive and replay.
+
+<!-- Ruling records -->
+
+## R-146
+
+Plan 14a, Q69. CHILDREN MAPPED KEY PATHS. Everystate exhausted
+9 primary, 3 alternate and 3 zero-budget caller states. The
+primary admits two observations over four mapper profiles and
+the alternate one observation over two profiles. The caller
+provides a changed-key case and the returned-array case. Four
+mutants were rejected. All four shapes replay on the pinned and
+published React exports in both modes. The scope is one source
+occurrence per callback word and the simple fixture key alphabet.
+The remaining iterable, lazy, thenable, and general escaping cases
+carry no cutoff or correspondence claim in this ruling.

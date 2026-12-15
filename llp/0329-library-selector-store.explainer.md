@@ -110,11 +110,11 @@ outstanding work to scheduler service and publication.
 
 ## Rulings
 
-[R-161](../docs/support/rulings.md#r-161) records the equality adapter.
-[R-163](../docs/support/rulings.md#r-163) records the bounds.
-[R-165](../docs/support/rulings.md#r-165) records the stale repeated-frame
+[R-161](0329-library-selector-store.explainer.md#r-161) records the equality adapter.
+[R-163](0329-library-selector-store.explainer.md#r-163) records the bounds.
+[R-165](0329-library-selector-store.explainer.md#r-165) records the stale repeated-frame
 control. The wrapped selector package remains outside this profile under
-[R-152](../docs/support/rulings.md#r-152).
+[R-152](0000-boundaries.explainer.md#r-152).
 
 ## Verification and completion
 
@@ -293,3 +293,48 @@ deadlock checking is off. Stuttering is allowed and nothing requires a
 read, settlement or reveal eventually to occur. Applying this check to
 a library still requires justifying its event mapping, equality classes
 and possible interleavings.
+
+<!-- Ruling records -->
+
+## R-161
+
+Plan 16, MODEL-ERROR in the first caller embedding. An integer selector
+result sent directly to `ExternalStoreContract!Request` reaches the
+comparison to its string `Unreadable` sentinel. Everystate 0.4.7 rejected
+the first notification with “Attempted to check equality of integer 0
+with non-integer”. Map the two numeric values to `off` and `on` at the
+contract boundary. The mapping preserves equality and avoids the reserved
+sentinel. At the pin, numeric selectors work in both build and host modes.
+Writing settings 1 after 0 changes only the first selected field. The
+published pair is [1, 0], so the identical-value predicate of the L1
+same-snapshot composition cannot describe two different selectors.
+LLP 0329 uses the leaf read and notification relations and checks their
+result against the library's own two-field projection. The wrapped
+selector package remains outside this profile under R-152.
+
+## R-163
+
+Plan 16, Q69. Everystate 0.4.7 exhausted 110 and 24 distinct states for
+the selector store, and 465 and 27 for the cache router. The first
+store profile uses four settings values and five actions. The alternate
+uses three values and three actions. The router profiles use three
+routes and eight actions, and two routes and five actions. The
+zero-exploration callers exhaust three and six distinct states. Their
+fixed operations must be enabled. Eleven model or public-contract faults
+fail their named properties, including changing retained data in an
+incomplete router publication. The pinned replay credits four 17-event
+selector words and eight 18-event router words and rejects the four
+altered traces. The alternate and zero-budget checks exercise changes
+to the finite profile. They do not establish a cutoff for arbitrary
+sequences, reader counts or route counts.
+
+## R-165
+
+Plan 16, MODEL-ERROR in the initial selector matcher. After writing
+settings 1, a forged repeat of the initial [0, 0] host frame could be
+classified as stutter, even if the legitimate [1, 0] frame followed.
+The committed pinned replay observes [1, 0] at that publication.
+Every captured frame now applies the same read guard when a request is
+owed. An identical frame without an owed request must still match the
+selected pair. The altered word inserts the stale frame between the
+same pinned write and publication and is rejected by ReplaySelectors.

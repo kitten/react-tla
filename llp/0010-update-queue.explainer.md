@@ -47,7 +47,7 @@ A conditional same-component adjustment applies during its attempt. It
 becomes part of the base state when the attempt commits with every earlier
 request included. An adjustment from an abandoned attempt can still reach
 the host if a later setter uses the state calculated by that attempt.
-See [R-003](../docs/support/rulings.md#r-003) and [R-007](../docs/support/rulings.md#r-007).
+See [R-003](0010-update-queue.explainer.md#r-003) and [R-007](0010-update-queue.explainer.md#r-007).
 
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 
@@ -62,8 +62,8 @@ value includes those requests in submission order. It includes adjustments
 retained by publication or carried in by a later request as described in
 B1. An adjustment published while an earlier request is deferred can
 disappear when that request is processed. See
-[R-002](../docs/support/rulings.md#r-002) and
-[R-003](../docs/support/rulings.md#r-003).
+[R-002](0010-update-queue.explainer.md#r-002) and
+[R-003](0010-update-queue.explainer.md#r-003).
 
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
@@ -324,20 +324,20 @@ into a host publication.
 
 ## Rulings
 
-[R-002](../docs/support/rulings.md#r-002) records the result of a
+[R-002](0010-update-queue.explainer.md#r-002) records the result of a
 render adjustment published while an earlier request was deferred.
-[R-003](../docs/support/rulings.md#r-003) records inheritance from an
+[R-003](0010-update-queue.explainer.md#r-003) records inheritance from an
 unpublished value.
-[R-158](../docs/support/rulings.md#r-158) records a release bug found by
+[R-158](0010-update-queue.explainer.md#r-158) records a release bug found by
 the generated comparison. In 382 word-position runs per release
 configuration, React 19.3.1 publishes one extra trailing copy of the
 final value after keeping a finished identity through interruption.
 The refreshed pin `bd1b10d8245d` retires that identity during render.
 The ruling's allowance enumerates the affected words and positions.
-[R-004 through R-006](../docs/support/rulings.md#r-004) record the model
+[R-004 through R-006](0010-update-queue.explainer.md#r-004) record the model
 corrections for silent commits, setter invocation order and eligibility
 during an unchanged attempt.
-[R-007 through R-009](../docs/support/rulings.md#r-007) record the model
+[R-007 through R-009](0010-update-queue.explainer.md#r-007) record the model
 corrections for eager evaluation after an earlier identity was read,
 distinct deferred classes and a yield after a silent commit.
 
@@ -360,3 +360,218 @@ Run `pnpm check gate --mode both --host both` and `pnpm check self-test`
 for real traces and the staged drop-replay-copy React bundles. Regenerate
 the four committed build reports with
 `pnpm check conformance --strict --mode both --host both --write-reports`.
+
+<!-- Ruling records -->
+
+## R-002
+
+Lane, 2026-12-01 (Q4). UNDOCUMENTED.
+
+The unqualified retention check fails with two state requests.
+`adjustment-with-deferred-request` submits transition append `1`, then
+changes a prop synchronously so the component conditionally appends `2`
+while rendering when neither value is present. The initial publication is
+empty, the sync publication is `2`, and the transition publication is `1`.
+One request alone cannot exercise this case because it needs an earlier
+deferred request and a render adjustment. The pinned dev and prod grey-box
+reports and both release reports record the replay.
+
+`Docs useState#storing-information-from-previous-renders` describes
+conditional same-component updates during rendering.
+`Source packages/react-reconciler/src/ReactFiberHooks.js:1623@f732f2ad70f3`
+explains when the result is retained and questions those semantics in a TODO.
+The reviewed docs and tests do not state a retention guarantee for this case.
+
+[LLP 0010 B2](0010-update-queue.explainer.md#b2) qualifies
+INV-UPDATES. The failed unqualified check remains visible in the reports
+and cites R-002 through the allow-list.
+
+The isolating control `isolated-adjustment-retention` first publishes sync
+append `1`. It then defers append `2` and synchronously requests adjustment
+`3` while `2` is absent. The publications are empty, `1`, `13`, `12`
+on all four builds. The pinned queue probe shows request `2` has no eager
+value. The observations therefore isolate the retention rule from eager
+evaluation. A temporary pinned bundle that always persists the adjustment
+publishes empty, `1`, `13`, `132` in both modes. The qualification is checked by `screenMatchesReference`,
+`convergesToInsertionOrder` and `RefinesPublicContract`. The unqualified
+report check uses this control and has a distinct ID per build and host.
+
+## R-003
+
+Lane, 2026-12-01 (Q4). UNDOCUMENTED.
+
+In `eager-after-discard`, start a transition that conditionally appends
+`1` during rendering and yield before commit. Submit a sync append `2`,
+then remove the adjustment prop synchronously before draining. All four
+builds publish only empty and `12`. On pinned dev and prod the sync
+render reads base empty with a single request, `[2,2,true,"12"]`. The
+transition produces no host publication. Removing the sync setter leaves
+no request to publish the discarded value. The control publishes empty
+twice on both builds and modes. Canceling the prop change
+before the first render is the no-yield control and publishes only empty
+and `2`.
+
+Without clearing the prop (`eager-after-yield`), both attempts that
+publish show `12`. With a sync identity updater instead of append
+(`eager-identity-after-yield`), the yielded transition is the only
+post-mount publication and shows `1`. The identity case needs no
+additional synchronous publication.
+
+`Source packages/react-reconciler/src/ReactFiberHooks.js:1631@f732f2ad70f3`
+records the rendered adjustment before commit, and
+`Source packages/react-reconciler/src/ReactFiberHooks.js:3724@f732f2ad70f3`
+uses the last calculated state to evaluate the setter. The public
+documentation describes conditional same-component setters and equality
+bailouts. The cited discard test exercises suspension and does not cover
+a later setter during an open prop-driven attempt.
+
+[LLP 0010 B1–B3](0010-update-queue.explainer.md#b1) and
+`UpdateQueueContract` now account for inherited adjustments. The leaf
+checks them with `screenMatchesReference`, `convergesToInsertionOrder`
+and `RefinesPublicContract`. All four builds match the revised model.
+
+## R-004
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`silent-sync-commit` submits a transition append followed by a sync
+identity. It publishes empty then `1`. `silent-transition-commit`
+submits a transition identity followed by a sync append. It publishes
+empty then `2`. These are two-request cases. A single eager identity on
+the mounted fixture does not schedule the pair of commits. The pinned
+dev and prod roots commit without a host publication on the sync path
+in the first case and on the transition path in the second. Both release
+modes produce the same host publications. The old matcher omitted these
+grey-box commits. `TraceUpdateQueue` now records each observed root
+commit, with the host value unchanged when there is no publication.
+`NeverAccepted` witnesses the complete match.
+
+## R-005
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+In `eager-without-yield`, cancel the transition adjustment prop before
+the first render, after submitting the sync append. All four builds
+publish empty then `2`; both pinned probes show `[2,2,true,"2"]`.
+The original matcher expected fixture label `2` to be the second setter
+call even though it is the first. `eager-before-first-render` omits the
+cancellation. All four builds publish empty, `2`, `21`; the adjustment
+labeled `1` is invoked after the setter labeled `2`. The matcher assigns
+model IDs in observed setter-call order. `NeverAccepted` witnesses the
+complete match.
+
+## R-006
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`eager-after-unchanged-yield` first commits adjustment `1`. It yields
+during a transition with the same adjustment prop, then submits sync
+append `2`. All four builds publish empty, `1`, `12`, `12`. The
+pinned probes show `[2,2,true,"12"]` during the sync render. The earlier
+publication distinguishes this case from R-003. The later attempt needs
+no new adjustment. Without the sync append there is no eager result to
+inspect. The old model prohibited eager evaluation solely because an
+attempt was open. The revised guard and B1 allow it when no earlier
+scheduled request prevents it. The `screenMatchesReference` property
+and the `NeverAccepted` witness cover the result.
+
+## R-007
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`eager-with-base-identity` submits a deferred identity, requests a
+same-class adjustment, yields, submits a sync append, and drains. All
+four builds in both host modes publish empty, `23`, `23`. The pinned
+sync probe still has the earlier eager identity and caches `23` for the
+sync request. Removing the identity reduces the case to R-003. Removing
+the yield leaves the identity pending, and removing the append leaves
+no later eager result to inspect.
+
+The model had equated nonempty base storage with scheduled work. The
+eager equality bailout can leave an update available without scheduling
+it. Reading it during the yielded attempt does not by itself schedule it.
+A skipped request, by contrast, marks work. The revised model distinguishes
+those cases and carries adjustment provenance through earlier eager
+results read by an attempt. A guard-only trial failed
+`screenMatchesReference` because it dropped that provenance.
+LLP 0010 B1, `screenMatchesReference`, `RefinesPublicContract` and the
+trace fixture check the correction. The public contract already allows
+a request to carry adjustments from a previously calculated value.
+
+## R-008
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`separate-deferred-classes` requests a deferred adjustment, yields,
+submits a sync append and a later deferred append, then drains. All
+four builds and both host modes publish empty, `12`, `12`, `123`.
+Pinned dev and prod show that the middle deferred publication uses lane
+256 alone, while the later request is in lane 512. Removing the yield
+groups the deferred work, removing the later request leaves no second
+class, and omitting the sync interruption lets the earlier attempt
+finish using its already observed inputs without another queue read.
+
+The matcher previously collapsed both classes. It now passes distinct
+abstract labels to the queue and passes each observed included set
+unchanged to that attempt. The existing Q28 contract requires no change
+to selection semantics. LLP 0010 B4 and the `NeverAccepted` trace
+witness check the correction.
+
+## R-009
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+`yield-after-silent-commit` submits a sync append and a deferred identity,
+runs the single-yield window, and drains. All four builds in both host
+modes publish empty then `1`. Both pinned modes also show a silent
+deferred commit before the yield marker. Dropping either setter prevents
+the fixture from observing a render in the yield window. Dropping the
+yield removes the rejected marker. The driver verifies a render occurred
+in the window. The matcher now closes that window whether or not the
+attempt is still open, as recorded in LLP 0010 B4 and checked by the
+`NeverAccepted` trace witness.
+
+## R-010
+
+Lane, 2026-12-01 (Q4). MODEL-ERROR.
+
+Q29 generated a deferred append in one transition group followed by a
+deferred append in the other group. Either order is a minimal failure of
+the previous grey-box matcher. Removing either setter leaves only one
+transition class. Both orders publish empty then `12` on all four builds
+in both host modes.
+
+On pinned main, the first order assigns the requests lanes 256 and 512
+in a fresh replay. The root enters and commits with 256, but the hook
+reads both classes (768). The root mask was sufficient for earlier
+fixtures that kept deferred classes independent. The queue can also
+entangle transition updates, and the render uses the resulting set.
+The matcher now probes the hook's effective class set, while preserving
+the root observation separately. The existing Q28 contract already
+admits the supplied set. LLP 0010 B4 and `NeverAccepted` cover the
+corrected match. No exception was added.
+
+## R-158
+
+Plan 14c coordinator. REACT-BUG in React 19.3.1, corrected on refreshed
+main. A render that applies only identity updates, and changes no state,
+now removes those updates from the current base queue before the render
+can be discarded. React 19.3.1 keeps the identity. After the interrupted
+render, the same final value is published once more. On the refreshed pin
+the extra publication is absent. The generated queue comparison records
+382 such runs in each release mode and host configuration. Each release
+publication list is the pinned main list plus one trailing copy of its
+last value. The refreshed main traces match the updated queue model, with
+zero generated mismatches. The refreshed exhaustion in the Plan 14c
+ledger replaces the Plan 12 counts for these three configurations:
+`UpdateQueue.cfg` and `UpdateQueueRefinement.cfg` reach 6,995,688
+generated states and 2,282,298 distinct states, and
+`UpdateQueueThreeClass.cfg` reaches 4,855,016 generated states and
+943,180 distinct states. The identity no-op stays finished: it is not
+queued again. A commit records a render-phase adjustment in the request
+history only when that base queue is empty and every earlier request is
+already acknowledged or included. When retiring that identity leaves the
+queue empty, the screen can still show a render-phase adjustment that
+is absent from the submission history. The history folds to the base,
+and folding those adjustments after the history produces the screen.
+The call bound remains four.

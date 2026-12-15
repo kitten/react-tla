@@ -1,5 +1,7 @@
 import { permitsSkip } from '../replay/capabilities.mjs';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { loadLLPs } from '../scripts/llps.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { alphabet, wordKey } from '../replay/explore.mjs';
 import { transitionPositions } from '../../harness/adapter/transition-counter.mjs';
@@ -97,12 +99,10 @@ function checkInventory(checks, { reports, variants, complete }, expected) {
 
 export async function evaluateGate(checks, options, expected) {
   if (arguments.length >= 3) checkInventory(checks, options, expected);
-  const [allowed, rulings, decisions] = await Promise.all([
-    readFile(new URL('conformance/allowed.json', root), 'utf8').then(JSON.parse),
-    readFile(new URL('docs/support/rulings.md', root), 'utf8'),
-    readFile(new URL('llp/0003-sources-and-rulings.explainer.md', root), 'utf8'),
-  ]);
-  const citations = new Set([...rulings.matchAll(/^## (R-\d+)\b/gm)].map(([, id]) => id));
+  const allowed = JSON.parse(await readFile(new URL('conformance/allowed.json', root), 'utf8'));
+  const rulings = new Map();
+  const decisions = loadLLPs(fileURLToPath(root), rulings).get('0003').text;
+  const citations = new Set(rulings.keys());
   const sections = decisions.split(/^## Decisions$/m);
   if (sections.length !== 2) throw new Error('Expected one Decisions section in LLP 0003');
   const records = sections[1].split(/^## /m, 1)[0];

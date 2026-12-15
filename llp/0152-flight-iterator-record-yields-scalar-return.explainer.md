@@ -613,7 +613,7 @@ The checks cover the profiles each section lists.
 `SInd` and `ListenerStep` could extend the five split invariants and
 `SListenerLaw` to arbitrary admitted scalar-return profiles with demand
 through `M + 1`. The checked credit is the fixed scalar certificate and
-relation configurations in [R-108](../docs/support/rulings.md#r-108).
+relation configurations in [R-108](0090-flight.explainer.md#r-108).
 
 **The invariant.** `SInd` is the type of the client state, six
 auxiliary invariants and the five split invariants. `Word(a)` is the
@@ -721,7 +721,7 @@ TLA tree/l4/flight-wire/FlightReturnSplitRelation.tla#SRel
 
 **Open every-size claim.** The case analysis explains the proposed
 `RSRefines` mapping and the transport of the five `RSM` invariants and
-`ListenerStep` through `RS`. [R-108](../docs/support/rulings.md#r-108)
+`ListenerStep` through `RS`. [R-108](0090-flight.explainer.md#r-108)
 records `RSRefines` for the fixed scalar split-demand profile.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses only the
@@ -977,7 +977,7 @@ extends `FlightReturnSplitDemand` and `FlightSurplusWordRelation`
 
 ## Rulings
 
-[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+[R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
 Under Q69, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)

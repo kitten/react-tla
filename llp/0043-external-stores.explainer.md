@@ -128,7 +128,7 @@ replay actions can exceed those limits.
 
 ## Rulings
 
-[R-001](../docs/support/rulings.md#r-001) classifies the leaf's observed
+[R-001](0019-external-store.explainer.md#r-001) classifies the leaf's observed
 silent-store tear as UNDOCUMENTED ([Q6](0003-sources-and-rulings.explainer.md#q6)). B4 requires notification of
 active readers and the synchronous-work handoff in B1.
 
@@ -140,7 +140,7 @@ Run both exploration configurations and the named plants. Replay a
 notifying write during a mounted transition, during first mount, in the
 subscription gap, after an unchanged notification, and two writes in one
 yielded transition. A complete trace witnesses one modeled path through
-the observed interleaving. [R-129](../docs/support/rulings.md#r-129)
+the observed interleaving. [R-129](0004-conformance-and-verification.explainer.md#r-129)
 
 The committed reports cover `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`
 and the React 19.3.1 / reconciler 0.34.0 / scheduler 0.28.0 release in

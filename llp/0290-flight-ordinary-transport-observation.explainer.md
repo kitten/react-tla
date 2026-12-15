@@ -129,7 +129,7 @@ and producer credit.
 
 ## Rulings
 
-Under [R-094](../docs/support/rulings.md#r-094), the completed
+Under [R-094](0098-flight-wire-constructors.explainer.md#r-094), the completed
 observations differ between supplied-child and root-only receipt for
 each fixed authored outcome. This follows from the per-run checked
 table and service property. Two root-only cuts have the same projected

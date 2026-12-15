@@ -79,7 +79,7 @@ are outside their guarantees.
 
 ## Rulings
 
-[R-111](../docs/support/rulings.md#r-111) records the checked bound.
+[R-111](0302-fabric-mounting.explainer.md#r-111) records the checked bound.
 
 ## Verification and completion
 
@@ -140,3 +140,26 @@ one pull and one mount. Reordering, coalescing and an outstanding
 pulled queue are model cases. Platform diff correctness, layout,
 inter-mutation observations and the separate React revision branch
 require further evidence.
+
+<!-- Ruling records -->
+
+## R-111
+
+Plan 10, Q69. FINITE FABRIC PUBLICATION AND MOUNTING. Credit the
+`DraftWellFormed`, `WholePublication`, `OfferedRevision`,
+`OrderedMount` and `MountedSnapshot` in [FabricSurface.cfg](../tree/l4/fabric/FabricSurface.cfg)
+and its [alternate](../tree/l4/fabric/FabricSurface.alt.cfg). Everystate
+0.4.7 exhausted 9,126 distinct states with two child identities and
+three revisions, and 87 states with one identity and two revisions.
+The [fixed-word caller](../tree/l4/fabric/FabricSurfaceCaller.cfg)
+exhausted six states for one publication at zero explorer budget. The isolated
+controls reject duplicate or partial publication, stale offers,
+out-of-order mounts and stale mount observations.
+
+The checked profiles assume one ordinary surface with ordered
+transaction application and permit delayed offers and pre-pull
+coalescing. The separate Fantom trace runner covers completed pinned mounts for two
+ordered children, their reversal and an empty root. Coalesced or
+out-of-order offers are model coverage. No cutoff covers larger or
+nested trees, independent surfaces, revision-branch overrides or
+observations between individual platform mutations.

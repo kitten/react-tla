@@ -97,7 +97,7 @@ in TLA.
 
 This evidence is for the exact family, schedules and ordinary roles
 above. The rest of the mixed row remains open. The two exact
-[R-093 FAIL enrollments](rulings.md#r-093) retain their scope.
+[R-093 FAIL enrollments](../../llp/0096-flight-wire-collections.explainer.md#r-093) retain their scope.
 
 ## Verification
 

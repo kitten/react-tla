@@ -6882,7 +6882,7 @@ disable deadlock reporting. B37 and B38 check progress only in their
 fair specifications and B39 checks prefix safety. An exclusion
 counterexample reaches its specified guard. A fault counterexample
 shows that the chosen property detects the seeded change.
-[R-128](../docs/support/rulings.md#r-128) credits the configured
+[R-128](0004-conformance-and-verification.explainer.md#r-128) credits the configured
 properties in their passing profiles.
 
 | Production replay | Samples and controls |

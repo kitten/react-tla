@@ -274,3 +274,35 @@ its extra begin in both pinned bundles, while accepting the pin's
 check for a host component. The `yield, yield, yield, complete` witness
 rejects its publication on the third slice, where the pin must still
 leave the host leaf unbegun.
+
+<!-- Ruling records -->
+
+## R-041
+
+Render phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0014 B8, `HostRender.NeverAccepted`.
+
+For `yield / complete` on the pin, development and production, component
+logs are `3` then `2,1`. The always-restart continuation mutant logs
+`3` then `3,2,1` before it publishes. The former host script admitted
+that restarted walk as a resume because it did not check the later log.
+The model now consumes the observed component log and distinguishes a
+continued walk from an observed restart. See LLP 0014.
+
+## R-042
+
+Render phase, 2026-12-02. MODEL-ERROR. Ruled by the Plan 3 coordinator.
+Affected rules and checks are LLP 0014 B3 and B8, and `HostRender.NeverAccepted`.
+
+On pinned React and React 19.3.1, development and production, three
+consecutive yields log `3`, then `2`, then `1`. Work remains pending
+and nothing publishes after the third slice. A fourth flush publishes
+without another component log. The previous model required a component
+still to begin and the trace checker hid the rejection behind an
+unconfigured two-pause filter. A host unit is still unfinished after
+the last logged component. The concurrent loop checks the yield request between
+units at `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3023@f732f2ad70f3`.
+The corrected trace admits that pause. A
+planted build that ignores the yield request for host work publishes
+too early. Its final component log and publication reach `HostRender`,
+which rejects publication in an observed yielding slice.

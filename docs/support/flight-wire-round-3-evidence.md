@@ -210,18 +210,18 @@ to 12 open, 64 bounded closed, and two counted FAILs.
 
 ### Round 3 observation and capture rulings
 
-- [R-093](rulings.md#r-093) rules the pinned mixed closed-outline Map/Set
+- [R-093](../../llp/0096-flight-wire-collections.explainer.md#r-093) rules the pinned mixed closed-outline Map/Set
   disagreement as a React bug. The alias partition stays observable.
   The exact audited pairs are unpassed, with an allowance limited to
   those pairs. The React 19.3.1 production replay reproduced the same
   four words and both alias partitions. Audited enrollment `d4cf385`
   adds two retained producer FAILs to the pinned report. These are
   findings within one open row, separate from the iterator cell tally.
-- [R-094](rulings.md#r-094) compares completed runs of the same designated
+- [R-094](../../llp/0098-flight-wire-constructors.explainer.md#r-094) compares completed runs of the same designated
   consumer program and retains every serviced outcome, including the
   consumed prefix and terminal when designated. An unpaid interrupted
   program remains outside completed-pair equality.
-- [R-095](rulings.md#r-095) admits serviced later immutable-list submission
+- [R-095](../../llp/0093-flight-wire.explainer.md#r-095) admits serviced later immutable-list submission
   for exact programs with pinned React correspondence. Checked
   composition must carry each actual returned chunk and registration
   through stable primary commit with existing read syntax.
@@ -341,8 +341,8 @@ and 18 bounded closed.
 checks identical complete words with the same consumer program under
 early and post-EOF demand. The independent audit reproduced the two
 retained null slots in the early shared author and both aliases in
-the late author. [R-096](rulings.md#r-096) rules the exact combined
-pinned production pair a React bug. [R-097](rulings.md#r-097) records
+the late author. [R-096](../../llp/0245-flight-native-constructor-row.explainer.md#r-096) rules the exact combined
+pinned production pair a React bug. [R-097](../../llp/0245-flight-native-constructor-row.explainer.md#r-097) records
 the separate undocumented File name and timestamp loss and receiver
 generation. The row stays open. Producer totals stay 17 open and
 18 bounded closed. The R-096 checker enrollment is tracked separately.
@@ -374,7 +374,7 @@ counted FAILs.
 ### R-096 exact failure enrollment
 
 The pinned production report retains one combined ordinary
-Blob/FormData FAIL under [R-096](rulings.md#r-096). The audit
+Blob/FormData FAIL under [R-096](../../llp/0245-flight-native-constructor-row.explainer.md#r-096). The audit
 reproduced ten checker tests and graded the committed 2,638-row
 report with zero unexpected failures and zero unused allowances.
 The exact allowance preserves all previous report rows. The two
@@ -383,7 +383,7 @@ rows. The two iterator FAILs remain Q64 and Q65.
 
 ### Q69 cyclic ownership and completed demand
 
-[R-098](rulings.md#r-098) gives bounded credit to five captured
+[R-098](../../llp/0093-flight-wire.explainer.md#r-098) gives bounded credit to five captured
 cyclic authors. The audit reproduced the five finite graphs and six
 specialized faults, plus 372 matched replay schedules. These include
 the five captured producer orders and separate decoder permutations.
@@ -524,13 +524,13 @@ The producer and iterator tallies are unchanged.
 
 ### Q69 fixed cycles and evaluated-host closures
 
-The closure review counts [R-098](rulings.md#r-098) for the original
+The closure review counts [R-098](../../llp/0093-flight-wire.explainer.md#r-098) for the original
 fixed cyclic dimensions. The five authors cover self-row patching,
 simple and root-branched cycles, closed petals, and off-root debt,
 including ownership and completed observation. Producer totals move
 to 16 open and 19 bounded closed.
 
-[R-099](rulings.md#r-099) closes the evaluated-host and lazy row at
+[R-099](../../llp/0237-flight-evaluated-host.explainer.md#r-099) closes the evaluated-host and lazy row at
 the LLP 0237 and LLP 0248 profiles. The checked bridge covers contextual
 producer retry, decoded target identity and readiness, and a stable
 primary commit with the existing renderer reads. Producer totals move
@@ -660,7 +660,7 @@ Q64 and Q65 retain their original programs and counted FAILs.
 
 ### Row 70 runtime verification obstruction
 
-[R-100](rulings.md#r-100) records that automatic safety review stopped
+[R-100](../../llp/0259-flight-paired-stream-isolation.explainer.md#r-100) records that automatic safety review stopped
 runtime verification. Row 70 stays open with the conditional LLP 0259
 bound. Closure needs an admitted public delivery path enforcing
 isolation and a completed trace of both actual default-reader drains
@@ -719,7 +719,7 @@ owned definitions remain open. No tally change.
 
 ### Row 65 owned-view header-cut obstruction
 
-[R-101](rulings.md#r-101) records missing checked correspondence
+[R-101](../../llp/0263-flight-object-stream-development-bound.explainer.md#r-101) records missing checked correspondence
 for zero-length owned views in the production and B7 ready prefixes
 and the production ready successor. The source argument orders the
 definition before its owner reads it. The outstanding check must
@@ -767,7 +767,7 @@ remain enrolled. Q62 remains unmet.
 | Failing and locally cancelled object streams | A concrete complete same-program pair through all designated reads, plus rejected item models and earlier cancellation cases. |
 | Single-shot async sequence | General item and return writers and separate legal error frontiers, with joint producer delivery to the full serviced program. |
 | Repeatable async sequence | Wider writer, cursor and service correspondence, and the rejecting branch. Retain all Q63 results and the exact Q64 and Q65 failures. |
-| Native byte streams | [R-102](rulings.md#r-102) names the fulfilled-byte offset at E. Same-program completed error/cancel observations need consumed offsets, retained read shapes, and admitted BYOB service. Existing successful drains stay in their own bound. |
+| Native byte streams | [R-102](../../llp/0093-flight-wire.explainer.md#r-102) names the fulfilled-byte offset at E. Same-program completed error/cancel observations need consumed offsets, retained read shapes, and admitted BYOB service. Existing successful drains stay in their own bound. |
 | Paired byte and object streams | R-100 runtime verification obstruction. Requires an admitted isolation-enforcing public delivery path and a same-program completed trace of both default drains. |
 | Configured partial response | Admitted Node producer lifecycle mapping authored pending and fulfilled occurrences to the retained receiver slots. Resumption requires its own lifecycle. |
 | Failed or incomplete transport | Concrete mixed-stream correspondence for the same designated completed program. The ordinary root-then-child check covers a separate program. |
@@ -789,26 +789,26 @@ The four open Ordinary Rejecting X iterator cells are:
 
 ### Reserved slots and lifecycle dispositions
 
-[R-103](rulings.md#r-103) records the exact checked bounds and
+[R-103](../../llp/0090-flight.explainer.md#r-103) records the exact checked bounds and
 named remaining obstructions for rows 59, 61, 64, 73 and 74.
 The closure counts are unchanged.
 
 ### Stream drain and terminal dispositions
 
-[R-104](rulings.md#r-104) records the checked bounds and named
+[R-104](../../llp/0090-flight.explainer.md#r-104) records the checked bounds and named
 obstructions on rows 65, 66, 69 and 70. R-100, R-101 and R-102
 remain in force. The closure counts are unchanged.
 
 ### Sequence and rejecting iterator dispositions
 
-[R-105](rulings.md#r-105) records the checked bounds and named
+[R-105](../../llp/0090-flight.explainer.md#r-105) records the checked bounds and named
 obstructions for rows 67 and 68 and the four Ordinary Rejecting X
 cells. It preserves all Q63 observations and the two exact FAILs.
 Both closure counts stay unchanged.
 
 ### Native constructors and joint producer dispositions
 
-[R-106](rulings.md#r-106) records the checked bounds and named
+[R-106](../../llp/0098-flight-wire-constructors.explainer.md#r-106) records the checked bounds and named
 obstructions for rows 52, 54, 55 and 81. These four dispositions
 and the fifteen items in R-103 through R-105 account for the full end-review
 inventory of 15 producer rows and four iterator cells. The closure

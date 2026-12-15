@@ -1568,3 +1568,195 @@ the abstract cursor model. R-088 records the separate
 final DOM discrepancy for a history-dependent renderer. Q61 limits the
 rendering claim, and Q70 governs landing at the accepted checked bounds.
 General producer, decoder and final-tree correspondence remain open.
+
+<!-- Ruling records -->
+
+## R-081
+
+Plan 9 round 3, 2026-12-05 (Q4). INTENDED fixture boundary, ruled by the
+round 3 implementer. Development async instrumentation can emit debug
+dependencies between data rows. Treating every debug row as an
+independent prelude is not an admissibility rule. The controlled fixture
+uses the webpack Node write-only debug channel for optional sideband
+bytes and retains each main-stream debug attachment with its original
+same-ID model row. The main stream still passes through the real client.
+The successful value fragment does not claim equivalence for profiler
+or debug metadata. No gate allowance or upstream filing.
+
+## R-082
+
+Phil Pluckthun, 2026-12-05 19:51 GMT (Q52). CONTRACT QUALIFICATION.
+The webpack Node encoder emits identical main-stream bytes for an ordinary
+ArrayBuffer and DataView sharing it and for the same record with an
+independently backed view. The decoded view does not observe writes to
+the decoded buffer, though both retain their original bytes. This agrees
+on `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1 in
+development and production. Q52 allows round-trip equivalence to ignore
+only backing-buffer identity, including sharing between typed arrays or
+DataViews. The legal arrival-order requirement is unchanged. See
+[LLP 0093 B6](0093-flight-wire.explainer.md#b6-binary-rows-do-not-encode-a-views-backing-buffer-edge)
+and the [wire scope replay](../docs/support/flight-wire-scope.md). No gate allowance or
+upstream filing.
+
+## R-083
+
+Phil Pluckthun, 2026-12-05 21:25 GMT (Q53). CONTRACT QUALIFICATION.
+Two colon-bearing field names can name
+the same ordinary object, but webpack Node serialises the object twice.
+A record with two distinct equal-looking objects gives identical bytes.
+Both decode with distinct objects. The pin skips path deduplication for
+these keys in `ReactFlightServer.js:5059–5092`. See the
+[wire scope replay](../docs/support/flight-wire-scope.md) for both modes of the pin
+and release and the changed-field control. Callers cannot assume a
+shared ordinary record remains shared. Only round-trip equivalence is
+qualified, not legal arrival-order independence. Follow the standing
+identity-only guidance in [Q53](0003-sources-and-rulings.explainer.md#q53). No gate allowance or
+upstream filing.
+
+## R-084
+
+Phil Pluckthun, 2026-12-05 21:37 GMT (Q54). INTENDED production Error
+redaction. `ReactFlightServer.js:5470–5513` explicitly omits Error content
+to avoid leaks and does not call `onError` or register a digest for an
+Error value. `ReactFlightClient.js:3201–3215,4259–4275` reconstructs a generic
+Error. The [round 3 replay](../docs/support/flight-wire-round-3.md#q54-replay) checks distinct
+messages collapsing in production and staying distinct in development
+on both builds, and distinguishes an authored AggregateError from its
+generic production image. [LLP 0093 B8](0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
+defines the mode-specific value observation. No arrival-order waiver.
+
+## R-085
+
+Plan 9 round 3, Q54 standing instruction. INTENDED development stack
+projection, ruled by the round 3 implementer. At the pin
+`ReactFlightServer.js:308–330,5470–5480` explicitly filters stack frames
+to save bandwidth and replay overhead. `ReactFlightClient.js:4923–4960`
+reconstructs diagnostic frames. Compare the filtered frame observation, not a
+byte-identical stack string. The [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay)
+keeps or drops the same named frame on the pin and release. Other supported
+Error content is still observed. No arrival-order waiver.
+
+## R-086
+
+Plan 9 round 3, Q54 standing instruction. INTENDED development no-message
+diagnostic, ruled by the round 3 implementer. The client expressly chooses
+the no-message diagnostic for empty Error and AggregateError messages at
+`ReactFlightClient.js:4323–4341`. Compare the authored empty message as that
+fixed diagnostic, not as redacted arbitrary text. The
+[Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay) checks empty versus the nonempty
+message cases on the pin and release. No arrival-order waiver.
+
+## R-087
+
+Plan 9 follow-up, Q54 standing instruction. INTENDED, source-documented
+plain-record own-field loss, reclassified by the implementation audit
+follow-up. Both modes and builds encode a present own `undefined` field
+and an absent field differently but decode both as absent.
+`ReactFlightServer.js:3701–3709` specifies that tee copies omit
+undefined properties to mirror byte parsing, and `:3920` explicitly
+documents the client deleting those keys. The plain-record branch of
+`ReactFlightClient.js:6541–6554` performs the deletion. Presence remains
+observable. Round-trip equivalence projects out only own enumerable
+string-keyed undefined fields of plain records. It does not project
+out array positions or qualify arrival-order equality. The
+[reconciled draft](../docs/support/flight-wire-undefined-field.md) links the executable
+control and archived four-profile evidence. No gate allowance or upstream filing.
+
+## R-090
+
+Plan 9 producer correspondence. CONTRACT QUALIFICATION under standing Q53. Two ordered successful object-stream items
+that are the same authored array decode as distinct arrays with equal
+content on the pin and React 19.3.1, in both modes. Server
+`ReactFlightServer.js:1872–1970` allocates one stream task for all items,
+`:7872–7891` serializes each separately, and `:5059–5092` only extends an
+existing parent entry. The stream item's synthetic parent has none. The
+source describes the reused row ID, not an intentional array-identity
+loss. The [paired producer replay](../docs/support/flight-wire-producer.md) supplies both
+the loss control and the preserved alias once the same array has an
+ordinary model address. Qualify only the shared-identity comparison between
+repeated successful top-level plain-array items of an object stream with
+no independent ordinary-model address in the authored walk. Do not infer
+eligibility from decoded results. Preserve item boundaries, order,
+content and completion, and all other identity comparisons. No
+arrival-order or final-tree change, gate allowance or upstream filing.
+
+## R-091
+
+Plan 9 multi-cycle correspondence, Q4. OBSERVATION BOUNDARY, ruled by the
+implementation agent. Root Promise fulfillment does not imply a fully
+backpatched reachable graph while a required row is still undelivered.
+For one immutable, benign generated response, demand after the root row
+and hold the left leaf's side row until the root continuation runs. That
+continuation sees the side Map is not yet available. With the same rows
+and order but demand after delivery, the first continuation sees the Map.
+Both pin and React 19.3.1 show the difference in both modes. Retaining the
+early result and inspecting it after the final synchronous dispatch
+observes the complete graph as well. See the [paired control](../docs/support/flight-wire-multicycle.md).
+This refutes treating first root fulfillment as a complete observation
+for this domain. It is not a Q53 identity exception, a Q54 round-trip loss,
+or a waiver of arrival-order comparison at complete delivery. No public
+contract or finding closure changes.
+
+## R-092
+
+Plan 9 deferred writer cut, Q4. REACT-BUG, ruled by the implementation
+agent. On identical valid webpack Node producer bytes, with all rows
+delivered and all demanded handlers drained, a Map entry's ordinary
+`alias` is either the authored Map or null depending on the legal
+logical-row order. The producer's original bytes also give null.
+Both the pin and React 19.3.1 show this in development and production.
+The cut reads the own destination before its constructor writes there.
+The paid alias is never replayed. See [LLP 0093 B17](0093-flight-wire.explainer.md#b17-a-deferred-selection-needs-its-writer-and-migration-does-not-pay)
+and the [paired control](../docs/support/flight-wire-multicycle.md).
+Unlike R-091 this difference persists after drain. Q53 does not equate
+null with a Map, and Q54 has no documented intentional loss here. No
+equivalence, arrival-order or final-tree qualification and no upstream action.
+
+## R-095
+
+Plan 9 round 3, Q61, Q66 and Q69. SERVICED LATER SUBMISSION. A fixed
+consumer program may submit its complete immutable list of returned
+chunks after the root callback when pinned React conformance checks
+establish the later submission and primary commit for that program.
+The application submits once, after capture is complete. The list
+retains each actual returned chunk, including reserved and fresh
+surplus positions. React service and retained reachability are
+premises. The renderer keeps the existing read syntax and final-tree
+projection. The existing root-callback rules continue to apply to
+root-callback submissions.
+
+The fixed five-call text-yield return evidence in `1ace79c` (LLP 0269)
+checked three graphs and 48 pinned React DOM replays, including calls
+that span C and EOF, followed by later submission and stable primary
+commit. The ruling admits the observed submission policy. Each cell
+still requires checked correspondence for its own call program and
+actual registrations. Optional Q61 read-syntax lifts remain frozen.
+
+## R-098
+
+Plan 9 round 3 coordinator, Q69. FIXED CYCLIC GRAPHS. Close the row at the five
+[captured cyclic authors](../docs/support/flight-cyclic-row-bound.md) with bounded
+ownership and completed-observation correspondence for the audited
+self-row knot, ring, root-branched ring, closed petals, and petals
+with off-root side debt. For those words, observe after all reachable
+writes and synchronous drain. R-091 still governs first root notice.
+The captured off-root side-debt word delivers the side row before the
+root. The side-last schedule is separate decoder evidence. Alternate
+row orders do not establish additional producer choices. The audited
+source mapping applies at the checked stable destinations, including
+both parser-local self-row writes. General producer-order comparison,
+repeated row pairs, and multiple handlers or shells per chunk remain
+open. There is no cutoff.
+
+## R-102
+
+Plan 9 round 3 coordinator. ROW 69 FULFILLED-BYTE OFFSET AT E.
+For ordinary producer error, the archived local evidence preserves
+fulfilled bytes and discards the unread suffix. A common fulfilled
+offset on the same certified word gives the same concatenation.
+Under R-094 the completed comparison still needs the same designated
+default-reader or admitted BYOB program through rejection, with all
+settlements, consumed bytes and capability observations retained.
+Demand may change the fulfilled offset at E. The archived local
+error and interrupted EOF checks do not establish this concrete
+same-program comparison. LLP 0257's successful bound stands.
