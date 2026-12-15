@@ -315,9 +315,11 @@ both revisions before carrying the result forward.
   and the LLP’s verification section. An archived launcher may exist
   only at the cited commit.
 - **Investigate a disagreement.** Use [LLP 0003](../llp/0003-sources-and-rulings.explainer.md#behaviour)
-  to interpret the source tag and trace the counterexample. For an
-  allowed failure, match the check ID and build to the
-  [allow-list](../conformance/allowed.json) and follow the citation to
-  the [ruling](support/rulings.md) or [decision](decisions.md).
+  to interpret the source tag and trace the counterexample. In the
+  [allow-list](../conformance/allowed.json), look up a fixture by its
+  full check ID. For a generated update-queue failure, look up each
+  counterexample’s `ruling` and find its build and host in `scope`.
+  Follow the citation to the [ruling](support/rulings.md) or
+  [decision](decisions.md).
   [LLP 0004 B3](../llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
   explains why the failure remains visible in a successful gate.
