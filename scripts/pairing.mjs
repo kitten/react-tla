@@ -1,6 +1,6 @@
 import { join, relative } from 'node:path';
 import { annotation, configuredSpecs } from './specs.mjs';
-import { llpRef, loadLLPs, tlaTargets } from './llps.mjs';
+import { loadLLPs, propertyRefs, tlaTargets } from './llps.mjs';
 
 const invRef = /\bINV-[A-Z]+\b/g;
 
@@ -13,12 +13,10 @@ export function checkPairing(root) {
   for (const { tla, source, properties } of specs) {
     for (const property of properties.keys()) {
       const label = `${relative(root, tla)}#${property}`;
-      const comment = annotation(source, property);
-      const refs = [...comment.matchAll(llpRef)];
+      const { rules: refs, invariants: invIds } = propertyRefs(annotation(source, property));
       if (!refs.length) errors.push(`${label}: missing LLP rule reference`);
       const mapped = new Set();
-      const invIds = [...comment.matchAll(/@invariant (INV-[A-Z]+)\b/g)].map((match) => match[1]);
-      for (const [, id, anchor] of refs) {
+      for (const { id, anchor } of refs) {
         const doc = docs.get(id);
         if (!doc?.rules.get(anchor)?.targets.includes(label)) {
           errors.push(`${label}: LLP ${id}#${anchor} does not name the property`);

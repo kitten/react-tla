@@ -6,6 +6,13 @@ export const tlaRef = /TLA (tree\/[\w./-]+\.tla#[A-Za-z_][\w]*)/g;
 
 export const tlaTargets = text => [...text.matchAll(tlaRef)].map(match => match[1]);
 
+export function propertyRefs(comment) {
+  return {
+    rules: [...comment.matchAll(llpRef)].map(([, id, anchor]) => ({ id, anchor })),
+    invariants: [...comment.matchAll(/@invariant (INV-[A-Z]+)\b/g)].map(match => match[1]),
+  };
+}
+
 function slug(heading) {
   return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 }

@@ -1,6 +1,6 @@
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadLLPs, llpRef } from './llps.mjs';
+import { loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConfig } from './specs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -20,11 +20,10 @@ for (const spec of configuredSpecs(tree, treeFiles)) {
   for (const [name, kind] of spec.properties) {
     const id = `${module}#${name}`;
     if (!properties.has(id)) {
-      const note = annotation(spec.source, name);
+      const refs = propertyRefs(annotation(spec.source, name));
       properties.set(id, { id,
-        llps: [...note.matchAll(llpRef)].map(([, llp, anchor]) => anchor ? `${llp}#${anchor}` : llp),
-        invariants: [...note.matchAll(/@invariant (INV-[A-Z]+)\b/g)].map(([, invariant]) => invariant),
-        profiles: [] });
+        llps: refs.rules.map(({ id, anchor }) => anchor ? `${id}#${anchor}` : id),
+        invariants: refs.invariants, profiles: [] });
     }
     properties.get(id).profiles.push({ cfg, kind });
   }
