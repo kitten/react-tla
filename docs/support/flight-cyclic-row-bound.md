@@ -97,23 +97,38 @@ to the two actual listener batches and to immediate returns.
 
 ## Reproduce
 
-With the existing lock-matched build and Everystate 0.4.7:
+Use the existing lock-matched build and Everystate 0.4.7 for both runs.
+For the recorded replay, run from checkout `39ba62ce` with the `.react`
+directory stamped for React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+```sh
+NODE_ENV=production node --conditions=react-server scripts/check-flight-cyclic-row-bound.mjs \
+  <pinned-.react-directory> <everystate-binary>
+```
+
+For a refreshed-pin rerun, use the current checkout and its `.react`
+directory stamped for React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 
 ```sh
 pnpm flight cyclic-row-bound --mode production -- \
   <pinned-.react-directory> <everystate-binary>
+```
+
+Run the primary model checks in the corresponding checkout.
+
+```sh
 node scripts/check.mjs --only FlightWireCycle --only FlightWireBranchCycle \
   --only FlightWireMultiCycle --jobs 3 --workers 1
 ```
 
-The first command reuses the existing positive ring and petal harnesses.
+Each replay reuses the existing positive ring and petal harnesses.
 Its report counts only the five matched authors, with larger ring
 controls also exercised by those harnesses. Temporary specializations
 check the one-row ring and the two-petal star with the left leaf as side
 owner. The six applied registered faults are rejected for unstable
 selection, omitted cut, attached cycle, wrong shell, lost listener, and
 unpaid count. A separate reachability check witnesses root notice while
-at least one debt remains. The second command checks the three primary
+at least one debt remains. The last command checks the three primary
 configurations and their ten registered faults.
 
 This supports a Q69 ruling at the five exact authors, at the recorded

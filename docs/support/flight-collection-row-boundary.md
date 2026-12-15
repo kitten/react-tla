@@ -158,17 +158,27 @@ additional positive author slice or a narrowed replacement row.
 
 ## Reproduction
 
-From the lock-matched dependency checkout, with `repo` set to this
-evidence checkout and `artifacts` set to the existing stamped
-`.react` directory (no install or build):
+For the recorded run, set `repo` to checkout `deedd338` and `artifacts`
+to the existing `.react` directory stamped for React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Run from the lock-matched
+dependency checkout without installing or building.
 
 ```sh
 sh "$repo/docs/support/flight-collection-row-boundary/check.sh"
-pnpm --dir "$repo" --config.verify-deps-before-run=false --offline flight collection-row-boundary \
-  --mode production -- "$artifacts"
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
+  node "$repo/scripts/check-flight-collection-row-boundary.mjs" "$artifacts"
 ```
 
-The pinned production webpack Node server and client bundle SHA-256
+The historical production webpack Node server and client bundle SHA-256
 digests are `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
 and `a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076`.
 The runner prints each exact word's length and digest.
+
+For a refreshed-pin rerun, set `repo` to the current checkout and
+`artifacts` to its stamped `.react` directory for React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
+
+```sh
+pnpm --dir "$repo" --config.verify-deps-before-run=false --offline flight collection-row-boundary \
+  --mode production -- "$artifacts"
+```
