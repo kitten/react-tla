@@ -1,5 +1,6 @@
 import { permitsSkip } from './capabilities.mjs';
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { alphabet, wordKey } from './explore.mjs';
 import { transitionPositions } from '../harness/transition-counter.mjs';
 import {
@@ -14,7 +15,70 @@ const rulingId = /^R-\d+$/;
 const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
 const fixtureId = /^[a-z0-9-]+\/[a-z0-9-]+\/((?:main|release)\/(?:development|production)\/(?:mutation|persistence))$/;
 
-export async function evaluateGate(checks, options) {
+function checkInventory(checks, { reports, variants, complete }, expected) {
+  const active = new Set(variants.map(variantKey));
+  if (!active.size || active.size !== variants.length || [...active].some(key => !validVariant.test(key)) ||
+      typeof complete !== 'boolean' || !Array.isArray(expected) || reports.length !== expected.length) {
+    throw new Error('Invalid report selection');
+  }
+  const seen = new Set();
+  const builds = new Set();
+  const grading = expected[0]?.grading;
+  if (grading !== 'strict' && (complete || grading !== 'standard')) throw new Error('Invalid report grading');
+  const fields = ['id', 'source', 'mode', 'hostMode', 'level', 'sourceTag', 'version', 'seed', 'bound', 'words', 'runs'];
+  let index = 0;
+  for (const [i, report] of reports.entries()) {
+    const { build, checks: rows } = report;
+    const wanted = expected[i];
+    const lane = `${build.source}/${build.mode}`;
+    if (builds.has(lane) || !isDeepStrictEqual(build, wanted.build) ||
+        report.grading !== grading || wanted.grading !== grading) {
+      throw new Error(`Unexpected report identity: ${lane}`);
+    }
+    builds.add(lane);
+    if (!Array.isArray(rows) || !rows.length || rows.length !== wanted.checks.length) {
+      throw new Error(`Wrong check count: ${lane}`);
+    }
+    for (const [j, row] of rows.entries()) {
+      const key = variantKey(row);
+      if (checks[index++] !== row || seen.has(row.id) || !active.has(key) || !['MUST', 'INFO'].includes(row.level) ||
+          row.source !== build.source || row.mode !== build.mode || !row.id.endsWith('/' + key) ||
+          fields.some(field => row[field] !== wanted.checks[j][field])) {
+        throw new Error(`Unexpected check identity: ${row.id}`);
+      }
+      if (!['PASS', 'FAIL', 'SKIP'].includes(row.status) && !(row.status === 'INFO' && row.level === 'INFO')) {
+        throw new Error(`Invalid check status: ${row.id}`);
+      }
+      if (row.id.startsWith('update-queue/generated/')) {
+        const words = row.counterexamples.map(witnessKey);
+        if (!Number.isSafeInteger(row.mismatches) || row.mismatches < words.length ||
+            row.matched + row.mismatches !== row.runs || new Set(words).size !== words.length ||
+            row.status !== (row.mismatches === 0 ? 'PASS' : 'FAIL') ||
+            (words.length === 0) !== (row.mismatches === 0)) {
+          throw new Error(`Invalid generated result: ${row.id}`);
+        }
+        for (const { replays } of row.counterexamples) {
+          const keys = replays.map(variantKey);
+          if (keys.length !== 8 || new Set(keys).size !== 8 || !keys.every(k => validVariant.test(k))) {
+            throw new Error(`Incomplete generated replay: ${row.id}`);
+          }
+        }
+      }
+      seen.add(row.id);
+    }
+  }
+  if (index !== checks.length || !isDeepStrictEqual(active, new Set(checks.map(variantKey)))) {
+    throw new Error('Report coverage does not match selection');
+  }
+  for (const key of active) {
+    if (complete && (!seen.has('empty-root/' + key) || !seen.has('update-queue/generated/' + key))) {
+      throw new Error(`Incomplete strict report: ${key}`);
+    }
+  }
+}
+
+export async function evaluateGate(checks, options, expected) {
+  if (arguments.length >= 3) checkInventory(checks, options, expected);
   const [allowed, rulings, decisions] = await Promise.all([
     readFile(new URL('conformance/allowed.json', root), 'utf8').then(JSON.parse),
     readFile(new URL('docs/support/rulings.md', root), 'utf8'),
