@@ -89,6 +89,8 @@ predates support for collecting the resolved module files.
 To run the checker inside another project, [install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
 from a revision containing those instructions. The example pin above
 still needs the source workspace for its checker dependencies.
+Then [isolate a fault in your own caller](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant)
+and check that the other properties still hold.
 
 ### Replay against React
 

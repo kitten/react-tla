@@ -81,6 +81,23 @@ describe('caller-owned mutants', () => {
     expect(mutantVerdict(unnamed, 'Live', 'PROPERTY').pass).toBe(true);
     expect(mutantVerdict([good, unnamed, { ...good }], 'Live', 'PROPERTY').pass).toBe(false);
   });
+
+  test('the guide isolates the notification fault and rejects a broken read on the same caller', () => {
+    const guide = read(here, '../llp/0002-using-llp-in-react-tla.guide.md');
+    const script = guide.split("## Isolate a caller's mutant")[1].split("<<'JS'\n")[1].split('\nJS\n')[0]
+      .replaceAll("from 'react-tla/", "from './").replace("'react-tla/package.json'", "'./package.json'");
+    const run = input => spawnSync(process.execPath, ['--input-type=module'], {
+      cwd: join(here, '..'), input, encoding: 'utf8', env: { ...process.env, TLA_CHECKER: '' },
+    });
+    const result = run(script);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.match(/^\d+ TLC2/gm)).toEqual(['0 TLC2', '12 TLC2', '0 TLC2']);
+    expect(result.stdout).toContain('Invariant NotifyOK is violated.');
+    const both = run(script.replace('step.replace(find', `step.replace('returned |-> a', 'returned |-> "on"').replace(find`));
+    expect(both.status).toBe(1);
+    expect(both.stdout).toContain('Invariant ReadOK is violated.');
+    expect(both.stderr).toContain('all remaining properties to pass');
+  });
 });
 
 describe('output', () => {

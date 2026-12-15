@@ -250,3 +250,116 @@ both streams in arrival order. Check the status and the named diagnostic
 for a counterexample. An undefined invariant is a configuration error.
 Handle launch errors and signal termination as execution errors, even
 if the captured output contains a violation.
+
+## Isolate a caller's mutant
+
+Run this block in the [consumer directory](#use-the-checker-from-a-local-archive)
+with a revision containing this section. Use the default checker or
+`REACT_TLA_ENGINE=legacy`. Leave `TLA_CHECKER` unset.
+
+The caller chooses a read or a notification over two ordinary snapshot
+tokens. As in [LLP 0329](0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace),
+the tokens preserve equality and exclude `"throws"`. The guards project
+each observation onto just the public relation for its shape. Suppressing
+a refresh on a change must break `NotifyOK`. A read can still return
+the correct token, so `ReadOK` must pass on that same faulty caller.
+
+Use a separate copy for each run. Keep the entire reviewed property list
+beside the config so dropping a check cannot silently shrink the test.
+Only replace text inside the caller's step. The imported contract and
+the projections stay fixed.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { withScratch } from 'react-tla/kit/host-replay.mjs'
+import { checkModule } from 'react-tla/scripts/checker.mjs'
+import { stageProfile, mutantVerdict } from 'react-tla/scripts/check-report.mjs'
+import { readConfig } from 'react-tla/scripts/specs.mjs'
+
+const name = 'ExternalStoreContract.tla'
+const pinned = new URL('tree/l0/external-store/' + name, import.meta.resolve('react-tla/package.json'))
+const contract = readFileSync(pinned)
+assert.equal(createHash('sha256').update(contract).digest('hex'),
+  '7a419fc245eb0efbbbe6beb104a7d7217d216efb2561d0ae9da8084a0cf4e007')
+
+const step = String.raw`Next ==
+  \/ \E a,b \in {"off","on"} :
+       observation' = [kind |-> "notify", before |-> a, current |-> b,
+                       requested |-> a # b]
+  \/ \E a \in {"off","on"} :
+       observation' = [kind |-> "read", current |-> a, returned |-> a]`
+const model = next => String.raw`---- MODULE Replay ----
+EXTENDS Naturals
+VARIABLE observation
+Public == INSTANCE ExternalStoreContract
+  WITH Snapshots <- {"off","on"}, Subscriptions <- {}, observation <- observation
+Init == observation = [kind |-> "idle"]
+${next}
+Spec == Init /\ [][Next]_observation
+NotifyOK == IF observation.kind = "notify" THEN Public!Request(observation.before, observation.current, observation.requested) ELSE TRUE
+ReadOK == IF observation.kind = "read" THEN Public!Reads(observation.current, observation.returned) ELSE TRUE
+====
+`
+const config = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANTS NotifyOK ReadOK\n'
+const { properties, rest } = readConfig(config)
+assert.deepEqual([...properties], [['NotifyOK', 'INVARIANT'], ['ReadOK', 'INVARIANT']])
+
+function run(source, cfg) {
+  return withScratch('react-tla-', dir => {
+    const home = join(dir, 'model')
+    const file = stageProfile(home, 'Replay', source, cfg, { [name]: contract })
+    const profile = join(home, 'Replay.cfg')
+    try {
+      return checkModule(file, profile, home)
+    } finally {
+      assert.deepEqual(readFileSync(pinned), contract)
+      assert.deepEqual(readFileSync(join(home, name)), contract)
+      assert.equal(readFileSync(file, 'utf8'), source)
+      assert.equal(readFileSync(profile, 'utf8'), cfg)
+    }
+  })
+}
+
+const property = 'NotifyOK'
+const find = 'requested |-> a # b'
+const replace = 'requested |-> FALSE'
+assert.ok(properties.has(property) && properties.size > 1, 'need a target and complement')
+assert.ok(find && step.split(find).length === 2 && find !== replace, 'need one changed step')
+const mutant = model(step.replace(find, () => replace))
+const select = keep => [...rest, ...[...properties].filter(([p]) => keep(p))
+  .map(([p, section]) => section + ' ' + p), ''].join('\n')
+const target = select(p => p === property)
+const complement = select(p => p !== property)
+assert.deepEqual([...readConfig(target).properties.keys()], [property])
+assert.deepEqual([...readConfig(complement).properties.keys()], [...properties.keys()].filter(p => p !== property))
+const runs = [
+  run(model(step), config),
+  run(mutant, target),
+  run(mutant, complement),
+]
+const verdict = mutantVerdict(runs, property, properties.get(property))
+for (const { status, output } of runs) console.log(status, output)
+assert.ok(verdict.pass, verdict.expected)
+JS
+```
+
+Expect exits 0, 12 and 0 in that order. The pristine caller passes both
+invariants. The target alone gives a named `NotifyOK` violation with a
+trace. The complement checks `ReadOK` alone. Both passing searches exhaust
+seven distinct states. These runs show that the check distinguishes this
+fault at this bound. A real library still needs its own projection.
+
+For a different caller, review its pinned imports, configuration and
+complete property list together. Keep at least one independent check.
+Pass `mutantVerdict` the three results in the order above. It checks
+the verdicts. The caller selects the properties and preserves the inputs.
+Both passing runs must finish with reachable states and an empty queue.
+The middle run must finish with a trace and only the named violation
+(12 for an invariant, 13 for an action or temporal property).
+An execution error, unnamed violation or failing complement gives no
+isolation credit. The workspace suite still grades its existing mutants
+one result at a time.
