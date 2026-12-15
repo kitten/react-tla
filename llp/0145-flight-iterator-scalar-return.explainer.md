@@ -374,7 +374,7 @@ text row waits for a later byte even at its complete publication
 boundary. On that byte it dispatches without consuming the successor's
 first ID digit.
 
-The [slicing evidence](../docs/support/flight-text-yield-slices.md)
+The [slicing evidence](0145-flight-iterator-scalar-return.explainer.md#text-yield-slices)
 defines the landmarks and witnesses. The latter cover a partial
 header, each nonempty text body role, a pending empty row and both
 successor roles, coalesced dispatch and receipt of the full word.
@@ -667,3 +667,52 @@ are registered separately with the tree suite and the controls name the
 configuration they mutate.
 
 See [Q69 finite ruling for terminal callbacks after two direct text yields](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
+
+## Text yield slices
+
+This Q69 ruling closes one bounded word/blocks/slicing cell shared by
+LLPs 0145, 0147 and 0148. Use only the three existing five-call profiles
+of the [direct-text yield bound](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148), with
+React `f732f2ad70f3`, webpack Node production and one reader. This check
+does not extend terminal, surplus, callback, completion or Q61 claims.
+
+The public `createFromNodeStream` replay checks decoded row bodies
+in addition to IDs, tags and order, using the row probe in the pinned
+production build. Each increasing pair of landmarks is replayed as
+an edge with a contiguous prefix and suffix. A separate replay takes
+every cut. In each replay the checks include the exact newly
+dispatched rows after every slice, root acquisition and separate
+EOF. No new iterator demand is issued. The model exhausts paths,
+whereas native replay checks the exact bytes and dispatch on edges
+and the all-cuts path, not every partition as a separate replay.
+
+| Return | Bytes | Landmarks | Native edges | Normalized generated / distinct |
+| --- | ---: | ---: | ---: | ---: |
+| Scalar | 4206 | 48 | 1128 | 343069 / 124196 |
+| Inline record | 4215 | 48 | 1128 | 343069 / 124196 |
+| Long text | 6947 | 59 | 1711 | 499893 / 163982 |
+
+This does not certify arbitrary byte endpoints, alternate words,
+malformed input, other authors, renderers or Node pressure schedules.
+
+### Reproduce
+
+Use lock-matched dependencies, the pinned instrumented production build
+and native everystate 0.4.7.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightTextYieldSlices
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --text-yield-word <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate> --text-yields
+```
+
+All three normalized graphs exhausted. The slicing graph exhausted at
+20,761 generated and 1,171 distinct states.
+
+The three fault mutants forget a partial header, dispatch the empty row
+on its comma, or swallow the successor ID byte. Each violates
+`SlicePrefix`. The independent exclusion controls each violate
+`ExcludeSliceWitness`. They witness a partial length header, interior
+item and return payloads, the empty header without an available successor,
+the first successor byte of each role, coalesced dispatch, and receipt of
+the whole word.

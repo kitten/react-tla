@@ -426,7 +426,7 @@ from root and Uint8Array. Both writer orders are checked for all nine.
 Credit includes the moving Set home, distinct equal-result Promise
 keys/members, ordered lists, array and collection alias partition, and
 early bytewise, alias-first rowwise and retained post-EOF service.
-The [landed LLP 0247 evidence](../docs/support/flight-mixed-collection-row.md) covers
+The [landed LLP 0247 evidence](0247-flight-mixed-collection-row-bound.explainer.md#mixed-collection-measurements) covers
 18 words, 54 replays and 54 observation controls. Its eight abstract graphs exhaust 78,768 states.
 
 **Obstruction — written admission permits unregistered bare constructors.**

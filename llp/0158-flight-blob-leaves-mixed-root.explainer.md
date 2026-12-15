@@ -9753,7 +9753,7 @@ same-cell nested attachment. Model labels carry done and owner,
 while production samples check actual Blob outcomes, MIME types,
 bytes, result identity across registrations and distinct Blobs at
 the two owners.
-See the [verification record](../docs/support/flight-blob-outcome-callback-evidence.md)
+See the [verification record](0158-flight-blob-leaves-mixed-root.explainer.md#outcome-blob-callback-measurements)
 for the profiles and limits.
 
 ### B37: Check the fixed Blob outcome words at positive FIFO cuts
@@ -9797,7 +9797,7 @@ for newline delimiters.
   landmarks after publishing enough rows. For EOF, publish and
   consume the whole word before taking its action.
 
-See the [verification record](../docs/support/flight-outcome-blob-slices.md)
+See the [verification record](0158-flight-blob-leaves-mixed-root.explainer.md#outcome-blob-slices)
 for the exact landmarks, source witnesses and model scope. The word
 check does not model arbitrary byte endpoints, unobserved producer
 schedules, pressure, or other window sizes and counts. Its replay
@@ -10227,8 +10227,8 @@ primary profile and two in the alternate. Each read list ends in done.
 | Completion | `OwedCompletion` checks clean EOF plus all four actual result initializations, under the stated fairness and owed program. `WireSafety` checks the holder/definition/model seam, outline before C, and close and drain guards. |
 
 This ruling closes these three cells in LLP 0158 only, at the two checked
-profiles. The [separate callback ruling](../docs/support/flight-blob-outcome-callback-evidence.md)
-covers one selected ordinal at a time. The [separate slicing ruling](../docs/support/flight-outcome-blob-slices.md)
+profiles. The [separate callback ruling](0158-flight-blob-leaves-mixed-root.explainer.md#outcome-blob-callback-measurements)
+covers one selected ordinal at a time. The [separate slicing ruling](0158-flight-blob-leaves-mixed-root.explainer.md#outcome-blob-slices)
 covers six exact words and their landmarks. Composition remains open.
 No proof of arbitrary byte partitions, pressure, exact batch order,
 or equality of separate and composed runs is attempted. The profile
@@ -10282,3 +10282,127 @@ steps in these traces are reconstructed from the producer cuts, not
 native instrumentation. Replay fragmentation is source evidence for
 these inputs only, not closure of the slicing cell or a live
 backpressure check.
+
+## Outcome Blob slices
+
+[LLP 0158 B37](0158-flight-blob-leaves-mixed-root.explainer.md#b37-check-the-fixed-blob-outcome-words-at-positive-fifo-cuts)
+records the Q69 word/blocks/slicing ruling for the exact scope below, checked on base `dad1d84`.
+Use React `f732f2ad70f3`, production webpack Node, the single-shot
+root `{sequence: g}` without authored ledger use, and one whole Blob
+yield and a distinct whole Blob return. Each Blob has one positive
+four-byte window or two positive two-byte windows followed by done.
+The MIME types are `text/x-y` and `text/x-u`. Their byte lists are
+`[58, 10, 0, 250]` and `[58, 10, 0, 251]` respectively.
+
+### Exact producer witnesses
+
+The six words reuse the B35 gated host-read fixture. Every capture
+starts with `1:x\n`, `0:{"sequence":"$1"}\n`, and `1:"$B2"\n`.
+The replay assembles each expected row independently of the captured
+byte stream, then compares the actual row bytes. For `w` windows per
+Blob, the following table gives the order after the initial rows and the
+allocated IDs. Each block emits the consecutive part IDs starting at
+the listed ID, then its own Blob model.
+
+| Schedule | Later rows | Yield first part | Return writer | Return model | Return first part |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Yield model before return | Y block, writer, C, U block | 3 | 3+w | 4+w | 5+w |
+| Both models after C, yield first | writer, C, Y block, U block | 5 | 3 | 4 | 5+w |
+| Both models after C, return first | writer, C, U block, Y block | 5+w | 3 | 4 | 5 |
+
+The production replay checks each increasing landmark pair with its
+contiguous prefix and suffix, plus one path taking every cut. Each
+receive uses an independent backing allocation and stable bytes. The
+instrumented client reports exact decoded line dispatch at each cut.
+There is no direct binary dispatch probe in this replay. The model
+checks binary dispatch and bytes at the row boundary, while the native
+replay checks the exact binary inputs and the reconstructed Blob bytes
+and MIME types, with availability of each result checked at every cut.
+Demand and observation do not reenter the parser or controller.
+No EOF is delivered until all input has been received.
+
+| Windows per Blob | Captured orders | Bytes per word | Landmarks per word | Edges per word |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 3 | 106 | 54 | 1,431 |
+| 2 | 3 | 126 | 64 | 2,016 |
+
+Native everystate 0.4.7 exhausted the shared configuration with
+64,930 generated states, 3,262 distinct and none left on the queue.
+There are no symmetry or state constraints. The three fault controls
+lose the accumulated length, lose the buffered payload, or move
+`C` before the writer. The six exclusion controls reach their
+respective cuts. All nine trigger their designated invariant.
+
+Eligible only for these six captured words, their row blocks and
+landmark cuts. The exhaustive model is not an all-partitions native
+replay or a scope transfer to arbitrary bytes, read profiles, callback
+schedules, pressure, composition or renderer environments.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightOutcomeBlobSlices --timings
+pnpm --config.verify-deps-before-run=false --offline flight outcome-blob-slices-source --mode production -- <stamped-.react-dir>
+```
+
+## Outcome Blob callback measurements
+
+[LLP 0158 B36](0158-flight-blob-leaves-mixed-root.explainer.md#b36-check-attachments-and-callbacks-for-the-two-blob-outcomes)
+closes the **Attachments and callbacks** cell only for the following
+slice of the [B35 profiles](0158-flight-blob-leaves-mixed-root.explainer.md#llp-0158-outcome-blob-iterator-bound). The
+root is `{sequence: g}` in the pinned production webpack Node main
+path, with no authored ledger use. The single-shot generator yields
+one whole native Blob and returns a distinct whole native Blob. Both
+have one positive read window, or both have two, followed by done.
+Four ordered zero-argument calls are owed. In each run one selected
+cell (ordinal 1 or 2) receives the callback program of B36.
+
+### Reproduce
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --blob-outcomes <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --blob-outcomes <pinned-.react-dir> <new-source-report-dir>
+pnpm --config.verify-deps-before-run=false --offline check --only FlightBlobOutcomeCallbacks \
+  --only FlightBlobOutcomeCallbacks.alt --only blob-outcome-callbacks-unserved-reaction
+```
+
+The native everystate 0.4.7 batch exhausts safety and weakly fair
+completion on each of the twelve word/ordinal pairs, without state
+constraints. Both checks yield these generated/distinct counts with
+zero states left on the queue.
+
+| Windows | Word | Yield | Return |
+| ---: | --- | ---: | ---: |
+| 1 | `Y BY R C BU` | 3141/1218 | 1662/685 |
+| 1 | `Y R C BY BU` | 2701/1058 | 1662/685 |
+| 1 | `Y R C BU BY` | 2261/898 | 1982/805 |
+| 2 | `Y BY R C BU` | 3777/1444 | 1970/797 |
+| 2 | `Y R C BY BU` | 3337/1284 | 1970/797 |
+| 2 | `Y R C BU BY` | 2677/1044 | 2450/977 |
+
+On each window count the controls select the yield when
+the return Blob model arrives first, and the return when the yield
+Blob model arrives first. Nine faults detect dropping a repeated
+registration, reversing the wake, using the other Blob label,
+displacing nested delivery, premature or unserved native reaction,
+and initializing at the recipe write, a definition, or the other
+Blob's model. Four exclusion controls witness the blocked waiting
+list, the unparsed recipe past its model dispatch, a reaction after
+EOF and a native reaction between the first and later direct
+registrations. The shared alternate configuration registers the
+unserved-reaction fault with the two-window return.
+
+The five samples per pair attach early, at the selected recipe write,
+after the selected model's last definition, in a split registration
+program, or after EOF. The source checks the native job boundary with
+a microtask fence and compares every selected delivery's result by
+reference, including nested and native delivery. It checks both
+outcomes' done bits, MIME types and bytes, and checks that the decoded
+Blobs are distinct from each other and from the authored Blobs. The
+other retained outcome is read only after the traced callback program
+for that comparison. Everystate accepts 60 traces with zero hidden
+steps and rejects 16 altered traces for early delivery, a missing
+repeat, a wrong Blob owner and a reaction inside the wake.
+
+This does not extend the other Q69 cells, prove arbitrary byte
+partitions or host scheduling, cover simultaneous observed ordinals
+or other callback programs, or transfer to other producer families,
+read counts, aliases, failures, development, composition or Q61.

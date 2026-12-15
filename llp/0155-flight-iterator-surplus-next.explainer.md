@@ -2321,7 +2321,7 @@ parts of multiple entries in one slice. For each admitted slice, dispatch
 exactly the newly completed prefix of rows, in order, without dispatching
 a definition until its byte length is satisfied.
 
-The [byte slicing evidence](../docs/support/flight-record-yield-slices.md)
+The [byte slicing evidence](0152-flight-iterator-record-yields-scalar-return.explainer.md#record-yield-slices)
 states the landmark set and the normalization to B18. A witness can stop
 in the length header, stop in a nonempty payload, dispatch multiple rows
 from one slice, or consume the entire capture. This evidence adds no

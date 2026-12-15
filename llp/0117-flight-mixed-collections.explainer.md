@@ -65,7 +65,7 @@ TLA tree/l4/flight-wire/FlightClosedOutline.tla#Observation
 TLA tree/l4/flight-wire/FlightClosedOutline.tla#Finishes
 TLA tree/l4/flight-wire/FlightClosedOutline.tla#ExcludeWitness
 
-In the [fixed mixed-outline slice](../docs/support/flight-closed-outline-bound.md),
+In the [fixed mixed-outline slice](0117-flight-mixed-collections.explainer.md#closed-outline-measurements),
 the first outer writer determines whether the Set lives in the private
 Map pair or the ordinary result field. The other walk reads that exact
 destination after its row has closed. A positive text definition supplies
@@ -442,3 +442,71 @@ round trip or completed-pair difference.
 `pnpm check` runs main and alt and the mutant in
 `tree/l4/flight-wire/mixed-collections.mutants.mjs`. It makes the early
 control unconditional in alt and violates `WriterReady`.
+
+<!-- Ruling records -->
+
+## Closed outline measurements
+
+At the historical React pin `f732f2ad70f3`, root is `[A,B,A,B]`
+for two independently pending native Promises. X and Y are distinct
+arrays, each `[7]`. A resolves to `{map,x:X,h:H}` and B resolves to
+`{set,x:X,h:H}` in those own-field orders. The Map has ordered pairs
+`["set",set]`, `[X,bytes]`, `[Y,H]`. The Set has ordered members
+Y, X, H and 1024 lambdas (2048 UTF-8 bytes). The byte leaf is one
+standalone Uint8Array containing LF, colon and comma. H is an
+independent native Promise with outcome `{message:"done",values:[null,false]}`.
+It is pending until both containing results have been published.
+There are no cycles, hostile payload paths, or reads of a constructor
+slot in an open ancestor.
+
+Keep A and B pending through root publication, then release both in
+one turn, in each of the two orders. The synchronous outline and
+native-ping argument in [LLP 0125](0125-flight-collection-order-witness.explainer.md)
+explains why changing these jobs changes the encoded word, not just
+delivery of one captured word. Apply the LLP 0117 reservation/framing
+and writer certificates with three Promise tokens, two constructor input
+tokens and one token each for bytes and text. No ID is reserved by an
+inline record, array or pair. The exact physical append order is:
+
+| First result | Root | Text | Set list | Next | Next | Next | Next | H result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 0 | 6 | 4 | bytes 7 | Map list 3 | A 1 | B 2 | 5 |
+| B | 0 | 5 | 3 | B 2 | bytes 7 | Map list 6 | A 1 | 4 |
+
+Native everystate 0.4.7 exhausted all four initial states, with 1,588
+generated and 711 distinct states and no queued states left. It
+checked eventual drain under weak progress and detected all 13
+registered controls. The failure controls cover a forward outline
+read, ID overlap, early observation, added settlement debt, using
+the private list as a constructor destination, merged key identity,
+split handle identity, reversed Map order, and loss of progress.
+Exclusion controls witness grants before H in both orders and both
+retention and successful late service after EOF.
+
+Eligible scope is only this two-word, one-author positive LLP 0117 B4
+slice with fixed row delivery and the two demand programs. The check
+abstracts complete row framing. It does not cover arbitrary byte cuts,
+alternate demand programs, other graphs or orders, empty native
+definitions, other native byte types or scalar families, or the full
+ordinary leaf inventory. It gives no cutoff, whole-row closure,
+scope-wide Q62 pass or change to the existing counted failures.
+
+### Reproduction
+
+Use lock-matched dependencies and stamp-matched offline artifacts.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightClosedOutline --timings
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
+```
+
+For the recorded source replay, use the repository archive
+`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+`react_artifacts` to the stamped `.react` directory for React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Run from the archive root:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-closed-outline-source.mjs "$react_artifacts"
+```

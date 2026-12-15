@@ -6363,7 +6363,7 @@ reachability controls in both profiles under the dedicated runner.
 tags. The concrete replay tests object identity and own-property shape,
 including retained surplus versus a fresh fast-path result.
 
-The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
+The [Q69 bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
 give the exact native fixtures, source correspondence, checks and exclusions.
 Neither this rule nor the earlier abstract completion property checks
 initialization of every owed result. B41 checks that separately for fixed programs.
@@ -6404,7 +6404,7 @@ TLA tree/l4/flight-wire/FlightMixedOwedMain.tla#EventuallyInitialized.
 ### B42: Deliver direct callbacks on the first f1 yield
 
 In the exact main and alternate B40 roots, the fixed program in the
-[callback evidence](../docs/support/flight-mixed-callback-evidence.md)
+[callback evidence](0156-flight-multiple-iterator-fields.explainer.md#mixed-callback-measurements)
 observes the first f1 result with three direct registrations. It makes
 one nested registration inside the first callback. A text definition
 cannot deliver this result. The model row supplies the recipe with its
@@ -6445,7 +6445,7 @@ TLA tree/l4/flight-wire/FlightMixedCallbacks.tla#WitnessExcluded
 ### B43: Landmark slicing of the captured main word
 
 For the two field-gated main captures in the
-[mixed iterator slicing evidence](../docs/support/flight-mixed-iterator-slices.md),
+[mixed iterator slicing evidence](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-slices),
 `SlicePrefix` checks logical byte offset, the row prefix including row
 ID, tag, size and dispatch offset, length-parser state at certified
 cuts, and a blank completed parser at EOF. The producer commits blocks
@@ -6468,7 +6468,7 @@ Keep the four fixed programs and direct registrations of B42 and LLP
 0157 B24. In each run add one `Promise.resolve(cell).then(onValue)`,
 at the selected first yield, first reader's terminal result, or the
 listed surplus site. LLP 0157 B26 identifies the peer sites. The
-[native replay](../docs/support/flight-mixed-callback-evidence.md#native-adoption)
+[native replay](0156-flight-multiple-iterator-fields.explainer.md#native-adoption)
 lists the exact cases. The result wrapper is not itself a thenable.
 
 The production chunk has a Promise prototype but is a constructed
@@ -6523,7 +6523,7 @@ in registration order. User reactions cannot run during dispatch.
 Each reaction must observe its own result key and outcome. Across
 distinct handles, either result can arrive first. The check does not
 impose a schedule-invariant cross-handle log. The
-[two-adoption evidence](../docs/support/flight-mixed-callback-evidence.md#two-designated-adoptions)
+[two-adoption evidence](0156-flight-multiple-iterator-fields.explainer.md#two-designated-adoptions)
 records the exact sites, sampled timing and residual scope.
 
 `PairDelivery` includes the B42 key and direct log checks. It accounts
@@ -6858,7 +6858,7 @@ correspondence. This evidence adds no gate grade.
 This ruling closes two bounded initialized-completion cells, for four fixed caller programs on the
 successful production authors at React `f732f2ad70f3`, with the
 experimental webpack Node build and no authored ledgers. The exact roots
-are the [terminal/surplus fixtures](../docs/support/flight-mixed-iterators-bound.md).
+are the [terminal/surplus fixtures](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements).
 The alternate programs are unchanged.
 
 | Author | Exact root fields in order | Ordered, outcome-independent next calls |
@@ -6980,3 +6980,298 @@ The checked scope is initialized owed completion for these two exact
 main/alternate pairs under the stated premises. Other caller programs,
 rejecting paths, native failures, cross-buffer behavior, callback order,
 composition and Q61 remain outside this evidence.
+
+## Mixed iterator measurements
+
+Use the successful, main-only experimental webpack Node production
+build at React `f732f2ad70f3`, with the ledger flag on and no authored
+ledger use. The root is a plain record with only `f1`, `f2` and, where
+shown, `f3`, in that order. `x` is a fresh native async generator,
+`X` is a distinct plain repeatable iterable returning a fresh native
+async generator. Each reader makes the listed number of no-argument
+calls, independent of outcomes. `A` is a dollar followed by 1365 ASCII
+`a` units, `L` is 1366 copies of `é`, and every record is fresh.
+
+| Model profile | Field | Items | Return | Calls per reader |
+| --- | --- | --- | --- | --- |
+| MultiHandle main | f1 x | `{leaf: A}`, empty text | `{leaf: L}` | 4 |
+| | f2 x | L | 42 | 3 |
+| MultiHandle alt | f1 x | `{leaf: A}` | undefined | 3 |
+| | f2 x | none | L | 2 |
+| | f3 x | empty text | undefined | 2 |
+| RepeatableReaders main | f1 X | 11 | 12 | 3, 3, 1 |
+| | f2 x | 21 | 22 | 3 |
+| RepeatableReaders alt | f1 X | 11, 12 | 13 | 1, 4 |
+| | f2 x | none | undefined | 2 |
+
+The safety run exhausts without fairness and checks the previous
+invariants as well as the two new ones. The separate fairness pass
+preserves the existing abstract `EventuallyCompletes` check. Logs
+record nonzero successor coverage for each of RootWalk, React, Write,
+Dispatch and Call in MultiHandle and each of RootWalk, Emit, Dispatch
+and Call in RepeatableReaders.
+
+| Model profile | Generated / distinct per pass | Max depth |
+| --- | ---: | ---: |
+| MultiHandle main | 80554 / 22647 | 38 |
+| MultiHandle alt | 480576 / 115779 | 38 |
+| RepeatableReaders main | 113157 / 37754 | 23 |
+| RepeatableReaders alt | 8503 / 3193 | 20 |
+
+All queues exhausted. Both original zero profiles also pass as
+regressions only. All 21 shared mutants are detected, including four new
+controls. Replacing the terminal assignment with an undefined surplus
+tag fails `TerminalAtClose` in each main profile. Skipping reserved
+surplus fills fails `SurplusAtClose` in each alternate. Ten reachability
+controls falsify the corresponding witness exclusions. They include
+cross-handle interleaving, reserved and fast routes in both single-shot
+profiles, late retained reads and both surplus alias shapes in the
+repeatable main, and reserved and fast routes specifically on the
+repeatable handle in the repeatable alternate.
+
+The native runner compares exact captured bytes from a locally built
+server, with the jobs released in field order after root emission. It
+replays in the pinned client, observes actual row dispatch, checks root
+acquisition and EOF, and checks the designated and surplus values by
+handle and reader. It checks selected chunk and result identity against
+the retained or fast route, including the surplus wrappers' different
+own `value` keys. The nine boundary traces conform on everystate.
+Producer jobs and writes are mapped from the certified blocks of the
+captured word, not from wall-clock events. The two repeatable call arms
+in the trace copy distinguish a fixed cursor from an advancing cursor.
+Source traces cover early reservation and late-only calls, plus lagging
+reader reuse in repeatable main. They corroborate the mapping, not every
+legal producer merge or the abstract fair-service result.
+
+No promotion of word/blocks/slicing, attachments/callbacks or
+composition/Q61. Whole-row dispatch omits arbitrary parser partitions,
+pressure and drain, and callback reentry inside a close or fill. There
+is no cross-schedule surplus identity guarantee. The bound does not
+cover non-iterator sibling families, more fields/readers or other
+programs, development, failed or partial responses, or LLPs 0158–0159.
+There is no Q60 cutoff and no new gate grade.
+
+## Mixed iterator slices
+
+This Q69 ruling closes the bounded word/blocks/slicing cells in
+[LLP 0156 B43](0156-flight-multiple-iterator-fields.explainer.md#b43-landmark-slicing-of-the-captured-main-word)
+and [LLP 0157 B25](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b25-landmark-slicing-of-the-captured-main-word).
+This is limited to the two exact main profiles from the
+[mixed iterator runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements), on the same
+experimental webpack Node production build and flag settings. The
+captures gate jobs in field order after the root. There is no new
+client demand during replay.
+
+### Normalized producer and fixed word
+
+The root block is the two starts at IDs 1 and 2 followed by the root
+model at 0. In the single-shot word, the next blocks are the following.
+
+| Job | Normalized entries in order |
+| --- | --- |
+| f1 first item | Text definition 3, record item 1 referring to 3 |
+| f1 second item | Empty text item 1 |
+| f1 return | Text definition 5, record writer 4 referring to 5, C at 1 referring to 4 |
+| f2 item | Long text item 2 |
+| f2 return | Scalar writer 6, C at 2 referring to 6 |
+
+The model admits every nonempty contiguous FIFO offer whose endpoint
+is a landmark at or before the available prefix. It keeps every
+framing byte separately, including ID, colon, tag, length digits,
+comma and newline. Inside a line body it keeps the first byte and end.
+Inside nonempty text it keeps the first two bytes, the last interior
+byte and the end. The first and last interior cuts of the long
+non-ASCII text split a UTF-8 character. No offered slice ends inside
+the other grouped body runs. In the single-shot word the empty text
+does not dispatch at its comma. The next byte triggers its dispatch
+without being consumed by that empty row.
+
+The parser model scans framing independently of the expected
+dispatch prefix. It checks row ID, tag, body size and dispatch
+offset, and checks the length accumulator before each text comma and
+remaining bytes in text bodies. It models an explicit EOF after the
+word is consumed. The native runner exercises every landmark edge in
+a replay with a contiguous prefix and suffix, plus a replay of all
+cuts. It uses freshly allocated owned buffers and public
+`createFromNodeStream`, checking literal dispatched bodies with the
+pinned row probe, the decoded root and handle kinds, and separate EOF.
+The all-cuts trace also conforms to the model with normalized producer
+steps inferred from the blocks. Those producer steps are not native
+trace observations.
+
+Neither alternate profile, alternate producer orders, arbitrary byte
+endpoints, pressure and drain, malformed or partial responses,
+attachment or callback schedules, owed completion, nor composition
+is covered by this evidence.
+
+### Reproduce
+
+Use the existing lockfile-matched everystate 0.4.7 and prebuilt pinned
+React production artifacts.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedIteratorSlices
+pnpm --config.verify-deps-before-run=false --offline flight mixed-iterator-slices-source --mode production -- <pinned-.react-dir> \
+  <new-report-dir> <native-everystate>
+```
+
+| Main capture | Bytes | Landmarks | Native edge replays |
+| --- | ---: | ---: | ---: |
+| Single-shot | 6941 | 79 | 3081 |
+| Repeatable mixed | 68 | 46 | 1035 |
+
+The combined graph exhausted at 362,281 generated and 201,025 distinct
+states. Commit, Publish, Receive, Scan and EOF all produced successors.
+Three mutants detect a swapped writer and C, forgotten length, and
+premature empty dispatch. Eighteen exclusion controls witness the
+per-handle pre-dispatch start, item and C cuts, multi-row offers and EOF
+in each profile, plus the empty comma and an interior UTF-8 cut in
+the single-shot profile.
+
+## Mixed callback measurements
+
+This Q69 record is a bounded evidence slice, not a cell closure. It covers direct
+production `then` at the first yield of f1, in the four exact successful
+[terminal/surplus fixtures](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements) at React
+`f732f2ad70f3`. The source is the same experimental webpack Node main
+build, with ledgers on and no authored ledger use. There is no additional
+root field. The [owed-initialization evidence](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization)
+attaches at every call in the four fixed programs. This check instead
+owes three registrations at the selected yield only.
+
+| Profile | Fixed order of no-argument calls | Selected registration sites 1, 2, 3 |
+| --- | --- | --- |
+| MultiHandle main | f1 × 4, f2 × 3 | first f1 call, all three registrations |
+| MultiHandle alternate | f1 × 3, f2 × 2, f3 × 2 | first f1 call, all three registrations |
+| RepeatableReaders main | f1 reader A × 3, B × 3, C × 1, then f2 × 3 | A1, B1, A1 |
+| RepeatableReaders alternate | f1 long reader × 4, short reader × 1, then f2 × 2 | long-1, short-1, long-1 |
+
+### Checks
+
+The counts in this section describe the original direct-only slice.
+The same commands now include the native extension below.
+
+Use lock-matched offline dependencies and stamp-matched existing
+artifacts.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
+pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir>
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
+```
+
+Native everystate 0.4.7 exhausted the four-profile union at 9,894
+generated and 3,632 distinct states with zero left on the queue
+in both passes. Safety uses no fairness. The other pass assumes weak
+fairness for root, dispatch, issue, attach and EOF, and checks the
+five-event log at completion. Both passes include all four initial
+profiles, with no symmetry or state constraints. The shared checker
+detects nine faults and reaches seven witnesses, including f2 close
+while the f1 registration is still pending, and retained surplus
+sharing specifically in repeatable main.
+
+Eighteen pinned whole-row traces match with zero hidden actions.
+They run pending, split, lazy and post-EOF attachments on every
+fixture, plus late peer reuse of an early f1 reservation on both
+repeatable fixtures. The producer samples release jobs in field
+order from the existing capture. The empty T row borrows the
+first byte of the following row to let the parser dispatch it. The
+dispatch hook still observes one logical row per step. The trace controls reject reordered nested delivery
+and an observed fresh surplus relabelled as a retained ordinal.
+
+For the direct-only slice, other ordinals, callbacks on siblings or surplus cells, competing
+cross-handle callbacks, native Promise assimilation and reactions,
+other caller orders, reentrant demand, rejecting paths and development
+remain outside this evidence. It adds no completion, raw slicing,
+composition or Q61 claim, no Q60 cutoff, and no gate grade.
+
+### Native adoption
+
+LLP 0156 B44 and LLP 0157 B26 extend this slice on the same pinned
+production words. Each run uses the same caller program and direct
+registrations, with one native adoption at one of these f1 sites.
+
+| Profile | Selected yield sites | Terminal site | Surplus site |
+| --- | --- | --- | --- |
+| MultiHandle main | 1 | 3 (record return) | 4 |
+| MultiHandle alternate | 1 | 2 (empty C) | 3 |
+| RepeatableReaders main | A1 or B1 | A2 (12) | B3 |
+| RepeatableReaders alternate | long-1 or short-1 | long-3 (13) | long-4 |
+
+The replay covers waiting J1, dispatch before J1, ready adoption
+during the word, and adoption after EOF at each table site. Repeatable
+main adds a B3 adoption after EOF on the cell reserved by A3 before C.
+The all-late B3 case instead observes distinct A3 and B3 fast cells.
+Reserved results have no own `value` at surplus, unlike the fresh
+fast path. Trace controls reject a user reaction in J1 and a fast
+reaction reported with a retained key. Shared mutants exercise both
+job service obligations, early and missing release, inline reaction
+and wrong key, with named reachability checks for both surplus routes,
+pending peer adoption, dispatch before J1 and a terminal at C.
+
+Everystate 0.4.7 exhausted 103,398 generated and 29,196 distinct
+states in each four-profile pass. The shared checker detected 15
+fault controls and reached 12 named witnesses, including the original
+direct controls. All 57 native and 18 direct pinned traces matched
+with zero hidden actions, and all four negative trace controls were
+rejected. LLP references and property pairing passed.
+
+This is a one-adoption observation of these two families and not a
+general callback contract. Excluded are sibling adoptions, additional
+ordinals or programs, concurrent adoptions, cross-handle order,
+reentrant calls to `next()`, rejection, development and arbitrary
+partition or composition claims.
+
+### Two designated adoptions
+
+At local base `b75d2b4`, LLP 0156 B45 and LLP 0157 B27 provide
+attachment/callback evidence eligible for these exact positive programs
+only. Every run keeps the B42 call sequence, the three direct
+registrations and the nested registration on the first f1 yield.
+It schedules exactly two `Promise.resolve` calls, first on site 1
+and then on the site below. Sites are one-based indexes in the
+existing call sequence.
+
+| Profile | Competing second site and outcome | Aliased second site |
+| --- | --- | --- |
+| MultiHandle main | 5, f2 first yield (long text) | — |
+| MultiHandle alternate | 4, f2 terminal (long text) | — |
+| RepeatableReaders main | 8, f2 first yield (21) | 4, B1 |
+| RepeatableReaders alternate | 6, f2 terminal (no own value) | 5, short-1 |
+
+Everystate 0.4.7 exhausted all six initial profile/variant combinations
+at 124,781 generated and 34,605 distinct states in each of the safety
+and fair passes, with no symmetry or state constraints. Six fault
+controls detect a wrong key, wrong payload, release by the wrong
+handle, alias deduplication, reversed alias wake and missing queue
+service. Five named witnesses reach both adoptions pending on different
+handles, either handle reacting first while the other waits, a shared
+dispatch wake and an alias scheduled after EOF after the first reaction.
+
+The pinned replay checks 24 traces with no hidden actions. It samples
+both J1s waiting, dispatch before J1, both adoptions after EOF, and
+either a staggered alias or a sibling-first delivery. It captures and
+verifies the existing field-order producer bytes, then for sibling-first
+samples swaps the two complete handle blocks on client input. This is
+a client-side replay of the captured rows, not a second producer capture.
+The public native promises' reactions are localized by fences and
+checked against the result objects from direct reads after the sampled
+program. No chunk method is replaced. In the competing sample, changing
+the second reaction to the first result is rejected. In the alias
+sample, losing the second reaction is rejected. The 18 direct and 57
+single-adoption traces and their four negative controls still pass.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check \
+  --only FlightMixedCallbackPair --only FlightMixedCallbackPair.alt \
+  --only FlightMixedCallbacks --only FlightMixedCallbacks.alt
+pnpm --config.verify-deps-before-run=false --offline flight mixed-callbacks-source --mode production -- <pinned-.react> <new-report-dir> --pair
+```
+
+Residual for the broader attachments/callbacks cells includes direct
+listeners on siblings, other ordinal pairs (including simultaneous
+surplus adoptions), further reader programs and larger groups of
+adoptions. The bound does not address reentrant demand, rejection,
+development, arbitrary partitions or cross-buffer behavior, and
+does not extend composition or Q61.

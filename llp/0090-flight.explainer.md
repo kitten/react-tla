@@ -78,7 +78,7 @@ five producer rows open. There is no cutoff or Q62 pass.
 | Row | Checked finite ruling | Named obstruction |
 | --- | --- | --- |
 | 59 | [LLP 0283](0283-flight-reservation-service.explainer.md), 3,962 states and eight faults. Under the supplied same-array certificate, both strong lookups and the later alias select the winner while the copy stays distinct. | **Public-author same-array reachability.** Both demand profiles reached all three observations on the captured definition-first order and on the abstract reverse order. The checked result is conditional on the supplied certificate and the service assumptions in B4. The missing correspondence is a supported public author and schedule whose original reservation, winning address and successful retry produce this certificate. |
-| 61 | [Deferred writer bound](../docs/support/flight-deferred-successor-bound.md), 48 and 25 states and five faults. The acyclic source case covers one transferred reference whose original debt remains until writer commit. | **Cyclic writer and route correspondence.** The direct-write FIFO word and six decoder orders contain no eligible cyclic wait. A cyclic author needs an already committed selection footprint and continuing writer and handler ownership through the next listener scan. |
+| 61 | [Deferred writer bound](0093-flight-wire.explainer.md#deferred-successor-measurements), 48 and 25 states and five faults. The acyclic source case covers one transferred reference whose original debt remains until writer commit. | **Cyclic writer and route correspondence.** The direct-write FIFO word and six decoder orders contain no eligible cyclic wait. A cyclic author needs an already committed selection footprint and continuing writer and handler ownership through the next listener scan. |
 | 64 | [LLP 0282](0282-flight-outcome-slot.explainer.md), 3,330 states and seven faults. One target and one competing task distinguish a dropped weak notification from admitted work still owed at EOF. | **Producer-to-chunk mapping.** The gate, retry and receiver witnesses remain abstract. The fixed successful lazy authors of R-099 do not supply ordinary/custom and weak thenable admission or drop, enabled marker mapping, and retained aliases on the same author. |
 | 73 | [LLP 0273](0273-flight-partial-slot.explainer.md), 240 states and six faults. Two probes retain one target across configured EOF, with unreceived designated value still owed. | **Admitted Node prelude lifecycle.** The receiver and prerender source checks and Browser/Edge controls do not bridge the Node author's pending and fulfilled task slots to the same retained receiver IDs. Resumption needs its own continuation. |
 | 74 | [LLP 0290](0290-flight-ordinary-transport-observation.explainer.md) checks the fixed production ordinary root-then-child program (36 distinct states, six faults and five reachability probes). The earlier projection checked 26 states and five faults. [LLP 0262](0262-flight-transport-envelope.explainer.md) separately checks per-run and paired abstract transport (1,134 and 144,896 states, thirteen faults). | **Concrete mixed-program completion.** The archived ordinary controls and abstract through-terminal and fixed-list witnesses do not provide two concrete runs of the same mixed program with every ordinary result, consumed position, and terminal retained. |
@@ -273,7 +273,7 @@ the designated author, delivery path and complete observation.
 
 | Ruling | Revisited evidence | Disposition |
 | --- | --- | --- |
-| R-103 | Reviewed rows 59, 61, 64, 73 and 74 against LLPs 0283, 0282, 0273, 0290 and 0262 and the [deferred-writer profile](../docs/support/flight-deferred-successor-bound.md). The existing reservation model begins with a same-array certificate. The writer proof obligation still needs a cyclic wait. The outcome and partial-slot models start at abstract lifecycle inputs. The transport envelope supplies abstract observations independently of the pinned ordinary program. | Retain finite profile credit for conditional reservation, acyclic transfer, slot outcomes and the transport projections. The public-author certificate, cyclic writer route, chunk admission, retained Node prelude and joint mixed-program comparisons stay open for Plan 14. |
+| R-103 | Reviewed rows 59, 61, 64, 73 and 74 against LLPs 0283, 0282, 0273, 0290 and 0262 and the [deferred-writer profile](0093-flight-wire.explainer.md#deferred-successor-measurements). The existing reservation model begins with a same-array certificate. The writer proof obligation still needs a cyclic wait. The outcome and partial-slot models start at abstract lifecycle inputs. The transport envelope supplies abstract observations independently of the pinned ordinary program. | Retain finite profile credit for conditional reservation, acyclic transfer, slot outcomes and the transport projections. The public-author certificate, cyclic writer route, chunk admission, retained Node prelude and joint mixed-program comparisons stay open for Plan 14. |
 | R-104 | Reviewed rows 65, 66, 69 and 70. The object-stream checks cover fixed empty-text/view, queued error and post-close cancel programs. The native byte schedules cover the designated default and admitted BYOB reads, with narrower terminal evidence. Row 70 has two captured words and a 105-order abstract paired drain with an exclusive-storage premise. | Retain each narrow bound. Direct-view header cuts, full terminal repetitions, fulfilled-byte error offsets and the paired public delivery correspondence remain open. |
 | R-105 | Reviewed rows 67 and 68 plus framing, callback, completion and renderer cells. The positive relay and error runs are separate. A finite FIFO partition or callback model cannot certify the producer that creates the word or the timing of native jobs. The Q64 and Q65 paired React traces retain their differing completed outcomes. | Keep the bounded successful, archived rejecting and separate abstract service profiles. LLP 0250 indexes those fixtures and provides no independent bound. Retain both enrolled failures, and keep final-empty dispatch, wider writer/service correspondence and the original rejecting renderer bridge open. |
 | R-106 | Reviewed rows 52, 54, 55 and 81 against the [four producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81). The checked registered-home runs fix the admitted constructor or owner roles. R-093 and R-096 retain their exact enrolled failures. | Keep the stated finite profiles. Fresh owner registration, unregistered constructor admission, shared slot agreement, authored metadata and joint rejecting publication remain separate obligations. |
@@ -624,3 +624,93 @@ configurations for the nine affected modules. All 16 clean models passed and
 all 35 selected mutants were caught by their registered properties, including
 the eight existing mutants for those modules. The partial check also validated
 declarations workspace-wide. The exhaustive suite was outside this run.
+
+## Flight audit controls
+
+The Q68 sweep starts at `f2e3c58a` and covers the four Flight rounds.
+
+| Round | Gap found and checked correction | Remaining scope |
+| --- | --- | --- |
+| 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Round 1 evidence](0091-flight-server.explainer.md#server-replay-evidence) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
+| 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Round 2 evidence](0092-flight-client.explainer.md#corrective-client-runs) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
+| 3 · Wire | Reviewed all 35 producer and observed-role rows and 78 iterator cells. Added a per-registration check that native notification consumes its own J2 job and a mutant that substitutes allocation identity for rendered labels. Corrected evidence grades and the failure tally. [Round 3 sweep](0093-flight-wire.explainer.md#flight-verification-runs) | The new properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional Q61 read-syntax lifts remain frozen. |
+| 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) | The result model abstracts bytes as offsets. Public Node form correspondence and a Q60 cutoff remain open. |
+
+The refinement shares the artifact provenance checks between the Round 4
+reply-value and result runners. It retains both fixture sets, all checks,
+and the original CLI and report fields. The refinement itself removes 30
+net lines from `scripts/`. Across the sweep and refinement, `harness/`
+and `scripts/` have 76 insertions and 94 deletions, a net reduction of 18.
+The refined runners passed all 20 reply round trips and 16 result replays.
+
+Integrated verification passed 18 selected Everystate configurations and
+63 named controls, both four-build server and client replay suites and
+their seven negative controls. LLP reference and pairing checks passed
+across 190 LLPs. Verification was scoped to the pass.
+
+R-103 through R-107 and the five enrolled Flight failures retain their
+scope. Q62 remains unmet and the Row 70 runtime check stays blocked.
+
+The registration inventory found 84 module/property pairs without a
+named mutant. Everystate caught all 84 additions on the intended checks.
+The integrated inventory covers 842 distinct configured model/property
+pairs with no registration gaps. The three generated replay configs
+retain their nine named negative replay variants.
+
+- [Wire A–M](0090-flight.explainer.md#flight-am-mutant-coverage), 42 additions
+- [Wire N–Q](0090-flight.explainer.md#flight-nq-mutant-coverage), 12 additions
+- [Wire R–Z](0090-flight.explainer.md#flight-rz-mutant-coverage), 27 additions
+- [Lifecycle and replay](0108-flight-lifecycle.explainer.md#lifecycle-controls), three lifecycle additions
+
+The R-103 reservation profile now checks that an observed slot cannot
+be cleared or rewritten, independently of identity and completion. Its
+shape mutant clears an earlier observation while delivering the copy.
+The reservation, outcome-slot and partial-slot checks have standalone
+negative reachability controls. The public author certificate, admitted
+producer-to-chunk mapping and Node prelude lifecycle remain open.
+
+R-103 row 74 keeps receipt and EOF independent of consumer subscription.
+The production direct callback is now checked as part of receipt, EOF,
+or subscription itself, depending on which supplies the outcome to the
+pending or late demand. Five probes distinguish those cases. The
+defer-to-EOF shape mutant violates the isolated transition property and
+passes the other checks. Development wrapper jobs and the mixed-program
+transport correspondence remain open.
+
+R-104 uses separate runtime and model evidence. The native-byte success
+model gives a pending ready read priority over the next receive. Its
+abstract row-local effects still admit some demand between steps that a
+concrete callback may combine. This does not establish R-102 error
+comparisons or the empty-view successor cuts. No paired response runtime
+work was attempted.
+
+For R-105, the abstract two-call profile now retains the notification
+sequence in addition to each registration's final value. The checkpoint
+property detects LIFO service, including when an already queued J2 must
+run before a J2 appended by a J1. The new witnesses reach a mixed J1/J2
+queue and an atomic item/error offer. The profile assumes passive
+callbacks and its designated host checkpoints. Positive stock schedules
+and the rejecting archive do not establish the missing producer and
+checkpoint projection for this abstract program.
+
+The integrated offline run passed 12 selected model configurations
+and detected 96 isolated controls. Separate R-107 runtime replays
+passed for the four ordinary string authors, the direct multipart
+fixture, the 20 reply-value cases and all four action-result build
+variants. These replays establish only their exact stock API and
+delivery profiles. The public Node action-selection and form-state
+correspondence remains open.
+
+The R-108 observation-service audit removed saturating call and
+notification counters. The baseline counts are exact and the two
+configured graphs retain their recorded cardinalities. The kept-list
+fault uses an explicit two-call transition bound so the faulty model
+does not accumulate unbounded counts. The isolated `AtMostOnce` check
+still detects the duplicate. This accounts for the fixed registration
+program, with returning callbacks and the designated J1/J2 boundaries
+as premises. Live runtime callback interleavings outside those profiles
+have no additional checked credit here.
+
+The new R-110 probe does not enlarge the checked word alphabet or cut domain.
+It tests a specific interleaving in the primary profile. The full
+`INV-WIRE` arrival-order requirement remains unmet.

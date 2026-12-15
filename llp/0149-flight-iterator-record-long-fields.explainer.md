@@ -629,7 +629,7 @@ and no Q66 claim.
    with a new report directory, plus `pnpm check:llp-refs` and `pnpm check:pairing`.
    For the additional B13 model and pinned source runs see the callback
    evidence.
-3. **B14 composition.** Use the [model and pinned replay commands](../docs/support/flight-demand-render/README.md#long-field-return-composition).
+3. **B14 composition.** Use the [model and pinned replay commands](0254-flight-demand-render.explainer.md#long-field-return-composition).
    The ordinary render config selects `hint`. The `--long-fields`
    runner activates `LongFieldReadiness` on all three row layouts,
    and swapped definitions fail it on the distinct word.

@@ -1079,7 +1079,7 @@ other limits of B8 and B9 stay.
 
 ### B12: Finite production word and demand profiles
 
-For the two concrete words in the [B12 Q69 bound](../docs/support/flight-single-shot-bound.md),
+For the two concrete words in the [B12 Q69 bound](0126-flight-iterator-producer.explainer.md#single-shot-measurements),
 the parser projection at each slice callback contains exactly the
 authored frames whose dispatch boundaries the slice has reached. The empty text row completes at the next byte, including
 when its comma ends a slice.
@@ -1434,3 +1434,96 @@ listeners, rejecting or throwing callbacks, blocked recipes, other
 return-writer families or development. It adds no evidence to the
 other iterator cells, including Completion of the previously owed
 demand program and Composition/Q61.
+
+## Single shot measurements
+
+Pinned React `f732f2ad70f3334c7631b4cf7da413b0471521ea`, production webpack
+Node, one fresh native async generator in `{sequence: generator}`, one
+reader, no hints and no side output. Successful FIFO byte transport with
+a healthy writable and full response. The author fixes these exact inputs
+independently of producer or client scheduling.
+
+| Profile | Yields | Return | Owed calls | Word size |
+| --- | --- | --- | --- | --- |
+| zero | none | undefined | 3 | 28 bytes |
+| mixed | fresh `[1]`, `""`, `"é"` | undefined | 6 | 46 bytes |
+
+Both words begin with `1:x\n` then `0:{"sequence":"$1"}\n` and end in
+`1:C\n`. The mixed word has `1:[1]\n`, `1:T0,` and `1:T2,é` in between.
+The text bodies are empty and the UTF-8 bytes C3 A9, respectively. For
+each word the model takes any positive number of remaining bytes at each
+slice, including all cuts within IDs, tags, lengths and bodies. In
+particular C3 and A9 may be in different slices. Zero-byte callbacks do
+not enter the byte loop and project to stuttering. Empty text has no
+event at its comma unless the same callback feeds a successor byte.
+
+### Reproduction
+
+```sh
+pnpm flight single-shot -- <new model report dir>
+```
+
+For the recorded source replay, use the repository archive
+`d5a96215^` (`9637fccc`) with lock-matched dependencies. Set
+`react_artifacts` to the stamped `.react` directory for React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+Set `trace_report` to a new report directory.
+Run from the archive root:
+
+```sh
+NODE_ENV=production pnpm exec node scripts/check-flight-single-shot-source.mjs "$react_artifacts" "$trace_report"
+```
+
+Use existing dependencies with everystate 0.4.7. The adapter checks
+both build stamps and the source HEAD, asserts the literal emitted
+server words and observes actual Node client byte callbacks, string-row
+dispatch, normal close and public `next()` results. Native conformance
+checks 18 traces with no hidden transitions, crossing row-boundary,
+bytewise or whole-word slices with early, split or post-EOF demand.
+It rejects a premature terminal and a replayed surplus result. All
+unobserved internal buffer and parser fields remain model state.
+This records sampled source conformance, not source execution of
+every partition or proof of fairness. The offline pnpm invocation
+disables automatic dependency verification.
+
+### Checked results
+
+Everystate 0.4.7, native binary SHA-256
+`4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
+Each safety and liveness config exhausted its graph separately,
+respectively with auto workers and four workers, without symmetry.
+Generated/distinct counts and maximum search depths are the same
+for safety and liveness for each row.
+
+| Model seam | zero | mixed |
+| --- | --- | --- |
+| Parser / demand | 464 / 54, depth 7 | 2756 / 198, depth 10 |
+| FIFO flush | 65 / 47, depth 20 | 772 / 421, depth 29 |
+
+Coverage below is action distinct/generated as printed, in both configs.
+Exploration and final liveness each took less than one reported second.
+
+| Action | zero | mixed |
+| --- | --- | --- |
+| Slice | 30/436 | 48/2599 |
+| Request | 16/20 | 139/146 |
+| EOF | 7/7 | 10/10 |
+| StartRender | 2/2 | 2/2 |
+| RootRow | 3/4 | 3/4 |
+| Push | 2/5 | 24/98 |
+| Pipe | 3/3 | 6/6 |
+| Begin | 3/9 | 15/146 |
+| HintDone (empty queue) | 3/5 | 15/45 |
+| RegEntry | 6/8 | 40/95 |
+| RegDone | 3/5 | 15/45 |
+| End | 3/5 | 15/45 |
+| Read (logical pair or row) | 18/18 | 285/285 |
+
+Flush `Call` and `HintEntry` are unreachable by the no-hint input,
+and `Drain` is unreachable with accepting writes. The five demand
+witnesses reach a pending terminal, two pending extras, terminal
+still callable after `C`, first demand still possible after EOF,
+and a closed no-growth invocation. Controls catch split pairs at
+`PairAtomic`, completion at the comma at `FramePrefix`, premature
+terminal and repeated items on either surplus path at `OrdinalResults`,
+and omission of request fairness at `OwedProgram`.

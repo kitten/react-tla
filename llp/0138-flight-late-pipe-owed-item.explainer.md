@@ -19,7 +19,7 @@ writable of LLPs 0136 and 0137.
 
 The source explanation describes the proposed correspondence. General coverage remains open. It uses the pinned React source, the sealed
 Node v24.12.0 `writable.js` of the
-[Node notes](../docs/support/flight-sampled-capacity.md) and the host
+[Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling) and the host
 premises of LLP 0137 B5. No build, run, wire probe, reproducer,
 malformed input or workload is part of it. B8 adds checked abstract
 witnesses for the two runs. They are model runs, not runtime results.
@@ -335,7 +335,7 @@ word. There is no client-to-producer edge.
   `Source packages/react-server/src/ReactServerStreamConfigNode.js:195@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:220@f732f2ad70f3`
   overflow the view, sample the result and end the writable.
-- The [Node notes](../docs/support/flight-sampled-capacity.md) give the
+- The [Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling) give the
   sealed Node v24.12.0 `write` return and `drain` rules.
 
 ## Invariants

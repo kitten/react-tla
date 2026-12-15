@@ -8,7 +8,7 @@
 ## Intent and status
 
 This ruling extends LLP 0254 to the three successful authored words in
-the [LLPs 0150–0151 callback evidence](../docs/support/flight-record-yield-callback-evidence.md).
+the [LLPs 0150–0151 callback evidence](0150-flight-iterator-record-yield.explainer.md#record-yield-callback-measurements).
 It fixes the same single-shot reader, four independent zero-argument
 calls and payload-free close. Each of the four returned chunks is a
 renderer position. The renderer program uses the actual React
@@ -145,7 +145,7 @@ arguments. Everystate 0.4.7 exhausted 2392/1136, 6134/2285 and
 in table order. Those counts describe the original model.
 Use the replay entry point and stamped React artifacts described in
 LLP 0254 for the recorded React pin.
-The [paired replay](../docs/support/flight-demand-render/README.md#record-yield-composition-replay)
+The [paired replay](0254-flight-demand-render.explainer.md#record-yield-composition-replay)
 exercised 36 positive runs. Coverage samples React's actual
 registration, settled wake path and later ping or retry. B2 explains the registration projection for the three checked words.
 Identity, delivery and stability for arbitrary concrete React

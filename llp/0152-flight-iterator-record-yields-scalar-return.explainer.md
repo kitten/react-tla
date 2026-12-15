@@ -1122,3 +1122,60 @@ The runner derives the inline record profile from the record alternate
 by removing the return definition entry and keeping the record writer.
 
 See [Q69 finite ruling for callbacks on successful record-yield returns](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns).
+
+## Record yield slices
+
+This Q69 ruling closes one **word/blocks/slicing** cell each in LLPs 0152–0154,
+only for the four exact B18 profiles in the
+[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and the bounded cuts
+below. The two LLP 0153 profiles share one family cell. This evidence
+does not extend the terminal, surplus, attachment/callback, completion
+or composition/Q61 cells.
+
+For source correspondence, the pinned `processBinaryChunk` retains the
+partial ID, tag, length and buffered body slices between invocations.
+For the captured tags, adding contiguous bytes to that state without
+crossing a row end does not dispatch. At a newline or at exhaustion of
+a nonempty length row, it dispatches the assembled body and resets
+the framing state, then continues in the same slice if bytes remain.
+Thus the future framing state depends on the received prefix, not its
+earlier cut pattern. The TLA+ model abstracts body contents to lengths.
+The public `createFromNodeStream` replay checks the actual decoded
+bodies with the pinned build's row probe. It tests each landmark edge
+in a full replay with a contiguous prefix and suffix, then tests
+taking every cut in one replay. It checks no premature dispatch,
+ordered coalesced dispatch, root acquisition and a separate EOF.
+It does not issue new iterator demand or test callback timing.
+
+| Return | Bytes | Landmarks | Source edge replays |
+| --- | ---: | ---: | ---: |
+| Scalar | 1461 | 42 | 861 |
+| Inline record | 1470 | 42 | 861 |
+| Record with long field | 4211 | 53 | 1378 |
+| Long text | 4202 | 53 | 1378 |
+
+No arbitrary endpoint, malformed byte stream, empty text row, alternate
+host pressure schedule, or other author or renderer is certified.
+
+### Reproduce
+
+Use prebuilt pinned React artifacts and everystate 0.4.7. Run the
+normal-suite slice check and its registered controls, the normalized
+word check, and the pinned source replay.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldSlices
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --record-yield-word <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate>
+```
+
+The byte state graph exhausted at 22,072 generated and 1,330 distinct
+states. The normalized graphs exhausted at 102,252 generated and
+40,589 distinct states each for scalar and inline record, and 140,162
+generated and 50,337 distinct states each for long-field record and
+long text.
+
+Forgetting partial text-header state violates the prefix check.
+Exclusion controls require reachable cuts in a text header, item or
+return payload, a receive that dispatches multiple rows, and a state
+with the whole word consumed.

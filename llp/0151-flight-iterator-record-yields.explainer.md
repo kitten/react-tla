@@ -985,7 +985,7 @@ The script also runs `done-missing-settlement` as a liveness control:
 
 ### B14: Callback delivery at a selected record yield
 
-The [bounded callback evidence](../docs/support/flight-record-yield-callback-evidence.md)
+The [bounded callback evidence](0150-flight-iterator-record-yield.explainer.md#record-yield-callback-measurements)
 covers one selected record-yield site per program in the shared
 LLP 0150/0151 attachment and callback cell. Definitions for that
 record are already dispatched when its model row writes the cell.

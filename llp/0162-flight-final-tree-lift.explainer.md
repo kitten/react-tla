@@ -14088,7 +14088,7 @@ lifts frozen.
    [LLP 0111](0111-flight-quiescent-render.explainer.md#verification-and-completion)
    and the bounded profiles in Model above. For the runtime
    boundary of those profiles see the
-   [paired replay record](../docs/support/flight-demand-render/README.md)
+   [paired replay record](0254-flight-demand-render.explainer.md#renderer-measurements)
    and the respective rulings. Sampled fallback, wake and final
    commit observations corroborate the corresponding source paths.
    They do not count every actual React registration or establish

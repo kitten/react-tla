@@ -201,7 +201,7 @@ when their observations are erased.
   append order uses ordinal first and listener order within that
   ordinal. Two aliased adoptions have separate queue entries and
   reaction obligations. The runner uses the same J1/J2 correspondence
-  as the [earlier native evidence](../docs/support/flight-mixed-callback-evidence.md#native-adoption).
+  as the [earlier native evidence](0156-flight-multiple-iterator-fields.explainer.md#native-adoption).
   The abstract scheduler permits caller and row steps between projected
   jobs, giving a safety overapproximation of native turns.
 

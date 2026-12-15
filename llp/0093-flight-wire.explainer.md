@@ -1918,7 +1918,7 @@ The audited [LLP 0257 bound](0257-flight-native-byte-row-bound.explainer.md#ruli
 - **Q69 configured partial receiver** — [LLP 0273](0273-flight-partial-slot.explainer.md#rulings) checks one retained slot with two probes, configured EOF and weak marker policy, and completion without credit for an unreceived fulfilled value. 240 distinct states and all six faults. An admitted Node producer lifecycle and any resume correspondence remain open. Producer totals stay 17 open and 18 bounded closed.
 - **Q69 successful sequence correspondence after R-095** — [LLP 0250](0250-flight-async-sequence-row-bound.explainer.md) and the landed composition checks cover the same fixed authors and call lists for the two LLP 0126 B12 words, four LLP 0152–0154 return words, LLP 0156 and LLP 0157 main words, and the LLP 0158 and LLP 0159 Blob profiles. [LLP 0270](0270-flight-serviced-immutable-list.explainer.md) also checks both mixed alternates at its exact root-prefix/rest relay. The broader landmark slicing bound still applies to the two main words. The application callback and renderer registration evidence concerns separate programs. Their concurrent service needs a checked transfer. The single-shot and repeatable producer rows also retain broader writer, schedule, and rejection obligations. Producer totals remain 17 open and 18 bounded closed, with no change to Q63 or the iterator tally.
 - **Q69 positive binary return owners** — [LLP 0274](0274-flight-binary-owners.explainer.md#rulings) adds a fresh explicit async-sequence return beside the ordinary root fields for each of the 13 positive native kinds. Definition install precedes reference. The outline, sequence handle, and reserved read cell retain their separate roles. 10,519 distinct states per configuration, seven faults, and 3,681 public replays. The remaining reservation routes and ordinary empty definitions keep row 52 open.
-- **Q69 acyclic deferred writer correspondence** — The [B17 acyclic bound](../docs/support/flight-deferred-successor-bound.md) ties the production FIFO word and six complete-row decoder orders to the original slot writer. A transferred reference keeps its unpaid obligation until it can read the committed Map. 48 and 25 distinct states in the existing abstract configurations and detected all five registered faults. The concrete evidence is source-derived. Cyclic cut eligibility and writer readiness remain open.
+- **Q69 acyclic deferred writer correspondence** — The [B17 acyclic bound](0093-flight-wire.explainer.md#deferred-successor-measurements) ties the production FIFO word and six complete-row decoder orders to the original slot writer. A transferred reference keeps its unpaid obligation until it can read the committed Map. 48 and 25 distinct states in the existing abstract configurations and detected all five registered faults. The concrete evidence is source-derived. Cyclic cut eligibility and writer readiness remain open.
 - **Q69 paired stream isolation** — [LLP 0259](0259-flight-paired-stream-isolation.explainer.md#rulings) records conditional evidence for two witnessed successful words and a 105-order default-reader abstraction under exclusive backing storage. The abstract audit reproduced 243,750 distinct states, ten faults, and six witnesses. The positive runtime evidence is historical. The row remains open for a concrete admitted isolation path and same-program correspondence through both actual reader drains. Producer totals stay 17 open and 18 bounded closed.
 - **Q69 mixed alternate callback and renderer service** — [LLP 0275](0275-flight-serviced-alternate-callbacks.explainer.md#boundary-contract) checks one passive observer per issued site and stable primary rendering together for the two alternate words at the LLP 0270 two-write relay. 216 distinct states per profile, five faults, 28 matched replays, and 31 baseline replays. The exact suffix covers the empty text successor byte in single-shot alternate, and repeatable alternate keeps the long-first reader order. Other attachment schedules, native adoption, broader framing and the general producer rows remain open. Tallies stay unchanged.
 - **Q69 joint production under writable pressure** — [LLP 0276](0276-flight-joint-production-pressure.explainer.md#rulings) checks accepting and backpressured words for two root-home joint authors. Four captures, eight replays, a 632,051-state combined graph, and both new faults. Under pressure the second result grants the retained Set before the first result's missing symbol arrives. Both first-result subscriptions then grant the same object. This supplements LLP 0249 for the fixed late-pipe pressure schedules. The broader joint row stays open. Producer totals remain 17 open and 18 bounded closed.
@@ -1949,3 +1949,71 @@ The audited [LLP 0257 bound](0257-flight-native-byte-row-bound.explainer.md#ruli
 - **Row 65 owned-view header-cut obstruction** — [R-101](0263-flight-object-stream-development-bound.explainer.md#r-101) records missing checked correspondence for zero-length owned views in the production and B7 ready prefixes and the production ready successor. The source argument orders the definition before its owner reads it. The outstanding check must carry the header cut through installation of the distinct owned value and through the owner's single ordered enqueue and drain. Row 65 stays open for end review.
 - **Q69 direct empty object-stream view** — [LLP 0292](0292-flight-object-stream-empty-uint8.explainer.md#rulings) records the archived C-followed drains and a conditional model for final and nonfinal direct views. The shared checker passed the 221-state model, six faults, and four completion witnesses. The archived stream's waiting head masks first-byte readiness from the reader. The nonfinal placement and other timing cuts remain conditional. Owned definitions remain outside this bound.
 - **Q69 positive cross-task binary path** — [LLP 0293](0293-flight-binary-retained-path.explainer.md) checks one nested record path across two distinct Promise owners. 285 stock replays and three instrumented boundary traces. The later recipe names the model owner. Its nested binary lookup finds the already installed definition, and both results retain one view allocation. Other reservation routes remain open. No tally change.
+
+## Deferred successor measurements
+
+Base `57df1e3`, React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+This evidence concerns [LLP 0093 B17](0093-flight-wire.explainer.md#b17-a-deferred-selection-needs-its-writer-and-migration-does-not-pay).
+The [existing acyclic producer control](0093-flight-wire.explainer.md#multi-cycle-controls) puts
+the Map writer on the anchor's own `map` field. The reader waits on the
+anchor, whose readiness implies that the writer has committed. The
+[fixed cyclic correspondence](0093-flight-wire.explainer.md#cyclic-row-bound) allows cuts
+through already installed allocations with stable read footprints. A
+deferred selection needs the writer of each slot in its actual read
+footprint, including the mapper's reads.
+
+Use webpack Node production and ordinary strong native Promises. A
+fresh small root is `{anchor: pa, reader: pr}`. The anchor result is
+`{node: <span data-map={m} />}`, with no children, ref, or component
+evaluation. The reader result is `{alias: m}`, with the same Map
+`m = new Map([['entry', 'value']])`. The producer services the root
+while both Promises are pending, then serializes the anchor outcome
+before settling the reader. Two native Promise gates allow this order
+independently of the client. Use a fresh request, ordinary host format
+context, and successful accepting transport.
+
+| Role | Model |
+| --- | --- |
+| Root | `{"anchor":"$@A","reader":"$@R"}` |
+| W, entry outline | `[["entry","value"]]` |
+| A, anchor result | `{"node":["$","span",null,{"data-map":"$QW"}]}` |
+| R, reader result | `{"alias":"$A:node:props:data-map"}` |
+
+The synchronous outline precedes A in the production word, giving
+model-row order `0,W,A,R` under the specified producer service.
+The decoder proof also allows each of the six permutations of the
+three unchanged outcome/outline rows after row 0. Register passive
+demand on both strong handles after row 0 and before the suffix.
+Deliver complete rows once, then normal EOF. These additional
+orders are receiver schedules over an immutable word.
+
+| Suffix order | Reader route |
+| --- | --- |
+| `R,A,W` | R registers on A. A's initialized wake selects `node`, transfers the same R reference to blocked E, and returns before writing or paying R. W commits E's Map and wakes the R reference. |
+| `A,R,W` | R starts from ready A. The immediate walker encounters blocked E and enrolls its first wait there. |
+| `R,W,A`, `W,R,A` | R waits on A. W is available when A parses, so A's ready wake reads the direct element and committed props slot. |
+| `W,A,R`, `A,W,R` | R reads from ready A, through the direct element or through the initialized payload E. |
+
+### Remaining correspondence
+
+This joins the writer and continuing reader debt on a finite acyclic
+source-derived decoder bound. The FIFO word gives the direct-write
+control. The transfer requires the stated decoder schedule. A concrete
+cyclic extension still needs an independently produced word and a
+reachable returning candidate whose exact projection is already
+committed, with the correct handler shell selected at each eligible
+cut. A transfer during a cut also needs a correspondence for the
+surviving batch and live route pair at the next search boundary.
+The acyclic word gives neither precondition for that cyclic extension.
+No capture, replay or source-wide liveness claim is part of this check.
+
+### Abstract checks
+
+With the lock-matched Everystate 0.4.7 dependencies, the focused
+`node scripts/check.mjs --only FlightWireDeferred --only FlightWireDeferred.alt --jobs 2 --workers 1 --timings`
+check passed both existing configurations (48 and 25 distinct states).
+The five registered faults were rejected: early writer selection,
+payment on migration, skipped cycle recheck, missing wake, and cursor
+rewind. Those checks concern the existing bounded abstraction. The
+per-token rank argument explains the proposed extension beyond those
+checked profiles under the stated service premises.

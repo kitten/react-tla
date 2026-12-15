@@ -2776,7 +2776,7 @@ programs in repeatable main, and retained and late programs in alt.
 It observes the selected JavaScript chunk and initialized result,
 including the surplus wrapper's own `value` membership. This replay
 corroborates the dispatch-boundary projection for those timings.
-The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
+The [Q69 bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
 records the schedules and exclusions.
 
 [LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-four-fixed-mixed-root-programs)
@@ -2812,7 +2812,7 @@ readers. This direct callback program registers only at the first yield.
 Post-close calls past the frozen buffer have independent chunks and
 results. The alternate exercises both surplus routes without a
 cross-reader surplus pair. The
-[callback evidence](../docs/support/flight-mixed-callback-evidence.md)
+[callback evidence](0156-flight-multiple-iterator-fields.explainer.md#mixed-callback-measurements)
 separates logical keys from observed JS chunk and result identity.
 
 ### B25: Landmark slicing of the captured main word

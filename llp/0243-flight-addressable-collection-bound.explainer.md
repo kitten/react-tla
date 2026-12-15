@@ -8,7 +8,7 @@
 ## Intent and status
 
 Under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), bound the 312 phased producer schedules in the
-[collection evidence](../docs/support/flight-addressable-collection-row.md).
+[collection evidence](0243-flight-addressable-collection-bound.explainer.md#addressable-collection-measurements).
 They cover three registered-home shapes, independent Map and Set
 iteration reversals, both settlement orders, and thirteen binary kinds
 with 16-byte windows.
@@ -76,13 +76,13 @@ alias-first cases are exercised by the concrete grant observations.
 
 ## Rulings
 
-The [proposed ruling and residuals](../docs/support/flight-addressable-collection-row.md#proposed-exact-q69-ruling)
+The [proposed ruling and residuals](0243-flight-addressable-collection-bound.explainer.md#proposed-exact-q69-ruling)
 apply to the exact positive family under pinned production, FIFO delivery,
 normal EOF and fair service.
 
 ## Verification and completion
 
-The [evidence report](../docs/support/flight-addressable-collection-row.md#completion-check)
+The [evidence report](0243-flight-addressable-collection-bound.explainer.md#completion-check)
 records the configured model run, independent fault controls and positive
 replays with observation controls.
 
@@ -92,3 +92,78 @@ for React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a
 manifest-matching build. The focused model check runs from the current
 checkout independently of that build.
+
+<!-- Ruling records -->
+
+## Addressable collection measurements
+
+For the revised `7261c7d` family use [graphs and controls](../conformance/flight-addressable-collection-row/check.mjs),
+[words](../conformance/flight-addressable-collection-row/words.mjs) and
+[replay](../conformance/flight-addressable-collection-row/replay.mjs).
+The replay requires a source checkout matching the sealed historical
+manifest. See [the pin procedure](0133-flight-date-symbol.explainer.md#sealed-replays).
+The proposal below records the tested scope. The ruling above governs.
+
+The root exposes three independent pending native Promises P, Q and R, with
+a second path to P. P's record is `{holder:[map],path:{a,c}}`. Q's is
+`{holder:{set},path:[b,c]}`. R's record is
+`{copies:[set,{map}],path:[a,b,c]}`. Pipe on an accepting Node writable,
+publish root while all three are pending, then settle one Promise per
+completed batch, in P,Q,R or Q,P,R order. Each collection has two iteration
+profiles. The base Map sequence is `[[a,value],[b,"second"]]` and the base Set
+sequence is `[b,a,member]`. The reverse profile reverses its sequence before construction. The two
+choices vary independently. The selector names in the table below are
+relative to the named home row.
+
+| Shape | Map value / third Set member | First binary homes |
+| --- | --- | --- |
+| Root anchor | c / c | Root slots `anchor:0:a`, `anchor:1:0`, `anchor:2:tail:0` |
+| Direct outline | c / c | First pair list's key and value slots, or first member list's member indices |
+| Nested outline | `new Set([{branch:[c]}])` / `{branch:[c]}` | a and b in first list. c in the nested Set's member list at `0:branch:0` if P retries first, or under the third authored Set member's `branch:0` if Q retries first |
+
+### Completion check
+
+[LLP 0243](0243-flight-addressable-collection-bound.explainer.md)
+pairs the configured properties. The checker verifies that the checked-in
+graphs equal the recipe projection, then runs the default config and three
+single-fault controls. Receipt past the published prefix violates
+`Publication`. Initialization with unavailable dependencies violates
+`Readiness`. Removing service fairness while retaining transport and
+demand fairness admits stuttering and violates `Finishes`.
+
+On the successful bytewise run of each word, the observation controls reverse
+Map iteration, reverse Set iteration, and replace R's path to a with a
+same-kind, byte-identical fresh allocation. Each perturbation is applied
+independently and rejected by the corresponding order or identity assertion.
+The controls operate on decoded values from unchanged successful words.
+
+Native everystate 0.4.7 exhausted 27,461 generated and 7,972 distinct
+states with zero queued. Node v24.22.3 completed 1,248 positive replays and 936 oracle controls.
+The aggregate SHA-256 of the 312 lowercase per-word SHA-256s in runner
+order, each followed by LF, is
+`d66b2bba349d3b2dab0c60a1dce52076de62612a4df4801000884576daf7adde`.
+The replay verifies the build stamps and resolved production bundle hashes
+against the existing [pin manifest](../conformance/flight-date-roundtrip/pin.json).
+
+### Proposed exact Q69 ruling
+
+> Admit a finite Q69 producer witness and W bound in pinned webpack Node
+> production for precisely the 312 phased schedules above. Preserve the
+> ordered Map/Set constructors, their registered destinations and path
+> identities, and the thirteen binary kinds at the single 16-byte window size
+> in the specified key, member and value roles. Every shared identity has
+> an actual retained registration in each compared walk. Each of the
+> corresponding words has checked FIFO receipt at whole-row boundaries
+> with normal EOF and fair completion of the four grants. The replay
+> covers the concrete byte cuts and demand schedules listed above.
+> The transfer to arbitrary byte cuts remains proposed. This extends the
+> finite evidence for the LLP 0096/0097 addressable acyclic row. Retain the
+> LLP 0096 B3 and LLP 0117 B4 rulings, the bare-result admission boundary,
+> and existing Q62 outcomes.
+
+Ordinary zero-width binary definitions remain open for this Q69 collection
+family, including a transport cut immediately after the length comma and the
+resulting installation timing relative to later model rows and normal EOF.
+This applies to ArrayBuffer, typed arrays and DataView in the ordinary
+root/result and private-outline placements. Empty native Map/Set inputs have
+their existing rulings, including LLP 0096 B3.

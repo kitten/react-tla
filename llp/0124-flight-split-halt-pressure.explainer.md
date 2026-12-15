@@ -116,7 +116,7 @@ inline witness, not another pressure stop at the outlined reference.
 ### B4: Place real drain relative to halt and the scheduled flush
 
 Prose-only. Use Node's normal byte-mode write service as detailed
-in the [Node source notes](../docs/support/flight-split-halt-pressure.md).
+in the [Node source notes](0124-flight-split-halt-pressure.explainer.md#node-writable-pressure).
 Write return false records need-drain, not rejection. For these
 witnesses Node emits drain after the outstanding write length reaches
 zero with need-drain set and the writable still live and not ending.
@@ -229,3 +229,39 @@ Seal the checked archive, React and Node source inputs,
 check logs and predecessor manifest. LLP 0123 predecessor SHA256SUMS
 digest:
 `b28fe2c84be66c92d36ecd150e723cb5b5b748937108db88b3b9ba2d62b67a71`.
+
+<!-- Ruling records -->
+
+## Node writable pressure
+
+The environment proof uses Node v24.12.0 source, not an observation
+of the local Node used to run repository checks.
+
+- A plain Writable implementing the documented successful
+  `stream._write` callback owns FIFO completion. The internal
+  `_write(stream, ...)` wrapper called by public `write` normalizes
+  chunks before that sink method runs. With default string decoding
+  the wrapper converts UTF-8 strings to buffers. A separate byte-mode
+  branch normalizes the typed staging view to a buffer independently
+  of the string-decoding setting. Then `writeOrBuffer` adds the chunk
+  length, invokes or queues the write,
+  then computes the return from the current length and high-water
+  mark. Zero length is explicitly true. onwrite subtracts the finished
+  length and services queued writes. afterWrite emits drain only with
+  need-drain, zero outstanding length, and neither ending nor destroyed.
+  It clears need-drain first. See [Node Writable API](../conformance/docs-index.md#node-v24120)
+  and [writable.js, lines 458–508 and 543–704](../conformance/source-index.md#node-v24120).
+- The callback boundary can perform the V8 microtask checkpoint before
+  invoking the tick callback. In the tick loop, Node drains pending
+  next ticks and runs the microtask checkpoint, repeating if new ticks
+  were queued there. A next tick scheduled *inside* a running microtask
+  does not preempt that checkpoint. Thus first-pass write service via
+  next ticks can beat the Flight flush immediate, not the halt job
+  from the same checkpoint. See [callback.cc](../conformance/source-index.md#node-v24120)
+  and [task_queues.js](../conformance/source-index.md#node-v24120).
+- Immediate callbacks are processed in creation order in a batch.
+  An immediate scheduled from an immediate callback goes in the next
+  iteration. Thus completing a write with an inner immediate guarantees
+  it does not complete before the already queued Flight flush in the
+  outer immediate's batch. See [timers API](../conformance/docs-index.md#node-v24120)
+  and [timers.js](../conformance/source-index.md#node-v24120).
