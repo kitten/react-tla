@@ -185,10 +185,43 @@ export function modelVerdict({ status, output }) {
   return { pass: false, expected: 'exit 0 and "No error has been found"' };
 }
 
+function isolatedVerdict(runs, property, section) {
+  const [pristine, target, complement] = runs;
+  const finished = run => typeof run?.output === 'string' && !run.error && !run.signal &&
+    /^Finished in /m.test(run.output) && stateCounts(run.output).distinct > 0;
+  const clean = run => finished(run) && modelVerdict(run).pass && completed.test(run.output) &&
+    drained.test(run.output) && !/^\s*Error:/m.test(run.output);
+  if (runs.length !== 3 || pristine === complement) {
+    return { pass: false, expected: 'separate pristine, target and complement runs' };
+  }
+  if (!clean(pristine)) return { pass: false, expected: 'pristine model to pass' };
+
+  const errors = finished(target) ? target.output.match(/^[ \t]*Error:.*$/gm) ?? [] : [];
+  const violation = errors[0]?.match(/^Error: (Invariant|Action property|Temporal property) (\w+) (?:is|was) violated\.$/);
+  const invariant = violation?.[1] === 'Invariant';
+  const trace = violation?.[1] === 'Temporal property'
+    ? 'Error: The following behavior constitutes a counter-example:'
+    : 'Error: The behavior up to this point is:';
+  if (!violation || violation[2] !== property || section !== (invariant ? 'INVARIANT' : 'PROPERTY') ||
+      target.status !== (invariant ? 12 : 13) || errors.length !== 2 || errors[1] !== trace ||
+      !/^State 1:/m.test(target.output) || completed.test(target.output)) {
+    return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
+  }
+  if (!clean(complement)) return { pass: false, expected: 'all remaining properties to pass on the mutant' };
+  return { pass: true };
+}
+
 const finishedRun = run => typeof run?.output === 'string' && !run.error && !run.signal &&
   /^Finished in /m.test(run.output) && stateCounts(run.output).distinct > 0;
-const cleanRun = run => finishedRun(run) && modelVerdict(run).pass && completed.test(run.output) &&
-  drained.test(run.output) && !/^\s*Error:/m.test(run.output);
+
+function finalCountsDrained(output) {
+  const last = lastMatch(output, /([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue\.)?/g);
+  if (!last?.[3] || number(last[3]) !== 0) return false;
+  return output.lastIndexOf('\n', last.index) + 1 === last.index;
+}
+
+const consumerPristineClean = run => finishedRun(run) && modelVerdict(run).pass &&
+  completed.test(run.output) && finalCountsDrained(run.output) && !/^\s*Error:/m.test(run.output);
 
 function traceStateCount(output, banner) {
   const start = output.indexOf(banner);
@@ -199,11 +232,11 @@ function traceStateCount(output, banner) {
   return numbers.length;
 }
 
-function parseViolation(run, { allowInitial = false } = {}) {
+function parseViolation(run) {
   if (typeof run?.output !== 'string' || run.error || run.signal || !/^Finished in /m.test(run.output) ||
       completed.test(run.output)) return null;
   const errors = run.output.match(/^[ \t]*Error:.*$/gm) ?? [];
-  if (allowInitial && errors.length === 1 && run.status === 12) {
+  if (errors.length === 1 && run.status === 12) {
     const initial = errors[0].match(/^Error: Invariant (\w+) is violated by the initial state:$/);
     if (initial) return { kind: 'Invariant', property: initial[1], section: 'INVARIANT', status: 12, states: 1 };
   }
@@ -221,21 +254,6 @@ function parseViolation(run, { allowInitial = false } = {}) {
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }
 
-function isolatedVerdict(runs, property, section) {
-  const [pristine, target, complement] = runs;
-  if (runs.length !== 3 || pristine === complement) {
-    return { pass: false, expected: 'separate pristine, target and complement runs' };
-  }
-  if (!cleanRun(pristine)) return { pass: false, expected: 'pristine model to pass' };
-
-  const violation = parseViolation(target);
-  if (!violation || violation.property !== property || section !== violation.section) {
-    return { pass: false, expected: 'a named violation of ' + property + ' alone with a trace' };
-  }
-  if (!cleanRun(complement)) return { pass: false, expected: 'all remaining properties to pass on the mutant' };
-  return { pass: true };
-}
-
 export function consumerVerdict({ pristine, properties, faults, witnesses = [], minStates = 2 } = {}) {
   const reasons = [];
   const validMin = Number.isSafeInteger(minStates) && minStates >= 1;
@@ -243,7 +261,7 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
   if (!validMin) reasons.push('minStates must be a positive integer');
 
   const counts = typeof pristine?.output === 'string' ? stateCounts(pristine.output) : {};
-  if (!cleanRun(pristine)) {
+  if (!consumerPristineClean(pristine)) {
     reasons.push('pristine run did not complete without error');
   } else if (counts.distinct < requiredStates) {
     reasons.push(`pristine run found ${counts.distinct} distinct ${counts.distinct === 1 ? 'state' : 'states'}, need at least ${requiredStates}`);
@@ -255,8 +273,9 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
   } else {
     const seen = new Set();
     for (const entry of properties) {
-      const name = typeof entry === 'string' ? entry : entry?.name;
-      const section = typeof entry === 'string' ? undefined : entry?.section;
+      const obj = entry !== null && typeof entry === 'object';
+      const name = typeof entry === 'string' ? entry : (obj && Object.hasOwn(entry, 'name') ? entry.name : undefined);
+      const section = typeof entry === 'string' ? undefined : (obj && Object.hasOwn(entry, 'section') ? entry.section : undefined);
       if (typeof name !== 'string' || !/^\w+$/.test(name)) {
         reasons.push(`invalid property name: ${String(name)}`);
         continue;
@@ -278,8 +297,8 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
   if (Array.isArray(faults)) {
     const parsedFaults = [];
     for (const [index, entry] of faults.entries()) {
-      const run = entry && typeof entry === 'object' && 'run' in entry ? entry.run : entry;
-      const violation = parseViolation(run, { allowInitial: true });
+      const run = entry !== null && typeof entry === 'object' && Object.hasOwn(entry, 'run') ? entry.run : entry;
+      const violation = parseViolation(run);
       if (!violation) reasons.push(`fault run ${index} did not produce a single named property violation with a trace`);
       else parsedFaults.push(violation);
     }
@@ -297,7 +316,7 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
         reasons.push(`missing fault run for property ${name}`);
         continue;
       }
-      const match = parseViolation(faults[name], { allowInitial: true });
+      const match = parseViolation(faults[name]);
       if (!match || match.property !== name || (section !== undefined && match.section !== section)) {
         reasons.push(`fault run for ${name} did not violate ${name} alone with a trace`);
       } else {
@@ -313,10 +332,12 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
     reasons.push('witnesses must be an array of checker runs');
   } else {
     for (const [index, entry] of witnesses.entries()) {
-      const expectedName = entry && typeof entry === 'object' && 'run' in entry
-        ? (entry.property ?? entry.name) : undefined;
-      const run = entry && typeof entry === 'object' && 'run' in entry ? entry.run : entry;
-      const violation = parseViolation(run, { allowInitial: true });
+      const wrapped = entry !== null && typeof entry === 'object' && Object.hasOwn(entry, 'run');
+      const expectedName = wrapped
+        ? (Object.hasOwn(entry, 'property') ? entry.property : Object.hasOwn(entry, 'name') ? entry.name : undefined)
+        : undefined;
+      const run = wrapped ? entry.run : entry;
+      const violation = parseViolation(run);
       if (!violation || violation.kind !== 'Invariant' || violation.status !== 12) {
         reasons.push(`witness run ${index} did not exit 12 with an invariant violation trace`);
       } else if (expectedName !== undefined && violation.property !== expectedName) {

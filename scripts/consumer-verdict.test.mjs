@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
-import { consumerVerdict } from './check-report.mjs';
+import { consumerVerdict, mutantVerdict } from './check-report.mjs';
 
 function makePristine(distinct, { generated = distinct * 2, left = 0, extra = '' } = {}) {
   return {
@@ -287,6 +287,129 @@ describe('consumerVerdict', () => {
       expect(tooFewStates.expected).toContain('need at least 4');
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('requires the final counts line itself to be drained and accepts comma formatting', () => {
+    const base = {
+      properties: ['Safe'],
+      faults: [makeViolation('Safe')],
+      witnesses: [makeViolation('Witness', { states: 2 })],
+      minStates: 4,
+    };
+
+    const earlierDrainedFinalUndrained = {
+      status: 0,
+      output: [
+        '2 states generated, 2 distinct states found, 0 states left on queue.',
+        'Model checking completed. No error has been found.',
+        '10 states generated, 8 distinct states found, 3 states left on queue.',
+        'Finished in 00s',
+      ].join('\n'),
+    };
+    expect(consumerVerdict({ ...base, pristine: earlierDrainedFinalUndrained }).pass).toBe(false);
+
+    const commaUndrained = {
+      status: 0,
+      output: [
+        '2 states generated, 2 distinct states found, 0 states left on queue.',
+        'Model checking completed. No error has been found.',
+        '1,000 states generated, 800 distinct states found, 5 states left on queue.',
+        'Finished in 00s',
+      ].join('\n'),
+    };
+    expect(consumerVerdict({ ...base, pristine: commaUndrained }).pass).toBe(false);
+
+    const progressOnlyDrained = {
+      status: 0,
+      output: [
+        'Model checking completed. No error has been found.',
+        'Progress(3): 1,000 states generated, 50 distinct states found, 0 states left on queue.',
+        'Finished in 00s',
+      ].join('\n'),
+    };
+    expect(consumerVerdict({ ...base, pristine: progressOnlyDrained }).pass).toBe(false);
+
+    const commaDrained = {
+      status: 0,
+      output: [
+        'Model checking completed. No error has been found.',
+        '1,000 states generated, 50 distinct states found, 0 states left on queue.',
+        'Finished in 00s',
+      ].join('\n'),
+    };
+    const ok = consumerVerdict({ ...base, pristine: commaDrained });
+    expect(ok.pass).toBe(true);
+    expect(ok.verdict).toBe('checked at bounds');
+    expect(ok.states).toEqual({ generated: 1000, distinct: 50 });
+  });
+
+  test('ignores inherited prototype run properties on fault and witness entries', () => {
+    const valid = makeViolation('Safe', { states: 2 });
+    const protoFault = Object.assign(Object.create({ run: valid }), makePristine(4));
+    const protoWitness = Object.assign(Object.create({ run: valid }), makeViolation('InitOnly', { states: 1 }));
+    expect(consumerVerdict({
+      pristine: makePristine(4),
+      properties: ['Safe'],
+      faults: [protoFault],
+      witnesses: [protoWitness],
+    }).pass).toBe(false);
+
+    Object.defineProperty(Object.prototype, 'run', { value: valid, configurable: true, writable: true });
+    try {
+      const verdict = consumerVerdict({
+        pristine: makePristine(4),
+        properties: ['Safe'],
+        faults: [makePristine(4)],
+        witnesses: [makeViolation('InitOnly', { states: 1 })],
+      });
+      expect(verdict.pass).toBe(false);
+      expect(verdict.verdict).toBe('failed');
+    } finally {
+      delete Object.prototype.run;
+    }
+  });
+
+  test('isolatedVerdict keeps db9dd5cd behaviour on synthetic trace shapes', () => {
+    const good = makePristine(4);
+    const baseTail = '3 states generated, 3 distinct states found, 1 states left on queue.\nFinished in 00s';
+    const shapes = [
+      {
+        status: 12,
+        output: [
+          'State 1: <Initial predicate>',
+          'Error: Invariant NotifyOK is violated.',
+          'Error: The behavior up to this point is:',
+          baseTail,
+        ].join('\n'),
+      },
+      {
+        status: 12,
+        output: [
+          'Error: Invariant NotifyOK is violated.',
+          'Error: The behavior up to this point is:',
+          'State 1: Stuttering',
+          baseTail,
+        ].join('\n'),
+      },
+      {
+        status: 12,
+        output: [
+          'Error: Invariant NotifyOK is violated.',
+          'Error: The behavior up to this point is:',
+          'State 1: <Initial predicate>',
+          'State 3: <Next>',
+          baseTail,
+        ].join('\n'),
+      },
+    ];
+    for (const target of shapes) {
+      expect(mutantVerdict([good, target, { ...good }], 'NotifyOK', 'INVARIANT').pass).toBe(true);
+      expect(consumerVerdict({
+        pristine: good,
+        properties: ['NotifyOK'],
+        faults: [target],
+      }).pass).toBe(false);
     }
   });
 });
