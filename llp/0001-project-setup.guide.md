@@ -127,6 +127,8 @@ describes an upstream tool. The [workspace limits](#workspace) apply here.
    [build](#build-react) can fetch sources and dependencies. The React
    build clears Flight, so build Flight afterwards. The gate reads its
    stamp in the [API inventory](../tree/l5/api-coverage/inventory.mjs).
+   If `.react/flight.sha` is missing after the React build, run
+   `pnpm build flight` and recheck with `pnpm check api-coverage`.
    Build Fabric separately for runs that require it.
 3. For a dry run on the prepared checkout, regenerate the trace types as
    in [Verify](#verify), then run `pnpm test`, `pnpm check leaf-mutants`,
@@ -147,3 +149,53 @@ seconds for the gate. Allow roughly 11 minutes of serial execution and
 about 22 minutes and 54 MiB if both reports are kept. Budget separately
 for installs, builds, trace generation, logs, replay suites and the
 exhaustive model run. The dry run covers only part of [Verify](#verify).
+
+## Follow a disagreement
+
+Save the smallest replay, the expected reading and its source, and the
+observed difference. Separate a checker or adapter error from a model
+counterexample. Look for an existing decision or ruling before proposing
+a new finding. Follow [LLP 0003](0003-sources-and-rulings.explainer.md#rulings)
+and [Q4 and Q23](../docs/decisions.md). Keep the verdict and its basis in
+[the ledger](../docs/support/rulings.md). A draft or a passing gate cannot
+settle a disagreement.
+
+Keep drafts under `docs/support/` and unfiled. Use the
+[existing drafts and notes](../docs/support/plan-17-rulings-digest.md#existing-drafts-and-notes)
+to check the status before working from a report.
+
+- The [gesture draft](../docs/support/react-bug-r039-draft.md) records
+  the original build and hosts. Follow [R-039](../docs/support/rulings.md#r-039)
+  and the [review evidence](../docs/support/plan-17-rulings-digest.md#react-bug-evidence-check)
+  for the witness and later check.
+- Keep the original source and model evidence in the
+  [surplus read](../docs/support/react-bug-q64-draft.md) and
+  [pipe timing](../docs/support/react-bug-q65-draft.md) drafts separate
+  from the later replays in [R-156](../docs/support/rulings.md#r-156).
+- Keep the [superseded draft](../docs/support/flight-wire-undefined-field.md)
+  with [R-087](../docs/support/rulings.md#r-087). Trace each
+  [documentation gap](../docs/support/docs-gaps.md) to its ruling.
+
+## Trace the material
+
+Use the path history at the recorded revision to find contributors and
+the introducing change. Distinguish the author of a model or probe from
+the authors of its inputs, the person recording a run and the decision
+maker. Keep existing notices and record the source, version, modifications
+and any outstanding attribution questions with the relevant evidence.
+
+| Material | Where to check provenance |
+| --- | --- |
+| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../docs/llp-index.md), file history and cited sources. Credit [prior work](../docs/support/prior-art.md) separately from dependencies. |
+| Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/generate-trace-types.mjs). |
+| React code, excerpts, probes and patches | Check the cited commit in the [source index](../docs/support/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../docs/support/react-native-source-index.md) for Fabric. |
+| Quotations, tests and fixtures | Follow the [documentation](../docs/support/docs-index.md) and [test](../docs/support/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
+| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../docs/llp-index.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
+
+There is no project licence in the root manifest or at the repository
+root. Review the proposed file set with the repository owner before any
+distribution. Include names and quotations, historical instructions,
+third-party material, drafts and raw records. Check logs for machine paths
+and private details. Keep unresolved items local and preserve the source
+records. Neither Git authorship, a dependency's terms, a local archive
+nor a successful verification grants project distribution approval.

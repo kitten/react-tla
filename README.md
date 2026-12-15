@@ -129,3 +129,10 @@ difference with the recorded inputs.
 Use a Git checkout for `pnpm check conformance --per-change` and for
 historical replays. The extracted files have no Git history. Use the
 checkout, React pin and command recorded in the owning LLP for each run.
+
+## Contribute locally
+
+Start with [one claim and its negative control](llp/0001-project-setup.guide.md#check-a-local-change).
+The setup guide also covers [verification costs](llp/0001-project-setup.guide.md#plan-a-serial-run),
+[disagreement records and local drafts](llp/0001-project-setup.guide.md#follow-a-disagreement)
+and [source attribution](llp/0001-project-setup.guide.md#trace-the-material).
