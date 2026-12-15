@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {loadLLPs, tlaRef} from '../../../scripts/llps.mjs';
+import {loadLLPs} from '../../../scripts/llps.mjs';
 import {inventory} from './inventory.mjs';
 import {packageInventory} from './package-inventory.mjs';
 import {rendererInventory} from './renderer-inventory.mjs';
@@ -36,9 +36,8 @@ function checkCoverageEvidence({name, refs, scope, ruling, llps, rulings}) {
   } else assert.ok(rules.length, `No checked rule or ruling for ${name}`);
   for (const rule of rules) {
     const [, id, anchor] = /^(\d{4})#(b[1-9]\d*)$/.exec(rule) ?? [];
-    const evidence = llps.get(id)?.rules.get(anchor)?.join('\n');
-    assert.ok(evidence, `Unknown LLP rule ${rule} for ${name}`);
-    const modules = [...evidence.matchAll(tlaRef)].map(match => match[1]);
+    const modules = llps.get(id)?.rules.get(anchor)?.targets;
+    assert.ok(modules, `Unknown LLP rule ${rule} for ${name}`);
     assert.ok(modules.length, `No TLA property for ${rule} (${name})`);
     for (const module of modules) {
       const [file, property] = module.split('#');

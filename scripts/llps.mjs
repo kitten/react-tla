@@ -4,6 +4,8 @@ import { filesUnder, read } from './specs.mjs';
 export const llpRef = /@ref LLP (\d{4})(?:#([\w-]+))?/g;
 export const tlaRef = /TLA (tree\/[\w./-]+\.tla#[A-Za-z_][\w]*)/g;
 
+export const tlaTargets = text => [...text.matchAll(tlaRef)].map(match => match[1]);
+
 function slug(heading) {
   return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 }
@@ -25,11 +27,11 @@ export function loadLLPs(root) {
     }
 
     const anchors = new Set();
-    const rules = new Map();
+    const spans = new Map();
     let section;
     let rule;
     const invariantLines = [];
-    for (const line of text.split('\n')) {
+    for (const [i, line] of text.split('\n').entries()) {
       const heading = /^(#{1,6})\s+(.+)$/.exec(line);
       if (heading) anchors.add(slug(heading[2]));
       if (heading?.[1] === '##') {
@@ -40,13 +42,18 @@ export function loadLLPs(root) {
         const match = /^(B[1-9]\d*):/.exec(heading[2]);
         if (!match) throw new Error(`${name}: Behaviour heading needs a rule number`);
         const anchor = match[1].toLowerCase();
-        if (rules.has(anchor)) throw new Error(`${name}: duplicate ${anchor}`);
-        rule = [];
-        rules.set(anchor, rule);
+        if (spans.has(anchor)) throw new Error(`${name}: duplicate ${anchor}`);
+        rule = { line: i + 1, heading: line, lines: [] };
+        spans.set(anchor, rule);
         anchors.add(anchor);
       }
-      if (rule) rule.push(line);
+      if (rule) rule.lines.push(line);
       if (section === 'invariants') invariantLines.push(line);
+    }
+    const rules = new Map();
+    for (const [anchor, { line, heading, lines }] of spans) {
+      const prose = lines.join('\n');
+      rules.set(anchor, { line, heading, prose, targets: tlaTargets(prose), proseOnly: /\bprose-only\b/i.test(prose) });
     }
     for (const [, anchor] of text.matchAll(/<a (?:name|id)="([\w-]+)"/g)) anchors.add(anchor);
     docs.set(id, { file, text, anchors, rules, invariantLines });

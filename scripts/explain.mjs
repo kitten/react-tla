@@ -2,7 +2,7 @@ import { readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flightCases } from './flight/command.mjs';
-import { loadLLPs, tlaRef } from './llps.mjs';
+import { loadLLPs } from './llps.mjs';
 import { configuredSpecs, filesUnder, isManualConfig, read } from './specs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -88,11 +88,10 @@ function documentIndex() {
     const guide = `${index}:${entry} · LLP lines: ${sections.join(', ')}`;
     const context = evidenceLocations(file, text, reviews.get(number));
     const suites = [...new Set(doc.text.match(/pnpm check (?:libraries|devtools)\b/g) ?? [])];
-    for (const [anchor, body] of doc.rules) {
+    for (const [anchor, { line, targets }] of doc.rules) {
       const key = number + '#' + anchor;
-      const props = [...body.join('\n').matchAll(tlaRef)].map(m => m[1]);
-      const location = file + ':' + (text.indexOf(body[0]) + 1);
-      rules.set(key, { props, details: [`LLP ${key}  ${location}`, guide, ...suites.map(s => 'Suite  ' + s), ...context] });
+      const location = file + ':' + line;
+      rules.set(key, { props: [...targets], details: [`LLP ${key}  ${location}`, guide, ...suites.map(s => 'Suite  ' + s), ...context] });
     }
     function cite(id, kind, location) {
       if (!citations.has(id)) citations.set(id, new Map());

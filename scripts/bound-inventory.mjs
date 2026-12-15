@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadLLPs, llpRef, tlaRef } from './llps.mjs';
-import { annotation, configuredSpecs, filesUnder, isManualConfig, readConfig } from './specs.mjs';
+import { loadLLPs, llpRef } from './llps.mjs';
+import { annotation, configuredSpecs, filesUnder, isManualConfig, read, readConfig } from './specs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fromRoot = (file) => relative(root, file);
-const read = (file) => readFileSync(file, 'utf8');
 const tree = join(root, 'tree');
 const lp = loadLLPs(root);
 
@@ -33,12 +31,10 @@ for (const spec of configuredSpecs(tree, treeFiles)) {
 }
 
 for (const [llp, doc] of lp) {
-  for (const [anchor, lines] of doc.rules) {
-    const prose = lines.join('\n');
-    const declared = [...new Set([...prose.matchAll(tlaRef)].map((match) => match[1]))];
+  for (const [anchor, { heading, prose, proseOnly, targets }] of doc.rules) {
+    const declared = [...new Set(targets)];
     const rule = `${llp}#${anchor}`;
-    rules.push({ rule, heading: lines[0], source: fromRoot(doc.file),
-      proseOnly: /\bprose-only\b/i.test(prose), declared,
+    rules.push({ rule, heading, source: fromRoot(doc.file), proseOnly, declared,
       standalone: declared.filter((ref) => !properties.has(ref)),
       rulingMentions: [...new Set(prose.match(/\bR-\d{3}\b/g) ?? [])] });
   }

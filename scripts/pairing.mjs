@@ -1,9 +1,8 @@
 import { join, relative } from 'node:path';
 import { annotation, configuredSpecs } from './specs.mjs';
-import { llpRef, loadLLPs, tlaRef } from './llps.mjs';
+import { llpRef, loadLLPs, tlaTargets } from './llps.mjs';
 
 const invRef = /\bINV-[A-Z]+\b/g;
-const targets = (text) => [...text.matchAll(tlaRef)].map((match) => match[1]);
 
 export function checkPairing(root) {
   const docs = loadLLPs(root);
@@ -21,14 +20,13 @@ export function checkPairing(root) {
       const invIds = [...comment.matchAll(/@invariant (INV-[A-Z]+)\b/g)].map((match) => match[1]);
       for (const [, id, anchor] of refs) {
         const doc = docs.get(id);
-        const rule = doc?.rules.get(anchor)?.join('\n');
-        if (!rule || !targets(rule).includes(label)) {
+        if (!doc?.rules.get(anchor)?.targets.includes(label)) {
           errors.push(`${label}: LLP ${id}#${anchor} does not name the property`);
           continue;
         }
         mapped.add(`${id}#${anchor}`);
         for (const inv of invIds) {
-          if (!doc.invariantLines.some((line) => line.includes(inv) && targets(line).includes(label))) {
+          if (!doc.invariantLines.some((line) => line.includes(inv) && tlaTargets(line).includes(label))) {
             errors.push(`${label}: LLP ${id} does not list ${inv} for the property`);
           }
         }
@@ -39,11 +37,9 @@ export function checkPairing(root) {
   }
 
   for (const [id, { rules, invariantLines }] of docs) {
-    for (const [anchor, lines] of rules) {
-      const rule = lines.join('\n');
-      const refs = targets(rule);
+    for (const [anchor, { targets: refs, proseOnly }] of rules) {
       const label = `${id}#${anchor}`;
-      if (!refs.length && !/\bprose-only\b/i.test(rule)) errors.push(`LLP ${label}: unpaired rule`);
+      if (!refs.length && !proseOnly) errors.push(`LLP ${label}: unpaired rule`);
       for (const ref of refs) {
         if (!backlinks.get(ref)?.has(label)) errors.push(`LLP ${label}: missing backlink from ${ref}`);
       }
@@ -51,7 +47,7 @@ export function checkPairing(root) {
     for (const line of invariantLines) {
       if (/\bprose-only\b/i.test(line)) continue;
       for (const [inv] of line.matchAll(invRef)) {
-        const refs = targets(line);
+        const refs = tlaTargets(line);
         if (!refs.length || refs.some((ref) => !invariants.get(ref)?.has(inv) ||
           ![...backlinks.get(ref)].some((label) => label.startsWith(id + '#')))) {
           errors.push(`LLP ${id}: ${inv} has no matching check`);
