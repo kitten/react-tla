@@ -1172,3 +1172,101 @@ premise for that code. See also the [schedule reduction controls](0105-schedule-
 [Q62](0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice)
 and the [general L1–L6 correspondence](0162-flight-final-tree-lift.explainer.md)
 remain open.
+
+## Verify the installed archive
+
+Use the [local dependency](#use-the-checker-from-a-local-archive) for the
+selector check, isolated caller mutant and bounded rewrite in this guide.
+These examples use the following package paths at the pinned revision.
+Recheck them on each upgrade, including both engines where available.
+
+| Path under `react-tla/` | Use from the consumer |
+| --- | --- |
+| [package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
+| [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` |
+| [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` |
+| [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `stateCounts` |
+| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch` |
+
+The private ESM package has no root import, binary or exports map.
+Other reachable helpers, engine installation paths and generated files
+are internal. The [contract boundary](../tree/l5/library-contracts/public-contracts.mjs)
+limits which TLA operators a library can assume.
+
+After installation, return to the local clone root with the same
+`revision` and absolute `consumer` directory. Use the same Git and
+archive settings for the byte comparison. Keep the extracted copy
+separate from the installation so omitted links are visible.
+
+```sh
+(
+  set -eu
+  test "$(git rev-parse --verify "$revision^{commit}")" = "$revision"
+  check=$(mktemp -d)
+  trap 'rm -rf "$check"' EXIT
+  git archive --format=tar.gz --prefix=package/ --output="$check/react-tla.tgz" "$revision"
+  cmp "$check/react-tla.tgz" "$consumer/react-tla.tgz"
+  tar -xf "$check/react-tla.tgz" -C "$check"
+  cd "$consumer"
+  pnpm exec node --input-type=module - "$check/package" <<'JS'
+import assert from 'node:assert/strict'
+import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
+import { dirname, isAbsolute, join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const source = realpathSync(process.argv[2])
+const installed = dirname(fileURLToPath(import.meta.resolve('react-tla/package.json')))
+assert.equal(installed, realpathSync('node_modules/react-tla'))
+let files = 0, aliases = 0, omitted = 0
+function compare(dir) {
+  const entries = new Set(readdirSync(join(installed, dir)))
+  if (!dir) entries.delete('node_modules')
+  for (const name of readdirSync(join(source, dir))) {
+    const path = join(dir, name)
+    const from = join(source, path)
+    const to = join(installed, path)
+    const original = lstatSync(from)
+    const present = entries.delete(name)
+    if (original.isSymbolicLink()) {
+      const target = readlinkSync(from)
+      assert.ok(path.endsWith('.tla') && !isAbsolute(target), path)
+      const resolved = realpathSync(from)
+      assert.ok(resolved.startsWith(join(source, 'tree') + sep) && lstatSync(resolved).isFile(), path)
+      aliases++
+      if (!present) { omitted++; continue }
+      assert.equal(readlinkSync(to), target, path)
+      assert.equal(realpathSync(to), join(installed, resolved.slice(source.length)), path)
+    } else {
+      assert.ok(present, 'Missing ' + path)
+      if (original.isDirectory()) {
+        assert.ok(lstatSync(to).isDirectory(), path)
+        compare(path)
+      } else {
+        assert.ok(original.isFile() && lstatSync(to).isFile(), path)
+        assert.ok(readFileSync(from).equals(readFileSync(to)), path)
+        files++
+      }
+    }
+  }
+  assert.deepEqual([...entries], [], 'Unexpected files in ' + (dir || '.'))
+}
+compare('')
+console.log({ files, aliases, omitted })
+JS
+)
+```
+
+At this revision expect 2,041 regular files including the manifests,
+lockfile, checker inputs and recorded evidence, and 38 relative TLA
+aliases. pnpm 12.14.0 omitted all 38 in the isolated install. The check
+compares file contents and link targets, excluding package-manager
+shims under `node_modules`. Run the selector example to check actual
+tool execution. A file match alone cannot establish platform support.
+
+Use the [installed source tree](../README.md#pin-the-proofs) for examples
+with relative JavaScript imports, including offline grading, and for
+CLI and adapter sessions. It retains the links and installs the kit and
+harness dependencies. For historical evidence use the recorded checkout,
+React pin and invocation even if a similar launcher exists today.
+[LLP 0094](0094-flight-ordered-terminal.explainer.md#verification-and-completion)
+separates a current model check, an archived pin replay and a release run.

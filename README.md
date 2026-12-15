@@ -89,6 +89,9 @@ predates support for collecting the resolved module files.
 To run the checker inside another project, [install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
 from a revision containing those instructions. The example pin above
 still needs the source workspace for its checker dependencies.
+Before using the installed copy, [verify its files and imports](llp/0002-using-llp-in-react-tla.guide.md#verify-the-installed-archive).
+Use the extracted source for workspace commands and models that need
+relative TLA links. The local dependency can omit those links.
 Then [isolate a fault in your own caller](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant)
 and check that the other properties still hold.
 [Check a bounded rewrite](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite)
