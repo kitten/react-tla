@@ -77,26 +77,23 @@ const took = (result) => (options.timings ? ` (${detail(result)})` : '');
 
 // A selector matches a model by its cfg name or tree-relative cfg path,
 // and a mutant by its name, its key or the name of the model it checks.
-const selectors = options.only.map((pattern) => ({ pattern, used: false }));
-function selected(names) {
-  if (!selectors.length) return true;
-  let hit = false;
+const selectors = options.only.map(pattern => ({ pattern, used: false }));
+const deepIndex = entries => new Map((addon ? [] : entries).map(entry => [entry.key, { ...entry, used: false }]));
+const deepModels = deepIndex(deep.models);
+const deepMutants = deepIndex(deep.mutants);
+
+// --quick skips a deep item unless --only names it.
+function selection(index, key, ...names) {
+  const entry = index.get(key);
+  if (entry) entry.used = true;
+  let run = !selectors.length && !(options.quick && entry);
   for (const selector of selectors) {
-    if (names.includes(selector.pattern)) {
+    if (key === selector.pattern || names.includes(selector.pattern)) {
       selector.used = true;
-      hit = true;
+      run = true;
     }
   }
-  return hit;
-}
-const deepModels = new Map((addon ? [] : deep.models).map((entry) => [entry.key, { ...entry, used: false }]));
-const deepMutants = new Map((addon ? [] : deep.mutants).map((entry) => [entry.key, { ...entry, used: false }]));
-// --quick skips a deep item unless --only names it.
-function runs(names, deepEntry) {
-  if (deepEntry) deepEntry.used = true;
-  const explicit = selectors.length > 0 && selected(names);
-  if (options.quick && deepEntry && !explicit) return false;
-  return selectors.length ? explicit : true;
+  return { deep: Boolean(entry), run };
 }
 
 try {
@@ -112,8 +109,7 @@ try {
     if (spec.alternate && spec.source !== spec.tla) throw new Error(`Generated module cannot use an alternate cfg: ${spec.cfg}`);
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
     const key = modelKey(spec);
-    const deepEntry = deepModels.get(key);
-    return { ...spec, key, deep: Boolean(deepEntry), run: runs([spec.name, key], deepEntry), module, config,
+    return { ...spec, key, ...selection(deepModels, key, spec.name), module, config,
       libraries: moduleLibraries(baseline, modules, module) };
   });
 
@@ -149,9 +145,8 @@ try {
 
       const key = `${relative(tree, list)}:${name}`;
       if (mutants.some((other) => other.key === key)) throw new Error(`${key}: duplicate mutant name`);
-      const deepEntry = deepMutants.get(key);
-      const mutant = { name, key, property, section, checked, deep: Boolean(deepEntry),
-        run: runs([name, key, checked.name, modelKey(checked)], deepEntry) };
+      const mutant = { name, key, property, section, checked,
+        ...selection(deepMutants, key, name, checked.name, modelKey(checked)) };
       mutants.push(mutant);
       if (!mutant.run || options.list) continue;
 
@@ -174,11 +169,10 @@ try {
   if (unmatched.length) throw new Error(`--only matched nothing: ${unmatched.join(', ')}`);
 
   if (options.list) {
-    for (const { key, name, deep: isDeep, run } of prepared) {
-      console.log(`model\t${run ? 'run' : 'skip'}\t${isDeep ? 'deep' : '-'}\t${key}\t${name}`);
-    }
-    for (const { key, name, checked, deep: isDeep, run } of mutants) {
-      console.log(`mutant\t${run ? 'run' : 'skip'}\t${isDeep ? 'deep' : '-'}\t${key}\t${checked.name}`);
+    for (const [kind, items] of [['model', prepared], ['mutant', mutants]]) {
+      for (const { key, name, checked, deep: isDeep, run } of items) {
+        console.log(`${kind}\t${run ? 'run' : 'skip'}\t${isDeep ? 'deep' : '-'}\t${key}\t${checked?.name ?? name}`);
+      }
     }
   } else {
     // Models and mutants share one pool. Each verdict prints as its check
@@ -239,13 +233,14 @@ try {
       }
     }
     if (partial) {
-      const skipped = [...prepared.filter(({ run }) => !run), ...mutants.filter(({ run }) => !run)];
-      for (const { key, name, deep: isDeep } of skipped.filter(({ deep: isDeep }) => isDeep)) {
+      const skipped = [...prepared, ...mutants].filter(item => !item.run);
+      const omitted = skipped.filter(item => item.deep);
+      for (const { key, name } of omitted) {
         console.log(`NOT RUN (deep) ${key} ${name}`);
       }
       console.log(`PARTIAL CHECK: ran ${models.length} of ${specs.length} modules and ${running.length} of ` +
-        `${mutants.length} mutants; ${skipped.filter(({ deep: isDeep }) => isDeep).length} deep items and ` +
-        `${skipped.filter(({ deep: isDeep }) => !isDeep).length} unselected items not run. ` +
+        `${mutants.length} mutants; ${omitted.length} deep items and ` +
+        `${skipped.length - omitted.length} unselected items not run. ` +
         'Mutant coverage was checked by declaration only. This is not a pnpm check pass.');
     } else {
       console.log(`Checked ${specs.length} modules and ${mutants.length} mutants`);
