@@ -64,7 +64,7 @@ this delivery schedule.
 - The [runner](../scripts/flight/reply-values.mjs) checks the
   artifact checkout's lockfile, pin stamps, resolved package versions,
   and loaded bundle paths. It emits bundle hashes and completed values.
-- [Round 4 evidence](../docs/support/flight-actions-round-4.md) defines
+- [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) defines
   the client-reply observation. The
   [artifact build recipe](../scripts/build/flight.sh) identifies the
   existing pinned tracing patches in the separate Flight render and

@@ -4,10 +4,10 @@ The Q68 sweep starts at `f2e3c58a` and covers the four Flight rounds.
 
 | Round | Gap found and checked correction | Remaining scope |
 | --- | --- | --- |
-| 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Round 1 evidence](flight-server-round-1.md) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
-| 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Round 2 evidence](flight-client-round-2-audit-fixes.md) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
+| 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Round 1 evidence](../../llp/0091-flight-server.explainer.md#server-replay-evidence) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
+| 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Round 2 evidence](../../llp/0092-flight-client.explainer.md#corrective-client-runs) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
 | 3 · Wire | Reviewed all 35 producer and observed-role rows and 78 iterator cells. Added a per-registration check that native notification consumes its own J2 job and a mutant that substitutes allocation identity for rendered labels. Corrected evidence grades and the failure tally. [Round 3 sweep](../../llp/0093-flight-wire.explainer.md#flight-verification-runs) | The new properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional Q61 read-syntax lifts remain frozen. |
-| 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Round 4 evidence](flight-actions-round-4.md) | The result model abstracts bytes as offsets. Public Node form correspondence and a Q60 cutoff remain open. |
+| 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Round 4 evidence](../../llp/0294-flight-ordinary-reply.explainer.md#action-correspondence) | The result model abstracts bytes as offsets. Public Node form correspondence and a Q60 cutoff remain open. |
 
 The refinement shares the artifact provenance checks between the Round 4
 reply-value and result runners. It retains both fixture sets, all checks,
@@ -37,10 +37,10 @@ The integrated inventory covers 842 distinct configured model/property
 pairs with no registration gaps. The three generated replay configs
 retain their nine named negative replay variants.
 
-- [Wire A–M](flight-a-m-model-mutant-evidence.md), 42 additions
-- [Wire N–Q](flight-n-to-q-mutant-evidence.md), 12 additions
-- [Wire R–Z](flight-plan-9-r-z-mutant-evidence.md), 27 additions
-- [Lifecycle and replay](flight-lifecycle-mutant-and-replay-coverage.md), three lifecycle additions
+- [Wire A–M](../../llp/0090-flight.explainer.md#flight-am-mutant-coverage), 42 additions
+- [Wire N–Q](../../llp/0090-flight.explainer.md#flight-nq-mutant-coverage), 12 additions
+- [Wire R–Z](../../llp/0090-flight.explainer.md#flight-rz-mutant-coverage), 27 additions
+- [Lifecycle and replay](../../llp/0108-flight-lifecycle.explainer.md#lifecycle-controls), three lifecycle additions
 
 ## Earlier prose and TLA comment sweep
 
@@ -60,7 +60,7 @@ proofs concern historical checker results or open obligations.
 <details>
 <summary>Files changed in this follow-up</summary>
 
-- [flight-inline-date-composition.md](flight-inline-date-composition.md)
+- [flight-inline-date-composition.md](../../llp/0166-flight-inline-date-composition.explainer.md#inline-date-controls)
 - [flight-wire-all-orders.md](flight-wire-all-orders.md)
 - [flight-wire-coverage-matrix.md](flight-wire-coverage-matrix.md)
 - [flight-wire-decoder.md](flight-wire-decoder.md)

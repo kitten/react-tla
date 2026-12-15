@@ -431,3 +431,98 @@ pnpm install --frozen-lockfile
 pnpm exec node scripts/check-flight-inline-date-source.mjs <local-react-checkout>
 NODE_ENV=production pnpm exec node scripts/check-flight-inline-date-delivery.mjs <local-.react-directory>
 ```
+
+<!-- Ruling records -->
+
+## Inline Date controls
+
+The first run at `990dc8a` tested the abstract step. The source
+comparison at `86eaf0c` used the pin object and flow-remove-types.
+The `8660597` follow-up measured FIFO delivery. Keep the three results
+separate. Neither follow-up supplies an arbitrary-size reduction.
+
+- Source premises: audited LLP 0158 B2-B6 and B15 at `c63ffa9`. The
+  branch head `990dc8a` has the same `tree/` and `scripts/` as `c63ffa9`
+  (`git diff --stat c63ffa9 HEAD` touches only docs and LLPs). B33 at
+  `84657b6` is not used as evidence.
+- React pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`, unchanged. The
+  cited lines were read with `git show` at the pin. No build ran.
+- Q64 and Q65 are unchanged. No Q62 pass is claimed.
+
+| Current equivalent command | Recorded result |
+|---|---|
+| `pnpm check --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --timings` | Exit 0. 3 models and 17 mutants PASS. Partial check by design, not a `pnpm check` pass |
+| `pnpm check llp-refs` | `Checked 919 LLP references across 115 LLPs` |
+| `pnpm check pairing` | `Checked pairing for 761 properties across 115 LLPs` |
+
+State counts, from `pnpm exec tla-ts` on the same modules:
+
+| Config | Sizes | Distinct states | Generated |
+|---|---|---:|---:|
+| `FlightInlineDateCompose.cfg` | `N = 1`, `S = 3`, `W = 2`, all 27 inputs | 112,199 | 346,928 |
+| `FlightInlineDateCompose.alt.cfg` | `N = 2`, `S = 1`, `W = 1`, all 9 inputs | 13,602 | 37,135 |
+| `FlightInlineDateStep.cfg` | Local universe, 544,648 initial states | 579,895 | 714,971 |
+
+`N = 2`, `S = 2` did not finish in about 8 minutes and was stopped. It
+is not part of the evidence.
+
+All are benign abstract mutants of `FlightInlineDateRun.tla`. None is a
+runtime, failure, security or malformed-input case.
+
+| Mutant | Change | Caught by |
+|---|---|---|
+| `inline-date-reserves-id` (+ step) | A Date takes an ID | Couple, StepCouple |
+| `inline-date-adds-unit` (+ step) | A Date adds a pending unit | Couple (alt), StepCouple |
+| `inline-date-frame-keeps-scratch` (+ step) | The frame does not restore `serializedSize` | Couple, StepCouple |
+| `inline-date-blob-reads-scratch` (+ step) | A Blob step branches on `serializedSize` | Couple, StepCouple |
+| `inline-date-parse-waits` (+ step) | Case `D` adds a dependency | Couple, StepCouple |
+| `inline-date-size-limit-suspends` (+ step) | The item frame cannot end above a size limit | EnabledAgree, StepEnabledAgree |
+| `inline-date-open-after-items` (+ step) | A frame opens for the done job | FrameJob, StepFrameJob |
+| `inline-date-wake-replaces-value` | A wake replaces the whole cell value | Completed |
+| `inline-date-fill-parses-twice` | A fill parse makes Dates of a second parse | Completed |
+| `inline-date-early-close` | Close at one pending unit | NoEarlyClose (alt) |
+
+| Reproduce | Result |
+|---|---|
+| `node scripts/check.mjs --only FlightInlineDateCompose --only FlightInlineDateCompose.alt --only FlightInlineDateStep --only FlightInlineDateObserve --timings` | Four models and 20 mutants in this partial check. B7 has 5,250 distinct and 13,489 generated states, and its three controls violate CellObservation |
+| `pnpm flight inline-date-source -- <local-react-checkout>` | 384 local cases at the pin. Six source controls caught: Date takes an ID, scratch leaks, Blob uses the wrong ID, Date does a lookup, Date allocates twice, and Blob wake clobbers an adjacent Date |
+| `node scripts/check-llp-refs.mjs` and `node scripts/check-pairing.mjs` | 1,013 references and 828 properties across 129 LLPs |
+
+| Config | Generated / distinct | Depth | Verdict |
+|---|---:|---:|---|
+| `FlightInlineDateDelivery.cfg` | 22,493 / 8,364 | 37 | Safety and fair drain pass |
+| `FlightInlineDateDelivery.alt.cfg` | 58,581 / 20,660 | 43 | Safety and fair drain pass |
+
+Both configurations exhausted the queue on everystate 0.4.7 with
+`-workers auto -coverage 1` and took under a second each. Both retain
+all five service checks, with no symmetry. The profile alternates item
+count and slot count, not window count. Coverage counts below are
+distinct / generated, as printed by the checker.
+
+| Enabled action group | One item, two slots | Two items, one slot |
+|---|---:|---:|
+| Sender and parse | 3,856 / 16,578 | 8,322 / 42,188 |
+| Demand | 1,625 / 2,942 | 4,569 / 8,472 |
+| Receive row | 2,844 / 2,934 | 7,716 / 7,868 |
+| Receive EOF | 30 / 30 | 44 / 44 |
+
+The focused `pnpm check` selection included both delivery configs and the
+four earlier Date–Blob configs. All six passed and all 26 abstract
+mutants were caught. The new controls cover reordered definitions,
+early terminal settlement, paying the terminal unit at queue time,
+disabled terminal demand, disabled EOF, and a missing ready Blob on
+the alternate profile. Both disabled-action controls fail the intact
+fair drain property. The earlier B6 adapter still passed 384 cases and
+its six controls. The delivery adapter passed 858 FIFO replays and 45
+native conform traces, and rejected two trace controls for premature
+terminal settlement and reversed definition receipts. The packages
+were resolved from existing local dependencies, and the runtime needed
+existing `built.sha` and `flight.sha` at the pin. No install or build ran.
+
+**Whole units supported: zero producer rows and zero iterator cells.**
+The one-shot outcome row and Blob/FormData row require more than this
+one healthy production profile. In particular, the combined proof does
+not cover every item/slot/window cardinality, short or surplus demand,
+other terminal payloads, host pressure or the wider profiles. The model
+checks a two-item case separately, but the native traces have one item
+only. Neither a Q60 cutoff nor a gate pass is claimed.

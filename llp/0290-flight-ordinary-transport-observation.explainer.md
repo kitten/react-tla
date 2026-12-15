@@ -74,7 +74,7 @@ remain separate obligations.
 
 ## Sources
 
-- [Archived client audit](../docs/support/flight-client-round-2.md#conformance)
+- [Archived client audit](0092-flight-client.explainer.md#conformance)
   records eager and late supplied fulfillment, explicit E, and both
   pending and late missing-child rejection. The archived
   [fixture assertions](../harness/flight-client.mjs) check the root

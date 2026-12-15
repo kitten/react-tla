@@ -118,3 +118,56 @@ respectively.
 
 Both faults triggered their designated properties. LLP references and
 property pairing passed.
+
+<!-- Ruling records -->
+
+## Action correspondence
+
+Round 4 covers client replies, server action invocation, and progressive
+form state. Round 3 remains local with Q62 unmet. Its checked bounds,
+retained failures, and named obstructions are in the
+[Round 3 evidence](0093-flight-wire.explainer.md#flight-verification-runs).
+
+| Role | Designated observation | Evidence required for a concrete claim |
+| --- | --- | --- |
+| Client reply | The server decodes the supplied value or argument list, including argument positions, ordered entries and settled values where present. | A stock encoder and matching webpack Node receiver on valid replies. State the admitted delivery schedules and the completed value projection for each profile. |
+| Invocation | The selected action receives the authored bound arguments in order, followed by the submitted form data. Its result belongs to that invocation. | A valid React-produced form with a callable supplied through a Q18-compatible fixture. An abstract check may take the resolved callable as an input. |
+| Progressive form state | A matching destination reuses the submitted action state. An ordinary action contributes no reusable state. Distinct forms retain their independent state. | A valid pre-hydration submission and an observation of the destination after render. The local action-state queue contract supplies a separate ordering result. |
+| Action result | The consumer receives the value of the designated invocation according to the admitted Flight value projection. | Evidence for the invocation-to-result association and the Flight result leg. A standalone data-only replay can establish the latter. |
+
+### Data-only result delivery
+
+The [action-result replay](../scripts/flight/action-result.mjs)
+calls a local, already selected handler for each of two inputs. It sends
+each returned record through `renderToPipeableStream` and
+`createFromNodeStream` with empty manifests. Each replay verifies the
+actual delivered slices, normal EOF, and the decoded field order and
+values. Both complete-write and one-byte FIFO delivery agree, including
+the cuts within the pear character's UTF-8 encoding. In all, eight
+captures and 16 replays passed on Node v24.22.3 across the four builds.
+The runner records the resolved versions and bundle hashes. The pinned
+development run uses the existing patched artifacts. These checks start
+after action selection and cover the fixed result records and the two
+delivery schedules. [LLP 0300](0300-flight-action-result.explainer.md)
+pairs this runtime evidence with finite checks for prefix receipt,
+one-byte step size, EOF, projection and completion. The targeted Q68
+check exhausted 344 states for this model and caught its seven controls.
+It also checked settlement permanence for LLP 0295 and the concrete
+label, media type and byte projection in the abstract LLP 0296 model.
+All six Round 4 configurations and 32 controls passed.
+
+Run `pnpm flight action-result --mode <mode> -- <target> <artifact-checkout>`
+with `pin` and `release` in each of `development` and `production`.
+
+The integrated offline run at `ef25ef70` passed the five selected
+Everystate configurations and all 24 named controls, checked 1,418
+LLP references and 1,212 paired properties across 189 LLPs, and passed
+all ten report allowance tests. The model run was targeted. The Round 4
+runtime replays are standalone evidence outside the existing report gate.
+
+The standard strict repository gate ran both sources, modes and hosts
+on the committed snapshot at `0388000c`. It reported 10,509 checks,
+with 8,376 passes, 13 allowed failures, 2,120 skips, zero unexpected
+failures, zero unused allowances and zero snapshot drift. The later
+Round 4 evidence commits add standalone checks and leave the gate and
+its enrolled findings unchanged.

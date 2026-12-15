@@ -49,7 +49,7 @@ branch, and prevent close.
 | Two-branch caller, zero explorer events | 2,639 | 1,364 | 0 |
 
 Raw evidence is under `.react/flight-r3/`. The [round 2 audit
-evidence](flight-client-round-2-audit-fixes.md) and its raw manifest are
+evidence](../../llp/0092-flight-client.explainer.md#corrective-client-runs) and its raw manifest are
 unchanged. Server actions and the rest of React's serialisable grammar
 are outside this round's verification.
 

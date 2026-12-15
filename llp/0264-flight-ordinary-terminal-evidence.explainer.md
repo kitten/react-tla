@@ -222,10 +222,10 @@ values with separate definitions.
 
 ## Sources
 
-- [Server audit](../docs/support/flight-server-round-1.md) records
+- [Server audit](0091-flight-server.explainer.md#server-replay-evidence) records
   out-of-order sibling settlement and a retained root with two
   same-request cancellations. Its projection ends at the destination.
-- [Client audit](../docs/support/flight-client-round-2.md) records direct
+- [Client audit](0092-flight-client.explainer.md#conformance) records direct
   child rejection and distinguishes it from missing-slot close.
 - [LLP 0108 B5 and B7–B10](0108-flight-lifecycle.explainer.md) supplies
   the conditional abort adapter and the source argument for the ordinary

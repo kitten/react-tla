@@ -151,7 +151,7 @@ string. The event alphabet admits that string, but the grey replay
 rejects the preparation step because the public `Offer` guard requires
 the prepared value to be a member of `Values`. Run the four model profiles above individually with
 `pnpm check --only <profile-name-without-.cfg>`.
-See [round evidence](../docs/support/flight-server-round-1.md).
+See [round evidence](0091-flight-server.explainer.md#server-replay-evidence).
 
 <!-- Ruling records -->
 
@@ -168,3 +168,58 @@ and prod. The guard at
 returns before the abort transition for an already aborting or closed
 request. The pin probe now records the transition after the guard. LLP
 0091 B2 and B5 distinguish cancellation from a call that changes nothing.
+
+## Server replay evidence
+
+The original run used the Node webpack binding at the recorded source pin and release.
+
+`pnpm flight server` uses a fresh Node process per target and mode.
+Each runs the Node pipeable transport with a stub manifest and an in-process
+writable with a one-byte high-water mark and delayed write callbacks.
+Each write is fed to the fixture projector in three-byte pieces.
+Producer timing is controlled by promise or observed-row checkpoints,
+not by a chosen delay between settlements.
+
+| Fixture | Observation in all four builds |
+| --- | --- |
+| Plain, late pipe | Exactly one root model row and normal end |
+| Same-slot retry | Two suspensions, three attempts, one root outcome |
+| Out-of-order settle | Root references both promises, the second rejects first, the first later delivers its value |
+| Abort pending | The root is retained. A shared error and two aliases cancel the pending results. A repeated abort and late fulfilments add nothing |
+
+The four public replays checked 27 distinct states each. Both pinned work
+replays checked 39 distinct states each. All reached the observed end with
+empty queues. A deliberately truncated plain trace was rejected by
+`Replay`. Both the default checker and TLC 1.7.4 agreed. The release never
+uses internal probes. The projector is for these benign textual fixtures,
+not a decoder of the Flight grammar.
+
+### Model checks
+
+The existing `scripts/check.mjs` runner, scoped to a temporary copy of this
+leaf, passed four configurations and caught seven model mutants. TLC 1.7.4
+also checked the four configurations independently.
+
+| Configuration | Generated | Distinct | Depth | Left on queue |
+| --- | ---: | ---: | ---: | ---: |
+| Work model and refinement | 358932 | 186370 | 33 | 0 |
+| Public contract | 464 | 332 | 8 | 0 |
+| Alternate public bounds | 1464 | 1011 | 10 | 0 |
+| Explicit caller at zero exploration budget | 7 | 7 | 7 | 0 |
+
+### Q68 post-completion sweep at f2e3c58a
+
+| LLP rule | Checked property | Named control and remaining scope |
+| --- | --- | --- |
+| B1 | `RootedReservation` | The new reserved-slot replacement control exercises freshness and retention. The plain and out-of-order fixtures check root and reference identity. The TLA response carries opaque payload tokens, so it cannot establish reference publication or name correspondence for new value shapes. |
+| B2 | `Accounting`, `AbortPreservesPrepared` | Lost suspension task and concurrent attempt controls exercise accounting. The new abort-payload overwrite control exercises the per-slot frame even before delivery. Rejected sleeping work and repeat abort with late fulfilments are fixture observations. There is no general notification or callback correspondence. |
+| B3 | `Delivery`, `OutputAppendOnly` | Duplicate emission at both bounds and unresolved close exercise delivery. The new prefix replacement control exercises temporal retention independently of current-state row agreement. |
+| B4 | `PublicRefinement`, `CallerProgress` | Boundary bypass and retained-outcome loss exercise the work projection and caller respectively. The zero-budget caller checks one enabled word. It makes no progress claim for arbitrary library schedules. |
+| B5 | `Replay` | `reject-truncated` checks end, and `reject-unregistered-work-value` checks visible work event correspondence. The second control substitutes the empty token on both prepare and emit. That token is valid for a cancellation emit, but cannot prepare a value. |
+
+The scoped everystate run checked four configurations and all ten named
+model mutants. Configuration state counts matched the table above.
+`pnpm flight server` checked four public and two pinned work replays, with 27 and
+39 distinct states per replay respectively, plus both named replay
+controls. These runs reused lock-identical dependencies and pinned build
+artifacts. The sweep adds no runtime fixture cell.
