@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
-import { readConfig } from './specs.mjs';
+import { loadLLPs } from './llps.mjs';
+import { read, readConfig } from './specs.mjs';
 
 let root;
 const write = (name, value) => writeFileSync(join(root, name), value);
@@ -65,6 +66,13 @@ test('reads plural configuration sections, uppercase properties and trailing dir
       properties: new Map([['TYPE_OK', 'INVARIANT'], ['Live', 'PROPERTY']]),
       rest: ['SPECIFICATION Spec', 'CHECK_DEADLOCK FALSE'],
     });
+});
+
+test('the proof index names every LLP once, including guides and prose-only documents', () => {
+  const index = read('docs/llp-index.md');
+  const links = [...index.matchAll(/^- \[(\d{4}) · .+?\]\(\.\.\/(llp\/[^)]+)\)/gm)];
+  expect(links.map(([, id, file]) => [id, file]).sort())
+    .toEqual([...loadLLPs('.')].map(([id, doc]) => [id, doc.file]).sort());
 });
 
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {

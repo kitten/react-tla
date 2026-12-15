@@ -288,7 +288,11 @@ configured profile in the run records for
 [16](support/plan-16-bound-evidence.ndjson).
 The three UpdateQueue profiles have records in both 12 and 14c.
 
-Follow the LLP’s verification section for replay arguments, checkout and
-pin. The [pairing review](support/rulings.md#pairing-review-rulings)
+For a replay, use the arguments, checkout and pin in the owning LLP’s
+verification section. For a gate result, find the [report](../conformance/reports/)
+for that React revision or release and build mode. See [LLP 0004 B3](../llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report).
+Follow each R-number to the [rulings](support/rulings.md).
+
+The [pairing review](support/rulings.md#pairing-review-rulings)
 also covers the LLP guide (P1.03) and the
 [renderer API map](support/renderer-api-coverage.md) (S26-10).
