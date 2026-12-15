@@ -47,8 +47,8 @@ function reviewMentions() {
 }
 
 function evidenceLocations(file, text, mentions) {
-  const commands = [], revisions = new Map(), links = new Set();
-  const command = /\b(?:pnpm|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=|(?:scripts|harness)\/\S+\.(?:sh|mjs))\b/;
+  const commands = [], files = [], historical = [], revisions = new Map(), links = new Set();
+  const command = /\b(?:pnpm|(?:node|sh|bash) [\w./$"-]+\.(?:mjs|sh|js)|git (?:archive|worktree|show|checkout)|REACT_TLA_ENGINE=|NODE_ENV=)\b/;
   let start;
   for (const [i, line] of text.entries()) {
     if (/^\s*```sh\s*$/.test(line)) start = i + 1;
@@ -57,6 +57,9 @@ function evidenceLocations(file, text, mentions) {
       start = undefined;
     } else if (!start && command.test(line)) {
       commands.push(i + 1);
+    } else if (!start && /\b(?:scripts|harness)\/\S+\.(?:sh|mjs)\b/.test(line)) {
+      const refs = /\bscripts\/check-flight-/.test(line) ? historical : files;
+      refs.push(i + 1);
     }
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
@@ -67,6 +70,8 @@ function evidenceLocations(file, text, mentions) {
   }
   const locations = [];
   if (commands.length) locations.push('LLP command references  ' + file + ':' + commands.join(', '));
+  if (files.length) locations.push('LLP file references (check cited checkout and pin)  ' + file + ':' + files.join(', '));
+  if (historical.length) locations.push('Historical script references (check cited checkout and pin)  ' + file + ':' + historical.join(', '));
   const refs = [...revisions].map(([ref, occurrences]) => ref + ' at ' + occurrences.join(', '));
   if (refs.length) locations.push('Revision and pin references  ' + file + '  ' + refs.join(' · '));
   if (mentions) locations.push('Pairing review mentions  ' + ledger + ':' + [...new Set(mentions)].join(', '));

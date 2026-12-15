@@ -94,6 +94,23 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   for (const key of ['0329#b0', 'SelectorStore#Fresh', 'action-result-extra']) expect(lookup(key)).toBeUndefined();
 });
 
+test('explain separates bare file and archive citations from commands', async () => {
+  const lookup = await proofLookup();
+  function cited(key, kind) {
+    const entry = lookup(key).find(line => line.startsWith(kind + ' references'));
+    const [file, spans] = entry.split('  ')[1].split(':');
+    const lines = read(file).split('\n');
+    return spans.split(', ').flatMap(span => {
+      const [first, last = first] = span.split('–').map(Number);
+      return lines.slice(first - 1, last);
+    }).join('\n');
+  }
+  expect(cited('0102#b8', 'LLP file')).toContain('harness/flight-stream-successor.mjs');
+  expect(cited('0102#b8', 'LLP command')).toContain('pnpm exec sh scripts/check-ordered-sequence.sh');
+  expect(cited('0149#b14', 'Historical script').match(/scripts\/check-flight-/g)).toHaveLength(4);
+  expect(cited('0149#b14', 'LLP command')).not.toMatch(/check-flight-|publication-block\.sh/);
+});
+
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
   expect(run('pin-refresh')).toMatchObject({ status: 0, stdout: expect.stringContaining('llp/0327-'), stderr: '' });
