@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { modelEngine } from '../kit/host-replay.mjs';
 
@@ -117,14 +117,21 @@ export function moduleIndex(tree, files = filesUnder(tree)) {
 // TLC searches the module's directory, then each library. Add the one
 // indexed directory for each module that does not otherwise resolve, and
 // fail when a name is unresolved or resolves to distinct files.
-export function moduleLibraries(root, index, moduleFile) {
+export function moduleLibraries(root, index, moduleFile, files) {
   const home = dirname(moduleFile);
   const libraries = [];
+  const tree = files && realpathSync(root);
+  if (files && (!moduleFile.endsWith('.tla') || !existsSync(moduleFile))) {
+    throw new Error(`${moduleFile}: missing entry module`);
+  }
   const candidates = (name) => [...new Set([home, ...libraries]
-    .map((dir) => join(dir, `${name}.tla`)).filter((file) => existsSync(file)).map((file) => realpathSync(file)))];
+    .map((dir) => join(dir, `${name}.tla`))
+    .filter(file => files ? lstatSync(file, { throwIfNoEntry: false }) : existsSync(file))
+    .map(file => realpathSync(file)))];
   for (;;) {
     let added = false;
     const seen = new Set();
+    const closure = files && [];
     const queue = [basename(moduleFile, '.tla')];
     while (queue.length && !added) {
       const name = queue.shift();
@@ -133,16 +140,31 @@ export function moduleLibraries(root, index, moduleFile) {
       const found = candidates(name);
       if (found.length > 1) throw new Error(`${moduleFile}: module ${name} is ambiguous: ${found.join(', ')}`);
       if (found.length === 1) {
-        queue.push(...moduleImports(read(found[0])));
+        const [file] = found;
+        if (files) {
+          const dirs = index.get(name) ?? [];
+          if (!file.startsWith(tree + sep)) throw new Error(`${file}: outside the model tree`);
+          if (dirs.length > 1) throw new Error(`${moduleFile}: module ${name} is ambiguous: ${dirs.join(', ')}`);
+          if (standardModules.has(name) || dirs.length !== 1 || file !== join(tree, dirs[0], name + '.tla')) {
+            throw new Error(`${file}: unexpected source for ${name}`);
+          }
+          closure.push(file);
+        }
+        queue.push(...moduleImports(read(file)));
       } else if (!standardModules.has(name)) {
         const dirs = index.get(name) ?? [];
         if (dirs.length !== 1) {
           throw new Error(`${moduleFile}: module ${name} ${dirs.length ? `is ambiguous: ${dirs.join(', ')}` : 'is unresolved'}`);
         }
-        libraries.push(join(root, dirs[0]));
+        const dir = join(root, dirs[0]);
+        if (libraries.includes(dir)) throw new Error(`${moduleFile}: module ${name} is unresolved`);
+        libraries.push(dir);
         added = true;
       }
     }
-    if (!added) return libraries;
+    if (!added) {
+      files?.push(...closure);
+      return libraries;
+    }
   }
 }

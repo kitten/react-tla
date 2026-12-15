@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -48,6 +48,41 @@ test('needs no library for local and symlinked modules', () => {
   const main = module('b/Main.tla', 'EXTENDS Shared');
   symlinkSync(shared, join(tree(), 'b/Shared.tla'));
   expect(moduleLibraries(tree(), moduleIndex(tree()), main)).toEqual([]);
+});
+
+test('collects only the resolved closure, including local, aliased and transitive imports once', () => {
+  const main = module('b/Main.tla', 'EXTENDS View, Shared\nRow == INSTANCE Ready');
+  const view = module('b/View.tla', 'EXTENDS Shared');
+  const shared = module('a/Shared.tla', 'EXTENDS Naturals');
+  symlinkSync(shared, join(tree(), 'b/Shared.tla'));
+  const ready = module('c/Ready.tla', 'INSTANCE Words');
+  const words = module('d/Words.tla', 'EXTENDS Shared');
+  module('c/Unused.tla', 'INSTANCE Missing');
+  const files = [];
+  const index = moduleIndex(tree());
+  expect(moduleLibraries(tree(), index, main, files)).toEqual(moduleLibraries(tree(), index, main));
+  expect(files).toEqual([main, view, shared, ready, words].map(file => realpathSync(file)));
+});
+
+test('never hands a caller partial, shadowed or substituted model inputs', () => {
+  const main = module('b/Main.tla', 'EXTENDS Local\nRow == INSTANCE Shared');
+  module('b/Local.tla', '');
+  const files = [];
+  const collect = () => moduleLibraries(tree(), moduleIndex(tree()), main, files);
+  expect(collect).toThrow(/Shared is unresolved/);
+  const shared = module('a/Shared.tla', '');
+  const other = module('c/Local.tla', '');
+  expect(collect).toThrow(/Local is ambiguous/);
+  rmSync(other);
+  const alias = join(tree(), 'b/Shared.tla');
+  symlinkSync(main, alias);
+  expect(collect).toThrow(/unexpected source for Shared/);
+  rmSync(alias);
+  const outside = join(root, 'Shared.tla');
+  cpSync(shared, outside);
+  symlinkSync(outside, alias);
+  expect(collect).toThrow(/outside the model tree/);
+  expect(files).toEqual([]);
 });
 
 test('fails on unresolved and ambiguous modules', () => {
