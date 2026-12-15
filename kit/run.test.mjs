@@ -175,3 +175,66 @@ test('a local adapter cannot replace pinned, mutated, leaf or generated runs', a
     await expect(run(variant, script)).rejects.toThrow('local adapter file URL');
   }
 });
+
+const comparison = guide.split('## Compare two queue adapters\n')[1];
+const pair = comparison.split('```sh\n')[1].split('\n```')[0];
+const fault = comparison.split('```js\n')[1].split('\n```')[0];
+
+function compareQueue(input, status, change) {
+  if (change) {
+    const setup = example.split('\nclaims=')[0]
+      .replace("fixture === 'rebase'", "['rebase', 'interrupt', 'isolated-adjustment-retention'].includes(fixture)")
+      .replace('const queue = makeQueueFixture(build, host, root, emit)', change);
+    input = setup + '\n' + input.replace('candidate=$baseline', 'candidate="$dir/adapter.mjs"');
+  }
+  const run = spawnSync('sh', [], {
+    cwd: new URL('../', import.meta.url), input: input + '\n', encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, revision: '1'.repeat(40), REACT_TLA_ENGINE: 'everystate', TLA_CHECKER: '' },
+  });
+  expect(run.status, run.stderr).toBe(status);
+  return JSON.parse(run.stdout);
+}
+
+test('independent queue sessions can arrive in reverse order without hiding either known failure', () => {
+  const { baseline, candidate, changes } = compareQueue(pair, 0);
+  expect(changes).toEqual([]);
+  expect(candidate).toEqual(baseline);
+  expect(baseline.rows).toHaveLength(8);
+  expect(baseline.rows.filter(r => r.status === 'FAIL').map(r => r.ruling)).toEqual(['R-002', 'R-002']);
+  expect(baseline.gate).toEqual({ unexpected: [], unused: [] });
+}, 35000);
+
+test('a changed publication keeps both grades and the first replayable request word', () => {
+  const { baseline, candidate, changes, witness, scope } = compareQueue(pair, 1, fault);
+  expect(candidate.sha256).not.toBe(baseline.sha256);
+  expect(candidate.gate.unexpected).toEqual([rebase, rebase.replace('mutation', 'persistence')]);
+  expect(baseline.gate.unexpected).toEqual([]);
+  expect(changes).toEqual(candidate.gate.unexpected.map(id => ({ id, change: 'PASS to FAIL' })));
+  expect(witness.fixture).toBe('rebase');
+  expect(witness.steps).toEqual([{ op: 'drain' }, ...scope.jobs[0].fixture.steps]);
+  expect(witness.baseline.publications).toEqual(['', '13', '1234']);
+  expect(witness.candidate.publications).toEqual(['', '1', '1234']);
+  expect(witness.candidate.finding).toBe('No matching update-queue behavior');
+}, 35000);
+
+test('retaining an adjustment exposes stale allowances alongside the strict fixture failures', () => {
+  const retain = fault.replace("'rebase'", "'isolated-adjustment-retention'")
+    .replace("'13'", "'12'").replace("'1'", "'123'");
+  const { candidate, changes } = compareQueue(pair, 1, retain);
+  expect(candidate.gate.unused).toHaveLength(2);
+  expect(candidate.gate.unexpected).toHaveLength(2);
+  expect(changes.filter(c => c.change === 'FAIL to PASS').map(c => c.id)).toEqual(candidate.gate.unused);
+  expect(changes.filter(c => c.change === 'PASS to FAIL').map(c => c.id)).toEqual(candidate.gate.unexpected);
+}, 35000);
+
+test('a duplicate, extra case and missing host prevent a queue comparison', () => {
+  const partial = pair.replace('structuredClone(jobs).reverse()', '[jobs[0], jobs[0]]')
+    .replace('return { path, sha256, rows }',
+      "if (order.length === 2) rows.push({ ...rows[0], id: 'extra' })\n  return { path, sha256, rows }");
+  const { baseline, candidate, changes } = compareQueue(partial, 1);
+  expect(baseline.gate).toEqual({ unexpected: [], unused: [] });
+  expect(changes).toBeUndefined();
+  expect(candidate.errors).toContain('duplicate ' + rebase);
+  expect(candidate.errors).toContain('extra extra');
+  expect(candidate.errors).toContain('missing ' + rebase.replace('mutation', 'persistence'));
+}, 35000);
