@@ -73,8 +73,8 @@ surplus calls and late reads into retained slots.
   word. LLP 0272 B3 explains why all rows of the Q65 words dispatch
   and records the separate final-empty residual control. The offsets
   describe the original source-derived evidence.
-  [Q64 evidence](../docs/support/react-bug-q64-draft.md#evidence),
-  [Q65 evidence](../docs/support/react-bug-q65-draft.md#evidence).
+  [Q64 evidence](../conformance/react-bug-q64-draft.md#evidence),
+  [Q65 evidence](../conformance/react-bug-q65-draft.md#evidence).
 
 ## Invariants
 

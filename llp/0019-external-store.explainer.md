@@ -138,9 +138,11 @@ observations.
 
 Phil Pluckthun, 2026-12-01, Q6: UNDOCUMENTED React behaviour. A silent
 mid-render external store write caused a torn commit on the published spike
-build. The [silent replay](../docs/support/external-store-r001/trace-uses-silent.ndjson) and
-[notifying replay](../docs/support/external-store-r001/trace-uses.ndjson) show the difference.
+build. The [silent replay](../conformance/external-store-r001/trace-uses-silent.ndjson) and
+[notifying replay](../conformance/external-store-r001/trace-uses.ndjson) show the difference.
 [LLP 0003](0003-sources-and-rulings.explainer.md#rulings) records
 the qualification to INV-TEAR. [LLP 0019](0019-external-store.explainer.md#rulings)
 records the pinned and release silent-store replay; this does not change
 the ruling.
+
+Documentation gap. The [Transition caveat](../conformance/docs-index.md) describes an extra read on every Transition update. The pin schedules consistency checks on non-blocking lanes when the snapshot or hook functions change.

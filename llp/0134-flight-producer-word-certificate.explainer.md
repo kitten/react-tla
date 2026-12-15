@@ -160,7 +160,7 @@ remaining input, so they are exhaustive.
 
 1. **Q64 failure.** The input is exactly the audited pair of
    [LLP 0130 B8](0130-flight-repeatable-iterator.explainer.md#b8-extra-call-service-is-schedule-sensitive-not-an-identity-loss)
-   and the [Q64 draft](../docs/support/react-bug-q64-draft.md): the
+   and the [Q64 draft](../conformance/react-bug-q64-draft.md): the
    root holds only the repeatable `X` field, the generator yields one
    ordinary scalar and then throws one ordinary reason with a fixed
    digest, the writable accepts every write, and reader A makes three

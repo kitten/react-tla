@@ -1,6 +1,6 @@
 # Draft: Flight repeatable async iterable changes an item result with pipe() time
 
-Local draft only, not filed. [Q65](../../llp/0003-sources-and-rulings.explainer.md#q65) classifies this as
+Local draft only, not filed. [Q65](../llp/0003-sources-and-rulings.explainer.md#q65) classifies this as
 a React bug at experimental pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 This is a pinned-source result with abstract model witnesses. No React
 build ran, no runtime test exists, and no wire probe was taken. The
@@ -62,55 +62,25 @@ is source-derived only: the loop gets item 1, `null` and then the reason
 in the prompt schedule, and item 1 and then the reason in the late
 schedule. No model witness or run covers that third call.
 
-## Pinned implementation
-
-Line numbers refer to the exact React pin.
-
-- `packages/react-server/src/ReactFlightServer.js:8273–8274` sets
-  `flushScheduled` false when there is no destination, `8286` runs the
-  first pass as a microtask, and `8323–8335` schedules no flush without
-  a destination. `8044–8045` skips the main queues without one. So in
-  the late schedule all rows and the error are queued before `pipe`.
-- `packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210–218`
-  calls `startFlowing` and then installs the drain handler, and `79–81`
-  resumes flowing on `drain`. `ReactFlightServer.js:8357–8376` sets the
-  destination and runs one flush in the same call.
-- `packages/react-server/src/ReactServerStreamConfigNode.js:51` sets a
-  4096-byte view. `85–92` writes the full view when a string does not
-  fit. After X and the root, the 4080-byte item overflows the view, so
-  the first `write` hands over at least 4094 bytes and returns false at
-  a high-water mark of at most 4094. `195–200` and `203–208` sample that
-  result.
-- `ReactFlightServer.js:8180–8186` stops the regular loop after that
-  item and keeps item 2. `8188–8203` still writes the error with the
-  captured destination. `8211` and `8261–8264` close only after the
-  drain flush writes item 2.
-- `ReactFlightServer.js:2026–2030` queues the X start row, `2071–2076`
-  emits each item and flushes, and `2088–2095` queues the error row.
-  In the prompt schedule the first pass flushes X and the root first, and
-  the flush that writes the error has no write-bearing entry before
-  item 2.
-- `packages/react-client/src/ReactFlightClient.js:4182–4193` closes
-  the controller at the error, adds a pending cell if needed and rejects
-  every cell from the write index on. `4106–4112` enqueues an item with
-  no closed test, so the late item 2 goes to a new cell after the
-  rejected one. `4207–4219` gives each reader its own cursor, so A's
-  second call reads the rejected cell in the late schedule and item 2
-  in the prompt schedule.
+The first item overflows the 4096-byte view. In the late flush, backpressure
+defers item 2 but the error still passes it. The controller rejects the
+reserved cell before the owed item arrives. Prompt piping keeps item 2 first.
 
 ## Evidence
 
-[LLP 0138 B1–B7](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b1-fix-the-inputs-and-the-one-varying-parameter)
+[LLP 0138 B1–B7](../llp/0138-flight-late-pipe-owed-item.explainer.md#b1-fix-the-inputs-and-the-one-varying-parameter)
 derives both complete schedules from pinned source and the sealed Node
 v24.12.0 `writable.js`, at corpus commit
 `07fdc1b80927fbeb47927f8fb41e1f422d3ded5f`. Its seal SHA256SUMS
 digest is
 `db03d4735ea45239bee23fd638ea56b85aab46821449457975b59763f79dcf31`.
 
-[LLP 0138 B8](../../llp/0138-flight-late-pipe-owed-item.explainer.md#b8-checked-abstract-witnesses-for-both-schedules)
+[LLP 0138 B8](../llp/0138-flight-late-pipe-owed-item.explainer.md#b8-checked-abstract-witnesses-for-both-schedules)
 scripts both schedules as runs of the LLP 0136 abstract model with the
 same constants, and checks their outcomes. The model has no bytes,
 writable or client runtime, and the script takes its flush cuts from
 the source derivation. These are model witnesses, not wire captures or
 runtime results. The gate records the convergence failure, not the
 success of the model checks.
+
+The [R-156 replays](../llp/0090-flight.explainer.md#r-156) are later observations on separate builds.

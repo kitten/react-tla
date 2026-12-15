@@ -110,8 +110,8 @@ receipt alone supplies neither demand nor native job service.
   cursor rule, cell identity and error frontier.
 - LLP 0141 B3–B10 supplies the direct and native service rules and
   their source and host premises.
-- [Q64 archived evidence](../docs/support/react-bug-q64-draft.md) and
-  [Q65 archived evidence](../docs/support/react-bug-q65-draft.md)
+- [Q64 archived evidence](../conformance/react-bug-q64-draft.md) and
+  [Q65 archived evidence](../conformance/react-bug-q65-draft.md)
   specify the exact cases.
 
 ## Invariants

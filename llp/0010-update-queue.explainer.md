@@ -396,6 +396,8 @@ publishes empty, `1`, `13`, `132` in both modes. The qualification is checked by
 `convergesToInsertionOrder` and `RefinesPublicContract`. The unqualified
 report check uses this control and has a distinct ID per build and host.
 
+Documentation gap. The useState discussion of updates during rendering omits what survives a later commit after skipping an earlier request.
+
 ## R-003
 
 Lane, 2026-12-01 (Q4). UNDOCUMENTED.
@@ -429,6 +431,8 @@ a later setter during an open prop-driven attempt.
 `UpdateQueueContract` now account for inherited adjustments. The leaf
 checks them with `screenMatchesReference`, `convergesToInsertionOrder`
 and `RefinesPublicContract`. All four builds match the revised model.
+
+Documentation gap. The useState discussion of same-component setters and equality bailouts omits adjustments from a calculated value that never published.
 
 ## R-004
 

@@ -514,7 +514,7 @@ The plain records `{}` and `{fruit: undefined}` emit different model
 rows but both decode without an own `fruit` field. This distinguishes
 encoding from decoded equality. R-087 classifies the loss under Q54 and
 B9 qualifies the authored-versus-decoded comparison. The
-[reconciled draft](../docs/support/flight-wire-undefined-field.md) retains
+[reconciled draft](0093-flight-wire.explainer.md#undefined-record-fields) retains
 the presence witness. The qualification is independent of delivery.
 
 ### Publication-schedule relation at the pin
@@ -1659,7 +1659,7 @@ documents the client deleting those keys. The plain-record branch of
 observable. Round-trip equivalence projects out only own enumerable
 string-keyed undefined fields of plain records. It does not project
 out array positions or qualify arrival-order equality. The
-[reconciled draft](../docs/support/flight-wire-undefined-field.md) links the executable
+[reconciled draft](0093-flight-wire.explainer.md#undefined-record-fields) links the executable
 control and archived four-profile evidence. No gate allowance or upstream filing.
 
 ## R-090
@@ -1762,3 +1762,18 @@ error and interrupted EOF checks do not establish this concrete
 same-program comparison. LLP 0257's successful bound stands.
 
 See the [producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81), the [Plan 12 review](0090-flight.explainer.md#plan-12-review-of-earlier-rulings) and the [Plan 14b recheck](0090-flight.explainer.md#plan-14b-review-of-flight-checked-bounds).
+
+## Undefined record fields
+
+Q54 superseded the R-087 draft. With empty webpack Node manifests,
+render `{}` and `{fruit: undefined}` via `renderToPipeableStream`, then
+decode via `createFromNodeStream`. Neither invokes the error callback.
+The roots are `0:{}` and `0:{"fruit":"$undefined"}`, yet
+`Object.hasOwn(value, 'fruit')` is false for both. This held with whole
+words and byte-at-a-time delivery on React `f732f2ad70f3334c7631b4cf7da413b0471521ea`
+and 19.3.1 in both modes. The client deletes the key in the record walk
+(ReactFlightClient.js 3243, 6541–6554). The tee mirrors deletion
+(ReactFlightServer.js 3701–3709, 3920). Project away only own enumerable
+string-keyed undefined record fields. Keep array positions and the
+presence control in the [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay).
+No upstream filing.

@@ -210,6 +210,8 @@ commit. `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f
 LLP 0040 B3 and `AtomicAtPublication` check the publication boundary.
 `publish only a prefix of the claimed tree` tests that boundary.
 
+Documentation gap. Atomic publication does not isolate layout cleanup during mutation from intermediate host writes.
+
 ## R-073
 
 Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-EFFECTS said child before
@@ -225,3 +227,5 @@ and passive deletion
 (`Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3`)
 are explicitly pre-order. LLP 0040 B4 and `EffectsOrdered` distinguish
 the deleted subtree from the retained traversal.
+
+Documentation gap. The child-first live effect order does not apply inside a deleted subtree.

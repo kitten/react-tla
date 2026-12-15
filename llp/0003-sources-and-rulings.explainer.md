@@ -73,13 +73,13 @@ Give each backwards failure one verdict: MODEL-ERROR, CONTRACT-VIOLATION,
 REACT-BUG, INTENDED, or UNDOCUMENTED. Record the counterexample, replay,
 sources, verdict, decision maker and affected LLP rules and TLA properties
 in the owning LLP or TLA annotation. See the [rulings](0003-sources-and-rulings.explainer.md#category-counts). Rule during the work and leave
-Phil's review until the end. Draft upstream reports under `docs/support/`
+Phil's review until the end. Draft upstream reports under `conformance/`
 and keep them local. Keep new scope questions separate and start their
 numbering at the next free number in [Decisions](#decisions).
 
 R-001 is UNDOCUMENTED. Qualify the no-tearing invariant to stores that
 notify subscribers and record the overstatement in
-[docs gaps](../docs/support/docs-gaps.md).
+[docs gaps](0003-sources-and-rulings.explainer.md#documentation-gaps).
 
 R-002 and R-003 are UNDOCUMENTED. A render adjustment can disappear after
 publication when an earlier request was deferred, and a later request can
@@ -123,7 +123,7 @@ Q28, Q29, Q30 and Q31 were decided on 2026-12-01. Q32 through Q46 were decided i
 | Q3 | <a id="q3"></a>As recommended: `DOCUMENTED`/`TESTED` fail; `COMMENTED` fails under `--strict`; `OBSERVED` info; `DERIVED` must hold, failures block until ruled. | Plan section 2, "Source tags". |
 | Q4 | <a id="q4"></a>All rulings (including `REACT-BUG`/`INTENDED`/`UNDOCUMENTED`) made during the work with evidence recorded; Phil reviews at the end. | Rulings do not wait for Phil; each records its evidence and who ruled; Phil's review happens at the end of the run. Filing upstream still waits (Q23). |
 | Q5 | <a id="q5"></a>Invariants may be added freely, no mutant requirement. | New INV entries need no mutant. The mutant rule for model properties stated from LLP rules is unchanged. |
-| Q6 | <a id="q6"></a>R-001 (uSES tearing) ruled `UNDOCUMENTED` React behaviour. | R-001 is closed as `UNDOCUMENTED`; INV-TEAR is qualified to stores that notify subscribers; a `docs-gaps.md` entry records that the docs over-state the check. |
+| Q6 | <a id="q6"></a>R-001 (uSES tearing) ruled `UNDOCUMENTED` React behaviour. | R-001 is closed as `UNDOCUMENTED`; INV-TEAR is qualified to stores that notify subscribers; the R-001 note records that the docs over-state the check. |
 
 ### Structure and pairing
 
@@ -155,7 +155,7 @@ Q28, Q29, Q30 and Q31 were decided on 2026-12-01. Q32 through Q46 were decided i
 | # | Decision | Effect |
 |---|---|---|
 | Q22 | <a id="q22"></a>Skip React-tRace. | No differential run; it stays in [prior art](../conformance/source-index.md#prior-art) as background only. |
-| Q23 | <a id="q23"></a>Upstream drafts in `docs/support` only; filing waits for Phil. | |
+| Q23 | <a id="q23"></a>Keep upstream drafts local and unfiled pending owner approval. The cleanup moves the drafts to `conformance/`. | |
 | Q24 | <a id="q24"></a>gqqql citation rule via indexes. | LLPs cite `Docs <page>#<anchor>`, `Test <file> "<title>"`, `Source <file>:<line>@<sha>` through [indexes](0002-using-llp-in-react-tla.guide.md#behaviour-explainers) in `conformance/` (originally `docs/support/`); no external URLs in LLPs. |
 | Q25 | <a id="q25"></a>Copy graphql-tla patterns, shared package only for a third project. | |
 | Q26 | <a id="q26"></a>Seed a dedicated private repository from the brief and LLP corpus, with project setup as its first goal. | Do not record machine-local checkout paths in the repository. |
@@ -229,8 +229,8 @@ Driver decisions. None of these reopens Q28–Q31. Q32 is the gesture probe, not
 | Q61 | <a id="q61"></a>Driver ruling, 2026-12-06 03:04 GMT, after the grill timeout and referral to Phil for possible override. INV-WIRE requires convergence of the completed decoded model. For fixed render inputs it also requires the same final rendered tree when the renderer does not retain delivery history. | Plan 9 public contract and LLPs 0090 and 0093. R-088 records the render-domain boundary, not a round-trip waiver. |
 | Q62 | <a id="q62"></a>Driver ruling, 2026-12-06 03:54 GMT, after the 15-minute grill timeout (asked 03:37 GMT and flagged to Phil, who can still override): “no qualified pass; Plan 9 round 3 may land only once every allowed arrival order is proved or has a Q60 justified bound. Q61 did not relax decoded-model convergence.” | [Plan 9 round 3 schedule proof and evidence limits](../docs/support/flight-wire-all-orders.md). A finite check needs a justification that it represents every size. Neither bounded evidence alone nor deferral to Plan 12 qualifies. |
 | Q63 | <a id="q63"></a>Driver ruling, 2026-12-06 08:18 GMT, after the 15-minute grill timeout (asked 07:58 GMT and flagged to Phil, who can still override): “include serviced next() calls beyond each reader’s first rejection in INV-WIRE completed decoded equality. They are part of consuming the decoded iterable, so the current rejecting-iterable pair disagrees and round 3 must not land. Do not shrink the observation to get a pass.” | Plan 9 public contract and [LLP 0130 B6–B8](0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal) at `611ff304f94876e3c34baeb3b531fc3b7190278b`. See the [coverage and sealed evidence](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable). |
-| Q64 | <a id="q64"></a>Phil, 2026-12-06 10:04 GMT. REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](../docs/support/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
-| Q65 | <a id="q65"></a>Phil, 2026-12-06 17:18 GMT. Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](../docs/support/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
+| Q64 | <a id="q64"></a>Phil, 2026-12-06 10:04 GMT. REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](../conformance/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
+| Q65 | <a id="q65"></a>Phil, 2026-12-06 17:18 GMT. Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](../conformance/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
 | Q66 | <a id="q66"></a>Phil, 2026-12-09 12:09 GMT, answer: "Keep round 3 in Plan 9, just apply the speedups". Raised by Phil, who asked whether Plan 9's scope was flawed or blowing up. The driver's scope analysis found the explosion was in proof obligations: round 3 used 572 of 585 children, with no new ruling since Q65, because it walked every combination one cell at a time. | Round 3 (wire / INV-WIRE) stays in Plan 9; there is no checkpoint and no carry-over to Plan 12. Speedups the driver adopted within Q58/Q60: (1) general lemmas instead of per-cell proofs: data independence for scalar leaf types, composition lemmas per leaf class, and one dev-vs-prod noninterference lemma; a new cell cites a lemma unless it adds a new wait or readiness class; (2) parallel children in separate worktrees, with the coverage matrix and the LLP index merged only by the coordinator; (3) one audit per family of same-lemma instances, with a separate different-model audit for each new argument; (4) a burndown of remaining obligations with exit criteria and an ETA; the optional Q61 renderer read-syntax lifts stay frozen. No decided Q is reopened. |
 | Q67 | <a id="q67"></a>Phil, 2026-12-09 12:09 GMT, answer: "Prose proofs must become TLAPS or models". | Audited prose proofs (for example the LLP 0156/0162 B-item "S" arguments) do not count as proof under Q58/Q60. Each one must become a model-checked property or a TLAPS proof checked by tla-ts or tlapm (Q59). A model-checked property must have a recorded bound justification (Q60), such as a cutoff, data independence, symmetry, or an inductive invariant checked at the bound. TLAPS is used only where no justified bound exists (Q60). LLP prose stays as explanation and justification; it cites the TLA module or proof that carries the guarantee. Existing prose-only items count as open until they are converted. Refines Q58/Q60; nothing is reopened. |
 | Q68 | <a id="q68"></a>Phil, 2026-12-09 12:31 GMT, verbatim (t78u): "Note that these learnings will now have to become part of the review plans, as prior steps may have gone down the same paths and made the same mistakes. LLPs are guidance not proofs". | LLPs are guidance, not proofs: an LLP explains and justifies, and the guarantee lives only in a TLA property (justified-bound model per Q60, or TLAPS per Q59). The Q66/Q67 learnings become required checks in every review, and above all in the independent review-pass phases that revisit and reopen the full repo (Plan 12, Plan 14, and any later full-repo review phase). Phil, 12:31 GMT, verbatim (t79u): "Not just the end of each plan but the independent review pass phases that readdress/reopen the full repo". Those phases get one explicit step for this sweep. Each plan's post-completion pass runs the same sweep only over that plan's own work, never over the full repo. Phil, 12:33 GMT, verbatim (t80u): "Plan 9 shouldn't cover the full repo, as this bloats this ongoing plan and is redundant given the later review". Each full-repo review re-sweeps all earlier plans (Plans 1 to 9 onward) for (a) guarantees that rest only on LLP prose or audited prose proofs; these count as open until converted (Q67); (b) per-cell enumeration of a cross-product where a general lemma (data independence, composition, noninterference, symmetry) would do; these are replaced by the lemma plus mutants; and (c) optional or speculative lifts that grew the corpus without adding a guarantee. Findings reopen the affected plan's own design choices, but not decided Qs. Extends Q58/Q67; nothing is reopened. |
@@ -400,11 +400,16 @@ here relies on the [pin-refresh record](../docs/support/plan-14c-pin-refresh.md)
 
 ### Existing drafts and notes
 
-- [Experimental gesture scheduling draft for R-039](../docs/support/react-bug-r039-draft.md)
-- [Flight surplus read draft for Q64](../docs/support/react-bug-q64-draft.md)
-- [Flight pipe-time draft for Q65](../docs/support/react-bug-q65-draft.md)
-- [Superseded undefined-field draft for R-087](../docs/support/flight-wire-undefined-field.md)
-- [Documentation gap notes](../docs/support/docs-gaps.md)
+- [Experimental gesture scheduling draft for R-039](../conformance/react-bug-r039-draft.md)
+- [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
+- [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
+- [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
+
+### Documentation gaps
+
+- [R-001](0019-external-store.explainer.md#r-001) qualifies the Transition caveat.
+- [R-002](0010-update-queue.explainer.md#r-002) and [R-003](0010-update-queue.explainer.md#r-003) cover render adjustments.
+- [R-072](0040-render-commit-cycle.explainer.md#r-072) and [R-073](0040-render-commit-cycle.explainer.md#r-073) cover layout cleanup.
 
 ### Category counts
 
