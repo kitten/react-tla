@@ -8,7 +8,7 @@ import { configuredSpecs, filesUnder, isManualConfig, read } from '../specs.mjs'
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const local = file => relative(root, file);
 const lines = file => read(join(root, file)).trimEnd().split('\n');
-const table = 'docs/support/plan-12-bound-table.tsv';
+const table = 'conformance/plan-12-bound-table.tsv';
 const index = 'README.md';
 const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
 const decisions = 'llp/0003-sources-and-rulings.explainer.md';
@@ -68,7 +68,7 @@ function evidenceLocations(file, text, mentions) {
     for (const [ref] of line.matchAll(/(?<![\w-])[\da-f]{7,40}(?![\w-])\^?/g)) {
       if (/[a-f]/.test(ref)) append(revisions, ref, i + 1);
     }
-    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/(?:[\w-]+-index\.md|react-bug-[\w-]+-draft\.md|external-store-r001\/trace-uses(?:-silent)?\.ndjson)(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
+    for (const [, path] of line.matchAll(/\]\((?:\.\.\/)?(docs\/support\/[^)]+|conformance\/(?:plan-\w+-bound-evidence\.ndjson|[\w-]+-index\.md|react-bug-[\w-]+-draft\.md|external-store-r001\/trace-uses(?:-silent)?\.ndjson)(?:#[\w-]+)?|\d{4}-[\w.-]+\.md#[\w-]+)\)/g)) {
       const link = path.includes('/') ? path : 'llp/' + path;
       if (link === decisions + '#decisions' || link.startsWith(decisions + '#q')) continue;
       links.add(link);
@@ -136,9 +136,9 @@ function documentIndex(rulings) {
 
 function recordedRuns() {
   const evidence = new Map();
-  for (const name of readdirSync(join(root, 'docs/support')).sort()) {
+  for (const name of readdirSync(join(root, 'conformance')).sort()) {
     if (!/^plan-.*-bound-evidence\.ndjson$/.test(name)) continue;
-    const file = 'docs/support/' + name;
+    const file = 'conformance/' + name;
     for (const [i, line] of lines(file).entries()) {
       const { cfg, verdict, status, property, generated, distinct, ruling } = JSON.parse(line);
       const counts = `${generated} generated, ${distinct} distinct`;

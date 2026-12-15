@@ -152,7 +152,7 @@ only after the first content publication.
 | `CacheRouter.alt.cfg` | Routes `{1,2}`, up to five navigation, settlement or publication steps | 27 |
 | `CacheRouterCaller.cfg` | Routes `{1,2}`, zero explorer budget, five caller steps | 6 |
 
-The counts match the [Plan 16 evidence](../docs/support/plan-16-bound-evidence.ndjson)
+The counts match the [Plan 16 evidence](../conformance/plan-16-bound-evidence.ndjson)
 on everystate 0.4.7. Deadlock checking is disabled. Both the explorer and
 the caller admit stuttering and impose no fairness. The caller checks
 availability and the replay checks observed drains, so neither supplies

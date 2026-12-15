@@ -152,8 +152,8 @@ test('explain preserves both recorded histories for each repeated profile', asyn
   ]) {
     const runs = lookup(key).filter(line => line.includes(' generated, '));
     expect(runs).toEqual([
-      expect.stringContaining(first + ' distinct  docs/support/plan-12-bound-evidence.ndjson:'),
-      expect.stringContaining(second + ' distinct  docs/support/plan-14c-bound-evidence.ndjson:'),
+      expect.stringContaining(first + ' distinct  conformance/plan-12-bound-evidence.ndjson:'),
+      expect.stringContaining(second + ' distinct  conformance/plan-14c-bound-evidence.ndjson:'),
     ]);
   }
 });
@@ -165,7 +165,7 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   const historical = lookup('action-result').join('\n');
   expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
   expect(historical).not.toContain('Separate model runs');
-  expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  docs\/support\/plan-14c/);
+  expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/plan-14c/);
   for (const id of ['collection-row-boundary', 'cyclic-row-bound', 'ordinary-identity', 'scalar-record-return', 'warning-replay']) {
     expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
   }

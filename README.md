@@ -422,15 +422,15 @@ for the caller assumptions and library examples.
 ## Proof evidence
 
 [Look up a proof](#find-a-proof) or find its `NNNN#bN` in the
-[bound table](docs/support/plan-12-bound-table.tsv). Search for each full
+[bound table](conformance/plan-12-bound-table.tsv). Search for each full
 configured profile in the run records for
-[12](docs/support/plan-12-bound-evidence.ndjson),
-[13](docs/support/plan-13-bound-evidence.ndjson),
-[14a](docs/support/plan-14a-bound-evidence.ndjson),
-[14b](docs/support/plan-14b-bound-evidence.ndjson),
-[14c](docs/support/plan-14c-bound-evidence.ndjson),
-[15](docs/support/plan-15-bound-evidence.ndjson) and
-[16](docs/support/plan-16-bound-evidence.ndjson).
+[12](conformance/plan-12-bound-evidence.ndjson),
+[13](conformance/plan-13-bound-evidence.ndjson),
+[14a](conformance/plan-14a-bound-evidence.ndjson),
+[14b](conformance/plan-14b-bound-evidence.ndjson),
+[14c](conformance/plan-14c-bound-evidence.ndjson),
+[15](conformance/plan-15-bound-evidence.ndjson) and
+[16](conformance/plan-16-bound-evidence.ndjson).
 For the three UpdateQueue profiles recorded in both ledgers, [R-158](llp/0010-update-queue.explainer.md#r-158) identifies the Plan 14c counts as superseding Plan 12.
 
 For a replay, use the arguments, checkout and pin in the owning LLP’s

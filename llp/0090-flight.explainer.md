@@ -335,7 +335,7 @@ The [Plan 12 review](0090-flight.explainer.md#plan-12-review-of-earlier-rulings)
 temporary dispositions. This recheck compared the landed configurations,
 finite search records, adapter boundary and pinned decoder implementation.
 State counts below are distinct Everystate 0.4.7 states from the checked
-[ledger](../docs/support/plan-12-bound-evidence.ndjson). Each finite search earns final Q69
+[ledger](../conformance/plan-12-bound-evidence.ndjson). Each finite search earns final Q69
 credit within its stated premises. Plan 14b reran 18 of the named profiles
 and their 128 targeted mutants. All profile counts matched and each mutant
 failed at its designated property. The remaining correspondence items are

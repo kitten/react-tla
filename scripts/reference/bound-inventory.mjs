@@ -82,7 +82,7 @@ function printBoundTable() {
   known.add(identityProfile);
   known.add(registeredProfile);
   const evidence = new Map();
-  const records = ledgers.flatMap((name) => read(join(root, 'docs/support', name)).trim().split('\n'));
+  const records = ledgers.flatMap((name) => read(join(root, 'conformance', name)).trim().split('\n'));
   for (const line of records) {
     const record = JSON.parse(line);
     if (!known.has(record.cfg)) throw Error(`Unknown evidence: ${record.cfg}`);

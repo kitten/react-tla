@@ -150,8 +150,8 @@ and drift separately, and prints queue totals per configuration.
 
 Plan 12, Q69. RECONCILER, RENDERER AND FIZZ CONFIGURED PROFILES.
 The [bound audit](../docs/support/plan-12-bound-audit.md) and
-[property table](../docs/support/plan-12-bound-table.tsv) give the exact configurations
-and [Everystate 0.4.7 search counts](../docs/support/plan-12-bound-evidence.ndjson).
+[property table](../conformance/plan-12-bound-table.tsv) give the exact configurations
+and [Everystate 0.4.7 search counts](../conformance/plan-12-bound-evidence.ndjson).
 Credit each listed operator for the positive profiles in its row, under
 their configured assumptions. This includes fixed callers with zero
 exploration budget and finite exploratory configurations. It gives no
@@ -160,8 +160,8 @@ cutoff across roots, events, schedules, tree sizes or host modes.
 ## R-128
 
 Plan 12, Q69. FLIGHT CONFIGURED PROFILES. Credit each operator at its
-exact passing profiles in the [property table](../docs/support/plan-12-bound-table.tsv).
-The [search record](../docs/support/plan-12-bound-evidence.ndjson) records distinct
+exact passing profiles in the [property table](../conformance/plan-12-bound-table.tsv).
+The [search record](../conformance/plan-12-bound-evidence.ndjson) records distinct
 states for each exhausted profile. This evidence concerns the configured
 messages, words, actions, fairness, value alphabets and dependent
 assumptions. It establishes no wider Flight grammar, alternate
@@ -175,7 +175,7 @@ for the injective-renaming predicate alone.
 ## R-129
 
 Plan 12, Q69. CONCRETE TRACE PROFILES. Credit the trace-template
-operators in the [property table](../docs/support/plan-12-bound-table.tsv) for the finite
+operators in the [property table](../conformance/plan-12-bound-table.tsv) for the finite
 words supplied by their [replay runners](../docs/support/plan-12-bound-audit.md#trace-profiles).
 The template configuration fixes the model settings, and each runner
 supplies the observed words or steps. Acceptance checks that those
