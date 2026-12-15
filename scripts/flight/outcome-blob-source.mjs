@@ -1,7 +1,7 @@
 // LLP 0158 B35. Replay production bytes through the public Node client.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { checkConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -117,13 +117,11 @@ async function replay({ emitted, blobs, labels }, windows, mode, fragment) {
 
 function conform(trace, windows, expected = 0) {
   const file = join(scratch, 'trace.jsonl');
-  writeFileSync(file, trace.map(event => JSON.stringify(event)).join('\n') + '\n');
+  writeTrace(file, trace);
   const config = windows === 1 ? 'FlightOutcomeBlobOwed.cfg' : 'FlightOutcomeBlobOwed.alt.cfg';
-  const checked = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate',
-    'conform', '-hidden', '0', '-stutter', '-trace', file, '-config', config, 'FlightOutcomeBlobOwed'],
-  { cwd: modelDir, encoding: 'utf8', timeout: 15_000 });
-  assert.ifError(checked.error);
-  assert.equal(checked.status, expected, checked.stdout + checked.stderr);
+  checkConformance(offlineEverystate,
+    ['-hidden', '0', '-stutter', '-trace', file, '-config', config, 'FlightOutcomeBlobOwed'],
+    { cwd: modelDir, timeout: 15_000 }, expected);
 }
 
 try {

@@ -1,7 +1,7 @@
 // LLP 0159 B38. Replay pinned production bytes at the model's landmarks.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -117,11 +117,10 @@ function conform({ emitted, labels, cuts, ends }, items, windows, offsets) {
   }
   trace.push({ action: 'Finish', state: { eof: true } });
   const path = join(scratch, 'trace.jsonl');
-  writeFileSync(path, trace.map(event => JSON.stringify(event)).join('\n') + '\n');
-  execFileSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate', 'conform',
-    '-hidden', '0', '-stutter', '-trace', path, '-config',
+  writeTrace(path, trace);
+  execConformance(offlineEverystate, ['-hidden', '0', '-stutter', '-trace', path, '-config',
     items === 1 ? 'FlightRootBlobSlices.cfg' : 'FlightRootBlobSlices.alt.cfg', 'FlightRootBlobSlices'],
-  { cwd: modelDir, timeout: 5000, encoding: 'utf8' });
+    { cwd: modelDir, timeout: 5000 });
 }
 
 try {

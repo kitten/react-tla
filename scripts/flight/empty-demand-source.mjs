@@ -1,5 +1,6 @@
 // @ref LLP 0180#b8
 import assert from 'node:assert/strict';
+import { checkDemandTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -103,14 +104,8 @@ if (process.execArgv.includes('--conditions=react-server')) {
             await closed;
 
             const file = join(temporary, 'source.jsonl');
-            writeFileSync(file, trace.map(entry => JSON.stringify(entry)).join('\n') + '\n');
-            try {
-              execFileSync(checker, ['conform', '-config', cfg, '-trace', file, spec],
-                { encoding: 'utf8', timeout: 2000 });
-            } catch (error) {
-              throw new Error(`Trace failed (items=${count}, ${kind}, ${partition}, ${demand}): ${error.stdout}`,
-                { cause: error });
-            }
+            checkDemandTrace(checker, file, trace, ['-config', cfg],
+              spec, 2000, () => `items=${count}, ${kind}, ${partition}, ${demand}`);
             traces++;
           }
         }

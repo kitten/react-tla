@@ -1,6 +1,6 @@
 // LLP 0126 B12. Observe real production server bytes, client dispatch and next results.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { checkConformance, writeTrace } from '../check-report.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -46,15 +46,11 @@ const profiles = { zero: [start, root, close], mixed: [start, root, ...mixed, cl
 let config;
 function conform(label, trace, expected = 0) {
   const file = join(report, label + '.jsonl');
-  writeFileSync(file, trace.map(o => JSON.stringify(o)).join('\n') + '\n');
-  const run = spawnSync('pnpm', ['--offline', '--config.verify-deps-before-run=false', 'exec',
-    'everystate', 'conform', '-config', config, '-trace', file, 'FlightSingleShot'], {
-    cwd: fileURLToPath(new URL('../../tree/l4/flight-wire/', import.meta.url)),
-    encoding: 'utf8', timeout: 10_000,
-  });
-  assert.ifError(run.error);
-  writeFileSync(join(report, label + '.log'), run.stdout + run.stderr);
-  assert.equal(run.status, expected, run.stdout + run.stderr);
+  writeTrace(file, trace);
+  checkConformance(['pnpm', '--offline', '--config.verify-deps-before-run=false', 'exec', 'everystate'],
+    ['-config', config, '-trace', file, 'FlightSingleShot'],
+    { cwd: fileURLToPath(new URL('../../tree/l4/flight-wire/', import.meta.url)), timeout: 10_000 },
+    expected, { logFile: join(report, label + '.log') });
 }
 
 async function produce(profile) {

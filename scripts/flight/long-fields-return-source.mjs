@@ -1,5 +1,6 @@
 // LLP 0149 B11–B12. Capture the pinned production word, then replay whole rows.
 import assert from 'node:assert/strict';
+import { execConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -130,9 +131,9 @@ if (capture) {
         delete globalThis.__rtlaFlightClient;
       }
       const file = resolve(reports, label + '-' + mode + '.jsonl');
-      writeFileSync(file, trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
-      const output = execFileSync(resolve(checker), ['conform', '-config', config, '-trace', file, spec],
-        { encoding: 'utf8', timeout: 3000 });
+      writeTrace(file, trace);
+      const output = execConformance(resolve(checker), ['-config', config, '-trace', file, spec],
+        { timeout: 3000 });
       writeFileSync(file.replace(/\.jsonl$/, '.log'), output);
       traces++;
     }

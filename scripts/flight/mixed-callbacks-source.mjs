@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnConformance, writeTrace } from '../check-report.mjs';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -20,11 +21,11 @@ assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8', timeout: 2000 }), /^e
 const deadline = Date.now() + 120_000;
 function conform(name, trace, expected = 0, paired = false) {
   const file = resolve(dir, name + '.jsonl');
-  writeFileSync(file, trace.map(e => JSON.stringify(e)).join('\n') + '\n');
+  writeTrace(file, trace);
   const remaining = deadline - Date.now();
   assert(remaining > 0);
-  const run = spawnSync(bin, ['conform', '-hidden', '0', '-trace', file, paired ? 'FlightMixedCallbackPair' : 'FlightMixedCallbacks'],
-    { cwd: models, encoding: 'utf8', timeout: Math.min(8000, remaining), killSignal: 'SIGKILL' });
+  const run = spawnConformance(bin, ['-hidden', '0', '-trace', file, paired ? 'FlightMixedCallbackPair' : 'FlightMixedCallbacks'],
+    { cwd: models, timeout: Math.min(8000, remaining), killSignal: 'SIGKILL' });
   const log = run.stdout + run.stderr;
   writeFileSync(resolve(dir, name + '.log'), log);
   assert.ifError(run.error);

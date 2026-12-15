@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { execConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
@@ -196,8 +197,8 @@ try {
         for (const live of [true, false]) {
           for (const split of [false, true]) {
             const trace = await replay(fixture, final, live, split);
-            writeFileSync(traceFile, trace.map(item => JSON.stringify(item)).join('\n') + '\n');
-            execFileSync(checker, ['conform', '-hidden', '10', '-trace', traceFile, model], { timeout: 10_000, encoding: 'utf8' });
+            writeTrace(traceFile, trace);
+            execConformance(checker, ['-hidden', '10', '-trace', traceFile, model], { timeout: 10_000 });
             replays++;
           }
         }

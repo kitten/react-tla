@@ -1,5 +1,6 @@
 // Pinned wire and single-reader controller traces for the bounded owed programs.
 import assert from 'node:assert/strict';
+import { execConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -184,9 +185,9 @@ if (capture) {
         delete globalThis.__rtlaFlightClient;
       }
       const path = resolve(reports, label + '-' + mode);
-      writeFileSync(path + '.jsonl', trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
-      const output = execFileSync(resolve(checker), ['conform', '-config', cfg, '-trace', path + '.jsonl', named],
-        { encoding: 'utf8', timeout: 3000 });
+      writeTrace(path + '.jsonl', trace);
+      const output = execConformance(resolve(checker), ['-config', cfg, '-trace', path + '.jsonl', named],
+        { timeout: 3000 });
       writeFileSync(path + '.log', output);
     }
     console.log(label + ': pinned word and controller traces conform');

@@ -1,7 +1,7 @@
 // LLP 0159 B38. Check public callback arguments before projecting them into TLA+.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { checkConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -19,12 +19,9 @@ const labelsByOutcome = ['Y1', 'Y2', 'C'];
 
 function conform(trace, expected = 0) {
   const file = join(scratch, 'trace.jsonl');
-  writeFileSync(file, trace.map(event => JSON.stringify(event)).join('\n') + '\n');
-  const result = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec',
-    'everystate', 'conform', '-hidden', '0', '-trace', file, 'FlightRootBlobCallbacks'],
-  { cwd: modelDir, encoding: 'utf8', timeout: 10_000, killSignal: 'SIGKILL' });
-  assert.ifError(result.error);
-  assert.equal(result.status, expected, result.stdout + result.stderr);
+  writeTrace(file, trace);
+  checkConformance(offlineEverystate, ['-hidden', '0', '-trace', file, 'FlightRootBlobCallbacks'],
+    { cwd: modelDir, timeout: 10_000, killSignal: 'SIGKILL' }, expected);
 }
 
 async function replay({ emitted, blobs, labels }, mode) {

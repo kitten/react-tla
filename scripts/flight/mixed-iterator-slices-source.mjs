@@ -1,5 +1,6 @@
 // Replay the exact successful main words through the pinned public Node client.
 import assert from 'node:assert/strict';
+import { execConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -105,9 +106,9 @@ for (const profile of ['x', 'X']) {
   trace.push({ action: 'EOF' });
   const reportName = label.startsWith('X') ? 'repeatable-main' : 'single-shot-main';
   const path = resolve(reports, reportName + '.jsonl');
-  writeFileSync(path, trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
-  const log = execFileSync(bin, ['conform', '-config', spec.replace(/\.tla$/, '.cfg'), '-trace', path, spec],
-    { encoding: 'utf8', timeout: Math.min(30_000, deadline - Date.now()) });
+  writeTrace(path, trace);
+  const log = execConformance(bin, ['-config', spec.replace(/\.tla$/, '.cfg'), '-trace', path, spec],
+    { timeout: Math.min(30_000, deadline - Date.now()) });
   writeFileSync(resolve(reports, reportName + '.log'), log);
   console.log(label + ': ' + end + ' bytes, ' + cuts.length + ' landmarks, ' + edges + ' edges and all-cuts trace');
 }

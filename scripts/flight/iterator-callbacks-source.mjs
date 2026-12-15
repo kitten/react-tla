@@ -1,6 +1,7 @@
 // LLP 0126 B13–B15: pinned Node client, real direct then and native Promise jobs.
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { checkConformance, writeTrace } from '../check-report.mjs';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -83,15 +84,12 @@ function wire([id, tag, body]) {
 
 function conform(label, config, trace, expected = 0) {
   const file = join(report, label + '.jsonl');
-  writeFileSync(file, trace.map(entry => JSON.stringify(entry)).join('\n') + '\n');
+  writeTrace(file, trace);
   const remaining = deadline - Date.now();
   assert(remaining > 0, 'source batch deadline elapsed');
-  const run = spawnSync(checker, ['conform', ...(blobs ? ['-hidden', '0'] : []), '-config', config, '-trace', file, model], {
-    cwd: report, encoding: 'utf8', timeout: Math.min(10_000, remaining), killSignal: 'SIGKILL',
-  });
-  assert.ifError(run.error);
-  writeFileSync(join(report, label + '.log'), run.stdout + run.stderr);
-  assert.equal(run.status, expected, run.stdout + run.stderr);
+  checkConformance(checker, [...(blobs ? ['-hidden', '0'] : []), '-config', config, '-trace', file, model],
+    { cwd: report, timeout: Math.min(10_000, remaining), killSignal: 'SIGKILL' },
+    expected, { logFile: join(report, label + '.log') });
 }
 
 async function replay(bytes, rows, focus, mode, terminal, recordYield, blob) {

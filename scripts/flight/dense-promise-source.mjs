@@ -1,5 +1,6 @@
 // LLP 0188 B1. Observe the pinned server and replay its actual bytes to the pinned reader.
 import assert from 'node:assert/strict';
+import { checkedTraceOutput, spawnConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -300,13 +301,11 @@ if (captureMode) {
   assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
   function conform(label, trace, rejectedAction) {
     const file = resolve(reports, label + '.jsonl');
-    writeFileSync(file, trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
-    const result = spawnSync(bin, ['conform', '-config', cfg, '-trace', file, model],
-      { encoding: 'utf8', timeout: 3000, cwd: resolve(reports) });
-    const log = (result.stdout ?? '') + (result.stderr ?? '');
-    writeFileSync(file.replace(/\.jsonl$/, '.log'), log);
-    assert.ifError(result.error);
-    assert.equal(result.status, rejectedAction ? 20 : 0, file);
+    writeTrace(file, trace);
+    const result = spawnConformance(bin, ['-config', cfg, '-trace', file, model],
+      { timeout: 3000, cwd: resolve(reports) });
+    const log = checkedTraceOutput(file.replace(/\.jsonl$/, '.log'), result,
+      rejectedAction ? 20 : 0, () => file);
     if (rejectedAction) assert(log.includes(rejectedAction + ' can happen here, but it does not produce the observed values.'), file);
   }
   const hashes = {};

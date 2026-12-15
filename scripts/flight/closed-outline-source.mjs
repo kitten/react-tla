@@ -1,7 +1,7 @@
 // LLP 0117 B4. Compare independently derived words, then use public demand.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -153,10 +153,9 @@ try {
     for (const early of [true, false]) {
       const trace = await replay(captured, word, aFirst, early);
       const path = join(scratch, 'trace.jsonl');
-      writeFileSync(path, trace.map(step => JSON.stringify(step)).join('\n') + '\n');
-      execFileSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate',
-        'conform', '-hidden', '8', '-trace', path, 'FlightClosedOutline'],
-      { cwd: modelDir, encoding: 'utf8', timeout: 5000 });
+      writeTrace(path, trace);
+      execConformance(offlineEverystate, ['-hidden', '8', '-trace', path, 'FlightClosedOutline'],
+        { cwd: modelDir, timeout: 5000 });
     }
     console.log((aFirst ? 'A' : 'B') + ' first: ' + captured.length
       + ' exact bytes, early and after-EOF replays and conforming projections');

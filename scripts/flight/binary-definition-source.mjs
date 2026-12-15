@@ -1,8 +1,9 @@
 // @ref LLP 0181#b4
 import assert from 'node:assert/strict';
+import { checkDemandTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -132,14 +133,8 @@ if (childKind) {
             demandAlias();
           }
           assert(model && alias, 'complete probe must observe both results');
-          writeFileSync(file, trace.map(entry => JSON.stringify(entry)).join('\n') + '\n');
-          try {
-            execFileSync(checker, ['conform', '-hidden', '0', '-config', cfg, '-trace', file, spec],
-              { encoding: 'utf8', timeout: 3000 });
-          } catch (error) {
-            throw new Error(`Trace failed (${kind}, cuts=${partition}, ${demand}): ${error.stdout}`,
-              { cause: error });
-          }
+          checkDemandTrace(checker, file, trace, ['-hidden', '0', '-config', cfg],
+            spec, 3000, () => `${kind}, cuts=${partition}, ${demand}`);
           traces++;
         }
       }

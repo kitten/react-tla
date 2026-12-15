@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { checkConformance } from '../check-report.mjs';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
@@ -25,9 +26,7 @@ const scratch = checker && mkdtempSync(join(tmpdir(), 'flight-picture-lazy-'));
 function conform(trace, expected = 0) {
   const path = join(scratch, 'trace.json');
   writeFileSync(path, JSON.stringify(trace));
-  const result = spawnSync(checker, ['conform', '-trace', path, spec.pathname], { encoding: 'utf8' });
-  assert.ifError(result.error);
-  assert.equal(result.status, expected, result.stdout + result.stderr);
+  checkConformance(checker, ['-trace', path, spec.pathname], {}, expected);
 }
 assertFlightStamps(readFlightPin(), [join(artifacts, 'dom.sha')]);
 let observeServer;

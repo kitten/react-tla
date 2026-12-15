@@ -1,5 +1,6 @@
 // Exact pinned words and step-boundary client traces for LLPs 0156 B40 and 0157 B23.
 import assert from 'node:assert/strict';
+import { execConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -159,9 +160,9 @@ Next ==`).replace(String.raw`\E p \in Readers : Call(p)`,
       }
       const kind = label.startsWith('X') ? 'repeatable' : 'single-shot';
       const path = resolve(reports, kind + '-' + label + '-' + mode);
-      writeFileSync(path + '.jsonl', trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
-      const output = execFileSync(resolve(bin), ['conform', '-config', cfg, '-trace', path + '.jsonl', tla],
-        { encoding: 'utf8', timeout: 8000 });
+      writeTrace(path + '.jsonl', trace);
+      const output = execConformance(resolve(bin), ['-config', cfg, '-trace', path + '.jsonl', tla],
+        { timeout: 8000 });
       writeFileSync(path + '.log', output);
       console.log(label + ' ' + mode + ': pinned word and boundary trace conform');
     }

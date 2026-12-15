@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { checkConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
@@ -329,11 +329,9 @@ const model = fileURLToPath(new URL('../../tree/l4/flight-wire/' + moduleName + 
 const scratch = mkdtempSync(join(tmpdir(), 'flight-object-stream-'));
 function conform(trace, expected = 0) {
   const file = join(scratch, 'trace.jsonl');
-  writeFileSync(file, trace.map(item => JSON.stringify(item)).join('\n') + '\n');
-  const check = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec',
-    'everystate', 'conform', '-hidden', '10', '-trace', file, model], { encoding: 'utf8', timeout: 10_000 });
-  assert.ifError(check.error);
-  assert.equal(check.status, expected, check.stdout + check.stderr + JSON.stringify(trace));
+  writeTrace(file, trace);
+  checkConformance(offlineEverystate, ['-hidden', '10', '-trace', file, model],
+    { timeout: 10_000 }, expected, { trace });
 }
 
 try {

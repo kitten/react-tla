@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -28,6 +28,48 @@ export function checkReplayLog(report, name, { status, output }, reject) {
     assert.equal(status, 0, output);
     assert.match(output, /No error has been found/);
   }
+}
+
+export function writeTrace(file, trace) {
+  writeFileSync(file, trace.map(event => JSON.stringify(event)).join('\n') + '\n');
+}
+
+function conform(run, command, args, options) {
+  const [bin, ...prefix] = Array.isArray(command) ? command : [command];
+  return run(bin, [...prefix, 'conform', ...args], { encoding: 'utf8', ...options });
+}
+
+export function execConformance(command, args, options) {
+  return conform(execFileSync, command, args, options);
+}
+
+export function spawnConformance(command, args, options) {
+  return conform(spawnSync, command, args, options);
+}
+
+export function checkConformance(command, args, options, expected, { logFile, trace } = {}) {
+  const run = spawnConformance(command, args, options);
+  assert.ifError(run.error);
+  const log = run.stdout + run.stderr;
+  if (logFile) writeFileSync(logFile, log);
+  assert.equal(run.status, expected, trace === undefined ? log : log + JSON.stringify(trace));
+}
+
+export function checkDemandTrace(checker, file, trace, args, spec, timeout, describe) {
+  writeTrace(file, trace);
+  try {
+    execConformance(checker, [...args, '-trace', file, spec], { timeout });
+  } catch (error) {
+    throw new Error(`Trace failed (${describe()}): ${error.stdout}`, { cause: error });
+  }
+}
+
+export function checkedTraceOutput(file, result, expected, diagnostic) {
+  const log = (result.stdout ?? '') + (result.stderr ?? '');
+  writeFileSync(file, log);
+  assert.ifError(result.error);
+  assert.equal(result.status, expected, diagnostic(log));
+  return log;
 }
 
 export function checkVersion(bin, options) {

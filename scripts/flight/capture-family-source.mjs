@@ -1,5 +1,6 @@
 // LLP 0192 B1 and LLP 0193 B1. The production capture runs in a react-server subprocess.
 import assert from 'node:assert/strict';
+import { checkedTraceOutput, spawnConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -378,14 +379,12 @@ async function checkPressure() {
   }
   function conform(label, trace, rejectedAction) {
     const file = join(reports, label + '.jsonl');
-    writeFileSync(file, trace.map(o => JSON.stringify(o)).join('\n') + '\n');
-    const run = spawnSync(bin, ['conform', '-trace', file, model], {
-      cwd: reports, encoding: 'utf8', timeout: budget(),
+    writeTrace(file, trace);
+    const run = spawnConformance(bin, ['-trace', file, model], {
+      cwd: reports, timeout: budget(),
     });
-    const log = (run.stdout ?? '') + (run.stderr ?? '');
-    writeFileSync(join(reports, label + '.log'), log);
-    assert.ifError(run.error);
-    assert.equal(run.status, rejectedAction ? 20 : 0, label + '\n' + log);
+    const log = checkedTraceOutput(join(reports, label + '.log'), run,
+      rejectedAction ? 20 : 0, log => label + '\n' + log);
     if (rejectedAction) assert.match(log, new RegExp('action ' + rejectedAction + '|^' + rejectedAction + ' ', 'mi'));
   }
   let control, count = 0;
@@ -481,14 +480,12 @@ if (child === 'pressure') {
   writeFileSync(join(out, 'pin.json'), JSON.stringify({ pin, ...hashes }, null, 2) + '\n');
   function conform(label, trace, expected, rejectedAction) {
     const file = resolve(out, label + '.jsonl');
-    writeFileSync(file, trace.map(o => JSON.stringify(o)).join('\n') + '\n');
-    const run = spawnSync(bin, ['conform', '-trace', file, model], {
-      encoding: 'utf8', timeout: budget(3000), cwd: resolve(out),
+    writeTrace(file, trace);
+    const run = spawnConformance(bin, ['-trace', file, model], {
+      timeout: budget(3000), cwd: resolve(out),
     });
-    const log = (run.stdout ?? '') + (run.stderr ?? '');
-    writeFileSync(file.replace(/\.jsonl$/, '.log'), log);
-    assert.ifError(run.error);
-    assert.equal(run.status, expected, file + '\n' + log);
+    const log = checkedTraceOutput(file.replace(/\.jsonl$/, '.log'), run,
+      expected, log => file + '\n' + log);
     if (rejectedAction) assert.match(log, new RegExp('action ' + rejectedAction + '|^' + rejectedAction + ' ', 'mi'));
   }
   let total = 0, control;

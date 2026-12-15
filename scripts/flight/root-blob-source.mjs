@@ -1,7 +1,7 @@
 // LLP 0159 B37. Replay actual production bytes through the public Node client.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { checkConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -19,14 +19,11 @@ const scratch = mkdtempSync(join(tmpdir(), 'flight-root-blob-'));
 const deadline = performance.now() + 10 * 60_000;
 function conform(trace, alternate, expected = 0) {
   const file = join(scratch, 'trace.jsonl');
-  writeFileSync(file, trace.map(event => JSON.stringify(event)).join('\n') + '\n');
-  const args = ['--config.verify-deps-before-run=false', '--offline', 'exec', 'everystate', 'conform',
-    '-hidden', '0', '-stutter', '-trace', file];
+  writeTrace(file, trace);
+  const args = ['-hidden', '0', '-stutter', '-trace', file];
   if (alternate) args.push('-config', 'FlightRootBlobOwed.alt.cfg');
-  const checked = spawnSync('pnpm', [...args, 'FlightRootBlobOwed'],
-    { cwd: modelDir, encoding: 'utf8', timeout: Math.min(15_000, Math.ceil(deadline - performance.now())) });
-  assert.ifError(checked.error);
-  assert.equal(checked.status, expected, checked.stdout + checked.stderr);
+  checkConformance(offlineEverystate, [...args, 'FlightRootBlobOwed'],
+    { cwd: modelDir, timeout: Math.min(15_000, Math.ceil(deadline - performance.now())) }, expected);
 }
 
 async function replay({ emitted, blobs, labels }, items, windows, mode, fragment) {

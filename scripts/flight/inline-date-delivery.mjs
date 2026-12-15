@@ -1,8 +1,8 @@
 // LLP 0166 B8. Feed the production client's actual parser bytes from the
 // pinned production server, without supplying chunks or model values.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { checkConformance, offlineEverystate, writeTrace } from '../check-report.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -83,12 +83,10 @@ const modelDir = fileURLToPath(new URL('../../tree/l4/flight-wire/', import.meta
 const scratch = mkdtempSync(join(tmpdir(), 'flight-inline-date-'));
 function conform(trace, expected = 0) {
   const file = join(scratch, 'trace.jsonl');
-  writeFileSync(file, trace.map(o => JSON.stringify(o)).join('\n') + '\n');
-  const run = spawnSync('pnpm', ['--config.verify-deps-before-run=false', '--offline', 'exec',
-    'everystate', 'conform', '-hidden', '10', '-stutter', '-trace', file,
-    'FlightInlineDateDelivery'], { cwd: modelDir, encoding: 'utf8', timeout: 10_000 });
-  assert.ifError(run.error);
-  assert.equal(run.status, expected, run.stdout + run.stderr + JSON.stringify(trace));
+  writeTrace(file, trace);
+  checkConformance(offlineEverystate,
+    ['-hidden', '10', '-stutter', '-trace', file, 'FlightInlineDateDelivery'],
+    { cwd: modelDir, timeout: 10_000 }, expected, { trace });
 }
 
 async function replay(input, emitted, parts, cuts, fragment, checkTrace) {

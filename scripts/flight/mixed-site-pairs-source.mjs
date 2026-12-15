@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { execConformance, writeTrace } from '../check-report.mjs';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -157,9 +158,8 @@ async function replay(profile, handles, program, word, observers, mode, traceFil
       assert.deepEqual(result, resultFor(handles, program[j], state.keys[j][0] === -1));
       for (const [i, { site }] of observers.entries()) assert.equal(values[i + 1] === result, chunks[site] === chunk);
     }
-    writeFileSync(traceFile, trace.map(obs => JSON.stringify(obs)).join('\n') + '\n');
-    const output = execFileSync(bin, ['conform', '-hidden', '0', '-trace', traceFile, model],
-      { encoding: 'utf8', timeout: 8000 });
+    writeTrace(traceFile, trace);
+    const output = execConformance(bin, ['-hidden', '0', '-trace', traceFile, model], { timeout: 8000 });
     assert.match(output, /Trace conforms/);
   } finally {
     delete globalThis.__rtlaFlightClient;
