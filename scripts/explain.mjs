@@ -130,7 +130,8 @@ function recordedRuns() {
       const { cfg, verdict, status, property, generated, distinct, ruling } = JSON.parse(line);
       const counts = `${generated} generated, ${distinct} distinct`;
       const outcome = `${verdict}${property ? ' ' + property : ''} exit ${status}`;
-      append(evidence, cfg, `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`);
+      const run = `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`;
+      append(evidence, cfg, { run, property });
     }
   }
   return evidence;
@@ -206,8 +207,9 @@ export async function proofLookup() {
       const trace = cfg.endsWith('.trace.cfg');
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
       result.push(`  ${kind}  ${cfg}${controls.split(', ').includes(cfg) ? ' (control)' : ''}`);
-      for (const run of evidence.get(cfg) ?? []) {
-        result.push('    ' + run);
+      for (const { run, property: target } of evidence.get(cfg) ?? []) {
+        const label = target && target !== property ? `Configuration association only for ${property} · ` : '';
+        result.push('    ' + label + run);
         for (const owner of owners) append(related, owner.split('#')[0], `  ${cfg}  ${run}`);
       }
       for (const loc of recipes.get(cfg) ?? []) result.push('    Recipe  ' + loc);
