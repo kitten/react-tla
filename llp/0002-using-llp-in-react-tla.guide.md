@@ -1315,8 +1315,9 @@ contracts so finite checks do not produce false or overstated proofs:
    `claim.premises` lists declared IDs and `claim.notices` includes any
    cross-contract composition notice. Omitting `modelFiles` bypasses the audit
    and can still give `checked at bounds` with `boundary not audited` in
-   `claim.caveats`. The replay helpers check one recorded run, so their
-   claims say `premises not applicable: trace replay` instead.
+   `claim.caveats`. The replay helpers check one recorded run. Their accepted
+   claims report `real trace replay` as evidence and include the caveat
+   `premises not applicable: trace replay`.
 6. **Record commit, React version, profile, bounds and engine with every claim.**
    State a passing result as `checked at bounds`. It gives no unbounded proof.
    Give each property a non-empty `statement` alongside its `name` to record
@@ -1352,7 +1353,8 @@ Profile: <config / profile name>
 Bounds: <domain sizes, step/word limits, generated and distinct states>
 Engine: <everystate 0.4.7 | legacy tla-ts 0.0.10 | TLC version>
 Negative controls: <one planted fault per property + reachability witness(es)>
-Trace replay: <model only | real build trace count, ending in drained>
+Evidence: <model only | model + real trace replay>
+Trace replay (if supplied): <real build trace count, ending in drained>
 Verdict: checked at bounds
 ```
 

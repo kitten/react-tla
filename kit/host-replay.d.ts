@@ -28,7 +28,7 @@ export interface ReplayLibraryTraceOptions {
 }
 
 export interface ReplayLibraryTraceResult {
-  claim: { caveats: string[] };
+  claim: { evidence?: 'real trace replay'; caveats: string[] };
   accepted: boolean;
   reason?: string;
   rows: number;
@@ -71,6 +71,10 @@ export interface ReplayWordTraceOptions {
   workers?: number;
 }
 
+type WordTraceClaim = Omit<ConsumerClaim, 'evidence'> & {
+  evidence: 'model only' | 'real trace replay';
+};
+
 export interface ReplayWordTraceResult {
   accepted: boolean;
   reason?: string;
@@ -83,8 +87,8 @@ export interface ReplayWordTraceResult {
   versionMatch: boolean;
   reactTlaRevision: string | null;
   states: StateCounts | null;
-  verdict: ConsumerVerdictResult | null;
-  claim: ConsumerClaim | null;
+  verdict: (Omit<ConsumerVerdictResult, 'claim'> & { claim: WordTraceClaim }) | null;
+  claim: WordTraceClaim | null;
   rejectedTampered: boolean;
   runs: {
     pristine: CheckModuleResult;

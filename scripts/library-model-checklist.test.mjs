@@ -56,6 +56,8 @@ describe('item 1.3: Check your own library model section in LLP 0002', () => {
     expect(section).toContain('NeverAccepted');
     expect(section).toContain('auditPublicBoundary');
     expect(section).toContain('replayWordTrace');
+    expect(section).toContain('Evidence: <model only | model + real trace replay>');
+    expect(section).toContain('Trace replay (if supplied): <real build trace count, ending in drained>');
     expect(section).toContain('R-161');
     expect(section).not.toContain('../docs/');
     expect(section).not.toMatch(/useUndoHistory|useSubscription/i);

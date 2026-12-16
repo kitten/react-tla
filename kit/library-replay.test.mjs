@@ -156,7 +156,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     const result = replaySelector({ rows, reactVersion });
     expect(result).toMatchObject({
       accepted: true,
-      claim: { caveats: ['premises not applicable: trace replay'] },
+      claim: { evidence: 'real trace replay', caveats: ['premises not applicable: trace replay'] },
       rows: 17,
       lastKind: 'drained',
       drainedCount: 5,
@@ -572,12 +572,15 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
       states: { generated: 4, distinct: 4 },
       rejectedTampered: true,
       claim: {
+        evidence: 'real trace replay',
         verdict: 'checked at bounds',
         kind: 'safety',
         states: { generated: 4, distinct: 4 },
       },
     });
     expect(result.claim.caveats).toContain('premises not applicable: trace replay');
+    expect(result.claim.caveats).not.toContain('model only');
+    expect(result.verdict.claim).toEqual(result.claim);
     expect(result.verdict.claim.caveats).not.toContain('boundary not audited');
     expect(result.verdict.pass).toBe(true);
     expect(result.verdict.verdict).toBe('checked at bounds');
@@ -644,6 +647,7 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
     });
     expect(acceptedTampered.accepted).toBe(false);
     expect(acceptedTampered.verdict.pass).toBe(true);
+    expect(acceptedTampered.claim.evidence).toBe('model only');
     expect(acceptedTampered.rejectedTampered).toBe(false);
     expect(acceptedTampered.reason).toContain('Tampered trace was not rejected');
 

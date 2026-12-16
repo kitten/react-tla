@@ -455,7 +455,7 @@ export function replayLibraryTrace({
     }
     return {
       accepted: true,
-      claim: { caveats: [traceCaveat] },
+      claim: { evidence: 'real trace replay', caveats: [traceCaveat] },
       rows: rows.length,
       lastKind,
       drainedCount,
@@ -695,6 +695,8 @@ export function replayWordTrace({
       return fail(`Tampered trace was not rejected (${acceptProperty} did not hold)`, base);
     }
 
+    verdict.claim.evidence = 'real trace replay';
+    verdict.claim.caveats = verdict.claim.caveats.filter(caveat => caveat !== 'model only');
     return {
       accepted: true,
       rows: rows.length,
