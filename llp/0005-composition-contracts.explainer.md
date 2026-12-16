@@ -27,7 +27,8 @@ composition theorem where the dependence is mutual. The composition refines
 its own contract and satisfies the applicable backwards invariants. Above
 the leaves, compose child contracts.
 
-For a rewrite, map both versions to the observations the caller can make.
+For a rewrite, map both versions to the observations the caller can make
+and name the observation projection ([B6](#b6-name-the-observation-projection-of-a-rewrite-claim)).
 Record the allowed inputs and any fairness premises. Refinement of a shared
 contract establishes that each version stays within its permitted behaviours.
 Equivalence additionally requires agreement on the projected behaviours,
@@ -83,6 +84,30 @@ TLA tree/l0/scheduler/ScheduleBoundary.tla#SyncBlocksStart
 TLA tree/l0/scheduler/ScheduleBoundary.tla#ExpiredDoesNotYield
 TLA tree/l0/scheduler/ScheduleBoundary.tla#EarliestRuns
 TLA tree/l0/scheduler/ScheduleBoundary.tla#ContinuationKeepsExpiration
+
+### B6: name the observation projection of a rewrite claim
+
+Prose-only. Every rewrite comparison or equivalence claim must name its
+observation projection explicitly, alongside the input alphabet, word bound,
+and any fairness premise:
+
+- **Every-frame (frame-by-frame) projection:** compares the full ordered
+  sequence of published frames produced by a word, including every
+  intermediate publication between inputs and before drain (as in
+  [LLP 0010 B5](0010-update-queue.explainer.md#b5-generated-words-check-all-configurations)
+  and [LLP 0002](0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters)).
+- **Drained-value projection:** compares only the settled value published
+  after queued work has drained, erasing intermediate frames that differ in
+  batching, yielding, or preemption order.
+
+Agreement at the drained value does not imply frame-by-frame equivalence or
+refinement across intermediate observations. For example, in the 1,330-word
+comparison against React, Preact matched React at the drained value in
+1,330 of 1,330 words, and frame by frame in 667 of 1,330 words (with 663
+words differing in intermediate frames while converging to the same drained
+value). An unqualified claim that a rewrite matches React is incomplete
+unless it states whether the evidence covers every frame or only the drained
+value, and limits credit to the tested words and configurations.
 
 ## Sources
 
