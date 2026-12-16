@@ -150,8 +150,8 @@ of drain checkpoints come from the fixture.
 
 ### Check a caller outside the workspace
 
-You can check your own observations against the four
-[Plan 16 contracts](../tree/l5/library-contracts/public-contracts.mjs).
+You can check your own observations against four contracts from the
+[public allow-list](../tree/l5/library-contracts/public-contracts.mjs).
 Run this block from the installed source root. It copies the modules to a
 fresh directory and writes a caller and its own configuration there.
 `Replay` is a scratch model. It needs neither a React build nor a trace.
@@ -341,24 +341,35 @@ same pinned write and publication and is rejected by ReplaySelectors.
 
 ## Public contract inventory
 
-Use the [API](../tree/l5/api-coverage/react-api-coverage.md),
+Use the [contract catalogue](0331-contract-catalogue.guide.md), the
+[public allow-list](../tree/l5/library-contracts/public-contracts.mjs), and the
+[API](../tree/l5/api-coverage/react-api-coverage.md),
 [renderer](../tree/l5/api-coverage/renderer-api-coverage.md) and
 [package](../tree/l5/api-coverage/react-package-coverage.md) maps to
-separate composition inputs from public observations. [CacheRouter](0330-library-cache-router.explainer.md)
-and SelectorStore consume only the checked subset.
+separate public library interfaces from composition and renderer contracts.
+Eight contract modules are public library interfaces: `ExternalStoreContract`,
+`SuspenseContract`, `TransitionsContract` and `SuspenseTransitionsContract`
+from Plan 16, plus `UpdateQueueContract`, `StrictModeContract`,
+`RenderCommitContract` and `ReconcilerContract` under Q75. Every other
+contract module, including `HostConfigContract`, is not a library interface.
+[CacheRouter](0330-library-cache-router.explainer.md) and SelectorStore
+consume only the four Plan 16 contracts.
 
 | Interface | Assumptions and exposed observations | LLP reference |
 | --- | --- | --- |
-| ExternalStoreContract | Cached, readable snapshot equivalence tokens in the selected client profile. Read equality, substitution of subscriptions, request decisions on changed notification or refresh, sampled review and retry. | 0019 B1–B5 |
-| ExternalStoresContract | This composition admits nonempty publications of coherent readings of the same store under the mounted, stable-reader profile. Its ordinal is local to observations. | 0043 B5 |
-| SuspenseContract | One boundary with supplied readiness and stable identity. Waiting preserves the view, fallback retains identity, and a content reveal requires readiness. | 0020 B1, B2, B5 |
-| TransitionsContract | Caller supplies started/unfinished request classes and explicit transition scope. Observes pending, deferred and optimistic values and Action ordering, views and failure. It places no deadline on publication. | 0021 B1–B6 |
-| SuspenseTransitionsContract | One stable boundary, caller-supplied class and completion evidence. Retains revealed content for protected work, exposes a complete frame and keeps its identity. | 0044 B5 |
-| UpdateQueueContract | Authored updater semantics and complete calculation/submission evidence (Q31), distinct publication classes where required. Publishes an ordered fold over the admitted requests and exposes its quiescent value. | 0010 |
-| ChildrenContract, ChildReconcileContract, ContextContract, ContextPropagationContract | Child traversal and identity, or provider/read observations subject to the configured tree and caller-supplied inputs. The coverage map distinguishes public observations from the lower-level tree and propagation state. | 0025, 0018, 0045, 0315, 0325 and API map |
-| EffectsContract, RefsContract, EffectsRefsContract, StrictModeContract, ActivityContract, ErrorBoundariesContract | Effect/attachment publication, development replay, hidden or error observations under the topology and phase premises of the paired profiles. Several interfaces include composition-side timing or ownership. | API map entries for effects, refs, StrictMode, Activity, class error boundaries |
-| HydrationContract, FizzStreamContract, FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract | Host/input, transport and consumer observations under their framed-stream, delivery and supported-value premises. | Renderer map, 0076, 0080, 0090–0094 and Flight coverage matrix |
-| Renderer host and event contracts, Fabric contracts | Renderer-owned protocol, host publication and event handoff, rather than assumptions on ordinary hook callers. | Renderer map and package map, including LLPs 0070, 0072, 0073 and the Fabric and DOM events branches |
+| ExternalStoreContract | Public library interface. Cached, readable snapshot equivalence tokens in the selected client profile. Read equality, substitution of subscriptions, request decisions on changed notification or refresh, sampled review and retry. | 0019 B1–B5 |
+| ExternalStoresContract | Not a library interface. This composition admits nonempty publications of coherent readings of the same store under the mounted, stable-reader profile. Its ordinal is local to observations. | 0043 B5 |
+| SuspenseContract | Public library interface. One boundary with supplied readiness and stable identity. Waiting preserves the view, fallback retains identity, and a content reveal requires readiness. | 0020 B1, B2, B5 |
+| TransitionsContract | Public library interface. Caller supplies started/unfinished request classes and explicit transition scope. Observes pending, deferred and optimistic values and Action ordering, views and failure. It places no deadline on publication. | 0021 B1–B6 |
+| SuspenseTransitionsContract | Public library interface. One stable boundary, caller-supplied class and completion evidence. Retains revealed content for protected work, exposes a complete frame and keeps its identity. | 0044 B5 |
+| UpdateQueueContract | Public library interface (Q75). Authored updater semantics and complete calculation/submission evidence (Q31), distinct publication classes where required. Publishes an ordered fold over the admitted requests and exposes its quiescent value. | 0010 |
+| StrictModeContract | Public library interface (Q75). Development double-render and mount effect replay observations and callback ordering for one visible function component. | 0024 |
+| RenderCommitContract | Public library interface (Q75). Ordered snapshot commit windows (`Begin`, `Mutation`, `Layout`, `Passive`, `Paint`) and effect traversal ordering without an exploration budget. | 0040 |
+| ReconcilerContract | Public library interface (Q75). Composed reconciler request, publication, layout, passive and paint transitions over keyed children, context and external store reads. | 0060 |
+| ChildrenContract, ChildReconcileContract, ContextContract, ContextPropagationContract | Not library interfaces. Child traversal and identity, or provider/read observations subject to the configured tree and caller-supplied inputs. The coverage map distinguishes public observations from the lower-level tree and propagation state. | 0025, 0018, 0045, 0315, 0325 and API map |
+| EffectsContract, RefsContract, EffectsRefsContract, ActivityContract, ErrorBoundariesContract | Not library interfaces. Effect/attachment publication, hidden or error observations under the topology and phase premises of the paired profiles. Several interfaces include composition-side timing or ownership. | API map entries for effects, refs, Activity, class error boundaries |
+| HydrationContract, FizzStreamContract, FizzHydrationContract, FlightServerContract, FlightClientContract, FlightWireContract | Not library interfaces. Host/input, transport and consumer observations under their framed-stream, delivery and supported-value premises. | Renderer map, 0076, 0080, 0090–0094 and Flight coverage matrix |
+| Renderer host and event contracts, Fabric contracts (including HostConfigContract) | Not library interfaces. Renderer-owned protocol, host publication and event handoff, rather than assumptions on ordinary hook callers. | Renderer map and package map, including LLPs 0070, 0072, 0073 and the Fabric and DOM events branches |
 
 Neither contract promises a deadline, publication per notification,
 cache key correctness, cancellation of requests, or freshness of an
@@ -366,9 +377,12 @@ old screen between writes and publication. The models expose explicit
 drain and publication actions. The zero-budget callers test availability
 of their library operations without introducing a liveness premise.
 
-The model boundary is checked transitively. Only the named public
-interfaces above used by these patterns, standard TLA+ modules and the
-library's own modules appear in the allowed import graph. A lexical
+The model boundary is checked transitively. Only the eight public library
+interfaces admitted by [public-contracts.mjs](../tree/l5/library-contracts/public-contracts.mjs)
+(`ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`,
+`SuspenseTransitionsContract`, `UpdateQueueContract`, `StrictModeContract`,
+`RenderCommitContract` and `ReconcilerContract`), standard TLA+ modules and
+the library's own modules appear in the allowed import graph. A lexical
 check guards common implementation identifiers in library definitions.
 The import check verifies explicit contract paths as well as names.
 Pinned replays record the public view and library inputs through the
