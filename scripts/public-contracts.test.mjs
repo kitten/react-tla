@@ -476,6 +476,31 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       .toThrow(/Non-public dependency/);
   });
 
+  test('checks Drain and Publish through the same environment alias in local importers', () => {
+    const dir = makeTempDir('rtla-audit-drain-');
+    writeFileSync(join(dir, 'Base.tla'), [
+      '---- MODULE Base ----',
+      'Env == INSTANCE UpdateQueueEnvironment',
+      'Other == INSTANCE UpdateQueueEnvironment',
+      '====',
+    ].join('\n'));
+    const check = step => {
+      writeFileSync(join(dir, 'App.tla'), [
+        '---- MODULE App ----',
+        'EXTENDS Base',
+        'Drain == Env!Drain(3, <<>>)',
+        '\\* Env!Publish({}, 3, <<>>)',
+        `Step == ${step}`,
+        '====',
+      ].join('\n'));
+      return auditPublicBoundary(dir, {
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
+      }).requiredPremises.map(p => p.id);
+    };
+    expect(check('Other!Publish(Other!Classes, 3, <<>>)')).toEqual(['drainedProjectionOnly']);
+    expect(check('Env!Publish(Env!Classes, 3, <<>>)')).toEqual([]);
+  });
+
   test('auditPublicBoundary emits multiContractComposition notice when composing more than one public contract', () => {
     // Single-contract consumers emit no multi-contract notice.
     const single = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueLibrary.tla')]);

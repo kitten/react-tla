@@ -23,7 +23,7 @@ export interface BoundaryResult {
 }
 
 export interface RequiredPremise {
-  id: string;
+  id: 'noRenderAdjustments' | 'noFinishedIdentityNoops' | 'drainedProjectionOnly';
   operator: string;
   modules: string[];
   contracts: string[];

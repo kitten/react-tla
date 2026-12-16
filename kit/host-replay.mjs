@@ -341,6 +341,9 @@ function finalReplayCounts(output) {
   return { generated, distinct };
 }
 
+// A recorded word makes no claim about the scheduler's other choices.
+const traceCaveat = 'premises not applicable: trace replay';
+
 export function replayLibraryTrace({
   model,
   config,
@@ -383,6 +386,7 @@ export function replayLibraryTrace({
 
   const fail = (reason, extra = {}) => ({
     accepted: false,
+    claim: { caveats: [traceCaveat] },
     reason,
     rows: Array.isArray(rows) ? rows.length : 0,
     lastKind: null,
@@ -468,6 +472,7 @@ export function replayLibraryTrace({
     }
     return {
       accepted: true,
+      claim: { caveats: [traceCaveat] },
       rows: rows.length,
       lastKind,
       drainedCount,
@@ -694,6 +699,9 @@ export function replayWordTrace({
       minStates: requiredStates,
       pristineConfig: safetyConfig,
     });
+
+    verdict.claim.caveats = verdict.claim.caveats.map(caveat =>
+      caveat === 'boundary not audited' ? traceCaveat : caveat);
 
     const runs = { pristine, faults: faultRuns, accepted, rejected };
     const base = {

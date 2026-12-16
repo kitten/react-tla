@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { normalizeDeclaredPremises } from '../public/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
 let specsModule;
@@ -283,6 +284,34 @@ function parsePristineConfig(pristineConfig, reasons) {
   return loadSpecs().readConfig(text).properties;
 }
 
+function consumerBoundary(modelFiles, declaredPremises, projection, reasons) {
+  const claim = { premises: [], notices: [], caveats: [], projection: 'not stated' };
+  if (projection === 'every frame' || projection === 'drained') claim.projection = projection;
+  else if (projection !== undefined) reasons.push('projection must be "every frame" or "drained"');
+
+  try {
+    if (modelFiles === undefined) {
+      claim.caveats.push('boundary not audited');
+      claim.premises = [...normalizeDeclaredPremises(declaredPremises)].sort();
+    } else if ((typeof modelFiles === 'string' && modelFiles.trim()) ||
+        (Array.isArray(modelFiles) && modelFiles.length && modelFiles.every(file => typeof file === 'string' && file.trim()))) {
+      const audit = loadPublicContracts().auditPublicBoundary(modelFiles, { declaredPremises });
+      claim.assumptions = audit.assumptions;
+      claim.premises = audit.declaredPremises;
+      claim.notices = audit.notices;
+      for (const { id, reason } of audit.requiredPremises) reasons.push(`${id}: ${reason}`);
+    } else {
+      reasons.push('modelFiles must be a directory path or non-empty array of .tla file paths');
+    }
+  } catch (error) {
+    reasons.push(`public boundary check failed: ${error.message}`);
+  }
+  if (claim.premises.includes('drainedProjectionOnly') && projection !== 'drained') {
+    reasons.push('drainedProjectionOnly requires projection "drained"');
+  }
+  return claim;
+}
+
 export function consumerVerdict({
   pristine,
   properties,
@@ -291,6 +320,8 @@ export function consumerVerdict({
   minStates = 2,
   pristineConfig,
   modelFiles,
+  declaredPremises,
+  projection,
 } = {}) {
   const reasons = [];
   const validMin = Number.isSafeInteger(minStates) && minStates >= 1;
@@ -412,20 +443,7 @@ export function consumerVerdict({
     }
   }
 
-  let boundaryAssumptions;
-  if (modelFiles !== undefined) {
-    const validTarget = (typeof modelFiles === 'string' && modelFiles.trim().length > 0)
-      || (Array.isArray(modelFiles) && modelFiles.length > 0 && modelFiles.every(file => typeof file === 'string' && file.trim().length > 0));
-    if (!validTarget) {
-      reasons.push('modelFiles must be a directory path or non-empty array of .tla file paths');
-    } else {
-      try {
-        boundaryAssumptions = loadPublicContracts().checkPublicBoundary(modelFiles).assumptions;
-      } catch (error) {
-        reasons.push(`public boundary check failed: ${error.message}`);
-      }
-    }
-  }
+  const boundary = consumerBoundary(modelFiles, declaredPremises, projection, reasons);
 
   const checkedNames = new Set(checkedProperties.map(p => p.name));
   const hasTemporal = checkedProperties.some(p => p.kind === 'Temporal property')
@@ -440,7 +458,7 @@ export function consumerVerdict({
     verdict,
     kind: claimKind,
     states: counts,
-    ...(boundaryAssumptions !== undefined ? { assumptions: boundaryAssumptions } : {}),
+    ...boundary,
   };
 
   if (!pass) {

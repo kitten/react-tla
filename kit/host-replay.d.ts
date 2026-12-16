@@ -28,6 +28,7 @@ export interface ReplayLibraryTraceOptions {
 }
 
 export interface ReplayLibraryTraceResult {
+  claim: { caveats: string[] };
   accepted: boolean;
   reason?: string;
   rows: number;

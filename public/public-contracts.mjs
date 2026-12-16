@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { normalizeDeclaredPremises } from './declared-premises.mjs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { filesUnder, moduleImports, moduleIndex, read } from '../scripts/specs.mjs';
@@ -115,30 +116,6 @@ function stripTlaComments(source) {
   return source.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, ' ');
 }
 
-function normalizeDeclaredPremises(declaredPremises) {
-  if (declaredPremises === undefined) return new Set();
-  if (Array.isArray(declaredPremises) || declaredPremises instanceof Set) {
-    const out = new Set();
-    for (const item of declaredPremises) {
-      if (typeof item !== 'string' || !item.trim()) {
-        throw new TypeError('declaredPremises entries must be non-empty strings');
-      }
-      out.add(item.trim());
-    }
-    return out;
-  }
-  if (declaredPremises !== null && typeof declaredPremises === 'object') {
-    const out = new Set();
-    for (const [key, value] of Object.entries(declaredPremises)) {
-      if (value === true || (typeof value === 'string' && value.trim().length > 0)) {
-        out.add(key);
-      }
-    }
-    return out;
-  }
-  throw new TypeError('declaredPremises must be an array, Set, or plain object');
-}
-
 export function auditPublicBoundary(target = library, options = {}) {
   const boundary = checkPublicBoundary(target);
   const declared = normalizeDeclaredPremises(options?.declaredPremises);
@@ -179,20 +156,24 @@ export function auditPublicBoundary(target = library, options = {}) {
   const missingCalculateTargets = new Set();
   const missingAcknowledgeModules = new Set();
   const missingAcknowledgeTargets = new Set();
+  const drainOnlyModules = new Set();
 
   for (const [name, definitions] of localSources) {
     const scope = referencingLocalModules(name);
     for (const [, alias, targetModule] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
       if (!updateQueueTargets.has(targetModule)) continue;
-      const calcPattern = new RegExp(`\\b${alias}!Calculate\\b`);
-      const noopPattern = new RegExp(`\\b${alias}!AcknowledgeNoops\\b`);
-      const callsCalc = [...scope].some(mod => calcPattern.test(localSources.get(mod)));
-      const callsNoop = [...scope].some(mod => noopPattern.test(localSources.get(mod)));
-      if (!callsCalc) {
+      const references = operator => {
+        const pattern = new RegExp(`\\b${alias}!${operator}\\b`);
+        return [...scope].some(mod => pattern.test(localSources.get(mod)));
+      };
+      if (targetModule === 'UpdateQueueEnvironment' && references('Drain') && !references('Publish')) {
+        drainOnlyModules.add(name);
+      }
+      if (!references('Calculate')) {
         missingCalculateModules.add(name);
         missingCalculateTargets.add(targetModule);
       }
-      if (!callsNoop) {
+      if (!references('AcknowledgeNoops')) {
         missingAcknowledgeModules.add(name);
         missingAcknowledgeTargets.add(targetModule);
       }
@@ -220,6 +201,18 @@ export function auditPublicBoundary(target = library, options = {}) {
       rule: 'LLP 0002 Rule 5',
       ref: '0010#b2',
       reason: 'Consumer instantiates UpdateQueueContract or an UpdateQueue environment without calling AcknowledgeNoops; model AcknowledgeNoops or declare noFinishedIdentityNoops.',
+    });
+  }
+
+  if (drainOnlyModules.size > 0 && !declared.has('drainedProjectionOnly')) {
+    requiredPremises.push({
+      id: 'drainedProjectionOnly',
+      operator: 'Publish',
+      modules: [...drainOnlyModules].sort(),
+      contracts: ['UpdateQueueEnvironment'],
+      rule: 'LLP 0002 Rule 3',
+      ref: '0005#b6',
+      reason: 'Consumer references UpdateQueueEnvironment!Drain without Publish. Model publication choices or declare drainedProjectionOnly and use the drained projection.',
     });
   }
 

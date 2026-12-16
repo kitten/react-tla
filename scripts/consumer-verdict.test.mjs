@@ -1,11 +1,13 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
-import { consumerVerdict, mutantVerdict } from './check-report.mjs';
+import { consumerVerdict, mutantVerdict, stageProfile } from './check-report.mjs';
 import { readConfig } from './specs.mjs';
+import { withScratch } from '../kit/host-replay.mjs';
+import { auditPublicBoundary } from '../public/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
@@ -50,6 +52,13 @@ function makeViolation(property, {
   };
 }
 
+const unauditedClaim = {
+  premises: [],
+  notices: [],
+  projection: 'not stated',
+  caveats: ['boundary not audited'],
+};
+
 describe('consumerVerdict', () => {
   test('passes with "checked at bounds" when pristine, property faults and multi-state witnesses all hold', () => {
     const result = consumerVerdict({
@@ -80,6 +89,7 @@ describe('consumerVerdict', () => {
       ],
       reasons: [],
       claim: {
+        ...unauditedClaim,
         verdict: 'checked at bounds',
         kind: 'safety + progress',
         states: { generated: 10, distinct: 5 },
@@ -95,6 +105,7 @@ describe('consumerVerdict', () => {
     expect(mapped.pass).toBe(true);
     expect(mapped.verdict).toBe('checked at bounds');
     expect(mapped.claim).toEqual({
+      ...unauditedClaim,
       verdict: 'checked at bounds',
       kind: 'safety',
       states: { generated: 6, distinct: 3 },
@@ -282,20 +293,27 @@ describe('consumerVerdict', () => {
 
     expect(consumerVerdict({ ...base, pristineConfig: 42 }).pass).toBe(false);
 
-    // modelFiles runs checkPublicBoundary and records assumptions in claim.
-    const withBoundary = consumerVerdict({
+    const library = {
       pristine: makePristine(4),
       properties: [{ name: 'Live', section: 'PROPERTY' }],
       faults: [makeViolation('Live', { kind: 'Temporal property', states: 2, stutter: true })],
       witnesses: [makeViolation('Witness', { states: 2 })],
       modelFiles: [join(repoRoot, 'tree/l0/update-queue/UpdateQueueLibrary.tla')],
-    });
+    };
+    const missing = consumerVerdict(library);
+    expect(missing.verdict).toBe('failed');
+    expect(missing.reasons).toEqual([expect.stringContaining('noFinishedIdentityNoops: Consumer')]);
+    const withBoundary = consumerVerdict({ ...library, declaredPremises: ['noFinishedIdentityNoops'] });
     expect(withBoundary.pass).toBe(true);
     expect(withBoundary.claim).toEqual({
       verdict: 'checked at bounds',
       kind: 'progress',
       states: { generated: 8, distinct: 4 },
       assumptions: ['UpdateQueueContract'],
+      premises: ['noFinishedIdentityNoops'],
+      notices: [],
+      projection: 'not stated',
+      caveats: [],
     });
 
     const badBoundary = consumerVerdict({
@@ -318,6 +336,78 @@ describe('consumerVerdict', () => {
     });
     expect(actionOnly.pass).toBe(true);
     expect(actionOnly.claim.kind).toBe('safety');
+  });
+
+  test('requires the omitted queue transitions and restricts a Drain-only append reducer to drained claims', () => {
+    withScratch('queue-consumer-', dir => {
+      const helpers = {
+        'UpdateQueueContract.tla': readFileSync(join(repoRoot, 'public/contracts/UpdateQueueContract.tla')),
+        'UpdateQueueEnvironment.tla': readFileSync(join(repoRoot, 'public/environments/UpdateQueueEnvironment.tla')),
+      };
+      const source = String.raw`---- MODULE AppendQueue ----
+EXTENDS Naturals, Sequences
+VARIABLES requests, acknowledged, value, calculations
+Reduce(items, call) == Append(items, call.id)
+Env == INSTANCE UpdateQueueEnvironment WITH
+  InitialValue <- <<>>, Apply <- Reduce, DeferredClasses <- {"slow"}
+Submit ==
+  \/ /\ Len(requests) = 0
+     /\ Env!SubmitDeferred([id |-> 1], "slow")
+  \/ /\ Len(requests) = 1
+     /\ Env!SubmitUrgent([id |-> 2])
+PublishStep == Env!Drain(3, <<>>)
+Next == Submit \/ PublishStep
+Spec == Env!Behavior(Next)
+Prefix == value = [i \in DOMAIN value |-> i]
+NeverDrained == value # <<1, 2>>
+====
+`;
+      const config = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT Prefix\n';
+      const run = (sub, model, cfg = config) => {
+        const home = join(dir, sub);
+        const file = stageProfile(home, 'AppendQueue', model, cfg, helpers);
+        return checkModule(file, join(home, 'AppendQueue.cfg'), home);
+      };
+      const options = {
+        pristine: run('pristine', source),
+        pristineConfig: config,
+        properties: ['Prefix'],
+        faults: { Prefix: run('fault', source.replace('Append(items, call.id)', 'Append(items, 0)')) },
+        witnesses: [run('witness', source, config.replace('Prefix', 'NeverDrained'))],
+        modelFiles: [join(dir, 'pristine/AppendQueue.tla')],
+      };
+      const { requiredPremises } = auditPublicBoundary(options.modelFiles);
+      expect(requiredPremises.map(p => p.id)).toEqual([
+        'noRenderAdjustments', 'noFinishedIdentityNoops', 'drainedProjectionOnly',
+      ]);
+      expect(requiredPremises[2]).toMatchObject({
+        operator: 'Publish', modules: ['AppendQueue'], contracts: ['UpdateQueueEnvironment'],
+        rule: 'LLP 0002 Rule 3', ref: '0005#b6',
+      });
+      const missing = consumerVerdict(options);
+      expect(missing.verdict).toBe('failed');
+      expect(missing.reasons).toEqual(requiredPremises.map(p => `${p.id}: ${p.reason}`));
+
+      const declaredPremises = new Set(['noFinishedIdentityNoops', 'drainedProjectionOnly']);
+      const drained = () => consumerVerdict({ ...options, declaredPremises, projection: 'drained' });
+      expect(drained().reasons).toEqual([expect.stringContaining('noRenderAdjustments')]);
+      declaredPremises.add('noRenderAdjustments');
+      for (const projection of [undefined, 'every frame', 'other']) {
+        const result = consumerVerdict({ ...options, declaredPremises, projection });
+        expect(result.verdict).toBe('failed');
+        expect(result.expected).toContain('drainedProjectionOnly requires projection "drained"');
+      }
+      expect(drained()).toMatchObject({
+        pass: true, verdict: 'checked at bounds',
+        claim: { premises: [...declaredPremises].sort(), projection: 'drained' },
+      });
+
+      const allChoices = source.replace('Env!Drain(3, <<>>)',
+        String.raw`\E included \in ((SUBSET Env!Classes) \ {{}}) : Env!Publish(included, 3, <<>>)`);
+      const overtaking = run('all', allChoices);
+      expect(overtaking.status, overtaking.output).toBe(12);
+      expect(overtaking.output).toContain('Invariant Prefix is violated');
+    });
   });
 
   test('grades real checkModule outputs from the pinned checker engine', () => {
@@ -380,6 +470,7 @@ describe('consumerVerdict', () => {
       expect(ok.states.distinct).toBe(3);
       expect(ok.witnesses).toEqual([{ property: 'ReachedTwo', status: 12, states: 3 }]);
       expect(ok.claim).toEqual({
+        ...unauditedClaim,
         verdict: 'checked at bounds',
         kind: 'safety + progress',
         states: { generated: 3, distinct: 3 },

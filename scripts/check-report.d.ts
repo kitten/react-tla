@@ -1,3 +1,4 @@
+import type { AuditPublicBoundaryOptions, BoundaryNotice } from '../public/public-contracts.js';
 import type { ParsedConfig, PropertySection } from './specs.js';
 
 export interface SpawnSyncOptions {
@@ -67,9 +68,13 @@ export interface ConsumerClaim {
   kind: 'safety' | 'progress' | 'safety + progress';
   states: StateCounts;
   assumptions?: string[];
+  premises: string[];
+  notices: BoundaryNotice[];
+  caveats: string[];
+  projection: 'every frame' | 'drained' | 'not stated';
 }
 
-export interface ConsumerVerdictOptions {
+export interface ConsumerVerdictOptions extends AuditPublicBoundaryOptions {
   pristine: CheckerRun;
   properties: readonly ConsumerPropertySpec[];
   faults: readonly (CheckerRun | { run: CheckerRun })[] | Record<string, CheckerRun>;
@@ -77,6 +82,7 @@ export interface ConsumerVerdictOptions {
   minStates?: number;
   pristineConfig?: string | ParsedConfig;
   modelFiles?: string | readonly string[];
+  projection?: 'every frame' | 'drained';
 }
 
 export interface ConsumerVerdictResult {
