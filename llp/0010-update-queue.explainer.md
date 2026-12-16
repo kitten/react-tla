@@ -216,6 +216,73 @@ value.
 TLA tree/l0/update-queue/UpdateQueueRefinement.tla#RefinesPublicContract
 TLA tree/l0/update-queue/UpdateQueueLibrary.tla#CompleteCalculationsRequired
 
+<a id="b7"></a>
+### B7: Standard React scheduling environment for UpdateQueueContract
+
+`UpdateQueueEnvironment.tla` packages a reusable React scheduling
+environment over `UpdateQueueContract` so library models do not have to
+hand-roll React's urgent and deferred request classes. Urgent requests
+share the single `Sync` class (Q28); deferred requests use a non-empty
+caller-supplied set `DeferredClasses` disjoint from `Sync` (R-008).
+`Publish` requires a non-empty subset of `Classes = {Sync} \cup DeferredClasses`,
+allowing sync-only publications to overtake unacknowledged deferred work,
+and `Drain` publishes all classes. `Quiescent` holds when every submitted
+request is acknowledged. The module uses only `UpdateQueueContract`'s
+admitted public relations and passes `checkPublicBoundary`.
+
+`UpdateQueueEnvironmentCheck.tla` checks that urgent requests share
+`Sync`, deferred requests stay within `DeferredClasses`, and quiescent
+values fold every request in submission order. Checked profiles:
+
+- `UpdateQueueEnvironmentCheck.cfg` (`MaxCalls = 3`,
+  `DeferredClasses = {"deferred-1"}`): 335 generated states, 79 distinct
+  states.
+- `UpdateQueueEnvironmentCheck.alt.cfg` (`MaxCalls = 3`,
+  `DeferredClasses = {"deferred-1", "deferred-2"}`): 2,284 generated
+  states, 276 distinct states.
+
+As a negative control, a consumer invariant asserting that once a request
+is published first it remains first (`SyncFirstStaysFirst`) passes under
+a sync-only wrapper of `UpdateQueueContract` but fails with a multi-state
+counterexample under `UpdateQueueEnvironment` (when a deferred request is
+overtaken by a later urgent `Sync` publication and then replayed ahead of
+it on drain). Consumer checks pair pristine, property-fault, and
+multi-state witness runs through `consumerVerdict`.
+
+TLA tree/l0/update-queue/UpdateQueueEnvironmentCheck.tla#UrgentSharesSync
+TLA tree/l0/update-queue/UpdateQueueEnvironmentCheck.tla#QuiescentMatchesSubmissionOrder
+
+<a id="b8"></a>
+### B8: Apply independence on the update-queue algorithm
+
+`UpdateQueueApplyIndependence.tla` checks that React's update-queue
+algorithm (enqueue, skip-and-rebase, `"none"` lane cloning, `baseState`
+capture, eager caching with the queued-work guard, identity no-op
+retirement, discard, and commit; without render-phase adjustments,
+`calculations = {}`) refines `UpdateQueueContract` for arbitrary
+`InitialValue` and `Apply(_, _)` rather than only for the append-only ID
+list used in `UpdateQueue.tla`, and without a lockstep of two contract
+instances.
+
+Two non-commutative, non-injective reducers are checked exhaustively:
+
+- `UpdateQueueApplyIndependence.cfg` (`InitialValue = 0`,
+  `Apply <- ApplyMod5`, `MaxCalls = 3`,
+  `Classes = {"sync", "deferred-1"}`): 278,797 generated states, 90,979
+  distinct states.
+- `UpdateQueueApplyIndependence.alt.cfg` (`InitialValue <- InitialPair`,
+  `Apply <- ApplyPairMod3`, `MaxCalls = 2`,
+  `Classes = {"sync", "deferred-1", "deferred-2"}`): 147,032 generated
+  states, 28,848 distinct states.
+
+In both profiles every committed screen equals `Public!Result` over the
+published requests, every quiescent screen equals `Public!Result` over
+the submission history, and every step refines `UpdateQueueContract`
+parameterized by the same `InitialValue` and `Apply`.
+
+TLA tree/l0/update-queue/UpdateQueueApplyIndependence.tla#ScreenMatchesApplyFold
+TLA tree/l0/update-queue/UpdateQueueApplyIndependence.tla#RefinesContractWithApply
+
 ## Sources
 
 - B1, COMMENTED. `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:45@f732f2ad70f3`,
