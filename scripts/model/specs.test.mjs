@@ -319,6 +319,13 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
       filter: src => !/(?:^|\/)(?:node_modules|generated)(?:\/|$)/.test(src),
     });
   }
+  // Seed workspace-style node_modules and generated dirs inside harness/ and kit/ so pnpm pack must exclude them.
+  mkdirSync(join(staged, 'harness/node_modules/.bin'), { recursive: true });
+  writeFileSync(join(staged, 'harness/node_modules/.bin/dummy'), '#!/bin/sh\n');
+  mkdirSync(join(staged, 'harness/trace/generated'), { recursive: true });
+  writeFileSync(join(staged, 'harness/trace/generated/TraceTypes.tla'), '---- MODULE TraceTypes ----\n====\n');
+  mkdirSync(join(staged, 'kit/node_modules/.bin'), { recursive: true });
+  writeFileSync(join(staged, 'kit/node_modules/.bin/dummy'), '#!/bin/sh\n');
   const stagedManifestPath = join(staged, 'package.json');
   const stagedManifest = JSON.parse(read(stagedManifestPath));
   expect(stagedManifest).not.toHaveProperty('version');
@@ -338,6 +345,8 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   expect(tarEntries.some(f => f.startsWith('package/docs/'))).toBe(false);
   expect(tarEntries.some(f => f.startsWith('package/conformance/reports/'))).toBe(false);
   expect(tarEntries.some(f => f.includes('react-bug-'))).toBe(false);
+  expect(tarEntries.some(f => /(?:^|\/)node_modules(?:\/|$)/.test(f))).toBe(false);
+  expect(tarEntries.some(f => /(?:^|\/)generated(?:\/|$)/.test(f))).toBe(false);
   expect(tarEntries).toContain('package/skills/react-tla/SKILL.md');
   expect(tarEntries).toContain('package/public/api.d.ts');
 
