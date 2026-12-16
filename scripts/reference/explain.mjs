@@ -568,7 +568,7 @@ function propertySafetyOrProgress(relTla, property, profileList, cfgCache, tlaCa
   return 'safety';
 }
 
-function inlineSourceTag(relTla, property, sourcesByTla) {
+function inlineSourceTag(relTla, property, sourcesByTla, catByModule) {
   const candidates = [...(sourcesByTla.get(relTla) ?? [])];
   const tlaFull = join(root, relTla);
   if (!candidates.includes(tlaFull) && existsSync(tlaFull)) candidates.push(tlaFull);
@@ -583,7 +583,38 @@ function inlineSourceTag(relTla, property, sourcesByTla) {
     }
     if (tags.length) break;
   }
-  return tags.length ? tags.join(', ') : 'untagged';
+  if (tags.length) return tags.join(', ');
+  const catEntry = catByModule?.get(basename(relTla, '.tla'));
+  if (catEntry && catEntry.path === relTla && catEntry.sourceTag) {
+    return `${catEntry.sourceTag} (contract catalogue)`;
+  }
+  return 'untagged';
+}
+
+function hardcodedSourceBounds(relTla, sourcesByTla, tlaCache, cache) {
+  if (cache.has(relTla)) return cache.get(relTla);
+  const bounds = [];
+  const seenNames = new Set();
+  const { clean } = readTla(relTla, tlaCache);
+  if (clean) {
+    for (const [, name, value] of clean.matchAll(/^[ \t]*([A-Z]\w*(?:Limit|Bound)|Max[A-Z]\w*|StandaloneMax[A-Z]\w*|Limit)[ \t]*==[ \t]*\n?[ \t]*(\d+)[ \t]*$/gm)) {
+      if (seenNames.has(name)) continue;
+      seenNames.add(name);
+      bounds.push(`${name} == ${value} (${relTla})`);
+    }
+  }
+  for (const source of sourcesByTla.get(relTla) ?? []) {
+    if (!source.endsWith('.ts') || !existsSync(source)) continue;
+    const relSource = local(source);
+    const ts = read(source).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
+    for (const [, name, value] of ts.matchAll(/^[ \t]*(?:export[ \t]+)?(?:type|const)[ \t]+([A-Z]\w*(?:Limit|Bound)|Max[A-Z]\w*|StandaloneMax[A-Z]\w*|Limit)[ \t]*=[ \t]*(\d+)[ \t]*;/gm)) {
+      if (seenNames.has(name)) continue;
+      seenNames.add(name);
+      bounds.push(`${name} = ${value} (${relSource})`);
+    }
+  }
+  cache.set(relTla, bounds);
+  return bounds;
 }
 
 function formatPremise(ref, docs) {
@@ -770,6 +801,7 @@ export async function proofLookup(options = {}) {
   }
   const cfgCache = new Map();
   const tlaCache = new Map();
+  const sourceBoundsCache = new Map();
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
   const evidence = recordedRuns();
@@ -787,7 +819,7 @@ export async function proofLookup(options = {}) {
     if (ruling.startsWith('R-')) append(byRuling, ruling, `${id}  ${table}:${i + 1}`);
     const authority = (ruling.startsWith('R-') ? local(rulings.get(ruling).file) : decisions) + '#' + ruling.toLowerCase();
     const safetyOrProgress = propertySafetyOrProgress(module, property, profileList, cfgCache, tlaCache);
-    const sourceTag = inlineSourceTag(module, property, sourcesByTla);
+    const sourceTag = inlineSourceTag(module, property, sourcesByTla, catByModule);
     const premiseLinks = premisesForModule(module, catByModule, tlaByName, docs, tlaCache);
     const result = [
       `${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`,
@@ -803,7 +835,12 @@ export async function proofLookup(options = {}) {
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
       result.push(`  ${kind}  ${cfg}${controls.split(', ').includes(cfg) ? ' (control)' : ''}`);
       const { constants } = readCfgMeta(cfg, cfgCache);
-      if (constants.length) result.push(`    Bounds  ${constants.join('; ')}`);
+      if (constants.length) {
+        result.push(`    Bounds  ${constants.join('; ')}`);
+      } else if (!trace) {
+        const sourceBounds = hardcodedSourceBounds(module, sourcesByTla, tlaCache, sourceBoundsCache);
+        if (sourceBounds.length) result.push(`    Bounds  ${sourceBounds.join('; ')}`);
+      }
       for (const { run, property: target } of evidence.get(cfg) ?? []) {
         const label = paired && target && target !== property ? `Configuration association only for ${property} · ` : '';
         result.push('    ' + label + run);

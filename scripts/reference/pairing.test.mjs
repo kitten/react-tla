@@ -358,14 +358,25 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
   expect(lookup('tree/l2/reconciler/RootEnvironmentCheck.tla#CoherentAndRetiredNeverReused').join('\n'))
     .toContain('Premises  llp/0060-reconciler.explainer.md#boundary-contract');
 
-  // Progress properties report "progress · checked at bounds"
+  // Progress properties report "progress · checked at bounds" and catalogued contract properties fall back to contract-catalogue sourceTag
   const drains = lookup('ScheduleReductionContract#FixtureDrains').join('\n');
   expect(drains).toContain('Kind  progress · checked at bounds');
-  expect(drains).toContain('Source tag  untagged');
+  expect(drains).toContain('Source tag  DERIVED (contract catalogue)');
   expect(drains).toContain('Bounds  MaxSites = 4; FanInBudget = 1; Fault = "none"');
   expect(drains).toContain('Premises  llp/0105-schedule-reduction.explainer.md#boundary-contract, llp/0105-schedule-reduction.explainer.md#model');
   expect(lookup('Reconciler#Starvation').join('\n')).toContain('Kind  progress · checked at bounds');
   expect(lookup('LanesSchedulerWorkLoop#Starve').join('\n')).toContain('Kind  progress · checked at bounds');
+
+  // C-3: Contract-catalogue provenance fallback and hardcoded source bounds when .cfg has no CONSTANT line
+  expect(lookup('StrictModeContract#PublicRender').join('\n')).toContain('Source tag  TESTED (contract catalogue)');
+  expect(lookup('StrictMode').join('\n')).toContain('Source tag  TESTED (contract catalogue)');
+  expect(lookup('ExternalStoreContract#PublicRead').join('\n')).toContain('Source tag  DOCUMENTED (contract catalogue)');
+  expect(lookup('UpdateQueue#screenMatchesReference').join('\n'))
+    .toContain('Bounds  ModelCallLimit = 4 (tree/l0/update-queue/updateQueue.ts)');
+  expect(lookup('useReducer').join('\n'))
+    .toContain('Bounds  ModelCallLimit = 4 (tree/l0/update-queue/updateQueue.ts)');
+  expect(lookup('RootSchedule#OnePendingMicrotask').join('\n'))
+    .toContain('Bounds  Limit == 6 (tree/l0/root-schedule/RootSchedule.tla)');
 
   // Contract operator with configured profiles includes its bounds, tag, and premises
   const req = lookup('ExternalStoreContract#Request').join('\n');
