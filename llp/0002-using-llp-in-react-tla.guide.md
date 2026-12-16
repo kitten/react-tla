@@ -204,10 +204,13 @@ pnpm install
 Keep the archive and consumer lockfile with that commit ID. Repeat the
 install with `pnpm install --frozen-lockfile`. Add `--offline` when the
 packages and metadata are cached. Try upgrades in a fresh directory.
-The imports here are paths in that pinned tree. The package has no root
-entry point; it exposes the `react-tla` command-line binary. Use the [source workspace](../README.md#pin-the-proofs)
-for the full suite and models that depend on symlinks, which can be
-missing from the installed archive.
+Under [Q90](0003-sources-and-rulings.explainer.md#q90), the package exposes a
+root entry point (`react-tla`), focused subpath exports with TypeScript
+declarations, `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`,
+`react-tla/SKILL.md`, and the `react-tla` command-line binary. Use a
+[source workspace](../README.md#pin-the-proofs) for suites that require a
+built React checkout (`--source main`, `--strict`, `libraries`, `gate`,
+`self-test`, `leaf-mutants`, `api-coverage`).
 
 From the consumer directory, run the [selector profile](0329-library-selector-store.explainer.md#verification-and-completion)
 with one worker. Start with `TLA_CHECKER` and `REACT_TLA_ENGINE` unset.
@@ -1482,18 +1485,22 @@ Recheck them on each upgrade, including both engines where available.
 | [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
 | [kit/reporting/report.mjs](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
 
-The private ESM package has no root import; it exposes the `react-tla`
-binary (`bin/react-tla.mjs`) and the language-neutral NDJSON adapter
-protocol schema (`react-tla/adapter-protocol.schema.json`). Its `exports` map
-exposes the subpaths above along with `react-tla/contracts/*.tla` and
-`react-tla/tree/*`, and its `files` allow-list scopes packed archives
-to the consumer surface without committed reports or `llp/` (once a
-package version is assigned; `git archive` includes the full revision).
-`evaluateAllowList` works from a `files`-filtered archive with a
-caller-supplied allow-list and citation set; `evaluateGate` reads
-rulings and decisions from `llp/`, so run `evaluateGate` from the source
-tree or a `git archive` install. Other helpers, engine installation paths and
-generated files remain internal. The
+The private ESM package exposes a unified root entry point (`react-tla`,
+[public/api.mjs](../public/api.mjs)), the `react-tla` binary
+([bin/react-tla.mjs](../bin/react-tla.mjs)), the language-neutral NDJSON
+adapter protocol schema (`react-tla/adapter-protocol.schema.json`) and helpers
+(`react-tla/adapter-protocol`), the contract catalogue
+(`react-tla/contract-catalogue.json`), the public boundary checker
+(`react-tla/public-contracts`), programmatic proof lookup
+(`react-tla/explain`), and the shipped agent skill (`react-tla/SKILL.md`).
+Under [Q90](0003-sources-and-rulings.explainer.md#q90), its `exports` map
+exposes the semantic subpaths above with TypeScript `.d.ts` declarations along
+with `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`, and
+`react-tla/tree/*`. Its `files` allow-list ships `bin/`, `skills/`, `public/`,
+`llp/`, citation indexes, bound evidence, and runtime helpers without
+committed reports, unfiled bug drafts, or `docs/`. `evaluateGate` and
+`react-tla explain` both run from a `files`-filtered tarball install. Other
+helpers, engine installation paths and generated files remain internal. The
 [contract boundary](../public/public-contracts.mjs)
 limits which TLA operators a library can assume.
 
@@ -1561,15 +1568,13 @@ JS
 )
 ```
 
-At this revision expect 3 relative TLA aliases (those still read directly
-by `scripts/reference/pairing.test.mjs` and `scripts/flight/values/wire.mjs`
-without `-DTLA-Library`; at commit `4c37739a` the archive held 2,041
-regular files including the manifests, lockfile, checker inputs and
-recorded evidence, and 38 relative TLA aliases). pnpm 12.14.0 omits
-relative symlinks in the isolated install. The check compares file
-contents and link targets, excluding the package manager's
-`node_modules` directory. Run the selector example to check actual
-tool execution. A file match alone cannot establish platform support.
+At the current revision there are zero relative TLA symlinks in `tree/`
+(earlier revisions carried relative aliases; at commit `4c37739a` the archive
+held 2,041 regular files and 38 relative TLA aliases, which pnpm 12 omits in
+isolated installs). The check compares file contents and link targets,
+excluding the package manager's `node_modules` directory. Run the selector
+example to check actual tool execution. A file match alone cannot establish
+platform support.
 
 Use the [installed source tree](../README.md#pin-the-proofs) for examples
 with relative JavaScript imports, including offline grading, and for

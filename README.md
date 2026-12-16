@@ -1,157 +1,155 @@
 # react-tla
 
-Explore React behaviour through TLA+ models and numbered explainers (LLPs).
-For a library example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md)
-from a published selection to the check that catches a stale read.
-The [LLP index](#llp-index) also covers the reconciler, renderers and Flight.
+Bounded TLA+ models, public consumer contracts, and a conformance harness for
+React behaviour. For an agent quickstart, read
+[skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
+For the 8 public contracts and 5 standard consumer environments, see the
+[contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
+example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
 `react-tla` is an independent third-party model of React behaviour. Under
 [LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)
 and [Q23](llp/0003-sources-and-rulings.explainer.md#q23), `COMMENTED`,
 `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
-discrepancies should be minimized and triaged by hand rather than
-auto-filed upstream.
+minimize and triage discrepancies by hand rather than auto-filing upstream.
 
 ## Pin the proofs
 
-Record the full react-tla commit in your project alongside the proof keys
-you use. The [React pin](react.sha) in that revision identifies the React
-source under test. These two revisions can change independently.
+Record the full `react-tla` commit alongside the proof keys you rely on. The
+[React pin](react.sha) in that revision identifies the pinned React source;
+both revisions move independently. Use Node 22+ and the `pnpm` version in
+[package.json](package.json) with the default isolated linker.
 
-From a local react-tla clone containing the chosen commit, extract a clean
-workspace without switching branches. This example uses a verified revision.
-Replace it with another full commit ID to try an upgrade in a fresh directory.
+### Install as a package dependency
+
+Pack a local copy (assigning a local version in a staged copy because the
+repository manifest omits `version`) or archive a verified commit, then install
+it with `pnpm`:
 
 ```sh
-revision=31d8536e309b9a1a2950e0952e43fa69ae33d56c
+pnpm add file:./react-tla.tgz
+pnpm exec react-tla --help
+```
+
+From an installed package, `react-tla explain`, `react-tla check`, release
+adapter `react-tla conformance`, and all JavaScript/TypeScript and TLA+ exports
+work without building React from source.
+
+### Extract a clean source workspace
+
+From a local clone, extract any verified commit without switching branches:
+
+```sh
+revision=$(git rev-parse --verify HEAD)
 proofs=$(mktemp -d)
 git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
 tar -xf "$proofs/source.tar" -C "$proofs"
 cd "$proofs/react-tla"
-```
-
-Run the remaining commands from the extracted root or a clean checkout
-of that revision. Use Node 22 or newer and the pnpm version in
-[package.json](package.json) with the default isolated linker.
-
-```sh
 pnpm install --frozen-lockfile
 pnpm check --help
 pnpm flight --list
 ```
 
-With the packages already cached for this workspace, you can install
-offline with `pnpm install --frozen-lockfile --offline`.
+With packages already cached for the workspace, add `--offline` to
+`pnpm install --frozen-lockfile`.
 
 ## Find a proof
 
-After install, `pnpm check explain` takes one exact, case-sensitive key with no flags.
-It reads local records without building React or running checks.
+`react-tla explain` (or `pnpm check explain` in a workspace) takes one exact,
+case-sensitive key with no lookup flags. It reads local records without
+building React or running model checks.
 
 ```sh
-pnpm check explain '0329#b1'
-pnpm check explain 'SelectorStore#FreshSelection'
-pnpm check explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
-pnpm check explain pin-refresh
-pnpm check explain useState
-pnpm check explain R-001
-pnpm check explain Q28
-pnpm check explain 'UpdateQueueContract#Publish'
+pnpm exec react-tla explain useState
+pnpm exec react-tla explain 'UpdateQueueContract#Publish'
+pnpm exec react-tla explain '0329#b1'
+pnpm exec react-tla explain 'SelectorStore#FreshSelection'
+pnpm exec react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
+pnpm exec react-tla explain R-001
+pnpm exec react-tla explain Q90
+pnpm exec react-tla explain pin-refresh
 ```
 
-The first three lookups reach the same [behaviour](llp/0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
-by LLP anchor, module and property, or repository-relative TLA path and
-property. Paths can include aliases. The fourth uses a Flight case ID.
-Flight results locate recipe mentions, including historical scripts,
-without inferring a property binding from a case name. The remaining four
-look up an API name (printing all mapped rules for that API), a ruling ID,
-a decision ID, or a listed contract operator (`Module#Operator`). A key that
-matches more than one kind is rejected.
+Accepted key kinds: React API name (prints scope, rulings, public contract and
+standard environment exports, and mapped rules), contract operator
+(`Module#Operator`, with signature and non-guarantees), LLP rule (`NNNN#bN`),
+model property (`Module#Property` or repo-relative path), ruling ID (`R-NNN`),
+decision ID (`QNN`), and Flight case ID. A key matching more than one kind is
+rejected.
+
+## Package exports
+
+Under [Q90](llp/0003-sources-and-rulings.explainer.md#q90), all JavaScript
+exports ship TypeScript `.d.ts` declarations:
+
+- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `replayLibraryTrace`, `replayWordTrace`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`).
+- Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
+- Data and skill assets: `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
+- Eight Q75 public contracts: `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler}.tla`.
+- Five standard consumer environments: `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root}.tla`.
 
 ### Run the selector check without building React
 
-Choose the [alternate profile](tree/l5/library-contracts/SelectorStore.alt.cfg)
-from the lookup. Its [recorded run](llp/0329-library-selector-store.explainer.md#verification-and-completion)
-covers 24 distinct states with up to three write or publication steps.
+Run the [alternate selector profile](tree/l5/library-contracts/SelectorStore.alt.cfg)
+(24 distinct states, up to three write or publication steps):
 
 ```sh
-pnpm check --only l5/library-contracts/SelectorStore.alt.cfg
+pnpm exec react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
 ```
 
-Look for both lines, in either order.
+Expect both lines (in either order), confirming the model passes and the
+planted fault is caught, followed by `PARTIAL CHECK`:
 
 ```text
 PASS SelectorStore.alt
 PASS selector read may return a cached unequal value caught by FreshSelection (SelectorStore.alt)
 ```
 
-The second line above confirms that the check caught the planted fault.
-The final `PARTIAL CHECK` lists the work left out by the selector.
-Before applying the result to your own store, read the
-[boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract).
-For a different library pattern, see [routing through a Suspense cache](llp/0330-library-cache-router.explainer.md).
+Before verifying your own library, read the
+[eleven consumer verification rules](llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model)
+(grade through `checkModule` and `consumerVerdict` with planted faults and a
+multi-state witness, check `auditPublicBoundary` for omitted `Calculate` /
+`AcknowledgeNoops` transitions and cross-contract notices, and record claims as
+`checked at bounds`). See also
+[selector store boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract),
+[cache router](llp/0330-library-cache-router.explainer.md),
+[caller mutant isolation](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant),
+and [bounded rewrite checking](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite).
 
-To try your own model, [check a caller outside the workspace](llp/0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace).
-Run the block in that section from the installed root.
+## Run conformance
 
-To [reuse a model with your own bounds or extract a schedule fixture](llp/0002-using-llp-in-react-tla.guide.md#reuse-pinned-inputs),
-run the examples from the same installed root.
+Without building React from source, run release adapter areas or your own
+Protocol 1 NDJSON adapter (`react-tla/adapter-protocol.schema.json`):
 
-To run the checker or kit helpers inside another project,
-[install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive).
-Before using the installed copy, [verify its files and imports](llp/0002-using-llp-in-react-tla.guide.md#verify-the-installed-archive).
-Use the extracted source for workspace commands. Public contracts and standard
-consumer environments live under `public/contracts/` and `public/environments/`.
-Then [isolate a fault in your own caller](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant)
-and check that the other properties still hold.
-[Check a bounded rewrite](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite)
-to see whether a one-bit cache preserves a listener's observable choices
-in both directions. Test the result and eventual completion separately.
+```sh
+pnpm exec react-tla conformance --source release --mode production --host mutation --leaf strict-mode
+pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
+pnpm exec react-tla conformance --adapter ./my-adapter.mjs --adapter-version 19.3.1 --leaf update-queue --report ./report.json
+```
 
-### Replay against React
+Pass `--projection drained` with `--adapter` to grade `update-queue` checks by
+final drained value (for alternate runtimes without React's intermediate
+concurrent frames). A different React version is never treated as a match
+unless explicitly declared with `--adapter-version` ([Q84](llp/0003-sources-and-rulings.explainer.md#q84)).
+See [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session),
+[Try a local adapter](llp/0002-using-llp-in-react-tla.guide.md#try-a-local-adapter),
+[Test a patched npm react-reconciler](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter),
+and [Recheck library observations offline](llp/0002-using-llp-in-react-tla.guide.md#recheck-library-observations-offline).
 
-[Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session)
-to inspect an empty root on the release build and see how the kit pairs
-step replies with separately captured observations.
-[Try a local adapter](llp/0002-using-llp-in-react-tla.guide.md#try-a-local-adapter)
-to run the same checks from a separate process and compare requested
-checks with declared and observed coverage.
-[Recheck library observations offline](llp/0002-using-llp-in-react-tla.guide.md#recheck-library-observations-offline)
-to grade saved selector and router runs without restarting React. The
-example checks a legal prefix and the complete workload separately.
-
-The [pinned build](llp/0001-project-setup.guide.md#build-react) needs Git,
-Corepack and Java. It fetches React if the commit is missing.
-Run `pnpm build react` before
-`pnpm check libraries` to include the library replays against stamped
-React artifacts. See the [verification sequence](llp/0001-project-setup.guide.md#verify)
-for `pnpm test` and the full strict gate, `pnpm check gate`.
-
-Use that prepared checkout even for a full `pnpm check conformance --source release`
-run. The [noop host](llp/0071-noop-host.explainer.md#verification-and-completion)
-uses the private renderer from the pinned React checkout and its parser
-dependencies. Strict generated queue comparisons also run the pinned build.
-The release adapter examples above can run from the installed source archive.
-
-A successful gate can include allowed `FAIL` rows. Inspect `checks` in
-the JSON output and [follow the evidence](#proof-evidence)
-to the cited ruling or decision.
-[Grade saved conformance reports](llp/0002-using-llp-in-react-tla.guide.md#grade-saved-conformance-reports)
-against the checks you requested and the project's cited allowances.
-[Compare two queue adapters](llp/0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters)
-on the same release workloads. Keep both grades and replay the first
-difference with the recorded inputs.
-
-Use a Git checkout for `pnpm check conformance --per-change` and for
-historical replays. The extracted files have no Git history. Use the
-checkout, React pin and command recorded in the owning LLP for each run.
+Full `--source main`, `--strict`, `noop`, DOM/Fizz harness leaves,
+`pnpm check libraries`, and `pnpm check gate` require a source checkout with
+`pnpm build react` (Git, Corepack, and Java; see
+[Project setup](llp/0001-project-setup.guide.md#build-react)). A passing gate
+can include allowed `FAIL` rows; inspect `checks` and follow each cited ruling
+or decision ([LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)).
 
 ## Contribute locally
 
-Start with [one claim and its negative control](llp/0001-project-setup.guide.md#check-a-local-change).
-The setup guide also covers [verification costs](llp/0001-project-setup.guide.md#plan-a-serial-run),
-[disagreement records and local drafts](llp/0001-project-setup.guide.md#follow-a-disagreement)
-and [source attribution](llp/0001-project-setup.guide.md#trace-the-material).
+Start with [Check a local change](llp/0001-project-setup.guide.md#check-a-local-change).
+[Project setup](llp/0001-project-setup.guide.md) also covers
+[verification costs](llp/0001-project-setup.guide.md#plan-a-serial-run),
+[disagreement records](llp/0001-project-setup.guide.md#follow-a-disagreement),
+and [provenance](llp/0001-project-setup.guide.md#trace-the-material).
 
 ## LLP index
 
