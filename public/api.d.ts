@@ -89,3 +89,16 @@ export type {
   RunReportOptions,
   RunReportResult,
 } from '../kit/reporting/report.js';
+
+export interface QueueWitness {
+  sequence: readonly string[];
+  position: number | null;
+}
+
+export function positionsFor(sequence: readonly string[]): IterableIterator<QueueWitness>;
+export function replay(
+  variant: import('../kit/reporting/allowed.js').Variant,
+  inputs: Iterable<QueueWitness>,
+  width?: number,
+  options?: URL | { adapter?: URL; expectedVersion?: string },
+): AsyncGenerator<QueueWitness & { events: import('../kit/replay/run.js').TraceEvent[] }>;

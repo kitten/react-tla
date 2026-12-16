@@ -115,6 +115,7 @@ function adapterTarget(options) {
 
 export async function* replay(variant, inputs, width = 4, options) {
   const { adapter, expectedVersion } = adapterTarget(options);
+  if (!Number.isSafeInteger(width) || width < 1) throw new RangeError('width must be a positive integer');
   const all = Array.isArray(inputs) ? inputs : [...inputs];
   const groups = [...replayBatches(all)];
   const done = new Array(groups.length);

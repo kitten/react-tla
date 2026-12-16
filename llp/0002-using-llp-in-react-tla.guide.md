@@ -1024,6 +1024,47 @@ This compares a finite set of observations. It gives no credit for
 unrun schedules, progress or general equivalence. The full gate still
 checks the generated words and their individual counterexamples.
 
+### Replay an allowed witness
+
+From the [archive consumer](#use-the-checker-from-a-local-archive), list
+every witness of [R-158](0010-update-queue.explainer.md#r-158) in
+[allowed.json](../conformance/allowed.json). JSON serialization preserves
+the complete sequences and counter positions in all four scopes.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import allowed from 'react-tla/allowed.json' with { type: 'json' }
+console.log(JSON.stringify(allowed.find(row => row.id === 'R-158').scope, null, 2))
+JS
+```
+
+Replay one production mutation case on release without a React build.
+Choose the complete word **and** its position. For new words,
+`positionsFor(sequence)` from `react-tla` enumerates positions.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import { replay } from 'react-tla'
+import allowed from 'react-tla/allowed.json' with { type: 'json' }
+
+const { scope } = allowed.find(row => row.id === 'R-158')
+const { witnesses, ...variant } = scope.find(s => s.mode === 'production' && s.hostMode === 'mutation')
+const word = 'adjust-unless/deferred-identity/yield/value'
+const input = witnesses.find(w => w.position === 0 && w.sequence.join('/') === word)
+if (!input) throw new Error('Missing witness')
+for await (const { events } of replay(variant, [input])) {
+  const frames = events.filter(e => e.event === 'host:queue-publication').map(e => e.value)
+  console.log(variant.source, JSON.stringify(frames))
+}
+JS
+```
+
+Release 19.3.1 prints `release ["","1","41","41"]`. For the main half,
+run `pnpm build react` in the pinned source checkout and repeat the second
+block there with `variant.source = 'main'` before the loop. Expect
+`main ["","1","41"]`. Keep the repeated final frame for the **every frame**
+comparison. A **drained** comparison sees `"41"` on both builds.
+
 ### Test a patched npm `react-reconciler` bundle via `--adapter`
 
 `RTLA_MUTATED_BUNDLE` in [harness/adapter/load-react.mjs](../harness/adapter/load-react.mjs)

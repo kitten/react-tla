@@ -135,3 +135,13 @@ test('report writes cannot replace a partial matrix', async () => {
   await expect(report(['--strict', '--write-reports', '--source', 'main'], { fullDefault: true }))
     .rejects.toThrow(/requires both sources, modes and hosts/);
 });
+
+test('replays the R-158 release witness including its duplicate final publication', async () => {
+  const { replay: replayWitness } = await import('../../public/api.mjs');
+  const { default: allowed } = await import('../../conformance/allowed.json', { with: { type: 'json' } });
+  const { scope } = allowed.find(row => row.id === 'R-158');
+  const { witnesses } = scope.find(s => s.mode === build.mode && s.hostMode === build.hostMode);
+  const input = witnesses.find(w => w.position === 0 && w.sequence.join('/') === 'adjust-unless/deferred-identity/yield/value');
+  const results = await Array.fromAsync(replayWitness(build, [input]));
+  expect(results.map(publications)).toEqual([['', '1', '41', '41']]);
+});

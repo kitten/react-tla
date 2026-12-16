@@ -166,6 +166,7 @@ test('loads the documented archive and semantic exports with the runtime depende
     './report': { types: './kit/reporting/report.d.ts', default: './kit/reporting/report.mjs' },
     './adapter-protocol': { types: './kit/adapter-protocol.d.ts', default: './kit/adapter-protocol.mjs' },
     './adapter-protocol.schema.json': './kit/adapter-protocol.schema.json',
+    './allowed.json': './conformance/allowed.json',
     './contract-catalogue.json': './public/contract-catalogue.json',
     './SKILL.md': './skills/react-tla/SKILL.md',
     './contracts/external-store.tla': './public/contracts/ExternalStoreContract.tla',
@@ -201,7 +202,7 @@ test('loads the documented archive and semantic exports with the runtime depende
     for (const name of names.split(', ')) expect(imports.get(path)?.split(', ')).toContain(name);
   }
   const input = [
-    `import * as rootApi from 'react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('react-tla:' + k);`,
+    `import * as rootApi from 'react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'positionsFor', 'replay', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('react-tla:' + k);`,
     ...[...imports].map(([path, names], i) => `import * as p${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in p${i})) throw new Error('${path}:' + k);`),
     ...[...aliases].map(([path, names], i) => `import * as a${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in a${i})) throw new Error('${path}:' + k);`),
     `import.meta.resolve('react-tla/adapter-protocol.schema.json');`,

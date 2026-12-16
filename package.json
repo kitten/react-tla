@@ -53,6 +53,7 @@
       "default": "./kit/adapter-protocol.mjs"
     },
     "./adapter-protocol.schema.json": "./kit/adapter-protocol.schema.json",
+    "./allowed.json": "./conformance/allowed.json",
     "./contract-catalogue.json": "./public/contract-catalogue.json",
     "./SKILL.md": "./skills/react-tla/SKILL.md",
     "./contracts/external-store.tla": "./public/contracts/ExternalStoreContract.tla",

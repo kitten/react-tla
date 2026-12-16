@@ -86,9 +86,9 @@ rejected.
 Under [Q90](llp/0003-sources-and-rulings.explainer.md#q90), all JavaScript
 exports ship TypeScript `.d.ts` declarations:
 
-- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `replayLibraryTrace`, `replayWordTrace`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`).
+- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
-- Data and skill assets: `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
+- Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
 - Eight Q75 public contracts: `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler}.tla`.
 - Five standard consumer environments: `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root}.tla`.
 
@@ -137,6 +137,8 @@ Pass `--projection drained` with `--adapter` to grade `update-queue` checks by
 final drained value (for alternate runtimes without React's intermediate
 concurrent frames). A different React version is never treated as a match
 unless explicitly declared with `--adapter-version` ([Q84](llp/0003-sources-and-rulings.explainer.md#q84)).
+Use `replay` with a word and position from `react-tla/allowed.json` to
+[replay an allowed witness](llp/0002-using-llp-in-react-tla.guide.md#replay-an-allowed-witness).
 See [Follow an adapter session](llp/0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session),
 [Try a local adapter](llp/0002-using-llp-in-react-tla.guide.md#try-a-local-adapter),
 [Test a patched npm react-reconciler](llp/0002-using-llp-in-react-tla.guide.md#test-a-patched-npm-react-reconciler-bundle-via---adapter),

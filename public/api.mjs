@@ -42,3 +42,4 @@ export {
   runReport,
   summarizeReport,
 } from '../kit/reporting/report.mjs';
+export { positionsFor, replay } from '../kit/replay/explore.mjs';
