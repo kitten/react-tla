@@ -196,7 +196,33 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   const createRoot = lookup('createRoot').join('\n');
   expect(createRoot).toContain('API  createRoot (react-dom)');
   expect(createRoot).toContain('API  createRoot (react-dom/client)');
+  expect(createRoot).toContain('Public contract  ReconcilerContract  public/contracts/ReconcilerContract.tla');
+  expect(createRoot).toContain('Standard environment  RootEnvironment  public/environments/RootEnvironment.tla');
+  expect(createRoot).toContain('Entries legend  tree/l5/api-coverage/renderer-api-coverage.md:3-9');
   expect(createRoot).toContain('LLP 0060#b1');
+
+  // C-1: Consumer-first summary appears right after API/Scope/Ruling and before internal proof lines.
+  const useReducer = lookup('useReducer').join('\n');
+  expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: react-tla/contracts/update-queue.tla)');
+  expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla');
+  expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla');
+  expect(useReducer).toContain('Entries legend  tree/l5/api-coverage/react-api-coverage.md:10-19');
+  expect(useReducer).toContain('Non-DOCUMENTED provenance');
+  expect(useReducer.indexOf('Public contract')).toBeGreaterThan(useReducer.indexOf('Ruling  R-154'));
+  expect(useReducer.indexOf('Public contract')).toBeLessThan(useReducer.indexOf('LLP 0010#b1'));
+  expect(useReducer).not.toContain('react-tla/environments/');
+  expect(useReducer).not.toContain('react-tla/public-contracts');
+
+  const externalStore = lookup('useSyncExternalStore').join('\n');
+  expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
+  expect(externalStore).not.toContain('Standard environment');
+  expect(externalStore).toContain('Non-DOCUMENTED provenance');
+  expect(externalStore).toContain('R-001 (UNDOCUMENTED)');
+  expect(externalStore.indexOf('Public contract')).toBeLessThan(externalStore.indexOf('LLP 0019#b1'));
+
+  // API without a public contract keeps its existing output without a consumer contract header.
+  const useEffect = lookup('useEffect').join('\n');
+  expect(useEffect).not.toContain('Public contract');
 
   // Ruling ID: R-001
   const r001 = lookup('R-001');

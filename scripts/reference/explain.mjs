@@ -265,7 +265,36 @@ function rulingIndex(rulings, docs, byRuling) {
   return result;
 }
 
-function apiIndex(rulings, rules, rows) {
+const apiMapLegends = {
+  'tree/l5/api-coverage/react-api-coverage.md': 'tree/l5/api-coverage/react-api-coverage.md:10-19',
+  'tree/l5/api-coverage/renderer-api-coverage.md': 'tree/l5/api-coverage/renderer-api-coverage.md:3-9',
+};
+const contractEnvironments = {
+  UpdateQueueContract: [
+    { label: 'Standard environment', module: 'UpdateQueueEnvironment', path: 'public/environments/UpdateQueueEnvironment.tla' },
+    { label: 'Class-selection relation', module: 'UpdateQueueClassSelection', path: 'public/environments/UpdateQueueClassSelection.tla' },
+  ],
+  SuspenseContract: [
+    { label: 'Standard environment', module: 'SuspenseEnvironment', path: 'public/environments/SuspenseEnvironment.tla' },
+  ],
+  SuspenseTransitionsContract: [
+    { label: 'Standard environment', module: 'SuspenseTransitionsEnvironment', path: 'public/environments/SuspenseTransitionsEnvironment.tla' },
+  ],
+  ReconcilerContract: [
+    { label: 'Standard environment', module: 'RootEnvironment', path: 'public/environments/RootEnvironment.tla' },
+  ],
+};
+const provenanceRulingCategories = new Set(['OBSERVED', 'UNDOCUMENTED', 'REACT-BUG']);
+
+function apiIndex(rulings, rules, rows, catalogue, categories) {
+  const pubByLlp = new Map();
+  for (const entry of catalogue.contracts ?? []) {
+    if (!entry.publicLibraryInterface) continue;
+    for (const llpId of entry.llps ?? []) {
+      append(pubByLlp, llpId, entry);
+    }
+  }
+
   const entries = new Map();
   for (const mapFile of apiMaps) {
     const all = lines(mapFile);
@@ -282,6 +311,7 @@ function apiIndex(rulings, rules, rows) {
       const ruleKeys = [...rawRules.matchAll(/\b(\d{4}#b\d+)\b/g)].map(match => match[1]);
       const rulingId = /\b(R-\d+)\b/.exec(rawRuling)?.[1];
       append(entries, name, {
+        mapFile,
         surface,
         location: `${mapFile}:${i + 1}`,
         entries: targetEntries.trim(),
@@ -294,29 +324,108 @@ function apiIndex(rulings, rules, rows) {
 
   const result = new Map();
   for (const [name, list] of entries) {
-    const out = [];
     const seenRules = new Set();
     for (const item of list) {
-      out.push(`API  ${name} (${item.surface})  ${item.location}`);
-      if (item.entries) out.push(`  Entries  ${item.entries}`);
-      if (item.scope) out.push(`  Scope  ${item.scope}`);
-      if (item.rulingId) {
-        const ref = rulings.has(item.rulingId)
-          ? `${local(rulings.get(item.rulingId).file)}#${item.rulingId.toLowerCase()}`
-          : decisions;
-        out.push(`  Ruling  ${item.rulingId}  ${ref}`);
-      }
-      if (item.ruleKeys.length) {
-        out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
-        for (const rk of item.ruleKeys) seenRules.add(rk);
-      } else {
-        out.push('  Unbound: no paired LLP rule');
-      }
+      for (const rk of item.ruleKeys) seenRules.add(rk);
     }
     const validRules = [...seenRules].filter(rk => rules.has(rk));
+    const matchedPublic = [];
+    const seenPublic = new Set();
+    for (const rk of seenRules) {
+      const llpId = rk.split('#')[0];
+      for (const entry of pubByLlp.get(llpId) ?? []) {
+        if (!seenPublic.has(entry.module)) {
+          seenPublic.add(entry.module);
+          matchedPublic.push(entry);
+        }
+      }
+    }
+
+    const out = [];
+    const propIds = [...new Set(validRules.flatMap(rk => rules.get(rk).props))];
+
+    if (matchedPublic.length) {
+      for (const item of list) {
+        out.push(`API  ${name} (${item.surface})  ${item.location}`);
+        if (item.scope) out.push(`  Scope  ${item.scope}`);
+        if (item.rulingId) {
+          const ref = rulings.has(item.rulingId)
+            ? `${local(rulings.get(item.rulingId).file)}#${item.rulingId.toLowerCase()}`
+            : decisions;
+          out.push(`  Ruling  ${item.rulingId}  ${ref}`);
+        }
+      }
+      for (const entry of matchedPublic) {
+        const exportSuffix = entry.packageExport ? `  (export: ${entry.packageExport})` : '';
+        out.push(`  Public contract  ${entry.module}  ${entry.path}${exportSuffix}`);
+        for (const env of contractEnvironments[entry.module] ?? []) {
+          out.push(`  ${env.label}  ${env.module}  ${env.path}`);
+        }
+      }
+      const legends = [...new Set(list.map(item => apiMapLegends[item.mapFile]).filter(Boolean))];
+      for (const legend of legends) out.push(`  Entries legend  ${legend}`);
+
+      const nonDocContracts = matchedPublic
+        .filter(entry => entry.sourceTag && entry.sourceTag !== 'DOCUMENTED')
+        .map(entry => `${entry.module} (${entry.sourceTag})`);
+      const nonDocTags = new Set();
+      for (const id of propIds) {
+        const rawTag = rows.get(id)?.sourceTag ?? 'untagged';
+        const base = rawTag.replace(/\s*\(contract catalogue\)$/, '');
+        for (const token of base.split(/,\s*/)) {
+          if (token && token !== 'DOCUMENTED') nonDocTags.add(token);
+        }
+      }
+      const flaggedRulings = new Map();
+      const noteRuling = id => {
+        if (!id || flaggedRulings.has(id)) return;
+        const meta = categories.get(id);
+        if (meta && provenanceRulingCategories.has(meta.category)) {
+          flaggedRulings.set(id, meta.category);
+        }
+      };
+      for (const item of list) noteRuling(item.rulingId);
+      for (const rk of validRules) {
+        for (const detail of rules.get(rk).details) {
+          const cited = /^Cited  .+#(r-\d+)$/i.exec(detail);
+          if (cited) noteRuling(cited[1].toUpperCase());
+        }
+      }
+      for (const id of propIds) {
+        const disp = rows.get(id)?.ruling;
+        if (disp?.startsWith('R-')) noteRuling(disp);
+      }
+      const provParts = [];
+      if (nonDocContracts.length) provParts.push(`contract: ${nonDocContracts.join(', ')}`);
+      if (nonDocTags.size) provParts.push(`tags: ${[...nonDocTags].join(', ')}`);
+      if (flaggedRulings.size) {
+        provParts.push(`rulings: ${[...flaggedRulings].map(([id, cat]) => `${id} (${cat})`).join(', ')}`);
+      }
+      if (provParts.length) out.push(`  Non-DOCUMENTED provenance  ${provParts.join(' · ')}`);
+
+      for (const item of list) {
+        if (item.entries) out.push(`  Entries  ${item.entries}`);
+        if (item.ruleKeys.length) out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
+        else out.push('  Unbound: no paired LLP rule');
+      }
+    } else {
+      for (const item of list) {
+        out.push(`API  ${name} (${item.surface})  ${item.location}`);
+        if (item.entries) out.push(`  Entries  ${item.entries}`);
+        if (item.scope) out.push(`  Scope  ${item.scope}`);
+        if (item.rulingId) {
+          const ref = rulings.has(item.rulingId)
+            ? `${local(rulings.get(item.rulingId).file)}#${item.rulingId.toLowerCase()}`
+            : decisions;
+          out.push(`  Ruling  ${item.rulingId}  ${ref}`);
+        }
+        if (item.ruleKeys.length) out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
+        else out.push('  Unbound: no paired LLP rule');
+      }
+    }
+
     if (validRules.length) {
       out.push(...new Set(validRules.flatMap(rk => rules.get(rk).details)));
-      const propIds = [...new Set(validRules.flatMap(rk => rules.get(rk).props))];
       if (!propIds.length) out.push('Prose-only: no configured property');
       else out.push(...propIds.flatMap(id => rows.get(id).result));
     }
@@ -721,13 +830,14 @@ export async function proofLookup(options = {}) {
       if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/model/check-schedule-reduction.sh`);
     }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
-    rows.set(id, { owners, result });
+    rows.set(id, { owners, result, sourceTag, ruling });
     append(reverse, basename(module, '.tla') + '#' + property, id);
   }
 
+  const categories = rulingCategories(docs);
   const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
-  const apiEntries = apiIndex(rulings, rules, rows);
+  const apiEntries = apiIndex(rulings, rules, rows, catalogue, categories);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache);
 
   function flightResult(key) {
