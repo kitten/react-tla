@@ -60,6 +60,10 @@ from the caller.
 This guide owns the workspace-wide reference and pairing commands. Use
 the owning LLP for model selectors and commands specific to an archive.
 
+`pnpm test` requires `pnpm build react` for the current pin. Run the tests
+in a clean Git checkout or a [source archive](../README.md#extract-a-clean-source-workspace)
+of a commit so replay can verify the proof revision.
+
 Run from a fresh local clone:
 
 ```sh
@@ -69,9 +73,9 @@ pnpm build flight
 pnpm --filter react-tla-harness run generate:trace-types
 pnpm check llp-refs
 pnpm check pairing
+pnpm test
 pnpm check
 pnpm check gate --mode both --host both
-pnpm test
 pnpm check conformance --strict --mode both --host both
 pnpm check self-test
 pnpm check leaf-mutants
@@ -121,7 +125,8 @@ The publishing run mentioned in the [checker evaluation](0004-conformance-and-ve
 describes an upstream tool. The [workspace limits](#workspace) apply here.
 
 1. In a clean extraction, install from the frozen lockfile. Use the offline
-   option only with a populated cache. Run the focused checks above.
+   option only with a populated cache. Run the reference and pairing checks.
+   Build React before running the test suite.
 2. For integration use a separate prepared checkout. Check the React pin,
    patch, lockfile and build stamps before reusing artifacts. A cold
    [build](#build-react) can fetch sources and dependencies. The React

@@ -12,7 +12,10 @@ import { library, tree } from '../public/public-contracts.mjs';
 import { reactTlaRevision, replayLibraryTrace, replayWordTrace } from './host-replay.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
-const headRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
+const checkout = existsSync(join(repoRoot, '.git'));
+const headRevision = checkout
+  ? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
+  : readFileSync(join(repoRoot, 'react-tla.sha'), 'utf8').trim();
 const modules = moduleIndex(tree);
 const selectorConfig = join(library, 'SelectorStoreTrace.trace.cfg');
 const resolveLibraries = file => moduleLibraries(tree, modules, file);
@@ -368,6 +371,13 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     }, gitHeadMod.replayLibraryTrace);
     expect(gitHeadMismatch.accepted).toBe(false);
     expect(gitHeadMismatch.reason).toContain('react-tla revision mismatch');
+  });
+
+  test.skipIf(!checkout)('git archive stamps the extracted react-tla revision with HEAD', () => {
+    const dir = makeTempDir('rtla-archive-');
+    const archive = execFileSync('git', ['archive', 'HEAD', 'react-tla.sha'], { cwd: repoRoot });
+    execFileSync('tar', ['-xf', '-'], { cwd: dir, input: archive });
+    expect(readFileSync(join(dir, 'react-tla.sha'), 'utf8').trim()).toBe(headRevision);
   });
 
   test('uses a valid archive stamp only when neither a checkout nor a valid gitHead is available', async () => {
