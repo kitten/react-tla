@@ -443,6 +443,43 @@ describe('consumerVerdict', () => {
     });
   });
 
+  test('counts only queue references in module code, allowing whitespace around !', () => {
+    withScratch('queue-names-', dir => {
+      const file = join(dir, 'Counter.tla');
+      const grade = (body, declaredPremises = ['noRenderAdjustments', 'noFinishedIdentityNoops']) => {
+        writeFileSync(file, '---- MODULE Counter ----\nEnv == INSTANCE UpdateQueueEnvironment\n' + body + '\n====\n');
+        return consumerVerdict({
+          pristine: makePristine(3),
+          properties: ['Safe'],
+          faults: [makeViolation('Safe')],
+          witnesses: [makeViolation('Witness')],
+          modelFiles: [file],
+          declaredPremises,
+          projection: 'every frame',
+        });
+      };
+      const drain = 'Step == Env!Drain(3, <<>>)';
+      for (const body of [
+        drain + '\nNote == "Env!Publish"',
+        drain + '\n====\nEnv!Publish',
+        'Step == Env ! Drain(3, <<>>)',
+        drain + '\n(* nested (* comment *) Env!Publish *)',
+      ]) {
+        expect(grade(body), body).toMatchObject({
+          pass: false, reasons: [expect.stringContaining('drainedProjectionOnly')],
+        });
+      }
+      expect(grade('Note == "Env!Calculate"\nOther == "Env!AcknowledgeNoops"', [])).toMatchObject({
+        pass: false,
+        reasons: [expect.stringContaining('noRenderAdjustments'), expect.stringContaining('noFinishedIdentityNoops')],
+      });
+      expect(grade([
+        drain, 'Show == Env ! Publish({}, 3, <<>>)', 'Adjust == Env ! Calculate(<<>>)',
+        'Finish == Env ! AcknowledgeNoops({})',
+      ].join('\n'), []).pass).toBe(true);
+    });
+  });
+
   test('requires the omitted queue transitions and restricts a Drain-only append reducer to drained claims', () => {
     withScratch('queue-consumer-', dir => {
       const helpers = {

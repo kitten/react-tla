@@ -1282,13 +1282,15 @@ contracts so finite checks do not produce false or overstated proofs:
    Set `projection` to `'every frame'` or `'drained'` per
    [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim).
    Omitting it gives `claim.projection` of `not stated`. In
-   `UpdateQueueEnvironment`, `Drain` publishes all classes. When a consumer
-   references `Env!Drain` without `Env!Publish` for the same instance, the
-   audit requires `drainedProjectionOnly`. Declaring it requires
+   `UpdateQueueEnvironment`, `Drain` publishes all classes. For an alias
+   `Env`, the audit looks for names in the declaring module and its direct
+   and indirect local importers. It scans from the module header to `====`,
+   skips comments and strings, and allows whitespace around `!`.
+   `Env!Drain` without `Env!Publish` requires `drainedProjectionOnly` and
    `projection: 'drained'`. Such a claim says nothing about intermediate frames.
-   The audit reads names only, in the declaring module and local modules that
-   import it directly or indirectly. It misses a fixed class set passed to
-   `Publish`, a fixed `Reserve` choice in `UpdateQueueClassSelection`, and a
+   Any textual `Env!Publish` in that scope clears this requirement, even if
+   an importer reuses `Env` for another instance. The scan misses a fixed class
+   set passed to `Publish`, a fixed `Reserve` choice in `UpdateQueueClassSelection`, and a
    consumer of `UpdateQueueContract` that never publishes.
 4. **Use the contract as the library's environment, not as a promise of React's schedule.**
    Direction of use: the React contract is the environment of your library model.

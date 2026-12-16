@@ -476,6 +476,26 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       .toThrow(/Non-public dependency/);
   });
 
+  test('checks named instances only in module code', () => {
+    const dir = makeTempDir('rtla-audit-instance-');
+    const file = join(dir, 'Counter.tla');
+    const source = [
+      'Before == INSTANCE Unknown',
+      '---- MODULE Counter ----',
+      'Note == "escaped \\" Alias == INSTANCE Unknown"',
+      'Env\n  == INSTANCE UpdateQueueEnvironment',
+      'Step == Env ! Drain(3, <<>>)',
+      '====',
+      'After == INSTANCE Unknown',
+    ].join('\n');
+    writeFileSync(file, source);
+    expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'drainedProjectionOnly',
+    ]);
+    writeFileSync(file, source.replace('Env ! Drain', 'Env ! Queue'));
+    expect(() => checkPublicBoundary(dir)).toThrow(/Non-public relation: UpdateQueueEnvironment!Queue/);
+  });
+
   test('checks Drain and Publish through the same environment alias in local importers', () => {
     const dir = makeTempDir('rtla-audit-drain-');
     writeFileSync(join(dir, 'Base.tla'), [
@@ -499,6 +519,19 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     };
     expect(check('Other!Publish(Other!Classes, 3, <<>>)')).toEqual(['drainedProjectionOnly']);
     expect(check('Env!Publish(Env!Classes, 3, <<>>)')).toEqual([]);
+
+    // The name scan cannot distinguish an alias reused in an importer.
+    writeFileSync(join(dir, 'Base.tla'), [
+      '---- MODULE Base ----', 'Env == INSTANCE UpdateQueueEnvironment',
+      'Drain == Env!Drain(3, <<>>)', '====',
+    ].join('\n'));
+    writeFileSync(join(dir, 'App.tla'), [
+      '---- MODULE App ----', 'EXTENDS Base', 'Env == INSTANCE UpdateQueueEnvironment',
+      'Step == Env!Publish(Env!Classes, 3, <<>>)', '====',
+    ].join('\n'));
+    expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops',
+    ]);
   });
 
   test('auditPublicBoundary emits multiContractComposition notice when composing more than one public contract', () => {

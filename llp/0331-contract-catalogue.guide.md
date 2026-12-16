@@ -103,8 +103,12 @@ With `modelFiles`, `consumerVerdict` runs that audit and copies the exclusions b
 `claim.nonGuarantees` for each contract in `claim.assumptions` with recorded exclusions.
 The claim lists declared premise IDs and notices separately. A notice alone does
 not fail the verdict. An undeclared required premise does. The audit checks for
-omitted `Calculate` and `AcknowledgeNoops` references and for `Drain` without
-`Publish` on an `UpdateQueueEnvironment` instance. The latter requires
+omitted `Calculate` and `AcknowledgeNoops` references and, for an
+`UpdateQueueEnvironment` alias `Env`, for `Env!Drain` without `Env!Publish`.
+It scans from the module header to `====` in the declaring module and its
+direct and indirect local importers, ignoring comments and strings and
+allowing whitespace around `!`. Any textual `Env!Publish` in that scope counts,
+even if an importer reuses `Env` for another instance. Drain alone requires
 `drainedProjectionOnly` and `projection: 'drained'` under
 [LLP 0002 Rules 3 and 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 

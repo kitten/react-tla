@@ -45,6 +45,35 @@ const admitted = name => (Object.hasOwn(contracts, name)
   ? contracts[name]
   : Object.hasOwn(environments, name) ? environments[name] : null);
 
+const namedInstance = /\b(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
+
+function moduleCode(source) {
+  const start = source.search(/^[ \t]*-{4,}\s*MODULE\b/m);
+  const lines = source.slice(Math.max(0, start)).split(/\r?\n/);
+  const code = [];
+  const token = /\\\*.*|"(?:\\.|[^"\\])*"|\(\*/g;
+  const block = /\(\*|\*\)/g;
+  let depth = 0;
+  for (const line of lines) {
+    let clean = '';
+    let offset = 0;
+    // Inside nested block comments only the comment delimiters matter.
+    while (offset < line.length) {
+      const pattern = depth ? block : token;
+      pattern.lastIndex = offset;
+      const match = pattern.exec(line);
+      if (!depth) clean += line.slice(offset, match?.index) + ' ';
+      if (!match) break;
+      if (match[0] === '(*') depth++;
+      if (match[0] === '*)') depth--;
+      offset = pattern.lastIndex;
+    }
+    if (/^\s*={4,}\s*$/.test(clean)) break;
+    code.push(clean);
+  }
+  return code.join('\n');
+}
+
 export function checkPublicBoundary(target = library) {
   const index = moduleIndex(tree);
   const files = Array.isArray(target)
@@ -83,21 +112,22 @@ export function checkPublicBoundary(target = library) {
       assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
       source = read(resolve(tree, directory, name + '.tla'));
     }
-    for (const dependency of moduleImports(source)) check(dependency);
+    const definitions = moduleCode(source);
+    for (const dependency of moduleImports(definitions)) check(dependency);
     if (!local.has(name)) return;
 
-    const definitions = source.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, ' ');
-    const vocabulary = definitions.replace(/\b(\w+)[ \t]*==\s*INSTANCE\s+ReconcilerContract\b/g, '$1 == INSTANCE ');
+    const vocabulary = definitions.replace(namedInstance, (declaration, alias, targetModule) =>
+      targetModule === 'ReconcilerContract' ? alias : declaration);
     assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
       `Internal vocabulary in ${name}`);
-    for (const [, alias, targetModule] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
+    for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}`);
-      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}!(\\w+)`, 'g'))) {
+      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
         assert.ok(allowed[1].includes(operator), `Non-public relation: ${targetModule}!${operator}`);
       }
     }
-    const withoutNamedInstances = definitions.replace(/\b\w+[ \t]*==\s*INSTANCE\s+\w+/g, '');
+    const withoutNamedInstances = definitions.replace(namedInstance, '');
     for (const imported of moduleImports(withoutNamedInstances)) {
       assert.ok(!admitted(imported), `Use a named public instance: ${imported}`);
     }
@@ -112,10 +142,6 @@ const updateQueueTargets = new Set([
   'UpdateQueueClassSelection',
 ]);
 
-function stripTlaComments(source) {
-  return source.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, ' ');
-}
-
 export function auditPublicBoundary(target = library, options = {}) {
   const boundary = checkPublicBoundary(target);
   const declared = normalizeDeclaredPremises(options?.declaredPremises);
@@ -127,7 +153,7 @@ export function auditPublicBoundary(target = library, options = {}) {
   const localImports = new Map();
   for (const file of files) {
     const name = basename(file, '.tla');
-    const definitions = stripTlaComments(read(file));
+    const definitions = moduleCode(read(file));
     localSources.set(name, definitions);
   }
   for (const [name, definitions] of localSources) {
@@ -160,10 +186,10 @@ export function auditPublicBoundary(target = library, options = {}) {
 
   for (const [name, definitions] of localSources) {
     const scope = referencingLocalModules(name);
-    for (const [, alias, targetModule] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
+    for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       if (!updateQueueTargets.has(targetModule)) continue;
       const references = operator => {
-        const pattern = new RegExp(`\\b${alias}!${operator}\\b`);
+        const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}\\b`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));
       };
       if (targetModule === 'UpdateQueueEnvironment' && references('Drain') && !references('Publish')) {
