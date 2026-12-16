@@ -94,7 +94,7 @@ and any fairness premise:
 - **Every-frame (frame-by-frame) projection:** compares the full ordered
   sequence of published frames produced by a word, including every
   intermediate publication between inputs and before drain (as in
-  [LLP 0010 B5](0010-update-queue.explainer.md#b5-generated-words-check-all-configurations)
+  [LLP 0010 B5](0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences)
   and [LLP 0002](0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters)).
 - **Drained-value projection:** compares only the settled value published
   after queued work has drained, erasing intermediate frames that differ in

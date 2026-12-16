@@ -1,14 +1,29 @@
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { loadLLPs } from './llps.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
+function slug(heading) {
+  return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
+}
+
+function markdownAnchors(text) {
+  const anchors = new Set();
+  for (const line of text.split('\n')) {
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+    if (heading) anchors.add(slug(heading[2]));
+  }
+  for (const [, anchor] of text.matchAll(/<a (?:name|id)="([\w-]+)"/g)) anchors.add(anchor);
+  return anchors;
+}
+
 describe('item 1.4: rewrite claim observation projection (LLP 0005 B6)', () => {
   test('LLP 0005 B6 is prose-only, names both projections, records the Preact counts, and uses no docs/ links', () => {
-    const doc = loadLLPs(root).get('0005');
+    const llps = loadLLPs(root);
+    const doc = llps.get('0005');
     expect(doc).toBeDefined();
     const b6 = doc.rules.get('b6');
     expect(b6).toBeDefined();
@@ -21,6 +36,32 @@ describe('item 1.4: rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(b6.prose).not.toContain('../docs/');
   });
 
+  test('every link added in LLP 0005 B2 and B6 resolves to an existing heading or explicit anchor', () => {
+    const llps = loadLLPs(root);
+    const byName = new Map([...llps.values()].map(doc => [basename(doc.file), doc]));
+    const doc = llps.get('0005');
+    const b2 = doc.rules.get('b2');
+    const b6 = doc.rules.get('b6');
+
+    const b2Links = [...b2.prose.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
+    expect(b2Links).toContain('#b6-name-the-observation-projection-of-a-rewrite-claim');
+
+    const b6Links = [...b6.prose.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map(match => match[1]);
+    expect(b6Links).toEqual([
+      '0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences',
+      '0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters',
+    ]);
+
+    for (const target of [...b2Links, ...b6Links]) {
+      const [filePart, fragment] = target.split('#');
+      expect(fragment, `missing fragment in ${target}`).toBeTruthy();
+      const targetDoc = filePart ? byName.get(filePart) : doc;
+      expect(targetDoc, `missing LLP target for ${target}`).toBeDefined();
+      expect(targetDoc.anchors.has(fragment), `missing llps.mjs anchor for ${target}`).toBe(true);
+      expect(markdownAnchors(targetDoc.text).has(fragment), `missing markdown anchor for ${target}`).toBe(true);
+    }
+  });
+
   test('pnpm check explain 0005#b6 resolves the prose-only rule cleanly', () => {
     const result = spawnSync(process.execPath, [join(root, 'scripts/check-suite.mjs'), 'explain', '0005#b6'], {
       cwd: root,
@@ -29,6 +70,8 @@ describe('item 1.4: rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('LLP 0005#b6');
     expect(result.stdout).toContain('llp/0005-composition-contracts.explainer.md');
+    expect(result.stdout).toContain('llp/0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences');
+    expect(result.stdout).toContain('llp/0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters');
     expect(result.stdout).toContain('Prose-only: no configured property');
   });
 });
