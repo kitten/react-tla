@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pool } from '../../scripts/check-report.mjs';
 import { evaluateGate, failAdjudicationFor } from './allowed.mjs';
 import { selectLeaves } from './changed.mjs';
-import { release } from '../../harness/adapter/load-react.mjs';
+import { builtReactStampMessage, hasBuiltReactStamp, release } from '../../harness/adapter/load-react.mjs';
 import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
 import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
 import { run, runWorker } from '../replay/run.mjs';
@@ -88,7 +88,7 @@ function changedPaths() {
   return [...tracked.split('\n'), ...untracked.split('\n')].filter(Boolean);
 }
 
-export async function report(args, { fullDefault = false, changed, gate = false } = {}) {
+export async function report(args, { fullDefault = false, changed, gate = false, repoRoot = root } = {}) {
   const { values } = parseArgs({
     args,
     options: {
@@ -167,6 +167,13 @@ export async function report(args, { fullDefault = false, changed, gate = false 
   const leaves = values['per-change'] ? selectLeaves(changed ?? changedPaths())
     : values.leaf !== undefined ? [...new Set(rawLeaves)]
     : hasAdapter ? [...adapterAreas] : null;
+  const hasWork = !leaves || leaves.length > 0;
+  const generate = Boolean(values.strict && !values['per-change'] && !adapterUrl);
+  const wantsUpdateQueue = !leaves || leaves.includes('update-queue');
+  const needsBuiltReact = hasWork && (sources.includes('main') || (generate && wantsUpdateQueue && !adapterUrl));
+  if (needsBuiltReact && !hasBuiltReactStamp(repoRoot)) {
+    throw new Error(builtReactStampMessage);
+  }
   if (!leaves || leaves.includes('update-queue')) {
     await import('../../harness/trace/generate-trace-types.mjs');
   }
@@ -188,7 +195,7 @@ export async function report(args, { fullDefault = false, changed, gate = false 
     ...pair,
     sources,
     strict: values.strict,
-    generate: values.strict && !values['per-change'] && !adapterUrl,
+    generate,
     scheduled: values.scheduled,
     leaves,
     pin,
@@ -321,10 +328,11 @@ export function formatReportSummary(summary) {
     (summary.drift ? `, drift: ${summary.drift}` : '');
 }
 
-export async function runReport(args, { gate = false } = {}) {
+export async function runReport(args, { gate = false, repoRoot = root } = {}) {
   const result = await report(gate ? [...args, '--strict'] : args, {
     fullDefault: gate || args.includes('--write-reports'),
     gate,
+    repoRoot,
   });
   const { reports, checks, variants, scope, scheduled, writeReports, reportPath } = result;
   const { unexpected, unused } = await evaluateGate(checks, {

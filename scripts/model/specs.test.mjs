@@ -357,4 +357,17 @@ test('packed tarball runs react-tla explain and react-tla conformance and exclud
   const parsed = JSON.parse(conf.stdout);
   expect(parsed.summary.unexpectedFails).toBe(0);
   expect(parsed.summary.passed).toBeGreaterThan(0);
+
+  // A5: --source release --strict without built React fails fast with one line and no stack trace
+  for (const args of [
+    ['bin/react-tla.mjs', 'conformance', '--source', 'release', '--strict'],
+    ['kit/reporting/cli.mjs', '--source', 'release', '--strict'],
+  ]) {
+    const strictRes = spawnSync(process.execPath, args, {
+      cwd: pkg, encoding: 'utf8', timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    expect(strictRes.status).toBe(1);
+    expect(strictRes.stdout).toBe('');
+    expect(strictRes.stderr).toBe('Run pnpm build react for the current pin\n');
+  }
 }, 60_000);

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -292,6 +292,17 @@ test('conformance CLI runs selected adapter areas, writes a report file and reje
     await expect(runReport(['--leaf', 'not-a-leaf'])).rejects.toThrow('Unknown leaf: not-a-leaf');
     await expect(runReport(['--adapter-version', '19.4.0'])).rejects.toThrow('--adapter-version requires --adapter');
     await expect(runReport(['--adapter', 'harness/missing-adapter.mjs'])).rejects.toThrow('Local adapter not found');
+
+    // A5: fail fast before workers start when --source release --strict needs built React and it is missing
+    const unbuilt = join(dir, 'unbuilt-repo');
+    mkdirSync(unbuilt, { recursive: true });
+    writeFileSync(join(unbuilt, 'react.sha'), readFileSync(new URL('../../react.sha', import.meta.url)));
+    await expect(runReport(['--source', 'release', '--strict'], { repoRoot: unbuilt }))
+      .rejects.toThrow('Run pnpm build react for the current pin');
+    await expect(runReport(['--source', 'release', '--strict', '--leaf', 'update-queue'], { repoRoot: unbuilt }))
+      .rejects.toThrow('Run pnpm build react for the current pin');
+    await expect(runReport(['--source', 'main', '--leaf', 'strict-mode'], { repoRoot: unbuilt }))
+      .rejects.toThrow('Run pnpm build react for the current pin');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

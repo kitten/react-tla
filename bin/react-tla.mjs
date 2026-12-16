@@ -26,8 +26,19 @@ export async function runCli(
 
   const [command, ...rest] = argv;
   if (command === 'conformance') {
+    const { builtReactStampMessage } = await import('../harness/adapter/load-react.mjs');
     const { formatReportSummary, runReport } = await import('../kit/reporting/report.mjs');
-    const { reports, unexpected, unused, clean, reportPath, summary } = await runReport(rest);
+    let result;
+    try {
+      result = await runReport(rest);
+    } catch (error) {
+      if (error?.message === builtReactStampMessage) {
+        stderr(builtReactStampMessage);
+        return 1;
+      }
+      throw error;
+    }
+    const { reports, unexpected, unused, clean, reportPath, summary } = result;
     stderr(formatReportSummary(summary));
     if (reportPath) {
       stdout(JSON.stringify({
