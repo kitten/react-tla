@@ -574,9 +574,18 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
   });
 
   test('fails when tampered word is accepted or when safetyConfig omits a claimed property', () => {
-    // Passing goodRows as tamperedRows means the model accepts the "tampered" word (NeverAccepted violated).
-    const acceptedTampered = runWord({ tamperedRows: goodRows });
+    // Passing goodRows as tamperedRows while keeping a valid property fault isolates tampered-word acceptance.
+    const acceptedTampered = runWord({
+      tamperedRows: goodRows,
+      faults: {
+        RevealRequiresReady: () => renderReveal(
+          '<<[kind |-> "reveal", view |-> "content", identity |-> 1], [kind |-> "settle"], [kind |-> "drained", view |-> "content", identity |-> 1]>>',
+          'TRUE',
+        ),
+      },
+    });
     expect(acceptedTampered.accepted).toBe(false);
+    expect(acceptedTampered.verdict.pass).toBe(true);
     expect(acceptedTampered.rejectedTampered).toBe(false);
     expect(acceptedTampered.reason).toContain('Tampered trace was not rejected');
 
