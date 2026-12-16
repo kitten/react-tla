@@ -316,6 +316,11 @@ function inspectRevision() {
       return { revision: manifest.gitHead, dirty: false };
     }
   }
+  const stamp = join(repoRoot, 'react-tla.sha');
+  if (existsSync(stamp)) {
+    const revision = readFileSync(stamp, 'utf8').replace(/\r?\n$/, '');
+    if (sha40.test(revision)) return { revision, dirty: false };
+  }
   return { revision: null, dirty: false };
 }
 

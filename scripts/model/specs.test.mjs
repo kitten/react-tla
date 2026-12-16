@@ -149,6 +149,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
   expect(manifest.files).toContain('bin/');
   expect(manifest.files).toContain('skills/');
+  expect(manifest.files).toContain('react-tla.sha');
   expect(manifest.files).toContain('conformance/*-index.md');
   expect(manifest.files).not.toContain('conformance/reports/');
   expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
@@ -182,7 +183,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   }
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
-  for (const entry of ['bin', 'skills', 'public', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
+  for (const entry of ['bin', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
   const aliases = new Map();
   for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
@@ -310,7 +311,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const staged = join(root, 'staged');
   mkdirSync(staged);
   for (const entry of [
-    'package.json', 'README.md', 'AGENTS.md', 'react.sha', 'react-native.sha',
+    'package.json', 'README.md', 'AGENTS.md', 'react-tla.sha', 'react.sha', 'react-native.sha',
     'bin', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
   ]) {
     cpSync(join(repoRoot, entry), join(staged, entry), {
@@ -348,6 +349,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   expect(tarEntries.some(f => /(?:^|\/)node_modules(?:\/|$)/.test(f))).toBe(false);
   expect(tarEntries.some(f => /(?:^|\/)generated(?:\/|$)/.test(f))).toBe(false);
   expect(tarEntries).toContain('package/skills/react-tla/SKILL.md');
+  expect(tarEntries).toContain('package/react-tla.sha');
   expect(tarEntries).toContain('package/public/api.d.ts');
 
   const consumer = join(root, 'consumer');

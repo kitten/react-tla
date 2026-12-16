@@ -370,6 +370,28 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(gitHeadMismatch.reason).toContain('react-tla revision mismatch');
   });
 
+  test('uses a valid archive stamp only when neither a checkout nor a valid gitHead is available', async () => {
+    const dir = makeTempDir('rtla-stamp-');
+    const archive = await makeTempHostReplay(dir, { gitHead: 'deadbeef' });
+    const stamp = join(dir, 'react-tla.sha');
+    const revision = 'a'.repeat(40);
+    for (const invalid of ['$Format:%H$', 'deadbeef', 'z'.repeat(40), ' ' + revision, revision + '0']) {
+      writeFileSync(stamp, invalid + '\n');
+      expect(archive.reactTlaRevision(), invalid).toBeNull();
+    }
+    writeFileSync(stamp, revision + '\n');
+    expect(archive.reactTlaRevision()).toBe(revision);
+    expect(replaySelector({}, archive.replayLibraryTrace)).toMatchObject({ accepted: true, reactTlaRevision: revision });
+
+    const gitHead = 'b'.repeat(40);
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ gitHead }));
+    expect(archive.reactTlaRevision()).toBe(gitHead);
+    const head = initTempGitRepo(dir);
+    expect(archive.reactTlaRevision()).toBe(head);
+    writeFileSync(stamp, head + '\n');
+    expect(archive.reactTlaRevision()).toBeNull();
+  });
+
   test('finding 2: rejects unanchored/malformed trailing counts, non-canonical tokens, leading-space Error:, and vacuous runs', () => {
     let seenScratch;
     const makeStub = output => (_file, _cfg, scratch) => {

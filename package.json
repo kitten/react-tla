@@ -105,6 +105,7 @@
     "skills/",
     "public/",
     "llp/",
+    "react-tla.sha",
     "react.sha",
     "react-native.sha",
     "conformance/allowed.json",
