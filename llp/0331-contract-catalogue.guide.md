@@ -112,7 +112,7 @@ Each of the eight Q75 public contracts defines a bounded safety interface for on
 
 ## Standard consumer environments and class-selection module
 
-Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list and do not introduce new `package.json` export names.
+Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list; under [Q90](0003-sources-and-rulings.explainer.md#q90) they are exported under `react-tla/environments/*.tla`.
 
 Four of the five are standard consumer environments layered directly over a public contract:
 
