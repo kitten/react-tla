@@ -223,11 +223,21 @@ export function auditPublicBoundary(target = library, options = {}) {
     });
   }
 
+  const notices = [];
+  if (boundary.assumptions.length > 1) {
+    notices.push({
+      id: 'multiContractComposition',
+      contracts: boundary.assumptions,
+      declared: declared.has('multiContractComposition'),
+      reason: 'Consumer composes multiple public contracts without a joint React scheduling contract; state and justify the cross-contract coupling premise explicitly.',
+    });
+  }
+
   return {
     modules: boundary.modules,
     assumptions: boundary.assumptions,
     requiredPremises,
     declaredPremises: [...declared].sort(),
-    notices: [],
+    notices,
   };
 }

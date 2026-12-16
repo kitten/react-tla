@@ -121,6 +121,63 @@ function parseProseCatalogue(markdown) {
   return { headers, rows };
 }
 
+const expectedExclusionsColumns = [
+  'Module',
+  'Operator signatures',
+  'Non-guarantees',
+];
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function parseExclusionsTable(markdown) {
+  const heading = '## Public contract exclusions and signatures';
+  const start = markdown.indexOf(heading);
+  if (start < 0) throw new Error(`Missing "${heading}" section`);
+  const after = markdown.slice(start + heading.length);
+  const nextSection = after.search(/\n## /);
+  const section = nextSection >= 0 ? after.slice(0, nextSection) : after;
+  const lines = section
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('|'));
+
+  if (lines.length < 3) throw new Error('Public contract exclusions and signatures table has no rows');
+
+  const splitRow = (line) => {
+    if (!line.startsWith('|') || !line.endsWith('|')) {
+      throw new Error(`Malformed table row: ${line}`);
+    }
+    return line.slice(1, -1).split('|').map((cell) => cell.trim());
+  };
+
+  const headers = splitRow(lines[0]);
+  const rows = [];
+  for (const line of lines.slice(2)) {
+    const cells = splitRow(line);
+    if (cells.length !== headers.length) {
+      throw new Error(`Exclusions row column count mismatch: ${line}`);
+    }
+    const [moduleCell, sigCell, nonGuaranteesCell] = cells;
+    const operatorSignatures = sigCell
+      .split(';')
+      .map((part) => uncode(part))
+      .filter(Boolean);
+    const nonGuarantees = nonGuaranteesCell
+      .split('; ')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    rows.push({
+      module: uncode(moduleCell),
+      operatorSignatures,
+      nonGuarantees,
+    });
+  }
+
+  return { headers, rows };
+}
+
 function validateContractCatalogue({
   contractFiles,
   catalogue,
@@ -134,6 +191,18 @@ function validateContractCatalogue({
   const { headers, rows } = parseProseCatalogue(proseMarkdown);
   if (JSON.stringify(headers) !== JSON.stringify(expectedColumns)) {
     errors.push(`Unexpected table columns: ${headers.join(', ')}`);
+  }
+
+  const exclusions = parseExclusionsTable(proseMarkdown);
+  if (JSON.stringify(exclusions.headers) !== JSON.stringify(expectedExclusionsColumns)) {
+    errors.push(`Unexpected exclusions table columns: ${exclusions.headers.join(', ')}`);
+  }
+  const exclusionsByModule = new Map();
+  for (const row of exclusions.rows) {
+    if (exclusionsByModule.has(row.module)) {
+      errors.push(`Duplicate exclusions table module: ${row.module}`);
+    }
+    exclusionsByModule.set(row.module, row);
   }
 
   const jsonByPath = new Map();
@@ -193,8 +262,54 @@ function validateContractCatalogue({
       } else if (JSON.stringify(entry.callableRelations) !== JSON.stringify(admitted)) {
         errors.push(`${entry.module}: callableRelations disagree with public allow-list`);
       }
+
+      if (!entry.operatorSignatures || typeof entry.operatorSignatures !== 'object' || Array.isArray(entry.operatorSignatures)) {
+        errors.push(`${entry.module}: public library interface must define operatorSignatures`);
+      } else if (JSON.stringify(Object.keys(entry.operatorSignatures)) !== JSON.stringify(admitted)) {
+        errors.push(`${entry.module}: operatorSignatures keys disagree with callableRelations`);
+      } else if (expectedPaths.includes(entry.path)) {
+        const source = stripTlaComments(readModule(entry.path));
+        for (const [op, sig] of Object.entries(entry.operatorSignatures)) {
+          if (typeof sig !== 'string' || !sig.startsWith(op)) {
+            errors.push(`${entry.module}: invalid operatorSignature for ${op}: ${String(sig)}`);
+            continue;
+          }
+          const sigPattern = new RegExp(`^\\s*${escapeRegex(sig).replace(/\s+/g, '\\s+')}\\s*==`, 'm');
+          if (!sigPattern.test(source)) {
+            errors.push(`${entry.module}: operatorSignature "${sig}" does not match ${entry.path}`);
+          }
+        }
+      }
+
+      if (!Array.isArray(entry.nonGuarantees) || entry.nonGuarantees.length === 0 ||
+          entry.nonGuarantees.some((item) => typeof item !== 'string' || !item.trim())) {
+        errors.push(`${entry.module}: public library interface must list non-empty nonGuarantees`);
+      }
+
+      const exclusionRow = exclusionsByModule.get(entry.module);
+      if (!exclusionRow) {
+        errors.push(`${entry.module}: missing row in exclusions and signatures table`);
+      } else {
+        const expectedSigs = entry.operatorSignatures ? Object.values(entry.operatorSignatures) : [];
+        if (JSON.stringify(exclusionRow.operatorSignatures) !== JSON.stringify(expectedSigs)) {
+          errors.push(`${entry.module}: prose operatorSignatures disagree with JSON`);
+        }
+        if (JSON.stringify(exclusionRow.nonGuarantees) !== JSON.stringify(entry.nonGuarantees)) {
+          errors.push(`${entry.module}: prose nonGuarantees disagree with JSON`);
+        }
+      }
     } else if (entry.callableRelations !== 'not a library interface') {
       errors.push(`${entry.module}: non-public contract must be marked "not a library interface"`);
+    } else {
+      if (entry.operatorSignatures !== undefined) {
+        errors.push(`${entry.module}: non-public contract should not declare operatorSignatures`);
+      }
+      if (entry.nonGuarantees !== undefined) {
+        errors.push(`${entry.module}: non-public contract should not declare nonGuarantees`);
+      }
+      if (exclusionsByModule.has(entry.module)) {
+        errors.push(`${entry.module}: non-public contract should not appear in exclusions table`);
+      }
     }
 
     if (Array.isArray(entry.callableRelations)) {
@@ -466,6 +581,57 @@ describe('item 3.1 contract catalogue and LLP 0331 prose guide', () => {
     });
     expect(driftErrors).toContain(
       'UpdateQueueContract: prose shape "observation offer" disagrees with JSON "stateful transition"',
+    );
+
+    const badFrameSigCatalogue = {
+      ...catalogue,
+      contracts: catalogue.contracts.map((entry) =>
+        entry.module === 'SuspenseTransitionsContract'
+          ? {
+              ...entry,
+              operatorSignatures: {
+                ...entry.operatorSignatures,
+                Frame: 'Frame(view, identity, value, pending, target, base, optimistic, actionPending)',
+              },
+            }
+          : entry,
+      ),
+    };
+    const badSigErrors = validateContractCatalogue({
+      contractFiles,
+      catalogue: badFrameSigCatalogue,
+      proseMarkdown,
+      llpDocs,
+      publicContracts: contracts,
+      expectedPin: reactPin,
+      readModule,
+    });
+    expect(badSigErrors).toContain(
+      'SuspenseTransitionsContract: operatorSignature "Frame(view, identity, value, pending, target, base, optimistic, actionPending)" does not match public/contracts/SuspenseTransitionsContract.tla',
+    );
+    expect(badSigErrors).toContain(
+      'SuspenseTransitionsContract: prose operatorSignatures disagree with JSON',
+    );
+
+    const missingExclusionsCatalogue = {
+      ...catalogue,
+      contracts: catalogue.contracts.map((entry) =>
+        entry.module === 'StrictModeContract'
+          ? { ...entry, nonGuarantees: [] }
+          : entry,
+      ),
+    };
+    const missingExclErrors = validateContractCatalogue({
+      contractFiles,
+      catalogue: missingExclusionsCatalogue,
+      proseMarkdown,
+      llpDocs,
+      publicContracts: contracts,
+      expectedPin: reactPin,
+      readModule,
+    });
+    expect(missingExclErrors).toContain(
+      'StrictModeContract: public library interface must list non-empty nonGuarantees',
     );
   });
 });

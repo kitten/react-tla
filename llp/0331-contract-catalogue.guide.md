@@ -95,6 +95,21 @@ and separate from the internal shared-field boundary table in
 | `FlightWireContract` | `tree/l4/flight-wire` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0093#boundary-contract, @ref LLP 0093#model | safety | `COMMENTED` | [0093](0093-flight-wire.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ScheduleReductionContract` | `tree/l4/schedule-reduction` | not a library interface | stateful transition | internal proof reduction | @ref LLP 0105#boundary-contract, @ref LLP 0105#model | safety + progress | `DERIVED` | [0105](0105-schedule-reduction.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 
+## Public contract exclusions and signatures
+
+Each of the eight Q75 public contracts defines a bounded safety interface for one React concern. None provides a joint scheduling contract across multiple public contracts: composing more than one public contract leaves cross-contract coupling caller-owned, which `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs) flags with a `multiContractComposition` notice.
+
+| Module | Operator signatures | Non-guarantees |
+| --- | --- | --- |
+| `ExternalStoreContract` | `Request(previous, current, requested)`; `Reads(current, returned)` | Does not enforce snapshot comparison beyond abstract Object.is tokens: JavaScript snapshot-to-token projection stays caller-owned.; Does not schedule renders, guarantee store subscription delivery timing, or couple with other public contracts. |
+| `ReconcilerContract` | `Init`; `Request(request)`; `Publication(frame, clean)`; `Layout(setups, owesPassive)`; `Passive(log)`; `Paint`; `Behavior(step)` | Safety transition contract only: places no deadline on publication (starvation is checked separately in Reconciler.tla).; Does not model Suspense, transitions, StrictMode replay, or per-hook update-queue calculation and no-op acknowledgement. |
+| `RenderCommitContract` | `Init`; `Event(node, slot, kind)`; `Begin(batch)`; `Mutation(log)`; `Layout(log, hasPassive)`; `Passive(log)`; `Paint`; `Behavior(next)` | Safety transition contract only: does not guarantee that pending commits, passive effects, or paints eventually run.; Does not model fiber reconciliation, update-queue lane selection, or StrictMode development double-invocation. |
+| `StrictModeContract` | `Event(dev, strict, operation, value, layout, passive, trace)`; `Allows(e)`; `Ordered(e)`; `Offer(e)` | Models one completed component operation as an atomic trace: does not model mid-replay external interleavings, async writes between double-invoked cleanup and setup, or multi-component lifecycles.; Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes. |
+| `SuspenseContract` | `Content(id)`; `ShowContent(before, after, ready, identity)` | Safety observation predicate only: does not guarantee that suspended content eventually settles or reveals.; Does not model transition protection, update queues, or cross-contract scheduling. |
+| `SuspenseTransitionsContract` | `Allows(before, after, kind, complete)`; `Frame(view, identity, value, pending, input, base, optimistic, actionPending)` | Safety frame predicate only: places no liveness deadline on settling or completing a transition.; Does not include an update queue or a joint scheduling contract with UpdateQueueContract: cross-contract state coupling is caller-owned. |
+| `TransitionsContract` | `Pending(started, unfinished, shown)` | Safety observation predicate only: does not guarantee when or whether a started transition completes.; Does not couple pending flags with Suspense fallback visibility or update-queue lane selection. |
+| `UpdateQueueContract` | `Init`; `Submit(request, requestClass, prepared)`; `Publish(includedClasses, boundary, adjustments)`; `Calculate(adjustments)`; `AcknowledgeNoops(ids)`; `Behavior(step)` | Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops transitions: callers must model both or state the replacing premise.; Does not guarantee publication progress or lane-selection policy on its own, and does not couple with SuspenseTransitionsContract or StrictModeContract. |
+
 ## Standard consumer environments and class-selection module
 
 Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list and do not introduce new `package.json` export names.
@@ -122,4 +137,5 @@ and [public-contracts.test.mjs](../scripts/public-contracts.test.mjs) verify tha
 - Every listed callable relation exists as a TLA+ operator definition in its module.
 - Every premise anchor resolves in its target LLP.
 - Every column of the prose table agrees with `contract-catalogue.json`.
+- For all eight public contracts, `operatorSignatures` and `nonGuarantees` in `contract-catalogue.json` agree with both the TLA+ operator definitions in `public/contracts/` and the exclusions and signatures table above.
 - An uncatalogued contract file fails the check.

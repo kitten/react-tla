@@ -428,6 +428,64 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     expect(() => auditPublicBoundary([join(tree, 'l0/strict-mode/StrictMode.tla')]))
       .toThrow(/Non-public dependency/);
   });
+
+  test('auditPublicBoundary emits multiContractComposition notice when composing more than one public contract', () => {
+    // Single-contract consumers emit no multi-contract notice.
+    const single = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueLibrary.tla')]);
+    expect(single.notices).toEqual([]);
+
+    // tree/l5/library-contracts composes four public contracts.
+    const libraryAudit = auditPublicBoundary();
+    expect(libraryAudit.assumptions).toEqual([
+      'ExternalStoreContract',
+      'SuspenseContract',
+      'SuspenseTransitionsContract',
+      'TransitionsContract',
+    ]);
+    expect(libraryAudit.requiredPremises).toEqual([]);
+    expect(libraryAudit.notices).toEqual([
+      expect.objectContaining({
+        id: 'multiContractComposition',
+        contracts: libraryAudit.assumptions,
+        declared: false,
+      }),
+    ]);
+
+    // A consumer combining UpdateQueueContract + SuspenseTransitionsContract receives both notices and omitted-transition obligations.
+    const comboDir = makeTempDir('rtla-audit-multi-');
+    writeFileSync(join(comboDir, 'Combo.tla'), [
+      '---- MODULE Combo ----',
+      'EXTENDS Naturals, Sequences',
+      'VARIABLES requests, acknowledged, value, calculations, visible',
+      'Apply(v, r) == v',
+      'Q == INSTANCE UpdateQueueContract WITH InitialValue <- 0, Apply <- Apply',
+      'ST == INSTANCE SuspenseTransitionsContract WITH visible <- visible',
+      'Init == Q!Init /\\ visible = ST!Frame("content", 1, 0, FALSE, 0, 0, 0, FALSE)',
+      '====',
+      '',
+    ].join('\n'));
+    const combo = auditPublicBoundary(comboDir);
+    expect(combo.assumptions).toEqual(['SuspenseTransitionsContract', 'UpdateQueueContract']);
+    expect(combo.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(combo.notices).toEqual([
+      expect.objectContaining({
+        id: 'multiContractComposition',
+        contracts: ['SuspenseTransitionsContract', 'UpdateQueueContract'],
+        declared: false,
+      }),
+    ]);
+
+    const declaredCombo = auditPublicBoundary(comboDir, {
+      declaredPremises: ['multiContractComposition', 'noRenderAdjustments', 'noFinishedIdentityNoops'],
+    });
+    expect(declaredCombo.requiredPremises).toEqual([]);
+    expect(declaredCombo.notices).toEqual([
+      expect.objectContaining({
+        id: 'multiContractComposition',
+        declared: true,
+      }),
+    ]);
+  });
 });
 
 describe('item 2.1: library-contracts built.sha stamp check', () => {
