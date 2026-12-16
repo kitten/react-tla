@@ -1390,8 +1390,8 @@ JS
     `consumerVerdict` grading:
 
 ```js
-import { checkModule } from 'react-tla/checker'
-import { replayWordTrace } from 'react-tla/host-replay'
+import { checkModule } from 'react-tla/scripts/checker.mjs'
+import { replayWordTrace } from 'react-tla/kit/host-replay.mjs'
 
 const result = replayWordTrace({
   model: 'RevealTrace',
