@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
 import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
+import { builtReactStampMessage, hasBuiltReactStamp } from '../tree/l5/library-contracts/check.mjs';
 import { checkPublicBoundary, contracts, library, tree } from '../tree/l5/library-contracts/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -281,5 +282,88 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     const shadowDir = makeTempDir('rtla-q75-shadow-');
     writeFileSync(join(shadowDir, 'ReconcilerContract.tla'), '---- MODULE ReconcilerContract ----\n====\n');
     expect(() => checkPublicBoundary(shadowDir)).toThrow(/Local module shadows public contract: ReconcilerContract/);
+  });
+});
+
+describe('item 2.1: library-contracts built.sha stamp check', () => {
+  const checkScript = join(library, 'check.mjs');
+  const checkScriptHref = pathToFileURL(checkScript).href;
+
+  test('hasBuiltReactStamp distinguishes missing, stale, empty, matching, and non-ENOENT errors', () => {
+    const dir = makeTempDir('rtla-stamp-');
+    const pin = 'bd1b10d8245dafb4aa78bd459ea546464fd0faa0\n';
+
+    // Missing react.sha throws ENOENT.
+    expect(() => hasBuiltReactStamp(dir)).toThrow(/ENOENT/);
+
+    // Missing .react/ directory returns false.
+    writeFileSync(join(dir, 'react.sha'), pin);
+    expect(hasBuiltReactStamp(dir)).toBe(false);
+
+    // .react/ exists without built.sha returns false.
+    mkdirSync(join(dir, '.react'));
+    expect(hasBuiltReactStamp(dir)).toBe(false);
+
+    // Stale or newline-mismatched built.sha returns false.
+    writeFileSync(join(dir, '.react/built.sha'), '0'.repeat(40) + '\n');
+    expect(hasBuiltReactStamp(dir)).toBe(false);
+    writeFileSync(join(dir, '.react/built.sha'), pin.trim());
+    expect(hasBuiltReactStamp(dir)).toBe(false);
+
+    // Exact match returns true.
+    writeFileSync(join(dir, '.react/built.sha'), pin);
+    expect(hasBuiltReactStamp(dir)).toBe(true);
+
+    // Empty react.sha and built.sha must not match.
+    writeFileSync(join(dir, 'react.sha'), '\n');
+    writeFileSync(join(dir, '.react/built.sha'), '\n');
+    expect(hasBuiltReactStamp(dir)).toBe(false);
+
+    // Non-ENOENT error (directory at .react/built.sha) rethrows instead of returning false.
+    rmSync(join(dir, '.react/built.sha'));
+    mkdirSync(join(dir, '.react/built.sha'));
+    writeFileSync(join(dir, 'react.sha'), pin);
+    expect(() => hasBuiltReactStamp(dir)).toThrow(/EISDIR/);
+  });
+
+  test('requireBuiltReactStamp prints one line naming pnpm build react and exits 1 when missing or stale', () => {
+    const dir = makeTempDir('rtla-stamp-cli-');
+    const pin = 'bd1b10d8245dafb4aa78bd459ea546464fd0faa0\n';
+    writeFileSync(join(dir, 'react.sha'), pin);
+
+    const runStamp = () => spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', `import { requireBuiltReactStamp } from ${JSON.stringify(checkScriptHref)}; requireBuiltReactStamp(process.argv[1]);`, dir],
+      { encoding: 'utf8' },
+    );
+
+    const missing = runStamp();
+    expect(missing.status).toBe(1);
+    expect(missing.stdout).toBe('');
+    expect(missing.stderr).toBe(`${builtReactStampMessage}\n`);
+    expect(missing.stderr).toContain('pnpm build react');
+
+    mkdirSync(join(dir, '.react'));
+    writeFileSync(join(dir, '.react/built.sha'), 'stale\n');
+    const stale = runStamp();
+    expect(stale.status).toBe(1);
+    expect(stale.stdout).toBe('');
+    expect(stale.stderr).toBe(`${builtReactStampMessage}\n`);
+
+    writeFileSync(join(dir, '.react/built.sha'), pin);
+    const matched = runStamp();
+    expect(matched.status).toBe(0);
+    expect(matched.stdout).toBe('');
+    expect(matched.stderr).toBe('');
+  });
+
+  test('running tree/l5/library-contracts/check.mjs without .react/built.sha prints one line naming pnpm build react', () => {
+    if (existsSync(join(repoRoot, '.react/built.sha'))) return;
+    const result = spawnSync(process.execPath, [checkScript], { cwd: repoRoot, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe(`${builtReactStampMessage}\n`);
+    expect(result.stderr.trim().split('\n')).toHaveLength(1);
+    expect(result.stderr).toContain('pnpm build react');
   });
 });
