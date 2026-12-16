@@ -511,19 +511,17 @@ The [manifest](../conformance/flight/flight-date-roundtrip/pin.json) fixes React
 hashes. The Date/symbol row, ordinary profiles and addressable and mixed
 collection readers compare it with the **proof checkout's** react.sha.
 On the refreshed tree they must refuse even when supplied old bundles.
-To reproduce the original observations run the corresponding programs
-from the pre-refresh checkout `d5a96215^` with its own lockfile, source
-stamp and artifacts. From that root, for each of `flight-date-symbol-row`,
-`flight-ordinary-profiles`, `flight-addressable-collection-row` and
-`flight-mixed-collection-row`, set `family` to the selected directory name.
-
-```sh
-node "docs/support/$family/check.mjs"
-NODE_ENV=production node --conditions=react-server "docs/support/$family/replay.mjs" "$PWD"
-```
+The original pre-refresh observations were recorded at archived commit
+`9637fccc` (`d5a96215^`) with its own lockfile, source stamp and artifacts,
+running `9637fccc:docs/support/<family>/check.mjs` and
+`9637fccc:docs/support/<family>/replay.mjs` (under `NODE_ENV=production` and
+`node --conditions=react-server`) for each `<family>` in
+`flight-date-symbol-row`, `flight-ordinary-profiles`,
+`flight-addressable-collection-row` and `flight-mixed-collection-row`
+(archived before `docs/` was emptied under Q81).
 
 For the corresponding model checks in the current tree use
-`node "conformance/$family/check.mjs"`. The ordinary B5 shell below
+`node "conformance/flight/$family/check.mjs"`. The ordinary B5 shell below
 uses the current build independently of the sealed profiles.
 
 ## Date and symbol traces

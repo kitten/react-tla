@@ -134,15 +134,19 @@ successor byte, payload values, dispatch byte spans and DOM output.
 This section owns the `serviced-list.mjs main-callbacks` replay recipe.
 
 At evidence commit `12758ec6`, use the lock-matched offline worktree
-and stamped artifacts from LLP 0270. Run the commands from the evidence
-checkout with its dependencies resolved.
+and stamped artifacts from LLP 0270. Run the model check on `HEAD` or from
+the evidence checkout:
 
 ```sh
 pnpm check \
   --only FlightServicedMain --only FlightServicedMain.alt
-NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
-  <offline-worktree> <new-replay-report> main-callbacks
 ```
+
+The archived replay at `12758ec6` used
+`12758ec6:docs/support/flight-demand-render/serviced-list.mjs` with
+`NODE_ENV=production` and `main-callbacks` (archived before `docs/` was emptied
+under Q81; on `HEAD` the replay script lives at
+`conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 Everystate 0.4.7 exhausts 342 states for single-shot main and 489 for
 repeatable main. The seven [registered controls](../tree/l4/flight-wire/serviced-main.mutants.mjs)

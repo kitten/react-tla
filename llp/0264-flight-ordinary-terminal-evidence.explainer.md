@@ -392,15 +392,11 @@ pnpm --config.verify-deps-before-run=false --offline exec everystate -workers 1 
   -config tree/l4/flight-wire/FlightPromiseRejection.cfg tree/l4/flight-wire/FlightPromiseRejection.tla
 ```
 
-Run the public rejection replay from the pre-refresh archive root
-(`d5a96215^`) with lock-matched dependencies:
-
-```sh
-for mode in development production; do
-  NODE_ENV="$mode" pnpm exec node --conditions=react-server \
-    docs/support/flight-promise-rejection/replay.mjs "$artifact_checkout"
-done
-```
-
-Set `artifact_checkout` to the local checkout containing the stamped
-pinned build under `.react/source/build/node_modules`.
+The recorded public rejection replay used archived commit `9637fccc`
+(`d5a96215^`) with lock-matched dependencies, running
+`9637fccc:docs/support/flight-promise-rejection/replay.mjs` for both
+`NODE_ENV=development` and `NODE_ENV=production` under
+`node --conditions=react-server` against the local checkout containing the
+stamped pinned build under `.react/source/build/node_modules` (archived before
+`docs/` was emptied under Q81; on `HEAD` the script lives at
+`conformance/flight/flight-promise-rejection/replay.mjs`).

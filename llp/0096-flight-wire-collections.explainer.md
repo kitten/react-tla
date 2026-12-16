@@ -400,16 +400,13 @@ reduction of fair noncompletion. No such cutoff is established here.
 The small paired check is a negative eligibility test, not an
 additional positive author slice or a narrowed replacement row.
 
-For the recorded run, set `repo` to checkout `deedd338` and `artifacts`
-to the existing `.react` directory stamped for React
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Run from the lock-matched
-dependency checkout without installing or building.
-
-```sh
-sh "$repo/docs/support/flight-collection-row-boundary/check.sh"
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
-  node "$repo/scripts/check-flight-collection-row-boundary.mjs" "$artifacts"
-```
+The recorded pre-refresh run used archived commit `deedd338`
+(`deedd338:docs/support/flight-collection-row-boundary/check.sh` and
+`deedd338:scripts/check-flight-collection-row-boundary.mjs`) against a
+lock-matched dependency checkout and existing `.react` directory stamped for
+React `f732f2ad70f3334c7631b4cf7da413b0471521ea` (archived before `docs/` was
+emptied under Q81; on `HEAD` the model and check live under
+`conformance/flight/flight-collection-row-boundary/`).
 
 The historical production webpack Node server and client bundle SHA-256
 digests are `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`

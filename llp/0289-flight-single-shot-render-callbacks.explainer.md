@@ -137,15 +137,19 @@ and rejecting-program obligations remain open.
 ## Verification and completion
 
 At evidence commit `04437cff`, use the lock-matched offline worktree
-and stamped artifacts from LLP 0270. Run the commands from the evidence
-checkout with its dependencies resolved.
+and stamped artifacts from LLP 0270. Run the model check on `HEAD` or from
+the evidence checkout:
 
 ```sh
 pnpm check \
   --only FlightDemandCallbacks --only FlightDemandCallbacks.alt --timings
-NODE_ENV=production pnpm exec node docs/support/flight-demand-render/replay.mjs \
-  <offline-worktree> <new-replay-report> --b12-callbacks
 ```
+
+The archived replay at `04437cff` used
+`04437cff:docs/support/flight-demand-render/replay.mjs` with
+`NODE_ENV=production` and `--b12-callbacks` (archived before `docs/` was emptied
+under Q81; on `HEAD` the replay script lives at
+`conformance/flight/flight-demand-render/replay.mjs`).
 
 The zero and mixed graphs exhausted 9,336 and 22,194 distinct
 states at depths 19 and 25. Four registered controls caught a

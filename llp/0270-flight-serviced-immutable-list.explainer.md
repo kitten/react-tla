@@ -139,16 +139,14 @@ projected actions.
 
 ## Verification and completion
 
-Run with a lock-matched offline worktree, Everystate 0.4.7 and
-React artifacts stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
-Run both commands from evidence commit `dbdc9e39`.
-
-```sh
-pnpm --config.verify-deps-before-run=false --offline exec node \
-  scripts/check-flight-serviced-list.mjs <new-model-report> <offline-worktree>
-NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec node \
-  docs/support/flight-demand-render/serviced-list.mjs <offline-worktree> <new-replay-report>
-```
+The recorded run used a lock-matched offline worktree, Everystate 0.4.7,
+React artifacts stamped `f732f2ad70f3334c7631b4cf7da413b0471521ea`, and
+archived evidence commit `dbdc9e39`:
+`dbdc9e39:scripts/check-flight-serviced-list.mjs` for the model suite and
+`dbdc9e39:docs/support/flight-demand-render/serviced-list.mjs` (under
+`NODE_ENV=production`) for the pinned replay (archived before `docs/` was emptied
+under Q81; on `HEAD` the replay script lives at
+`conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 The ordinary config uses single-shot main. The standalone launcher
 checks all four profiles, each under a safety and a weakly fair spec.

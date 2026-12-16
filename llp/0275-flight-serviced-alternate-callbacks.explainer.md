@@ -110,15 +110,19 @@ also records the archived replay at `9637fccc`. Keep the checkout and
 arguments with each run.
 
 At evidence commit `cd92d356`, use the lock-matched offline worktree
-and stamped artifacts from LLP 0270. Run the commands from the evidence
-checkout with its dependencies resolved.
+and stamped artifacts from LLP 0270. Run the model check on `HEAD` or from
+the evidence checkout:
 
 ```sh
 pnpm check \
   --only FlightServicedAlternate --only FlightServicedAlternate.alt
-NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
-  <offline-worktree> <new-replay-report> alternate-callbacks
 ```
+
+The archived replay at `cd92d356` used
+`cd92d356:docs/support/flight-demand-render/serviced-list.mjs` with
+`NODE_ENV=production` and `alternate-callbacks` (archived before `docs/` was
+emptied under Q81; on `HEAD` the replay script lives at
+`conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 Each model exhausts 216 distinct states. Five registered controls catch
 missing callbacks, missing attachment or render service, and an omitted

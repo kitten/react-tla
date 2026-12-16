@@ -3054,9 +3054,13 @@ NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.m
   "$artifacts" "$reports/callbacks"
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
   "$artifacts" "$reports/pair" --pair
-NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
-  "$PWD" "$reports/serviced-alternate" alternate-callbacks
 ```
+
+In that archived `9637fcccd3b7` checkout, the B29 serviced-alternate replay was
+run via `9637fcccd3b7:docs/support/flight-demand-render/serviced-list.mjs` with
+`NODE_ENV=production`, `"$PWD"`, `"$reports/serviced-alternate"`, and
+`alternate-callbacks` (archived before `docs/` was emptied under Q81; on `HEAD`
+the script lives at `conformance/flight/flight-demand-render/serviced-list.mjs`).
 
 Use the [site-pair source replay at `9637fccc`](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
 

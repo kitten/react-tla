@@ -154,14 +154,13 @@ profiles above.
 
 ## Verification and completion
 
-Use the lock-matched offline artifacts for the React pin above and
-Everystate 0.4.7. Run both commands from evidence commit `7f3295c9`.
-
-```sh
-pnpm exec sh scripts/check-flight-blob-render.sh <offline-worktree> <new-model-report-dir>
-NODE_ENV=production pnpm exec node docs/support/flight-blob-render/replay.mjs \
-  <offline-worktree> <new-replay-report-dir>
-```
+The recorded run used lock-matched offline artifacts for the React pin above,
+Everystate 0.4.7, and archived evidence commit `7f3295c9`:
+`7f3295c9:scripts/check-flight-blob-render.sh` for the model suite and
+`7f3295c9:docs/support/flight-blob-render/replay.mjs` (under
+`NODE_ENV=production`) for the pinned replay (archived before `docs/` was emptied
+under Q81; on `HEAD` the replay script lives at
+`conformance/flight/flight-blob-render/replay.mjs`).
 
 | Profile | Generated states | Distinct states | Depth |
 | --- | ---: | ---: | ---: |

@@ -6828,9 +6828,12 @@ NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.m
   "$artifacts" reports/callbacks-source
 NODE_ENV=production pnpm exec node scripts/check-flight-mixed-callbacks-source.mjs \
   "$artifacts" reports/pair-source --pair
-NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
-  "$PWD" reports/alternate-callbacks alternate-callbacks
 ```
+
+In that archived `9637fcccd3b7` checkout, the B47 alternate-callbacks replay
+was run via `9637fcccd3b7:docs/support/flight-demand-render/serviced-list.mjs`
+with `NODE_ENV=production`, `"$PWD"`, `reports/alternate-callbacks`, and
+`alternate-callbacks` (archived before `docs/` was emptied under Q81).
 
 At `9637fccc`, run the owed source replay in [LLP 0157](0157-flight-repeatable-x-readers-mixed-root.explainer.md#historical-pins)
 and the site-pair source replay in [LLP 0253](0253-flight-mixed-site-pair-callback-bound.explainer.md#replay-at-9637fccc).
@@ -6838,8 +6841,9 @@ and the site-pair source replay in [LLP 0253](0253-flight-mixed-site-pair-callba
 For a current-pin comparison, `pnpm flight --list` identifies the
 corresponding source cases. `pnpm flight --describe mixed-callbacks-source`
 shows the argument order and build mode for both the single and paired
-runs. The alternate renderer script keeps its direct path and takes
-the matching workspace root with the build and dependencies.
+runs. On `HEAD`, the alternate renderer script lives at
+`conformance/flight/flight-demand-render/serviced-list.mjs` and takes the
+matching workspace root with the build and dependencies.
 
 For a source rewrite, compare selected sites and outcomes: terminal
 `done`, own `value` presence, retained versus fresh identity, and
