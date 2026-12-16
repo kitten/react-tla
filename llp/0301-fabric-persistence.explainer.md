@@ -47,7 +47,7 @@ details outside the projection.
 ## Sources
 
 See the persistence, `completeRoot` and `completeSurface` entries in the
-[Fabric source index](../docs/support/react-native-source-index.md).
+[Fabric source index](../conformance/react-native-source-index.md).
 The historical Fantom fixture and trace adapter are preserved at
 `6cf20f7a6fe35b0196c2732baf9827aca3a1f4f7` with React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea` and React Native
@@ -68,7 +68,7 @@ stuttering and supplies no fairness for publication or mounting.
 
 ## Rulings
 
-[R-111](../docs/support/rulings.md#r-111) records the checked bound.
+[R-111](0302-fabric-mounting.explainer.md#r-111) records the checked bound.
 
 ## Verification and completion
 

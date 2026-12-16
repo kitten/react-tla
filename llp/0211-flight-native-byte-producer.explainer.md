@@ -8,7 +8,7 @@
 ## Intent and status
 
 Check the successful fixed-window producer and demanded observation slice
-of the [native byte ReadableStream matrix row](../docs/support/flight-wire-coverage-matrix.md).
+of the [native byte ReadableStream matrix row](0093-flight-wire.explainer.md#wire-coverage-matrix).
 Use [LLP 0257](0257-flight-native-byte-row-bound.explainer.md) for the
 four-profile bound and the remaining row obligations.
 
@@ -102,7 +102,7 @@ capability check and terminal result shape to the replay.
 
 ## Rulings
 
-Q69 bounded success eligibility only, at the two exact pinned webpack
+[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded success eligibility only, at the two exact pinned webpack
 Node production authors below, over healthy FIFO transport with
 owned buffers. There is no cutoff claim. Errors, cancellation, pending
 empty BYOB at close, larger minimums, other element types, broader

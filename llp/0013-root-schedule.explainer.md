@@ -652,7 +652,7 @@ can render a transition despite a null root task, and the tracked task
 that a sync pass in another callback leaves to restart the gesture. R-040 records the
 former model's omission of the scheduler-flush paths. B7 states
 the forward gesture rules.
-@ref LLP 0003#rulings is the process. Q32 is closed by the first gesture
+@ref LLP 0003#rulings is the process. [Q32](0003-sources-and-rulings.explainer.md#q32) is closed by the first gesture
 observation.
 
 ## Verification and completion
@@ -855,3 +855,403 @@ The generator tracks a yielded slice without leaving a callback active.
 An idle `flush` after a yielded slice is admitted. Of 341 words, 81 run
 and 260 are disabled by the bounded TLA input protocol. These protocol
 exclusions do not describe all calls a React host can make.
+
+<!-- Ruling records -->
+
+## R-031
+
+Lane, 2026-12-02 (Q32). UNDOCUMENTED.
+
+A gesture update on the pinned experimental build, development and
+production. Mount a concurrent root, then call
+`unstable_startGestureTransition` around `useOptimistic`. Before the
+scheduling microtask, `pendingLanes` is the gesture lane (64),
+`callbackNode` is null, and the mock scheduler reports no pending work.
+After that host microtask queue drains, `pendingLanes` is still 64,
+suspended, pinged, warm, and expired lanes are 0, `callbackNode` is
+set, `callbackPriority` is 64, and the mock reports pending work. The
+committed host value is unchanged, and the host `startGestureTransition`
+callback is not called. React 19.3.1 does not export
+`unstable_startGestureTransition`, so the published build has no public
+way to enter this lane. The observation is grey-box on the pin only.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:208@f732f2ad70f3`
+labels the branch that includes gesture renders as sync work: “This root
+has pending sync work. Flush it now.” That comment disagrees with the
+pinned behavior for the gesture’s own microtask, which leaves the lane
+pending and installs a task.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:412@f732f2ad70f3`
+schedules no task for sync work.
+`Source packages/react-reconciler/src/ReactFiberLane.js:609@f732f2ad70f3`
+does not include the gesture lane in that test, so
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:427@f732f2ad70f3`
+still installs a task. The schedule adopts the observation for this entry. The cause is that
+the microtask sets `syncTransitionLanes` to `DefaultLane` when the event
+claimed a transition lane and the experimental
+`enableDefaultTransitionIndicator` flag is enabled
+(`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:240@f732f2ad70f3`
+through `:254`), and the flush at `:185` stops at `DefaultLane`, so the
+gesture branch at `:204` is not reached. A gesture `setOptimistic` always
+claims a transition lane. A second scenario, development and production:
+after that microtask, a discrete update on a second root renders the
+gesture state inside the next microtask, with no scheduler flush.
+`suspendedLanes` becomes 64 and the host clone runs. The general rule
+that every microtask flushes sync work only is R-032. This observation
+stays UNDOCUMENTED. React 19.3.1 does not export the entry, and no test
+at the pin names `startGestureTransition`. The replay is
+`tree/l0/root-schedule/gesture-replay.mjs`.
+
+## R-032
+
+Root schedule, 2026-12-02. MODEL-ERROR.
+
+The general rule "the microtask flushes sync work only, and a gesture
+lane keeps one task" is too wide. After the gesture microtask, a discrete
+update on a second root renders the gesture state inside the next
+microtask and does not leave the task. The observation in R-031 stays
+UNDOCUMENTED. Q47 withdraws this rule. The contract now states the
+forward rule: the gesture's own microtask leaves the task, and the next
+microtask from a discrete update on the other root renders it. R-033
+supersedes that explanation of the trigger.
+
+## R-033
+
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Affected rules and checks are LLP 0013 B7, `RootScheduleContract` and `HostSchedule`.
+
+The forward rule required an installed gesture task and a pure sync
+update on another root. Pinned React development and production render
+the gesture and remove its callback node without a Scheduler flush in
+these additional cases:
+
+- A gesture and another root's discrete update in one event. Walk 1
+  renders the discrete update and installs the gesture task. Walk 2
+  renders the gesture. Walk 3 clears the callback node.
+- After the gesture's own drain, another root's discrete update and a
+  transition in the same event. The other root retains its transition task.
+- After the gesture's own drain, a default or continuous update on the
+  other root. That root retains its own task.
+- After the gesture's own drain, a discrete update on the gesture root.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:240@f732f2ad70f3`
+through `:254` selects the event transition path when the experimental
+`enableDefaultTransitionIndicator` flag is enabled, and
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:208@f732f2ad70f3`
+is inside the non-event-transition flush that can select a gesture. The
+corrected forward model tracks the event claim and follow-up walk rather
+than using other-root sync as a proxy. LLP 0013 records the replay and
+the old-rule mutant. R-031 remains UNDOCUMENTED for the gesture's own
+microtask.
+
+## R-034
+
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Affected rules and checks are LLP 0013 B7 and `HostSchedule`.
+
+On pinned development and production, a gesture on r1 and a default
+update on r2 before the first drain render r2 on walk 1 and the gesture
+on walk 2, with no callback node remaining after walk 3. A continuous
+update and a transition on r1 in one event render the continuous work
+in the microtask and leave the transition pending. The old model
+predicted only deferred work for those default and continuous updates.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:247@f732f2ad70f3`
+selects `DefaultLane` on a claimed walk when the experimental
+`enableDefaultTransitionIndicator` flag is set.
+`Source packages/shared/ReactFeatureFlags.js:121@f732f2ad70f3` ties that flag
+to the experimental channel. The priority cutoff includes continuous
+as well as default work. React 19.3.1 does not render the continuous
+work during that microtask. It is replayed with the release behavior,
+not skipped. The gesture scenario still requires the missing gesture
+entry on 19.3.1. Q49 grades both channels through `RootScheduleContract` with
+`ExperimentalCutoff` TRUE on the pin and FALSE on 19.3.1.
+
+## R-035
+
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Affected rule and check are LLP 0013 B2 and `HostSchedule.NeverAccepted`.
+
+On the pin and 19.3.1 in development and production, default or
+continuous and discrete updates on one root in one event render in the
+microtask. The root has zero pending lanes and no callback node. The
+old contract kept ordinary work scheduled. If the ordinary update
+first installs a task in a separate drain, the discrete drain still
+clears that root's callback node. A pending mock callback is not evidence
+that React retained a root task.
+
+`Source packages/react-reconciler/src/ReactFiberLane.js:177@f732f2ad70f3`
+selects the pending sync, continuous and default lanes together. The
+forward model now consumes the combined selection and compares observed
+callback nodes. The planted selector that returns only the sync lane
+fails the same-root replay.
+
+## R-036
+
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
+
+On the experimental pin in development and production, queue a
+gesture on r1 and drain, then queue default or continuous work on r1
+and drain again. The gesture does not render, the root has pending lanes
+96 or 72, and its task remains. A discrete update on r2 during the
+second event does not change that selection on r1. The old contract
+predicted a gesture render in the second drain. React 19.3.1 has no
+gesture entry and these gesture replays declare that capability skip.
+
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:197@f732f2ad70f3`
+checks the selected lanes, and
+`Source packages/react-reconciler/src/ReactFiberLane.js:712@f732f2ad70f3`
+requires exactly the gesture lane. The ordinary selection masks the
+gesture until the ordinary work clears. The planted selector that
+prioritizes the gesture over ordinary work fails the replay.
+
+## R-037
+
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Affected rules and checks are LLP 0013 B2 and B7 and `HostSchedule.NeverAccepted`.
+
+On the experimental pin, development and production with both hosts,
+schedule gesture, discrete and transition updates on r1 in one event, then
+drain microtasks. Walk 1 renders discrete work, walk 2 renders the gesture,
+and walk 3 leaves r1 with lane mask 320 and no callback node. Further
+scheduler flushes and microtask drains do not render the transition.
+The former model retained a root task whenever the transition stayed pending.
+This witness uses a discrete update and no earlier claimed ordinary
+flush. A claimed ordinary commit can leave a runnable callback across
+later drains despite the null root node (R-039, R-040).
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3635@f732f2ad70f3`
+schedules the gesture commit for completion later.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+does not schedule a root task during a suspended commit. The plant that
+bypasses the scheduler's suspended-commit guard leaves a task and fails
+`gesture-suspends-transition-task`.
+
+## R-038
+
+Root schedule, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
+
+On the experimental pin, development and production with both hosts, queue
+a gesture on r1 and discrete work on r2, then drain. A later discrete update
+on r1 makes the second drain log
+`r1:mounted:discrete|r1:gesture:discrete` and call the host gesture callback
+again. The former model removed the gesture from eligibility at the first render.
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:981@f732f2ad70f3`
+restarts a suspended commit on an update, and
+`Source packages/react-reconciler/src/ReactFiberGestureScheduler.js:195@f732f2ad70f3`
+removes the gesture lane only when its last gesture completes. The plant
+that suppresses this restart fails
+`gesture-rerenders-after-same-root-update`.
+
+## R-039
+
+Root schedule, 2026-12-03. REACT-BUG on the experimental pin only. Ruled
+under Q4 in Plan 3. This affects LLP 0013 B7 and the
+`HostSchedule.NeverAccepted` check. The expected suspension boundary is
+COMMENTED. The scheduler replay and callback observations are OBSERVED.
+
+In one event, schedule gesture, default and transition updates on r1.
+After the microtask drain, the gesture commit is suspended,
+`pendingLanes = 320`, and `callbackNode = null`. A scheduler flush
+without any new update renders the pending transition and starts the
+gesture a second time. The witness logs
+`r1:mounted:transition|r1:gesture:transition` and leaves lane mask 64.
+In the local replay from a temporary clone, all six input orders for
+each of default and continuous priority reproduced the lane and gesture
+observations in development and production on both hosts. The final
+render value depends on the submission order. In the discrete controls,
+the scheduler flush does no work and leaves 320. React 19.3.1 has no
+gesture entry.
+
+The ordinary commit and the suspended gesture need not share a drain.
+A default or continuous update with a transition, followed by a drain,
+then gesture plus discrete and another drain, leaves 320 and no root
+callback. The Scheduler flush logs
+`r1:mounted:discrete|r1:gesture:discrete` and leaves 64. Conversely,
+gesture plus default or continuous, a drain, then discrete plus
+transition and another drain leaves 576 and no root callback. The
+Scheduler flush logs `r1:mounted:transition|r1:gesture:transition`
+and leaves 64. All four sequences reproduced in a fresh temporary
+clone in dev and prod on both hosts. No Scheduler flush occurred
+between either pair of drains.
+
+A partial Scheduler run is also not proof of consumption. In a fresh
+temporary clone, three sequences passed on dev and prod with both
+hosts. A one-yield run can execute a later continuous callback and
+leave the older detached callback queued. When the initial transition
+is on r2, the final full flush runs r1's detached work, then r2's
+tracked transition. Even a run to the next paint can execute the
+original detached task and leave the former tracked task queued after
+the transition commit unlinks it. Later r1 work then restarts the
+gesture despite r1 having no callback node. The cancel-before-clear
+plant makes those final r1 flushes empty.
+
+Separate ordinary commits can leave more than one detached callback.
+Two events of gesture plus default, each drained before a later
+transition event, leave lane mask 1088 with a tracked task. The final
+Scheduler flush logs
+`r1:gesture:default|r1:mounted:transition|r1:gesture:transition`,
+starts the host gesture twice, and leaves mask 64. With only one
+prior ordinary commit, the flush starts the gesture once and leaves
+mask 576. The cancel-before-clear plant in the two-commit case starts
+the gesture once and retains mask 1088. Both comparisons reproduce
+on dev and prod with both hosts.
+
+`Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3775@f732f2ad70f3`
+clears the callback node on the no-passive-effects commit path without
+cancelling the queued callback. The passive-effects path also clears
+the node at `:3754`. The task can enter at
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:483@f732f2ad70f3`
+without checking that it is still the root's task.
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+treats a suspended commit as having nothing to schedule and cancels a
+tracked node, but cannot cancel one that the commit already unlinked.
+The cancel-before-clear plant preserves the drain observations and makes
+the later flush empty, retaining lane mask 320 or 576 according to the
+witness, in all four pinned variants. This isolates the untracked
+callback, rather than treating the null root node or a queued mock host
+callback as proof that it ran.
+
+A second trigger is a second code site with the same symptom. It
+needs its own fix and no unlinked callback. Schedule a transition on
+r2 and drain. Then, in one event, schedule a gesture and a transition
+on r1 and drain: r1 lanes 576, both roots have a tracked task, and r2's
+task is older. A full Scheduler flush logs
+`r2:transition0|r1:gesture:mounted|r1:mounted:transition1|r1:gesture:transition1`,
+starts the gesture twice and leaves r1 lanes 64. r2's commit ends with
+the sync pass at
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:204@f732f2ad70f3`,
+which renders r1's gesture and suspends its commit. That pass does not
+cancel r1's tracked task, and no walk runs before the Scheduler reaches
+it. The task renders the transition, which restarts the suspended
+commit, and its own commit renders the gesture again. A passive-effects
+callback that a paint stop left queued gives the same result: after a
+transition, a run to the next paint, then gesture plus transition and a
+drain, the full flush logs
+`r1:gesture:transition0|r1:mounted:transition1|r1:gesture:transition1`.
+With all three updates in one event, r1's task is older and renders
+the gesture itself, so the flush starts it once and leaves 320. The
+cancel-before-clear plant leaves both two-start traces unchanged in
+all four pinned variants. In a partial run, the walk after the run
+cancels the task instead.
+
+Three plants separate the two sites. `schedule-cancel-detached-task`
+and `schedule-stale-task-exits` change the first trigger to one gesture
+start and leave the second trigger at two starts.
+`schedule-sync-gesture-cancels-task` changes the second trigger to one
+start with lanes 576 and leaves the first trigger at two starts.
+
+The bug is a queued root callback restarting the suspended gesture
+commit without a new update, at two sites. The suspension path at
+`Source packages/react-reconciler/src/ReactFiberRootScheduler.js:399@f732f2ad70f3`
+cancels a tracked task only when a walk or the root's own task end
+reaches it. It cannot cancel a task that a commit already unlinked,
+and the sync pass inside a Scheduler run does not reach the root's
+tracked task. The forward contract models the observed behavior. A
+[draft upstream report](../conformance/react-bug-r039-draft.md) is local only.
+
+## R-040
+
+Root schedule, 2026-12-03. MODEL-ERROR. Plan 3 ruling.
+This affects LLP 0013 B7 and the `HostSchedule.NeverAccepted` check.
+
+The former model treated a null root callback as proof that there was
+no remaining scheduler task and could not represent either R-039 or a
+gesture rendered by its own tracked task. For the tracked case, queue a
+gesture on r1, drain the microtasks, then flush the scheduler. Real React
+logs `r1:gesture:mounted`, clears the root task, and retains lane 64.
+A later discrete update on r1 logs
+`r1:mounted:discrete|r1:gesture:discrete` in the first walk. The replay
+reproduced in development and production on both hosts. Dropping the
+scheduler's gesture callback leaves the first flush empty and fails
+the forward trace. The contract distinguishes both callback paths and
+keeps the discrete no-task control in R-037. The earlier forward fix
+recorded a detached task only if the same drain suspended a gesture.
+That rejected the two-event R-039 witnesses and accepted a forged
+empty flush. The corrected contract records detachment when the claimed
+ordinary work commits without a sync lane and retains each runnable
+callback across drains and unrelated scheduler slices. The earlier
+fix still cleared detachment on a different task's terminal outcome
+and collapsed multiple detachments to one bit. The model at 7a16f99
+counted detached callbacks, but its folded flush and idle actions
+reset that count to 0 rather than consuming one callback per turn.
+It rejected the forged empty or single-gesture results in the R-039
+witnesses of that round. The Scheduler-window actions of LLP 0013 B8
+consume one callback per detached turn.
+
+## R-043
+
+Root schedule, 2026-12-03. MODEL-ERROR. Plan 3 ruling.
+Affected rules and checks are LLP 0013 B3 and B8,
+`RootScheduleContract.RenderedGestureLeavesNoTask` and
+`HostSchedule.NeverAccepted`. All observations are from a temporary
+clone at 9152db3 and from this tree, in development and production on
+both hosts. Words use the notation of
+`tree/l0/root-schedule/rr8-neighbourhood.mjs`.
+
+The model at 9152db3 excluded real behaviour in these cases:
+
+- A second transition during a transition render in progress.
+  `c+1 c+1` logs `r1:mounted:transition1` in the second run and leaves
+  lanes 512. The render in progress commits its own lane with no log.
+  The model held only the root of that render and committed every
+  transition lane. Pin and React 19.3.1.
+- An update on a root with a suspended gesture commit. After
+  `g+F C+1`, a default, gesture or transition update on r1 makes the
+  next run log `r2:transition0` again. Without that update the run
+  commits r2 with no log. The model kept r2's render. Pin only.
+- The order of the root list. `Cc+F` logs r2 before r1. The host model
+  walked r1 before r2. Pin and React 19.3.1.
+- A sync flush on a root with a task. `C c S+1` logs
+  `r1:mounted:transition1`: the walk cancelled r2's task, and the
+  follow-up walk scheduled a younger one. The model kept the task and
+  its age. Pin and React 19.3.1.
+- A default update during a render in progress. `c C+1 d+1` keeps r1's
+  task, so r1 commits before r2's task runs. The host model replaced
+  the task. Pin and React 19.3.1.
+- A claimed ordinary flush on a root with a tracked transition task.
+  `cC cB+1` runs the unlinked continuous callback first. The walk
+  replaced the transition task before the commit unlinked it. The host
+  model unlinked the old task with its age and priority. Pin only.
+- A walk that renders a gesture on a root that already has a task.
+  `g D+1` leaves the Scheduler with no pending work. The host model
+  added a cancelled callback. Pin only.
+
+The model at 9152db3 also broke its own invariant.
+`RenderedGestureLeavesNoTask` was false nine steps from the initial
+state, after the window turn of `gdc+1` and `YieldCallback` without a
+retained task. That action cleared `gesture` and left `rendered`. The
+config checked six steps. React leaves lanes 64 after `gdc+1 +1`: the
+gesture stays active and renders again. The contract now keeps the
+gesture in every callback outcome, and the config checks ten steps.
+
+Four more differences appeared while the model was corrected. A
+resumed commit ensures a walk (`C+1 +F gC+1`). Pending passive effects
+defer the first root of a sync flush by one pass (`c +P sS` logs r2
+before r1). A render that cancels a suspended gesture commit replaces
+the task that the sync pass left (`dc+P gcC+1 +1`). A render that
+yields before its first unit of work is in progress, so a default
+update does not interrupt it (`dc+P gc+1 d+1`).
+
+The gesture-host projection also rejected an update that React drops
+as a no-op (`D+1 D+1 dD`). The driver now records a dropped update.
+The dropped update stays in the hook queue with its lane. The next
+commit on its root that does not include that lane re-queues it, with
+no update call. After `CS+F`, a discrete update on r2 is dropped, a
+default update follows, and the Scheduler flush logs
+`r2:default|r2:default`: the default commit re-queued the sync lane and
+its sync pass rendered again. A flush in a walk always includes the
+sync lane, so it re-queues only ordinary work (`s s sgd` renders the
+default work once). The contract takes the re-queued lanes as an input
+of each commit, and the host supplies it from the dropped updates.
+Pin and React 19.3.1.
+
+The host queue also dropped a finished callback too early. The
+Scheduler pops a finished task only while it is first in the queue.
+After `B+1 B+1 B D+1`, the default callback re-queues continuous work
+and schedules its task, which sorts first. The finished default
+callback stays queued, so the Scheduler still reports pending work
+after the continuous task ran (`B+1 B+1 B D+1 +1`). Pin and React
+19.3.1.

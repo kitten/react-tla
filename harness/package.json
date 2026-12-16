@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate:trace-types": "node generate-trace-types.mjs"
+    "generate:trace-types": "node trace/generate-trace-types.mjs"
   },
   "dependencies": {
     "2g": "1.0.1",

@@ -38,7 +38,7 @@ LLP 0154 as its own writer kind and composition. It explains the
 proposed induction from the record and text compositions to B10.
 B13 records historical TLAPS work and two finite step profiles.
 Current credit for `SurplusInd` and `SafetyLaws` is limited to the
-[R-109](../docs/support/rulings.md#r-109) configurations. B14–B17
+[R-109](0090-flight.explainer.md#r-109) configurations. B14–B17
 describe the candidate split mappings, liveness on their images and
 owed-call service. B14 and B17 discuss demand through at least
 `M + 1` calls. B15 and B16 discuss settled model sites, including
@@ -605,7 +605,7 @@ The stand-alone zero-field record profile in
 `DispatchReady`, `MappedLaws`, `ScalarTerminal` and `SurplusRefines`
 with one record item and a bound of four calls. In this profile the
 terminal reads only the writer, and its returned record identity is
-distinct from the writer identity. [R-128](../docs/support/rulings.md#r-128)
+distinct from the writer identity. [R-128](0004-conformance-and-verification.explainer.md#r-128)
 records the exact passing profile.
 
 **Boundary.** The reusable boundary is the sequence of **dispatched
@@ -983,7 +983,7 @@ TLA tree/l4/flight-wire/FlightSurplusNextInduction.tla#SafetyLaws
 This section records the historical TLAPS argument on
 `FlightSurplusNext` and the separate model check of `SurplusInd`
 and `SafetyLaws` at the two finite profiles in
-[R-109](../docs/support/rulings.md#r-109).
+[R-109](0090-flight.explainer.md#r-109).
 
 **Historical theorem scope.** The archived argument took any
 `M ∈ Nat`, `Recs ⊆ 1 .. M`, writer kind and `K ∈ Nat` admitted by
@@ -1214,7 +1214,7 @@ alternate profile).
 Deleting cells can change cursor position, the close latch boundary
 and whether a wake is current or already advanced. No projection was
 established that retains those relations and preserves both object and
-ordinal witnesses. [R-109](../docs/support/rulings.md#r-109) records
+ordinal witnesses. [R-109](0090-flight.explainer.md#r-109) records
 the two finite `SurplusInd` and `SafetyLaws` checks.
 
 **Historical TLAPS run.** The archived `FlightSurplusNextProof`
@@ -2260,7 +2260,7 @@ pinned client is the prose of B2–B7 and of LLP 0152 B4 and B11.
 ### B18: Q69 bound for a completed program across the return writers
 
 The checked profiles and source replay are in the
-[owed return runbook](../docs/support/flight-owed-returns-bound.md).
+[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154).
 In each profile, one record item with one long field precedes the
 terminal. One reader owes four zero-argument calls and a resolve
 listener at each site. This is the smallest demand length that can
@@ -2321,7 +2321,7 @@ parts of multiple entries in one slice. For each admitted slice, dispatch
 exactly the newly completed prefix of rows, in order, without dispatching
 a definition until its byte length is satisfied.
 
-The [byte slicing evidence](../docs/support/flight-record-yield-slices.md)
+The [byte slicing evidence](0152-flight-iterator-record-yields-scalar-return.explainer.md#record-yield-slices)
 states the landmark set and the normalization to B18. A witness can stop
 in the length header, stop in a nonempty payload, dispatch multiple rows
 from one slice, or consume the entire capture. This evidence adds no
@@ -2433,7 +2433,7 @@ the completion of its image.
 
 ## Rulings
 
-[R-109](../docs/support/rulings.md#r-109) records the finite
+[R-109](0090-flight.explainer.md#r-109) records the finite
 `SurplusInd` and `SafetyLaws` step checks. The broader composition
 and liveness arguments do not carry checked credit beyond their
 separately ruled profiles.
@@ -2441,7 +2441,7 @@ separately ruled profiles.
 Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
 still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The wrapper
 shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
-[decision index](../docs/decisions.md) records the applicable decisions.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
 

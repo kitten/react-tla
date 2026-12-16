@@ -265,7 +265,7 @@ producer placement, or establish coverage of all collection graphs.
 ## Rulings
 
 No new Q53 identity exception or Q54 content projection arises in this
-fragment. Q1–Q54 are unchanged. Q61 governs the separate final-tree implication. B3 records a Q69 ruling for the four exact words. The full INV-WIRE obligation is not closed.
+fragment. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication. B3 records a Q69 ruling for the four exact words. The full INV-WIRE obligation is not closed.
 
 ## Verification and completion
 
@@ -322,3 +322,105 @@ alias read. The native report records 16 replays, covering eager phase
 and bytewise delivery, and post-EOF demand with and without first
 demanding aliases ahead of the sibling results. It includes the exact
 captured words and bundle digests.
+
+<!-- Ruling records -->
+
+## R-093
+
+Plan 9 round 3, Q53 and Q63. REACT-BUG at the pinned webpack Node
+production build. For the exact shared Map and Set authors in the
+[collection admission audit](0096-flight-wire-collections.explainer.md#collection-row-boundary), bare
+Promise result first reconstructs two collections and field first
+preserves one. Both legal orders finish with the authored iteration.
+The written LLP 0117 admission test covers both. Bare-result publication
+can skip retained registration of the constructor result. INV-WIRE
+keeps the alias partition observable. The allowance applies only to
+these two authored pairs and their audited schedules. The check must
+retain the disagreement and record it as a failure. A black-box run on React 19.3.1 webpack Node production reproduced both
+partitions and all four wire digests. The release run does not extend the
+pinned allowance. The checker retains two FAIL rows under the exact
+R-093 allowances enrolled in `d4cf385`. No change to producer
+behavior or the Q64 and Q65 allowances.
+
+## Collection row boundary
+
+Base `5161603`, React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+The rows can share the ordered-input, destination and retained-demand
+arguments. They cannot share a positive whole-row ruling. A Promise can
+publish a bare Map or Set successfully without registering that collection
+as a source address. Authored acyclicity, earlier publication and a
+syntactically ordinary task-root path do not imply registration.
+
+### Source and completed-pair evidence
+
+For either native kind, root is `[p, q]` with two independent pending
+native Promises. The fixed results are the collection itself for `p`
+and `{collection: sameCollection}` for `q`. Entries are ordered exact
+short scalars. Pipe on an accepting Node writable, wait for root,
+settle either Promise, wait for its batch, then settle the other.
+The [public replay](../scripts/flight/values/collection-row-boundary.mjs)
+compares all actual bytes to independent recipes. In particular:
+
+| First outcome | Physical model order | Final collection identity |
+| --- | --- | --- |
+| bare | root 0, outline 3, bare 1, outline 4, field 2 | Two distinct objects |
+| field | root 0, outline 3, field 2, bare 1 | One shared object |
+
+In both orders, Map has the two ordered pairs `["a",7], ["b",7]`,
+or Set has the ordered members `"b", "a"`. Root grants two distinct
+handles, each with its designated successful result. The early-demand
+replays see grants only at the corresponding complete result rows,
+with neither result needed to deliver or grant the other. Each word
+is replayed unchanged with rowwise FIFO, bytewise FIFO (including
+cuts before the newline) and demand after normal EOF. Every replay completes. Identity differs after both results fulfill.
+
+The [paired model](../conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla)
+checks the two orders with separate demands, FIFO, publication and
+fair completion. Whole ASCII rows use LLP 0100 B1. The public replay
+checks payload and order. Identity requires both results and EOF.
+Run `pnpm exec sh conformance/flight-collection-row-boundary/check.sh`
+for the actual graph, the named Identity failure (exit 12) and the
+RegisterBare sensitivity control.
+
+Native everystate 0.4.7 explored 1,990 generated / 688 distinct states
+with completion and publication enabled, and rejected the identity
+invariant when enabled. The registered control explored
+1,154 generated / 440 distinct states and passed. Both exhaustive runs left zero states queued.
+
+Q60 does not let one reduce an arbitrary counterexample to either
+old bound. Deleting a producer can remove the first defining walk or
+switch a destination to a new outline. Deleting a shared child can
+remove the only observed split. Collapsing an outline chain can
+remove the last outstanding writer or the nonempty byte needed to
+finish an empty definition. Normalizing an allocation or a Promise
+to its payload can change key/member equality or omit separate
+result demand. The two source-proved FIFO framing steps do not
+provide a reduction of producer words, or a violation-preserving
+reduction of fair noncompletion. No such cutoff is established here.
+The small paired check is a negative eligibility test, not an
+additional positive author slice or a narrowed replacement row.
+
+For the recorded run, set `repo` to checkout `deedd338` and `artifacts`
+to the existing `.react` directory stamped for React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Run from the lock-matched
+dependency checkout without installing or building.
+
+```sh
+sh "$repo/docs/support/flight-collection-row-boundary/check.sh"
+NODE_ENV=production pnpm --config.verify-deps-before-run=false --offline exec \
+  node "$repo/scripts/check-flight-collection-row-boundary.mjs" "$artifacts"
+```
+
+The historical production webpack Node server and client bundle SHA-256
+digests are `4efafce0e79b820c42df284119c95118f525ee57735ddfdcdd34d0b8fd2cf5dc`
+and `a0293199f0e02edb1d37e621518cfdad1a90bf83a6521d3c9a4b54ebb5c5b076`.
+The runner prints each exact word's length and digest.
+
+For a refreshed-pin rerun, set `repo` to the current checkout and
+`artifacts` to its stamped `.react` directory for React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
+
+```sh
+pnpm --dir "$repo" --config.verify-deps-before-run=false --offline flight collection-row-boundary \
+  --mode production -- "$artifacts"
+```

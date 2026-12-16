@@ -253,7 +253,7 @@ producer in this round and are regressions of the lemma only
 <a id="b8-granularity-of-the-proof"></a>
 
 Prose-only. The following facts describe the intended granularity.
-The broader source claim remains open. [R-109](../docs/support/rulings.md#r-109)
+The broader source claim remains open. [R-109](0090-flight.explainer.md#r-109)
 records the checked block properties and profiles.
 
 - the order of pushes, flushes, pressure cuts and close, at the level
@@ -381,7 +381,7 @@ content.
 
 ## Rulings
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 

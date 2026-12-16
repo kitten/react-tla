@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileFunction } from 'node:vm';
-import { loadReact } from '../../../harness/load-react.mjs';
+import { loadReact } from '../../../harness/adapter/load-react.mjs';
 
 const [source, mode, hostMode, fixture] = process.argv.slice(2);
 const checkout = fileURLToPath(new URL('../../../.react/source/', import.meta.url));

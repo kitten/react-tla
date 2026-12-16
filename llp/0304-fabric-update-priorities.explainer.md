@@ -65,7 +65,7 @@ root selection or render.
 
 ## Sources
 
-See the [Fabric source index](../docs/support/react-native-source-index.md)
+See the [Fabric source index](../conformance/react-native-source-index.md)
 for EventQueueProcessor.cpp, ReactFiberConfigFabric.js and the ordinary
 update lane selection in ReactFiberWorkLoop.js.
 
@@ -85,7 +85,7 @@ specification requires eventual service.
 
 ## Rulings
 
-[R-113](../docs/support/rulings.md#r-113) records the checked bound.
+[R-113](0304-fabric-update-priorities.explainer.md#r-113) records the checked bound.
 
 ## Verification and completion
 
@@ -121,3 +121,27 @@ development and production bundles of React `bd1b10d8245d`.
 The fixed-policy priority fixture failed in both modes when the second
 event requested default. The legacy-policy pair and the other
 fixtures passed.
+
+<!-- Ruling records -->
+
+## R-113
+
+Plan 10, Q69. FINITE FABRIC EVENT DELIVERY AND PRIORITY. Credit
+`PriorityUpdate`, `GestureScope`, `DispatchOrder` and `DispatchWindow`
+in [FabricEvents.cfg](../tree/l4/fabric/FabricEvents.cfg) and
+its [alternate](../tree/l4/fabric/FabricEvents.alt.cfg).
+Everystate 0.4.7 exhausted 10,633 states for the fixed mapping with all
+six categories and 4,782 for the legacy mapping with start, end,
+continuous and unspecified. Both check up to two accepted events, three
+payload states, a target-presence choice and either no override or an
+idle override. The [lane caller](../tree/l4/fabric/FabricEventLaneCaller.cfg)
+exhausted five states. It admits a fixed pair of discrete and idle
+requests at zero explorer event budget with three deferred classes.
+
+The separate Fantom replay at the pin covers two queued targeted events and the actual
+ordinary React request lanes in both policies. Controls reject
+reversal, invalid gesture retention, dispatch after cancellation, a
+binding priority escaping the callback, and missed or blocked lane
+admission. No cutoff is recorded for arbitrary event sequences,
+composition with unique-event replacement, reentrant or throwing
+callbacks, or multiple listeners and plugins.

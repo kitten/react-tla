@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { sequences } from '../../../kit/explore.mjs';
-import { verifyDisabledWords } from '../../../kit/word-guards.mjs';
+import { sequences } from '../../../kit/replay/explore.mjs';
+import { verifyDisabledWords } from '../../../kit/replay/word-guards.mjs';
 import { checkFixture } from './checks.mjs';
 import { refAlphabet, refWordBound, refWordCase } from './generated.mjs';
 

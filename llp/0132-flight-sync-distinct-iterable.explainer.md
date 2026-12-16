@@ -284,12 +284,12 @@ Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer
 only. Both broader producer rows stay open.
 
 Q64 remains a counted FAIL with its exact allowance. Q62 is open without a
-qualified pass. The [decision index](../docs/decisions.md) records the counted
+qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
 failures.
 
 ## Verification and completion
 
 Use the exact committed archive and scoped pinned React blobs for
 the source audit, and scoped static LLP reference and pairing checks.
-See the [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+See the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 for remaining producer, decoder and renderer obligations.

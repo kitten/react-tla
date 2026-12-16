@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Bound the [inline-token matrix row](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
+Bound the [inline-token matrix row](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role)
 for fixed authors and successful normal Node transport. This supplements
 [LLP 0099 B3](0099-flight-wire-value-eof.explainer.md#b3-inline-scalars-and-valid-dates-retain-their-values)
 and the ordinary producer, framing and observation certificates in LLPs
@@ -101,7 +101,7 @@ LLP 0108 supplies the ready-recipe retention premise for normal EOF.
 ## Model
 
 The checked configs use the exact LF-inclusive row byte counts in
-[the fixtures](../scripts/flight-inline-token-profiles.mjs). Each receive
+[the fixtures](../scripts/flight/text/fixtures/inline-token-profiles.mjs). Each receive
 chooses any strictly later cursor no farther than already published bytes.
 There is no partition symmetry or sampling. Root and result availability,
 pipe, producer close, input EOF, demands and grants are separate steps.
@@ -110,7 +110,7 @@ covers full bytewise fragmentation and cuts crossing row boundaries.
 
 ## Rulings
 
-The Q69 scope is one matrix row eligible for **bounded** credit only:
+The [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) scope is one matrix row eligible for **bounded** credit only:
 13 exact scalar roots (including both Booleans, both zero signs and both
 infinities), one 417-byte array containing a fresh plain record and
 dense array with those same leaves, and one record with an escaped text

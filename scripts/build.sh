@@ -67,7 +67,7 @@ prepare_checkout() {
 configure_java() {
   if [ "$(uname -s)" = Darwin ]; then
     RTLA_JAVA=${RTLA_JAVA:-$(command -v java)}
-    PATH="$root/scripts/react-build-bin:$PATH"
+    PATH="$root/scripts/build/java-bin:$PATH"
     export RTLA_JAVA PATH
   fi
 }

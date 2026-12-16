@@ -141,7 +141,7 @@ short start rows, short model rows and short headers.
 ### B5: A Node writable can return false on any write-bearing entry
 
 Prose-only. Use the sealed Node v24.12.0 source in the
-[Node notes](../docs/support/flight-sampled-capacity.md). Take a plain,
+[Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling). Take a plain,
 uncorked byte-mode `Writable` with default UTF-8 string decoding, no
 `_writev`, no `flush` method and high-water mark `h`. Its sink
 `_write` accepts each chunk, calls its callback once with success, never
@@ -225,7 +225,7 @@ first `false` entry into the submitted prefix of each queue.
   `Source packages/react-server/src/ReactServerStreamConfigNode.js:203@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:211@f732f2ad70f3`
   join, return and reset the flag.
-- The [Node notes](../docs/support/flight-sampled-capacity.md) give the
+- The [Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling) give the
   sealed Node v24.12.0 `write` return and `drain` rules.
 
 ## Invariants
@@ -246,7 +246,7 @@ and its initial outstanding length. Whole-run realizability remains open.
 ## Rulings
 
 Q64 remains one counted FAIL with its exact allowance. Q62 remains open with no
-qualified pass. The [decision index](../docs/decisions.md) records the counted
+qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted
 failures.
 
 ## Verification and completion
@@ -257,3 +257,31 @@ failures.
    The source argument first appears at `fcc41e5b`, where those scripts
    are `pnpm check:llp-refs` and `pnpm check:pairing`.
 2. **Gate grading.** Unchanged. The lemma adds no pass or fail.
+
+<!-- Ruling records -->
+
+## Node writable sampling
+
+LLP 0137 B5 uses Node v24.12.0 source, not an observation of the local
+Node. The file is the `writable.js` sealed for LLP 0124 (SHA256
+`5b03c9a8f565263441829ddb36915c79c5a5454dcce15b047a7ea781753facb7`).
+LLP 0125 records that seal's SHA256SUMS digest.
+
+- Public `write` calls the internal `_write`. In byte mode it converts
+  a string with the default UTF-8 encoding and a typed array to a
+  buffer, then calls `writeOrBuffer`. It does not throw for a string
+  or typed array with no encoding argument. Writing after `end` or destruction returns an error
+  without throwing. See [writable.js, lines 451–509](../conformance/source-index.md#node-v24120).
+- `writeOrBuffer` adds the chunk length to the outstanding length,
+  starts the sink or appends the chunk to the FIFO buffer, and then
+  returns whether the length is below the high-water mark or zero, and
+  the stream is not destroyed or errored. A `false` sets need-drain.
+  See [lines 546–583](../conformance/source-index.md#node-v24120).
+- `onwrite` subtracts the finished length and services the buffer in
+  order. A completion inside the sink call defers `afterWrite` to a
+  next tick. `afterWrite` emits `drain` only with need-drain, zero
+  outstanding length, and neither ending nor destroyed. See
+  [lines 613–718](../conformance/source-index.md#node-v24120)
+  and [lines 742–794](../conformance/source-index.md#node-v24120).
+- The [Node Writable API](../conformance/docs-index.md#node-v24120)
+  documents the high-water mark return and `drain`.

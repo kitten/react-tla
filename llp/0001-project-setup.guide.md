@@ -17,8 +17,8 @@ The pnpm store and cache live under the ignored `.react/` directory.
 Use Vitest for tests. If lint is needed, use oxlint and oxfmt.
 
 Make small local commits.
-[Q71](../docs/decisions.md#q71-push-completed-work-in-the-private-repository)
-permits pushing completed work in this private repository.
+[Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
+permits pushing completed work on the project’s private remote.
 Never open or update a pull request, merge, publish, tag, deploy, bump versions,
 file upstream, or handle secrets. Keep credentials and machine-local paths out
 of tracked files. Keep side effects in this workspace, the React checkout or
@@ -111,13 +111,13 @@ when editing the rule and property. Run `pnpm check llp-refs` and
 Record the proof revision, subject revision or release, profile or fixture,
 checker and command, mode and host where relevant, expected result and
 actual exit and diagnostic. Preserve the original run alongside a rerun.
-Use the [evidence index](../docs/llp-index.md#proof-evidence) to find the
+Use the [evidence index](../README.md#proof-evidence) to find the
 matching record. A newer run can have the same configuration name.
 
 ## Plan a serial run
 
 This is a local automation plan. There is no tracked CI workflow.
-The publishing run mentioned in the [checker evaluation](../docs/support/runner-evaluation-everystate.md)
+The publishing run mentioned in the [checker evaluation](0004-conformance-and-verification.explainer.md#checker-comparison)
 describes an upstream tool. The [workspace limits](#workspace) apply here.
 
 1. In a clean extraction, install from the frozen lockfile. Use the offline
@@ -156,25 +156,25 @@ Save the smallest replay, the expected reading and its source, and the
 observed difference. Separate a checker or adapter error from a model
 counterexample. Look for an existing decision or ruling before proposing
 a new finding. Follow [LLP 0003](0003-sources-and-rulings.explainer.md#rulings)
-and [Q4 and Q23](../docs/decisions.md). Keep the verdict and its basis in
-[the ledger](../docs/support/rulings.md). A draft or a passing gate cannot
+and [Q4 and Q23](0003-sources-and-rulings.explainer.md#decisions). Keep the verdict and its basis in the owning LLP or TLA annotation. See
+[the ruling index](0003-sources-and-rulings.explainer.md#category-counts). A draft or a passing gate cannot
 settle a disagreement.
 
-Keep drafts under `docs/support/` and unfiled. Use the
-[existing drafts and notes](../docs/support/plan-17-rulings-digest.md#existing-drafts-and-notes)
+Keep drafts under `conformance/` and unfiled. Use the
+[existing drafts and notes](0003-sources-and-rulings.explainer.md#existing-drafts-and-notes)
 to check the status before working from a report.
 
-- The [gesture draft](../docs/support/react-bug-r039-draft.md) records
-  the original build and hosts. Follow [R-039](../docs/support/rulings.md#r-039)
-  and the [review evidence](../docs/support/plan-17-rulings-digest.md#react-bug-evidence-check)
+- The [gesture draft](../conformance/react-bug-r039-draft.md) records
+  the original build and hosts. Follow [R-039](0013-root-schedule.explainer.md#r-039)
+  and the [review evidence](0003-sources-and-rulings.explainer.md#react-bug-evidence-check)
   for the witness and later check.
 - Keep the original source and model evidence in the
-  [surplus read](../docs/support/react-bug-q64-draft.md) and
-  [pipe timing](../docs/support/react-bug-q65-draft.md) drafts separate
-  from the later replays in [R-156](../docs/support/rulings.md#r-156).
-- Keep the [superseded draft](../docs/support/flight-wire-undefined-field.md)
-  with [R-087](../docs/support/rulings.md#r-087). Trace each
-  [documentation gap](../docs/support/docs-gaps.md) to its ruling.
+  [surplus read](../conformance/react-bug-q64-draft.md) and
+  [pipe timing](../conformance/react-bug-q65-draft.md) drafts separate
+  from the later replays in [R-156](0090-flight.explainer.md#r-156).
+- Keep the [superseded draft](0093-flight-wire.explainer.md#undefined-record-fields)
+  with [R-087](0093-flight-wire.explainer.md#r-087). Trace each
+  [documentation gap](0003-sources-and-rulings.explainer.md#documentation-gaps) to its ruling.
 
 ## Trace the material
 
@@ -186,11 +186,11 @@ and any outstanding attribution questions with the relevant evidence.
 
 | Material | Where to check provenance |
 | --- | --- |
-| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../docs/llp-index.md), file history and cited sources. Credit [prior work](../docs/support/prior-art.md) separately from dependencies. |
-| Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/generate-trace-types.mjs). |
-| React code, excerpts, probes and patches | Check the cited commit in the [source index](../docs/support/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../docs/support/react-native-source-index.md) for Fabric. |
-| Quotations, tests and fixtures | Follow the [documentation](../docs/support/docs-index.md) and [test](../docs/support/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
-| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../docs/llp-index.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
+| Hand-written contracts, models, explainers and tooling | Follow the [LLP index](../README.md#llp-index), file history and cited sources. Credit [prior work](../conformance/source-index.md#prior-art) separately from dependencies. |
+| Generated artifacts | Follow the generator header to its input, for example [UpdateQueue](../tree/l0/update-queue/UpdateQueue.tla) to [updateQueue.ts](../tree/l0/update-queue/updateQueue.ts). Trace records come from [the schema generator](../harness/trace/generate-trace-types.mjs). |
+| React code, excerpts, probes and patches | Check the cited commit in the [source index](../conformance/source-index.md), the [patch](../patches/0001-enable-scheduling-profiler.patch) and the [release manifest](../harness/package.json). Follow the separate [React Native sources](../conformance/react-native-source-index.md) for Fabric. |
+| Quotations, tests and fixtures | Follow the [documentation](../conformance/docs-index.md) and [test](../conformance/test-index.md) indexes. Identify any copied text or adapted case separately from a newly authored scenario. |
+| Recorded traces, reports and archived programs | Check the observer, fixture, original checkout, subject and run in the [evidence index](../README.md#proof-evidence) and owning LLP. Keep missing provenance explicit, including the [Q61 manifest](0162-flight-final-tree-lift.explainer.md#verification-and-completion). |
 
 There is no project licence in the root manifest or at the repository
 root. Review the proposed file set with the repository owner before any

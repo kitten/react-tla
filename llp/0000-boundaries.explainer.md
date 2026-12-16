@@ -10,7 +10,7 @@
 
 Find React bugs through counterexamples that replay on real builds. Make
 React's public contracts independently importable as assumptions in models
-of libraries built on React. [Brief](../docs/brief.md) records both goals.
+of libraries built on React.
 
 ## Behaviour
 
@@ -41,7 +41,7 @@ so the result can be reused by callers within the same scope.
 
 ## Sources
 
-[Brief](../docs/brief.md#goal) and [decisions](../docs/decisions.md)
+[Decisions](0003-sources-and-rulings.explainer.md#decisions)
 Q16–Q22, Q56–Q57, Q69, Q72 and NS record the scope.
 
 ## Invariants
@@ -61,3 +61,177 @@ The project-wide process is in @ref LLP 0003#rulings.
 
 The first implementation milestone is @ref LLP 0001#verify. Later slices
 pair each behaviour rule with checked properties under @ref LLP 0002#pairing.
+
+<!-- Ruling records -->
+
+## R-120
+
+Plan 11, coverage ruling. Class state and lifecycle parity,
+PureComponent's shallow comparison and the base class's updater behavior
+remain assigned to Plan 13 under Q21. ReactBaseClasses.js defines these
+surfaces. LLP 0023 B1–B5 check the error-boundary seam. That seam does
+not establish general class parity.
+
+## R-121
+
+Plan 11, coverage ruling under Q56. The ViewTransition
+component and transition type admission, gesture transitions and the
+Compiler memo-cache ABI remain assigned to Plan 14. At the pin the
+ViewTransition token reaches the reconciler via ReactClient.js,
+gesture admission starts in ReactStartTransition.js, and
+ReactCompilerRuntime.js forwards memo-cache calls to the dispatcher.
+The equivalent FB aliases retain the same disposition. The ordinary
+transition contract does not establish gesture or view semantics.
+
+## R-122
+
+Plan 11, coverage ruling under Q56. Record unmodeled runtime
+families for the Plan 14 expansion. The relevant source groups are
+ReactChildren.js and jsx/ReactJSXElement.js for record construction and
+traversal, ReactMemo.js and ReactHooks.js for memo and event hooks,
+ReactCacheClient.js and ReactCacheServer.js for cache dispatch,
+ReactLedgers.js and ReactTaint.js for server experiments, and
+ReactClient.js with the reconciler/Flight dispatcher for special
+component tokens, IDs and optimistic keys. The inventory names each
+affected export and its source availability. Generic reconciliation
+or Flight delivery is insufficient to claim these API contracts.
+LLP 0025 explicitly excludes fragments. At the pin,
+ReactChildFiber.js handles Fragment creation, reuse and top-level
+unwrapping, and ReactFiberConfigDOM.js implements Fragment instances.
+Plan 14 owns those paths.
+
+## R-123
+
+Plan 11, coverage ruling under Q56. Preserve the bounded
+nodes listed for partly covered APIs and assign their missing behavior
+to Plan 14. The inventory states each missing facet. ReactHooks.js
+exposes more dispatcher paths than these nodes exercise, including
+server snapshots and request-scoped use. The ref node starts at
+attachment, after allocation and forwarding. The suspense node starts at suspension, after a lazy resource is
+selected. The render/commit node checks insertion callback phase, with
+the full insertion lifecycle open. The Flight capture modules check
+selected one-bit-ledger cases and leave general aggregation open. These are correspondence boundaries, not observed failures.
+
+## R-124
+
+Plan 11, coverage ruling. Version and private internals
+are recorded as build surface entries with no library behavioral
+contract. Profiler, act, captureOwnerStack and useDebugValue behavior
+remain in the Plan 14 API sweep under Q56. DevTools integration is
+Plan 15 under Q57. The inventory distinguishes own-property presence
+from development-only observable functionality. See ReactAct.js,
+ReactOwnerStack.js, ReactHooks.js and ReactVersion.js.
+
+## R-125
+
+Plan 11, coverage ruling. The Flow exports of the literal
+index are compile-time aliases and are erased from the checked
+JavaScript entry points. Record them separately from runtime behavior.
+Static type checking and Flow alias consistency remain for the
+Plan 14 full surface audit under Q56.
+
+## R-126
+
+Plan 11, Q55 coverage ruling. The DOM event map references
+LLPs 0306–0310 and R-115–R-119. The Fabric event map references LLPs
+0304–0305 and R-113–R-114. These are the existing checked profiles.
+Broader plugin families, root topologies, blockers, platform listeners
+and native event policies outside those profiles remain for the
+Plan 14 full surface audit. This map makes no new cutoff claim.
+
+## R-148
+
+Plan 14b. Uncovered static-tool and compatibility surfaces
+under Q56. The compiler workspace package manifests separate the plugin,
+diagnostics adapter, runtime compatibility package, healthcheck CLI,
+editor integration, tool server, and fixture and development utilities.
+The React hook lint package has a separate Rollup entry. The compiler
+fixtures exercise the transform, including skipped memo cache work.
+LLP 0322 and R-143 exercise cache calls issued against the React runtime.
+They provide no oracle for transformed program equivalence, diagnostic
+output, or the compatibility runtime's pre-native helper behavior.
+The package coverage rows record the exact affected entries.
+
+## R-149
+
+Plan 14b. Uncovered test and inspection helpers under Q56.
+The pinned `JestReact.js` checks pending scheduler yields before matching
+the renderer's visible result. `ReactSuspenseTestUtils.js` swaps a dispatcher
+and retries on a thenable. The noop and test renderer implementation files
+also expose standalone inspection and driver operations. LLPs 0071 and
+0072 check host protocols and LLP 0320 checks its configured act scopes.
+These do not exercise the helper error, lookup, projection, serialization
+or mocked event behavior in the package coverage rows.
+
+## R-150
+
+Plan 14b. Uncovered alternate hosts and platform adapters
+under Q56. The pinned ART host config issues vector drawing operations
+covered by its own tests. The markup server links Flight decode to Fizz
+and has explicit HTML-only rejection paths. The Facebook DOM server
+provides its own stream pull and finish interface. The native and
+postTask Scheduler entry points delegate to different host schedulers.
+The shared helpers and environment adapters have consumer-side evidence
+only. The package map records the admitted common projections and the
+uncovered platform-specific behavior. React Native Paper remains excluded
+under Q17 and bundler resolution remains excluded under Q18/Q73.
+
+## R-151
+
+Plan 14b. Uncovered element inspection, refresh and resource
+cache behavior under Q56. At the pin, `ReactIs.js` branches separately
+on an outer element or portal brand, a reserved symbol type, and wrapper
+type markers. The package tests cover these branches. LLP 0326 checks the
+public React brand projection over its fixture records. `ReactFreshRuntime.js`
+compares family and hook signatures before updating or remounting a type,
+with integration cases in `ReactFreshIntegration-test.js`.
+`ReactCacheOld.js` uses a package-wide LRU with resource read and preload,
+with eviction tests in `ReactCacheOld-test.internal.js`. These are uncovered
+runtime surfaces and receive no credit through the element, reconciliation,
+Suspense or server cache profiles.
+
+## R-152
+
+Plan 14b. Uncovered selector and compatibility shim behavior
+under Q56. At the pin, `useSubscription.js` calls the shim with the provided
+subscription pair. The fallback client uses its own effect checks and the
+fallback server reads a snapshot directly. The selector package tracks the
+last input and selection inside the memoized getter closure. It may retain
+selection identity across a changed input and the first call after a
+selector change. The native, shared and server tests exercise distinct
+branches. LLPs 0019 and 0043 check the core hook and its render composition.
+The fallback and selector branches remain uncovered.
+
+## R-154
+
+Plan 14b. Residual core runtime coverage at the pin under
+Q56. The [API table](../tree/l5/api-coverage/react-api-coverage.md) distinguishes the checked
+projections from the uncovered facets. `ReactCacheClient.js` and
+`ReactCacheServer.js` select different dispatch behavior. The request
+cache in `ReactCacheImpl.js` follows argument identities and stores
+returned values or exceptions. `ReactLedgers.js` implements the distinct
+aggregate domains. `ReactTaint.js` and the taint registry track references
+or unique values outside the checked Flight grammar. The development
+debug path uses `ReactOwnerStack.js` and the hook dispatcher. The ref and
+lazy wrapper files own allocation, invocation and loader status beyond
+the attachment and suspension contracts. The corresponding reconciler
+Scope, SuspenseList, LegacyHidden, cache and transition-tracing paths use
+forks and lifecycle state outside the configured tree. Their uncovered
+facets receive no additional model credit. Code using debug labels for
+inspection stays under Q57.
+
+## R-155
+
+Plan 14b, model and inventory corrections. The initial
+element model accepted the scalar projection of the static JSX call.
+The replay now supplies the original element brand and observes the
+array shape in TLA. Development and production on the pin and release
+return the configured singleton array. The model rejects flipping its
+shape and the flattening mutant violates `Construction`. Numeric key
+coercion and the enumerable key check are also inside that property.
+R-147 records the corrected profile. The package inventory now accounts
+for all 93 Rollup declarations and their 87 distinct names, including four
+browser Flight entries whose values start on the next line. The shim and nested npm wrappers
+are in the pinned source snapshot. The package map cites the renderer
+dispositions directly as R-138/R-139, with the checked transition and
+Fragment profiles cited separately.

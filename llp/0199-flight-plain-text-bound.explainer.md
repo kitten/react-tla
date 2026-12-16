@@ -7,7 +7,7 @@
 ## Intent and status
 
 Check the successful nonempty plain-text row of the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
+[coverage matrix](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role)
 at four exact authors. This extends the source classification in
 [LLP 0106 B1](0106-flight-text-result.explainer.md#b1-the-tasks-ordinary-model-owns-the-result)
 and uses the ordinary composition of LLP 0107. The boundary here is
@@ -108,7 +108,7 @@ to be reachable by the synchronous parts of Node and Flight.
 
 ## Rulings
 
-This is Q69 bounded eligibility for the named matrix row, at these exact
+This is [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded eligibility for the named matrix row, at these exact
 authors on the pinned experimental production webpack Node path. It
 is not an all-size cutoff. The same text prefix is used in both
 placements, with a supplementary code point, composed accented

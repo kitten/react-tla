@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Apply R-095 to the bounded Composition and Q61 cells of LLP 0158 B35
+Apply R-095 to the bounded Composition and [Q61](0003-sources-and-rulings.explainer.md#q61) cells of LLP 0158 B35
 and LLP 0159 B37 at React `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 Each program retains every returned iterator chunk and submits its
 complete list once in a serviced host continuation after the root
@@ -121,7 +121,7 @@ syntax and the stable primary projection of B5–B7.
 
 LLP 0158 B2–B7 and B35–B37, LLP 0159 B2–B9 and B37–B39, LLP 0160
 B3–B6, LLP 0162 B3–B9 and B14, and the R-095 entry in the
-[rulings](../docs/support/rulings.md#r-095).
+[rulings](0093-flight-wire.explainer.md#r-095).
 
 ## Invariants
 
@@ -174,7 +174,7 @@ The ordinary configs select outcome with one window and root with two
 items and one window. The standalone launcher uses all four profiles
 above. All queues exhaust. Two reachability controls exhibit a mixed surplus
 commit, and four fault controls violate their named properties. The
-[positive replay](../docs/support/flight-blob-render/replay.mjs) checks
+[positive replay](../conformance/flight-blob-render/replay.mjs) checks
 54 production runs across the existing source fixture words. The
 policies cover early demand with host submission, mixed demand with
 submission after C or EOF, all-fast demand after C or EOF, and C before

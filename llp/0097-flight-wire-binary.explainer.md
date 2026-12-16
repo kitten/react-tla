@@ -173,7 +173,7 @@ The kind and byte window are already the binary observations in
 [LLP 0093](0093-flight-wire.explainer.md). This supplement separates
 those observations from backing representation under Q52. It finds
 no additional identity or content projection requiring Q53 or Q54.
-Q61 governs the separate final-tree implication.
+[Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 ## Verification and completion
 

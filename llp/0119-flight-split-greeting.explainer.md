@@ -269,7 +269,7 @@ the four reachable cuts in B5.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. Q48 profiles are in the configs. Primary is profiled with
 the empty argument, alt varies both independently, and zero retains only the
 mandatory owner/host/log transport skeleton, without timing, optional argument

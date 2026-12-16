@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView gives **W for
 framing**. The outlined plain text row uses the same framer. Until this
 LLP, the framing part of these rows had only the threshold model of
@@ -262,7 +262,7 @@ only the live operators:
 
 ## Rulings
 
-Q1–Q68 are unchanged. Q60 governs B3. Q59 is not used. No Q61 lift is
+Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B3. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
 
 ## Verification and completion

@@ -318,7 +318,7 @@ or the conditional implementation hypotheses.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. This is neither a new legal schedule condition nor a size
 cutoff. Still missing are producer/decoder correspondence beyond the cited
 families, dynamic graphs or unsupported alias paths, broader error/abort and

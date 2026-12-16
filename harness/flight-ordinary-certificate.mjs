@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import {
   harnessFlightRequire, loadHarnessPair, reactAndFlightHashes, sha256 as hash,
-} from '../scripts/flight-node-artifacts.mjs';
+} from '../scripts/flight/shared/node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

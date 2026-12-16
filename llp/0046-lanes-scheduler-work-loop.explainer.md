@@ -184,3 +184,27 @@ The source anchors above name the revision used to derive the model.
 Current grey-box replay uses [react.sha](../react.sha). Black-box replay
 uses React 19.3.1, react-reconciler 0.34.0 and scheduler 0.28.0. Both
 sources run development and production in mutation and persistence modes.
+
+<!-- Ruling records -->
+
+## R-075
+
+Plan 5 round 13 (Q4). INTENDED. The literal INV-STARVE antecedent of
+weak Scheduler task fairness and finitely many new updates is not
+sufficient for a pending update on an expiring lane. In
+`lanes-scheduler-work-loop/blocked-until-ping`, a transition suspends on a
+wakeable while the previously revealed screen stays visible. Advancing
+10,000 ms and draining twice leaves that screen unchanged. On
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, its lane is still pending and
+suspended, without an expired bit or another runnable render. A wakeable
+with no resolution can remain in that state indefinitely without
+violating weak task fairness. The same fixture then resolves the
+wakeable and the update publishes on drain, ruling out a lost update.
+The visible behavior holds on 19.3.1 and on the pin in both builds and
+hosts. `Source packages/react-reconciler/src/ReactFiberLane.js:872@f732f2ad70f3`
+clears the suspended lane's deadline, and
+`Source packages/react-reconciler/src/ReactFiberLane.js:535@f732f2ad70f3`
+does not reassign it while the lane is suspended and unpinged.
+LLP 0046 B5 scopes the progress claim to runnable, completable work and
+makes the advancing-clock premise explicit. No upstream filing or gate
+allowance.

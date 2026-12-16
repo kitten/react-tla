@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** R-097, Q54, pinned webpack Node main production Flight
+**Systems:** R-097, [Q54](0003-sources-and-rulings.explainer.md#q54), pinned webpack Node main production Flight
 **Date:** 2026-12-11
 
 ## Intent and status
@@ -93,7 +93,7 @@ and direct Blob distinctness within its own finite slice.
 
 ## Rulings
 
-[R-097](../docs/support/rulings.md#r-097) retains the authored and
+[R-097](0245-flight-native-constructor-row.explainer.md#r-097) retains the authored and
 receiver-generated fields in the comparison. The content projection
 is a separate checked claim, and the full literal comparisons retain
 their disagreements. This correspondence covers the audited successful

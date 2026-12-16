@@ -78,7 +78,7 @@ TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
   checks reference identity and forwarding of the received priority.
   The model keeps payload tokens and omits priority and the capture bit.
 - DERIVED B4 from the reusable receive action.
-- OBSERVED B5 from the [pinned replay projection](../docs/support/plan-15-devtools-scope.md).
+- OBSERVED B5 from the [pinned replay projection](0328-devtools-hook.explainer.md#hook-projection).
   The runner reads the hook with `git show` at the revision in
   [react.sha](../react.sha) and uses the matching reconciler build.
   The two revisions compared in the scope note have identical Git blobs
@@ -136,7 +136,7 @@ does not establish eventual delivery.
 
 ## Rulings
 
-R-159 records the finite configuration accounting under Q69. R-129
+R-159 records the finite configuration accounting under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence). R-129
 gives finite-word credit to the trace template as instantiated by its
 runner. R-160 records a model error in the original callback
 expectation. At roots `a` and `c`, deletion of a single host child
@@ -151,7 +151,7 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 After the [workspace setup and pinned React build](0001-project-setup.guide.md),
 run `pnpm check devtools`, `pnpm check pairing` and `pnpm check llp-refs`.
 The add-on suite runs the three model profiles and four model controls
-before replay. The [Plan 15 evidence archive](../docs/support/plan-15-bound-evidence.ndjson)
+before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
 records the three model passes with Everystate 0.4.7.
 
 | Profile | Bound and distinct states | Reachable cases |
@@ -212,3 +212,44 @@ from the projected word.
   claim needs a parameterized inductive argument and a refinement from
   JavaScript calls beyond the finite fixtures. A progress claim needs
   an explicit scheduler and justified fairness assumptions.
+
+<!-- Ruling records -->
+
+## R-159
+
+Plan 15, Q69. The DevTools hook primary profile permits two renderer
+IDs, two payload tokens and four receives. Everystate exhausted 547
+distinct states. The alternate permits one renderer, three tokens and
+three receives and exhausted 123. The zero-budget caller checks the
+enabled registration and mount through three states. The four model
+controls reject clearing the unsupported flag, retaining an unmounted
+root, dispatching before membership updates, and requiring exploration
+budget of a caller. The replay invariant additionally checks the full
+16-notification word in each configured mode and host. Two word controls
+reject a missing dispatch and a disabled registration. These profiles
+provide finite credit for LLP 0328. They establish no cutoff over
+renderer counts, root counts or callback histories.
+
+## R-160
+
+Plan 15, MODEL-ERROR in the initial replay expectation. The single-host
+child at root a mounted with a commit alone. Removing it produced
+unmount, commit and post-commit in both pinned modes and host
+configurations, even without a user passive effect. The same sequence
+occurred at root c with an attached backend. The reconciler includes
+ChildDeletion in PassiveMask (ReactFiberFlags.js:122), and calls
+onPostCommitRootDevTools at the end of the passive flush
+(ReactFiberWorkLoop.js:4874). Both roots retain the corrected replay
+expectation. The hook transition still accepts the callback schedule as
+input.
+
+## Hook projection
+
+The nine deferred DevTools workspaces remain separate from the
+[package inventory](../tree/l5/api-coverage/react-package-coverage.md).
+Run `pnpm check devtools` outside the strict gate. With the pinned shared
+hook and recording backend, compare install-once, descriptor, capabilities,
+per-renderer attachment and membership, sticky unsupported state and
+the recipients and payloads of all three dispatches. Attachment success
+is supplied. This grants no backend tree, profiler, console, general
+listener, bridge, Flight integration or frontend coverage.

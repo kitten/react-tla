@@ -500,11 +500,11 @@ are in
 [`scripts/flight/publication-block.sh`](../scripts/flight/publication-block.sh).
 The model omits row content, IDs, the text, the client cells and the
 dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
-[R-109](../docs/support/rulings.md#r-109), for the alternate publication-block profile, and B9, for the other finite profiles. The every-size extension remains open.
+[R-109](0090-flight.explainer.md#r-109), for the alternate publication-block profile, and B9, for the other finite profiles. The every-size extension remains open.
 
 ## Rulings
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
@@ -524,3 +524,61 @@ and no Q66 claim.
    LLP 0151 B14 records the separate shared callback replay for the
    exact one-record word and two additional profiles.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+## Record yield callback measurements
+
+This Q69 ruling closes one shared **Attachments and callbacks**
+cell in LLPs 0150–0151, only for the following exact programs. The
+profile shapes are taken from the earlier finite evidence for
+[LLP 0151](0151-flight-iterator-record-yields.explainer.md#q69-bounded-evidence-for-record-yields).
+The new observations are on **yields**, not the terminal cell.
+
+| Profile | Authored yields before payload-free C | Calls | Observed ordinal | Selected model dispatch after root |
+| --- | --- | ---: | ---: | ---: |
+| One record | `{leaf: A}` | 4 | 1 | 2 |
+| Adjacent records | `{x: A, y: B}`, `{leaf: D}` | 4 | 2 | 5 |
+| Record and text | `{leaf: A}`, `"é"` | 4 | 1 | 2 |
+
+Pinned production webpack Node captures check the authored word
+against exact rows and replay bytewise through `createFromNodeStream`.
+The five orders per profile are early attachment, pending attachment
+after the selected record's last definition, attachment to a written
+but unread recipe, split attachment with the native reaction before
+the later direct registrations, and calls and attachment after EOF.
+Each recorded callback checks the actual successful `{done: false,
+value: record}` result, its argument count and receiver, and the same
+retained result object by reference, including nested and native
+delivery. The repeated function is not a unique registration ID.
+J1 is located with a microtask fence and J2 is recorded in the actual
+native reaction. These are sampled source schedules, not a source
+run of every interleaving.
+
+### Reproduce
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --record-yields <new-model-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks-source --mode production -- --record-yields <pinned-.react-dir> <new-source-report-dir>
+pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldCallbacks \
+  --only FlightRecordYieldCallbacks.alt --only record-yield-callbacks-unserved-reaction
+```
+
+Everystate 0.4.7 exhausted both safety and liveness on each profile
+with the same generated/distinct counts: 1649/686, 1668/689 and
+2077/839, in table order. Four named exclusion controls per profile
+witness the pending list, deferred recipe, post-EOF native reaction
+and split program. Seven faults per profile detect dropping the
+repeat, reversing wake order, delivering a wrong label, displacing
+nested delivery, a premature native reaction, omitting native reaction
+service, and waking at a definition rather than the model row. The
+shared alternate mutant registration exercises the missing-reaction
+fault on the adjacent profile. The source run accepts 15 traces and
+rejects 12 altered traces, covering delivery at a definition, missing
+repeat, displaced reentry and reaction inside the wake.
+
+Other ordinals, other callback programs, blocked or failed recipes,
+return-writer families, pressure and arbitrary byte partitions,
+other builds, composition and Q61 are outside this evidence. The
+completion check is for this callback program, not a new ruling on
+the matrix's owed-completion cell.

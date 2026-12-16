@@ -613,7 +613,7 @@ The checks cover the profiles each section lists.
 `SInd` and `ListenerStep` could extend the five split invariants and
 `SListenerLaw` to arbitrary admitted scalar-return profiles with demand
 through `M + 1`. The checked credit is the fixed scalar certificate and
-relation configurations in [R-108](../docs/support/rulings.md#r-108).
+relation configurations in [R-108](0090-flight.explainer.md#r-108).
 
 **The invariant.** `SInd` is the type of the client state, six
 auxiliary invariants and the five split invariants. `Word(a)` is the
@@ -721,7 +721,7 @@ TLA tree/l4/flight-wire/FlightReturnSplitRelation.tla#SRel
 
 **Open every-size claim.** The case analysis explains the proposed
 `RSRefines` mapping and the transport of the five `RSM` invariants and
-`ListenerStep` through `RS`. [R-108](../docs/support/rulings.md#r-108)
+`ListenerStep` through `RS`. [R-108](0090-flight.explainer.md#r-108)
 records `RSRefines` for the fixed scalar split-demand profile.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses only the
@@ -977,7 +977,7 @@ extends `FlightReturnSplitDemand` and `FlightSurplusWordRelation`
 
 ## Rulings
 
-[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+[R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
 Under Q69, [LLP 0155 B18](0155-flight-iterator-surplus-next.explainer.md#b18-q69-bound-for-a-completed-program-across-the-return-writers)
@@ -988,7 +988,7 @@ wire slicing or composition coverage.
 
 Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
 still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
-[decision index](../docs/decisions.md) records the applicable decisions.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
 
@@ -1012,3 +1012,170 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
    whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+## Q69 ruling for LLPs 0152–0154
+
+Support **terminal calls**, **surplus calls** and **completion** for the
+exact four-call owed profiles below. The completion cell means writable
+close, dispatch and initialized owed results under the stated service
+and caller premises. It does not mean application callback delivery.
+Do not promote the word/blocks/slicing, attachments/callbacks or
+composition/Q61 cells from this batch. No general source liveness,
+arbitrary byte partitions, cross-reader behavior or Q60 cutoff follows.
+
+### Checked profiles
+
+At React `f732f2ad70f3`, use the successful webpack Node production
+single-shot family, one root hint and one record item after suspension.
+The concrete item is a fresh `{leaf: longString}` with a leading dollar
+and 1365 ASCII `a` units. The return is `42`, a fresh `{leaf: 42}`, a
+fresh `{leaf: longString}` with 1366 copies of `é`, or that last
+string itself. All runs use one root `prefetchDNS` and no generator hint
+or consumer reentry. The machine also admits program steps during a
+wake, but the paired source traces do not exercise them.
+
+The exact transport parameters come from the existing three owed cfgs
+and the explicit overrides in the runner. Common parameters include
+`NItems=1`, `Recs={101}`, `NCalls=1`, `Repeats={}`, `NRoot=2`,
+`View=8`, `Accepting=FALSE`, `Prefix=Gap=Want=0`, `HBytes={102}`
+and no direct entries. Byte sizes are normalized. A Read of a text pair
+dispatches a whole row, not a parser step at every byte. Each run has
+`Calls=NeedCalls=4` and `NeedThens={1,2,3,4}`.
+
+| Return | Resolved writer | Terminal read IDs | Extra return object |
+| --- | --- | --- | --- |
+| Scalar | 3, no definitions | 3 | No |
+| Inline record | 3, no definitions | 3 | Yes |
+| Record with one long field | 3, field at 4 | 3, 4 | Yes |
+| Long text | 3, text at 4 | 3, 4 | No |
+
+The four configurations use the existing producer, transport, decoder
+and surplus controller, not a replay-only liveness model. B18
+`ReturnOwnership` checks concrete read sets in addition to the mapped
+controller laws. Both the item and the terminal read their own
+definitions when initialized. A surplus reads nothing. Early
+reservations are filled by the close loop with undefined, whereas a
+call beyond the buffer after close returns an already initialized
+undefined result. The model does not equate the wrappers' own keys.
+
+The safety run has no fairness. The completion run adds weak fairness
+of the lifted producer, flush, drain, close and read actions, close
+loop and wake-end, calls through ordinal four, and each owed
+state-changing resolve attachment. A fast result already satisfies
+the initialization obligation even though its `then` does not change
+modeled state. `CompletedProgram` requires simultaneous completion.
+It does not infer progress from the safety invariant or treat arbitrary
+user code as fair. Actual writable close, complete dispatch and a
+finished client close loop are separate conjuncts.
+
+### Source correspondence
+
+LLPs 0152–0154 B3–B5 give the producer ownership, allocation and client
+interpretation of the writer. The first definition is at 2, the writer
+at 3, and the close row at stream 1 refers to 3. The optional writer
+definition at 4 precedes 3 on the wire. Only the terminal parses that
+reference. LLP 0155 B2–B7 gives the source steps for the close loop,
+post-close fast path and resolve attachment.
+
+The source runner checks exact captured production bytes and replays
+whole rows into the pinned client. For each family there is a mixed
+trace with calls 1–3 reserved with readers before the item and call 4
+after EOF, and a late trace with all four calls after EOF. Check root
+acquisition, literal row dispatch, EOF, payloads, distinct result
+objects, and the presence or absence of the surplus wrapper's own
+`value` key. Conform the projected controller events against
+`FlightSurplusNext`, with the bounded `Then` alternatives named for
+the trace checker. `EndWake` denotes return from the synchronous
+listener in that projection. It does not observe internal chunk reads
+or fit producer timing to the transport model. The eight finite
+traces corroborate the source interpretation, not the fairness claim
+or equality of callback order, delivery, or side effects.
+
+### Reproduce
+
+Use existing local artifacts. The verified native everystate 0.4.7
+binary had SHA-256
+`4021b589870669f3f4e8b3473bed6c89fc334e355ef235a1b55155b8e00bfedf`.
+
+```sh
+pnpm --offline --config.verify-deps-before-run=false flight owed-returns -- <new-report-dir> [native-everystate]
+pnpm --offline --config.verify-deps-before-run=false flight owed-returns-source --mode production -- <pinned-.react-dir> \
+  <new-report-dir> <native-everystate>
+```
+
+| Profile | Safety and completion | Generated / distinct in each | Depth |
+| --- | --- | ---: | ---: |
+| Scalar | PASS | 102252 / 40589 | 50 |
+| Inline record | PASS | 102252 / 40589 | 50 |
+| Record with one long field | PASS | 140162 / 50337 | 53 |
+| Long text | PASS | 140162 / 50337 | 53 |
+
+The positive queues exhausted. In each profile, excluding mixed
+completion yields a reachable counterexample, omitting Read fairness
+violates joint completion, and charging the writer read to a surplus
+cell violates ownership. The runner also keeps the original three
+owed configurations and their controls. The three alternate cfgs
+register the four-call checks and their controls with the normal suite.
+The runner derives the inline record profile from the record alternate
+by removing the return definition entry and keeping the record writer.
+
+See [Q69 finite ruling for callbacks on successful record-yield returns](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns).
+
+## Record yield slices
+
+This Q69 ruling closes one **word/blocks/slicing** cell each in LLPs 0152–0154,
+only for the four exact B18 profiles in the
+[owed return runbook](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and the bounded cuts
+below. The two LLP 0153 profiles share one family cell. This evidence
+does not extend the terminal, surplus, attachment/callback, completion
+or composition/Q61 cells.
+
+For source correspondence, the pinned `processBinaryChunk` retains the
+partial ID, tag, length and buffered body slices between invocations.
+For the captured tags, adding contiguous bytes to that state without
+crossing a row end does not dispatch. At a newline or at exhaustion of
+a nonempty length row, it dispatches the assembled body and resets
+the framing state, then continues in the same slice if bytes remain.
+Thus the future framing state depends on the received prefix, not its
+earlier cut pattern. The TLA+ model abstracts body contents to lengths.
+The public `createFromNodeStream` replay checks the actual decoded
+bodies with the pinned build's row probe. It tests each landmark edge
+in a full replay with a contiguous prefix and suffix, then tests
+taking every cut in one replay. It checks no premature dispatch,
+ordered coalesced dispatch, root acquisition and a separate EOF.
+It does not issue new iterator demand or test callback timing.
+
+| Return | Bytes | Landmarks | Source edge replays |
+| --- | ---: | ---: | ---: |
+| Scalar | 1461 | 42 | 861 |
+| Inline record | 1470 | 42 | 861 |
+| Record with long field | 4211 | 53 | 1378 |
+| Long text | 4202 | 53 | 1378 |
+
+No arbitrary endpoint, malformed byte stream, empty text row, alternate
+host pressure schedule, or other author or renderer is certified.
+
+### Reproduce
+
+Use prebuilt pinned React artifacts and everystate 0.4.7. Run the
+normal-suite slice check and its registered controls, the normalized
+word check, and the pinned source replay.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightRecordYieldSlices
+pnpm --config.verify-deps-before-run=false --offline flight owed-returns -- --record-yield-word <new-report-dir> <native-everystate>
+pnpm --config.verify-deps-before-run=false --offline flight record-yield-slices-source --mode production -- <pinned-.react-dir> <native-everystate>
+```
+
+The byte state graph exhausted at 22,072 generated and 1,330 distinct
+states. The normalized graphs exhausted at 102,252 generated and
+40,589 distinct states each for scalar and inline record, and 140,162
+generated and 50,337 distinct states each for long-field record and
+long text.
+
+Forgetting partial text-header state violates the prefix check.
+Exclusion controls require reachable cuts in a text header, item or
+return payload, a receive that dispatches multiple rows, and a state
+with the whole word consumed.

@@ -291,7 +291,7 @@ for the bounded adapter, without treating real service as automatic.
 
 ## Rulings
 
-Q62 rules out a qualified pass. The [decision index](../docs/decisions.md)
+Q62 rules out a qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
 records the counted failures. The prior exact-commit Q61 evidence is separate
 (SHA256SUMS digest
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`). This unit
@@ -305,7 +305,7 @@ cancellation, byte controllers, or render history.
 Run the focused checker:
 
 ```sh
-pnpm exec sh scripts/check-ordered-sequence.sh "$report_dir"
+pnpm exec sh scripts/model/check-ordered-sequence.sh "$report_dir"
 ```
 
 The controls assign a ready successor to the wrong position, publish
@@ -324,7 +324,7 @@ failing focused fault unconditional. The passing agreement control runs
 only in the focused checker. An added adapter control withholds the
 terminal and fails `AdapterDrains`. Run
 `pnpm check llp-refs`, `pnpm check pairing` and
-`pnpm exec vitest run scripts/pairing.test.mjs` on the exact snapshot.
+`pnpm exec vitest run scripts/reference/pairing.test.mjs` on the exact snapshot.
 
 Replay B8's model with a fresh report directory. The standalone driver
 runs main, alt and zero and checks four safety counterexamples. The

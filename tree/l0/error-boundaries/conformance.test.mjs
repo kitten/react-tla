@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { checkModule } from '../../../scripts/checker.mjs';
-import { run } from '../../../kit/run.mjs';
+import { run } from '../../../kit/replay/run.mjs';
 import { checkOffers, project } from './conformance.mjs';
 import { fixtures } from './drive.mjs';
 

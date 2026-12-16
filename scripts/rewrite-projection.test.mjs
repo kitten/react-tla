@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { loadLLPs } from './llps.mjs';
+import { loadLLPs } from './reference/llps.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 

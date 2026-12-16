@@ -140,7 +140,7 @@ The separate `FlightDensePromise.alt.cfg` checks `Complete` under
 ## Rulings
 
 The checked producer and demanded observations above are accepted at
-this Q69 bound. The producer evidence now includes the internal
+this [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bound. The producer evidence now includes the internal
 buffered foreign-unit edge. No broader Q60 cutoff is asserted. Repeated
 unbounded client subscriptions, arbitrary consumer code, other strings, larger arrays,
 distinct tasks, changed configs and hosts, pressure cuts, abnormal or

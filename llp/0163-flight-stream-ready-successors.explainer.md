@@ -591,7 +591,7 @@ grant or owed list. It checks a finite trace, not fairness.
 ## Rulings
 
 Q1–Q65, R-087 and R-088 are unchanged, and the pin and its fidelity
-model are unchanged. Q64 and Q65 each remain one exact counted FAIL.
+model are unchanged. [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact counted FAIL.
 Q62 is closed with no qualified pass, and its coverage requirement is
 not met. No Q60 cutoff and no Q66. This LLP does not lift the class to
 a final tree under Q61.

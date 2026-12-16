@@ -68,7 +68,7 @@ queued mouse event still awaits the completion notification.
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for ReactDOMEventListener.js, ReactDOMEventReplaying.js and
 ReactFiberConfigDOM.js.
 
@@ -93,7 +93,7 @@ encounter a second blocker are outside the profile.
 
 ## Rulings
 
-[R-119](../docs/support/rulings.md#r-119) records the checked profiles.
+[R-119](0310-dom-event-hydration.explainer.md#r-119) records the checked profiles.
 
 ## Verification and completion
 
@@ -123,3 +123,23 @@ replacement replay is rejected. The fixture uses layout and retained node
 identity as host evidence and supplies `Hydrate` and `Notify` in the replay
 word. A direct runtime observation of the commitment-to-notification
 interval and a refinement proof for the actual replay scheduler remain open.
+
+<!-- Ruling records -->
+
+## R-119
+
+Plan 10a, Q69. FINITE DOM HYDRATION EVENT HANDOFF. Everystate 0.4.7
+exhausted 886 primary, 98 alternate and five fixed caller states
+for LLP 0310. The primary checks up to three events in the mouse
+and click profile for one committed Suspense target and one container.
+The alternate checks two events and omits mousemove. The fixed
+caller uses zero event budget and checks only caller availability. The handoff uses the Plan 8 host
+finish action. Five isolated mutants were rejected.
+
+Pinned and release development and production each replay four
+cases: replacing the mouse slot, clearing it, a blocked click
+without deferred delivery, and synchronous capture hydration with
+original-event delivery. Substituting a stale mouse replay identity
+is rejected. The scope includes successful retained boundaries. It
+does not establish a cutoff for multiple blockers, portal replay,
+other replay families or replaced server markup.

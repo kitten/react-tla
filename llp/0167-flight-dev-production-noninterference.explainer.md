@@ -162,7 +162,7 @@ shows.
 
 ## Invariants
 
-No INV entry. The coordinator decides whether to add one.
+No INV entry. Adding one requires a separate decision.
 
 ## Model
 
@@ -201,7 +201,7 @@ only the named data:
 
 ## Rulings
 
-Q62 has no qualified pass, and this LLP
+[Q62](0003-sources-and-rulings.explainer.md#q62) has no qualified pass, and this LLP
 gives no Q60 cutoff for it. Q64 and Q65 each remain one exact counted
 FAIL. The model bounds and profiles are in the configs only (Q48).
 

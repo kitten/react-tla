@@ -111,7 +111,7 @@ TLA tree/l0/effects/TraceEffects.tla#NeverAccepted
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:19@f732f2ad70f3`
   and
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:20@f732f2ad70f3`
-  are the layout and passive kinds. Decided Q43: a missing deps list is a
+  are the layout and passive kinds. Decided [Q43](0003-sources-and-rulings.explainer.md#q43): a missing deps list is a
   different input shape.
   Insertion is
   `Source packages/react-reconciler/src/ReactHookEffectTags.js:18@f732f2ad70f3`
@@ -213,3 +213,17 @@ and passive `[3, 6]`, with zero padding. The equal-deps layout hook
 contributes nothing to the update. Both an empty changed-deps update
 and an extra equal-deps cleanup/setup fail. Decided Q42, Q43, Q44,
 and Q45 stay as recorded.
+
+<!-- Ruling records -->
+
+## R-061
+
+Effects, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Affected rules and checks are LLP 0016 B2 and B6, `TraceEffects.NeverAccepted`.
+
+The generated checker discarded empty cleanup/setup lists. A planted
+always-equal dependency comparison passed the generated cases even
+though the changed-deps fixture rejected it. The same input now checks
+all layout and passive observations, including empty lists. On the pin
+the changed first layout dependency produces `[1,4]`; the mutant
+produces an empty layout list. See LLP 0016.

@@ -8,7 +8,7 @@
 ## Intent and status
 
 The ordinary successful Blob/FormData producer row stays open. This evidence
-rechecks the earlier LLP 0245 assessment at `c8e7d60` on coordinator base
+rechecks the earlier LLP 0245 assessment at `c8e7d60` on base
 `9a084a7`. [LLP 0098 B4–B5](0098-flight-wire-constructors.explainer.md#b4-successful-reads-publish-parts-before-the-blob-input-model)
 provide the existing finite producer and client slice.
 
@@ -22,7 +22,7 @@ its alias. The early branch stored a callback result and the late branch
 awaited the root. This established the local slot discrepancy after EOF,
 but the test did not execute one common consumer body or check the full
 result. The earlier LLP 0245 conclusion needed that stronger witness for
-[R-094](../docs/support/rulings.md#r-094).
+[R-094](0098-flight-wire-constructors.explainer.md#r-094).
 
 The new replay authors the same dense root `[a, a, b, form, form]` and
 uses one consumer body. It registers once with the decoded root, waits
@@ -99,8 +99,8 @@ supplies no proof of full row convergence.
 
 ## Rulings
 
-[R-096](../docs/support/rulings.md#r-096) rules the exact completed shared-author
-pair. [R-097](../docs/support/rulings.md#r-097) records the separate File
+[R-096](0245-flight-native-constructor-row.explainer.md#r-096) rules the exact completed shared-author
+pair. [R-097](0245-flight-native-constructor-row.explainer.md#r-097) records the separate File
 metadata finding.
 
 The certified comparison retains values at every destination. The
@@ -114,7 +114,7 @@ the exact generated name while retaining all remaining entry contents.
 The authored name and lastModified fields remain part of the authored
 comparison under R-097.
 
-**Q69 disposition.** The ordinary constructor row stays open.
+**[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** The ordinary constructor row stays open.
 The existing fresh, metadata-projected evidence remains the LLP 0098
 slice. Full closure requires checked source and model correspondence
 for the receiver fields and for the authored metadata observations.
@@ -151,3 +151,34 @@ changed duplicate order, merged equal Blobs and lost retained demand.
 The corresponding pinned source replay passed its six delivery and
 demand combinations for each of the 229- and 181-byte words.
 EOF coverage concerns clean complete delivery.
+
+<!-- Ruling records -->
+
+## R-096
+
+Plan 9 round 3, Q4 and R-094. REACT-BUG for the exact
+ordinary Blob/FormData completed pair in [LLP 0245](0245-flight-native-constructor-row.explainer.md).
+The pinned webpack Node production word is 243 bytes with SHA-256
+`8a392bf3b0add8abe3495008a00998db4673de4d855916f72cd37e660bfbc62a`.
+For the same shared author and consumer program, demand before the
+first byte leaves repeated Blob and FormData destinations at slots 1
+and 4 null after clean EOF. Demand after clean EOF preserves both
+aliases. The surviving values retain the bytes and entry order. React
+19.3.1 webpack Node production and development corroborate the slot
+disagreement. Keep every slot observable and retain one FAIL for the
+combined pinned production pair. The exact allowance applies only to
+that pair and its audited schedules.
+
+## R-097
+
+Plan 9 round 3, Q4 and Q54. UNDOCUMENTED authored File
+metadata loss and receive-time generation in the ordinary constructor
+path. The type and ordered bytes ride the wire. In the audited Node
+fixtures the FormData reader supplies name `blob` and a
+`lastModified` in the construction window, regardless of the two
+authored name and timestamp pairs. The receiver timestamps differ
+across completed runs of the same word. Retain the authored fields and
+the raw generated fields in the observations. Q54 gives no equivalence
+waiver. The [LLP 0245 evidence](0245-flight-native-constructor-row.explainer.md)
+records this separately from R-096. A checked receiver-field
+correspondence and a full authored metadata result remain open.

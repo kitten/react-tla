@@ -170,7 +170,7 @@ admitted run.
 
 ## Rulings
 
-**Proposed Q69 ruling.** Accept this one B13 bounded pressure row for
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Accept this one B13 bounded pressure row for
 the two authors above, all independent bit assignments and successful
 schedules projected as specified. The native cases supplement rather
 than replace the exhaustive role check, the Q48 transport checks, and

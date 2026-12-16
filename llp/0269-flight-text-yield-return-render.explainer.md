@@ -129,8 +129,8 @@ witnesses establish the controller result and writer ownership.
 ## Boundary contract
 
 Use the pinned webpack Node production client and the exact programs,
-receipt and ordinary EOF of the [shared controller bound](../docs/support/flight-text-yield-return-bound.md).
-For B5 use the [B18 controller bound](../docs/support/flight-owed-returns-bound.md).
+receipt and ordinary EOF of the [shared controller bound](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148).
+For B5 use the [B18 controller bound](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154).
 Use the hint dispatcher, stable receipt and re-split premises of
 LLP 0162 B13 and the read, write, job and container sample premises of
 LLP 0162 B1–B8. Later host demand and submission use B4.
@@ -169,7 +169,7 @@ The shared LLPs 0145/0147/0148 Composition cell closes for the
 three bounded profiles under B4. The four full-list B18 programs have
 the compatible transfer in B5 under the same service. This closes the
 three LLP 0152–0154 composition cells at those profiles under
-[R-095](../docs/support/rulings.md#r-095). For each, the
+[R-095](0093-flight-wire.explainer.md#r-095). For each, the
 comparison fixes the capture size and read syntax. A prefix root capture
 has its own observation. The source argument carries each actual
 registration. The replay observes wake paths and DOM service at the
@@ -190,7 +190,7 @@ on the last profile of each mode (`text` and `b18-text`) and violates
 arguments. For the pinned source runs use the replay from that archive
 with its matched runtime artifacts as in LLP 0254.
 
-The [pinned renderer replay](../docs/support/flight-demand-render/replay.mjs)
+The [pinned renderer replay](../conformance/flight-demand-render/replay.mjs)
 passed 108 direct-text and 72 record-yield cases. The nine policies
 cover full and prefix root capture, intermediate demand, pending
 terminal after the writer, all-fast demand at C and after EOF,

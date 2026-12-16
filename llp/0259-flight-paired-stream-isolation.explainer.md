@@ -8,7 +8,7 @@
 ## Intent and status
 
 Assess the successful paired byte and two-item object stream
-[matrix row](../docs/support/flight-wire-coverage-matrix.md#coverage-by-producer-and-observed-role)
+[matrix row](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role)
 at repository snapshot `cda79ba`, using the audit recorded by `7ad0398`
 and the unintegrated candidate `fa03a8e2`. The projection below is
 conditional on isolation at decoder delivery.
@@ -95,7 +95,7 @@ object values and their retained identities, and both done results.
   distinguish the copied and transferable byte fragments.
   `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
   supplies the retained definition case.
-- The [paired audit entry](../docs/support/flight-wire-round-3-evidence.md#paired-stream-audit)
+- The [paired audit entry](0093-flight-wire.explainer.md#paired-stream-audit)
   records independent model verification. The explainer at `fa03a8e`
   records the candidate's existing positive source evidence.
 
@@ -141,7 +141,7 @@ and B1.
 
 ## Rulings
 
-Historical Q69 evidence is conditional on this one fixed author,
+Historical [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) evidence is conditional on this one fixed author,
 its two witnessed successful producer schedules, and the finite
 105-order default-reader abstraction under B1 and accepting service.
 The original report records 628 isolated positive replays across the
@@ -169,9 +169,24 @@ and configuration remain in the archive.
 B1 remains an isolation assumption, and B2 remains an unchecked
 projection. The positive runtime evidence used React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. Its native harness combines
-the positive runs and the detachment control. [R-100](../docs/support/rulings.md#r-100)
-and [R-153](../docs/support/rulings.md#r-153) retain the runtime
+the positive runs and the detachment control. [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100)
+and [R-153](0090-flight.explainer.md#r-153) retain the runtime
 obstruction. No positive replay was rerun in the audit or in the
 refreshed-pin recheck of the other LLPs. The archive is inspectable
 locally with `git show fa03a8e2:llp/0238-flight-paired-stream-bound.explainer.md`,
 which records the original fixture, commands and bundle digests.
+
+<!-- Ruling records -->
+
+## R-100
+
+Plan 9 round 3. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
+The conditional isolation bound in
+[LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
+stands. Automatic safety review stopped the delegated runtime check.
+Closure still needs an admitted public delivery path that enforces
+the isolation premise and a completed trace of both actual default
+reader drains under the same designated consumer program. Row 70 is
+open with this obstruction for end review.
+
+Compare [Plan 12 Row 70](0090-flight.explainer.md#r-104-row-70) and [Plan 14b Row 70](0090-flight.explainer.md#r-104-row-70-plan-14b) with [R-153](0090-flight.explainer.md#r-153).

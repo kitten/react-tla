@@ -19,7 +19,7 @@ writable of LLPs 0136 and 0137.
 
 The source explanation describes the proposed correspondence. General coverage remains open. It uses the pinned React source, the sealed
 Node v24.12.0 `writable.js` of the
-[Node notes](../docs/support/flight-sampled-capacity.md) and the host
+[Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling) and the host
 premises of LLP 0137 B5. No build, run, wire probe, reproducer,
 malformed input or workload is part of it. B8 adds checked abstract
 witnesses for the two runs. They are model runs, not runtime results.
@@ -29,7 +29,7 @@ producer outcomes, the same demand program and the same writable
 configuration. Only the pipe time is different. Existing decisions
 already admit pipe time as a schedule parameter (B1). The two runs
 give different serviced `next()` outcomes. This LLP records that
-pair. [Q65](../docs/decisions.md) puts both pipe times in scope and
+pair. [Q65](0003-sources-and-rulings.explainer.md#q65) puts both pipe times in scope and
 rules the pair a React bug at the pin. Q65 does not extend Q64 and does
 not advance Q62.
 
@@ -335,7 +335,7 @@ word. There is no client-to-producer edge.
   `Source packages/react-server/src/ReactServerStreamConfigNode.js:195@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:220@f732f2ad70f3`
   overflow the view, sample the result and end the writable.
-- The [Node notes](../docs/support/flight-sampled-capacity.md) give the
+- The [Node notes](0137-flight-sampled-capacity.explainer.md#node-writable-sampling) give the
   sealed Node v24.12.0 `write` return and `drain` rules.
 
 ## Invariants
@@ -365,11 +365,11 @@ not check them.
 ## Rulings
 
 Q64 remains one counted FAIL with its
-exact allowance. [Q65](../docs/decisions.md) (Phil, 2026-12-06 17:18
-GMT) puts late and prompt `pipe()` in scope as INV-WIRE schedules and
+exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65)
+puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited
 case is allow-listed, as one counted FAIL. See the
-[local draft](../docs/support/react-bug-q65-draft.md). Q62 remains open
+[local draft](../conformance/react-bug-q65-draft.md). Q62 remains open
 with no qualified pass. Q66 is next.
 
 ## Verification and completion
@@ -380,7 +380,7 @@ with no qualified pass. Q66 is next.
    `pnpm check pairing` in this checkout.
    The original source argument is archived at `07fdc1b8`, where the
    checker scripts are `pnpm check:llp-refs` and `pnpm check:pairing`.
-   [Q65 evidence record](../docs/support/react-bug-q65-draft.md#evidence).
+   [Q65 evidence record](../conformance/react-bug-q65-draft.md#evidence).
 2. **Checked abstract witnesses.**
 
    ```sh
@@ -402,4 +402,4 @@ with no qualified pass. Q66 is next.
    `main` and supply the stamped React artifacts for this checkout.
    The source-derived MUST/FAIL row remains an exact counted allowance
    in the main production grey-box report.
-   [R-156](../docs/support/rulings.md#r-156).
+   [R-156](0090-flight.explainer.md#r-156).

@@ -203,7 +203,7 @@ or a partly consumed cursor with a newly published one.
 ### B6: Exhaust the finite synchronous iterator pair
 
 Check six exact webpack Node production authors in the
-[profile fixtures](../scripts/flight-sync-iterable-profiles.mjs), three
+[profile fixtures](../scripts/flight/iterators/fixtures/sync-iterable-profiles.mjs), three
 for each branch. Both have a later direct alias of `sequence`, discard
 a nonempty synchronous return, and cover the empty list, the list
 `[undefined, -0, "$é"]`, and the list `[a, b, a]` with distinct
@@ -337,13 +337,13 @@ Q69 records the six exact [B6 profiles](0131-flight-sync-self-iterator.explainer
 only. Both broader producer rows stay open.
 
 Q64 remains a counted FAIL with its exact allowance. Q62 still has no qualified
-pass. The [decision index](../docs/decisions.md) records the counted failures.
+pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 ## Verification and completion
 
 The source audit uses exact committed inputs, scoped blobs from the
 React pin and static LLP reference and pairing checks. See the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 for the remaining producer, decoder and renderer obligations.
 
 

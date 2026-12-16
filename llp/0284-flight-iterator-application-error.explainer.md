@@ -7,7 +7,7 @@
 ## Intent and status
 
 Check the designated call outcomes of the two ordinary application-error
-programs archived by LLP 0094 at coordinator base `9e739783`. Each
+programs archived by LLP 0094 at base `9e739783`. Each
 program has one single-shot iterator, two successful designated yields,
 one producer error, and an independent fulfilled root tail.
 

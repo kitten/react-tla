@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { loadReact } from '../../../harness/load-react.mjs';
-import { makeHost } from '../../../harness/host.mjs';
+import { loadReact } from '../../../harness/adapter/load-react.mjs';
+import { makeHost } from '../../../harness/adapter/host.mjs';
 
 const [mode, hostMode, pattern, order] = process.argv.slice(2);
 assert.ok(['development', 'production'].includes(mode));

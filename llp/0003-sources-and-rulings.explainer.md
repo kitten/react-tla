@@ -37,7 +37,7 @@ the modeled steps, record the obstruction with the disposition under
 
 ## Sources
 
-[Decisions](../docs/decisions.md) Q3–Q6 and Q23.
+[Decisions](#decisions) [Q3–Q6](#q3) and [Q23](#q23).
 `Docs useSyncExternalStore#caveats` describes the store contract and
 Transition consistency check.
 
@@ -72,14 +72,14 @@ The checks of these invariants belong with each applicable model in the tree.
 Give each backwards failure one verdict: MODEL-ERROR, CONTRACT-VIOLATION,
 REACT-BUG, INTENDED, or UNDOCUMENTED. Record the counterexample, replay,
 sources, verdict, decision maker and affected LLP rules and TLA properties
-in [rulings](../docs/support/rulings.md). Rule during the work and leave
-Phil's review until the end. Draft upstream reports under `docs/support/`
+in the owning LLP or TLA annotation. See the [rulings](0003-sources-and-rulings.explainer.md#category-counts). Rule during the work and leave
+owner review until the end. Draft upstream reports under `conformance/`
 and keep them local. Keep new scope questions separate and start their
-numbering at the next free number in `docs/decisions.md`.
+numbering at the next free number in [Decisions](#decisions).
 
 R-001 is UNDOCUMENTED. Qualify the no-tearing invariant to stores that
 notify subscribers and record the overstatement in
-[docs gaps](../docs/support/docs-gaps.md).
+[docs gaps](0003-sources-and-rulings.explainer.md#documentation-gaps).
 
 R-002 and R-003 are UNDOCUMENTED. A render adjustment can disappear after
 publication when an earlier request was deferred, and a later request can
@@ -88,3 +88,511 @@ carry an adjustment from a value that never published. See @ref LLP 0010#b2.
 ## Verification and completion
 
 Every backwards failure has a trace, evidence and one recorded verdict.
+
+## Decisions
+
+The instruction to empty the documentation directory supersedes earlier
+locations. The decision text retains its scope and supersession history.
+Under [Q23](#q23), upstream drafts stay local and unfiled pending owner
+approval. [Q24](#q24) still requires indexed citations. References to
+the next free number describe the point of each decision.
+
+Section numbers in the effect column refer to the original plan at
+react-tla commit `99ba4edb24b21db27b7eb7ccc4a4962eeaf5e408`.
+The leaf LLPs and [ruling index](#category-counts) also record the
+later decisions on Q32 through Q46.
+
+### Target and observation
+
+| # | Decision | Effect |
+|---|---|---|
+| Q1 | <a id="q1"></a>Grade React main from the start. | The graded build is facebook/react main, built from a checkout; reports are keyed by SHA. Plan sections 5, 8, 9; brief requirement 8. |
+| Q1a | <a id="q1a"></a>Pinned main SHA, bumped deliberately. | The pin starts at `f732f2ad70f3334c7631b4cf7da413b0471521ea` (the SHA the source anchors cite). A bump is its own change, with the report diff and any rulings it triggers. |
+| Q2 | <a id="q2"></a>Grey-box from the start. | Algorithm models (lanes, work loop, update queue) are trace-validated against internal events from the first slice; there is no black-box-only phase. |
+| Q2b | <a id="q2b"></a>Also black-box check published releases. | A second report kind: the same contracts against unmodified npm builds of each release (19.3.1 / reconciler 0.34.0 first). |
+| Q2a | <a id="q2a"></a>Bundle probe injection by function name (rebuilt per run, never committed) + DevTools global hook for root state + 2g as event collector/schema (typegen -> TLA trace types; seq numbers) + local patches/ only as last resort. | Instrumentation is a committed probe manifest; probed bundles, raw traces and per-case trace modules are derived per run and never committed. Every event carries a harness sequence number. Evidence: [Q2a instrumentation study](../conformance/source-index.md#q2a-instrumentation). |
+| Q2c | <a id="q2c"></a>yarn 1 via corepack allowed only inside the React checkout; react-tla itself pnpm-only. | React is built with its own toolchain inside its checkout; nothing in the react-tla repository uses yarn. |
+| Q2d | <a id="q2d"></a>Re-enable React's profiling markers in the main build via a one-line flag patch; probes fill gaps. | `patches/` starts with one patch (`enableComponentPerformanceTrack` off so `enableSchedulingProfiler` is on, `shared/ReactFeatureFlags.js:242-252`); name-based probes cover what the markers do not. |
+
+### Grading and rulings
+
+| # | Decision | Effect |
+|---|---|---|
+| Q3 | <a id="q3"></a>As recommended: `DOCUMENTED`/`TESTED` fail; `COMMENTED` fails under `--strict`; `OBSERVED` info; `DERIVED` must hold, failures block until ruled. | Plan section 2, "Source tags". |
+| Q4 | <a id="q4"></a>All rulings (including `REACT-BUG`/`INTENDED`/`UNDOCUMENTED`) made during the work with evidence recorded; the owner reviews at the end. | Rulings do not wait for the owner; each records its evidence and the ruling authority; owner review happens at the end of the run. Filing upstream still waits (Q23). |
+| Q5 | <a id="q5"></a>Invariants may be added freely, no mutant requirement. | New INV entries need no mutant. The mutant rule for model properties stated from LLP rules is unchanged. |
+| Q6 | <a id="q6"></a>R-001 (uSES tearing) ruled `UNDOCUMENTED` React behaviour. | R-001 is closed as `UNDOCUMENTED`; INV-TEAR is qualified to stores that notify subscribers; the R-001 note records that the docs over-state the check. |
+
+### Structure and pairing
+
+| # | Decision | Effect |
+|---|---|---|
+| Q7 | <a id="q7"></a>LLP prose table + hand-written TLA interface module per shared field group. | Plan section 3, boundary contracts. |
+| Q8 | <a id="q8"></a>Non-circular assume-guarantee by default, Abadi-Lamport only where mutual. | Plan section 3, composition step 2; LLP 0005. |
+| Q9 | <a id="q9"></a>Many TLA modules per LLP allowed (pairing check: every TLA property refs an LLP rule, every LLP rule is covered or marked prose-only). | Replaces "one node, one LLP, one TLA directory". |
+| Q10 | <a id="q10"></a>LLP granularity by what they capture; one LLP may describe several nodes as needed. | LLPs are not one-per-node; the tree and the LLP corpus are mapped by references, not by numbering. |
+
+### Order, tooling and gate
+
+| # | Decision | Effect |
+|---|---|---|
+| Q11 | <a id="q11"></a>Update-queue first after project setup. | Plan 2 is the update-queue slice. |
+| Q12 | <a id="q12"></a>tla-ts + TLC fallback. | No Apalache, Quint or P. |
+| Q13 | <a id="q13"></a>Lenient gate until POC, then strict with Q40-style allow-list. | Until Plan 2 completes, the gate reports without failing; from then on the kit runs `--strict` and passes only on an explicit allow-list. |
+| Q14 | <a id="q14"></a>Scripted mutants from pinned SHA, never committed. | Mutated builds are generated by scripts and gitignored ([React mutant builder](../mutants/react/make.mjs)). |
+| Q15 | <a id="q15"></a>Both dev and prod builds, dev default, StrictMode dev-only. | |
+| Q16 | <a id="q16"></a>Order after reconciler+renderers: Fizz+hydration, then Flight/RSC, then React Native. | Roadmap Plans 8-10 reordered. |
+| Q17 | <a id="q17"></a>RN: Fabric only, imperative paths + native event priorities in scope, read facebook/react-native first. | Reading facebook/react-native is the first step of the React Native plan. |
+| Q18 | <a id="q18"></a>Flight: one binding, bundler-specific out. | Use the webpack Node transport with an empty stub manifest. The registry has only a security placeholder for the unbundled package. Bundler integration remains out of scope. |
+| Q19 | <a id="q19"></a>Fizz in scope paired with hydration. | |
+| Q20 | <a id="q20"></a>Optional TLAPS then Lean after Plan 6. | |
+| Q21 | <a id="q21"></a>Class parity branch after Plan 6. | |
+
+### Outside the models
+
+| # | Decision | Effect |
+|---|---|---|
+| Q22 | <a id="q22"></a>Skip React-tRace. | No differential run; it stays in [prior art](../conformance/source-index.md#prior-art) as background only. |
+| Q23 | <a id="q23"></a>Keep upstream drafts local and unfiled pending owner approval. The cleanup moves the drafts to `conformance/`. | |
+| Q24 | <a id="q24"></a>Citation rule via indexes. | LLPs cite `Docs <page>#<anchor>`, `Test <file> "<title>"`, `Source <file>:<line>@<sha>` through [indexes](0002-using-llp-in-react-tla.guide.md#behaviour-explainers) in `conformance/`; no external URLs in LLPs. |
+| Q25 | <a id="q25"></a>Copy graphql-tla patterns, shared package only for a third project. | |
+| Q26 | <a id="q26"></a>Seed a dedicated repository with private access from the brief and LLP corpus, with project setup as its first goal. | Do not record machine-local checkout paths in the repository. |
+| Q27 | <a id="q27"></a>Name react-tla. | No longer a placeholder. |
+| Driver | <a id="driver"></a>A dedicated automation driver coordinates the work. Push, PR, merge and publish are hard stops. | The driver can make rulings and continue under Q4. |
+| NS | <a id="ns"></a>North star: (a) formally verify React to capture bugs; (b) be able to prove and model the behaviour of libraries that use React correct. | Brief "North star" and message 6; plan "North star". (b) makes public-contract modules a deliverable that library models can assume. |
+
+### Public-contract timing
+
+| # | Decision | Effect |
+|---|---|---|
+| Q28 | <a id="q28"></a>Depends on if there's observable logic we should capture now. It can also be added on later, but I suspect, we'll have to also model the scheduler package then. Just check when it's best to do this. Driver call: add an abstract included-class or skip-set parameter to UpdateQueueContract in the next Plan 2 round, after the in-flight fix-up settles, not mid-run. The hook update queue already exhibits skip-and-rebase. The scheduler is not required for that parameter; it only maps task priorities to lanes in root-schedule. | Plan 2 contract and LLP 0010; numeric lanes, expiration and the scheduler stay Plan 3 leaves; Plan 4 still composes the queue with lanes and the render phase. No decided Q is reopened. |
+| Q29 | <a id="q29"></a>Q29: yes, add bounded sequence generation to the kit in Plan 2. Driver call: add it in the current Plan 2 thread, as a strict-gate check. The kit enumerates sequences up to a bound N over the update-queue alphabet, drives them through real React and the model, shrinks and fixes or rules every mismatch, and allow-lists generated mismatch classes by ruling id. Deterministic seeds; no committed traces; reports record N and counts. Mutants and the mutated build must still be rejected, and the generator should catch existing mutants on its own. The rule lives in an LLP (the kit/conformance LLP, or 0010). | Plan 2 kit and gate; LLP 0010 or the kit/conformance LLP. |
+
+Evidence, 2026-12-01 (Q28). At pinned main `f732f2ad70f3334c7631b4cf7da413b0471521ea`, `updateReducerImpl` (`ReactFiberHooks.js:1304-1533`) skips an update when `!isSubsetOfLanes(renderLanes, updateLane)` (`:1380`; Offscreen uses the root render lanes at `:1379`), keeps the skipped update on the base queue (`:1420-1433`), and clones already-applied later updates with `NoLane` so they are not skipped again (`:1443-1457`). The same intent is written in `ReactFiberClassUpdateQueue.js:45-85`: updates are ordered by insertion, not priority; a skipped update keeps later ones in the queue regardless of their priority; the A1 B2 C1 D2 example first publishes `AC` at priority 1, then `ABCD` at priority 2, "deterministic regardless of priority". The test `ReactIncrementalUpdates-test.js:555` ("when rebasing, does not exclude updates that were already committed, regardless of priority") is the same guarantee.
+
+That skip-and-rebase is already in the Plan 2 leaf, with no scheduler. The algorithm model uses two symbolic classes (`updateQueue.ts`, `included` / `beginRender(plan)`). The committed `rebase` fixture (sync, transition, sync, transition → `""`, `"13"`, `"1234"`) is the A1 B2 C1 D2 shape; `interrupt` (transition, yield, sync → `""`, `"2"`, `"12"`) shows the urgent value first. R-002 and the review traces B-1, M-1, F2, F6 and F11 all mix sync and transition and depend on a deferred update being skipped, then replayed. Before the included-class parameter, `Publish(chosen, boundary, adjustments)` let `chosen` be any subset of the available ids, so a library could not assume that a publication which includes an urgent class will not skip an earlier urgent request, or that a deferred request can be skipped while an urgent one is shown. `useTransition` and `useDeferredValue` rely on that intermediate ordering; the drained INV-UPDATES order is already in the contract and is not enough by itself.
+
+Priority is decided outside the queue. Dispatch takes a lane from `requestUpdateLane` (work loop). `getNextLanes` (lanes leaf, `ReactFiberLane.js:243`) chooses `renderLanes`. Root-schedule maps a Scheduler task onto a root and those lanes (`ReactFiberRootScheduler.js:354` `scheduleTaskForRootDuringMicrotask`, `:483` `performWorkOnRootViaSchedulerTask`). The queue only consumes the already-chosen included set. An abstract class or skip-set on `Publish` is therefore enough; it is not React's 31-bit lanes, and it does not pull in the scheduler. The lanes and scheduler leaves, and the Plan 4 composition, stay as planned (Q11, Plan 3–4). The decision was to add the parameter after the then in-flight B-1/M-1 fix-up so that run was not steered mid-flight. Plan 2 added it. The evidence is unchanged and the question is not reopened.
+
+Evidence, 2026-12-01 (Q29). The alphabet named with the decision was an urgent setter, at least two distinct transition setters, an eager-eligible setter, functional and value updates, yield, discard or restart, commit, and flush. LLP 0010 B5 records the fifteen operations that implement that alphabet. The first Plan 2 review and the re-review both found matcher and model gaps only by exploring traces beyond the committed fixtures (5,634 sequences of length 1–4, then 22,800 of length 5). Hand-picked fixtures were not enough to close grey-box gaps. Q29 makes that exploration a strict kit check on the update-queue leaf. The N=4 fifteen-symbol generator, including Q30 counter positions, stays as Plan 2 left it.
+
+### Generator inputs
+
+| # | Decision | Effect |
+|---|---|---|
+| Q30 | <a id="q30"></a>Driver call, 2026-12-01. The generator must not let hidden React state decide a word's result. React's transition-lane counter cycles through 10 lanes and continues across cases in one adapter process, so 212 of 11,111 words publish different values at different counter positions. Option A: the kit enumerates the counter position together with each word, for every word that can allocate a deferred lane, and records the position in each counterexample. N stays 4 (Q29). Options B (fresh React per case) and C (record batch order only) are rejected: B hides the wrap-around behaviours, C leaves results order-dependent. | Plan 2 kit and strict gate, LLP 0010 B5. At the pin, `ReactFiberLane.js:720-728` defines the cycle. On main and 19.3.1, `flush adjust yield transition-a` publishes empty, `2`, `24` at nine positions and empty, `24`, `24` at wrap-around. |
+
+### Calculation evidence
+
+| # | Decision | Effect |
+|---|---|---|
+| Q31 | <a id="q31"></a>Q31: add the calculation action and contract variable to UpdateQueueContract. Option B of review 3 of Plan 2. The contract gains a calculation action and a contract variable so a library model cannot under-supply `prepared`. Update LLP 0010, the conformance and refinement checks, the generator and the strict gate in the same change. Option A (leave the record with the library model and only document the obligations) is rejected. | Plan 2 public contract and strict replay. |
+
+Evidence, 2026-12-01 (Q31). Review 3 of Plan 2 found that two obligations of a library model using `UpdateQueueContract` were not written down: class labels must be as fine as React's classes (R-008), and `prepared` must contain every calculation that was not published. The sequences are the same-component adjustments that may have contributed to a previously calculated value, including calculations that were never published. The contract could not check the second obligation. Option A kept that record with the library model. Option B, the chosen option, moves it into the contract through a calculation action and a contract variable, so a library model cannot supply too little. The Plan 2 decision row above is the authoritative statement. This paragraph restores the evidence that row was shortened from. The contract is not reopened.
+
+### Plan 3 questions closed
+
+Driver decisions. None of these reopens Q28–Q31. Q32 is the gesture probe, not a choice among the options written before it.
+
+| # | Decision | Effect |
+|---|---|---|
+| Q32 | <a id="q32"></a>The pinned build, development and production, leaves a gesture lane pending and installs one scheduler task after the microtask. The host gesture callback is not called. React 19.3.1 exports no gesture entry. The model adopts the observation. The flush comment that treats gesture as sync is R-031. | LLP 0013 B2. `FlushLanes` is sync only. |
+| Q33 | <a id="q33"></a>A. Sync is not suspended in the lanes leaf. Suspended sync belongs with suspense (Plan 5). | LLP 0011 B4. `LaneSelection` is not weakened. |
+| Q34 | <a id="q34"></a>A. The context leaf stays at three fibers. A four-fiber witness waits for L2. | LLP 0018. |
+| Q35 | <a id="q35"></a>A. The context contract states the value read. Skipping the consumer function belongs with render. | LLP 0018 B2. |
+| Q36 | <a id="q36"></a>A. Exhaustive scheduler checks use timeouts 0, 1, 3, 4, 9 and two tasks. Fixture replay uses the mock's real timeouts. | LLP 0012. |
+| Q37 | <a id="q37"></a>A. An expired deferred class still honors the yield flag. Expiration that must not yield is a Plan 5 hand-off with INV-STARVE. | LLP 0014 B6. |
+| Q38 | <a id="q38"></a>A. The render walk is a chain. Sibling order belongs with child reconciliation. | LLP 0014. |
+| Q39 | <a id="q39"></a>A. A commit may be observed before layout and is then not finished. View-transition animation stays out of this leaf. | LLP 0015. |
+| Q40 | <a id="q40"></a>A. This leaf's callback ref returns a cleanup. A null call is the same clear, not a second state. | LLP 0017 B4. |
+| Q41 | <a id="q41"></a>A. One attach on mount and one detach on unmount. StrictMode's extra cycle belongs with effects. A hidden subtree belongs with Plan 4. | LLP 0017 B6. |
+| Q42 | <a id="q42"></a>A. The effects leaf orders one component. Plan 4 reconciles children-before-parents with the deletion comment in the INV catalogue. | LLP 0016 B3. |
+| Q43 | <a id="q43"></a>A. One dependency in {0, 1, 2}, equality by identity. A missing deps list is a different input shape. | LLP 0016 B2. |
+| Q44 | <a id="q44"></a>A. Effect kinds stay layout and passive. Insertion belongs with mutation-before-layout in Plan 4. | LLP 0016 B5. |
+| Q45 | <a id="q45"></a>A. The effects leaf closes the passive list before the next update. An open passive flush belongs to commit-phase scheduling. | LLP 0016 and LLP 0015. |
+| Q47 | <a id="q47"></a>Withdrawn. Gesture behaviour is a regular testable property, modelled forwards from the pin, and it stays in RootScheduleContract. The over-wide rule that every microtask flushes sync work only is replaced by what the pin does. | LLP 0013. R-031 stays the observation. R-032 named the over-wide rule. |
+| Q48 | <a id="q48"></a>A. Every public contract takes its bounds as CONSTANTS, and the checked values go in the `.cfg`. This covers every `*Contract.tla`, including `UpdateQueueContract`. A library model instantiates a contract at its own bounds. The checked values stay the values already checked. No bound, alphabet, position, or configuration shrinks. | Every `*Contract.tla`, its `.cfg`, and each refinement or trace module that instantiates it. |
+| Q49 | <a id="q49"></a>A. When the pinned experimental build and React 19.3.1 differ, parameterize the public contract with a boolean cutoff CONSTANT. Model-check both values and grade both sources through that contract. The pin uses TRUE and 19.3.1 uses FALSE for `enableDefaultTransitionIndicator` / `__EXPERIMENTAL__` (R-034). | Document the flag, source and reason for each value in the TLA header and an LLP rule. If one general behavior explains both builds, use it instead and record the argument and traces from both sources in the LLP. Pin-only with allow-listed release failures (B) and a hand-written passing release signature (C) are rejected. Q2b already forbids C. |
+| Q50 | <a id="q50"></a>A. With `ExperimentalCutoff = FALSE`, `RootScheduleContract` does not accept gesture updates. No graded build has gesture updates without the cutoff. Option B (admit gestures under FALSE and document that rule as derived and unobserved) is not taken. | The contract header and LLP 0013 state the domain. Grade the pin with TRUE (gesture updates allowed) and 19.3.1 with FALSE (gesture updates excluded) through the same contract, and model-check both values. |
+| Q51 | <a id="q51"></a>A. Within `RootScheduleContract`, name gesture admission `GestureTransitions` and the scheduling effect of `enableDefaultTransitionIndicator` `FlushOrdinaryOnClaim`. Both are operators equal to `ExperimentalCutoff`, and the latter drives `ClaimedCutoff`. | Keep `ExperimentalCutoff` as the single public graded input. The two profiles remain TRUE and FALSE. See the contract header and LLP 0013 B7. |
+| Q52 | <a id="q52"></a>Q52: INV-WIRE may ignore backing-buffer identity; record the aliasing loss as a ruling and state it in the public contract. | R-082 records the loss. The round-trip comparison omits only view-to-backing-buffer identity. Legal arrival-order independence is unchanged. |
+| Q53 | <a id="q53"></a>Q53: INV-WIRE may also ignore ordinary record identity; record R-083 as a ruling and state it in the public contract. Generally, match what React does in these identity cases. | R-083 qualifies round-trip equivalence. For further identity-only differences, match the pin, check the release black-box, record the evidence and ruling with its public caveat, and continue without a new question. This does not authorize ignoring non-identity differences or weakening arrival-order independence. |
+| Q54 | <a id="q54"></a>Q54: Match React (prod ignores redacted Error content, dev keeps full round-trip), and treat any intentional, source-documented React wire loss the same way with a ruling and caveat, without a new question. | R-084 qualifies Error-as-data equivalence by mode. For each other intentional, source-documented loss, record independent equivalence, a public caveat and an executable control. R-087 applies this to own undefined fields of plain records only. Other differences follow Q4 without a separate stop. The legal arrival-order clause is unchanged. |
+| Q55 | <a id="q55"></a>Q55: event systems are renderer scope; Fabric events go in Plan 10, and a DOM event-system leaf is added under the DOM renderer node after Plan 10. Context: renderers were scoped only by host-config contract, so the event code in `react-dom-bindings/src/events` and the Fabric renderer's event emitter fell outside every plan. | Each renderer's event system is part of that renderer's scope. Plan 10 adds the Fabric event system alongside native event priorities. A new plan, 10a, adds a DOM event-system leaf under the DOM renderer node (L3) after Plan 10 and before Plan 11. Each gets conformance traces against the pin and a contract for how an event becomes an update at a given priority. Plan 11 API coverage also checks that the event surfaces are mapped. No decided Q is reopened. |
+| Q56 | <a id="q56"></a>The last plan should also be a full review and expansion. As said, we're aiming to cover all of React with TLA+ hence the last plan should be a full review and expansion. The coordination setup changes for Plan 14, and the exit reviewer uses a different model. The historical assignment is recorded at react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`. | Plan 14 is the last plan: a full review of every package and surface of facebook/react at the pin against the coverage tree, then expansion to close every gap found. That includes the areas the original plan lists as lower priority (DevTools, React Compiler runtime contract, view transitions and gestures, legacy roots) and anything Plans 1-13 missed. Anything left uncovered must be recorded with a ruling or a decided question. Plan 14 runs after Plans 10, 10a, 11, 12 and 13. The existing coordination setup stays in place for Plans 9-13. No decided Q is reopened. |
+| Q57 | <a id="q57"></a>Devtools are potentially negligible as a separate optional plan, if it's structured like an add-on. | DevTools moves out of Plan 14's required scope into Plan 15, an optional add-on plan after Plan 14. It models the DevTools side only against the existing global-hook seam, and no core model depends on it. Plan 14 lists DevTools as deferred to Plan 15, not as a gap. Using `__REACT_DEVTOOLS_GLOBAL_HOOK__` as instrumentation (Q2a) is unchanged. Refines Q56; nothing else is reopened. |
+| Q58 | <a id="q58"></a>Ensure that as part of the completion/review plan we don't have artificial bounded checks in place, as the ones you described before. | Changes Q20: unbounded results are now required, not optional. By the end of Plan 14, no invariant or contract property may rest only on an arbitrary model-checking bound (such as the original plan's section 6 limits of 4 updates, 3 fibers or a few lanes). Each one needs either (a) an unbounded proof (TLAPS checked by tla-ts first, then Lean 4, per Q20) or (b) a bound with a recorded justification proving it is enough, such as a cutoff or small-model theorem, data independence, symmetry, or an inductive invariant checked at the bound. Bounded TLC and tla-ts runs stay as fast regression checks and for finite conformance traces. Plan 12 stops being optional and feeds Plan 14, which audits every bound and lists each property with its proof or justification. Where neither is reachable, the property is ruled with evidence and listed for end review (Q4) instead of being reported as covered. |
+| Q59 | <a id="q59"></a>Q59: TLAPS only; drop Lean 4, and rule anything TLAPS can't prove. Context: the question was whether Lean 4 integrates well with TLA+; a Lean proof would be about a separate copy of the model, not the TLA+ spec the conformance traces check. | Changes Q20 and Q58: unbounded proofs use TLAPS only, on the same TLA+ specs, checked by tla-ts (TLC and tla-ts stay as the model checkers). Lean 4 is dropped from the plan. A property TLAPS cannot prove, and whose bound has no recorded justification (Q58 b), is ruled with evidence and listed for end review, not reported as covered. Driver call after checking graphql-tla at `638d3f9` (4 Dec 2026), which has no TLAPS proofs and states that its bounded fixtures prove nothing about all schemas (README "Bounded fixtures", docs/spec-comparison.md): react-tla is the first in this line of work to use TLAPS, and tla-ts's TLAPS checking is only a README claim. Plan 12 therefore starts with a spike that proves one small leaf lemma (the rebase lemma) with tla-ts. If tla-ts cannot check it, the generated TLA+ is proved with tlapm, the standard TLAPS prover, which is still TLAPS only. |
+| Q60 | <a id="q60"></a>We only however need to use TLAPS when we cannot otherwise assume that a bound number of states converges on the same results. | Refines Q58 and Q59 and sets the order. First, every property gets a justified bound: a recorded argument that checking up to that bound gives the same result as any size (a cutoff or small-model argument, data independence, symmetry, or showing that the reachable states or verdicts stop changing as the bound grows). TLAPS is used only for properties where no such argument holds. Plan 12 proves only those properties, not every property, and opens with the tla-ts/tlapm spike once the first such property is found. Plan 14's bound audit records, for each property, its bound with the argument or its TLAPS proof, or a ruling. |
+| Q61 | <a id="q61"></a>Driver ruling subject to owner override. INV-WIRE requires convergence of the completed decoded model. For fixed render inputs it also requires the same final rendered tree when the renderer does not retain delivery history. | Plan 9 public contract and LLPs 0090 and 0093. R-088 records the render-domain boundary, not a round-trip waiver. |
+| Q62 | <a id="q62"></a>Driver ruling subject to owner override. No qualified pass; Plan 9 round 3 may land only once every allowed arrival order is proved or has a Q60 justified bound. Q61 did not relax decoded-model convergence. | [Plan 9 round 3 schedule proof and evidence limits](0090-flight.explainer.md#wire-schedule-obligations). A finite check needs a justification that it represents every size. Neither bounded evidence alone nor deferral to Plan 12 qualifies. |
+| Q63 | <a id="q63"></a>Driver ruling subject to owner override. Include serviced next() calls beyond each reader’s first rejection in INV-WIRE completed decoded equality. They are part of consuming the decoded iterable, so the current rejecting-iterable pair disagrees and round 3 must not land. Do not shrink the observation to get a pass. | Plan 9 public contract and [LLP 0130 B6–B8](0130-flight-repeatable-iterator.explainer.md#b6-ordinary-rejecting-x-has-one-same-handle-terminal) at `611ff304f94876e3c34baeb3b531fc3b7190278b`. See the [coverage and sealed evidence](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable). |
+| Q64 | <a id="q64"></a>REACT-BUG at the existing pin. The audited Ordinary Rejecting X pair differs on the serviced surplus `next()` outcome. Retain the failed check and allow-list that case only. Draft an upstream report locally without filing. | [Draft and sealed evidence](../conformance/react-bug-q64-draft.md). No change to the Q63 observation, Q62 coverage requirement, Q1–Q63, R-088, the pin or its fidelity model. |
+| Q65 | <a id="q65"></a>Late and prompt `pipe()` are both in-scope INV-WIRE schedules. REACT-BUG at the existing pin: the authored-item disagreement in audited [LLP 0138](0138-flight-late-pipe-owed-item.explainer.md) B6 is a React bug. Allow-list only that exact case as a counted failure. Draft an upstream report locally without filing. | [Draft and evidence](../conformance/react-bug-q65-draft.md). No change to the pin or its fidelity model, Q1–Q64, R-088 or the Q62 coverage requirement. |
+| Q66 | <a id="q66"></a>Keep round 3 in Plan 9, just apply the speedups. The question was whether Plan 9's scope was flawed or blowing up. The driver's scope analysis found the explosion was in proof obligations: round 3 used 572 of 585 children, with no new ruling since Q65, because it walked every combination one cell at a time. | Round 3 (wire / INV-WIRE) stays in Plan 9; there is no checkpoint and no carry-over to Plan 12. Speedups the driver adopted within Q58/Q60: (1) general lemmas instead of per-cell proofs: data independence for scalar leaf types, composition lemmas per leaf class, and one dev-vs-prod noninterference lemma; a new cell cites a lemma unless it adds a new wait or readiness class; (2) parallel children in separate worktrees, with the coverage matrix and the LLP index merged only by the driver; (3) one audit per family of same-lemma instances, with a separate different-model audit for each new argument; (4) a burndown of remaining obligations with exit criteria and an ETA; the optional Q61 renderer read-syntax lifts stay frozen. No decided Q is reopened. |
+| Q67 | <a id="q67"></a>Prose proofs must become TLAPS or models. | Audited prose proofs (for example the LLP 0156/0162 B-item "S" arguments) do not count as proof under Q58/Q60. Each one must become a model-checked property or a TLAPS proof checked by tla-ts or tlapm (Q59). A model-checked property must have a recorded bound justification (Q60), such as a cutoff, data independence, symmetry, or an inductive invariant checked at the bound. TLAPS is used only where no justified bound exists (Q60). LLP prose stays as explanation and justification; it cites the TLA module or proof that carries the guarantee. Existing prose-only items count as open until they are converted. Refines Q58/Q60; nothing is reopened. |
+| Q68 | <a id="q68"></a>Note that these learnings will now have to become part of the review plans, as prior steps may have gone down the same paths and made the same mistakes. LLPs are guidance not proofs. | LLPs are guidance, not proofs: an LLP explains and justifies, and the guarantee lives only in a TLA property (justified-bound model per Q60, or TLAPS per Q59). The Q66/Q67 learnings become required checks in every review, and above all in the independent review-pass phases that revisit and reopen the full repo (Plan 12, Plan 14, and any later full-repo review phase). Not just the end of each plan but the independent review pass phases that readdress/reopen the full repo. Those phases get one explicit step for this sweep. Each plan's post-completion pass runs the same sweep only over that plan's own work, never over the full repo. Plan 9 shouldn't cover the full repo, as this bloats this ongoing plan and is redundant given the later review. Each full-repo review re-sweeps all earlier plans (Plans 1 to 9 onward) for (a) guarantees that rest only on LLP prose or audited prose proofs; these count as open until converted (Q67); (b) per-cell enumeration of a cross-product where a general lemma (data independence, composition, noninterference, symmetry) would do; these are replaced by the lemma plus mutants; and (c) optional or speculative lifts that grew the corpus without adding a guarantee. Findings reopen the affected plan's own design choices, but not decided Qs. Extends Q58/Q67; nothing is reopened. |
+
+### Q69 model-checking evidence
+
+Q69: drop TLAPS project-wide; use TLA+ model checking with Q60 justified bounds, and record the checked bound as a ruling where no cutoff exists.
+
+This supersedes the TLAPS requirements in Q59, Q60, Q62 and Q67.
+For Plan 9, use everystate for Q60-justified checks or, where no
+cutoff argument holds, check a meaningful finite bound and explicitly
+rule the checked scope. Existing TLAPS files remain untouched for now.
+
+### Q70 Plan 9 landing
+
+The Q69 checked-bound rulings
+and the enrolled React bugs under Q64 and Q65 satisfy the Q62 landing bar
+for Round 3. R-108–R-110 are final at their recorded Q69 bounds.
+R-103–R-107, including Row 70 under R-104, are temporary rulings to
+revisit in Plans 12 and 14. Row 70 runtime verification remains blocked.
+The general arrival-order claim remains open.
+
+### Q71 Push completed work
+
+That shouldn't be a hard stop. Pushing is currently always fine. This isn't a public repos but a private one. The main ruling was to push when a step is complete to avoid unnecessary conflicts.
+
+This supersedes the Driver push hard stop for completed work in private
+`react-tla`. Normal fast-forwards to the plan branch and `main` are
+permitted. Plan 10a lands the reviewed and strictly verified exact commit
+on both branches atomically. Routine Q69 bound rulings without open bugs
+or correspondence gaps can proceed under Q69/Q70. The other hard stops
+still apply. The next free question is Q72.
+
+### Q72 Plan 14 split and follow-on work
+
+Fold these into the existing phases, plans, or a new plan, then continue.
+
+Plan 14a covers the core React backlog, the four DOM and reconciler
+export tables, and legacy roots. Plan 14b sweeps remaining React
+packages and completes the Q58/Q69 bounds audit. Plan 14c refreshes
+the React pin and checks releases. Plan 15 remains optional under Q57.
+Plan 16 validates at least two realistic downstream library patterns
+against the public contracts. Plan 17 prepares the rulings digest and
+upstream drafts for owner review under Q4 and Q23.
+
+### Q73 Common Flight and RSC surface
+
+Bundler-specific bindings are likely not needed as there's a common surface that can be checked for RSC.
+
+Q18's exclusion still applies. The common Flight/RSC surface is in
+scope. The next free question is Q74.
+
+<!-- Ruling records -->
+
+## Q4 review sign-off
+
+- [R-039](0013-root-schedule.explainer.md#r-039) remains REACT-BUG. The owner confirmed the classification.
+- [R-158](0010-update-queue.explainer.md#r-158) remains REACT-BUG. The owner signed off the React 19.3.1
+  publication difference as previously a bug and unintended. The exact
+  release allowance still applies.
+- [Row 70 under R-104](0090-flight.explainer.md#r-104) is accepted for end review under Q70.
+  The owner accepted it as a reasonable boundary and an assumption of data
+  ownership in JavaScript state. The historical correspondence evidence
+  retains its recorded scope.
+
+See the [end-review evidence digest](0003-sources-and-rulings.explainer.md#end-review-evidence)
+for the cross-checks and broader-check follow-up.
+
+The [category tables](#category-counts) link each numbered ruling to its
+owning LLP. The historical reference to the former ledger in Decisions
+refers to these records. See [LLP 0002](0002-using-llp-in-react-tla.guide.md#pairing-review-rulings)
+for the separate pairing dispositions.
+
+[R-092 in LLP 0093](0093-flight-wire.explainer.md#r-092) is the Map bug.
+The [historical R-092 in LLP 0133](0133-flight-date-symbol.explainer.md#authored-date-round-trip-historical-r-092)
+qualifies only the authored Date round trip.
+
+## Plan 17 end-of-run rulings digest
+
+Q4 review snapshot. The review baseline is react-tla
+`620569a417a34ccce65dd339d9140e47921e1727`. The current React pin is
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The original pin cited in
+historical entries is `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
+
+The baseline inventory is archived at react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`.
+The [ruling ledger](0003-sources-and-rulings.explainer.md#category-counts) records the dispositions, and the
+[allow-list](../conformance/allowed.json) defines exact variants and
+scoped allowances.
+
+All 125 distinct ruling IDs in the baseline reference scan match ledger
+headings. Gaps in the numbering are unused in the audited corpus.
+The classifications below follow the ledger and group its informal
+coverage, observation and correspondence dispositions by purpose. Q64
+and Q65 are decision IDs and appear in the review notes below, outside
+the 125 numbered ruling count. R-156 records their refresh evidence.
+The drafts remain local. The documentation gaps accompany their rulings.
+
+### Q4 review sign-off (digest)
+
+- R-039 remains REACT-BUG. The owner confirmed the classification.
+- R-158 remains REACT-BUG. The owner signed off the React 19.3.1 difference as
+  previously a bug and unintended. The exact release allowance still applies.
+- Row 70 is accepted for end review under R-104 and Q70. The owner accepted
+  the boundary and the assumption of data ownership in JavaScript state.
+  The historical correspondence evidence retains its recorded scope.
+
+See the [ledger sign-off](0003-sources-and-rulings.explainer.md#q4-review-sign-off).
+
+### End-review evidence
+
+- **Row 70.** R-104 gives finite credit in its recorded scope and keeps
+  a public delivery correspondence gap under R-100 and R-153. The archive
+  has two 156-byte words, 105 abstract default-reader orders and a
+  historical 243,750-state check. That executable profile is outside
+  landed ancestry. The public parser path can pass a view whose backing
+  allocation is still retained elsewhere, and enqueue may detach that
+  allocation. The missing evidence is a supported public delivery path
+  with exclusive storage and both completed default drains of the same
+  reader program. The owner accepted the boundary for Q70 end review. See the
+  [Plan 14b Row 70 review](0090-flight.explainer.md#r-104-row-70-plan-14b) and
+  [LLP 0259](0259-flight-paired-stream-isolation.explainer.md).
+- **Broader checks.** The baseline reproduced five root-scheduling
+  failures, a StrictMode injection failure and two queue mutant survivors.
+  The follow-up restored distinct forged frames in all four RR9 variants,
+  used the release trace for the unclaimed-walk control, and corrected the
+  pinned StrictMode and dropped-lane plant sites. It checked early
+  acknowledgement and submission-history equality against
+  `convergesToInsertionOrder`, rejecting them after 107,883 and 105,759
+  distinct states respectively. The original recheck commands, results and
+  follow-up record are archived at react-tla commit `1a41df10a89ddde26777898639dc76d01fe8f4f6`.
+- **Historical classification questions.** The evidence check below identifies a
+  narrower source basis for R-039 and a public-contract question for
+  R-158. The owner resolved both questions in the sign-off above.
+
+### React bug evidence check
+
+This is a check of the existing findings and their stated premises.
+Replay used existing fixtures and build artifacts where available. The
+archived public Node observations cover the original common Flight
+behavior at the binding in those captures. No additional binding
+coverage is claimed.
+
+| Recorded finding | Cross-check | Review disposition |
+| --- | --- | --- |
+| R-039 | At the refreshed pin the archived `gesture-ordinary-keeps-detached-transition-task` fixture still reaches a null root callback with one pending callback, then logs the transition and gesture during an otherwise idle flush and leaves lane 64. Replayed in development and production with both hosts. | The symptom still reproduces. The ledger labels the violated suspension boundary COMMENTED and the replay OBSERVED. The owner confirmed the bug classification at Q4 end review. The rerun checks the named first trigger. |
+| R-092 | React 19.3.1 production, `harness/flight-wire.mjs release forward`. The original word loses the Map alias; eight of 24 audited orders preserve it after drain. | The result changes a Map into null, outside the ordinary identity waiver. Historical main evidence is recorded; no refreshed main R-092 replay was available in this check. |
+| R-093 | The collection admission audit holds the authored iteration fixed and changes only the two admitted delivery orders. The partition splits or stays shared. R-156 records the refreshed pin replay and the strict report retains two exact FAILs. | The completed Map and Set partition remains observable under Q53. Refreshed-pin evidence is the recorded Plan 14c replay. |
+| R-096 | React 19.3.1 production replay reproduced positions 1 and 4 as null under early demand and shared under late demand. The 243-byte word digest, surviving bytes and FormData order match. R-156 records refreshed-pin corroboration. | A missing completed value exceeds the qualified identity and metadata observations. The exact combined pair remains enrolled. |
+| R-157 | React 19.3.1 replay in both modes replaces only the long lone surrogate in the configured cases. The archived refreshed pin retains U+D800 through the JSON route. | The release changes the actual code unit on round trip. Main already corrects this witness. |
+| R-158 | Each release/host/mode generated row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. The owner signed off the release behavior as a historical bug. |
+| Q64 and Q65, confirmed by R-156 | The existing pin-refresh runner in React 19.3.1 production reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in Plan 14c. | These affect serviced outcomes, so the Q63 comparison keeps each difference. The exact decisions and allowances stand. |
+
+The release checks can be rerun with
+`pnpm flight pin-refresh --mode production -- release`
+and the development equivalent for the text case. The refreshed Flight
+bundle was unavailable at the runner's expected path. Its confirmation
+here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evidence) and the
+[committed conformance reports](../conformance/reports).
+
+### Existing drafts and notes
+
+- [Experimental gesture scheduling draft for R-039](../conformance/react-bug-r039-draft.md)
+- [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
+- [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
+- [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
+
+### Documentation gaps
+
+- [R-001](0019-external-store.explainer.md#r-001) qualifies the Transition caveat.
+- [R-002](0010-update-queue.explainer.md#r-002) and [R-003](0010-update-queue.explainer.md#r-003) cover render adjustments.
+- [R-072](0040-render-commit-cycle.explainer.md#r-072) and [R-073](0040-render-commit-cycle.explainer.md#r-073) cover layout cleanup.
+
+### Category counts
+
+| Recorded category | Count |
+| --- | ---: |
+| REACT-BUG | 6 |
+| UNDOCUMENTED | 5 |
+| INTENDED | 14 |
+| Q69 checked bound | 41 |
+| MODEL-ERROR | 33 |
+| CONTRACT-VIOLATION | 0 |
+| Contract qualification | 4 |
+| Observation boundary | 3 |
+| Correspondence gap | 3 |
+| Coverage ruling | 15 |
+| Refresh confirmation | 1 |
+| **Total** | **125** |
+
+### REACT-BUG
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-039](0013-root-schedule.explainer.md#r-039) | A queued task can restart a suspended gesture commit without a new update. | Historical experimental-pin finding. Refresh confirmation is separate from the old capture. |
+| [R-092](0093-flight-wire.explainer.md#r-092) | A nested Map alias can remain null after all rows and handlers drain. | Historical pin and release observations. Current-pin replay not recorded by Plan 14c. |
+| [R-093](0096-flight-wire-collections.explainer.md#r-093) | Bare-result-first Map or Set delivery can split an alias that field-first delivery preserves. | Two exact pinned failures stay enrolled and were rechecked at refresh. |
+| [R-096](0245-flight-native-constructor-row.explainer.md#r-096) | Early demand can leave repeated Blob and FormData destinations null after clean EOF. | Exact combined pinned failure stays enrolled and was rechecked at refresh. |
+| [R-157](0327-flight-lone-surrogate.explainer.md#r-157) | React 19.3.1 replaces a lone surrogate in outlined text with the replacement character. | Fixed on the refreshed main pin. |
+| [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | Fixed on refreshed main. Exact generated release difference stays enrolled. |
+
+### UNDOCUMENTED
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-001](0019-external-store.explainer.md#r-001) | Silent mid-render external store writes can tear. | Q6 qualifies the invariant to notifying stores. |
+| [R-002](0010-update-queue.explainer.md#r-002) | A render adjustment disappears when an earlier deferred request finally applies. | Exact unqualified retention failures stay enrolled. |
+| [R-003](0010-update-queue.explainer.md#r-003) | An eager setter can carry a render adjustment from an attempt that never published. | The updated contract includes inherited calculations. |
+| [R-031](0013-root-schedule.explainer.md#r-031) | The gesture's own scheduling microtask can leave a gesture callback pending. | Q47 and R-033 narrow follow-up scheduling. Stable 19.3.1 lacks the entry. |
+| [R-097](0245-flight-native-constructor-row.explainer.md#r-097) | FormData File decoding can lose authored names and regenerate timestamps. | Metadata correspondence remains open without a Q54 waiver. |
+
+### INTENDED
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-072](0040-render-commit-cycle.explainer.md#r-072) | A layout cleanup can see intermediate host writes in an otherwise atomic publication. | INV-ATOMIC is qualified at the observation boundary. |
+| [R-073](0040-render-commit-cycle.explainer.md#r-073) | A deleted subtree uses a different layout cleanup order from a live update. | The deletion case has its own checked order. |
+| [R-074](0041-concurrent-updates.explainer.md#r-074) | Staged dispatch can precede updating ancestor child-lane summaries. | The ancestor obligation applies after staging drains. |
+| [R-075](0046-lanes-scheduler-work-loop.explainer.md#r-075) | Weak task fairness and finite updates alone do not imply progress for the suspended case. | Starvation guarantee uses a service premise. |
+| [R-076](0074-dom-resources.explainer.md#r-076) | Preloads and metadata make the raw document head a poor atomic resource view. | The resource model projects committed ownership. |
+| [R-077](0075-dom-singletons.explainer.md#r-077) | Releasing ownership of a singleton can leave its document node alive. | Hide, reveal and deletion control the association. |
+| [R-078](0076-hydration.explainer.md#r-078) | An ordinary hydration attribute mismatch can leave the server value visible. | Development warns in the checked case. |
+| [R-080](0092-flight-client.explainer.md#r-080) | Normal Flight end can retain a complete uninitialized model, while an absent strong reference fails. | End is separate from readiness and initialization. |
+| [R-081](0093-flight-wire.explainer.md#r-081) | Development debug rows may carry dependencies on other data rows. | The fixture comparison projects the supported debug boundary. |
+| [R-084](0093-flight-wire.explainer.md#r-084) | Production omits Error content, while development keeps the configured content. | Q54 permits the documented redaction. |
+| [R-085](0093-flight-wire.explainer.md#r-085) | Development Error stack projection filters selected frames. | Q54 permits the documented stack projection. |
+| [R-086](0093-flight-wire.explainer.md#r-086) | Development supplies a diagnostic for an empty Error message. | Q54 records the documented receiver projection. |
+| [R-087](0093-flight-wire.explainer.md#r-087) | Plain records lose enumerable own fields whose value is undefined. | Superseded bug draft. The qualified equivalence preserves array positions. |
+| [R-089](0094-flight-ordered-terminal.explainer.md#r-089) | Byte-stream writes may be split or merged into different reader chunks. | Ordered bytes and the serviced terminal are the observation. |
+
+### Q69 checked bound
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-098](0093-flight-wire.explainer.md#r-098) | Five captured cyclic authors have bounded ownership and completed-observation correspondence. | Credit only the audited cyclic scope. |
+| [R-099](0237-flight-evaluated-host.explainer.md#r-099) | Evaluated host and lazy author profiles cover synchronous and suspended cases. | Credit exactly the checked source and receiver profiles. |
+| [R-103](0090-flight.explainer.md#r-103) | Five reservation and lifecycle rows have exact finite witnesses and named gaps. | Q70 accepted for landing, with remaining correspondence in R-153. |
+| [R-104](0090-flight.explainer.md#r-104) | Four stream-drain and terminal rows have finite credit with named gaps. | Q70 accepted for landing. The owner accepted the Row 70 ownership boundary on 13 Dec. |
+| [R-105](0090-flight.explainer.md#r-105) | Async sequence and rejecting iterator results apply only to listed programs and cuts. | Q64 and Q65 remain failed. The other named cells stay open. |
+| [R-106](0098-flight-wire-constructors.explainer.md#r-106) | Four producer dispositions bound native definitions, constructors and joint production. | Only checked scopes have credit. Correspondence gaps remain. |
+| [R-107](0090-flight.explainer.md#r-107) | Ordinary replies, action invocation and form state have finite coverage. | Respect the transport and entry-point boundaries. |
+| [R-108](0090-flight.explainer.md#r-108) | Configured Flight observation, hint, rejecting-iterator and scalar-return profiles have finite credit. | Accepted as final bounded dispositions under Q70. |
+| [R-109](0090-flight.explainer.md#r-109) | Configured publication, re-split, return and surplus profiles have finite credit. | Accepted as final bounded dispositions under Q70. |
+| [R-110](0090-flight.explainer.md#r-110) | Flight entry transport and transport steps have exact finite checks. | Accepted as final bounded dispositions under Q70. |
+| [R-111](0302-fabric-mounting.explainer.md#r-111) | Fabric publication and mounting checked across the named draft and mount profiles. | Exact configs only. |
+| [R-112](0303-fabric-imperative-props.explainer.md#r-112) | Fabric imperative prop overrides checked for ownership and publish-or-discard behavior. | Exact configs only. |
+| [R-113](0304-fabric-update-priorities.explainer.md#r-113) | Fabric event delivery, priority and gesture scope checked in finite profiles. | Exact configs only. |
+| [R-114](0305-fabric-event-delivery.explainer.md#r-114) | Fabric event coalescing and detached batch drainage checked. | Exact configs only. |
+| [R-115](0306-dom-event-listeners.explainer.md#r-115) | DOM listener installation across two documents and three containers. | Primary, alternate and fixed caller only. |
+| [R-116](0307-dom-event-plugins.explainer.md#r-116) | DOM event extraction across the enumerated delivery and input kinds. | Primary and alternate only. |
+| [R-117](0308-dom-event-dispatch.explainer.md#r-117) | DOM wrapper dispatch across the fixture routes and wrapper counts. | Primary, alternate and fixed caller only. |
+| [R-118](0309-dom-event-priority.explainer.md#r-118) | DOM event admission and flushing through finite requests and deliveries. | Primary, alternate and fixed caller only. |
+| [R-119](0310-dom-event-hydration.explainer.md#r-119) | DOM hydration event handoff over the configured mouse and click histories. | Primary, alternate and fixed caller only. |
+| [R-127](0004-conformance-and-verification.explainer.md#r-127) | Reconciler, renderers and Fizz receive exact configured checks. | Bound inventory records later additions and refreshed queue counts. |
+| [R-128](0004-conformance-and-verification.explainer.md#r-128) | Flight receives exact passing configurations, with named excluded profiles. | Bound inventory controls the credit. |
+| [R-129](0004-conformance-and-verification.explainer.md#r-129) | Trace templates receive credit for concrete checked words. | Use the trace runner inventory and listed evidence. |
+| [R-130](0311-class-update-queue.explainer.md#r-130) | Class queue and updater cover primary and alternate command alphabets. | Finite configurations only. |
+| [R-131](0312-class-lifecycle.explainer.md#r-131) | Class lifecycle preparation, commit and follow-up cover one bounded lifetime. | Exact configurations only. |
+| [R-132](0313-pure-component.explainer.md#r-132) | Pure class comparison covers the specified enumerable-property pairs. | Exact comparison profiles only. |
+| [R-133](0314-class-reconciler-parity.explainer.md#r-133) | Class queue and reconciler publication are composed under finite request bounds. | Primary, alternate and caller only. |
+| [R-134](0315-children-traversal.explainer.md#r-134) | Children traversal and identity mapping check four primary inputs. | Only the recorded profiles. |
+| [R-135](0316-fragment-normalization.explainer.md#r-135) | Fragment normalization checks the configured observation pairs. | Only the recorded profiles. |
+| [R-136](0317-memoization.explainer.md#r-136) | Memo decisions check the primary, alternate and fixed comparison profiles. | Only the recorded profiles. |
+| [R-137](0318-effect-event-publication.explainer.md#r-137) | Effect Event preparation and publication check finite implementation choices. | Only the recorded profiles. |
+| [R-140](0319-use-id-hydration.explainer.md#r-140) | useId hydration covers bounded prefixes, paths and occurrence pairs. | Only the recorded profiles. |
+| [R-141](0320-act-queue.explainer.md#r-141) | Nested awaited act covers the configured depths and job counts. | Only the recorded profiles. |
+| [R-142](0321-profiler-commit.explainer.md#r-142) | Profiler commit observations cover finite commits and durations. | Only the recorded profiles. |
+| [R-143](0322-compiler-cache.explainer.md#r-143) | Compiler cache checks finite attempts and copy-on-write profiles. | Only the recorded profiles. |
+| [R-144](0323-view-transition-commit.explainer.md#r-144) | ViewTransition capture and gesture entry cover finite host and type combinations. | Only the recorded profiles. |
+| [R-145](0324-dom-fragment-listeners.explainer.md#r-145) | DOM Fragment listeners check a finite child and operation alphabet. | Only the recorded profiles. |
+| [R-146](0325-children-map-replacement.explainer.md#r-146) | Children.map replacement checks finite mapper and path profiles. | Only the recorded profiles. |
+| [R-147](0326-element-record.explainer.md#r-147) | Element and JSX record construction check fixed input shapes. | Only the recorded profiles. |
+| [R-153](0090-flight.explainer.md#r-153) | Plan 14b preserves finite credit and named Flight correspondence gaps. | The owner accepted the Row 70 ownership boundary at Q4 end review. |
+| [R-159](0328-devtools-hook.explainer.md#r-159) | DevTools renderer registration and notifications check separate finite profiles. | Primary, alternate, caller and replay evidence are distinct. |
+| [R-163](0329-library-selector-store.explainer.md#r-163) | Selector store and router clients pass bounded public-contract checks and replays. | Exact primary, alternate and zero-budget caller evidence only. |
+
+### MODEL-ERROR
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-004](0010-update-queue.explainer.md#r-004) | Identity updates and silent commits can look alike in a reduced queue trace. | The matcher now distinguishes the bounded witnesses. |
+| [R-005](0010-update-queue.explainer.md#r-005) | Canceling the adjustment prop before the first render cannot leave a discarded adjustment. | No-yield control corrects the matcher. |
+| [R-006](0010-update-queue.explainer.md#r-006) | An unchanged yielded adjustment must not be inferred again. | Fixed by the unchanged-yield control. |
+| [R-007](0010-update-queue.explainer.md#r-007) | A deferred identity can change which base an eager setter observes. | Base-identity witness corrects the queue matcher. |
+| [R-008](0010-update-queue.explainer.md#r-008) | Separate deferred classes cannot be collapsed when their selections differ. | The public contract requires enough class detail. |
+| [R-009](0010-update-queue.explainer.md#r-009) | A single yield can follow a silent commit before deferred identity work. | The checker now keeps the silent boundary available. |
+| [R-010](0010-update-queue.explainer.md#r-010) | A generated two-group transition trace can lose a required allocation distinction. | Q29 regression and group-order controls recorded. |
+| [R-011](0011-lanes.explainer.md#r-011) | One render can clear all lanes in an entangled queue. | Both retained and drained queue cases are checked. |
+| [R-012](0011-lanes.explainer.md#r-012) | Disappeared lanes alone cannot prove an arbitrary entanglement. | Trace check uses the actual queue evidence. |
+| [R-021](0012-scheduler.explainer.md#r-021) | Equal scheduler expirations break ties by scheduling order. | Scheduling counter and mutation control enrolled. |
+| [R-022](0012-scheduler.explainer.md#r-022) | A running Scheduler callback can schedule another task. | The model admits child callbacks. |
+| [R-023](0012-scheduler.explainer.md#r-023) | Generated scheduler logs were compared against themselves. | Corrected oracle compares independent observations. |
+| [R-032](0013-root-schedule.explainer.md#r-032) | The earlier sync-only microtask rule missed gesture work selected in a follow-up walk. | Withdrawn under Q47 and superseded by R-033. |
+| [R-033](0013-root-schedule.explainer.md#r-033) | A gesture follow-up can arise from a claimed event and another scheduling walk. | The corrected model tracks the event claim. |
+| [R-034](0013-root-schedule.explainer.md#r-034) | An ordinary update on a second root changes which queued gesture callback remains runnable. | Multi-root scheduling regression retained. |
+| [R-035](0013-root-schedule.explainer.md#r-035) | Default and continuous work can change the root-schedule observation used by the previous model. | Corrected root-schedule trace and controls. |
+| [R-036](0013-root-schedule.explainer.md#r-036) | A gesture-eligible scheduling walk can differ from a Scheduler task flush. | Gesture scheduling witness and corrected rule recorded. |
+| [R-037](0013-root-schedule.explainer.md#r-037) | The previous trace projection lost distinctions between ordinary and gesture scheduling work. | Replay uses the finer scheduling boundaries. |
+| [R-038](0013-root-schedule.explainer.md#r-038) | A broad rule for keeping tasks across gesture and ordinary work failed on both pinned hosts. | Corrected root-schedule observation scope. |
+| [R-040](0013-root-schedule.explainer.md#r-040) | A null root callback does not establish that no runnable work remains. | Replay distinguishes tracked and detached callbacks. |
+| [R-041](0014-render-phase.explainer.md#r-041) | Render trace acceptance omitted a yield and completion distinction. | Corrected projection and negative control. |
+| [R-042](0014-render-phase.explainer.md#r-042) | Render boundaries and public observations can disagree if the matcher drops an interrupted attempt. | Pin and release controls qualify the trace. |
+| [R-043](0013-root-schedule.explainer.md#r-043) | Rendered gesture work and remaining callbacks need separate accounting. | LLP 0013 and HostSchedule controls retain that separation. |
+| [R-051](0015-commit-phase.explainer.md#r-051) | An empty or prepare-only commit trace incorrectly passed. | Trace now requires the applicable completion observations. |
+| [R-061](0016-effects.explainer.md#r-061) | Discarding empty effect lists hid missing cleanup and setup observations. | The generated matcher and mutant retain empty lists. |
+| [R-071](0017-refs.explainer.md#r-071) | An imperative handle update can replace the attached callback target. | Replacement is checked in both builds. |
+| [R-079](0091-flight-server.explainer.md#r-079) | Abort entry counted a redundant call as another cancellation. | The probe now observes the effective transition. |
+| [R-155](0000-boundaries.explainer.md#r-155) | Corrected the projected element record and the package inventory. | The Plan 14b replay and inventory record the corrections. |
+| [R-160](0328-devtools-hook.explainer.md#r-160) | Deletion can trigger a post-commit callback even without a user passive effect. | The initial replay expectation was corrected. |
+| [R-161](0329-library-selector-store.explainer.md#r-161) | The selector embedding compared numeric values with a string sentinel. | The adapter preserves equality and uses the leaf contract for differing selectors. |
+| [R-162](0330-library-cache-router.explainer.md#r-162) | The router invariant demanded pending immediately at navigation rather than at publication. | The replay distinguishes the old view from the next publication. |
+| [R-164](0330-library-cache-router.explainer.md#r-164) | The initial router model admitted navigation before mount. | The guarded model rejects a premature reveal that its scratch mutant accepts. |
+| [R-165](0329-library-selector-store.explainer.md#r-165) | A stale repeated selector frame could stutter past the initial checker. | Each observed frame now checks the publication rule. |
+
+### CONTRACT-VIOLATION
+
+No separately recorded ruling uses this category.
+
+### Contract qualification
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-082](0093-flight-wire.explainer.md#r-082) | An ArrayBuffer and its view can lose shared backing storage across Flight. | Q52 ignores backing-buffer identity in the specified domain. |
+| [R-083](0093-flight-wire.explainer.md#r-083) | Two ordinary fields can decode as distinct wrappers for one authored record. | Q53 qualifies ordinary record identity. |
+| [R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088) | Completed decode can agree while a reveal-history renderer ends with a different tree. | Q61 restricts final-tree convergence to history-independent renderers. |
+| [R-090](0093-flight-wire.explainer.md#r-090) | Repeated authored arrays in separately ordered stream items may decode as distinct arrays. | Q53 applies to the checked occurrence pair. |
+
+### Observation boundary
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-091](0093-flight-wire.explainer.md#r-091) | Root fulfillment alone can expose an incomplete reachable graph. | Compare completed drain separately from early observations. |
+| [R-094](0098-flight-wire-constructors.explainer.md#r-094) | A completed comparison keeps all outcomes serviced by the same designated program. | Partial cuts have credit only when they complete that program. |
+| [R-095](0093-flight-wire.explainer.md#r-095) | A fixed renderer program can submit its immutable return list after the root callback. | Requires the named serviced and retained runtime correspondence. |
+
+### Correspondence gap
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) | The public byte-stream isolation check for Row 70 is blocked. | R-104 and R-153 preserve the correspondence evidence. The owner accepted the ownership boundary at Q4 end review. |
+| [R-101](0263-flight-object-stream-development-bound.explainer.md#r-101) | Zero-length owned-view header cuts lack all required concrete readiness correspondences. | Still open alongside R-104 Row 65. |
+| [R-102](0093-flight-wire.explainer.md#r-102) | The fulfilled-byte offset at producer error lacks a same-program concrete comparison. | Still open alongside R-104 Row 69. |
+
+### Coverage ruling
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-120](0000-boundaries.explainer.md#r-120) | Class lifecycle, state, updater and shallow comparison were referred to Plan 13. | See Plan 13 finite dispositions R-130–R-133. |
+| [R-121](0000-boundaries.explainer.md#r-121) | ViewTransition, gestures and compiler memo cache were referred to Plan 14. | See R-143 and R-144 for selected profiles. |
+| [R-122](0000-boundaries.explainer.md#r-122) | Plan 11 inventoried unmodeled API families for expansion. | Use the current API map and R-154 for residual scope. |
+| [R-123](0000-boundaries.explainer.md#r-123) | Partly covered APIs retain their original finite behavior and missing facets. | Use the current coverage map rather than treating assignment as coverage. |
+| [R-124](0000-boundaries.explainer.md#r-124) | Version and private internals are build surface entries. | Consult Plan 14 dispositions for the separately named APIs. |
+| [R-125](0000-boundaries.explainer.md#r-125) | Flow aliases in the literal index are erased from the runtime entry points. | Inventory only. |
+| [R-126](0000-boundaries.explainer.md#r-126) | DOM and Fabric event maps credit the existing bounded renderer profiles. | Broader coverage requires its own evidence. |
+| [R-138](0073-dom-mutation-host.explainer.md#r-138) | Legacy root entry points are absent from the inspected React DOM builds. | API-absence evidence, separate from legacy behavior. |
+| [R-139](0070-host-config-contracts.explainer.md#r-139) | Renderer export tables credit specified contract projections. | Private and build markers remain separate. |
+| [R-148](0000-boundaries.explainer.md#r-148) | Static compiler tooling and compatibility surfaces were inventoried. | Uncovered facets remain identified in the package map. |
+| [R-149](0000-boundaries.explainer.md#r-149) | Test and inspection helpers have uncovered observation surfaces. | Review coverage, separate from runtime behavior claims. |
+| [R-150](0000-boundaries.explainer.md#r-150) | Alternate hosts and platform adapters have uncovered behavior. | Preserve the pinned package scope and exclusions. |
+| [R-151](0000-boundaries.explainer.md#r-151) | Element inspection, Refresh and cache helpers have residual coverage gaps. | Use the package coverage map. |
+| [R-152](0000-boundaries.explainer.md#r-152) | The selector package and compatibility shim variants remain uncovered. | Plan 16 checks a library pattern at the core hook boundary. |
+| [R-154](0000-boundaries.explainer.md#r-154) | Core runtime packages have the residual facets listed in the current API map. | Review only the named uncovered facets. |
+
+### Refresh confirmation
+
+| Ruling and evidence | Observation or scope | Recorded disposition |
+| --- | --- | --- |
+| [R-156](0090-flight.explainer.md#r-156) | Q64, Q65, R-093 and R-096 retain the same enrolled failures at the refreshed pin. | Runtime replays corroborate the named profiles. |

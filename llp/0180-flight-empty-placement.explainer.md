@@ -10,7 +10,7 @@ Source correspondence explains the proposed behavior. Checked credit is
 limited to the cited model configurations and rulings. Broader claims
 remain open under Q67–Q69.
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView has a second
 missing premise: "Prove role and later nonempty input for any
 additional empty placement rather than deriving either from EOF".
@@ -506,7 +506,7 @@ counts. The standard checker verifies the named controls at count two:
 
 ## Rulings
 
-Q1–Q68 are unchanged. Q60 governs B4. Q59 is not used. No Q61 lift is
+Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
 
 ### Q69 ruling for B8

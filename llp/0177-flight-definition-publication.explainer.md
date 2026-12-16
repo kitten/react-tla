@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row for native ArrayBuffer, typed views and DataView gives its first
 missing concrete premise as an inventory of all routes that can name
 or reserve a definition before its install.
@@ -335,7 +335,7 @@ change only the live operators:
 
 ## Rulings
 
-Q1–Q68 are unchanged. Q60 governs B4. Q59 is not used. No Q61 lift is
+Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. Q59 is not used. No Q61 lift is
 made. Q64 and Q65 stay the two counted failures.
 
 ## Verification and completion

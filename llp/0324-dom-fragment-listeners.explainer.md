@@ -101,7 +101,7 @@ or once registration. The alternate admits four operations over
 other with once registration. The caller selects all thirteen actions
 directly.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs fragment-listeners main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs fragment-listeners main development mutation`.
 Repeat for `release` and both modes. The fixture uses JSDOM and a
 direct native event, checks object ref identity during insertion and
 deletion, and constrains the five dispatch counts and final ref at
@@ -113,3 +113,17 @@ R-145's historical main run uses the archive and matching React
 build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
 The current build uses the SHA from `react.sha`. Build the matching
 DOM target before replay if the full React build has not run.
+
+<!-- Ruling records -->
+
+## R-145
+
+Plan 14a, Q69. DOM FRAGMENT LISTENERS. Everystate exhausted 224
+primary, 28 alternate and 14 zero-budget caller states. The primary
+admits six operations over two children and normal and once
+options. The alternate admits four operations over another child
+and once registration. Five mutants were rejected. The retained
+Fragment ref and native listener word replay on the DOM pin and
+release in both modes. The caller checks that a detached node does
+not deliver and once removes the listener before a sibling dispatch.
+Other Fragment instance operations have no checked bound in this slice.

@@ -8,7 +8,7 @@
 ## Intent and status
 
 This is a finite positive slice of the [evaluated server elements, client
-host elements and fixed inputs row](../docs/support/flight-wire-coverage-matrix.md).
+host elements and fixed inputs row](0093-flight-wire.explainer.md#wire-coverage-matrix).
 Unlike the [R-088 producer/observed-role evidence](0112-flight-ordinary-end-to-end.explainer.md#b14-exhaust-the-r-088-producer-and-observed-roles),
 this fixture evaluates server component closures, composes their keys with
 a terminal host key, and emits no pending branch. The pinned client commits
@@ -139,7 +139,7 @@ all abstract prefix progressions, not all concrete host schedules.
 
 ## Rulings
 
-This Q69 ruling records a slice only. R-088 is unchanged and the broader
+This [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling records a slice only. R-088 is unchanged and the broader
 matrix row stays open. The bound is exactly two synchronous component
 calls, three fixed HTML host
 elements, the one 141-byte word and one fresh successful mount on this
@@ -185,3 +185,21 @@ three observation timings, and 142 partitions per timing pair
 (one whole row, every single split, and bytewise). It checks the
 actual pinned final DOM in each replay, including a commit before EOF
 and one after demand on the already-ended stream.
+
+<!-- Ruling records -->
+
+## R-099
+
+Plan 9 round 3, Q69. EVALUATED HOST AND LAZY CORRESPONDENCE.
+Close the row at the [LLP 0237 synchronous profile](0237-flight-evaluated-host.explainer.md)
+and the [LLP 0248 suspended profiles](0248-flight-evaluated-host-row.explainer.md#rulings).
+The suspended bound fixes one target under section or picture, using
+use, async return, or lazy, with a direct child or one implicit
+Fragment. It checks saved producer context and retry, the same decoded
+chunk across bind, receipt, initialization and read, and a fresh
+history-free primary commit using the existing reads. The two demand
+regimes are early Suspense and bytewise first demand after EOF. The
+bridge audit reproduced 1,321 distinct states in each configuration,
+13 faults, 24 ordinary mounts, and 24 matched probe traces. R-088 and
+the Q66 freeze stay in force. Other context and renderer programs,
+deeper trees, and multiple or repeated suspensions remain open.

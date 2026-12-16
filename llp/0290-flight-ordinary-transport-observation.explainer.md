@@ -6,8 +6,8 @@
 
 ## Intent and status
 
-Check the ordinary-only slice of [coverage matrix row 74](../docs/support/flight-wire-coverage-matrix.md)
-and the [transport evidence](../docs/support/flight-wire-round-3-evidence.md#q69-ordinary-only-incomplete-transport).
+Check the ordinary-only slice of [coverage matrix row 74](0093-flight-wire.explainer.md#wire-coverage-matrix)
+and the [transport evidence](0093-flight-wire.explainer.md#q69-ordinary-only-incomplete-transport).
 The input starts with a complete root recipe exposing one ordinary
 Promise child. The designated program observes the fulfilled root and
 then observes the result of one subscription to that child, ending
@@ -74,7 +74,7 @@ remain separate obligations.
 
 ## Sources
 
-- [Archived client audit](../docs/support/flight-client-round-2.md#conformance)
+- [Archived client audit](0092-flight-client.explainer.md#conformance)
   records eager and late supplied fulfillment, explicit E, and both
   pending and late missing-child rejection. The archived
   [fixture assertions](../harness/flight-client.mjs) check the root
@@ -129,14 +129,14 @@ and producer credit.
 
 ## Rulings
 
-Under [R-094](../docs/support/rulings.md#r-094), the completed
+Under [R-094](0098-flight-wire-constructors.explainer.md#r-094), the completed
 observations differ between supplied-child and root-only receipt for
 each fixed authored outcome. This follows from the per-run checked
 table and service property. Two root-only cuts have the same projected
 callbacks even when their unpaid authored outcomes differ. Agreement
 on those callbacks supplies no producer credit.
 
-Q69 checked-bound ruling: B4 covers the production direct callback
+[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) checked-bound ruling: B4 covers the production direct callback
 interpretation of the same four initial profiles as the earlier R-103
 ordinary projection, with one already supplied root, at most one
 complete child row, one child subscription and normal non-partial

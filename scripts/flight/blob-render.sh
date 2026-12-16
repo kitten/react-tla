@@ -1,9 +1,10 @@
 #!/bin/sh
 # Usage: $0 <lock-matched offline worktree> <new report directory>
 set -eu
-. "$(dirname -- "$0")/worker.sh"
+flight_helpers=$(dirname -- "$0")/shared
+. "$flight_helpers/worker.sh"
 test "$#" = 2
-. "$flight_root/scripts/flight/model-check.sh"
+. "$flight_root/scripts/flight/shared/model-check.sh"
 flight_render_setup "$1" "$2" ''
 
 check() {

@@ -1,0 +1,37 @@
+#!/bin/sh
+# Run only the standalone model in a fresh evidence directory. The TLC jar
+# argument is used with REACT_TLA_ENGINE=legacy (scripts/model/model-engine.sh).
+set -eu
+flight_helpers=$(dirname -- "$0")/../shared
+. "$flight_helpers/worker.sh"
+. "$flight_root/scripts/flight/shared/model-check.sh"
+flight_jar_reports "$@"
+model=$root/tree/l4/flight-wire/FlightOrderedTerminal
+cp "$model.tla" "$reports/"
+cd "$reports"
+
+run() {
+  engine_profile "$1" "$2" FlightOrderedTerminal "$3" "(Invariant|Action property) $3 is violated"
+  flight_print_profile "$1"
+}
+
+run main "$model.cfg" pass
+run alt "$model.alt.cfg" pass
+
+mutant() {
+  {
+    sed -e '/^INVARIANTS /d' -e '/^PROPERTIES /d' \
+      -e "s/Fault = \"none\"/Fault = \"$2\"/" "$model.alt.cfg"
+    case $3 in
+      EndIsSilent|DiscardIsFinal) printf 'PROPERTY %s\n' "$3" ;;
+      *) printf 'INVARIANT %s\n' "$3" ;;
+    esac
+  } >"$1.cfg"
+  run "$1" "$1.cfg" "$3"
+}
+mutant skip-predecessor 'skip predecessor' StreamPrefix
+mutant early-stop 'early stop' StreamPrefix
+mutant early-result 'early result' IteratorSlots
+mutant eof-closes 'eof closes' EndIsSilent
+mutant retain-on-error 'retain on error' DiscardIsFinal
+mutant reject-future 'reject future' IteratorSlots

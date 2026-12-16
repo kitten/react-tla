@@ -9,7 +9,7 @@
 
 Proposed Q69 disposition for the evaluated server elements/lazy
 components, client host elements and fixed render inputs row in the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 The row remains open. [LLP 0237](0237-flight-evaluated-host.explainer.md)
 checks a fixed synchronous tree. This candidate adds a finite public
 correspondence for the successful suspended picture path. B5–B8 extend
@@ -245,7 +245,7 @@ Model fairness is conditional on those service premises.
   and `Source packages/react-client/src/ReactFlightClient.js:1337@f732f2ad70f3`.
   In the same pin, `ReactChildFiber.js` opens the lazy child and
   `ReactFiberCommitWork.js` attaches Suspense retry listeners.
-- [Bridge probes](../scripts/flight-evaluated-host-probes.mjs) insert
+- [Bridge probes](../scripts/flight/object-streams/fixtures/evaluated-host-probes.mjs) insert
   observation callbacks in in-memory copies of the stamped Flight
   production bundles. The public matched runs use the original bundles,
   and the DOM renderer is the original in both runs.
@@ -281,7 +281,7 @@ bytewise receipt for each late run.
 
 ## Rulings
 
-**Proposed Q69 disposition.** Record the synchronous LLP 0237 slice,
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** Record the synchronous LLP 0237 slice,
 the B1–B4 suspended picture evidence and the B5–B8 bounded bridge.
 The bridge covers 12 exact successful authors with one target and
 one fresh mount each, with the two specified receipt and demand

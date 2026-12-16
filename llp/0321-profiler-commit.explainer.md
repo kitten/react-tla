@@ -73,17 +73,17 @@ and effects.
 
 ## Rulings
 
-[R-142](../docs/support/rulings.md#r-142) records 49 primary states (two
+[R-142](0321-profiler-commit.explainer.md#r-142) records 49 primary states (two
 commits, both modes and durations 0 and 1), 13 alternate states (three
 profiled commits of duration 2) and nine caller states. Nested profiler
 timing, interruptions and nested-update labels remain outside the
-bound. DevTools is optional under Q57.
+bound. DevTools is optional under [Q57](0003-sources-and-rulings.explainer.md#q57).
 
 ## Verification and completion
 
 ```sh
 pnpm check --only ProfilerCommit --only ProfilerCommit.alt --only ProfilerCommitCaller
-NODE_ENV=development node kit/core-api.mjs profiler main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs profiler main development mutation
 ```
 
 The selectors include five model mutants for callback order, phase,
@@ -96,3 +96,18 @@ each callback, finite nonnegative timings, start at or before commit
 for `onRender`, positive render duration, phases and order. Production
 checks the passive-effect log without profiling notifications. The
 replay rejects a control with an extra post-commit notification.
+
+<!-- Ruling records -->
+
+## R-142
+
+Plan 14a, Q69. PROFILER COMMIT. Everystate exhausted 49 primary,
+13 alternate and 9 zero-budget caller states. The primary admits two
+commits with profiling on or off and two bounded durations, the
+alternate three profiled commits at another duration. The caller
+supplies one mount and one update. Five isolated mutants were
+rejected. Two commits replay in each pin/release, mode and host
+variant. Development reports render, commit, passive work and
+post-commit order. Ordinary production only observes the passive
+work. The finite model does not establish timer attribution across
+nested profilers, interrupted work, or nested-update phase labels.

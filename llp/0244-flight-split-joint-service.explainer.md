@@ -172,7 +172,7 @@ outside the checked domain.
 
 ## Rulings
 
-The complete healthy main/debug producer row closes under Q69 at the union of LLP 0239's exact greetings and LLP 0244 B1–B2's two
+The complete healthy main/debug producer row closes under [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) at the union of LLP 0239's exact greetings and LLP 0244 B1–B2's two
 joint profiles, for their checked FIFO deliveries, both replay settings
 and stated demand. Credit reaches authored endpoint ownership, host
 traversal, successful ordinary fulfillment, single-shot sequence yields

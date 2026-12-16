@@ -1381,19 +1381,19 @@ analysis. This does not establish general INV-WIRE.
 
 ## Rulings
 
-[R-105](../docs/support/rulings.md#r-105) records the exact successful and archived rejecting bounds. The extensions described here remain open outside that checked scope.
+[R-105](0090-flight.explainer.md#r-105) records the exact successful and archived rejecting bounds. The extensions described here remain open outside that checked scope.
 
 Q63 retains the serviced surplus outcome in completed decoded equality.
-[Q64](../docs/decisions.md) classifies the audited pair as a pinned React bug
+[Q64](0003-sources-and-rulings.explainer.md#q64) classifies the audited pair as a pinned React bug
 and allow-lists only its gate failure. See the [local draft and
-seals](../docs/support/react-bug-q64-draft.md). B12–B17 make no ruling and leave
+seals](../conformance/react-bug-q64-draft.md). B12–B17 make no ruling and leave
 Q1–Q65, R-087 and R-088 unchanged. Q62 has no qualified pass. The [decision
-index](../docs/decisions.md) records the counted failures.
+index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 ## Verification and completion
 
 The B6–B8 audit is at `611ff304f94876e3c34baeb3b531fc3b7190278b`.
-The [coverage record](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable)
+The [coverage record](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable)
 identifies its verified seal and the remaining obligations.
 
 The original audit sealed exact committed inputs and outputs, the scoped pinned source

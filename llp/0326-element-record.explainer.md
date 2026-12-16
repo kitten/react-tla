@@ -99,7 +99,7 @@ Run `pnpm check --only ElementRecord --only ElementRecord.alt --only ElementReco
 The primary permits two probes over the seven shapes. The alternate
 allows one probe over `jsxKey`, `cloneNullRef` and `ordinary`.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs element-record main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs element-record main development mutation`.
 Repeat for `release` and both modes. This fixture uses the public
 React and JSX entry points without a renderer. It compares seven
 shapes in production and adds a dynamic `jsxDEV` case in development.
@@ -126,3 +126,19 @@ archive root to add the two Node JSX bundles to the existing build.
 ```
 
 The current `pnpm build react` already includes these entries.
+
+<!-- Ruling records -->
+
+## R-147
+
+Plan 14b, Q69. ELEMENT AND JSX RECORDS. Everystate exhausted 15
+primary, 4 alternate and 3 zero-budget caller states. The primary
+checks two draws over seven fixed shapes, and the alternate one draw
+over three. The explicit caller covers the JSX spread key and the
+explicit null clone ref. Nine mutants were rejected. The pin and
+React 19.3.1 pass eight development observations and seven production
+observations per build, including the public `jsx`, `jsxs` and, in
+development, `jsxDEV` entries. The replay projects only ordinary
+key and ref inputs and a single host element. Arbitrary prop descriptors,
+special keys, multiple children, invalid element diagnostics and the
+server JSX dispatcher have no checked bound here.

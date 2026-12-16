@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
-import { capturePhases, phaseStream } from './flight-wire-producer.mjs';
+import { capturePhases, phaseStream } from './flight/flight-wire-producer.mjs';
 import {
   harnessFlightRequire,
   loadHarnessReact,
   sha256 as digest,
   wireBundleHashes,
-} from '../scripts/flight-node-artifacts.mjs';
+} from '../scripts/flight/shared/node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));

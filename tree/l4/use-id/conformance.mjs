@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {PassThrough} from 'node:stream';
 import {fileURLToPath} from 'node:url';
-import {check} from '../../../scripts/model-check.mjs';
+import {check} from '../../../scripts/model/model-check.mjs';
 
 const project = new URL('../../../', import.meta.url);
 const published = createRequire(new URL('harness/package.json', project));

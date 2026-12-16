@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {check} from './model-check.mjs';
+import {check} from './model/model-check.mjs';
 
 const modelDirectory = new URL('../tree/l4/fabric/', import.meta.url);
 function loadModule(name) {

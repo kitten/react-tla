@@ -985,7 +985,7 @@ The script also runs `done-missing-settlement` as a liveness control:
 
 ### B14: Callback delivery at a selected record yield
 
-The [bounded callback evidence](../docs/support/flight-record-yield-callback-evidence.md)
+The [bounded callback evidence](0150-flight-iterator-record-yield.explainer.md#record-yield-callback-measurements)
 covers one selected record-yield site per program in the shared
 LLP 0150/0151 attachment and callback cell. Definitions for that
 record are already dispatched when its model row writes the cell.
@@ -1230,10 +1230,10 @@ profiles, witnesses, controls and mutants. B2–B8 give the prose argument.
 
 ## Rulings
 
-[R-109](../docs/support/rulings.md#r-109) records the configured
+[R-109](0090-flight.explainer.md#r-109) records the configured
 `FlightPublicationBlocks` checks. The every-size extension remains open.
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. The Q62 coverage requirement is still unmet, with no
 qualified pass. No Q60 cutoff and no Q66 claim.
 

@@ -327,7 +327,7 @@ status test.
 
 ## Rulings
 
-None. This LLP uses Q60, Q62 and Q67 as ruled.
+None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60), Q62 and Q67 as ruled.
 
 ## Verification and completion
 

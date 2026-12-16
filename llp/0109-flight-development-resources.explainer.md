@@ -178,7 +178,7 @@ uniform correspondences. No release parity follows.
 
 ## Rulings
 
-Q62 has no qualified pass. The [decision index](../docs/decisions.md) records
+Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. The environmental premise is a hypothesis for this source
 explanation, not a public exclusion, a new legal schedule condition, or a Q60
 cutoff. The Q48 model bounds and profiles are in the configs only.

@@ -101,7 +101,7 @@ key and kind alphabets.
 
 ## Rulings
 
-No new ruling or gate allowance. Q38 assigns sibling order to this leaf.
+No new ruling or gate allowance. [Q38](0003-sources-and-rulings.explainer.md#q38) assigns sibling order to this leaf.
 Q48 keeps the finite explorer settings out of caller actions.
 
 ## Verification and completion

@@ -19,7 +19,7 @@ branch. The control does not extend the identity-preserving row.
 
 Prose-only for repository pairing. The standalone
 [model](../tree/l4/flight-wire/FlightSyncIterableBound.tla) checks
-`Inventory`. The [fixture generator](../scripts/flight-sync-iterable-bound.mjs)
+`Inventory`. The [fixture generator](../scripts/flight/iterators/fixtures/sync-iterable-bound.mjs)
 uses the following orders, where adjacency means successive yields.
 
 | Parameter | Values |
@@ -148,7 +148,7 @@ different partition.
 
 ## Rulings
 
-Proposed Q69 wording, separate from the shared ruling and counts.
+Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) wording, separate from the shared ruling and counts.
 
 1. **Successful synchronous self-iterator producer and observed-role
    row.** Eligible for bounded credit for the nine self authors in B1,
@@ -198,7 +198,7 @@ row boundaries include the zero-body comma. The native distinct replay
 advances both cursors in lockstep. Unequal cursor advancement and demand
 interleaved with partial receipt are exercised in the model.
 
-The [original audit](../docs/support/flight-wire-round-3-evidence.md#q69-synchronous-iterable-producer-rows)
+The [original audit](0093-flight-wire.explainer.md#q69-synchronous-iterable-producer-rows)
 at `f732f2ad70f3334c7631b4cf7da413b0471521ea` used the
 [LLP 0131 bundle digests](0131-flight-sync-self-iterator.explainer.md#verification-and-completion).
 The same 28 authors and 1,092 replays passed at

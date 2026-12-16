@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { release } from '../../../harness/load-react.mjs';
+import { release } from '../../../harness/adapter/load-react.mjs';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
 import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted } from '../../../kit/host-replay.mjs';
 

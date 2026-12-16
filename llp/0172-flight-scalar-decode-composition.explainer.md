@@ -322,7 +322,7 @@ Mutants, each caught by `DecodeRefines` unless named:
 
 ## Rulings
 
-None. This LLP uses Q60 and Q62 as ruled.
+None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60) and Q62 as ruled.
 
 ## Verification and completion
 

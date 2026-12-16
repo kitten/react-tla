@@ -61,7 +61,7 @@ TLA tree/l1/class-lifecycle/ClassShallowCaller.tla#CallerIdentity
 - COMMENTED B1, `Source packages/shared/shallowEqual.js:13@f732f2ad70f3` and `Source packages/shared/objectIs.js:14@f732f2ad70f3`.
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberClassComponent.js:245@f732f2ad70f3`.
 - DERIVED B2 from the comparison relation and the fixed caller.
-- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
+- The [pinned reading](0311-class-update-queue.explainer.md#class-replay-profiles) records the implementation and test paths.
 
 ## Invariants
 
@@ -113,3 +113,18 @@ and type checks and the actual enumeration, own-property and access
 behavior. The nonenumerable case remains an open modeling and
 regression-test obligation. The finite profiles and replays give
 no general equivalence result for JavaScript object shapes.
+
+<!-- Ruling records -->
+
+## R-132
+
+Plan 13, Q69. FINITE PURE COMPARISON. The primary checks eight
+enumerable-property pairs over two comparisons; the alternate
+checks four pairs over one comparison. Everystate exhausted 17
+primary, five alternate and three zero-budget caller states. Four
+isolated mutants were rejected. The runtime fixtures replay eight
+props comparisons and eight state comparisons on every build,
+mode and host variant. Treating a distinct object copy as a match
+fails replay. The checked object pairs use symbolic Object.is
+identity classes, including signed zero and NaN. Object enumeration
+and arbitrary JS object shapes have no checked cutoff here.

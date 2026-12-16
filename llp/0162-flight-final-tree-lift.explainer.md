@@ -13,11 +13,11 @@ claims, remain open under Q67–Q69.
 
 Q61 requires equal final rendered trees with fixed render inputs only
 for renderers that do not retain delivery history
-([R-088](../docs/support/rulings.md#r-088)).
+([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
 rule (B1–B4) and one concrete witness, the R-088 primary tree (B5).
 Item 5 of the plan for benign checks in the
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md) asks
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix) asks
 to lift each covered row to the final tree.
 
 This LLP describes the proposed lift using production source at React
@@ -3226,11 +3226,11 @@ only `v`, `C` and the results of `use`. Equal sampled host observations would re
   `li`. Both schedules use the service and sampling conditions of
   `RS`. In each, the program writes the render input after submission,
   so neither is in the B8 domain. This source example is outside the
-  fixed render inputs of Q61 ([R-088](../docs/support/rulings.md#r-088)).
+  fixed render inputs of Q61 ([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
   It supplies no execution witness or counted FAIL.
 - **A render or a render input outside `f0`.** A `render` call in a
   node other than `f0` first breaks `RS` item 1, which puts the one
-  `render` in `f0`. [R-095](../docs/support/rulings.md#r-095) admits
+  `render` in `f0`. [R-095](0093-flight-wire.explainer.md#r-095) admits
   serviced later submission for the separately checked fixed
   programs, with the list immutable at submission. Those programs
   use their own capture and service correspondence. A node that puts
@@ -14025,7 +14025,7 @@ remains open.
 
 ## Rulings
 
-Q61 limits the lift to renderers that do not retain delivery history.
+[Q61](0003-sources-and-rulings.explainer.md#q61) limits the lift to renderers that do not retain delivery history.
 Q64 and Q65 each remain one exact counted FAIL. Q70 accepts the
 recorded checked bounds and enrolled failures for Round 3 landing.
 Q62 has no qualified pass, and general arrival-order coverage remains
@@ -14088,7 +14088,7 @@ lifts frozen.
    [LLP 0111](0111-flight-quiescent-render.explainer.md#verification-and-completion)
    and the bounded profiles in Model above. For the runtime
    boundary of those profiles see the
-   [paired replay record](../docs/support/flight-demand-render/README.md)
+   [paired replay record](0254-flight-demand-render.explainer.md#renderer-measurements)
    and the respective rulings. Sampled fallback, wake and final
    commit observations corroborate the corresponding source paths.
    They do not count every actual React registration or establish
@@ -14104,7 +14104,7 @@ lifts frozen.
    leaves the full source transfer to the refreshed pin open.
 3. **Historical evidence.** The R-088 source and live pair in LLP
    0111 B5 refer to the
-   [Q54 archive](../docs/support/flight-wire-round-3.md#q54-replay).
+   [Q54 archive](0093-flight-wire.explainer.md#q54-replay).
    A recovered copy verified all 146 entries of the sealed manifest
    with digest
    `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`.

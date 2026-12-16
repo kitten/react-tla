@@ -1,5 +1,5 @@
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
-import { check } from '../../../scripts/model-check.mjs';
+import { check } from '../../../scripts/model/model-check.mjs';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
 import {
@@ -9,7 +9,7 @@ import {
 const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
 const TRANSITION_LANES = 0x3fff00;
-const types = new URL('../../../harness/generated/TraceTypes.tla', import.meta.url);
+const types = new URL('../../../harness/trace/generated/TraceTypes.tla', import.meta.url);
 
 function observedClasses(trace) {
   const labels = new Map([[SYNC_LANE, 'sync']]);

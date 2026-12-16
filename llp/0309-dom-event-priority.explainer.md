@@ -62,7 +62,7 @@ separately from a queued request.
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for ReactDOMEventListener, ReactDOMUpdatePriority, ReactDOMUpdateBatching
 and the root scheduler.
 
@@ -84,7 +84,7 @@ outside this abstraction.
 
 ## Rulings
 
-[R-118](../docs/support/rulings.md#r-118) records the checked profiles.
+[R-118](0309-dom-event-priority.explainer.md#r-118) records the checked profiles.
 
 ## Verification and completion
 
@@ -110,3 +110,24 @@ compares only the public DOM timing. The immediately visible input commit
 exercises the restoration boundary; a forced early continuous flush is
 rejected. Ambient overrides, overlapping work, and lane selection across
 roots are outside these runtime observations.
+
+<!-- Ruling records -->
+
+## R-118
+
+Plan 10a, Q69. FINITE DOM EVENT ADMISSION AND FLUSHING. Everystate
+0.4.7 exhausted 12,609 primary, 535 alternate and five fixed caller
+states for LLP 0309. The primary checks up to three admitted requests,
+the alternate two, with the configured event kinds and ambient
+priority choices. The caller checks two requests with zero explorer
+budget and checks only caller availability of the next step. Four isolated mutants were rejected. The scheduler opportunities
+are explicit inputs. The bound is for one symbolic root and does not
+establish a cutoff for concurrent work across arbitrary roots.
+
+Pinned dev and prod replay ordinary click, mousemove, image load and
+controlled input callbacks with observed update lanes and commit
+boundaries. Release dev and prod replay public commit boundaries.
+The early continuous flush control is rejected in all four builds.
+An initial load fixture on an input element did not dispatch: the pin
+attaches that direct listener on image elements, and the fixture now
+uses an image.

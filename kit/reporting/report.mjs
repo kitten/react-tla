@@ -1,0 +1,308 @@
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pool } from '../../scripts/check-report.mjs';
+import { evaluateGate } from './allowed.mjs';
+import { selectLeaves } from './changed.mjs';
+import { release } from '../../harness/adapter/load-react.mjs';
+import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
+import { checkQueue, makeTraceChecker } from '../../tree/l0/update-queue/checks.mjs';
+import { run, runWorker } from '../replay/run.mjs';
+import { bound, explore, replay, seed, wordKey } from '../replay/explore.mjs';
+import { adapterLeaves, allLeaves, gradeLeaves } from '../replay/leaves.mjs';
+import { pinnedFlightFindings } from './flight-wire-findings.mjs';
+import { reportDrift, writeCommittedReports } from './report-files.mjs';
+
+const root = new URL('../../', import.meta.url);
+export const adjustmentCheck = 'update-queue/retain-render-adjustments';
+export const adapterAreas = Object.freeze(['empty-root', 'update-queue', ...adapterLeaves]);
+export const allAreas = Object.freeze(['empty-root', 'update-queue', ...allLeaves]);
+const adapterAreaSet = new Set(adapterAreas);
+const allAreaSet = new Set(allAreas);
+
+const allSources = ['main', 'release'];
+const allModes = ['development', 'production'];
+const allHosts = ['mutation', 'persistence'];
+const selectAxis = (value, choices) => value === 'both' ? choices : choices.includes(value) ? [value] : null;
+
+export async function gradePair({
+  mode, hostMode, sources, strict, generate, scheduled, leaves, pin, adapterHref, expectedVersion,
+}) {
+  const adapter = adapterHref ? new URL(adapterHref) : undefined;
+  const target = adapter ? { adapter, expectedVersion } : {};
+  const chosen = leaves ? new Set(leaves) : null;
+  const want = (name) => !chosen || chosen.has(name);
+  let pinned;
+  const bySource = [];
+  for (const source of sources) {
+    const variant = { source, mode, hostMode };
+    const produced = [];
+    if (want('empty-root')) {
+      const check = {
+        id: `empty-root/${source}/${mode}/${hostMode}`,
+        sourceTag: 'DERIVED', level: 'MUST', ...variant,
+      };
+      try {
+        const { version } = await run({
+          ...variant,
+          ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+        }, adapter);
+        produced.push({ ...check, version, status: 'PASS' });
+      } catch (error) {
+        produced.push({ ...check, status: 'FAIL', finding: error.message });
+      }
+    }
+    if (want('update-queue')) {
+      for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict, adapter, expectedVersion));
+    }
+    produced.push(...await gradeLeaves(variant, chosen, target));
+    if (!chosen) produced.push(...pinnedFlightFindings(variant, pin));
+    if (generate && want('update-queue')) {
+      const limit = scheduled ? 5 : bound;
+      if (!adapter && source === 'release' && !pinned) {
+        pinned = (await explore({ ...variant, source: 'main' }, undefined, limit)).publications;
+      }
+      const { publications, evidence } = await explore(variant, undefined, limit, adapter ? undefined : pinned, target);
+      if (!adapter && source === 'main') pinned = publications;
+      const line = `queue ${source} ${mode} ${hostMode} runs=${evidence.runs} words=${evidence.words} mismatches=${evidence.mismatches} different=${evidence.differential?.different ?? 0} ms=${evidence.wallMs}`;
+      console.error(line);
+      if (process.env.RTLA_PROGRESS) appendFileSync(process.env.RTLA_PROGRESS, `${line}\n`);
+      produced.push({
+        id: `update-queue/generated/${source}/${mode}/${hostMode}`,
+        sourceTag: 'DERIVED', level: 'MUST', ...variant, ...evidence,
+        status: evidence.mismatches === 0 ? 'PASS' : 'FAIL',
+      });
+    }
+    bySource.push(produced);
+  }
+  return bySource;
+}
+
+function changedPaths() {
+  const cwd = fileURLToPath(root);
+  const tracked = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd, encoding: 'utf8' });
+  const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd, encoding: 'utf8' });
+  return [...tracked.split('\n'), ...untracked.split('\n')].filter(Boolean);
+}
+
+export async function report(args, { fullDefault = false, changed, gate = false } = {}) {
+  const { values } = parseArgs({
+    args,
+    options: {
+      source: { type: 'string' },
+      mode: { type: 'string', default: fullDefault ? 'both' : 'development' },
+      host: { type: 'string', default: fullDefault ? 'both' : 'mutation' },
+      strict: { type: 'boolean' },
+      'write-reports': { type: 'boolean' },
+      scheduled: { type: 'boolean' },
+      'per-change': { type: 'boolean' },
+      adapter: { type: 'string' },
+      'adapter-version': { type: 'string' },
+      leaf: { type: 'string', multiple: true },
+      report: { type: 'string' },
+    },
+  });
+  const hasAdapter = values.adapter !== undefined;
+  if (gate && (hasAdapter || values['adapter-version'] !== undefined ||
+      values.leaf !== undefined || values.report !== undefined)) {
+    throw new Error('gate rejects --adapter, --adapter-version, --leaf and --report');
+  }
+  if (values['adapter-version'] !== undefined) {
+    if (!hasAdapter) throw new Error('--adapter-version requires --adapter');
+    if (!values['adapter-version'].trim()) throw new Error('--adapter-version must be non-empty');
+  }
+  let adapterUrl;
+  if (hasAdapter) {
+    if (!values.adapter.trim()) throw new Error('--adapter must be a non-empty file path');
+    const adapterPath = resolve(values.adapter);
+    let isFile = false;
+    try { isFile = statSync(adapterPath).isFile(); } catch { isFile = false; }
+    if (!isFile) throw new Error(`Local adapter not found: ${values.adapter}`);
+    adapterUrl = pathToFileURL(adapterPath);
+    if (values['write-reports'] || values.scheduled || values['per-change']) {
+      throw new Error('--adapter cannot be used with --write-reports, --scheduled or --per-change');
+    }
+    if (values.source !== undefined && values.source !== 'release') {
+      throw new Error('--adapter requires --source release');
+    }
+  }
+  const sourceArg = values.source ?? (hasAdapter ? 'release' : 'both');
+  const sources = selectAxis(sourceArg, allSources);
+  const modes = selectAxis(values.mode, allModes);
+  const hosts = selectAxis(values.host, allHosts);
+  if (!sources || !modes || !hosts) {
+    throw new Error('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
+  }
+  const rawLeaves = values.leaf?.flatMap((entry) => entry.split(',')).map((entry) => entry.trim()) ?? [];
+  if (values.leaf !== undefined) {
+    if (values['write-reports'] || values['per-change']) {
+      throw new Error('--leaf cannot be used with --write-reports or --per-change');
+    }
+    if (!rawLeaves.length || rawLeaves.some((name) => !name)) {
+      throw new Error('--leaf requires a non-empty area name');
+    }
+    for (const name of rawLeaves) {
+      if (!allAreaSet.has(name)) throw new Error(`Unknown leaf: ${name}`);
+      if (hasAdapter && !adapterAreaSet.has(name)) {
+        throw new Error(`Local adapter does not support leaf: ${name}`);
+      }
+    }
+  }
+  if (values.report !== undefined) {
+    if (!values.report.trim()) throw new Error('--report requires a file path');
+    if (values['write-reports']) throw new Error('--report cannot be used with --write-reports');
+  }
+  if (values['write-reports'] && (!values.strict || values.scheduled || values['per-change'])) {
+    throw new Error('--write-reports requires --strict and rejects --scheduled and --per-change');
+  }
+  if (values['write-reports'] && (sources.length !== 2 || modes.length !== 2 || hosts.length !== 2)) {
+    throw new Error('--write-reports requires both sources, modes and hosts');
+  }
+  if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
+  const expectedVersion = values['adapter-version']?.trim();
+  const reportPath = values.report !== undefined ? resolve(values.report) : null;
+  const leaves = values['per-change'] ? selectLeaves(changed ?? changedPaths())
+    : values.leaf !== undefined ? [...new Set(rawLeaves)]
+    : hasAdapter ? [...adapterAreas] : null;
+  if (!leaves || leaves.includes('update-queue')) {
+    await import('../../harness/trace/generate-trace-types.mjs');
+  }
+  const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();
+  const reports = sources.flatMap((source) => modes.map((mode) => ({
+    build: source === 'main' ? {
+      source, mode, observation: 'grey-box', sha: pin, releaseChannel: 'experimental',
+      patches: ['0001-enable-scheduling-profiler.patch'],
+    } : adapterUrl ? {
+      source, mode, observation: 'black-box', adapter: values.adapter,
+      ...(expectedVersion !== undefined ? { version: expectedVersion } : { release }),
+    } : { source, mode, observation: 'black-box', release },
+    grading: values.strict ? 'strict' : 'standard',
+    checks: [],
+  })));
+  const pairs = modes.flatMap((mode) => hosts.map((hostMode) => ({ mode, hostMode })));
+  const variants = pairs.flatMap(({ mode, hostMode }) => sources.map((source) => ({ source, mode, hostMode })));
+  const graded = await pool(pairs, 4, (pair) => runWorker('./pair-worker.mjs', 'Pair worker', {
+    ...pair,
+    sources,
+    strict: values.strict,
+    generate: values.strict && !values['per-change'] && !adapterUrl,
+    scheduled: values.scheduled,
+    leaves,
+    pin,
+    ...(adapterUrl ? { adapterHref: adapterUrl.href } : {}),
+    ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+  }));
+  graded.forEach((bySource, index) => {
+    const { mode } = pairs[index];
+    sources.forEach((source, sourceIndex) => {
+      reports.find(({ build }) => build.source === source && build.mode === mode)
+        .checks.push(...bySource[sourceIndex]);
+    });
+  });
+  const checks = reports.flatMap(({ checks }) => checks);
+  const generatedFailures = checks.filter((check) => check.id.startsWith('update-queue/generated/') &&
+    check.status === 'FAIL');
+  if (generatedFailures.length) {
+    await replayFailures(generatedFailures, makeTraceChecker({ seed }),
+      adapterUrl ? { variants, adapter: adapterUrl, expectedVersion } : undefined);
+  }
+  return {
+    reports, checks, variants, scheduled: values.scheduled, writeReports: values['write-reports'],
+    reportPath,
+    scope: values['per-change'] || leaves ? checks.map(({ id }) => id) : null,
+  };
+}
+
+export async function runReport(args, { gate = false } = {}) {
+  const result = await report(gate ? [...args, '--strict'] : args, {
+    fullDefault: gate || args.includes('--write-reports'),
+    gate,
+  });
+  const { reports, checks, variants, scope, scheduled, writeReports, reportPath } = result;
+  const { unexpected, unused } = await evaluateGate(checks, {
+    reports, variants, complete: gate ? scope === null : writeReports,
+  });
+  const clean = unexpected.length === 0 && unused.length === 0;
+  const drift = gate && !scheduled && !writeReports ? await reportDrift(reports, variants, scope) : null;
+  if (writeReports && clean) await writeCommittedReports(reports);
+  if (reportPath) {
+    mkdirSync(dirname(reportPath), { recursive: true });
+    writeFileSync(reportPath, JSON.stringify({ reports, unexpected, unused }, null, 2) + '\n');
+  }
+  return { reports, checks, unexpected, unused, clean, drift, reportPath };
+}
+
+export async function gradeFixture(variant, fixture, strict = true, adapter, expectedVersion) {
+  const { source, mode, hostMode } = variant;
+  const check = {
+    id: `update-queue/${fixture.id}/${source}/${mode}/${hostMode}`,
+    sourceTag: fixture.sourceTag,
+    level: fixture.sourceTag === 'OBSERVED' || (fixture.sourceTag === 'COMMENTED' && !strict) ? 'INFO' : 'MUST',
+    source, mode, hostMode,
+  };
+  try {
+    const { version, trace } = await run({
+      ...variant, fixture,
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    }, adapter);
+    if (source === 'release' && version !== (expectedVersion ?? release.react)) {
+      throw new Error(`Unexpected React release ${version}`);
+    }
+    const { accepted, ...evidence } = checkQueue(trace, variant);
+    const retention = fixture.id === 'isolated-adjustment-retention' ? [gradeRetention(check, fixture, evidence)] : [];
+    const divergence = fixture.expected.findIndex((value, index) => value !== evidence.publications[index]);
+    const matched = divergence === -1 && evidence.publications.length === fixture.expected.length;
+    if (!accepted || !matched) {
+      const end = divergence < 0 ? fixture.expected.length + 1 : divergence + 1;
+      return [{ ...check, ...evidence, version, status: check.level === 'INFO' ? 'INFO' : 'FAIL',
+        finding: !accepted ? 'No matching update-queue behavior' : 'Unexpected host publication',
+        ...(!matched ? { expectedPrefix: fixture.expected.slice(0, end),
+          observedPrefix: evidence.publications.slice(0, end) } : {}) }, ...retention];
+    }
+    return [{ ...check, ...evidence, version, status: 'PASS' }, ...retention];
+  } catch (error) {
+    return [{ ...check, status: 'FAIL', finding: error.message }];
+  }
+}
+
+
+function gradeRetention({ source, mode, hostMode }, fixture, { publications }) {
+  const adjustment = String(fixture.steps.find(({ op }) => op === 'adjust').id);
+  const first = publications.findIndex((value) => value.includes(adjustment));
+  const lost = first !== -1 && publications.slice(first + 1).some((value) => !value.includes(adjustment));
+  const retained = first !== -1 && !lost;
+  return {
+    id: `${adjustmentCheck}/${source}/${mode}/${hostMode}`,
+    sourceTag: 'DERIVED', level: 'MUST', source, mode, hostMode, publications,
+    status: retained ? 'PASS' : 'FAIL',
+    ...(first === -1 ? { finding: 'The fixture did not publish the adjustment' } : {}),
+    ...(lost ? { ruling: 'R-002', finding: 'A published adjustment disappears in a later publication' } : {}),
+  };
+}
+
+
+async function replayFailures(failures, checker, target) {
+  const bySequence = new Map();
+  for (const { counterexamples } of failures) {
+    for (const counterexample of counterexamples) {
+      const key = wordKey(counterexample);
+      if (!bySequence.has(key)) bySequence.set(key, []);
+      bySequence.get(key).push(counterexample);
+    }
+  }
+  const inputs = [...bySequence.values()].map(([{sequence, position}]) => ({ sequence, position }));
+  const replayVariants = target?.variants ?? allSources.flatMap((source) =>
+    allModes.flatMap((mode) => allHosts.map((hostMode) => ({ source, mode, hostMode }))));
+  const options = target ? { adapter: target.adapter, expectedVersion: target.expectedVersion } : undefined;
+  for (const variant of replayVariants) {
+    for await (const { sequence, position, events } of replay(variant, inputs, 4, options)) {
+      const result = await checker(events, variant);
+      for (const record of bySequence.get(wordKey({ sequence, position }))) {
+        (record.replays ??= []).push({ ...variant, ...result });
+      }
+    }
+  }
+}

@@ -200,7 +200,7 @@ This supplement does not close INV-WIRE. Remaining obligations include:
 
 ## Rulings
 
-No changes to Q1–Q54, R-089, the Q61 render domain or transport acceptance. Q48 bounds and profiles are in the configs.
+No changes to Q1–Q54, R-089, the [Q61](0003-sources-and-rulings.explainer.md#q61) render domain or transport acceptance. Q48 bounds and profiles are in the configs.
 The primary uses depth one, the alternate depth three and a different
 profile set, and the zero config has no diagnostic work budget. All three
 exhaust the state space without an explorer cutoff.

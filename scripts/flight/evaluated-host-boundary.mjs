@@ -7,10 +7,10 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { assertFlightStamps, readFlightPin } from '../flight-node-artifacts.mjs';
-import { loadProductionFlight, rows, until } from '../flight-production-replay.mjs';
+import { assertFlightStamps, readFlightPin } from './shared/node-artifacts.mjs';
+import { loadProductionFlight, rows, until } from './shared/production-replay.mjs';
 
-import { evaluatedHostProbes } from '../flight-evaluated-host-probes.mjs';
+import { evaluatedHostProbes } from './object-streams/fixtures/evaluated-host-probes.mjs';
 
 const run = process.argv[4];
 assert([undefined, '--bridge', '--public'].includes(run));

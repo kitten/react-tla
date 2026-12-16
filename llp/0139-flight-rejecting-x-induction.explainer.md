@@ -128,7 +128,7 @@ Induct over the steps.
 
 These cases explain the proposed every-size extension of
 `ProducerFrame`. The configured checks are the two fixed profiles in
-[R-108](../docs/support/rulings.md#r-108).
+[R-108](0090-flight.explainer.md#r-108).
 
 **`OwedMatchesClient`.** If `wAtE ≥ 0`, then `closed` holds by B4
 clause 5. The proposed correspondence uses B4 clause 5 to locate E in `V` and hence in `W`. Clause 6 gives
@@ -377,11 +377,11 @@ closed test on enqueue and a rejection that overwrites an item.
 
 ## Rulings
 
-[R-108](../docs/support/rulings.md#r-108) records the exact checked profiles.
+[R-108](0090-flight.explainer.md#r-108) records the exact checked profiles.
 The every-size extension remains open.
 
 Q64 and Q65 each remain one exact counted FAIL. Q62 remains open with no
-qualified pass. The [decision index](../docs/decisions.md) records the
+qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the
 applicable decisions.
 
 ## Verification and completion

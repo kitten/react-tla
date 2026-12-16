@@ -163,7 +163,7 @@ choices and the fair progress premise.
 
 ## Rulings
 
-Q69 finite ruling for the B12 producer and observed roles at **these two
+[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) finite ruling for the B12 producer and observed roles at **these two
 authors and four write vectors each**. In `00,01,10,11` order, A emits
 171, 194, 209, 232 bytes and B emits 187, 210, 225, 248 bytes.
 The root rows are 51 and 63 ASCII units including LF. The row-prefix graph checks the abstract settlement and service

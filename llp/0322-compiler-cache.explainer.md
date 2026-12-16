@@ -86,7 +86,7 @@ the identity of their results needs its own equivalence argument.
 
 ## Rulings
 
-[R-143](../docs/support/rulings.md#r-143) records 166 primary states
+[R-143](0322-compiler-cache.explainer.md#r-143) records 166 primary states
 (two attempts, two rows and inputs 1 and 2 under copy-on-write), 53
 alternate states (two attempts, three rows and input 1 under sharing)
 and eight caller states. Sharing is source and model evidence here.
@@ -96,7 +96,7 @@ Dynamic row sizes and hot reload are outside the profiles.
 
 ```sh
 pnpm check --only CompilerCache --only CompilerCache.alt --only CompilerCacheCaller
-NODE_ENV=development node kit/core-api.mjs compiler-cache main development mutation
+NODE_ENV=development node kit/replay/core-api.mjs compiler-cache main development mutation
 ```
 
 The selectors include seven model mutants for wrong row, policy,
@@ -110,3 +110,21 @@ host results 30, 30 and 40. The replay rejects a replacement that reads
 the suspended attempt's speculative first row. That fixed replay has
 three attempts and drives the actions directly with zero explorer
 budget.
+
+<!-- Ruling records -->
+
+## R-143
+
+Plan 14a, Q69. COMPILER CACHE. Everystate exhausted 166 primary,
+53 alternate and 8 zero-budget caller states. The primary permits
+two attempts with two rows of width two and two input values under
+the copy-on-write policy. The alternate uses three rows and one
+input value under the source's shared-cache flag. Sharing starts only
+after a mount commits, since the initial render has no published rows.
+Seven mutants were rejected. The observable copy-on-write word replays in all eight
+pin/release, mode and host variants through the actual
+`react/compiler-runtime` dispatcher. It checks that replacing a
+suspended attempt starts from committed rows. The shared flag is
+source/model evidence only. The ABI assumes a constant size per
+call position and compiler-provided paired writes. Dynamic sizes
+and hot reload are outside these profiles.

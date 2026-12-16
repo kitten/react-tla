@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { pressureSink, scan } from '../flight-object-stream-rows.mjs';
-import { loadPinnedFlight, until } from '../flight-production-replay.mjs';
+import { pressureSink, scan } from './object-streams/fixtures/object-stream-rows.mjs';
+import { loadPinnedFlight, until } from './shared/production-replay.mjs';
 
 const [artifacts, checker, mode] = process.argv.slice(2);
 assert(artifacts && checker && (mode === undefined || mode === '--timing'),

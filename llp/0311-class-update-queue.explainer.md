@@ -117,7 +117,7 @@ TLA tree/l0/class-queue/ClassQueue.tla#JoinedScan
 - TESTED B3, `Test packages/react-reconciler/src/__tests__/ReactClassSetStateCallback-test.js "regression: setState callback (2nd arg) should only fire once, even after a rebase"`.
 - COMMENTED B4, `Source packages/react/src/ReactBaseClasses.js:56@f732f2ad70f3` and `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:386@f732f2ad70f3`.
 - TESTED B6, `Test packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js "updates triggered from inside a class setState updater"`.
-- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
+- The [pinned reading](0311-class-update-queue.explainer.md#class-replay-profiles) records the implementation and test paths.
 
 ## Invariants
 
@@ -195,3 +195,54 @@ locally blocking publication whenever the retained suffix is nonempty
 preserved the alternate's state invariants and failed the fixed
 caller's `CallerProgress`. A separate service premise is needed for
 eventual delivery.
+
+<!-- Ruling records -->
+
+## R-130
+
+Plan 13, Q69. The class queue and updater run with a three-request
+primary alphabet (merge, functional append and force) and a two-request
+alternate (also object and functional replacement and a nullish result). Both cover
+two eligibility classes, an optional callback on each request, and
+discard or publication. Everystate exhausted 313,237 primary states,
+24,685 alternate states and 11 fixed-caller states. The fixed caller
+uses a zero explorer budget and checks the intermediate synchronous
+result before rebase. Eleven isolated model mutants were rejected.
+
+Pinned and release class traces check the merge, functional append,
+nullish result, internal replacement, force and interruption programs
+with mutation and persistence hosts in development and production.
+The callback replay rejects a duplicated callback history. The pinned
+one-updater recursive submission fixture joins a same-lane append to
+the current scan and development reports the update-function warning.
+An initial
+fixture used the mock scheduler's paint boundary and allowed both
+commits to drain in one observation. The harness now drains synchronous
+work separately from the scheduled deferred task. This was a fixture
+boundary error. The exhaustive profiles use stable props, one visible
+instance and simple field payloads. They give no cutoff for longer
+histories, hidden callbacks or changing props across a pending rebase.
+
+## Class replay profiles
+
+| Surface | Source at the pin | Evidence for the model |
+| --- | --- | --- |
+| Base API | `packages/react/src/ReactBaseClasses.js:19–138` | Public setState accepts a partial object, function, null or undefined, and accepts a callback. Public forceUpdate has no state payload. The modern prototype has only a development warning getter for replaceState. |
+| Updater and state | `packages/react-reconciler/src/ReactFiberClassComponent.js:129–293,705–852,1004–1185` | Each updater attaches a requested lane. The internal replacement operation is available to legacy state-assignment compatibility and the pinned tests through `this.updater`. Derived partial state merges before the update decision and persists to queue base state only after all lanes are drained. The force flag bypasses the custom and PureComponent decisions. Context can force a render even after a negative decision. A bail-out still retains next instance state and props. |
+| Queue | `packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:12–85,223–274,386–466,487–693,711–769` | Transfer pending entries to both lists; skip by render lanes; keep the first skipped base state; replay processed clones without their callbacks. A function receives the accumulating state and next props. Ordinary updates merge, a nullish result keeps the state, and replacement swaps the entire state. An updater that enqueues work during processing is a distinct render-phase path and is warned against. |
+| Render and commit | `packages/react-reconciler/src/ReactFiberBeginWork.js:1558–1762`, `ReactFiberCommitWork.js:589–626,1358–1420,1671–1696`, `ReactFiberCommitEffects.js:339–495,517–565,634–714,731–748` | Before-mutation snapshot reads old DOM and receives committed previous props/state. Layout calls didMount/didUpdate before state callbacks, passing the stored snapshot to didUpdate. Unmount calls willUnmount on deletion. An update from render itself is scheduled as further work and differs from a hook render-phase retry. |
+| Pure comparison | `packages/shared/shallowEqual.js`, `packages/shared/objectIs.js`, `packages/react/src/ReactBaseClasses.js:126–148` | Check identity first, then own enumerable string keys and Object.is on values. Key order and inherited/nonenumerable properties are immaterial; nested objects compare by identity; NaN equals itself and signed zeros differ. |
+
+[LLPs 0311–0314](0311-class-update-queue.explainer.md) pair
+the class models with the published queue, render/commit and reconciler
+contracts. R-130 through R-133 describe the checked profiles. The
+[search ledger](../conformance/class-components-bound-evidence.ndjson) records the main,
+alternate and zero-budget caller for each of the four executable
+model groups. Thirty-two named model mutants exercised the checks.
+
+The strict gate grades queue and composition replay, lifecycle replay
+and shallow comparison separately, with 24 rows spanning both builds,
+modes and host modes. The queue and composition runner uses six shared
+fixture words. The lifecycle runner uses six words, and the shallow
+runner checks eight pairs for props and the same eight for state.
+The queue's pinned traces also observe the reconciler commit lanes.

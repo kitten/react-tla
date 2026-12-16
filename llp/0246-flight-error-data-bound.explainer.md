@@ -9,7 +9,7 @@
 Propose finite producer and observed-role credit for the Error-as-data
 matrix row. Use the successful public server and client paths from
 [LLP 0093 B8](0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
-and [R-084 through R-086](../docs/support/rulings.md#r-084).
+and [R-084 through R-086](0093-flight-wire.explainer.md#r-084).
 The bound includes two successful controls that locate the limits of
 authored identity preservation.
 
@@ -18,7 +18,7 @@ authored identity preservation.
 ### B1: Derive the ordered writer inventory
 
 Prose-only for repository pairing. The standalone model checks `Inventory`.
-The [word oracle](../scripts/flight-error-data-profiles.mjs) fixes five
+The [word oracle](../scripts/flight/text/fixtures/error-data-profiles.mjs) fixes five
 authors in each mode. Every Error has an explicit two-frame stack. The
 server filter keeps one frame. The default environment is `Fixture`.
 The AggregateError has an empty message, name `HarvestError` and authored
@@ -93,7 +93,7 @@ Repeated demand observes the same root and constructor destinations.
 ## Sources
 
 [LLP 0093 B8](0093-flight-wire.explainer.md#b8-production-error-data-loses-its-authored-message)
-and the [Q54 replay](../docs/support/flight-wire-round-3.md#q54-replay)
+and the [Q54 replay](0093-flight-wire.explainer.md#q54-replay)
 supply the existing production redaction and development projection
 controls. At pin `f732f2ad70f3334c7631b4cf7da413b0471521ea`,
 `ReactFlightServer.js` lines 5039–5109 place lookup and path registration
@@ -143,7 +143,7 @@ not model arbitrary JS execution or imply a serializer refinement.
 
 ## Rulings
 
-**Proposed Q69 ruling.** Accept bounded producer and observed-role
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) ruling.** Accept bounded producer and observed-role
 credit for the root, homed and aggregate-first authors in B1, at the
 pinned webpack Node main public API in both modes, under the projection
 in B2 and accepting FIFO/EOF service in B3. In development this

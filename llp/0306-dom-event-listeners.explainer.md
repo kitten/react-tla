@@ -58,7 +58,7 @@ TLA tree/l3/dom/events/DOMListenersCaller.tla#CallerDocument
 
 ## Sources
 
-See the [DOM event source index](../docs/support/dom-event-source-index.md)
+See the [DOM event source index](../conformance/dom-event-source-index.md)
 for DOMPluginEventSystem.js, ReactDOMRoot.js and ReactFiberConfigDOM.js.
 
 ## Invariants
@@ -82,7 +82,7 @@ targets.
 
 ## Rulings
 
-[R-115](../docs/support/rulings.md#r-115) records the checked bound.
+[R-115](0306-dom-event-listeners.explainer.md#r-115) records the checked bound.
 
 ## Verification and completion
 
@@ -106,3 +106,23 @@ and the modeled nodes. A fixed four-step model word matches the final set
 and the number of calls, so a second call for the same document is rejected
 even if the browser would deduplicate it. This comparison leaves registration
 order, other kinds, and callback identity outside the observation.
+
+<!-- Ruling records -->
+
+## R-115
+
+Plan 10a, Q69. FINITE DOM LISTENER INSTALLATION. Everystate 0.4.7
+exhausted 32 primary states, 8 alternate states and 4 fixed caller
+states for LLP 0306. The primary includes three element containers
+over two documents, one distinct direct target, two delegated and
+two non-delegated event kinds and five installation operations. The
+alternate uses two containers sharing a document, one kind in each
+class and three operations. The fixed caller performs three explicit
+installations at zero explorer budget. Six isolated mutants were rejected.
+
+The pinned development and production and packaged release
+development and production replay each accepted 21 observed
+registrations across a root, a portal, a root in a second document
+and the portal's direct scroll target. Adding a duplicate document
+registration was rejected. This bound does not establish a cutoff
+for all container types, listener options or event kinds.

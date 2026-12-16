@@ -23,7 +23,7 @@ writable finish. Check the complete bytes against the authored fixture.
 Feed those bytes to public `createFromNodeStream` in two writes, with the
 first ending at the newline of the root model at ID 0. The suffix ends
 with the second handle's C, followed by a single normal EOF. The
-[framing check](../docs/support/flight-demand-render/mixed-framing.mjs)
+[framing check](../conformance/flight-demand-render/mixed-framing.mjs)
 assigns row roles independently of fixture construction, checks byte
 spans and dependency references, and matches the client probe's row
 IDs, tags and bodies. The model projects consecutive row receipts
@@ -111,7 +111,7 @@ interleavings and transport schedules remain outside this bound.
 - LLP 0250 B1–B3 gives the successful framing, ownership and service bounds.
 - LLP 0156 B41 and B43 and LLP 0157 B23 and B25 give these programs and captures.
 - LLP 0270 B1–B4 and LLP 0275 B2–B3 give the relay, positional renderer and same-run registration schedules.
-- The [mixed main landmark replay](../docs/support/flight-mixed-iterator-slices.md) checks physical writer rows and the empty item's separate comma and successor-byte boundaries.
+- The [mixed main landmark replay](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-slices) checks physical writer rows and the empty item's separate comma and successor-byte boundaries.
 
 ## Invariants
 

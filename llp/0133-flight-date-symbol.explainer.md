@@ -223,7 +223,7 @@ distinct Dates in their respective result slots, in either work
 order. This is a source-derived **authored round-trip loss**,
 not a completed-pair disagreement. Distinct authored Dates never
 merge. Symbols preserve and reflect equality by registry key.
-[R-092](../docs/support/flight-date-roundtrip.md) qualifies only
+[R-092](0133-flight-date-symbol.explainer.md#authored-date-round-trip-historical-r-092) qualifies only
 authored shared Date identity across separate materialized slots
 in the ordinary production domain. It changes neither this
 completed-pair observation nor the source explanation.
@@ -262,7 +262,7 @@ has four regular model rows and two symbol definition rows.
 
 The same ordered-role and allocation-slot oracle applies independently
 to each schedule of a fixed author. The physical home of H is not part
-of the equality claim. See the [checked-bound evidence](../docs/support/flight-ordinary-date-symbol-bound.md)
+of the equality claim. See the [checked-bound evidence](0133-flight-date-symbol.explainer.md#date-and-symbol-traces)
 for the abstraction, control verdicts and pinned source replay.
 
 ### B6: Check the fixed B4 author and ordinary whole-value and root roles
@@ -286,14 +286,14 @@ TLA tree/l4/flight-wire/FlightOrdinaryProfiles.tla#Completes checks that
 all designated sites publish under fair service, with independent
 demand through the repeated handle positions.
 
-See the [exact profiles and replay](../docs/support/flight-ordinary-profiles.md)
+See the [exact profiles and replay](0133-flight-date-symbol.explainer.md#five-ordinary-profiles)
 for the explicit service seam and remaining bounds. This adds evidence
 apart from B5 and does not change the B5 ruling or R-092.
 
 ### B7: Close the bounded producer and observed-role row
 
 Use B4's completed-pair oracle and combine the B5 pressure and B6
-whole-value checks with the [shared-shell family](../docs/support/flight-date-symbol-row.md).
+whole-value checks with the [shared-shell family](0133-flight-date-symbol.explainer.md#shared-shell-measurements).
 This family moves the first materialized shell between the root and
 either result, uses both same-row and cross-row references to that
 shell, and places Date and registry-symbol values in record and dense
@@ -397,7 +397,7 @@ shared-shell family and supplies no general Q60 cutoff.
 
 R-092 applies standing Q53 to the scoped authored Date round trip. Q64 remains a
 counted FAIL with its exact allowance. Q62 is open without a qualified pass. The
-[decision index](../docs/decisions.md) records the counted failures.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 The existing B5 ruling accepts the checked seam at the six exact B5
 profiles without closing the row by itself.
@@ -428,11 +428,258 @@ pnpm check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
 
 The B5–B7 evidence reports give the witness and replay commands. The
 B6 and B7 public runners require the historical
-[artifact manifest](../docs/support/flight-date-roundtrip/pin.json)
+[artifact manifest](../conformance/flight-date-roundtrip/pin.json)
 for React `f732f2ad70f3`. To reproduce those runs, use a repository
 archive before the pin refresh (`d5a96215^`) with manifest-matching
 artifacts. The runners stop before capture if the repository pin and
 manifest disagree. Audit the cited React blobs and run static LLP
 reference and pairing checks on the scoped repository archive. The
-[coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+[coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 records the remaining producer, decoder, round-trip and renderer work.
+
+<!-- Ruling records -->
+
+## Authored Date round trip (historical R-092)
+
+Plan 9, standing Q53. CONTRACT QUALIFICATION for the authored
+round trip in the ordinary production webpack Node domain of
+[LLP 0133](0133-flight-date-symbol.explainer.md).
+When one ordinary same-realm valid native Date with no added
+properties occupies distinct materialized slots, the decode can
+give each slot its own Date. Omit only the requirement that those
+separate decoded slots alias. The covered slots are plain-record
+own fields, dense-array indices and bare successful native Promise
+results, including comparisons between these placements. Repeated
+routes through one retained ordinary container still read the same
+Date from the same slot. Date kind and epoch must survive, and
+distinct authored Dates must remain distinct even at equal epochs.
+A bare root Date is a single-slot kind and epoch control, not a
+separate alias exception.
+
+This is not a projection of completed decoded observations. Compare
+every decoded Date identity in completed pairs as before. Q61's
+completed-model and history-free rendered-tree obligations, Q62's
+all-orders requirement and Q63's observation are unchanged. Q64
+remains a counted FAIL with only its existing allowance, and Q62
+remains pending. No invalid Date, other placement, development mode,
+or other transport is added.
+
+### Evidence
+
+The [replay](../conformance/flight-date-roundtrip/replay.mjs) uses only
+`renderToPipeableStream` and `createFromNodeStream` from the public
+webpack Node entry points. It holds authored epochs and fulfillments
+fixed, waits for successful producer completion, and gives the
+client the intact captured chunks in producer order through a
+default Node readable. It awaits delivery, the decoded root and all
+four designated Promise results. There is no alternate delivery or
+settlement schedule in this check.
+
+The [pin](../conformance/flight-date-roundtrip/pin.json) and
+[React 19.3.1](../conformance/flight-date-roundtrip/release.json) agree in production.
+The results enumerate the authored and revived equality partitions
+independently of the epochs. Reusing one Date in two fields, two
+indices and two bare Promise results does not preserve its alias
+across those slots. Neither the distinct equal-epoch control nor
+the distinct changed-epoch control merges with any other slot. Both
+routes through the shared record retain one record and one Date
+identity. All observed Dates retain kind and epoch, including the
+bare root. These are authored round-trip controls, not an all-orders
+test. The pinned slot-allocation argument is in LLP 0133 B1 and B4.
+
+Replay from the repository root with the existing pinned Flight
+build and release workspace dependencies installed. Run once per
+target (`pin` and `release`) with a separate output directory.
+
+```sh
+NODE_ENV=production node --conditions=react-server \
+  conformance/flight-date-roundtrip/replay.mjs "$PWD" pin .react/date-replay-pin
+```
+
+The reports hash the resolved entry points and loaded production
+bundles, and record the exact complete producer bytes by digest.
+The pin uses the existing instrumented build stamped for
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, without enabling probe
+callbacks. The source explanation archive is based on repository commit
+`dc9e40ae8a09bcaec554e0c02478642ebf76e786` and its manifest has
+SHA-256 `7ce2e6f6986c783ff469feb5aa827950ef88a1f0ad10aa8eed85a6b45bf427a6`.
+
+## Sealed replays
+
+The [manifest](../conformance/flight-date-roundtrip/pin.json) fixes React
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`, Node, platform and bundle
+hashes. The Date/symbol row, ordinary profiles and addressable and mixed
+collection readers compare it with the **proof checkout's** react.sha.
+On the refreshed tree they must refuse even when supplied old bundles.
+To reproduce the original observations run the corresponding programs
+from the pre-refresh checkout `d5a96215^` with its own lockfile, source
+stamp and artifacts. From that root, for each of `flight-date-symbol-row`,
+`flight-ordinary-profiles`, `flight-addressable-collection-row` and
+`flight-mixed-collection-row`, set `family` to the selected directory name.
+
+```sh
+node "docs/support/$family/check.mjs"
+NODE_ENV=production node --conditions=react-server "docs/support/$family/replay.mjs" "$PWD"
+```
+
+For the corresponding model checks in the current tree use
+`node "conformance/$family/check.mjs"`. The ordinary B5 shell below
+uses the current build independently of the sealed profiles.
+
+## Date and symbol traces
+
+```sh
+conformance/flight-ordinary-date-symbol/check.sh <workspace-with-pinned-Flight-build>
+```
+
+Omit the argument to run only the model and controls. Existing deps
+were used with offline pnpm and dependency verification disabled.
+Both safety and unsymmetrized fair completion exhausted the same
+graph on everystate 0.4.7, with 91,944 generated and 30,666 distinct,
+depth 22 and an empty queue. Exploration and final liveness each took
+under a second on this machine. Safety used 28 automatic workers.
+No symmetry reduces the two result roles or the long and short keys.
+The liveness config preserves all safety checks and uses weak fairness
+on progress. Nonstuttering actions consume finite obligations
+(including at most one drain per nonempty stopped flush), so fairness
+rules out settling on a state with progress still enabled.
+
+| Coverage action | Distinct | Generated |
+| --- | ---: | ---: |
+| Init | 6 | 6 |
+| Retry | 450 | 10,248 |
+| Flush | 654 | 15,315 |
+| Drain | 108 | 11,127 |
+| Close | 168 | 6,144 |
+| Receive | 6,390 | 18,726 |
+| End | 228 | 2,256 |
+| Demand | 7,272 | 7,272 |
+| Parse | 15,390 | 18,138 |
+| Wake | 0 | 2,712 |
+
+Wake reached no globally fresh states first in this coverage run, but
+its transitions are reachable. The three reachability probes failed
+at their named invariants, as intended. The unpaid reservation,
+Date-allocation collapse and wrong-symbol-key mutants failed
+ProducerAccounting, AliasObservation and OrderedObservation,
+respectively. Removing fairness failed Completes. Blocking regular fallthrough kept the
+safety laws but lost the adversarial witness (the false reachability
+invariant then passed at 20,226 distinct states).
+
+On Node v24.22.3 the 24 native source traces all conformed with eight
+hidden steps allowed between observations. For each of six authors the
+replay exercises early subscription on each physical H home (one
+accepting, one backpressured) and late subscription after clean EOF on
+both homes. In the adversarial case the accepted order is root, long
+definition, P model, short definition, Q and R. The first long write
+returns false, P is still written, and the already attached observer
+of P remains pending until the short definition is delivered. The
+accepting reverse order publishes Q immediately on receipt. Own keys,
+shared H, repeated root handle, separate results, original registry
+keys, Date kinds and epochs, alias loss and reread identity are
+asserted on the concrete results. Native conformance compares
+normalized wire/recipe observations and publication milestones, not
+the client's private pending object. The existing R-092 pinned
+Date-only replay including a bare Date root also matched its committed
+manifest exactly.
+
+The focused workspace checker reported PASS for the existing
+FlightSymbolReserveRefine baseline and its seven mutants. Its global
+coverage audit still rejects the pre-existing FlightHintDemand.alt
+configuration for a missing alternate mutant. The local reproduction
+above and the LLP reference and pairing checks passed independently.
+
+The audit reproduced the exhaustive 30,666-state model and 24 native
+traces. Six traces show a pending result before its delayed symbol
+definition. The twelve post-EOF subscriptions are separate schedules:
+EOF follows receipt of every row, so those subscriptions do not wait
+on an undelivered definition. The model permits cuts not separately
+shown reachable in the native fixture. Neither the native fixture
+nor the model covers the full ordinary DAG row.
+
+## Five ordinary profiles
+
+See the [model](../conformance/flight-ordinary-profiles/check.mjs)
+and [sealed replay](../conformance/flight-ordinary-profiles/replay.mjs).
+
+Let `d` be a valid unmodified native Date at epoch 253402300800000 (extended ISO year +010000), `e` a distinct Date at the same epoch, and `d1` a Date one millisecond later. Let `s = Symbol.for('q69-ordinary-λ')`, `t = Symbol.for('$Sline\n\ud800')` and `u = Symbol.for('react.transitional.element')`. All object own fields and array indices are in the displayed order.
+
+| Profile | Root and outcomes | FIFO row IDs | Bytes |
+| --- | --- | --- | ---: |
+| B4 | Shared `H = {d}`. `P → {h: H, d, s}`, `Q → {h: H, d, e, t, s}` | `0,3,4,1,2` or `0,3,1,4,2` or `0,3,4,2,1` | 267 |
+| BareDates | `P → d`, `Q → d` | `0,1,2` or `0,2,1` | 96 |
+| BareSymbols | `P → s`, `Q → s` | `0,3,1,2` or `0,3,2,1` | 64 |
+| DateRoot | Bare `d` | `0` | 34 |
+| SymbolRoot | Bare `s` | `1,0` | 29 |
+| DenseRoot | `[d,s,d1,s,u]` | `1,0` | 104 |
+| SentinelRoot | Bare `u` | `0` | 6 |
+
+In B4 the first retry owns H. With P first, s reserves 3 and t reserves 4. With Q first, t reserves 3 and s reserves 4. The middle word in the table comes from flushing after P but before Q retries, not backpressure. H.d is retained across both paths. The other Date sites P.d, Q.d and Q.e are distinct from H.d and each other even though all four epochs agree. This does not preserve the authored equality of H.d, P.d and Q.d. Likewise, the two bare Date result owners each get a separate equal-epoch Date even though they fulfill with one authored object. The repeated reads of each owner keep its one allocation. The distinct bare symbol results instead share their registry value and one definition.
+
+The two ordinary sentinel placements were sent as authored values through `renderToPipeableStream`, then read through `createFromNodeStream`. Each produces a bare `"$"` token at the value position, not a definition. The dense profile does not put the sentinel at the head of the array and never exercises element construction. The claim does not include arbitrary sentinel placements.
+
+Everystate 0.4.7 exhausts 16,166 generated and 4,147 distinct states, depth 24, empty queue, and checks fair completion over the full graph without symmetry. Each nonstuttering action permanently consumes a finite obligation, so weak fairness on their disjunction suffices here. Deliberately false assertions reach the P-first split flush, the reverse H home, EOF before any demand, and a bare symbol result grant before EOF. Dropping the symbol charge, using epoch as Date allocation identity, swapping the registry key, dropping the sentinel, and removing progress fairness are all caught by their configured properties.
+
+The pinned public production replay checks exact bytes and all resolved artifact hashes against the [prior pin manifest](../conformance/flight-date-roundtrip/pin.json). On Node v24.22.3 it runs twelve writer schedules producing eleven distinct words. It samples each schedule with eager root/result subscriptions and one-byte chunks, and again with late subscriptions after one whole-word write and clean EOF. Eager reads assert grants at every complete row boundary, and both modes assert the concrete alias partition, epochs and kinds, ordered own keys and dense indices, registry values, and fulfillment through all designated positions. Native replay checks actual publication milestones and concrete identities, not model-internal steps. Byte partitioning is sampled here, not exhaustively integrated into this model.
+
+Only the seven exact profiles are candidates for bounded producer evidence. This is neither a Q60 cutoff nor closure of the full matrix row. In particular, the batch excludes invalid Dates (B1's location-dependent conversion is not checked), other sentinel placements, nonregistry or local symbols, other layouts and larger DAGs, cross-feature composition, non-accepting writables outside the independent B5 evidence, abnormal termination and renderer observations. R-092's authored alias loss is unchanged.
+
+## Shared shell measurements
+
+See the [model](../conformance/flight-date-symbol-row/check.mjs)
+and [sealed replay](../conformance/flight-date-symbol-row/replay.mjs).
+
+P and Q are distinct native Promises. The root starts with
+`[P, Q, P, Q]`. The two results have ordered sites `[s, H, H, d, t]`
+and `[s, H, H, e, t]` respectively. Each is independently observed
+through both handle positions. These sites are the keys `s, h, again,
+d, t` in a plain record or indices 0–4 in a dense array. One result
+is dense and the other is a record. H is dense if P's result is
+dense, otherwise it is the record `{d, t}`. Its ordered contents
+are Date d and registry symbol t. In the rooted variant the root
+appends `[s, H, H, d]`. In the floating variant the first retry owns
+H. In both variants, the second use of H in its owning row is a
+same-row path. Later rows take a foreign path. The model checks
+both retry orders after root acceptance.
+
+d is a valid native Date at epoch 253402300800000. The family lets
+e be d, a distinct Date at the same epoch, or a Date one millisecond
+later. The model quotients the first two cases because the Date walk
+does not record authored Date identity, and replays both concretely.
+The two distinct registry keys exercise a long direct write, UTF-8,
+an embedded LF, a marker-like prefix and a lone surrogate. All
+artifacts are pinned Node main production, with no authored ledgers.
+
+The unsymmetrized model exhausted 61,080 generated and 15,960
+distinct states, depth 23, with an empty queue and fair completion
+checked. Four false assertions reached a demanded root with a late
+key, a foreign read needing an undemanded earlier owner, publication
+at the reverse H home, and EOF before demand. Removing import
+fallthrough eliminates the late-root witness. The checker rejects
+unpaid key reservation, epoch-based allocation identity, a wrong
+registry key, publication without a required recipe and loss of
+progress fairness.
+
+On Node v24.22.3, the public `renderToPipeableStream` and
+`createFromNodeStream` fixture checked 48 productions (12 authors,
+both result orders, accepting and pressured writes), and 144 reads.
+Every production checks the exact five-row word, including whether
+the second definition follows the root or the first result. The
+pressured writes sample actual false returns and drains on a normal
+Node Writable. The reads exercise eager subscriptions with bytewise
+delivery, demand of the foreign reader first with rowwise delivery,
+and coalesced delivery followed by clean EOF before demand. Before
+and at row boundaries the eager route checks exactly which callbacks
+have run. All reads check native kind, epochs, the entire Date
+partition, registry values, own keys and repeated reference identity.
+Build stamps and all six resolved artifact hashes matched the
+[R-092 manifest](../conformance/flight-date-roundtrip/pin.json).
+
+B5 reran at 91,944 generated and 30,666 distinct states, with all
+24 native traces conforming. B6 reran at 16,166 generated and 4,147
+distinct states and 24 successful reads. These are complementary
+slices of the same ordinary producer and observed-role contract,
+not a product construction or a cutoff for unbounded DAGs. Mixed
+constructors, streams, invalid Dates, other symbol kinds, abnormal
+close, renderer demand and untested compositions remain outside
+the bounded ruling.

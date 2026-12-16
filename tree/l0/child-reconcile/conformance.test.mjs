@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { run } from '../../../kit/run.mjs';
+import { run } from '../../../kit/replay/run.mjs';
 import { checkSamples, project } from './conformance.mjs';
 import { fixtures } from './drive.mjs';
 

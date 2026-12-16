@@ -116,7 +116,7 @@ belongs to one operation window.
 
 ## Rulings
 
-No new ruling or gate allowance. Q15 limits Strict Mode validation to
+No new ruling or gate allowance. [Q15](0003-sources-and-rulings.explainer.md#q15) limits Strict Mode validation to
 development. Q48 keeps explorer bounds out of the caller relation.
 
 ## Verification and completion

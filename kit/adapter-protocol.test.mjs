@@ -7,9 +7,9 @@ import { describe, expect, test } from 'vitest';
 import {
   adapterSpawnTarget, areaWireMap, parseNdjsonEvent, protocolSchema, releaseWireLeaves, validateReadyShape,
 } from './adapter-protocol.mjs';
-import { adapterLeaves } from './leaves.mjs';
-import { adapterAreas, gradeFixture } from './report.mjs';
-import { releaseAdapterLeaves, run } from './run.mjs';
+import { adapterLeaves } from './replay/leaves.mjs';
+import { adapterAreas, gradeFixture } from './reporting/report.mjs';
+import { releaseAdapterLeaves, run } from './replay/run.mjs';
 import { fixtures as queueFixtures } from '../tree/l0/update-queue/drive.mjs';
 
 const binPath = fileURLToPath(new URL('../bin/react-tla.mjs', import.meta.url));

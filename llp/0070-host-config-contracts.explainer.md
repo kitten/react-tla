@@ -150,6 +150,40 @@ mutants `write-live-value-before-prepare` and
 `reset-publishes-old-snapshot` violate them respectively. See LLP 0071
 for concrete conformance, including the cleanup and superseded attempt.
 LLPs 0071–0073 give the exact explorer settings and direct caller words.
-The [bound audit](../docs/support/plan-12-bound-audit.md) records their
+The [bound audit](0004-conformance-and-verification.explainer.md#bound-audit) records their
 profile evidence under R-127 and the separate finite replay evidence
 under R-129.
+
+<!-- Ruling records -->
+
+## R-139
+
+Plan 14a, Q56/Q72. RENDERER EXPORT CORRESPONDENCE. The four
+[export tables](../tree/l5/api-coverage/renderer-api-coverage.md) make claims only for the
+specified contract projections. Build markers, factory interop
+markers and private internals carry no library contract. Client and
+SSR entry modules reject the react-server condition at the pin.
+The source and NPM wrapper names agree for each Node, browser,
+edge and Bun server entry. The installed pin fixture builds the
+modern Node SSR bundle. Other transports, legacy serialization
+and the public SSR option surface are outside Fizz's checked stream
+and hydration profiles.
+
+DOM resource ownership does not specify each resource hint's
+normalization, deduplication, or environment dispatch. Existing event
+and host models cover portal routing, hydration and priorities at their
+recorded bounds. The public root/container validators, portal record
+construction, DOM wrapper error behavior, and imperative reset and
+status APIs have additional unchecked inputs. See
+`ReactDOMFloat.js`, `ReactDOMFlushSync.js`, `ReactDOMRoot.js`,
+`ReactDOMFormActions.js` and `ReactDOMClientFB.js`.
+
+The returned reconciler interface is host-config dependent.
+LLPs 0013, 0040, 0060, 0073 and 0076 capture the stated
+schedule, publication and hydration projections. Explicitly
+open are host lookup and selector semantics, build/debug hooks,
+error logger callbacks, host transition admission beyond the action
+contract, and the root factory and scheduling wrapper details
+listed in the table. Inspect `ReactFiberReconciler.js`,
+`ReactTestSelectors.js` and `ReactFiberErrorLogger.js` at the pin.
+No new cutoff or positive correspondence is claimed for those gaps.

@@ -2,12 +2,12 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Q69 row 65, pinned webpack Node main Flight
+**Systems:** [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) row 65, pinned webpack Node main Flight
 **Date:** 2026-12-12
 
 ## Intent and status
 
-This is bounded evidence for the direct empty TEXT dimension at coordinator
+This is bounded evidence for the direct empty TEXT dimension at
 base `2f19a1ec`. The author is an ordinary object ReadableStream with a
 record holding one fresh native one-part Blob, then an empty string, and
 optionally one nonempty string before normal close. The root has one
@@ -63,7 +63,7 @@ passes each item to `emitChunk`. The direct string path calls
 payload as an atomic pair. The webpack Node client forwards Buffer
 input to the byte parser. The parser edge is
 `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
-in the [source index](../docs/support/source-index.md). In that function,
+in the [source index](../conformance/source-index.md). In that function,
 the length-state branch computes the end index as the current index
 plus the remaining length. A complete row calls the T decoder, which
 passes the decoded string to the installed controller's

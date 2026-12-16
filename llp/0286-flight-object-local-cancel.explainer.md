@@ -62,7 +62,7 @@ cut at that send.
   validates the tail, awaits EOF, awaits reader cancel and validates
   the final done read. The cancel await checks fulfillment. Its
   undefined value comes from the native cancel contract.
-- [R-094](../docs/support/rulings.md#r-094) and
+- [R-094](0098-flight-wire-constructors.explainer.md#r-094) and
   [LLP 0262 B4](0262-flight-transport-envelope.explainer.md#b4-compare-runs-that-complete-the-same-consumer-program)
   define the comparison over complete executions of a fixed consumer program.
 

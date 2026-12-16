@@ -1,6 +1,6 @@
 // @ref LLP 0298#b1
 import assert from 'node:assert/strict';
-import { loadFlightNodeArtifacts } from '../flight-node-artifacts.mjs';
+import { loadFlightNodeArtifacts } from './shared/node-artifacts.mjs';
 
 const [target, artifactCheckout, profile] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target) && artifactCheckout && profile,

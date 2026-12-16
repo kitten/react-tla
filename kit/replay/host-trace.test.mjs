@@ -1,0 +1,156 @@
+import { spawnSync } from 'node:child_process';
+import { hash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, vi } from 'vitest';
+import { withScratch } from '../host-replay.mjs';
+import * as checker from '../../scripts/checker.mjs';
+import * as model from '../../scripts/model/model-check.mjs';
+import { checkScheduleScript } from '../../tree/l0/root-schedule/host-trace.mjs';
+import { checkCommitTrace } from '../../tree/l0/commit-phase/host-trace.mjs';
+import * as context from '../../tree/l0/context/checks.mjs';
+import * as effects from '../../tree/l0/effects/checks.mjs';
+import * as refs from '../../tree/l0/refs/checks.mjs';
+
+const commit = ['prepare', 'snapshot', 'mutation', 'reset', 'layout', 'passive'];
+
+test('the model accepts a host commit and rejects mutation before prepare', async () => {
+  expect((await checkCommitTrace(commit)).accepted).toBe(true);
+  expect((await checkCommitTrace(['mutation', 'prepare', 'snapshot', 'reset', 'layout', 'passive'])).accepted).toBe(false);
+});
+
+test('a commit requires an observed completion unless an earlier endpoint is explicit', async () => {
+  expect((await checkCommitTrace([])).accepted).toBe(false);
+  expect((await checkCommitTrace(['prepare'])).accepted).toBe(false);
+  expect((await checkCommitTrace(commit.slice(0, -1))).accepted).toBe(false);
+  expect((await checkCommitTrace(commit.slice(0, -1), { endAt: 'layout' })).accepted).toBe(true);
+});
+
+test.each([
+  ['Context', context, 'cbcec77a9796deddae9dc87ce7b0fa00a6b03f6df5420cc96144f9bedd04ea14'],
+  ['Effects', effects, '903dbf81679709dfbadc9624b89d5ca8152cde366981b656731b1c32943492d2'],
+  ['Refs', refs, 'cd86c95a33bfd194cf72cf3bb642953bd619d006bc5fc4950d92b7d81661769f'],
+])(
+  '%s checks the staged trace and rejects ill-typed acceptance', (name, host, digest) => {
+    const base = new URL('../../tree/l0/' + name.toLowerCase() + '/', import.meta.url);
+    const [{ steps }] = JSON.parse(readFileSync(new URL('fixtures.json', base), 'utf8'));
+    const accepted = 'Error: Invariant NeverAccepted is violated.\n';
+    const check = vi.spyOn(checker, 'checkModule');
+    try {
+      function replay(output) {
+        check.mockImplementationOnce((model, cfg, dir) => {
+          expect([model, cfg]).toEqual(['Trace' + name + '.tla', 'Trace.cfg']);
+          expect(readFileSync(join(dir, cfg))).toEqual(readFileSync(new URL('Trace' + name + '.trace.cfg', base)));
+          expect(hash('sha256', readFileSync(join(dir, name + 'Observation.tla')))).toBe(digest);
+          return { status: 12, output };
+        });
+        return host.checkFixture(steps);
+      }
+      expect(replay(accepted)).toStrictEqual({ accepted: true, output: accepted });
+      expect(replay(accepted.replace('NeverAccepted', 'Other')).accepted).toBe(false);
+      expect(() => replay(accepted + 'Error: Invariant WellTyped is violated.')).toThrow('Trace was not well typed');
+      expect(check.mock.calls).toHaveLength(3);
+      for (const [, , dir] of check.mock.calls) expect(existsSync(dir)).toBe(false);
+    } finally {
+      check.mockRestore();
+    }
+  });
+
+test('fixture drivers mount, drain only the scheduled hosts, and stop on a failed exchange', async () => {
+  const fixture = { id: 'sample', steps: [{ op: 'first' }, { op: 'last' }] };
+  for (const leaf of ['context', 'effects', 'refs', 'update-queue', 'lanes', 'root-schedule']) {
+    const { drive } = await import(`../../tree/l0/${leaf}/drive.mjs`);
+    const messages = [];
+    await expect(drive(async (request, expected) => {
+      messages.push([request, expected]);
+      if (request.op === 'first') throw new Error('step failed');
+    }, fixture)).rejects.toThrow('step failed');
+    expect(messages).toStrictEqual([
+      [{ op: 'mount', fixture: 'sample' }, 'mounted'],
+      ...(['lanes', 'root-schedule', 'update-queue'].includes(leaf) ? [[{ op: 'drain' }, 'stepped']] : []),
+      [fixture.steps[0], 'stepped'],
+    ]);
+  }
+});
+
+test('an ill-typed commit is rejected while a schedule checker failure is fatal', async () => {
+  const check = vi.spyOn(model, 'check');
+  try {
+    check.mockResolvedValue({ status: 'invariant-violation', violation: { name: 'WellTyped' } });
+    expect(await checkCommitTrace(['bad-phase'])).toStrictEqual({ accepted: false });
+    const script = { steps: [{ op: 'update' }] };
+    await expect(checkScheduleScript(script, 'main')).rejects.toThrow('Schedule trace checker invariant-violation: WellTyped');
+    check.mockResolvedValue({ status: 'error', failure: { message: 'bad model' } });
+    await expect(checkScheduleScript(script, 'main')).rejects.toThrow('Schedule trace checker error: bad model');
+    for (const [{ config, workers }] of check.mock.calls) {
+      expect(config).toBe('INIT HostInit\nNEXT HostNext\nCHECK_DEADLOCK FALSE\nINVARIANTS WellTyped NeverAccepted\n');
+      expect(workers).toBe(1);
+    }
+  } finally {
+    check.mockRestore();
+  }
+});
+
+test('one-shot hosts preserve exit and diagnostic policies and clean up on failure', async () => {
+  const { accept: dom } = await import('../../tree/l3/dom/conformance.mjs');
+  const { accept: renderer } = await import('../../tree/l3/test/conformance.mjs');
+  const { replay: noop } = await import('../../tree/l3/noop/conformance.mjs');
+  const output = 'header\nError: Invariant NeverAccepted is violated.\nmore';
+  const check = vi.spyOn(checker, 'checkModuleAsync');
+  try {
+    check.mockResolvedValue({ status: 7, output });
+    await expect(dom([])).rejects.toMatchObject({ message: output });
+    await expect(renderer([])).rejects.toMatchObject({ message: output.split('\n')[1] });
+    await expect(noop('mutation', [])).resolves.toBeUndefined();
+    check.mockRejectedValue(new Error('checker failed'));
+    await expect(renderer([])).rejects.toThrow('checker failed');
+    expect(check.mock.calls).toHaveLength(4);
+    for (const [, , dir] of check.mock.calls) expect(existsSync(dir)).toBe(false);
+  } finally {
+    check.mockRestore();
+  }
+});
+
+function offlineGrade(change, afterCapture = () => {}) {
+  const guide = readFileSync(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+  const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[2];
+  const input = block.split("<<'JS'\n")[1].split('\nJS\n')[0];
+  const revision = '1'.repeat(40);
+  const identity = [revision, readFileSync('react.sha', 'utf8').trim(), Array(7).fill('2'.repeat(64))];
+  const runs = [
+    [['production', 'mutation', 'selectors', 'batched'], [
+      [0, { kind: 'frame', selected: [0, 0] }], [1, { kind: 'write', value: 1 }],
+    ]],
+    [['production', 'mutation', 'router', 'obsolete-first'], []],
+    [['production', 'mutation', 'router', 'latest-first'], []],
+  ];
+  change(runs);
+  const digest = hash('sha256', JSON.stringify([identity, runs]));
+  return withScratch('react-tla-libraries-', dir => {
+    const recording = join(dir, 'recording');
+    const receipt = join(dir, 'receipt');
+    writeFileSync(receipt, JSON.stringify([identity, digest]));
+    afterCapture(runs);
+    writeFileSync(recording, JSON.stringify([identity, runs]));
+    const result = spawnSync(process.execPath, ['--input-type=module', '-', revision, recording, receipt],
+      { input, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stdout).not.toContain('complete');
+    return result;
+  });
+}
+
+test('the offline guide accepts a legal prefix without crediting a complete workload', () => {
+  const prefix = offlineGrade(() => {});
+  expect(prefix.stdout).toContain('selectors batched prefix accepted 2');
+  expect(prefix.stderr).toContain('actions and drains');
+  const stale = offlineGrade(runs => runs[0][1].push([2, { kind: 'drained', selected: [0, 0] }]));
+  expect(stale.stderr).toContain('Invariant ReplaySelectors is violated');
+});
+
+test('the offline guide distinguishes changed bytes, requested choices and event order', () => {
+  const reorder = runs => runs[0][1].reverse();
+  expect(offlineGrade(() => {}, reorder).stderr).toContain('recording changed');
+  expect(offlineGrade(reorder).stderr).toContain('observation order');
+  expect(offlineGrade(runs => runs.reverse()).stderr).toContain('requested runs');
+});

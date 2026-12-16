@@ -199,7 +199,7 @@ mechanics, host behavior or the performance timer.
 ## Rulings
 
 Q62 has no qualified pass. The
-[decision index](../docs/decisions.md) names the next question and the
+[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion

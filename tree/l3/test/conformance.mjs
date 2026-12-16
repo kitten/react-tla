@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkModuleAsync } from '../../../scripts/checker.mjs';
-import { release } from '../../../harness/load-react.mjs';
+import { release } from '../../../harness/adapter/load-react.mjs';
 import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted } from '../../../kit/host-replay.mjs';
 
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));

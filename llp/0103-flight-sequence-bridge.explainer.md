@@ -155,7 +155,7 @@ requires a correspondence for the joint native observations.
 
 ## Rulings
 
-Q62 rules out a qualified pass. The [decision index](../docs/decisions.md)
+Q62 rules out a qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions)
 records the counted failures. No new equivalence waiver or downstream rendering
 implication follows. In particular, the bridge does not establish Q61's separate
 renderer correspondence and delivery-history premises.

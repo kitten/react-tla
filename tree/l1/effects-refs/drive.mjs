@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 const step = (id, kind, dep) => ({ id, kind, dep });
 const remove = step('clear', 'none', 0);
 export const fixtures = [

@@ -1730,7 +1730,7 @@ No model. No model run checks the class of this LLP.
 
 The same-holder composition is a source explanation. General producer-to-observation correspondence for these shared-Promise programs remains open.
 
-Q64 and Q65 each remain one
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one
 exact counted FAIL. Q62 is closed with no qualified pass, and its
 coverage requirement is not met. No Q60 cutoff and no Q66. B7 applies
 the Promise handle identity of LLP 0107 B1 and the observation of

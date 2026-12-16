@@ -15,7 +15,7 @@ below. They supply no all-size Plan 9 guarantee under Q69.
 
 Current checked credit for the transport link is `Transport` and
 `TransportSteps` on the two `FlightEntryTransportLive` profiles in
-[R-110](../docs/support/rulings.md#r-110). [R-109](../docs/support/rulings.md#r-109)
+[R-110](0090-flight.explainer.md#r-110). [R-109](0090-flight.explainer.md#r-109)
 records finite step checks for the surplus laws. The associated
 producer/refinement configurations cover their own fixed profiles.
 The every-size live refinement, the general layout instantiation and
@@ -139,7 +139,7 @@ A failed proof shows only that the proof uses the edited text.
 Prose-only.
 
 The Q60 reduction test of the
-[all-orders support note](../docs/support/flight-wire-all-orders.md)
+[all-orders support note](0090-flight.explainer.md#wire-schedule-obligations)
 needs each violating step to map to a checked violating step. No such
 map was found for this obligation, for these reasons:
 
@@ -651,7 +651,7 @@ and that the rest holds `NSub + 2 .. reg`.
   `sub` to `wire`. `Read` is `DRead`. `Begin` keeps the empty `sub`.
   Each other step keeps `wire`, `rd`, `dec` and `sub`.
 - The historical `LiveBinding` theorem related `Spec` to `TOK` and
-  `TStep`. [R-110](../docs/support/rulings.md#r-110) records the current
+  `TStep`. [R-110](0090-flight.explainer.md#r-110) records the current
   `Transport` and `TransportSteps` checks at the two finite live profiles.
 - `SubmittedIndex`: under `BInv`, each `n` with `TOK(sub, n)` is
   `NSub`. The historical statement identified the B8 submitted index with the live count.
@@ -952,7 +952,7 @@ and B9 for the distinct B12 claims.
 
 ## Rulings
 
-No ruling is added or changed. No Q60 cutoff and no Q62 qualified pass.
+No ruling is added or changed. No [Q60](0003-sources-and-rulings.explainer.md#q60) cutoff and no Q62 qualified pass.
 
 ## Verification and completion
 

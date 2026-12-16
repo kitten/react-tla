@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Draft
-**Systems:** Q69, R-094, pinned webpack Node main Flight
+**Systems:** [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence), R-094, pinned webpack Node main Flight
 
 ## Intent and status
 
@@ -130,7 +130,7 @@ without comparing error payloads or React host results.
 
 ## Rulings
 
-The [coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 row remains open. This finite checker covers role, admission, EOF
 disposition and conditional service for one target. LLP 0273 contributes
 its retained Promise observation and LLP 0248 contributes its fixed

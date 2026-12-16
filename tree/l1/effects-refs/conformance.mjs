@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { check } from '../../../scripts/model-check.mjs';
-import { release } from '../../../harness/load-react.mjs';
-import { run } from '../../../kit/run.mjs';
+import { check } from '../../../scripts/model/model-check.mjs';
+import { release } from '../../../harness/adapter/load-react.mjs';
+import { run } from '../../../kit/replay/run.mjs';
 import { fixtures } from './drive.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');

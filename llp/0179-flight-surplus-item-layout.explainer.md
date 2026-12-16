@@ -11,7 +11,7 @@ defines the shared recurrence. B2 records a historical TLAPS run on
 that recurrence. It carries no every-size Plan 9 credit under Q69.
 B3 explains the proposed instance step.
 
-[R-109](../docs/support/rulings.md#r-109) records the fixed
+[R-109](0090-flight.explainer.md#r-109) records the fixed
 `FlightPublicationBlocks` checks, including `BlocksInOrder`, and
 the fixed return-demand refinements. The every-size layout instance,
 the remaining live-to-abstract mapping, and the pinned-source
@@ -211,7 +211,7 @@ producers.
 
 ## Rulings
 
-No ruling is added or changed. Q60 governs B5. No Q60 cutoff and no Q62
+No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B5. No Q60 cutoff and no Q62
 qualified pass.
 
 ## Verification and completion

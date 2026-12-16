@@ -1,4 +1,4 @@
-import { run } from '../../../kit/run.mjs';
+import { run } from '../../../kit/replay/run.mjs';
 import { owedPassiveFixture } from './drive.mjs';
 import { checkCommitScript, checkCommitTrace, commitPhases } from './host-trace.mjs';
 

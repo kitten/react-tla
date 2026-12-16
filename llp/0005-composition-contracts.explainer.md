@@ -111,7 +111,7 @@ value, and limits credit to the tested words and configurations.
 
 ## Sources
 
-[Decisions](../docs/decisions.md) Q7–Q10 state the composition checks.
+[Decisions](0003-sources-and-rulings.explainer.md#q7) Q7–Q10 state the composition checks.
 Q28 records the queue and lanes boundary.
 `Source packages/react-reconciler/src/ReactFiberConcurrentUpdates.js:189@f732f2ad70f3`
 is an example writer of shared fiber and ancestor lane fields.
@@ -206,6 +206,6 @@ pnpm check --only QueueClassRefinement --only LaneSelection --only LaneSelection
   expiration retention. Equal-expiration tie order, delayed
   admission and the root-side flush window need separate evidence.
 
-[R-127](../docs/support/rulings.md#r-127) credits the exact passing profiles.
+[R-127](0004-conformance-and-verification.explainer.md#r-127) credits the exact passing profiles.
 When importing a contract at new bounds, check the composed model at those
 bounds and record the caller premises used by the safety properties.

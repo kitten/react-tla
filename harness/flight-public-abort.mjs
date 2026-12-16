@@ -1,12 +1,12 @@
 // @ref LLP 0108#b5
 import assert from 'node:assert/strict';
-import { holdProducerEnd } from './flight-wire-producer.mjs';
+import { holdProducerEnd } from './flight/flight-wire-producer.mjs';
 import {
   assertFlightStamps,
   flightNodePairHashes,
   harnessFlightRequire,
   loadHarnessPair,
-} from '../scripts/flight-node-artifacts.mjs';
+} from '../scripts/flight/shared/node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;

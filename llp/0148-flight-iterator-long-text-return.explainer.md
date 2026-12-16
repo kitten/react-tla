@@ -556,7 +556,7 @@ the historical model and production commands.
 `BoundedCompletion` checks joint transport and owed-site completion.
 The two exclusion properties support the mixed and delayed-attachment
 reachability controls. The
-[bounded check and pinned replay](../docs/support/flight-text-yield-return-bound.md)
+[bounded check and pinned replay](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148)
 give the exact inputs, service premises and limits of this evidence.
 
 ### B13: Bounded byte slicing for this return profile
@@ -640,7 +640,7 @@ B12 and B13, for the bounded controller and slicing checks. The every-size exten
 
 ## Rulings
 
-Q64 and Q65 each remain one exact
+[Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) each remain one exact
 counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
@@ -656,3 +656,7 @@ and no Q66 claim.
    scope. Run the LLP reference and pairing checks listed in LLP 0142.
    B12 adds the bounded production wire and controller replay.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+See [Q69 finite ruling for LLPs 0145, 0147 and 0148](0145-flight-iterator-scalar-return.explainer.md#q69-finite-ruling-for-llps-0145-0147-and-0148) and [Q69 finite ruling for terminal callbacks after two direct text yields](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).

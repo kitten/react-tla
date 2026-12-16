@@ -8,7 +8,7 @@
 ## Intent and status
 
 Propose bounded Q69 eligibility for the successful joint main-only
-production row of the [coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
+production row of the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 The bound crosses registered homes, scalar placements and iterator
 roles in complete responses. It builds on
 [Joint Root 9](0238-flight-joint-root-bound.explainer.md) and tests the
@@ -166,7 +166,7 @@ gives the exact predecessor with one result and one `x` handle.
 gives the reservation and rank arguments and their family premises.
 [LLP 0157 B8](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b8-the-ledger-flag-bridge-extends-to-mx)
 covers the mixed repeatable source bridge.
-The [closed-outline admission audit](../docs/support/flight-collection-row-boundary.md)
+The [closed-outline admission audit](0096-flight-wire-collections.explainer.md#collection-row-boundary)
 identifies when successful publication fails to create an actual
 retained registration. Here the exact backward paths through
 `$0:set` and the first result's `:set` field establish the two
@@ -254,7 +254,7 @@ evidence for that proof at these inputs.
 
 ## Rulings
 
-**Proposed Q69 row ruling.** Grant bounded positive producer and
+**Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) row ruling.** Grant bounded positive producer and
 observed-role eligibility for the successful joint main-only
 production row at exactly the B1–B3 family. Keep the original
 matrix row open beyond that bound. Preserve Joint Root 9's

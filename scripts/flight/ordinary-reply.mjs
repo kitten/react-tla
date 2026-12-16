@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import {
   assertFlightHead, assertPinnedFlightManifest, assertProductionDigest, flightFileHash, sha256,
-} from '../flight-node-artifacts.mjs';
+} from './shared/node-artifacts.mjs';
 
 const [artifactCheckout] = process.argv.slice(2);
 assert(artifactCheckout, 'usage: pnpm flight ordinary-reply -- <artifact checkout>');
@@ -14,7 +14,7 @@ const source = join(checkout, '.react/source');
 const bundles = realpathSync(join(source, 'build/node_modules'));
 const read = path => readFileSync(new URL(path, import.meta.url));
 const pin = read('../../react.sha').toString().trim();
-const manifest = JSON.parse(read('../../docs/support/flight-date-roundtrip/pin.json'));
+const manifest = JSON.parse(read('../../conformance/flight-date-roundtrip/pin.json'));
 
 assert.equal(process.env.NODE_ENV, 'production');
 assert(process.execArgv.includes('--conditions=react-server'));

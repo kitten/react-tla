@@ -128,7 +128,7 @@ initialization and the native adoption semantics of LLP 0141 B7.
   grant, terminal ownership, observation and service structure.
 - LLP 0277 B1–B3 gives the archived accepting offsets and framing quotient.
   LLP 0278 B1–B3 gives the shared cell and passive service laws.
-- [Q63, Q64 and Q65](../docs/decisions.md) govern observation membership
+- [Q63](0003-sources-and-rulings.explainer.md#q63), [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) govern observation membership
   and the archived outcomes.
 
 ## Invariants

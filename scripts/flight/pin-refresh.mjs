@@ -4,7 +4,7 @@ import {finished} from 'node:stream/promises';
 import {setImmediate} from 'node:timers/promises';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
-import {loadPinnedFlight, rows} from '../flight-production-replay.mjs';
+import {loadPinnedFlight, rows} from './shared/production-replay.mjs';
 
 const [source, artifacts = '.react'] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));

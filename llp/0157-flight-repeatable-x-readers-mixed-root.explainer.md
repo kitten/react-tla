@@ -2776,7 +2776,7 @@ programs in repeatable main, and retained and late programs in alt.
 It observes the selected JavaScript chunk and initialized result,
 including the surplus wrapper's own `value` membership. This replay
 corroborates the dispatch-boundary projection for those timings.
-The [Q69 bound and runbook](../docs/support/flight-mixed-iterators-bound.md)
+The [Q69 bound and runbook](0156-flight-multiple-iterator-fields.explainer.md#mixed-iterator-measurements)
 records the schedules and exclusions.
 
 [LLP 0156 B41](0156-flight-multiple-iterator-fields.explainer.md#b41-initialize-the-owed-results-in-four-fixed-mixed-root-programs)
@@ -2812,7 +2812,7 @@ readers. This direct callback program registers only at the first yield.
 Post-close calls past the frozen buffer have independent chunks and
 results. The alternate exercises both surplus routes without a
 cross-reader surplus pair. The
-[callback evidence](../docs/support/flight-mixed-callback-evidence.md)
+[callback evidence](0156-flight-multiple-iterator-fields.explainer.md#mixed-callback-measurements)
 separates logical keys from observed JS chunk and result identity.
 
 ### B25: Landmark slicing of the captured main word
@@ -2947,7 +2947,7 @@ R-105 leaves wider reader and writer correspondence open.
 
 ## Rulings
 
-[R-105](../docs/support/rulings.md#r-105) records exact successful relay
+[R-105](0090-flight.explainer.md#r-105) records exact successful relay
 intersections under row 68. B9 supplies the separate abstract reader
 regressions, and B23 cites the dispatch-boundary ruling for its exact
 terminal and surplus fixtures. The general mixed-root and reader-count
@@ -2957,7 +2957,7 @@ Q64 and Q65 keep their counted FAILs
 and allowances. Q62 remains open with no qualified pass. No Q66: B5
 applies the existing statement of LLP 0126 B1 on wrappers and states
 the exact dependency. B13–B22 make no ruling. The
-[decision index](../docs/decisions.md) names the next question and the
+[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -3004,7 +3004,7 @@ pnpm flight mixed-iterator-slices-source --mode production -- "$artifacts" "$rep
 pnpm flight mixed-callbacks-source --mode production -- "$artifacts" "$reports/callbacks"
 pnpm flight mixed-callbacks-source --mode production -- "$artifacts" "$reports/pair" --pair
 pnpm flight mixed-site-pairs-source --mode production -- "$artifacts" "$checker"
-NODE_ENV=production pnpm exec node docs/support/flight-demand-render/serviced-list.mjs \
+NODE_ENV=production pnpm exec node conformance/flight-demand-render/serviced-list.mjs \
   "$PWD" "$reports/serviced-alternate" alternate-callbacks
 ```
 
@@ -3098,3 +3098,7 @@ still require the simulation and service proofs.
 B13–B22 remain source-only proposals. The pinned native replays in
 B23–B29 concern their fixed production programs. This LLP adds no gate
 row or grade.
+
+<!-- Ruling records -->
+
+See [Q69 finite ruling for mixed-root owed initialization](0156-flight-multiple-iterator-fields.explainer.md#q69-finite-ruling-for-mixed-root-owed-initialization).

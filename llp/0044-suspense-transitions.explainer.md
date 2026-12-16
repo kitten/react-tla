@@ -158,7 +158,7 @@ Replay uses empty value and identity alphabets and a zero commit budget.
 The runner supplies explicit actions and accepts when the full projected
 word reaches the deliberately false `NeverAccepted` condition. That
 witness concerns the selected host frames and quiet checkpoints in B6.
-[R-129](../docs/support/rulings.md#r-129)
+[R-129](0004-conformance-and-verification.explainer.md#r-129)
 
 ## Rulings
 

@@ -164,9 +164,9 @@ directly, with no attempt state constraint.
 
 ## Rulings
 
-[R-072](../docs/support/rulings.md#r-072) sets the publication boundary for
-atomicity. [R-073](../docs/support/rulings.md#r-073) distinguishes deletion
-from live traversal. [R-003](../docs/support/rulings.md#r-003) still qualifies
+[R-072](0040-render-commit-cycle.explainer.md#r-072) sets the publication boundary for
+atomicity. [R-073](0040-render-commit-cycle.explainer.md#r-073) distinguishes deletion
+from live traversal. [R-003](0010-update-queue.explainer.md#r-003) still qualifies
 discard. No conformance exception is needed here.
 
 ## Verification and completion
@@ -191,3 +191,41 @@ discard. No conformance exception is needed here.
    settlement, partial publication, effect order, early paint and
    premature public log reset.
 5. Imports resolve to the checked L0 public contract files.
+
+<!-- Ruling records -->
+
+## R-072
+
+Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-ATOMIC originally ruled out
+any partial host observation. In `render-commit/live-update`, a mounted
+two-node chain goes from `[0,0]` to `[1,1]`. The child's old layout
+cleanup reads `[0,1]` in mutation mode. In persistence it reads
+`[0,0]`. At host reset and both layout setups the tree is `[1,1]`.
+These observations agree in dev and prod on
+`f732f2ad70f3334c7631b4cf7da413b0471521ea` and React 19.3.1. A single
+node cannot expose this mixed snapshot. `equal-dependencies` is the
+control with no cleanup callbacks. The separate writes and cleanup
+during mutation are intentional, not an externally published intermediate
+commit. `Source packages/react-reconciler/src/ReactFiberCommitWork.js:2049@f732f2ad70f3`.
+LLP 0040 B3 and `AtomicAtPublication` check the publication boundary.
+`publish only a prefix of the claimed tree` tests that boundary.
+
+Documentation gap. Atomic publication does not isolate layout cleanup during mutation from intermediate host writes.
+
+## R-073
+
+Plan 4 review, 2026-12-03 (Q4). INTENDED. INV-EFFECTS said child before
+parent throughout a phase. In `render-commit/delete-subtree`, remove a
+mounted parent and one child in the same commit. The layout cleanup order
+is parent, child inside mutation and passive cleanup is also parent,
+child. This is the same on the pin and React 19.3.1, each in both modes
+and hosts. The two-node live-update control cleans child, parent. The
+mixed deletion/update control cleans the deleted child before the
+retained parent. Both layout
+(`Source packages/react-reconciler/src/ReactFiberCommitWork.js:1661@f732f2ad70f3`)
+and passive deletion
+(`Source packages/react-reconciler/src/ReactFiberCommitWork.js:5161@f732f2ad70f3`)
+are explicitly pre-order. LLP 0040 B4 and `EffectsOrdered` distinguish
+the deleted subtree from the retained traversal.
+
+Documentation gap. The child-first live effect order does not apply inside a deleted subtree.

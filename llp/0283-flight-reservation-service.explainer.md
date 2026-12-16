@@ -72,7 +72,7 @@ reuse and copy observations.
 
 - [LLP 0093 B13](0093-flight-wire.explainer.md#b13-a-nested-strong-reservation-can-forward-after-suspension) supplies the historical
   reservation, winner and forwarding premises.
-- [Flight wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+- [Flight wire coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
   records row 59.
 
 ## Invariants

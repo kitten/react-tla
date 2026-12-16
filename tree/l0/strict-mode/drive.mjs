@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 export const fixtures = [
   ['strict-both', true, true, true],
   ['strict-layout', true, true, false],

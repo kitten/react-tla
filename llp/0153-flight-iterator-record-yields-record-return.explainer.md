@@ -730,7 +730,7 @@ B12, which make them, to this certificate.
 The listener rules are those of the production client only. The checks
 of this section are finite. B12 explains the certificate invariants,
 B13 explains `QSRefines`, and B14 explains the completion conditions.
-[R-109](../docs/support/rulings.md#r-109) records the configured checks.
+[R-109](0090-flight.explainer.md#r-109) records the configured checks.
 The extension to every admitted profile remains open.
 
 ### B12: Induction for the split certificate
@@ -749,7 +749,7 @@ B4 and B11 explain the source correspondence. The fixed certificate
 profiles check the split invariants and `SListenerLaw`, and the fixed
 one-step profiles check `SInd` and `SIndListenerLaw` over their finite
 domains, including unreachable states, under
-[R-109](../docs/support/rulings.md#r-109).
+[R-109](0090-flight.explainer.md#r-109).
 
 **The invariant.** `SInd` is the conjunction of the type of the client
 state, six auxiliary invariants and the five split invariants. Here
@@ -906,9 +906,9 @@ TLA tree/l4/flight-wire/FlightRecordReturnSplitRelation.tla#SRel
 
 **Open every-size claim.** The case analysis explains the proposed
 `QSRefines` mapping and the transport of the five `QSM` invariants and
-`ListenerStep` through `QS`. [R-108](../docs/support/rulings.md#r-108)
+`ListenerStep` through `QS`. [R-108](0090-flight.explainer.md#r-108)
 records the configured split-demand checks, and
-[R-109](../docs/support/rulings.md#r-109) records the fixed `SRel` check.
+[R-109](0090-flight.explainer.md#r-109) records the fixed `SRel` check.
 
 The following case analysis explains the candidate extension. The general claim remains open. It uses only the
 definitions and the `ASSUME` clauses. It uses no checked property of
@@ -1449,7 +1449,7 @@ wire slicing or composition coverage.
 
 Q64 and Q65 each remain one exact counted FAIL. The Q62 coverage requirement is
 still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
-[decision index](../docs/decisions.md) records the applicable decisions.
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
 
@@ -1474,3 +1474,7 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
    uses archive `b6d3ed7e37d7ec1c6e52be8ac3058befa3b3c0d4`,
    whose runbook records the commands for React `f732f2ad70f3`.
 3. **Gate grading.** Unchanged.
+
+<!-- Ruling records -->
+
+See [Q69 ruling for LLPs 0152–0154](0152-flight-iterator-record-yields-scalar-return.explainer.md#q69-ruling-for-llps-01520154) and [Q69 finite ruling for callbacks on successful record-yield returns](0154-flight-iterator-record-yields-long-text-return.explainer.md#q69-finite-ruling-for-callbacks-on-successful-record-yield-returns).

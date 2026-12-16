@@ -65,16 +65,16 @@ surplus calls and late reads into retained slots.
 
 ## Sources
 
-- [Q63, Q64 and Q65](../docs/decisions.md) retain the full observations
+- [Q63](0003-sources-and-rulings.explainer.md#q63), [Q64](0003-sources-and-rulings.explainer.md#q64) and [Q65](0003-sources-and-rulings.explainer.md#q65) retain the full observations
   and the two counted FAILs. The archived evidence is indexed in the
-  [wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md#q63-rejecting-repeatable-iterable).
+  [wire coverage matrix](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable).
 - LLP 0100 B1 gives the complete-row dispatch rule. LLP 0138 B1–B6
   gives the Q65 word orders. LLP 0130 B6–B8 supplies the shared Q64
   word. LLP 0272 B3 explains why all rows of the Q65 words dispatch
   and records the separate final-empty residual control. The offsets
   describe the original source-derived evidence.
-  [Q64 evidence](../docs/support/react-bug-q64-draft.md#evidence),
-  [Q65 evidence](../docs/support/react-bug-q65-draft.md#evidence).
+  [Q64 evidence](../conformance/react-bug-q64-draft.md#evidence),
+  [Q65 evidence](../conformance/react-bug-q65-draft.md#evidence).
 
 ## Invariants
 

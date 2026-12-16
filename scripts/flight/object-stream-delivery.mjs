@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadPinnedFlight, loadProductionFlight, until } from '../flight-production-replay.mjs';
-import { pressureSink, scan } from '../flight-object-stream-rows.mjs';
+import { loadPinnedFlight, loadProductionFlight, until } from './shared/production-replay.mjs';
+import { pressureSink, scan } from './object-streams/fixtures/object-stream-rows.mjs';
 
 const [artifacts, mode] = process.argv.slice(2);
 const requireTiming = mode === '--development-timing';

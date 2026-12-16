@@ -6334,7 +6334,7 @@ the abstraction from pin jobs, pending tasks and receipt to the row
 model. The public Node API replays sample that link with actual pinned
 production bytes and native Blob payloads. They do not establish its
 refinement for all byte partitions, host or application schedules.
-See [the checked profiles and replay record](../docs/support/flight-root-blob-owed-bound.md).
+See [the checked profiles and replay record](0159-flight-blob-root-fields.explainer.md#llp-0159-root-blob-iterator-bound).
 
 ### B38: Deliver callbacks at the second yield of the bounded root
 
@@ -6389,7 +6389,7 @@ registrations or re-entry are varied.
 The check begins at logical-row receipt and reuses the B37 writer
 ordering and the LLP 0126 B13 callback driver. Public pinned replay
 checks actual result and Blob identity and contents before any trace
-projection. See [the bounded check and replay evidence](../docs/support/flight-root-blob-callback-evidence.md).
+projection. See [the bounded check and replay evidence](0159-flight-blob-root-fields.explainer.md#root-blob-callback-measurements).
 
 ### B39: Check the word, publication blocks and byte slices for B37
 
@@ -6439,7 +6439,7 @@ dispatches a positive length row at exhaustion, not at its comma
 A binary row may install an input view or a copy depending on the cut
 (`Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`).
 The check observes installed definitions and Blob bytes, not that
-representation. See the [finite profiles and replay evidence](../docs/support/flight-root-blob-slices.md).
+representation. See the [finite profiles and replay evidence](0159-flight-blob-root-fields.explainer.md#root-blob-slices).
 Only this word/blocks/slicing cell is added. No Q60 cutoff, Q61,
 composition, callback timing or new gate claim follows.
 
@@ -6845,7 +6845,7 @@ and the Promise handle identity of LLP 0107 B1. It adds no ruling and
 no observation.
 B15,
 B16 and B18 add no observation. The
-[decision index](../docs/decisions.md) names the next question and the
+[decision index](0003-sources-and-rulings.explainer.md#decisions) names the next question and the
 counted failures.
 
 ## Verification and completion
@@ -6882,7 +6882,7 @@ disable deadlock reporting. B37 and B38 check progress only in their
 fair specifications and B39 checks prefix safety. An exclusion
 counterexample reaches its specified guard. A fault counterexample
 shows that the chosen property detects the seeded change.
-[R-128](../docs/support/rulings.md#r-128) credits the configured
+[R-128](0004-conformance-and-verification.explainer.md#r-128) credits the configured
 properties in their passing profiles.
 
 | Production replay | Samples and controls |
@@ -6971,3 +6971,208 @@ Everystate from `tree/l4/flight-wire`, with internal timeouts of up to
   individual runs of that correspondence. Authored round
   trip, wider schedule equivalence, Q60 and Q62 remain open. Gate
   grading follows the existing rulings.
+
+<!-- Ruling records -->
+
+## LLP 0159 root Blob iterator bound
+
+[LLP 0159 B37](0159-flight-blob-root-fields.explainer.md#b37-check-the-root-blob-grant-with-a-finite-successful-iterator-program)
+checks a successful `MX1` iterator with one direct Blob and one exact
+native Promise-of-Blob root field, on the pinned webpack Node main
+production path, ledgers on without authored ledger use. The base is
+`5baac2a` and the React pin is `f732f2ad70f3`.
+
+### Q69 finite ruling
+
+| Iterator cell | Checked slice |
+| --- | --- |
+| Calls through terminal | One reader, one or two ordinary inline-record items, absent return payload, eager root subscription, arbitrary non-reentrant call and attachment cuts at logical-row and controller boundaries. No iterator demand until the direct Blob grants root. C may arrive before that grant. |
+| Surplus calls | Two more ordinals per reader in the same profiles. Includes reserve before C, late attachment to a loop-filled cell, and post-loop fast allocation. The mixed witness requires listener initialization of a reserved extra and a distinct fast result in the same completed run. |
+| Completion | Joint writable close, full FIFO receipt and clean EOF, root and Promise result readiness, finished close loop, and initialized results for every owed call. Weak fairness for positive and done reads, task fulfillment and retries, iterator production, flush and receipt, and the listed controller/program obligations. |
+
+These are three bounded candidates in LLP 0159 only. The other three
+cells are not eligible. The model starts at a logical-row alphabet, and
+does not check byte partitions, pressure, callback delivery or order,
+composition equality or Q61. It is not a Q60 cutoff. No producer row,
+other iterator family, rejecting or abnormal path, multi-reader
+controller, other return writer, nested placement, lazy-root demand,
+or development profile is covered.
+
+### Model and source correspondence
+
+The model queues the X and root rows in the first job and the Promise
+holder row in its retry. One job queues each Blob block in order after
+its holder. A queued row must flush before it can be received, and
+EOF cannot overtake receipt or initialize a result. The direct model row
+grants the root to the otherwise unchanged LLP 0155 controller.
+The result Blob model instead contributes to the separate Promise-result
+readiness test. This abstracts the relevant B2–B9 jobs, guards, debt
+and grants. Independent sender/receiver steps can interleave. Byte
+encoding, exact ID allocation and concrete accepting-writable batches
+are not model dimensions.
+
+Using the public Node APIs, the replay supplies actual production flush
+bytes with gated native Promise fulfillment, generator outcomes and
+Blob host reads. It checks the fixed source IDs and references, positive
+window contents, and equal type and bytes at the two distinct Blob
+destinations. It samples three producer orders per profile, both whole
+rows and one-byte fragments, and a mixed/earliest-available demand
+program and a post-EOF program. The early-grant trace control must be
+rejected. The conform traces project the replay into legal abstract
+steps. Specifically, they reconstruct reads, retries, row flushes and
+close-loop microsteps at the model boundary. They do not instrument
+those microsteps in React or carry the model's exhaustive quantifier to
+the pin. The runtime oracle checks observed root/result readiness and
+the actual payload and done bit at each sampled ordinal.
+
+### Reproduction
+
+Use the existing lock-matched dependencies and stamp-matched React
+artifacts. No install, rebuild, or fetch is needed.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobOwed --only FlightRootBlobOwed.alt --timings
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-source --mode production -- <local-.react>
+```
+
+For action coverage run the lock-matched native everystate 0.4.7 in
+`tree/l4/flight-wire` with `-workers 4 -coverage 1 -config <config> FlightRootBlobOwed.tla`.
+Both configurations exhausted the queue, with the same invariants and
+fairness property and no symmetry or state constraints.
+
+| Config | Items / windows per Blob | Generated / distinct |
+| --- | --- | --- |
+| `FlightRootBlobOwed.cfg` | 1 / 2 | 496,639 / 197,351 |
+| `FlightRootBlobOwed.alt.cfg` | 2 / 1 | 4,905,201 / 2,096,412 |
+
+Selected action coverage (distinct / generated) verifies that the
+gates and both parts of the close path were exercised.
+
+| Action | 1 / 2 profile | 2 / 1 profile |
+| --- | ---: | ---: |
+| ReadBlob | 168 / 41,544 | 176 / 307,264 |
+| RetryBlob | 66 / 13,848 | 108 / 153,632 |
+| Receive | 20,679 / 86,647 | 100,825 / 680,873 |
+| ReceiveEOF | 960 / 12,520 | 9,180 / 234,540 |
+| Demand | 36,306 / 51,628 | 348,054 / 483,336 |
+| Attach | 122,694 / 147,390 | 1,523,144 / 1,784,884 |
+| Loop | 7,370 / 7,700 | 55,754 / 59,780 |
+| EndWake | 7,073 / 8,525 | 56,029 / 73,411 |
+
+Nine controls were caught. These are early root grant and early writable
+close by `HolderSafety`, a dropped C by `TerminalSafety`, a repeated
+terminal row in the surplus loop by `SurplusSafety`, removed EOF and
+last-attachment service by `OwedCompletion`, and three forbidden
+witnesses by `ExcludeWitness`. The latter reach mixed surplus routes,
+C before root grant, and terminal settlement before Promise-result
+readiness. The pin had 24 public replays, 12 conforming traces and
+one rejected trace control.
+
+The earlier Date–Blob B8 evidence is unchanged. Its two delivery
+configs and six controls passed a focused rerun. Its replay still
+passes 858 schedules and 45 conforming traces with two rejected
+controls after extracting the shared bundle loader and row scanner.
+
+## Root Blob slices
+
+[LLP 0159 B39](0159-flight-blob-root-fields.explainer.md#b39-check-the-word-publication-blocks-and-byte-slices-for-b37)
+closes one bounded word/blocks/slicing cell to the two previously ruled B37
+profiles. The task base is `a2369cc`, and the production webpack Node
+pin is `f732f2ad70f3`. One `X` iterator yields one or two inline
+`{"n":i}` records and a payload-free C. An eagerly subscribed root
+holds one direct Blob and a separate exact native Promise of another
+Blob. Each Blob has four bytes and a short inline type. The one-item
+profile uses two fresh two-byte windows per Blob, and the two-item
+profile uses one fresh four-byte window per Blob. All reads succeed,
+then end, and neither the producer windows nor the consumer slices are
+mutated. The B37 terminal, surplus and completion results are unchanged.
+
+Only the direct Blob owner row grants root. The Promise owner row
+makes its result ready even if the program does not yet have the root
+from which to subscribe. The model does not drive the iterator
+controller or check service, callbacks, or Promise attachment order.
+
+| Config | Items / windows per Blob | Generated / distinct |
+| --- | --- | --- |
+| Primary | 1 / 2 | 168,415 / 80,285 |
+| Alternate | 2 / 1 | 324,286 / 153,325 |
+
+The pinned client consumes fresh copies of contiguous slices via the
+public Node API. For each word the replay checks every landmark edge
+in a complete prefix–edge–suffix replay and one all-landmarks path.
+The existing probes check exact newline-row dispatch and binary
+definition installation at each cut, including no dispatch inside a
+binary length or payload. Public observations check root readiness,
+Promise result readiness once the root is available, distinct native
+Blobs with the authored type and ordered bytes, and EOF separately.
+The source parser retains framing registers and buffers across
+calls. Within a positive length row, a cut changes only the grouping
+of the buffered bytes and the remaining count. For a newline row the
+row dispatches only on the newline. This is why a model with saved
+framing state can check partitions while source replay samples paths,
+including coalesced rows and every edge, without claiming to execute
+every sequence of cuts against React. Native conformance traces for
+the all-landmarks and whole-word paths project queue publication,
+FIFO availability and parser cuts. They do not measure live flush
+batches or expose internal client transitions.
+
+| Items / windows | Words | Bytes per word | Landmarks per word | Edge replays per word |
+| --- | ---: | ---: | ---: | ---: |
+| 1 / 2 | 3 | 164 | 67 | 2,211 |
+| 2 / 1 | 3 | 154 | 63 | 1,953 |
+
+That is 12,492 edge replays, six all-landmarks replays and twelve
+conforming trace projections. This does not certify other authors,
+empty, failed or canceled reads, alias-sensitive or mutated storage,
+other endpoints, live host pressure, development, LLP 0158 outcome
+Blobs, attachments/callbacks, composition, or Q61. No Q60 cutoff or
+gate ruling follows.
+
+### Reproduction
+
+With the lock-matched dependencies and stamp-matched artifacts:
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobSlices --only FlightRootBlobSlices.alt --timings
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-slices-source --mode production -- <local-.react>
+pnpm --config.verify-deps-before-run=false --offline check llp-refs
+pnpm --config.verify-deps-before-run=false --offline check pairing
+```
+
+## Root Blob callback measurements
+
+This Q69 ruling closes one bounded LLP 0159 attachment/callback cell.
+[LLP 0159 B38](0159-flight-blob-root-fields.explainer.md#b38-deliver-callbacks-at-the-second-yield-of-the-bounded-root)
+uses the two-item, one-window B37 fixture at local base `7ad0398` and
+React pin `f732f2ad70f3`. The production webpack Node root holds the
+same one-reader X fixture, one direct Blob and one exact native
+Promise-of-Blob, with ledgers on and no authored ledger use. The
+iterator yields `{n: 0}` then `{n: 1}`, with absent terminal payload.
+The callback program selects only ordinal two.
+
+### Verification
+
+Use lock-matched offline dependencies and the existing stamp-matched
+React artifacts.
+
+```sh
+pnpm --config.verify-deps-before-run=false --offline check --only FlightRootBlobCallbacks --only FlightRootBlobCallbacks.alt
+pnpm --config.verify-deps-before-run=false --offline flight iterator-callbacks -- --root-blob <new-report-dir>
+pnpm --config.verify-deps-before-run=false --offline flight root-blob-callbacks-source --mode production -- <local-.react>
+```
+
+Native everystate 0.4.7 exhausted safety and liveness, each at 1,252
+generated and 570 distinct states with zero left on the queue and no
+symmetry or state constraints. Native action coverage included receipt,
+demand, both registration routes and native jobs. The 14 controls check early root
+grant, waking on the first item, lost and reversed registrations,
+wrong arguments, deferred nested delivery, premature and unserved
+native reaction, and six forbidden-witness variants. Six pinned
+public traces conformed, including pending, split, recipe, blocked
+root and post-EOF attachment routes. Trace conformance rejected
+grant at a definition and reordered nested delivery.
+
+This is not a ruling or a Q60 cutoff. Byte slicing, composition and
+Q61 remain open for the B37 slice. Callbacks at other ordinals,
+the other B37 author, other programs, aliases, failures, and other
+root shapes are outside this candidate.

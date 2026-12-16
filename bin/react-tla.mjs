@@ -24,7 +24,7 @@ async function main() {
 
   const [command, ...rest] = args;
   if (command === 'conformance') {
-    const { runReport } = await import('../kit/report.mjs');
+    const { runReport } = await import('../kit/reporting/report.mjs');
     const { reports, checks, unexpected, unused, clean, reportPath } = await runReport(rest);
     if (reportPath) {
       console.log(JSON.stringify({
@@ -45,7 +45,7 @@ async function main() {
   }
 
   if (command === 'explain') {
-    const { proofLookup } = await import('../scripts/explain.mjs');
+    const { proofLookup } = await import('../scripts/reference/explain.mjs');
     const lines = rest.length === 1 && (await proofLookup())(rest[0]);
     if (lines) console.log(lines.join('\n'));
     else {

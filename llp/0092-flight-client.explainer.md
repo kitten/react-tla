@@ -153,7 +153,7 @@ The leaf makes no eventual delivery or wire-equivalence claim.
 ## Model
 
 `MaxSlots`, `Values`, `Escaped`, and explorer-only `MaxEvents` are
-constants configured under Q48. Neither the public relation nor its
+constants configured under [Q48](0003-sources-and-rulings.explainer.md#q48). Neither the public relation nor its
 alphabet consults `MaxEvents`. The internal parser abstracts one
 in-progress newline row as binary prefix, zero or more continuation
 pieces and final delimiter. `MaxPieces` bounds this exploration
@@ -199,5 +199,149 @@ private chunk stages on the pin. Negative controls exercise missing end,
 premature results and initialization, and mismatched event labels.
 Run the four model profiles above individually with
 `pnpm check --only <profile-name-without-.cfg>`.
-See [round evidence](../docs/support/flight-client-round-2.md) and
-[audit regression evidence](../docs/support/flight-client-round-2-audit-fixes.md).
+See [round evidence](0092-flight-client.explainer.md#conformance) and
+[audit regression evidence](0092-flight-client.explainer.md#corrective-client-runs).
+
+<!-- Ruling records -->
+
+## R-080
+
+Plan 9 round 2, 2026-12-05 (Q4). INTENDED, ruled by the round 2
+implementer. Normal Node Flight end does not discard a complete model
+that has not yet initialized. An absent strong promise reference rejects
+with a connection-closed error, whether subscribed before end or first
+encountered during post-end root parsing. The fixtures
+`string-lazy-child`, `binary-missing-pending-child` and
+`string-missing-late-child` agree on the pin and React 19.3.1 in
+development and production. The missing cases use only a complete
+initial row from a real server render, then end the consumer transport
+before the separately captured child row. The rules for existing and
+later-allocated chunks are in
+`Source packages/react-client/src/ReactFlightClient.js:1539@f732f2ad70f3`
+and `Source packages/react-client/src/ReactFlightClient.js:1966@f732f2ad70f3`.
+No gate allowance or upstream filing.
+
+## Conformance
+
+The base is `8cd9c77ff807743952d07cfcb38dc8a090a337aa`.
+`pnpm flight build` built the webpack Node client and server in
+development and production from
+`f732f2ad70f3334c7631b4cf7da413b0471521ea`. The two instrumented
+React sources were restored. The release runner verifies React,
+React DOM and the webpack binding at 19.3.1, react-reconciler at 0.34.0
+and scheduler at 0.28.0. Each run records hashes of its loaded bundles.
+
+`pnpm flight client` ran the following seven fixtures on all four
+target/mode combinations. In each process the real server produces the
+rows before the Node client receives them. Both use stub manifests.
+Binary fixtures split after the ID, inside the payload and before the final newline, including
+inside a UTF-8 code point. String fixtures pass intact textual rows.
+Development metadata is passed separately and omitted from the projection.
+For client consumption the harness holds `setTimeout` callbacks while
+leaving Node stream and promise turns live. This excludes the pinned
+development profiler's 100ms idle callback, which can independently
+initialize a retained model under load.
+
+| Fixture | Checked observation |
+| --- | --- |
+| `binary-eager-escape` | No prefix settles the root. The complete row resolves the escaped Unicode string |
+| `string-lazy-escape` | End retains the unread root model. The first read unescapes it |
+| `binary-eager-child` | The root publishes a handle before the child settles. The child settles on its own final delimiter |
+| `string-lazy-child` | Both models arrive before any read. Both remain available after end |
+| `string-rejected-child` | Only the child rejects with the server digest |
+| `binary-missing-pending-child` | End rejects an already subscribed child missing from the received prefix |
+| `string-missing-late-child` | A late root read can still expose an absent child, which rejects when read |
+
+All four public words match fixture by fixture. Both pinned runs
+additionally check raw parser dispatch, resolution state and when revival
+occurs. The same fixture checkpoints are replayed against the internal
+model. Each of the four public replays visits 36 distinct states, and each
+of the two internal replays visits 48. Both the repository checker and
+TLC 1.7.4 passed the six replays and rejected the missing-end and
+premature-result controls. The separate `pnpm flight server` run passed
+the six round 1 replays and rejected its truncated control.
+
+The focused run of the repository model and mutant checker passed four
+configurations and caught eight mutations. The alternate configuration
+changes both capacity and the token alphabet. The zero-explorer-budget
+caller can progress through either row order and read before or after
+end. TLC 1.7.4 independently passed the four configurations and caught
+all eight mutations.
+
+| Configuration | Generated | Distinct | Left on queue |
+| --- | ---: | ---: | ---: |
+| Work model and public refinement | 3,325 | 1,087 | 0 |
+| Public contract | 574 | 304 | 0 |
+| Alternate public bounds | 16,083 | 6,776 | 0 |
+| Caller at zero explorer budget | 21 | 13 | 0 |
+
+The full `pnpm check` run passed 122 configurations and caught 405
+mutants. Comparison with the exact round 1 baseline retained all 515
+previous checks and added exactly the 12 focused results above.
+`pnpm test` passed 88 tests. LLP references and pairing checked 425
+references and 378 properties across 42 LLPs. The checker self-test
+passed 20 controls and the existing leaf-mutant suite passed 176 checks.
+
+The read-only `pnpm check gate --source both --mode both --host both`
+completed with 10,504 rows matching the exact round 1 gate row for row
+apart from wall time. It recorded 8,376 passes, eight expected failures
+under R-002, 2,120 skips, zero unexpected failures, zero unused allowances
+and zero snapshot drift.
+
+## Corrective client runs
+
+This follow-up starts at `3f6affbc94777a7f5873440808fc9ace9e2512dc`
+and keeps the [round 2 evidence](0092-flight-client.explainer.md#conformance) intact.
+The caller contract, explorer bounds, React pin and webpack Node
+binding are unchanged.
+
+- The instrumented root lookup provides a read-only view of chunk status.
+  The harness samples the mapped data IDs after metadata and after every
+  modeled step, without creating chunks. A fixture with no child has no
+  second mapped ID. The pinned replay compares these snapshots to
+  `stages` alongside the public observations and still checks progression.
+  The stage-only control claims `fulfilled` immediately after lazy root
+  delivery, leaving the public result `waiting`. Replay rejects it at
+  cursor 1, where the model retains `resolved_model`.
+- Framing safety compares the complete-row table to its snapshot at the
+  binary prefix. In the alternate-slot mutant witness, `Prefix` buffers
+  slot 0, then `StringRow` fills slot 1 with slot 0 still empty and one
+  piece buffered. The same-slot mutant remains a separate control.
+  These check the model's input boundary, not React's behavior on mixed input.
+- The four client TLA module headers now cite the React source files
+  listed in LLP 0092 and the exact pin.
+
+The rebuilt pin passed four public and two private replays, and all
+three replay controls were rejected by both the repository checker and
+TLC 1.7.4. Each public replay reached 36 distinct states and each
+private replay reached 48. Both checkers passed the four client
+configurations and caught all nine client model mutants. The round 1
+server replay regression passed six replays and rejected its truncated
+control.
+
+### Q68 post-completion sweep
+
+The bounded checks and their controls are paired with
+[LLP 0092](0092-flight-client.explainer.md).
+
+| Guarantee | Checked property | Distinguishing controls |
+| --- | --- | --- |
+| Reads yield the decoded value, digest or missing result | `ReadResults` | Missing reads left pending at close, at both configured bounds |
+| Each admissible public offer is enabled, and received rows persist | `OfferAvailability`, `RetainedRows` | Require a root read before accepting rows, drop unread rows at contract end |
+| Binary prefixes leave all complete rows intact and the delimiter resets framing | `FramingSafety` | Leave the completed row buffered, accept a string row for either slot while buffering |
+| Unread models stay raw and initialized models expose their public result | `Lifecycle`, `PublicRefinement` | Initialize without demand, expose the escape marker, drop retained models at work-model end |
+| Each public offer has a corresponding enabled work action subject to framing and explorer budget | `WorkAvailability` | Forbid a read while a row is buffered |
+| The independent two-row caller can progress with a zero explorer budget | `CallerProgress` | Consult the explorer budget in the public offer |
+| Replay checks enabled events, observed results and stages, and end | `Replay` | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
+
+The slot- and row-quantified availability and retention checks cover
+the finite token alphabets without listing separate schedules for each
+payload or arrival order. They add guarantees that forward refinement
+and the caller's existence-of-a-next-action check alone leave open.
+The new replay controls alter only replay records. Both pass if event
+validation is removed. The runtime continues to use the seven
+server-generated fixtures and checks the Node stream's readable end.
+
+Everystate and TLC 1.7.4 passed all four focused model configurations
+and caught all twelve mutants. Both also passed the four public and
+two private replays and rejected all five replay controls.

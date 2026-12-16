@@ -122,7 +122,7 @@ TLA tree/l0/commit-phase/TraceCommitPhase.tla#CommitTraceCompleted
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3849@f732f2ad70f3`
   can hand those passes to a view transition as separate callbacks, and
   `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:3866@f732f2ad70f3`
-  otherwise runs them in one call. Decided Q39: this leaf may observe
+  otherwise runs them in one call. Decided [Q39](0003-sources-and-rulings.explainer.md#q39): this leaf may observe
   that gap, and the animation stays out.
   `Source packages/shared/ReactFeatureFlags.js:103@f732f2ad70f3`
   leaves view transitions enabled.
@@ -243,3 +243,17 @@ though the overall phase order still has layout before passive. A word that runs
 counted separately as stutter only if the script calls for no commit and
 all step observations match. Words with more than two observed commits
 that match the script are outside the named `MaxCommits` bound.
+
+<!-- Ruling records -->
+
+## R-051
+
+Commit phase, 2026-12-02. MODEL-ERROR. Plan 3 ruling.
+Affected rules and checks are LLP 0015 B7, `HostCommit.NeverAccepted`.
+
+Empty input and the single observation `prepare` both passed the host
+trace checker before it required a completion boundary. A planted
+missing passive mount consequently passed fixtures with a passive flush.
+The phase sequence must reach the endpoint required by the stimulus
+and observed host window. A deliberately observed layout endpoint
+remains valid without claiming passive completion. See LLP 0015.

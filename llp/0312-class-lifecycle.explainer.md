@@ -140,7 +140,7 @@ TLA tree/l1/class-lifecycle/ClassLifecycleCaller.tla#CallerObserves
 - DERIVED B4 from LLP 0040 and LLP 0060.
 - TESTED B5, ``Test packages/react-dom/src/__tests__/ReactCompositeComponent-test.js "should warn about `setState` in render"`` and `Test packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js "does not call callbacks that are scheduled by another callback until a later commit"`.
 - DERIVED B7 from the imported actions and fixed caller.
-- The [pinned reading](../docs/support/plan-13-class-components.md) records the implementation and test paths.
+- The [pinned reading](0311-class-update-queue.explainer.md#class-replay-profiles) records the implementation and test paths.
 
 ## Invariants
 
@@ -200,3 +200,26 @@ to preserve required event occurrence and snapshot provenance as well
 as order, and establish the same enabled follow-up steps under the
 caller's schedule. The lifecycle model and queue model do not prove
 that combined behavior.
+
+<!-- Ruling records -->
+
+## R-131
+
+Plan 13, Q69. FINITE CLASS PREPARATION, LIFECYCLE AND FOLLOW-UP.
+The main lifecycle profile admits three attempts and the alternate
+two. The configs fix the command alphabet and cover one class
+lifetime, including mount, update and removal. Everystate exhausted
+276 primary, 66 alternate and 13 zero-budget caller states. Nine
+isolated mutants were rejected. Six lifecycle words replay on each
+of the eight build, mode and host variants. The snapshot control
+changes the observed snapshot and fails replay.
+
+The initial model emitted a host publication event even for a
+vetoed update whose callback ran without a host mutation. The
+pinned report shows just the callback on that step, with the
+updated instance state and previous host value. The model now
+distinguishes logical instance publication from the host event.
+The finite lifecycle check uses one admitted payload per attempt
+and models a single guarded render- or callback-created request.
+StrictMode replay, hidden callback deferral, and lifecycle errors
+are outside these profiles. LLP 0023 retains the error-boundary seam.

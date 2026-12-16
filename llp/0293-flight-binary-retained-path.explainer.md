@@ -116,7 +116,7 @@ Those configurations retain their authored families.
 
 ## Rulings
 
-Proposed finite Q69 credit for this nested record path and the tested
+Proposed finite [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) credit for this nested record path and the tested
 successful Promise schedule. The row-wide residual still requires
 matching every enabled pre-install name or reservation to its writer
 and client owner. Other cross-recipe and nested carriers, constructor
@@ -128,7 +128,7 @@ Row 52 and Q62 remain open.
 ## Verification and completion
 
 The [runner](../scripts/flight/binary-retained-path.mjs) checks
-the lockfile, the [existing artifact manifest](../docs/support/flight-date-roundtrip/pin.json),
+the lockfile, the [existing artifact manifest](../conformance/flight-date-roundtrip/pin.json),
 the two build stamps and the pinned source checkout. The manifest
 requires React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a

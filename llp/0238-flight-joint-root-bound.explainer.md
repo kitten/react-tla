@@ -8,7 +8,7 @@
 ## Intent and status
 
 Check the **Joint Root 9** profile for the joint main-only production
-root row of the [coverage matrix](../docs/support/flight-wire-coverage-matrix.md).
+root row of the [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix).
 This is one authored root with cross-family identity edges, one
 successful native Promise and one returning single-shot iterator. It is
 not a comparison of separate family checks.
@@ -155,7 +155,7 @@ can occur in the interposed-result order.
 
 ## Rulings
 
-Eligible for Q69 bounded positive evidence only at Joint Root 9,
+Eligible for [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounded positive evidence only at Joint Root 9,
 with these three words, FIFO row-prefix schedules and three demand
 programs. No whole-row eligibility or Q60 cutoff follows. In
 particular, there is no coverage here for a symbol definition after

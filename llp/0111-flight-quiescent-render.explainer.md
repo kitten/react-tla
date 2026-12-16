@@ -16,7 +16,7 @@ Discharge the renderer implication in
 for an independently checkable class of renderers. Do not infer that
 arbitrary React components belong to the class or that their decoded
 inputs agree. The only application evidence here is the existing
-[R-088 paired replay](../docs/support/flight-wire-round-3.md#q54-replay).
+[R-088 paired replay](0093-flight-wire.explainer.md#q54-replay).
 
 ## Behaviour
 
@@ -206,7 +206,7 @@ control writes reveal position from a layout effect to retained state
 and reads that state into `output` text. Even though its initial state
 agrees, this input is neither a constant nor a congruent decoded read.
 
-The [sealed Q54 runs](../docs/support/flight-wire-round-3.md#q54-replay)
+The [sealed Q54 runs](0093-flight-wire.explainer.md#q54-replay)
 also record exact `innerHTML` for their two schedules in pin and
 19.3.1 development and production. Both start with the two fallback
 nodes, replace the first settled slot in place, and end with
@@ -230,7 +230,7 @@ arbitrary custom operators, effects, host updates or hydration.
 ## Sources
 
 - [LLP 0093's final-tree argument](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)
-  and [R-088](../docs/support/rulings.md#r-088) give the application and
+  and [R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088) give the application and
   counterexample. The heading to label, fixed keyed boundaries and
   resolved branch slots to spans are the corresponding constructors
   and reads. After both reads resolve there is no dependency on the
@@ -293,7 +293,7 @@ abstract argument, not eligibility of untested React renderers.
 
 Q1–Q64, R-088 and the full decoded obligation are unchanged. Q62 has no
 qualified pass and Q64 remains a counted FAIL. The [decision
-index](../docs/decisions.md) records the counted failures. Still needed are the
+index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures. Still needed are the
 general producer schedule and decoder correspondence and the uncovered
 compositions listed in LLP 0093. No renderer theorem proves framing, writer
 placement or completion, identity and revival across mixed graphs, or
@@ -305,7 +305,7 @@ B5 uses the Q54 archive `SHA256SUMS` digest
 `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`
 and the pinned source. Verify the digest and the entries in
 `SHA256SUMS` under `.react/flight-wire-scope/q54/` as described in
-[the Q54 evidence](../docs/support/flight-wire-round-3.md). Run the
+[the Q54 evidence](0093-flight-wire.explainer.md#wire-replay-results). Run the
 reference and pairing checks on the tracked checkout. The matching
 R-088 projection can be replayed at `de1068dc` with
 `pnpm exec node scripts/check-flight-r088-conformance.mjs "$q54"`,

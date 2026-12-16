@@ -153,7 +153,7 @@ check conditional service.
 ## Boundary contract
 
 For B6–B8, the model starts with the plain root already acquired.
-The [public replay](../docs/support/flight-promise-rejection/replay.mjs)
+The [public replay](../conformance/flight-promise-rejection/replay.mjs)
 adapts the deferred native Promise and plain Error from
 `string-rejected-child` and uses the two independent root fields of the
 server audit. The producer's public root write gates settlement, and
@@ -222,10 +222,10 @@ values with separate definitions.
 
 ## Sources
 
-- [Server audit](../docs/support/flight-server-round-1.md) records
+- [Server audit](0091-flight-server.explainer.md#server-replay-evidence) records
   out-of-order sibling settlement and a retained root with two
   same-request cancellations. Its projection ends at the destination.
-- [Client audit](../docs/support/flight-client-round-2.md) records direct
+- [Client audit](0092-flight-client.explainer.md#conformance) records direct
   child rejection and distinguishes it from missing-slot close.
 - [LLP 0108 B5 and B7–B10](0108-flight-lifecycle.explainer.md) supplies
   the conditional abort adapter and the source argument for the ordinary
@@ -284,7 +284,7 @@ remain paired with LLPs 0091, 0092 and 0108.
 
 ## Rulings
 
-**Bounded Q69 closure for explicit per-slot rejection at B6–B8.**
+**Bounded [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) closure for explicit per-slot rejection at B6–B8.**
 Accept per-registration agreement for the pinned webpack Node fixture
 with two independent native Promise tasks and the two fixed benign
 Error/digest pairs. The mode-specific projection and distinct owners

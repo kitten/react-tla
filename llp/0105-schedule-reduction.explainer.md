@@ -88,7 +88,7 @@ orders proves that condition.
 
 ## Sources
 
-- [Q62 coverage](../docs/support/flight-wire-all-orders.md) supplies the
+- [Q62 coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
   all-orders quantifier and Q60 preservation test.
 - [LLP 0100](0100-flight-row-completion.explainer.md) supplies fixed-word
   framing and the acyclic writer boundary.
@@ -276,7 +276,7 @@ concrete transfers remain open beyond the recorded finite checks.
 ## Rulings
 
 Q1–Q61 and existing comparisons remain unchanged. Q62 has no qualified pass. The
-[decision index](../docs/decisions.md) records the counted failures. No
+[decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures. No
 round-wide cutoff or expansion of an equivalence is established.
 
 ## Verification and completion
@@ -285,10 +285,10 @@ Run the focused checker from a snapshot of the committed baseline with
 only this unit added:
 
 ```sh
-pnpm exec sh scripts/check-schedule-reduction.sh "$report_dir"
+pnpm exec sh scripts/model/check-schedule-reduction.sh "$report_dir"
 pnpm check llp-refs
 pnpm check pairing
-pnpm exec vitest run scripts/pairing.test.mjs
+pnpm exec vitest run scripts/reference/pairing.test.mjs
 ```
 
 The Q62 baseline SHA256SUMS digest is

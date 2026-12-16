@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { assertProductionDigest } from '../flight-node-artifacts.mjs';
+import { assertProductionDigest } from './shared/node-artifacts.mjs';
 
 const checkout = realpathSync(resolve(process.argv[2] ?? '.'));
 assert.equal(process.env.NODE_ENV, 'production');
@@ -16,7 +16,7 @@ const manifest = load.resolve(name + '/package.json');
 const bundleRoot = realpathSync(join(checkout, 'node_modules/.pnpm')) + '/';
 assert(manifest.startsWith(bundleRoot));
 const artifact = createRequire(manifest);
-const release = JSON.parse(readFileSync(new URL('../../docs/support/flight-date-roundtrip/release.json', import.meta.url)));
+const release = JSON.parse(readFileSync(new URL('../../conformance/flight-date-roundtrip/release.json', import.meta.url)));
 for (const [pkg, version] of Object.entries(release.versions)) {
   const path = artifact.resolve(pkg + '/package.json');
   assert(path.startsWith(bundleRoot), path);

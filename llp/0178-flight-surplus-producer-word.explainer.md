@@ -129,7 +129,7 @@ fact needs the partition of the entries by `EStart` for every earlier
 item, which is an induction over items. The definition IDs count the
 earlier definitions through `Cardinality`, so a renaming of items also
 changes the IDs. The local reduction of the
-[all-orders support note](../docs/support/flight-wire-all-orders.md)
+[all-orders support note](0090-flight.explainer.md#wire-schedule-obligations)
 motivates a candidate transfer for the abstract certified prefix step
 described in B2.
 It is not a cutoff for the live layout.
@@ -290,7 +290,7 @@ has no checker configuration. The archived producer-word registration staged it 
 
 ## Rulings
 
-No ruling is added or changed. Q60 governs B4. No Q60 cutoff and no
+No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) governs B4. No Q60 cutoff and no
 Q62 qualified pass.
 
 ## Verification and completion

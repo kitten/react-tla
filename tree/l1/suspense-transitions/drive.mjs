@@ -1,4 +1,4 @@
-import { flushWithMicrotasks } from '../../../harness/drive.mjs';
+import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 import { setImmediate } from 'node:timers/promises';
 
 export function makeSuspenseTransitionsFixture({ react, scheduler, reconciler }, host, root, emit) {

@@ -7,7 +7,7 @@
 ## Intent and status
 
 Record one finite positive reply check for five independently authored
-data profiles. The evidence starts at react-tla coordinator `ffdb6202`.
+data profiles. The evidence starts at react-tla `ffdb6202`.
 
 ## Behaviour
 
@@ -64,7 +64,7 @@ this delivery schedule.
 - The [runner](../scripts/flight/reply-values.mjs) checks the
   artifact checkout's lockfile, pin stamps, resolved package versions,
   and loaded bundle paths. It emits bundle hashes and completed values.
-- [Round 4 evidence](../docs/support/flight-actions-round-4.md) defines
+- [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) defines
   the client-reply observation. The
   [artifact build recipe](../scripts/build/flight.sh) identifies the
   existing pinned tracing patches in the separate Flight render and
@@ -92,7 +92,7 @@ projection and completion contract.
 
 ## Rulings
 
-Proposed Q69 credit for the five listed arguments with complete-body
+Proposed [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) credit for the five listed arguments with complete-body
 delivery under Q18. General cutoffs for argument values, mixed
 profiles, and delivery schedules remain open.
 

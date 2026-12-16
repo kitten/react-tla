@@ -7,7 +7,7 @@
 
 ## Intent and status
 
-The ancillary-role row of the [wire coverage matrix](../docs/support/flight-wire-coverage-matrix.md)
+The ancillary-role row of the [wire coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix)
 needs a joint writer and completion account. This family puts active
 in-band metadata, a captured ledger and real argument and model references
 in one successful author. It uses the capture graph of LLP 0112 B9–B10
@@ -151,7 +151,7 @@ early and late demand programs.
 
 ## Rulings
 
-Q69 closes one bounded ancillary-role matrix row
+[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) closes one bounded ancillary-role matrix row
 for the joint B1 family and B2 observations under B3 service. The bound
 covers eight authored words and both replay settings. Its role identity
 and ledger value apply across the admitted FIFO schedules. The pin and

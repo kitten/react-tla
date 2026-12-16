@@ -236,7 +236,7 @@ convergence or final-tree proof.
 ## Rulings
 
 Q1–Q54, including Q48's model-bound distinction, and the standing rulings
-are unchanged. Q61 governs the separate final-tree implication.
+are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 ## Verification and completion
 

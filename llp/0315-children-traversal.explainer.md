@@ -109,3 +109,27 @@ and return identity. Visit paths and non-element output paths are
 model fields without runtime observations. `toArray` uses the same
 source traversal as identity mapping. A dropped nested element path
 segment disables the replay transition.
+
+<!-- Ruling records -->
+
+## R-134
+
+Plan 14a, Q69. CHILDREN TRAVERSAL AND IDENTITY MAP. Everystate
+exhausted 9 primary, 3 alternate and 3 zero-budget caller states.
+The primary allows two observations over four fixed inputs, and the
+alternate one observation over two of those inputs. The caller
+supplies the nested and wrapped input in sequence. Six isolated mutants
+were rejected. Four observations each replay at the pin and on
+React 19.3.1 in development and production. The replay also rejects
+a dropped nested path segment. This ruling credits the recorded
+identity-map profiles. Arbitrary child trees, callback-supplied
+replacements, lazy and iterable resolution, and string key escaping
+are outside these profiles.
+
+## Core API evidence
+
+The [original source reading](../conformance/react-api-source-index.md#core-api-reading)
+precedes LLPs 0315–0325. Their [ledger](../conformance/core-api-bound-evidence.ndjson)
+records 33 primary, alternate and caller searches. The strict gate
+includes 68 core rows across source and release. R-134 through R-146
+limit credit for legacy entries, source forks and renderer wrappers.

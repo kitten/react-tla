@@ -76,7 +76,7 @@ comparator calls is observed.
 
 ## Rulings
 
-R-136 records the checked Q69 bounds. Unequal list lengths, changing
+R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. Unequal list lengths, changing
 list presence, cache lifetime across discarded work, StrictMode,
 hot reload, and comparator effects remain open. These checks can
 detect an inverted reuse or render decision at the fixture boundary.
@@ -93,7 +93,7 @@ The primary allows two probes over `same`, `empty`, `missing`,
 `changed`, `ref`, `custom` and `customDifferent`. The alternate
 allows one probe over `missing`, `changed`, `ref` and `custom`.
 
-Run `NODE_ENV=development pnpm exec node kit/core-api.mjs memoization main development mutation`.
+Run `NODE_ENV=development pnpm exec node kit/replay/core-api.mjs memoization main development mutation`.
 Repeat for `release`, both modes, and the persistence host setting.
 Each of the seven cases checks agreement between callback and value
 identity, computation count, and the memoized component render count
@@ -104,3 +104,18 @@ dispatch and root update window, with no separate work-lane trace.
 R-136's historical main run uses the archive and matching React
 build named in [LLP 0325](0325-children-map-replacement.explainer.md#verification-and-completion).
 The same command in the current checkout uses the SHA from `react.sha`.
+
+<!-- Ruling records -->
+
+## R-136
+
+Plan 14a, Q69. MEMO DECISIONS. The primary allows two comparisons
+over seven fixed profiles, the alternate one comparison over four,
+and the fixed caller provides two profiles with zero explorer budget.
+Everystate exhausted 15, 5 and 3 distinct states. Seven isolated
+mutants were rejected. The seven hook-pair and component decisions
+replay at the pin and on React 19.3.1 in both modes. Each inverted
+decision is rejected. The dependency lists have equal arity whenever
+both are present. These ordinary render pairs do not establish
+StrictMode call counts, hot reload behavior, concurrency across
+pending attempts, or custom comparator side effects.
