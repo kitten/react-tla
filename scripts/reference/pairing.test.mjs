@@ -270,6 +270,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(publish).toEqual(lookup('public/contracts/UpdateQueueContract.tla#Publish'));
   const publishText = publish.join('\n');
   expect(publishText).toContain('Operator  UpdateQueueContract#Publish  public/contracts/UpdateQueueContract.tla:53');
+  expect(publishText).toContain('Signature  Publish(includedClasses, boundary, adjustments)');
   expect(publishText).toContain('Contract  public/contracts/UpdateQueueContract.tla  public/contract-catalogue.json');
   expect(publishText).toContain('Guide  llp/0331-contract-catalogue.guide.md:');
   expect(publishText).toContain('Public allow-list  public/public-contracts.mjs');
@@ -277,8 +278,20 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(publishText).toContain('Kind  safety · checked at bounds');
   expect(publishText).toContain('Source tag  DOCUMENTED');
   expect(publishText).toContain('Premises  llp/0010-update-queue.explainer.md#model');
+  expect(publishText).toContain('Non-guarantees  Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops');
   expect(publishText).toContain('Owning LLP  0010  llp/0010-update-queue.explainer.md');
   expect(run('UpdateQueueContract#Publish')).toMatchObject({ status: 0, stdout: publishText + '\n', stderr: '' });
+
+  // C-4: Operator signatures and non-guarantees for SuspenseTransitionsContract#Frame and StrictModeContract#Allows
+  const frameText = lookup('SuspenseTransitionsContract#Frame').join('\n');
+  expect(frameText).toContain('Signature  Frame(view, identity, value, pending, input, base, optimistic, actionPending)');
+  expect(frameText).toContain('Non-guarantees  Safety frame predicate only: places no liveness deadline on settling or completing a transition.');
+  expect(frameText).toContain('Non-guarantees  Does not include an update queue or a joint scheduling contract with UpdateQueueContract: cross-contract state coupling is caller-owned.');
+
+  const strictAllowsText = lookup('StrictModeContract#Allows').join('\n');
+  expect(strictAllowsText).toContain('Signature  Allows(e)');
+  expect(strictAllowsText).toContain('Non-guarantees  Models one completed component operation as an atomic trace: does not model mid-replay external interleavings');
+  expect(strictAllowsText).toContain('Non-guarantees  Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes.');
 
   // Unlisted operators, non-public contract operators, wrong case, and prototype names remain unknown.
   for (const unknown of [

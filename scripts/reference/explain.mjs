@@ -688,8 +688,10 @@ function operatorIndex(docs, catalogue, cfgCache) {
       .filter(([, constants]) => constants.length);
     for (const op of entry.callableRelations) {
       const defLine = findOperatorLine(entry.path, op);
+      const signature = entry.operatorSignatures?.[op];
       const out = [
         `Operator  ${entry.module}#${op}  ${entry.path}${defLine ? ':' + defLine : ''}`,
+        ...(signature ? [`Signature  ${signature}`] : []),
         `Contract  ${entry.path}  ${catalogueFile}`,
         `Guide  ${guidePath}${guideRow ? ':' + guideRow : ''}`,
       ];
@@ -700,6 +702,7 @@ function operatorIndex(docs, catalogue, cfgCache) {
       if (entry.safetyOrProgress) out.push(`Kind  ${entry.safetyOrProgress} · checked at bounds`);
       out.push(`Source tag  ${entry.sourceTag ?? 'untagged'}`);
       if (premiseLinks.length) out.push(`Premises  ${premiseLinks.join(', ')}`);
+      for (const item of entry.nonGuarantees ?? []) out.push(`Non-guarantees  ${item}`);
       for (const [cfg, constants] of configBounds) out.push(`Bounds  ${cfg}  ${constants.join('; ')}`);
       for (const llpRef of llpRefs) out.push(`Owning LLP  ${llpRef}`);
       result.set(`${entry.module}#${op}`, out);
