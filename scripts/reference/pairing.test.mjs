@@ -306,6 +306,12 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
   const caller = lookup('0329#b3').join('\n');
   expect(caller).toContain('Source tag  untagged');
   expect(caller).toContain('Premises  llp/0019-external-store.explainer.md#model');
+  expect(lookup('tree/l0/suspense/SuspenseEnvironmentCheck.tla#RevealRequiresReadyAndStableIdentity').join('\n'))
+    .toContain('Premises  llp/0020-suspense.explainer.md#model');
+  expect(lookup('tree/l0/update-queue/UpdateQueueEnvironmentCheck.tla#UrgentSharesSync').join('\n'))
+    .toContain('Premises  llp/0010-update-queue.explainer.md#model');
+  expect(lookup('tree/l2/reconciler/RootEnvironmentCheck.tla#CoherentAndRetiredNeverReused').join('\n'))
+    .toContain('Premises  llp/0060-reconciler.explainer.md#boundary-contract');
 
   // Progress properties report "progress · checked at bounds"
   const drains = lookup('ScheduleReductionContract#FixtureDrains').join('\n');

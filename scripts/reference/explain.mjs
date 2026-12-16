@@ -3,7 +3,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flightCases } from '../flight/command.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
-import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, read, readConfig } from '../specs.mjs';
+import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const local = file => relative(root, file);
@@ -633,8 +633,10 @@ function flightContext(key, model, rules, rulings) {
 export async function proofLookup(options = {}) {
   const rulings = new Map();
   const { docs, rules, citations, recipes, focused } = documentIndex(rulings);
-  const files = filesUnder(join(root, 'tree'));
-  const specs = configuredSpecs(join(root, 'tree'), files);
+  const treeDir = join(root, 'tree');
+  const files = filesUnder(treeDir);
+  const pub = publicDir(treeDir);
+  const specs = configuredSpecs(treeDir, files);
   const sourcesByTla = new Map();
   for (const spec of specs) {
     const rel = local(spec.tla);
@@ -648,7 +650,7 @@ export async function proofLookup(options = {}) {
   }
   const tlaByName = new Map();
   const tlaCounts = new Map();
-  for (const file of files) {
+  for (const file of pub ? [...files, ...filesUnder(pub)] : files) {
     if (!file.endsWith('.tla')) continue;
     const name = basename(file, '.tla');
     tlaCounts.set(name, (tlaCounts.get(name) ?? 0) + 1);

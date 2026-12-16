@@ -93,6 +93,16 @@ test('per-change selects a changed leaf and its parent', () => {
     .toEqual(['child-reconcile', 'reconciler', 'class-components', 'core-api']);
   expect(selectLeaves(['tree/l3/fragment-refs/FragmentListeners.tla']))
     .toContain('core-api');
+  expect(selectLeaves(['public/contracts/StrictModeContract.tla']))
+    .toEqual(selectLeaves(['tree/l0/strict-mode/StrictMode.tla']));
+  expect(selectLeaves(['public/contracts/UpdateQueueContract.tla']))
+    .toEqual(selectLeaves(['tree/l0/update-queue/UpdateQueue.tla']));
+  expect(selectLeaves(['public/contracts/ReconcilerContract.tla']))
+    .toEqual(selectLeaves(['tree/l2/reconciler/Reconciler.tla']));
+  expect(selectLeaves(['public/environments/UpdateQueueEnvironment.tla']))
+    .toEqual(selectLeaves(['tree/l0/update-queue/UpdateQueue.tla']));
+  expect(selectLeaves(['public/environments/RootEnvironment.tla']))
+    .toEqual(selectLeaves(['tree/l2/reconciler/Reconciler.tla']));
   expect(selectLeaves(['scripts/build/java-bin/java'])).toEqual(selectLeaves(['scripts/build.sh']));
   expect(selectLeaves(['kit/replay/core-api.mjs']))
     .toEqual(selectLeaves(['llp/0317-memoization.explainer.md']));

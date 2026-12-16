@@ -41,6 +41,21 @@ export const leafParents = {
 
 const leafDirectories = Object.fromEntries(Object.keys(leafParents).filter(leaf => !['dom-resources', 'dom-singletons'].includes(leaf))
   .map((leaf) => [`tree/${['render-commit', 'concurrent-updates', 'effects-refs', 'external-stores', 'suspense-transitions', 'context-propagation', 'lanes-scheduler-work-loop'].includes(leaf) ? 'l1' : ['noop', 'test-renderer', 'dom-host'].includes(leaf) ? 'l3' : ['fizz','fizz-hydration'].includes(leaf) ? 'l4' : leaf === 'reconciler' ? 'l2' : 'l0'}/${leaf === 'test-renderer' ? 'test' : leaf === 'dom-host' ? 'dom' : leaf}/`, leaf]));
+const publicLeaves = {
+  'public/contracts/ExternalStoreContract.tla': 'external-store',
+  'public/contracts/SuspenseContract.tla': 'suspense',
+  'public/contracts/TransitionsContract.tla': 'transitions',
+  'public/contracts/SuspenseTransitionsContract.tla': 'suspense-transitions',
+  'public/contracts/UpdateQueueContract.tla': 'update-queue',
+  'public/contracts/StrictModeContract.tla': 'strict-mode',
+  'public/contracts/RenderCommitContract.tla': 'render-commit',
+  'public/contracts/ReconcilerContract.tla': 'reconciler',
+  'public/environments/UpdateQueueEnvironment.tla': 'update-queue',
+  'public/environments/UpdateQueueClassSelection.tla': 'update-queue',
+  'public/environments/SuspenseEnvironment.tla': 'suspense',
+  'public/environments/SuspenseTransitionsEnvironment.tla': 'suspense-transitions',
+  'public/environments/RootEnvironment.tla': 'reconciler',
+};
 export function selectLeaves(paths) {
   const found = new Set();
   for (const path of paths) {
@@ -48,6 +63,7 @@ export function selectLeaves(paths) {
     for (const [prefix, leaf] of Object.entries(leafDirectories)) {
       if (path.startsWith(prefix)) found.add(leaf);
     }
+    if (Object.hasOwn(publicLeaves, path)) found.add(publicLeaves[path]);
     if (coreApiDirectories.some(prefix => path.startsWith(prefix)) ||
         /^llp\/(?:031[5-9]|032[0-6])-/.test(path) || path === 'kit/replay/core-api.mjs') found.add('core-api');
     if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||

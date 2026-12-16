@@ -19,7 +19,7 @@ for (const { file, text } of docs.values()) {
   }
 }
 
-const files = ['llp', 'tree', 'scripts', 'kit', 'harness'].flatMap((dir) => filesUnder(join(root, dir)));
+const files = ['llp', 'public', 'tree', 'scripts', 'kit', 'harness'].flatMap((dir) => filesUnder(join(root, dir)));
 let count = 0;
 for (const file of files.filter((name) => /\.(?:md|[cm]?[jt]s|tla|sh)$/.test(name) && !/\.test\.[cm]?[jt]s$/.test(name))) {
   for (const [ref, id, anchor] of read(file).matchAll(llpRef)) {

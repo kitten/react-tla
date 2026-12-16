@@ -34,6 +34,7 @@ export async function replay(steps) {
       '../../l1/effects-refs/EffectsRefsContract.tla',
       '../../l1/external-stores/ExternalStoresContract.tla',
       '../../../public/contracts/RenderCommitContract.tla',
+      '../../../public/contracts/ReconcilerContract.tla',
       '../../l1/lanes-scheduler-work-loop/StarvationContract.tla',
       '../../../public/contracts/SuspenseTransitionsContract.tla',
     ];
