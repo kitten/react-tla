@@ -1,34 +1,36 @@
 #!/usr/bin/env node
+import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
-const args = process.argv.slice(2);
-const usage = `Usage:
+export const usage = `Usage:
   react-tla conformance [options]
-  react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Flight-case-ID>
+  react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>
   react-tla check [suite|model options]
 
 Conformance options include --source, --mode, --host, --strict, --leaf <name>,
 --adapter <path>, --adapter-version <ver> and --report <path>.`;
 
-async function main() {
-  if (args.length === 0) {
-    console.error(usage);
-    process.exitCode = 1;
-    return;
+export async function runCli(
+  argv = process.argv.slice(2),
+  { stdout = console.log, stderr = console.error, proofLookup } = {},
+) {
+  if (argv.length === 0) {
+    stderr(usage);
+    return 1;
   }
-  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) {
-    console.log(usage);
-    return;
+  if (argv.length === 1 && (argv[0] === '--help' || argv[0] === '-h')) {
+    stdout(usage);
+    return 0;
   }
 
-  const [command, ...rest] = args;
+  const [command, ...rest] = argv;
   if (command === 'conformance') {
     const { formatReportSummary, runReport } = await import('../kit/reporting/report.mjs');
     const { reports, unexpected, unused, clean, reportPath, summary } = await runReport(rest);
-    console.error(formatReportSummary(summary));
+    stderr(formatReportSummary(summary));
     if (reportPath) {
-      console.log(JSON.stringify({
+      stdout(JSON.stringify({
         report: reportPath,
         verdict: summary.verdict,
         checks: summary.checks,
@@ -44,21 +46,29 @@ async function main() {
         clean,
       }, null, 2));
     } else {
-      console.log(JSON.stringify({ reports, unexpected, unused, summary }, null, 2));
+      stdout(JSON.stringify({ reports, unexpected, unused, summary }, null, 2));
     }
-    if (!clean) process.exitCode = 1;
-    return;
+    return clean ? 0 : 1;
   }
 
   if (command === 'explain') {
-    const { proofLookup } = await import('../scripts/reference/explain.mjs');
-    const lines = rest.length === 1 && (await proofLookup())(rest[0]);
-    if (lines) console.log(lines.join('\n'));
-    else {
-      console.error(rest.length === 1 ? `Unknown proof: ${rest[0]}` : 'explain takes exactly one proof key.');
-      process.exitCode = 1;
+    if (rest.length !== 1) {
+      stderr('explain takes exactly one proof key.');
+      return 1;
     }
-    return;
+    const loadLookup = proofLookup ?? (await import('../scripts/reference/explain.mjs')).proofLookup;
+    try {
+      const lines = (await loadLookup())(rest[0]);
+      if (lines) {
+        stdout(lines.join('\n'));
+        return 0;
+      }
+      stderr(`Unknown proof: ${rest[0]}`);
+      return 1;
+    } catch (error) {
+      stderr(error?.message ?? String(error));
+      return 1;
+    }
   }
 
   if (command === 'check') {
@@ -69,17 +79,26 @@ async function main() {
       cwd: new URL('../', import.meta.url),
     });
     if (error) {
-      console.error(error.message);
-      process.exitCode = 1;
-      return;
+      stderr(error.message);
+      return 1;
     }
-    process.exitCode = status ?? 1;
-    return;
+    return status ?? 1;
   }
 
-  console.error(`Unknown react-tla command: ${command}`);
-  console.error(usage);
-  process.exitCode = 1;
+  stderr(`Unknown react-tla command: ${command}`);
+  stderr(usage);
+  return 1;
 }
 
-await main();
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
+  process.exitCode = await runCli(process.argv.slice(2));
+}

@@ -10,6 +10,8 @@ import {
 import { adapterLeaves } from './replay/leaves.mjs';
 import { adapterAreas, gradeFixture } from './reporting/report.mjs';
 import { releaseAdapterLeaves, run } from './replay/run.mjs';
+import { runCli } from '../bin/react-tla.mjs';
+import { proofLookup } from '../scripts/reference/explain.mjs';
 import { fixtures as queueFixtures } from '../tree/l0/update-queue/drive.mjs';
 
 const binPath = fileURLToPath(new URL('../bin/react-tla.mjs', import.meta.url));
@@ -273,12 +275,36 @@ describe('Q84 react-tla CLI binary', () => {
     const help = spawnSync(binPath, ['--help'], { encoding: 'utf8' });
     expect(help.status, help.stderr).toBe(0);
     expect(help.stdout).toContain('react-tla conformance');
-    expect(help.stdout).toContain('react-tla explain');
+    expect(help.stdout).toContain(
+      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>',
+    );
     expect(help.stdout).toContain('react-tla check');
+
+    const checkHelp = spawnSync(binPath, ['check', '--help'], { encoding: 'utf8' });
+    expect(checkHelp.status, checkHelp.stderr).toBe(0);
+    const cliExplainSpec = help.stdout.match(/react-tla explain (<[^>]+>)/)?.[1];
+    const checkExplainSpec = checkHelp.stdout.match(/pnpm check explain (<[^>]+>)/)?.[1];
+    expect(cliExplainSpec).toBe(checkExplainSpec);
 
     const explain = spawnSync(binPath, ['explain', '0010#b9'], { encoding: 'utf8' });
     expect(explain.status, explain.stderr).toBe(0);
     expect(explain.stdout).toContain('LLP 0010#b9');
+
+    for (const [key, expected] of [
+      ['useState', 'API  useState'],
+      ['R-001', 'Ruling  R-001'],
+      ['Q28', 'Decision  Q28'],
+      ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
+    ]) {
+      const result = spawnSync(binPath, ['explain', key], { encoding: 'utf8' });
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toContain(expected);
+    }
+
+    const extraArg = spawnSync(binPath, ['explain', '--api', 'useState'], { encoding: 'utf8' });
+    expect(extraArg.status).toBe(1);
+    expect(extraArg.stdout).toBe('');
+    expect(extraArg.stderr).toBe('explain takes exactly one proof key.\n');
 
     const list = spawnSync(binPath, ['check', '--list'], { encoding: 'utf8' });
     expect(list.status, list.stderr).toBe(0);
@@ -287,6 +313,31 @@ describe('Q84 react-tla CLI binary', () => {
     const bad = spawnSync(binPath, ['bogus'], { encoding: 'utf8' });
     expect(bad.status).toBe(1);
     expect(bad.stderr).toContain('Unknown react-tla command: bogus');
+  });
+
+  test('prints a single-line error with no stack trace when react-tla explain hits an ambiguous key', async () => {
+    const cataloguePath = fileURLToPath(new URL('../tree/l5/library-contracts/contract-catalogue.json', import.meta.url));
+    const baseCatalogue = JSON.parse(readFileSync(cataloguePath, 'utf8'));
+    const collidingCatalogue = {
+      ...baseCatalogue,
+      contracts: baseCatalogue.contracts.map(entry =>
+        entry.module === 'ExternalStoreContract'
+          ? { ...entry, callableRelations: [...entry.callableRelations, 'PublicRead'] }
+          : entry,
+      ),
+    };
+    const stdout = [];
+    const stderr = [];
+    const code = await runCli(['explain', 'ExternalStoreContract#PublicRead'], {
+      stdout: line => stdout.push(line),
+      stderr: line => stderr.push(line),
+      proofLookup: () => proofLookup({ catalogue: collidingCatalogue }),
+    });
+    expect(code).toBe(1);
+    expect(stdout).toEqual([]);
+    expect(stderr).toEqual(['Ambiguous proof key: ExternalStoreContract#PublicRead (matches property, operator)']);
+    expect(stderr[0]).not.toContain('\n');
+    expect(stderr[0]).not.toContain('    at ');
   });
 
   test('runs conformance with a relative non-Node NDJSON adapter, respects --adapter-version, and rejects lanes', async () => {
