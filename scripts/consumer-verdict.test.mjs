@@ -169,6 +169,53 @@ describe('consumerVerdict', () => {
     expect(consumerVerdict({ ...base, declaredPremises: { drainedProjectionOnly: true } }).pass).toBe(false);
   });
 
+  test('checks replay versions, final state counts and the tampered-word run', () => {
+    const version = JSON.parse(readFileSync(join(repoRoot, 'harness/package.json'), 'utf8')).dependencies.react;
+    const grade = replay => consumerVerdict({
+      pristine: makePristine(5),
+      properties: ['Safe'],
+      faults: [makeViolation('Safe')],
+      witnesses: [makeViolation('Witness')],
+      replay,
+    });
+    const run = makePristine(3, { generated: 4 });
+    const metadata = {
+      accepted: true, rows: 2, lastKind: 'drained', drainedCount: 1,
+      reactVersion: version, expectedReactVersion: version, reactTlaRevision: 'a'.repeat(40),
+      states: { generated: 4, distinct: 3 },
+    };
+    const library = { ...metadata, ...run };
+    const word = {
+      ...metadata, verdict: { pass: true }, versionMatch: true, loadedReactVersion: version,
+      rejectedTampered: true, runs: { pristine: run, rejected: makePristine(2) },
+    };
+    const wrongVersion = { reactVersion: '0.0.0', expectedReactVersion: '0.0.0' };
+    const wrongStates = { generated: 9, distinct: 8 };
+    const reject = replay => {
+      expect(grade(replay)).toMatchObject({
+        pass: false, reasons: [expect.stringContaining('replay')], claim: { evidence: 'model only' },
+      });
+    };
+    reject({ ...library, ...wrongVersion, states: wrongStates });
+    reject({ ...library, ...wrongVersion });
+    reject({ ...library, reactVersion: '0.0.0' });
+    reject({ ...library, expectedReactVersion: '0.0.0' });
+    for (const replay of [library, word]) {
+      reject({ ...replay, states: { generated: 9, distinct: 3 } });
+      reject({ ...replay, states: { generated: 4, distinct: 8 } });
+    }
+    const earlier = '9 states generated, 8 distinct states found, 0 states left on queue.\n';
+    reject({ ...library, states: wrongStates, output: earlier + run.output });
+    for (const rejected of [
+      undefined, makeViolation('NeverAccepted'), makePristine(2, { left: 1 }),
+      makePristine(2, { extra: ' Error: stray' }), { ...run, signal: 'SIGTERM' },
+      { ...run, error: new Error('spawn failed') }, { ...run, output: run.output.split('Finished')[0] },
+      { ...run, output: run.output.replace('queue.', 'queue. extra') },
+    ]) {
+      reject({ ...word, runs: { pristine: run, rejected } });
+    }
+  });
+
   test('enforces pristine completion, at least two distinct states and the caller minimum', () => {
     const base = {
       properties: ['Safe'],

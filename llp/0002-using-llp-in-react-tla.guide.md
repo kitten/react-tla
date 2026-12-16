@@ -1333,11 +1333,11 @@ contracts so finite checks do not produce false or overstated proofs:
    `single profile` to the caveats.
 
    Pass an accepted `replayWordTrace` or `replayLibraryTrace` result as
-   `replay` for `claim.evidence` of `model + real trace replay`. A rejected
-   or malformed result fails the grade. Omitting it gives `model only` as
-   evidence and a caveat. The caller must establish that the rows came from
-   the claimed React run and correspond to this model (Rule 8). Keep the
-   caveats with the bounded verdict when filling in this template.
+   `replay` for `claim.evidence` of `model + real trace replay`. The grader
+   checks the result object for consistency with the pinned release version,
+   final checker counts and, for word replays, the tampered-word run.
+   A rejected or inconsistent result fails the grade. Omitting it gives
+   `model only` as evidence and a caveat. Keep the caveats with the verdict.
 
 ```text
 Claim: <library and property name>
@@ -1365,6 +1365,8 @@ Verdict: checked at bounds
    [LLP 0329](0329-library-selector-store.explainer.md#verification-and-completion)
    and [LLP 0329 B3](0329-library-selector-store.explainer.md#b3-a-caller-can-write-and-drain-at-zero-exploration-budget).
 8. **Justify the code-to-model mapping and replay real traces to drain.**
+   The consistency check in Rule 6 cannot establish trace provenance. You
+   must verify that the rows came from the claimed React run and fit this model.
    Explain why your code corresponds to the modeled state, actions and domain
    encoding. Replay traces captured from real React runs rather than relying on
    synthetic sequences alone, and require each replayed trace to end in a

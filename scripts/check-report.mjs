@@ -331,20 +331,21 @@ function replayEvidence(replay, reasons) {
   }
   // Both helpers report a versioned, fully consumed word. Only the word
   // helper returns a nested verdict and a tampered-word control.
+  const { releaseReactVersion, finalReplayCounts, rejectedTamperedWord } = requireModule('../kit/replay-validation.mjs');
+  const word = replay != null && Object.hasOwn(replay, 'verdict');
+  const run = word ? replay.runs?.pristine : replay;
+  const counts = consumerPristineClean(run) ? finalReplayCounts(run.output) : null;
   const complete = replay?.accepted === true && Number.isSafeInteger(replay.rows) && replay.rows > 0 &&
     replay.lastKind === 'drained' && Number.isSafeInteger(replay.drainedCount) &&
     replay.drainedCount > 0 && replay.drainedCount <= replay.rows &&
-    typeof replay.reactVersion === 'string' && replay.reactVersion.length > 0 &&
-    replay.reactVersion === replay.expectedReactVersion &&
+    replay.expectedReactVersion === releaseReactVersion && replay.reactVersion === releaseReactVersion &&
     typeof replay.reactTlaRevision === 'string' && /^[0-9a-f]{40}$/.test(replay.reactTlaRevision) &&
-    Number.isSafeInteger(replay.states?.generated) &&
-    Number.isSafeInteger(replay.states?.distinct) && replay.states.distinct > replay.rows;
-  if (complete && (Object.hasOwn(replay, 'verdict')
-    ? replay.verdict?.pass === true && replay.versionMatch === true && replay.rejectedTampered === true &&
-      replay.loadedReactVersion === replay.reactVersion && consumerPristineClean(replay.runs?.pristine)
-    : consumerPristineClean(replay))) {
-    return 'model + real trace replay';
-  }
+    counts && counts.distinct > replay.rows && replay.states?.generated === counts.generated &&
+    replay.states.distinct === counts.distinct;
+  const controlsPass = !word || (replay.verdict?.pass === true && replay.versionMatch === true &&
+    replay.loadedReactVersion === releaseReactVersion && replay.rejectedTampered === true &&
+    rejectedTamperedWord(replay.runs?.rejected, modelVerdict));
+  if (complete && controlsPass) return 'model + real trace replay';
   reasons.push('replay must be an accepted replayWordTrace or replayLibraryTrace result');
   return 'model only';
 }

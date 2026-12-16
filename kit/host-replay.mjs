@@ -6,16 +6,12 @@ import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
 const builtReactStampMessage = 'Run pnpm build react for the current pin';
 const activeScratches = new Set();
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
-const releaseReactVersion = JSON.parse(
-  readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
-).dependencies.react;
-const replayCountsPattern = /([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue\.)?/g;
-const canonicalCount = /^(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)$/;
 const sha40 = /^[0-9a-f]{40}$/;
 const tlaIdentifier = /^[A-Za-z_]\w*$/;
 
@@ -326,19 +322,6 @@ function inspectRevision() {
 
 export function reactTlaRevision() {
   return inspectRevision().revision;
-}
-
-function finalReplayCounts(output) {
-  const last = [...output.matchAll(replayCountsPattern)].at(-1);
-  if (!last || last[3] !== '0') return null;
-  if (output.lastIndexOf('\n', last.index) + 1 !== last.index) return null;
-  const end = last.index + last[0].length;
-  if (end < output.length && output[end] !== '\n' && output[end] !== '\r') return null;
-  if (!canonicalCount.test(last[1]) || !canonicalCount.test(last[2])) return null;
-  const generated = Number(last[1].replaceAll(',', ''));
-  const distinct = Number(last[2].replaceAll(',', ''));
-  if (!Number.isSafeInteger(generated) || !Number.isSafeInteger(distinct)) return null;
-  return { generated, distinct };
 }
 
 // A recorded word makes no claim about the scheduler's other choices.
@@ -682,14 +665,7 @@ export function replayWordTrace({
 
     const accepted = runStage('accept', pristineSource, acceptConfig);
     const rejected = runStage('tampered', tamperedSource, acceptConfig);
-    const rejectedOutput = typeof rejected?.output === 'string' ? rejected.output : '';
-    const rejectedTampered = Boolean(
-      rejected && typeof rejected === 'object' && !rejected.error && !rejected.signal &&
-      modelVerdict(rejected).pass &&
-      !/^\s*Error:/m.test(rejectedOutput) &&
-      /^Finished in /m.test(rejectedOutput) &&
-      finalReplayCounts(rejectedOutput),
-    );
+    const rejectedTampered = rejectedTamperedWord(rejected, modelVerdict);
 
     const verdict = consumerVerdict({
       pristine,
