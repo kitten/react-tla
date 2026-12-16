@@ -1726,6 +1726,10 @@ Recheck them on each upgrade, including both engines where available.
 | [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
 | [kit/reporting/report.mjs](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
 
+The root exports `captureReleaseTrace`, `replay`, `positionsFor` and
+`sequentialQueueAdapterPath` under [Q93](0003-sources-and-rulings.explainer.md#q93).
+Read the full allowance data from `react-tla/allowed.json`.
+
 The private ESM package exposes a unified root entry point (`react-tla`,
 [public/api.mjs](../public/api.mjs)), the `react-tla` binary
 ([bin/react-tla.mjs](../bin/react-tla.mjs)), the language-neutral NDJSON

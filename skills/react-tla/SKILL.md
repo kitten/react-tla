@@ -45,6 +45,8 @@ pnpm exec react-tla conformance --source release --mode production --host mutati
 pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue
 ```
 
+Use `replay` from `react-tla` with a complete word and position from `react-tla/allowed.json` ([worked witness](../../llp/0002-using-llp-in-react-tla.guide.md#replay-an-allowed-witness)). For a [non-React queue example](../../llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue), pass `sequentialQueueAdapterPath` with `--adapter-version sequential-1 --leaf update-queue`.
+
 Run a custom or alternate runtime (such as a patched `react-reconciler` or Preact) over the language-neutral Protocol 1 NDJSON protocol (`react-tla/adapter-protocol.schema.json`, handshake `events: "ndjson"`):
 
 ```sh
@@ -126,6 +128,7 @@ Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react
 - Always grade via `checkModule` and `consumerVerdict` with `pristineConfig`, one planted fault per property, and a multi-state reachability witness.
 - Pass consumer `modelFiles` to enforce the audit. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
 - This example passes with `model only` and `single profile` in `claim.caveats`. Add pristine runs at other bounds as `alternates` and an accepted real React `replayWordTrace` or `replayLibraryTrace` result as `replay`.
+- [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its `rows` and `reactVersion` to `replayWordTrace`. Replay queue traces through `UpdateQueueClassSelection` and review `permissiveReplayEnvironment` and the [interrupt limitation](../../llp/0010-update-queue.explainer.md#b9).
 - Set `REACT_TLA_ENGINE=legacy` to run `tla-ts 0.0.10` when no native `everystate` binary exists for the platform.
 
 ## Read rulings and provenance
