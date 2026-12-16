@@ -1185,6 +1185,195 @@ premise for that code. See also the [schedule reduction controls](0105-schedule-
 and the [general L1–L6 correspondence](0162-flight-final-tree-lift.explainer.md)
 remain open.
 
+## Check your own library model
+
+Follow these eleven rules when checking a library model against `react-tla`
+contracts so finite checks do not produce false or overstated proofs:
+
+1. **Grade through `checkModule` and `consumerVerdict`; never pipe a verdict through the shell.**
+   Invoke the checker through `checkModule` in [scripts/checker.mjs](../scripts/checker.mjs)
+   (`react-tla/checker`) and grade the results with `consumerVerdict` in
+   [scripts/check-report.mjs](../scripts/check-report.mjs) (`react-tla/mutants`).
+   Do not read a verdict through a shell pipe (for example `everystate ... | grep ...`
+   or `| tail ...`), which masks non-zero exit codes unless `pipefail` is set and
+   can mistake error output for a pass. (The scratch shell block in
+   [LLP 0329](0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace)
+   runs `pnpm exec everystate` directly under `set -eu` without a shell pipe; for
+   graded consumer claims, prefer `checkModule` and `consumerVerdict`.)
+2. **Pair every property with a planted fault and every model with a witness.**
+   Supply at least one planted fault (mutant) for each named property so the
+   fault run violates that exact property while the pristine run passes, and
+   supply at least one multi-state reachability witness (exit `12`, trace longer
+   than one state) per model so vacuous or one-state models cannot pass. See
+   [Isolate a caller's mutant](#isolate-a-callers-mutant).
+3. **Do not restrict React's publication choices; keep class labels as fine as React's.**
+   Do not filter or collapse which pending classes or publication orders a React
+   contract may choose. Keep abstract priority and deferred class labels as fine
+   as React's own lanes so interleavings between distinct classes stay reachable;
+   see [LLP 0010 Model](0010-update-queue.explainer.md#model) and
+   [R-008](0010-update-queue.explainer.md#r-008).
+4. **Use the contract as the library's environment, not as a promise of React's schedule.**
+   Direction of use: the React contract is the environment of your library model.
+   A contract relation states what React *can* do, not what React *will* do. Your
+   library must stay safe under every behaviour the contract permits; progress
+   claims require an explicit environment or fairness premise. See
+   [LLP 0005 B2](0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition)
+   and [LLP 0010 B7](0010-update-queue.explainer.md#b7-standard-react-scheduling-environment-for-updatequeuecontract).
+5. **Include `Calculate` and `AcknowledgeNoops` steps, or state the replacing premise.**
+   When composing with `UpdateQueueContract`, model both `Calculate` and
+   `AcknowledgeNoops` transitions, or record and justify the explicit premise
+   that replaces them (see [LLP 0010 B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)).
+   The contract cannot detect a library model that silently omits those steps.
+6. **Record commit, React version, profile, bounds and engine with every claim.**
+   State the verdict as `checked at bounds`, not as an unbounded proof, and
+   record the full identity of the run using this template:
+
+```text
+Claim: <library and property name>
+Property kind: <safety | progress (fairness premise: ...)>
+react-tla commit: <40-hex Git SHA>
+React version: <loaded version, build source, mode, host mode>
+Profile: <config / profile name>
+Bounds: <domain sizes, step/word limits, generated and distinct states>
+Engine: <everystate 0.4.7 | legacy tla-ts 0.0.10 | TLC version>
+Negative controls: <one planted fault per property + reachability witness(es)>
+Trace replay: <real build trace count, ending in drained>
+Verdict: checked at bounds
+```
+
+7. **Label each property as safety or progress and name every progress fairness premise.**
+   Mark every checked property explicitly as **safety** (invariant or action
+   property) or **progress** (temporal/liveness property). Whenever a property
+   asserts progress, state the exact fairness or service premise (`WF`, `SF`, or
+   environment scheduling assumption) it depends on; with deadlock checking off,
+   stuttering stays allowed unless ruled out by fairness. See
+   [LLP 0329](0329-library-selector-store.explainer.md#verification-and-completion)
+   and [LLP 0329 B3](0329-library-selector-store.explainer.md#b3-a-caller-can-write-and-drain-at-zero-exploration-budget).
+8. **Justify the code-to-model mapping and replay real traces to drain.**
+   Explain why your code corresponds to the modeled state, actions and domain
+   encoding. Replay traces captured from real React runs rather than relying on
+   synthetic sequences alone, and require each replayed trace to end in a
+   `drained` row: a legal prefix passes safety checks without proving a complete
+   run. See [LLP 0329 B4](0329-library-selector-store.explainer.md#b4-apply-every-captured-input-and-frame-in-order)
+   and [Recheck library observations offline](#recheck-library-observations-offline).
+9. **State reliance on `OBSERVED`, `UNDOCUMENTED`, or `REACT-BUG` classifications.**
+   This project, not the React team, assigns source tags and ruling verdicts
+   ([LLP 0003 B1](0003-sources-and-rulings.explainer.md#b1-grade-by-source),
+   [LLP 0003 Rulings](0003-sources-and-rulings.explainer.md#rulings)). If your
+   library depends on behaviour tagged `OBSERVED`, ruled `UNDOCUMENTED`, or
+   covered by a `REACT-BUG` ruling, say so explicitly in your claim.
+10. **Run the trace replay again on your own React version.**
+    Passing against this repository's pinned React release does not transfer to
+    another React version. Re-capture and replay your traces on the React
+    version you ship (recording the loaded version alongside the `react-tla`
+    revision, as `replayLibraryTrace` in [kit/host-replay.mjs](../kit/host-replay.mjs)
+    does for the pinned release).
+11. **Use a minimal `Word` + cursor + `NeverAccepted` trace-model template.**
+    The runnable example below checks a three-step Suspense content-reveal trace
+    (`RevealTrace`) against `SuspenseContract!ShowContent` through
+    `checkModule` and `consumerVerdict`. `Word` holds the captured steps,
+    `cursor` walks `1..Len(Word)`, `NeverAccepted` (`cursor <= Len(Word)`) is
+    violated at exit `12` with a multi-state trace when the full word is
+    accepted, a planted fault violates the safety invariant
+    `RevealRequiresReady`, and a tampered word that attempts to reveal content
+    before settling is rejected (`NeverAccepted` holds with exit `0`):
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { withScratch } from 'react-tla/kit/host-replay.mjs'
+import { checkModule } from 'react-tla/scripts/checker.mjs'
+import { consumerVerdict, modelVerdict, stageProfile } from 'react-tla/scripts/check-report.mjs'
+
+const contractName = 'SuspenseContract.tla'
+const contract = readFileSync(
+  new URL('tree/l0/suspense/' + contractName, import.meta.resolve('react-tla/package.json')),
+)
+
+const goodWord = `<<
+  [kind |-> "settle"],
+  [kind |-> "reveal", view |-> "content", identity |-> 1],
+  [kind |-> "drained", view |-> "content", identity |-> 1]
+>>`
+
+const tamperedWord = `<<
+  [kind |-> "reveal", view |-> "content", identity |-> 1],
+  [kind |-> "settle"],
+  [kind |-> "drained", view |-> "content", identity |-> 1]
+>>`
+
+const traceModule = (word, revealGuard) => String.raw`---- MODULE RevealTrace ----
+EXTENDS Naturals, Sequences
+VARIABLES cursor, ready, screen
+
+Boundary == INSTANCE SuspenseContract
+  WITH Identities <- {1}, observation <- screen
+
+Word == ${word}
+
+Init ==
+  /\ cursor = 1
+  /\ ready = FALSE
+  /\ screen = [view |-> "fallback", identity |-> 1]
+
+Step(row) ==
+  CASE row.kind = "settle" ->
+      /\ ready' = TRUE
+      /\ UNCHANGED screen
+    [] row.kind = "reveal" ->
+      /\ ${revealGuard}
+      /\ screen' = [view |-> row.view, identity |-> row.identity]
+      /\ UNCHANGED ready
+    [] row.kind = "drained" ->
+      /\ ready
+      /\ screen = [view |-> row.view, identity |-> row.identity]
+      /\ UNCHANGED <<ready, screen>>
+
+Next ==
+  /\ cursor <= Len(Word)
+  /\ Step(Word[cursor])
+  /\ cursor' = cursor + 1
+
+Spec == Init /\ [][Next]_<<cursor, ready, screen>>
+
+RevealRequiresReady == screen.view = "content" => ready
+NeverAccepted == cursor <= Len(Word)
+====
+`
+
+const guard = 'Boundary!ShowContent(screen, [view |-> row.view, identity |-> row.identity], ready, 1)'
+const safetyCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT RevealRequiresReady\n'
+const acceptCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT NeverAccepted\n'
+
+function runTrace(source, cfg) {
+  return withScratch('reveal-trace-', dir => {
+    const home = join(dir, 'model')
+    stageProfile(home, 'RevealTrace', source, cfg, { [contractName]: contract })
+    return checkModule('RevealTrace.tla', 'RevealTrace.cfg', home)
+  })
+}
+
+const pristine = runTrace(traceModule(goodWord, guard), safetyCfg)
+const fault = runTrace(traceModule(tamperedWord, 'TRUE'), safetyCfg)
+const accepted = runTrace(traceModule(goodWord, guard), acceptCfg)
+const rejected = runTrace(traceModule(tamperedWord, guard), acceptCfg)
+
+const grade = consumerVerdict({
+  pristine,
+  properties: ['RevealRequiresReady'],
+  faults: { RevealRequiresReady: fault },
+  witnesses: [{ name: 'NeverAccepted', run: accepted }],
+  minStates: 4,
+})
+assert.equal(grade.pass, true, grade.reason)
+assert.equal(grade.verdict, 'checked at bounds')
+assert.equal(modelVerdict(rejected).pass, true)
+console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejectedTampered: true }))
+JS
+```
+
 ## Verify the installed archive
 
 Use the [local dependency](#use-the-checker-from-a-local-archive) for the
@@ -1197,7 +1386,7 @@ Recheck them on each upgrade, including both engines where available.
 | [package.json](../package.json) | Resolve the root for model and config paths. Keep the full Git ID separately. |
 | [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` (also `react-tla/checker`) |
 | [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` (also `react-tla/specs`) |
-| [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `stateCounts` (also `react-tla/mutants`) |
+| [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` (also `react-tla/mutants`) |
 | [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch` (also `react-tla/host-replay`) |
 | [kit/reporting/allowed.mjs](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
 | [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
