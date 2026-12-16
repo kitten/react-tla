@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -287,3 +287,74 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
   expect(() => checkModule('M.tla', 'M.cfg', root)).toThrow(diagnostic);
   await expect(checkModuleAsync('M.tla', 'M.cfg', root)).rejects.toThrow(diagnostic);
 });
+
+test('packed tarball runs react-tla explain and react-tla conformance and excludes docs/', () => {
+  const repoRoot = realpathSync(new URL('../../', import.meta.url));
+  const staged = join(root, 'staged');
+  mkdirSync(staged);
+  for (const entry of [
+    'package.json', 'README.md', 'react.sha', 'react-native.sha',
+    'bin', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
+  ]) {
+    cpSync(join(repoRoot, entry), join(staged, entry), {
+      recursive: true,
+      verbatimSymlinks: true,
+      filter: src => !/(?:^|\/)(?:node_modules|generated)(?:\/|$)/.test(src),
+    });
+  }
+  const stagedManifestPath = join(staged, 'package.json');
+  const stagedManifest = JSON.parse(read(stagedManifestPath));
+  expect(stagedManifest).not.toHaveProperty('version');
+  stagedManifest.version = '0.0.0-pack-test';
+  writeFileSync(stagedManifestPath, JSON.stringify(stagedManifest, null, 2) + '\n');
+
+  const packed = spawnSync('pnpm', ['pack', '--pack-destination', root], {
+    cwd: staged, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  expect(packed.status, packed.stderr).toBe(0);
+  const tarball = packed.stdout.trim().split('\n').at(-1);
+  expect(existsSync(tarball)).toBe(true);
+
+  const unpacked = join(root, 'unpacked');
+  mkdirSync(unpacked);
+  const untar = spawnSync('tar', ['-xzf', tarball, '-C', unpacked], {
+    encoding: 'utf8', timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  expect(untar.status, untar.stderr).toBe(0);
+
+  const pkg = join(unpacked, 'package');
+  expect(existsSync(join(pkg, 'docs'))).toBe(false);
+  expect(existsSync(join(pkg, 'conformance/reports'))).toBe(false);
+  expect(existsSync(join(pkg, 'public/contracts/ExternalStoreContract.tla'))).toBe(true);
+  expect(existsSync(join(pkg, 'public/environments/UpdateQueueEnvironment.tla'))).toBe(true);
+
+  symlinkSync(join(repoRoot, 'node_modules'), join(pkg, 'node_modules'));
+  symlinkSync(join(repoRoot, 'harness/node_modules'), join(pkg, 'harness/node_modules'));
+
+  for (const [key, expected] of [
+    ['useReducer', 'API  useReducer'],
+    ['ExternalStoreContract#PublicRead', 'public/contracts/ExternalStoreContract.tla#PublicRead'],
+    ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
+    ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],
+    ['R-001', 'Ruling  R-001'],
+    ['Q75', 'Decision  Q75'],
+    ['pin-refresh', 'Flight  pin-refresh'],
+  ]) {
+    const res = spawnSync(process.execPath, ['bin/react-tla.mjs', 'explain', key], {
+      cwd: pkg, encoding: 'utf8', timeout: 20_000, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    expect(res.status, `explain ${key}: ${res.stderr}`).toBe(0);
+    expect(res.stdout).toContain(expected);
+  }
+
+  const conf = spawnSync(process.execPath, [
+    'bin/react-tla.mjs', 'conformance',
+    '--source', 'release', '--mode', 'production', '--host', 'mutation', '--leaf', 'strict-mode',
+  ], {
+    cwd: pkg, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  expect(conf.status, conf.stderr).toBe(0);
+  const parsed = JSON.parse(conf.stdout);
+  expect(parsed.summary.unexpectedFails).toBe(0);
+  expect(parsed.summary.passed).toBeGreaterThan(0);
+}, 60_000);
