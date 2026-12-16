@@ -496,6 +496,61 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     expect(() => checkPublicBoundary(dir)).toThrow(/Non-public relation: UpdateQueueEnvironment!Queue/);
   });
 
+  test('audits Drain after a complete module inside a leading comment', () => {
+    const dir = makeTempDir('rtla-audit-preamble-');
+    writeFileSync(join(dir, 'Counter.tla'), [
+      '(*',
+      '  ---- MODULE Old ----',
+      'Step == Env!Publish(Env!Classes, 3, <<>>)',
+      '====',
+      '*)',
+      '---- MODULE Counter ----',
+      'EXTENDS Naturals, Sequences',
+      'VARIABLES requests, acknowledged, value, calculations',
+      'Increment(v, r) == v + 1',
+      'Env == INSTANCE UpdateQueueEnvironment WITH InitialValue <- 0, Apply <- Increment, DeferredClasses <- {"d"}',
+      'Step == Env!Drain(3, <<>>)',
+      '====',
+    ].join('\r\n'));
+    expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'drainedProjectionOnly',
+    ]);
+  });
+
+  test('ignores non-public relations after a commented-out module header', () => {
+    const dir = makeTempDir('rtla-boundary-preamble-');
+    writeFileSync(join(dir, 'Counter.tla'), [
+      '(*',
+      '---- MODULE Old ----',
+      'Init == Env!Queue!Init',
+      '*)',
+      '---- MODULE Counter ----',
+      'Env == INSTANCE UpdateQueueEnvironment',
+      'Init == Env!Init',
+      '====',
+    ].join('\n'));
+    expect(checkPublicBoundary(dir).assumptions).toEqual(['UpdateQueueContract']);
+  });
+
+  test('rejects a primed Publish locally and does not count it as Publish in an importer', () => {
+    const dir = makeTempDir('rtla-audit-prime-');
+    const file = join(dir, 'Counter.tla');
+    const instance = 'Env == INSTANCE UpdateQueueEnvironment';
+    const source = [
+      '---- MODULE Counter ----',
+      instance,
+      'Step == Env!Drain(3, <<>>)',
+      "Other == Env!Publish'(Env!Classes, 3, <<>>)",
+      '====',
+    ].join('\n');
+    writeFileSync(file, source);
+    expect(() => checkPublicBoundary(dir)).toThrow("Non-public relation: UpdateQueueEnvironment!Publish'");
+
+    writeFileSync(join(dir, 'Base.tla'), ['---- MODULE Base ----', instance, '===='].join('\n'));
+    writeFileSync(file, source.replace(instance, 'EXTENDS Base'));
+    expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toContain('drainedProjectionOnly');
+  });
+
   test('checks Drain and Publish through the same environment alias in local importers', () => {
     const dir = makeTempDir('rtla-audit-drain-');
     writeFileSync(join(dir, 'Base.tla'), [

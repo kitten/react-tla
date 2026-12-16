@@ -48,8 +48,7 @@ const admitted = name => (Object.hasOwn(contracts, name)
 const namedInstance = /\b(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
 
 function moduleCode(source) {
-  const start = source.search(/^[ \t]*-{4,}\s*MODULE\b/m);
-  const lines = source.slice(Math.max(0, start)).split(/\r?\n/);
+  const lines = source.split(/\r?\n/);
   const code = [];
   const token = /\\\*.*|"(?:\\.|[^"\\])*"|\(\*/g;
   const block = /\(\*|\*\)/g;
@@ -68,10 +67,11 @@ function moduleCode(source) {
       if (match[0] === '*)') depth--;
       offset = pattern.lastIndex;
     }
-    if (/^\s*={4,}\s*$/.test(clean)) break;
     code.push(clean);
   }
-  return code.join('\n');
+  const definitions = code.join('\n');
+  const start = definitions.search(/^[ \t]*-{4,}\s*MODULE\b/m);
+  return definitions.slice(Math.max(0, start)).split(/^[ \t]*={4,}[ \t]*$/m, 1)[0];
 }
 
 export function checkPublicBoundary(target = library) {
@@ -123,7 +123,7 @@ export function checkPublicBoundary(target = library) {
     for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}`);
-      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
+      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+'?)`, 'g'))) {
         assert.ok(allowed[1].includes(operator), `Non-public relation: ${targetModule}!${operator}`);
       }
     }
@@ -189,7 +189,7 @@ export function auditPublicBoundary(target = library, options = {}) {
     for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       if (!updateQueueTargets.has(targetModule)) continue;
       const references = operator => {
-        const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}\\b`);
+        const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}(?![\\w'])`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));
       };
       if (targetModule === 'UpdateQueueEnvironment' && references('Drain') && !references('Publish')) {
