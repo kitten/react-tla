@@ -216,6 +216,88 @@ export async function report(args, { fullDefault = false, changed, gate = false 
   };
 }
 
+export function summarizeReport({ checks = [], unexpected = [], unused = [], drift = null } = {}) {
+  const remainingUnexpected = new Map();
+  for (const id of unexpected) {
+    remainingUnexpected.set(id, (remainingUnexpected.get(id) ?? 0) + 1);
+  }
+  const rowRulings = (check) => {
+    const ids = new Set();
+    if (check && typeof check === 'object') {
+      if (Object.hasOwn(check, 'ruling') && typeof check.ruling === 'string' && check.ruling.trim()) {
+        ids.add(check.ruling.trim());
+      }
+      if (Object.hasOwn(check, 'counterexamples') && Array.isArray(check.counterexamples)) {
+        for (const witness of check.counterexamples) {
+          if (witness && typeof witness === 'object' && Object.hasOwn(witness, 'ruling') &&
+              typeof witness.ruling === 'string' && witness.ruling.trim()) {
+            ids.add(witness.ruling.trim());
+          }
+        }
+      }
+    }
+    return ids;
+  };
+  let passed = 0, failed = 0, skipped = 0, info = 0;
+  const failRows = [];
+  for (const check of checks) {
+    if (check.status === 'PASS') passed++;
+    else if (check.status === 'SKIP') skipped++;
+    else if (check.status === 'INFO') info++;
+    else if (check.status === 'FAIL') {
+      failed++;
+      failRows.push({ check, rulings: rowRulings(check) });
+    }
+  }
+  let allowedFails = 0, unexpectedFails = 0;
+  const rulingCounts = new Map();
+  const orderedFails = [
+    ...failRows.filter(({ rulings }) => rulings.size === 0),
+    ...failRows.filter(({ rulings }) => rulings.size > 0),
+  ];
+  for (const { check, rulings: ids } of orderedFails) {
+    const left = remainingUnexpected.get(check.id) ?? 0;
+    if (left > 0) {
+      remainingUnexpected.set(check.id, left - 1);
+      unexpectedFails++;
+    } else {
+      allowedFails++;
+      for (const id of ids) rulingCounts.set(id, (rulingCounts.get(id) ?? 0) + 1);
+    }
+  }
+  const rulings = [...rulingCounts.keys()].sort();
+  const sortedRulingCounts = Object.fromEntries(rulings.map((id) => [id, rulingCounts.get(id)]));
+  const clean = unexpected.length === 0 && unused.length === 0 && !(drift?.length);
+  const verdict = !clean ? 'FAIL' : checks.length === 0 ? 'no checks run' : 'checked at bounds';
+  return {
+    verdict,
+    checks: checks.length,
+    passed,
+    failed,
+    allowedFails,
+    unexpectedFails,
+    skipped,
+    info,
+    rulings,
+    rulingCounts: sortedRulingCounts,
+    unexpected: unexpected.length,
+    unused: unused.length,
+    drift: drift?.length ?? 0,
+    clean,
+  };
+}
+
+export function formatReportSummary(summary) {
+  const rulingsText = summary.rulings.length
+    ? summary.rulings.map((id) => `${id} (${summary.rulingCounts[id]})`).join(', ')
+    : 'none';
+  return `${summary.verdict}: ${summary.checks} checks (${summary.passed} PASS, ${summary.failed} FAIL ` +
+    `[${summary.allowedFails} allowed FAIL, ${summary.unexpectedFails} unexpected FAIL], ` +
+    `${summary.skipped} SKIP, ${summary.info} INFO); allowed FAIL rulings: ${rulingsText}; ` +
+    `unexpected: ${summary.unexpected}, unused: ${summary.unused}` +
+    (summary.drift ? `, drift: ${summary.drift}` : '');
+}
+
 export async function runReport(args, { gate = false } = {}) {
   const result = await report(gate ? [...args, '--strict'] : args, {
     fullDefault: gate || args.includes('--write-reports'),
@@ -227,12 +309,13 @@ export async function runReport(args, { gate = false } = {}) {
   });
   const clean = unexpected.length === 0 && unused.length === 0;
   const drift = gate && !scheduled && !writeReports ? await reportDrift(reports, variants, scope) : null;
+  const summary = summarizeReport({ checks, unexpected, unused, drift });
   if (writeReports && clean) await writeCommittedReports(reports);
   if (reportPath) {
     mkdirSync(dirname(reportPath), { recursive: true });
-    writeFileSync(reportPath, JSON.stringify({ reports, unexpected, unused }, null, 2) + '\n');
+    writeFileSync(reportPath, JSON.stringify({ reports, unexpected, unused, summary }, null, 2) + '\n');
   }
-  return { reports, checks, unexpected, unused, clean, drift, reportPath };
+  return { reports, checks, unexpected, unused, clean, drift, reportPath, summary };
 }
 
 export async function gradeFixture(variant, fixture, strict = true, adapter, expectedVersion) {

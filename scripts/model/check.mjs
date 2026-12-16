@@ -245,7 +245,7 @@ try {
         `${skipped.length - omitted.length} unselected items not run. ` +
         'Mutant coverage was checked by declaration only. This is not a pnpm check pass.');
     } else {
-      console.log(`Checked ${specs.length} modules and ${mutants.length} mutants`);
+      console.log(`Checked ${specs.length} modules and ${mutants.length} mutants (checked at bounds)`);
     }
   }
 } finally {

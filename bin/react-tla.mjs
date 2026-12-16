@@ -24,21 +24,27 @@ async function main() {
 
   const [command, ...rest] = args;
   if (command === 'conformance') {
-    const { runReport } = await import('../kit/reporting/report.mjs');
-    const { reports, checks, unexpected, unused, clean, reportPath } = await runReport(rest);
+    const { formatReportSummary, runReport } = await import('../kit/reporting/report.mjs');
+    const { reports, unexpected, unused, clean, reportPath, summary } = await runReport(rest);
+    console.error(formatReportSummary(summary));
     if (reportPath) {
       console.log(JSON.stringify({
         report: reportPath,
-        checks: checks.length,
-        passed: checks.filter(({ status }) => status === 'PASS').length,
-        failed: checks.filter(({ status }) => status === 'FAIL').length,
-        skipped: checks.filter(({ status }) => status === 'SKIP').length,
-        unexpected: unexpected.length,
-        unused: unused.length,
+        verdict: summary.verdict,
+        checks: summary.checks,
+        passed: summary.passed,
+        failed: summary.failed,
+        allowedFails: summary.allowedFails,
+        unexpectedFails: summary.unexpectedFails,
+        rulings: summary.rulings,
+        rulingCounts: summary.rulingCounts,
+        skipped: summary.skipped,
+        unexpected: summary.unexpected,
+        unused: summary.unused,
         clean,
       }, null, 2));
     } else {
-      console.log(JSON.stringify({ reports, unexpected, unused }, null, 2));
+      console.log(JSON.stringify({ reports, unexpected, unused, summary }, null, 2));
     }
     if (!clean) process.exitCode = 1;
     return;
