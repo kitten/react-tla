@@ -1,0 +1,44 @@
+export { checkModule, checkModuleAsync, checkerCommand } from '../scripts/checker.mjs';
+export { moduleIndex, moduleLibraries, readConfig } from '../scripts/specs.mjs';
+export {
+  consumerVerdict,
+  modelVerdict,
+  mutantVerdict,
+  stageProfile,
+  stateCounts,
+} from '../scripts/check-report.mjs';
+export {
+  auditPublicBoundary,
+  checkPublicBoundary,
+  contracts,
+  environments,
+  library,
+  publicRoot,
+  tree,
+} from './public-contracts.mjs';
+export { proofLookup } from '../scripts/reference/explain.mjs';
+export {
+  reactTlaRevision,
+  replayLibraryTrace,
+  replayWordTrace,
+  tlaTraceValue,
+  withScratch,
+} from '../kit/host-replay.mjs';
+export {
+  areaWireMap,
+  protocolSchema,
+  protocolSchemaPath,
+  releaseWireLeaves,
+} from '../kit/adapter-protocol.mjs';
+export { releaseAdapterLeaves, run } from '../kit/replay/run.mjs';
+export { evaluateAllowList, evaluateGate } from '../kit/reporting/allowed.mjs';
+export {
+  adapterAreas,
+  adjustmentCheck,
+  allAreas,
+  formatReportSummary,
+  gradeFixture,
+  report,
+  runReport,
+  summarizeReport,
+} from '../kit/reporting/report.mjs';

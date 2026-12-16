@@ -5,8 +5,19 @@ import { fileURLToPath } from 'node:url';
 import { instrument } from '../probes/transform.mjs';
 
 const root = new URL('../../', import.meta.url);
-const requireRelease = createRequire(new URL('../package.json', import.meta.url));
-const { dependencies } = requireRelease('./package.json');
+const requireHarness = createRequire(new URL('../package.json', import.meta.url));
+const requirePackage = createRequire(new URL('../../package.json', import.meta.url));
+const { dependencies } = requireHarness('./package.json');
+
+function resolveReleaseRequire() {
+  try {
+    requireHarness.resolve('react/package.json');
+    return requireHarness;
+  } catch (error) {
+    if (error?.code !== 'MODULE_NOT_FOUND') throw error;
+    return requirePackage;
+  }
+}
 
 export const builtReactStampMessage = 'Run pnpm build react for the current pin';
 
@@ -33,6 +44,7 @@ export function loadReact(source, mode, hostConfig, { keyedChildren = false, bin
   if (main && !hasBuiltReactStamp(root)) {
     throw new Error(builtReactStampMessage);
   }
+  const requireRelease = main ? null : resolveReleaseRequire();
   if (!main) {
     for (const [name, expected] of Object.entries(release)) {
       const { version } = requireRelease(`${name}/package.json`);

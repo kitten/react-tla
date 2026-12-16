@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { builtReactStampMessage, hasBuiltReactStamp } from '../harness/adapter/load-react.mjs';
 import { runInherited } from '../kit/host-replay.mjs';
 
 const model = 'scripts/check.mjs';
@@ -38,10 +40,12 @@ Model options include --list, --only <selector>, --addon <addon>, --quick,
 Suites: ${[...suites.keys()].join(', ')}.
 ${accepting('model')} takes model options. ${accepting('report')} take report options such as
 --source, --mode, --host and --per-change; conformance also accepts
---leaf <name>, --adapter <path>, --adapter-version <ver> and --report <path>.`;
+--leaf <name>, --adapter <path>, --adapter-version <ver>, --projection drained and --report <path>.`;
+
+const requiresBuiltReact = new Set(['leaf-mutants', 'self-test']);
 
 function run() {
-  if (args.length === 1 && args[0] === '--help') {
+  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) {
     console.log(usage);
     return 0;
   }
@@ -53,6 +57,12 @@ function run() {
   if (!selected || (options.length && !selected.options)) {
     console.error(selected ? `${name} takes no options.` : `Unknown check suite: ${name}`);
     console.error(usage);
+    return 1;
+  }
+
+  if (named && requiresBuiltReact.has(name) &&
+      (!hasBuiltReactStamp() || !existsSync(new URL('../mutants/react/make.mjs', import.meta.url)))) {
+    console.error(builtReactStampMessage);
     return 1;
   }
 

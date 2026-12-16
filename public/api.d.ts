@@ -1,0 +1,91 @@
+export { checkModule, checkModuleAsync, checkerCommand } from '../scripts/checker.js';
+export type { CheckModuleResult, CheckerCommand } from '../scripts/checker.js';
+export { moduleIndex, moduleLibraries, readConfig } from '../scripts/specs.js';
+export type { ParsedConfig, PropertySection } from '../scripts/specs.js';
+export {
+  consumerVerdict,
+  modelVerdict,
+  mutantVerdict,
+  stageProfile,
+  stateCounts,
+} from '../scripts/check-report.js';
+export type {
+  CheckerRun,
+  ConsumerClaim,
+  ConsumerPropertySpec,
+  ConsumerVerdictOptions,
+  ConsumerVerdictResult,
+  ConsumerWitnessSpec,
+  StateCounts,
+  VerdictResult,
+} from '../scripts/check-report.js';
+export {
+  auditPublicBoundary,
+  checkPublicBoundary,
+  contracts,
+  environments,
+  library,
+  publicRoot,
+  tree,
+} from './public-contracts.js';
+export type {
+  AuditBoundaryResult,
+  AuditPublicBoundaryOptions,
+  BoundaryNotice,
+  BoundaryResult,
+  ContractEntry,
+  PublicContractName,
+  RequiredPremise,
+  StandardEnvironmentName,
+} from './public-contracts.js';
+export { proofLookup } from '../scripts/reference/explain.js';
+export type { ProofLookupFn, ProofLookupOptions } from '../scripts/reference/explain.js';
+export {
+  reactTlaRevision,
+  replayLibraryTrace,
+  replayWordTrace,
+  tlaTraceValue,
+  withScratch,
+} from '../kit/host-replay.js';
+export type {
+  ObservationRow,
+  ReplayLibraryTraceOptions,
+  ReplayLibraryTraceResult,
+  ReplayWordTraceOptions,
+  ReplayWordTraceResult,
+} from '../kit/host-replay.js';
+export {
+  areaWireMap,
+  protocolSchema,
+  protocolSchemaPath,
+  releaseWireLeaves,
+} from '../kit/adapter-protocol.js';
+export type { AreaWireEntry } from '../kit/adapter-protocol.js';
+export { releaseAdapterLeaves, run } from '../kit/replay/run.js';
+export type { RunOptions, RunResult, TraceEvent } from '../kit/replay/run.js';
+export { evaluateAllowList, evaluateGate } from '../kit/reporting/allowed.js';
+export type {
+  AllowListEntry,
+  CheckRow,
+  GateEvaluationOptions,
+  GateEvaluationResult,
+  Variant,
+} from '../kit/reporting/allowed.js';
+export {
+  adapterAreas,
+  adjustmentCheck,
+  allAreas,
+  formatReportSummary,
+  gradeFixture,
+  report,
+  runReport,
+  summarizeReport,
+} from '../kit/reporting/report.js';
+export type {
+  QueueFixture,
+  ReportOptions,
+  ReportResult,
+  ReportSummary,
+  RunReportOptions,
+  RunReportResult,
+} from '../kit/reporting/report.js';

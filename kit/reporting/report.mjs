@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
@@ -17,11 +18,37 @@ import { pinnedFlightFindings } from './flight-wire-findings.mjs';
 import { reportDrift, writeCommittedReports } from './report-files.mjs';
 
 const root = new URL('../../', import.meta.url);
+const requireHarness = createRequire(new URL('../../harness/package.json', import.meta.url));
 export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 export const adapterAreas = Object.freeze(['empty-root', 'update-queue', ...adapterLeaves]);
 export const allAreas = Object.freeze(['empty-root', 'update-queue', ...allLeaves]);
 const adapterAreaSet = new Set(adapterAreas);
 const allAreaSet = new Set(allAreas);
+const workspaceHarnessLeafDeps = Object.freeze({
+  'test-renderer': ['react-test-renderer'],
+  fizz: ['react-dom'],
+  'fizz-hydration': ['jsdom', 'react-dom'],
+  hydration: ['jsdom', 'react-dom'],
+  'dom-singletons': ['jsdom', 'react-dom'],
+  'dom-resources': ['jsdom', 'react-dom'],
+  'dom-host': ['jsdom', 'react-dom'],
+  'class-components': ['jsdom', 'react-dom'],
+  'core-api': ['jsdom', 'react-dom'],
+});
+
+function cliError(message) {
+  return Object.assign(new Error(message), { cliError: true });
+}
+
+function canResolveHarnessPackage(name) {
+  try {
+    requireHarness.resolve(`${name}/package.json`);
+    return true;
+  } catch (error) {
+    if (error?.code === 'MODULE_NOT_FOUND') return false;
+    throw error;
+  }
+}
 
 const allSources = ['main', 'release'];
 const allModes = ['development', 'production'];
@@ -110,32 +137,32 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   const hasProjection = values.projection !== undefined;
   if (gate && (hasAdapter || values['adapter-version'] !== undefined || hasProjection ||
       values.leaf !== undefined || values.report !== undefined)) {
-    throw new Error('gate rejects --adapter, --adapter-version, --projection, --leaf and --report');
+    throw cliError('gate rejects --adapter, --adapter-version, --projection, --leaf and --report');
   }
   if (hasProjection) {
-    if (values.projection !== 'drained') throw new Error('--projection only supports "drained"');
-    if (!hasAdapter) throw new Error('--projection drained requires --adapter');
+    if (values.projection !== 'drained') throw cliError('--projection only supports "drained"');
+    if (!hasAdapter) throw cliError('--projection drained requires --adapter');
     if (values['write-reports'] || values.scheduled || values['per-change']) {
-      throw new Error('--projection drained cannot be used with --write-reports, --scheduled or --per-change');
+      throw cliError('--projection drained cannot be used with --write-reports, --scheduled or --per-change');
     }
   }
   if (values['adapter-version'] !== undefined) {
-    if (!hasAdapter) throw new Error('--adapter-version requires --adapter');
-    if (!values['adapter-version'].trim()) throw new Error('--adapter-version must be non-empty');
+    if (!hasAdapter) throw cliError('--adapter-version requires --adapter');
+    if (!values['adapter-version'].trim()) throw cliError('--adapter-version must be non-empty');
   }
   let adapterUrl;
   if (hasAdapter) {
-    if (!values.adapter.trim()) throw new Error('--adapter must be a non-empty file path');
+    if (!values.adapter.trim()) throw cliError('--adapter must be a non-empty file path');
     const adapterPath = resolve(values.adapter);
     let isFile = false;
     try { isFile = statSync(adapterPath).isFile(); } catch { isFile = false; }
-    if (!isFile) throw new Error(`Local adapter not found: ${values.adapter}`);
+    if (!isFile) throw cliError(`Local adapter not found: ${values.adapter}`);
     adapterUrl = pathToFileURL(adapterPath);
     if (values['write-reports'] || values.scheduled || values['per-change']) {
-      throw new Error('--adapter cannot be used with --write-reports, --scheduled or --per-change');
+      throw cliError('--adapter cannot be used with --write-reports, --scheduled or --per-change');
     }
     if (values.source !== undefined && values.source !== 'release') {
-      throw new Error('--adapter requires --source release');
+      throw cliError('--adapter requires --source release');
     }
   }
   const sourceArg = values.source ?? (hasAdapter ? 'release' : 'both');
@@ -143,34 +170,34 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   const modes = selectAxis(values.mode, allModes);
   const hosts = selectAxis(values.host, allHosts);
   if (!sources || !modes || !hosts) {
-    throw new Error('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
+    throw cliError('Use --source main|release|both, --mode development|production|both, --host mutation|persistence|both');
   }
   const rawLeaves = values.leaf?.flatMap((entry) => entry.split(',')).map((entry) => entry.trim()) ?? [];
   if (values.leaf !== undefined) {
     if (values['write-reports'] || values['per-change']) {
-      throw new Error('--leaf cannot be used with --write-reports or --per-change');
+      throw cliError('--leaf cannot be used with --write-reports or --per-change');
     }
     if (!rawLeaves.length || rawLeaves.some((name) => !name)) {
-      throw new Error('--leaf requires a non-empty area name');
+      throw cliError('--leaf requires a non-empty area name');
     }
     for (const name of rawLeaves) {
-      if (!allAreaSet.has(name)) throw new Error(`Unknown leaf: ${name}`);
+      if (!allAreaSet.has(name)) throw cliError(`Unknown leaf: ${name}`);
       if (hasAdapter && !adapterAreaSet.has(name)) {
-        throw new Error(`Local adapter does not support leaf: ${name}`);
+        throw cliError(`Local adapter does not support leaf: ${name}`);
       }
     }
   }
   if (values.report !== undefined) {
-    if (!values.report.trim()) throw new Error('--report requires a file path');
-    if (values['write-reports']) throw new Error('--report cannot be used with --write-reports');
+    if (!values.report.trim()) throw cliError('--report requires a file path');
+    if (values['write-reports']) throw cliError('--report cannot be used with --write-reports');
   }
   if (values['write-reports'] && (!values.strict || values.scheduled || values['per-change'])) {
-    throw new Error('--write-reports requires --strict and rejects --scheduled and --per-change');
+    throw cliError('--write-reports requires --strict and rejects --scheduled and --per-change');
   }
   if (values['write-reports'] && (sources.length !== 2 || modes.length !== 2 || hosts.length !== 2)) {
-    throw new Error('--write-reports requires both sources, modes and hosts');
+    throw cliError('--write-reports requires both sources, modes and hosts');
   }
-  if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
+  if (values.scheduled && !values.strict) throw cliError('--scheduled requires --strict');
   const expectedVersion = values['adapter-version']?.trim();
   const projection = values.projection;
   const reportPath = values.report !== undefined ? resolve(values.report) : null;
@@ -180,11 +207,27 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   const hasWork = !leaves || leaves.length > 0;
   const generate = Boolean(values.strict && !values['per-change'] && !adapterUrl);
   const wantsUpdateQueue = !leaves || leaves.includes('update-queue');
-  const needsBuiltReact = hasWork && (sources.includes('main') || (generate && wantsUpdateQueue && !adapterUrl));
+  const wantsNoop = !adapterUrl && (!leaves || leaves.includes('noop'));
+  const needsBuiltReact = hasWork && (sources.includes('main') || wantsNoop || (generate && wantsUpdateQueue && !adapterUrl));
   if (needsBuiltReact && !hasBuiltReactStamp(repoRoot)) {
-    throw new Error(builtReactStampMessage);
+    throw cliError(builtReactStampMessage);
   }
-  if (!leaves || leaves.includes('update-queue')) {
+  if (hasWork && !adapterUrl) {
+    const requested = leaves ?? allAreas;
+    for (const name of requested) {
+      const deps = workspaceHarnessLeafDeps[name];
+      if (!deps) continue;
+      const missing = deps.filter((pkg) => !canResolveHarnessPackage(pkg));
+      if (missing.length) {
+        throw cliError(
+          `Leaf "${name}" requires workspace harness packages (${missing.join(', ')}); ` +
+          'run from a source checkout, choose a release adapter leaf (for example --leaf update-queue), or pass --adapter <path>.',
+        );
+      }
+    }
+  }
+  if ((!leaves || leaves.includes('update-queue')) &&
+      existsSync(new URL('../../harness/node_modules/typescript', import.meta.url))) {
     await import('../../harness/trace/generate-trace-types.mjs');
   }
   const pin = (await readFile(new URL('react.sha', root), 'utf8')).trim();

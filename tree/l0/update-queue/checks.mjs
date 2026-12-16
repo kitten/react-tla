@@ -2,6 +2,7 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { check } from '../../../scripts/model/model-check.mjs';
 import { join } from 'node:path';
 import { checkModule } from '../../../scripts/checker.mjs';
+import { loadTraceTypes } from '../../../harness/trace/trace-types.mjs';
 import {
   completedModelCheck, hostTraceAccepted, reachedTraceAcceptance, tlaTraceValue as tla, withScratch,
 } from '../../../kit/host-replay.mjs';
@@ -9,7 +10,6 @@ import {
 const assets = new URL('./', import.meta.url);
 const SYNC_LANE = 2;
 const TRANSITION_LANES = 0x3fff00;
-const types = new URL('../../../harness/trace/generated/TraceTypes.tla', import.meta.url);
 
 function observedClasses(trace) {
   const labels = new Map([[SYNC_LANE, 'sync']]);
@@ -159,7 +159,7 @@ function matches(trace, steps, greyBox, callLabels) {
       cpSync(new URL(file, assets), join(scratch, file));
     }
     cpSync(new URL('../../../public/contracts/UpdateQueueContract.tla', assets), join(scratch, 'UpdateQueueContract.tla'));
-    cpSync(types, join(scratch, 'TraceTypes.tla'));
+    writeFileSync(join(scratch, 'TraceTypes.tla'), loadTraceTypes().tla);
     cpSync(new URL('TraceUpdateQueue.trace.cfg', assets), join(scratch, 'Trace.cfg'));
 
     function accepts(goal) {
@@ -237,8 +237,7 @@ export function makeTraceChecker({
 } = {}) {
   const refinement = readFileSync(new URL('UpdateQueueRefinement.tla', assets), 'utf8');
   const config = readFileSync(new URL('TraceUpdateQueue.trace.cfg', assets), 'utf8');
-  const schema = readFileSync(types, 'utf8');
-  const fields = JSON.parse(readFileSync(new URL('TraceTypes.json', types), 'utf8'));
+  const { tla: schema, json: fields } = loadTraceTypes();
   const cache = new Map();
   return async (trace, variant) => {
     const greyBox = variant.source === 'main';

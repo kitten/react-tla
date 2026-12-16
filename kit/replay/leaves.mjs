@@ -51,6 +51,7 @@ import { refAlphabet, refObservations, refRegistrationBound, refWordBound, refWo
 import { checkFixture as checkRefs } from '../../tree/l0/refs/checks.mjs';
 
 const require = createRequire(fileURLToPath(new URL('../../harness/package.json', import.meta.url)));
+const requireRoot = createRequire(fileURLToPath(new URL('../../package.json', import.meta.url)));
 const laneAlphabet = ['mark', 'ping', 'suspend', 'expire', 'select'];
 // `transition` names the second update so one word can schedule sync and a
 // transition on one root. `schedule` stays the sync update. Length stays 4.
@@ -89,7 +90,13 @@ function pinnedScheduler(mode) {
 }
 
 function releaseScheduler(mode) {
-  return require(require.resolve(`scheduler/cjs/scheduler-unstable_mock.${mode}.js`));
+  const id = `scheduler/cjs/scheduler-unstable_mock.${mode}.js`;
+  try {
+    return require(require.resolve(id));
+  } catch (error) {
+    if (error?.code !== 'MODULE_NOT_FOUND') throw error;
+    return requireRoot(requireRoot.resolve(id));
+  }
 }
 
 function schedulerFor(variant) {

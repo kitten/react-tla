@@ -1,15 +1,75 @@
 #!/usr/bin/env node
 import { realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
+export const explainKeySpec =
+  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>';
+
 export const usage = `Usage:
   react-tla conformance [options]
-  react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>
+  react-tla explain ${explainKeySpec}
   react-tla check [suite|model options]
 
-Conformance options include --source, --mode, --host, --strict, --leaf <name>,
---adapter <path>, --adapter-version <ver>, --projection drained and --report <path>.`;
+Run any subcommand with --help for subcommand options.`;
+
+export const conformanceUsage = `Usage:
+  react-tla conformance [options]
+
+Options:
+  --source <main|release|both>       Target build (default: release with --adapter, both otherwise)
+  --mode <development|production|both>  Build mode (default: development)
+  --host <mutation|persistence|both>    Host mode (default: mutation)
+  --strict                           Enable strict grading and generated queue comparison (needs built React without --adapter)
+  --leaf <name>                      Select one or more conformance areas (repeatable or comma-separated)
+  --adapter <path>                   Run a local Protocol 1 NDJSON or JS adapter against release areas
+  --adapter-version <ver>            Expected React/runtime version string for --adapter handshake
+  --projection drained               Grade --adapter update-queue checks by drained value instead of every frame
+  --report <path>                    Write full JSON report to <path> and print summary JSON to stdout
+  --help, -h                         Show this help`;
+
+export const explainUsage = `Usage:
+  react-tla explain ${explainKeySpec}
+
+Read-only lookup for one exact, case-sensitive key (no lookup flags):
+  API name              useState, useReducer, Suspense, StrictMode, ...
+  LLP rule              0329#b1, 0010#b7, ...
+  Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop
+  Contract operator     UpdateQueueContract#Publish, SuspenseContract#ShowContent
+  Ruling or decision    R-001, R-158, Q75, Q90
+  Flight case ID        pin-refresh, ...`;
+
+function isHelpArg(arg) {
+  return arg === '--help' || arg === '-h';
+}
+
+function isCliError(error, builtReactStampMessage) {
+  return Boolean(
+    error && (
+      error.cliError ||
+      error.message === builtReactStampMessage ||
+      (typeof error.code === 'string' && error.code.startsWith('ERR_PARSE_ARGS_'))
+    ),
+  );
+}
+
+function resolveCheckArgs(rest) {
+  const out = [];
+  for (let i = 0; i < rest.length; i += 1) {
+    const arg = rest[i];
+    if (arg === '--timings-json' && i + 1 < rest.length) {
+      out.push(arg, resolve(rest[i + 1]));
+      i += 1;
+    } else if (arg.startsWith('--timings-json=')) {
+      const value = arg.slice('--timings-json='.length);
+      out.push(`--timings-json=${value ? resolve(value) : value}`);
+    } else {
+      out.push(arg);
+    }
+  }
+  return out;
+}
 
 export async function runCli(
   argv = process.argv.slice(2),
@@ -19,21 +79,25 @@ export async function runCli(
     stderr(usage);
     return 1;
   }
-  if (argv.length === 1 && (argv[0] === '--help' || argv[0] === '-h')) {
+  if (argv.length === 1 && isHelpArg(argv[0])) {
     stdout(usage);
     return 0;
   }
 
   const [command, ...rest] = argv;
   if (command === 'conformance') {
+    if (rest.some(isHelpArg)) {
+      stdout(conformanceUsage);
+      return 0;
+    }
     const { builtReactStampMessage } = await import('../harness/adapter/load-react.mjs');
     const { formatReportSummary, runReport } = await import('../kit/reporting/report.mjs');
     let result;
     try {
       result = await runReport(rest);
     } catch (error) {
-      if (error?.message === builtReactStampMessage) {
-        stderr(builtReactStampMessage);
+      if (isCliError(error, builtReactStampMessage)) {
+        stderr(error.message);
         return 1;
       }
       throw error;
@@ -64,6 +128,10 @@ export async function runCli(
   }
 
   if (command === 'explain') {
+    if (rest.length === 1 && isHelpArg(rest[0])) {
+      stdout(explainUsage);
+      return 0;
+    }
     if (rest.length !== 1) {
       stderr('explain takes exactly one proof key.');
       return 1;
@@ -87,7 +155,7 @@ export async function runCli(
     const checkSuite = fileURLToPath(new URL('../scripts/check-suite.mjs', import.meta.url));
     const { error, status } = runInherited({
       executable: process.execPath,
-      argv: [checkSuite, ...rest],
+      argv: [checkSuite, ...resolveCheckArgs(rest)],
       cwd: new URL('../', import.meta.url),
     });
     if (error) {

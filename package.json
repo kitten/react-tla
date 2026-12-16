@@ -8,14 +8,53 @@
     "react-tla": "./bin/react-tla.mjs"
   },
   "exports": {
-    "./checker": "./scripts/checker.mjs",
-    "./specs": "./scripts/specs.mjs",
-    "./mutants": "./scripts/check-report.mjs",
-    "./host-replay": "./kit/host-replay.mjs",
-    "./gate": "./kit/reporting/allowed.mjs",
-    "./run": "./kit/replay/run.mjs",
-    "./report": "./kit/reporting/report.mjs",
+    ".": {
+      "types": "./public/api.d.ts",
+      "default": "./public/api.mjs"
+    },
+    "./checker": {
+      "types": "./scripts/checker.d.ts",
+      "default": "./scripts/checker.mjs"
+    },
+    "./specs": {
+      "types": "./scripts/specs.d.ts",
+      "default": "./scripts/specs.mjs"
+    },
+    "./mutants": {
+      "types": "./scripts/check-report.d.ts",
+      "default": "./scripts/check-report.mjs"
+    },
+    "./public-contracts": {
+      "types": "./public/public-contracts.d.ts",
+      "default": "./public/public-contracts.mjs"
+    },
+    "./explain": {
+      "types": "./scripts/reference/explain.d.ts",
+      "default": "./scripts/reference/explain.mjs"
+    },
+    "./host-replay": {
+      "types": "./kit/host-replay.d.ts",
+      "default": "./kit/host-replay.mjs"
+    },
+    "./gate": {
+      "types": "./kit/reporting/allowed.d.ts",
+      "default": "./kit/reporting/allowed.mjs"
+    },
+    "./run": {
+      "types": "./kit/replay/run.d.ts",
+      "default": "./kit/replay/run.mjs"
+    },
+    "./report": {
+      "types": "./kit/reporting/report.d.ts",
+      "default": "./kit/reporting/report.mjs"
+    },
+    "./adapter-protocol": {
+      "types": "./kit/adapter-protocol.d.ts",
+      "default": "./kit/adapter-protocol.mjs"
+    },
     "./adapter-protocol.schema.json": "./kit/adapter-protocol.schema.json",
+    "./contract-catalogue.json": "./public/contract-catalogue.json",
+    "./SKILL.md": "./skills/react-tla/SKILL.md",
     "./contracts/external-store.tla": "./public/contracts/ExternalStoreContract.tla",
     "./contracts/suspense.tla": "./public/contracts/SuspenseContract.tla",
     "./contracts/transitions.tla": "./public/contracts/TransitionsContract.tla",
@@ -24,19 +63,46 @@
     "./contracts/strict-mode.tla": "./public/contracts/StrictModeContract.tla",
     "./contracts/render-commit.tla": "./public/contracts/RenderCommitContract.tla",
     "./contracts/reconciler.tla": "./public/contracts/ReconcilerContract.tla",
+    "./environments/update-queue.tla": "./public/environments/UpdateQueueEnvironment.tla",
+    "./environments/update-queue-class-selection.tla": "./public/environments/UpdateQueueClassSelection.tla",
+    "./environments/suspense.tla": "./public/environments/SuspenseEnvironment.tla",
+    "./environments/suspense-transitions.tla": "./public/environments/SuspenseTransitionsEnvironment.tla",
+    "./environments/root.tla": "./public/environments/RootEnvironment.tla",
     "./tree/*": "./tree/*",
-    "./scripts/checker.mjs": "./scripts/checker.mjs",
-    "./scripts/specs.mjs": "./scripts/specs.mjs",
-    "./scripts/check-report.mjs": "./scripts/check-report.mjs",
-    "./kit/host-replay.mjs": "./kit/host-replay.mjs",
-    "./kit/reporting/allowed.mjs": "./kit/reporting/allowed.mjs",
-    "./kit/replay/run.mjs": "./kit/replay/run.mjs",
-    "./kit/reporting/report.mjs": "./kit/reporting/report.mjs",
+    "./scripts/checker.mjs": {
+      "types": "./scripts/checker.d.ts",
+      "default": "./scripts/checker.mjs"
+    },
+    "./scripts/specs.mjs": {
+      "types": "./scripts/specs.d.ts",
+      "default": "./scripts/specs.mjs"
+    },
+    "./scripts/check-report.mjs": {
+      "types": "./scripts/check-report.d.ts",
+      "default": "./scripts/check-report.mjs"
+    },
+    "./kit/host-replay.mjs": {
+      "types": "./kit/host-replay.d.ts",
+      "default": "./kit/host-replay.mjs"
+    },
+    "./kit/reporting/allowed.mjs": {
+      "types": "./kit/reporting/allowed.d.ts",
+      "default": "./kit/reporting/allowed.mjs"
+    },
+    "./kit/replay/run.mjs": {
+      "types": "./kit/replay/run.d.ts",
+      "default": "./kit/replay/run.mjs"
+    },
+    "./kit/reporting/report.mjs": {
+      "types": "./kit/reporting/report.d.ts",
+      "default": "./kit/reporting/report.mjs"
+    },
     "./kit/adapter-protocol.schema.json": "./kit/adapter-protocol.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
     "bin/",
+    "skills/",
     "public/",
     "llp/",
     "react.sha",
@@ -44,12 +110,14 @@
     "conformance/allowed.json",
     "conformance/bound-table.tsv",
     "conformance/*-bound-evidence.ndjson",
+    "conformance/*-index.md",
     "conformance/flight/flight-collection-row-boundary/",
     "harness/",
     "!harness/**/*.test.mjs",
     "kit/",
     "!kit/**/*.test.mjs",
     "scripts/*.mjs",
+    "scripts/*.d.ts",
     "scripts/build.sh",
     "scripts/flight/cases.json",
     "scripts/flight/command.mjs",
@@ -57,6 +125,7 @@
     "scripts/model/*.mjs",
     "scripts/model/*.sh",
     "scripts/reference/*.mjs",
+    "scripts/reference/*.d.ts",
     "!scripts/**/*.test.mjs",
     "tree/",
     "!tree/**/*.test.mjs"
@@ -70,6 +139,9 @@
   "dependencies": {
     "2g": "1.0.1",
     "everystate": "0.4.7",
+    "react": "19.3.1",
+    "react-reconciler": "0.34.0",
+    "scheduler": "0.28.0",
     "tla-ts-legacy": "npm:tla-ts@0.0.10"
   },
   "devDependencies": {

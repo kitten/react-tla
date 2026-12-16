@@ -271,17 +271,42 @@ const apiMapLegends = {
 };
 const contractEnvironments = {
   UpdateQueueContract: [
-    { label: 'Standard environment', module: 'UpdateQueueEnvironment', path: 'public/environments/UpdateQueueEnvironment.tla' },
-    { label: 'Class-selection relation', module: 'UpdateQueueClassSelection', path: 'public/environments/UpdateQueueClassSelection.tla' },
+    {
+      label: 'Standard environment',
+      module: 'UpdateQueueEnvironment',
+      path: 'public/environments/UpdateQueueEnvironment.tla',
+      exportPath: 'react-tla/environments/update-queue.tla',
+    },
+    {
+      label: 'Class-selection relation',
+      module: 'UpdateQueueClassSelection',
+      path: 'public/environments/UpdateQueueClassSelection.tla',
+      exportPath: 'react-tla/environments/update-queue-class-selection.tla',
+    },
   ],
   SuspenseContract: [
-    { label: 'Standard environment', module: 'SuspenseEnvironment', path: 'public/environments/SuspenseEnvironment.tla' },
+    {
+      label: 'Standard environment',
+      module: 'SuspenseEnvironment',
+      path: 'public/environments/SuspenseEnvironment.tla',
+      exportPath: 'react-tla/environments/suspense.tla',
+    },
   ],
   SuspenseTransitionsContract: [
-    { label: 'Standard environment', module: 'SuspenseTransitionsEnvironment', path: 'public/environments/SuspenseTransitionsEnvironment.tla' },
+    {
+      label: 'Standard environment',
+      module: 'SuspenseTransitionsEnvironment',
+      path: 'public/environments/SuspenseTransitionsEnvironment.tla',
+      exportPath: 'react-tla/environments/suspense-transitions.tla',
+    },
   ],
   ReconcilerContract: [
-    { label: 'Standard environment', module: 'RootEnvironment', path: 'public/environments/RootEnvironment.tla' },
+    {
+      label: 'Standard environment',
+      module: 'RootEnvironment',
+      path: 'public/environments/RootEnvironment.tla',
+      exportPath: 'react-tla/environments/root.tla',
+    },
   ],
 };
 const provenanceRulingCategories = new Set(['OBSERVED', 'UNDOCUMENTED', 'REACT-BUG']);
@@ -359,7 +384,8 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
         const exportSuffix = entry.packageExport ? `  (export: ${entry.packageExport})` : '';
         out.push(`  Public contract  ${entry.module}  ${entry.path}${exportSuffix}`);
         for (const env of contractEnvironments[entry.module] ?? []) {
-          out.push(`  ${env.label}  ${env.module}  ${env.path}`);
+          const envExport = env.exportPath ? `  (export: ${env.exportPath})` : '';
+          out.push(`  ${env.label}  ${env.module}  ${env.path}${envExport}`);
         }
       }
       const legends = [...new Set(list.map(item => apiMapLegends[item.mapFile]).filter(Boolean))];

@@ -1,0 +1,65 @@
+export type PublicContractName =
+  | 'ExternalStoreContract'
+  | 'SuspenseContract'
+  | 'TransitionsContract'
+  | 'SuspenseTransitionsContract'
+  | 'UpdateQueueContract'
+  | 'StrictModeContract'
+  | 'RenderCommitContract'
+  | 'ReconcilerContract';
+
+export type StandardEnvironmentName =
+  | 'UpdateQueueEnvironment'
+  | 'UpdateQueueClassSelection'
+  | 'SuspenseEnvironment'
+  | 'SuspenseTransitionsEnvironment'
+  | 'RootEnvironment';
+
+export type ContractEntry = readonly [directory: string, relations: readonly string[]];
+
+export interface BoundaryResult {
+  modules: number;
+  assumptions: string[];
+}
+
+export interface RequiredPremise {
+  id: string;
+  operator: string;
+  modules: string[];
+  contracts: string[];
+  rule: string;
+  ref: string;
+  reason: string;
+}
+
+export interface BoundaryNotice {
+  id: string;
+  contracts: string[];
+  declared: boolean;
+  reason: string;
+}
+
+export interface AuditPublicBoundaryOptions {
+  declaredPremises?:
+    | readonly string[]
+    | ReadonlySet<string>
+    | Readonly<Record<string, boolean | string>>;
+}
+
+export interface AuditBoundaryResult extends BoundaryResult {
+  requiredPremises: RequiredPremise[];
+  declaredPremises: string[];
+  notices: BoundaryNotice[];
+}
+
+export const publicRoot: string;
+export const library: string;
+export const tree: string;
+export const contracts: Readonly<Record<PublicContractName, ContractEntry>>;
+export const environments: Readonly<Record<StandardEnvironmentName, ContractEntry>>;
+
+export function checkPublicBoundary(target?: string | readonly string[]): BoundaryResult;
+export function auditPublicBoundary(
+  target?: string | readonly string[],
+  options?: AuditPublicBoundaryOptions,
+): AuditBoundaryResult;
