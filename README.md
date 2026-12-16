@@ -16,7 +16,7 @@ workspace without switching branches. This example uses a verified revision.
 Replace it with another full commit ID to try an upgrade in a fresh directory.
 
 ```sh
-revision=f3b27e352ee26ef537ce68b307dd5a4e52ff444e
+revision=31d8536e309b9a1a2950e0952e43fa69ae33d56c
 proofs=$(mktemp -d)
 git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
 tar -xf "$proofs/source.tar" -C "$proofs"
