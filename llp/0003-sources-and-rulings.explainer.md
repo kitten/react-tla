@@ -27,6 +27,15 @@ Prose-only.
 The initial gate reports all findings. Its transition to strict grading is
 defined in @ref LLP 0004#behaviour.
 
+`react-tla` is an independent third-party model, not an official React
+specification. Under [B1](#b1-grade-by-source), `COMMENTED`, `OBSERVED`, and
+`DERIVED` mismatches are not automatically React bugs: they record
+discrepancies against source comments, pinned-build observations, or
+independent model invariants that may reflect a model error, intended
+behaviour, or undocumented details. Every discrepancy must be minimized and
+triaged by hand under [B2](#b2-rule-on-backwards-failures) and [Q23](#q23)
+rather than auto-filed upstream.
+
 ### B2: rule on backwards failures
 
 Prose-only. Minimise the counterexample and replay it on the pinned

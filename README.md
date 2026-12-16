@@ -5,6 +5,13 @@ For a library example, follow [two subscribers to a settings store](llp/0329-lib
 from a published selection to the check that catches a stale read.
 The [LLP index](#llp-index) also covers the reconciler, renderers and Flight.
 
+`react-tla` is an independent third-party model of React behaviour. Under
+[LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)
+and [Q23](llp/0003-sources-and-rulings.explainer.md#q23), `COMMENTED`,
+`OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
+discrepancies should be minimized and triaged by hand rather than
+auto-filed upstream.
+
 ## Pin the proofs
 
 Record the full react-tla commit in your project alongside the proof keys
