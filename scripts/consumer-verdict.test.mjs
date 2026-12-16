@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
 import { consumerVerdict, mutantVerdict, stageProfile } from './check-report.mjs';
 import { readConfig } from './specs.mjs';
-import { withScratch } from '../kit/host-replay.mjs';
+import { reactTlaRevision, withScratch } from '../kit/host-replay.mjs';
 import { auditPublicBoundary } from '../public/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -52,13 +52,22 @@ function makeViolation(property, {
   };
 }
 
+const catalogue = JSON.parse(readFileSync(join(repoRoot, 'public/contract-catalogue.json'), 'utf8'));
+const exclusions = name => catalogue.contracts.find(entry => entry.module === name).nonGuarantees;
+const revision = reactTlaRevision();
+const modelCaveats = ['model only', 'single profile'];
+if (revision === null) modelCaveats.push('react-tla revision unknown');
 const unauditedClaim = {
+  reactPin: catalogue.reactPin,
+  reactTlaRevision: revision,
+  statements: {},
+  nonGuarantees: {},
   premises: [],
   notices: [],
   projection: 'not stated',
   evidence: 'model only',
   profiles: 1,
-  caveats: ['boundary not audited', 'model only', 'single profile'],
+  caveats: ['boundary not audited', ...modelCaveats],
 };
 
 describe('consumerVerdict', () => {
@@ -363,7 +372,11 @@ describe('consumerVerdict', () => {
       projection: 'not stated',
       evidence: 'model only',
       profiles: 1,
-      caveats: ['model only', 'single profile'],
+      caveats: modelCaveats,
+      reactPin: catalogue.reactPin,
+      reactTlaRevision: revision,
+      statements: {},
+      nonGuarantees: { UpdateQueueContract: exclusions('UpdateQueueContract') },
     });
 
     const badBoundary = consumerVerdict({
@@ -386,6 +399,48 @@ describe('consumerVerdict', () => {
     });
     expect(actionOnly.pass).toBe(true);
     expect(actionOnly.claim.kind).toBe('safety');
+  });
+
+  test('records catalogue exclusions, notices, revisions and plain statements by property', () => {
+    withScratch('strict-consumer-', dir => {
+      const file = join(dir, 'Consumer.tla');
+      writeFileSync(file, [
+        '---- MODULE Consumer ----',
+        'VARIABLE observation',
+        'Strict == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {1}',
+        'Boundary == INSTANCE SuspenseContract WITH Identities <- {1}',
+        '====',
+      ].join('\n'));
+      const statement = 'The published value agrees with the completed render.';
+      const base = {
+        pristine: makePristine(3),
+        properties: [{ name: 'Safe', statement }],
+        faults: [makeViolation('Safe')],
+        witnesses: [makeViolation('Witness')],
+        modelFiles: [file],
+        declaredPremises: { multiContractComposition: 'The caller couples these observations.' },
+        projection: 'every frame',
+      };
+      const { pass, claim } = consumerVerdict(base);
+      expect(pass).toBe(true);
+      expect(claim.assumptions).toEqual(['StrictModeContract', 'SuspenseContract']);
+      expect(claim.nonGuarantees).toEqual({
+        StrictModeContract: exclusions('StrictModeContract'),
+        SuspenseContract: exclusions('SuspenseContract'),
+      });
+      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('mid-replay external interleavings');
+      expect(claim.notices).toEqual([expect.objectContaining({ id: 'multiContractComposition', declared: true })]);
+      expect(claim.premises).toEqual(['multiContractComposition']);
+      expect(claim.projection).toBe('every frame');
+      expect(claim.reactPin).toBe(catalogue.reactPin);
+      expect(claim.reactTlaRevision).toBe(revision);
+      expect(claim.statements).toEqual({ Safe: statement });
+      for (const invalid of ['', '   ', null, 42]) {
+        const result = consumerVerdict({ ...base, properties: [{ name: 'Safe', statement: invalid }] });
+        expect(result.verdict).toBe('failed');
+        expect(result.expected).toContain('statement for Safe');
+      }
+    });
   });
 
   test('requires the omitted queue transitions and restricts a Drain-only append reducer to drained claims', () => {

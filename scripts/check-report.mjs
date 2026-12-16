@@ -284,6 +284,17 @@ function parsePristineConfig(pristineConfig, reasons, label) {
   return loadSpecs().readConfig(text).properties;
 }
 
+// Load the replay helper only when grading, after both modules have initialized.
+// Share Git inspection across a synchronous batch without pinning later batches.
+let batchRevision;
+function claimRevision() {
+  if (batchRevision === undefined) {
+    batchRevision = requireModule('../kit/host-replay.mjs').reactTlaRevision();
+    queueMicrotask(() => { batchRevision = undefined; });
+  }
+  return batchRevision;
+}
+
 function consumerBoundary(modelFiles, declaredPremises, projection, reasons) {
   const claim = { premises: [], notices: [], caveats: [], projection: 'not stated' };
   if (projection === 'every frame' || projection === 'drained') claim.projection = projection;
@@ -364,6 +375,7 @@ export function consumerVerdict({
   }
 
   const normalizedProperties = [];
+  const statements = new Map();
   if (!Array.isArray(properties) || properties.length === 0) {
     reasons.push('properties must be a non-empty array of property names');
   } else {
@@ -385,6 +397,13 @@ export function consumerVerdict({
         continue;
       }
       seen.add(name);
+      if (obj && Object.hasOwn(entry, 'statement') && entry.statement !== undefined) {
+        if (typeof entry.statement !== 'string' || !entry.statement.trim()) {
+          reasons.push(`statement for ${name} must be a non-empty string`);
+        } else {
+          statements.set(name, entry.statement);
+        }
+      }
       normalizedProperties.push({ name, section });
     }
   }
@@ -485,10 +504,16 @@ export function consumerVerdict({
 
   const boundary = consumerBoundary(modelFiles, declaredPremises, projection, reasons);
 
+  const { reactPin, contracts } = requireModule('../public/contract-catalogue.json');
+  const nonGuarantees = Object.fromEntries(contracts
+    .filter(entry => boundary.assumptions?.includes(entry.module) && entry.nonGuarantees?.length)
+    .map(entry => [entry.module, [...entry.nonGuarantees]]));
+  const reactTlaRevision = claimRevision();
   const evidence = replayEvidence(replay, reasons);
   const profiles = 1 + (Array.isArray(alternates) ? alternates.length : 0);
   if (evidence === 'model only') boundary.caveats.push('model only');
   if (profiles === 1) boundary.caveats.push('single profile');
+  if (reactTlaRevision === null) boundary.caveats.push('react-tla revision unknown');
 
   const checkedNames = new Set(checkedProperties.map(p => p.name));
   const hasTemporal = checkedProperties.some(p => p.kind === 'Temporal property')
@@ -506,6 +531,10 @@ export function consumerVerdict({
     ...boundary,
     evidence,
     profiles,
+    nonGuarantees,
+    reactPin,
+    reactTlaRevision,
+    statements: Object.fromEntries(statements),
   };
 
   if (!pass) {

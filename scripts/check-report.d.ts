@@ -41,6 +41,7 @@ export type ConsumerPropertySpec =
   | {
       name: string;
       section?: PropertySection;
+      statement?: string;
     };
 
 export type ConsumerWitnessSpec =
@@ -73,6 +74,10 @@ export interface ConsumerClaim {
   notices: BoundaryNotice[];
   evidence: 'model only' | 'model + real trace replay';
   profiles: number;
+  nonGuarantees: Partial<Record<string, string[]>>;
+  reactPin: string;
+  reactTlaRevision: string | null;
+  statements: Partial<Record<string, string>>;
   caveats: string[];
   projection: 'every frame' | 'drained' | 'not stated';
 }
