@@ -322,4 +322,19 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
   expect(req).toContain('Source tag  DOCUMENTED');
   expect(req).toContain('Premises  llp/0019-external-store.explainer.md#model');
   expect(req).toContain('Bounds  tree/l0/external-store/ExternalStoreContract.cfg');
+
+  // Modules that are not catalogued contracts and do not import one must not inherit unrelated same-directory premises
+  for (const [key, forbidden] of [
+    ['FlightLongFieldsReturn#OwedProgram', ['llp/0093-flight-wire.explainer.md#']],
+    ['ScheduleBoundary#SyncBlocksStart', ['llp/0012-scheduler.explainer.md#']],
+    ['TraceDOMHydration#NeverAccepted', [
+      'llp/0073-dom-mutation-host.explainer.md#',
+      'llp/0074-dom-resources.explainer.md#',
+      'llp/0075-dom-singletons.explainer.md#',
+    ]],
+  ]) {
+    const out = lookup(key).join('\n');
+    expect(out, key).not.toMatch(/^\s*Premises\b/m);
+    for (const bad of forbidden) expect(out, `${key} should not include ${bad}`).not.toContain(bad);
+  }
 });

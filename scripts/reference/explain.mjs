@@ -483,7 +483,7 @@ function formatPremise(ref, docs) {
   return doc && anchor ? `${local(doc.file)}#${anchor}` : ref;
 }
 
-function premisesForModule(relTla, catByModule, catByDir, tlaByName, docs, tlaCache) {
+function premisesForModule(relTla, catByModule, tlaByName, docs, tlaCache) {
   const mod = basename(relTla, '.tla');
   const matched = [];
   const seen = new Set();
@@ -496,25 +496,25 @@ function premisesForModule(relTla, catByModule, catByDir, tlaByName, docs, tlaCa
   if (catByModule.has(mod)) {
     add(catByModule.get(mod));
   } else {
-    let frontier = readTla(relTla, tlaCache).imports;
+    let frontier = readTla(relTla, tlaCache).imports.map(imp => [imp, dirname(relTla)]);
     const visited = new Set([mod]);
     while (frontier.length && !matched.length) {
       const next = [];
-      for (const imp of frontier) {
+      for (const [imp, fromDir] of frontier) {
         if (visited.has(imp)) continue;
         visited.add(imp);
         if (catByModule.has(imp)) {
           add(catByModule.get(imp));
           continue;
         }
-        const sameDir = join(dirname(relTla), `${imp}.tla`);
+        const sameDir = join(fromDir, `${imp}.tla`);
         const target = existsSync(join(root, sameDir)) ? sameDir : tlaByName.get(imp);
-        if (target) next.push(...readTla(target, tlaCache).imports);
+        if (target) {
+          const targetDir = dirname(target);
+          for (const child of readTla(target, tlaCache).imports) next.push([child, targetDir]);
+        }
       }
       frontier = next;
-    }
-    if (!matched.length) {
-      for (const entry of catByDir.get(dirname(relTla)) ?? []) add(entry);
     }
   }
 
@@ -643,10 +643,8 @@ export async function proofLookup(options = {}) {
   }
   const catalogue = options.catalogue ?? JSON.parse(read(join(root, catalogueFile)));
   const catByModule = new Map();
-  const catByDir = new Map();
   for (const entry of catalogue.contracts ?? []) {
     catByModule.set(entry.module, entry);
-    append(catByDir, entry.directory ?? dirname(entry.path), entry);
   }
   const tlaByName = new Map();
   const tlaCounts = new Map();
@@ -679,7 +677,7 @@ export async function proofLookup(options = {}) {
     const authority = (ruling.startsWith('R-') ? local(rulings.get(ruling).file) : decisions) + '#' + ruling.toLowerCase();
     const safetyOrProgress = propertySafetyOrProgress(module, property, profileList, cfgCache, tlaCache);
     const sourceTag = inlineSourceTag(module, property, sourcesByTla);
-    const premiseLinks = premisesForModule(module, catByModule, catByDir, tlaByName, docs, tlaCache);
+    const premiseLinks = premisesForModule(module, catByModule, tlaByName, docs, tlaCache);
     const result = [
       `${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`,
       `${disposition}  ${authority}`,
