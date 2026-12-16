@@ -222,6 +222,42 @@ a different intermediate publication.
 
 TLA tree/l2/reconciler/TraceReconciler.tla#NeverAccepted
 
+<a id="b12"></a>
+### B12: Standard React consumer environment for ReconcilerContract
+
+`RootEnvironment.tla` packages a reusable React root consumer
+environment over `ReconcilerContract` with explicit finite bounds
+(`Payloads`, `StoreValues`, `MaxRequests`, and `MaxPublishes`, Q89). It
+handles request submission, keyed lifetime continuity and fresh
+generation token minting (`<<visible.id + 1, i>>`), coherent two-reader
+context and store observations, partial or batched acknowledgement
+supersets, layout/passive effect phases, and paint opportunities through
+`ReconcilerContract`'s admitted public relations (`Init`, `Request`,
+`Publication`, `Layout`, `Passive`, `Paint`, and `Behavior`). The module
+name avoids internal vocabulary so it passes `checkPublicBoundary`
+without modifying `public-contracts.mjs`.
+
+`RootEnvironmentCheck.tla` checks that published frames maintain
+coherent two-reader context/store observations without reusing retired
+lifetime tokens, and that paint never precedes layout completion while
+settled attachments match visible lifetimes. Checked profiles:
+
+- `RootEnvironmentCheck.cfg` (`StoreValues = {0, 1}`,
+  `MaxRequests = 2`, `MaxPublishes = 2`, `WidePayloads = FALSE`): 539
+  generated states, 319 distinct states.
+- `RootEnvironmentCheck.alt.cfg` (`StoreValues = {0, 1}`,
+  `MaxRequests = 3`, `MaxPublishes = 3`, `WidePayloads = TRUE`): 22,738
+  generated states, 10,432 distinct states.
+
+As a negative control, a consumer invariant claiming that passive
+effects always finish before paint (`PassiveBeforePaint`) passes under a
+settled-only paint wrapper of `ReconcilerContract` but fails with a
+multi-state counterexample under `RootEnvironment` when paint occurs
+after layout while passive effects are still pending.
+
+TLA tree/l2/reconciler/RootEnvironmentCheck.tla#CoherentAndRetiredNeverReused
+TLA tree/l2/reconciler/RootEnvironmentCheck.tla#LayoutBeforePaintAndSettledAttachments
+
 ## Sources
 
 The children and their refinement evidence are [LLP 0040](0040-render-commit-cycle.explainer.md)

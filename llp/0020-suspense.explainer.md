@@ -61,6 +61,35 @@ before any primary mount does not provide state for the first reveal.
 TLA tree/l0/suspense/Suspense.tla#NoUnfinishedReveal.
 TLA tree/l0/suspense/SuspenseContract.tla#PublicReveal.
 
+<a id="b6"></a>
+### B6: standard React consumer environment for SuspenseContract
+
+`SuspenseEnvironment.tla` packages a reusable React Suspense consumer
+environment over `SuspenseContract` with explicit finite bounds
+(`Identities` and `MaxSteps`, Q89). It models suspension, readiness
+settlement, dependency invalidation, fallback publication (retaining any
+mounted primary identity per B2), and ready content reveal through
+`SuspenseContract`'s admitted public relations (`Content` and
+`ShowContent`), passing `checkPublicBoundary`.
+
+`SuspenseEnvironmentCheck.tla` checks that reveals require readiness and
+preserve mounted primary identity, and that fallback publication retains
+the mounted identity (`0` before first mount). Checked profiles:
+
+- `SuspenseEnvironmentCheck.cfg` (`Identities = {1, 2}`, `MaxSteps = 5`):
+  112 generated states, 50 distinct states.
+- `SuspenseEnvironmentCheck.alt.cfg` (`Identities = {1, 2, 3}`,
+  `MaxSteps = 6`): 219 generated states, 89 distinct states.
+
+As a negative control, a consumer invariant claiming that once content
+reveals it can never fall back (`ContentStaysVisible`) passes under a
+first-mount-only fallback wrapper but fails with a multi-state
+counterexample under `SuspenseEnvironment` when an unready update hides
+mounted content behind fallback while preserving its identity.
+
+TLA tree/l0/suspense/SuspenseEnvironmentCheck.tla#RevealRequiresReadyAndStableIdentity
+TLA tree/l0/suspense/SuspenseEnvironmentCheck.tla#FallbackRetainsMountedIdentity
+
 ## Sources
 
 - `Docs Suspense#caveats` for first mount, hiding and layout effects.

@@ -303,6 +303,14 @@ scope. The next free question is Q74.
 
 The next free question is Q89.
 
+### Standard consumer environments
+
+| # | Decision | Effect |
+|---|---|---|
+| Q89 | <a id="q89"></a>Approves standard environments for SuspenseContract, SuspenseTransitionsContract and ReconcilerContract as specification work, without changing checked behaviour of existing models, and without promoting other contracts. | Standard consumer environment modules, checks, mutants, LLP rules, and bound rows under tree/l0/suspense/, tree/l1/suspense-transitions/, and tree/l2/reconciler/. |
+
+The next free question is Q90.
+
 <!-- Ruling records -->
 
 ## Q4 review sign-off

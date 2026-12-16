@@ -92,6 +92,38 @@ checks make no assertions about internal lane allocation.
 
 TLA tree/l1/suspense-transitions/TraceSuspenseTransitions.tla#NeverAccepted
 
+<a id="b7"></a>
+### B7: standard React consumer environment for SuspenseTransitionsContract
+
+`SuspenseTransitionsEnvironment.tla` packages a reusable React Suspense
+and transitions consumer environment over `SuspenseTransitionsContract`
+with explicit finite bounds (`Identities`, `Values`, and `MaxPublishes`,
+Q89). It models urgent and transition requests, readiness settlement,
+incomplete pending previews, fallback publication, and result completion
+through `SuspenseTransitionsContract`'s admitted public relations
+(`Allows` and `Frame`), passing `checkPublicBoundary`.
+
+`SuspenseTransitionsEnvironmentCheck.tla` checks that a transition
+cannot hide already-revealed content behind fallback, and that completed
+publications clear `pending` and `actionPending` while preserving
+mounted primary identity. Checked profiles:
+
+- `SuspenseTransitionsEnvironmentCheck.cfg` (`Identities = {1}`,
+  `Values = {1, 2}`, `MaxPublishes = 3`): 1,155 generated states, 363
+  distinct states.
+- `SuspenseTransitionsEnvironmentCheck.alt.cfg` (`Identities = {1, 2}`,
+  `Values = {1, 2, 3}`, `MaxPublishes = 2`): 3,214 generated states, 817
+  distinct states.
+
+As a negative control, a consumer invariant claiming that once content
+reveals it never falls back (`AlwaysKeepsContent`) passes under a
+transition-only wrapper but fails with a multi-state counterexample
+under `SuspenseTransitionsEnvironment` when an urgent request hides
+already-revealed content behind fallback.
+
+TLA tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.tla#ProtectedTransitionKeepsRevealed
+TLA tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.tla#CompleteClearsPendingAndKeepsIdentity
+
 ## Sources
 
 `Docs Suspense#caveats`, `Docs startTransition#starttransition`,
