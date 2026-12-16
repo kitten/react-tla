@@ -119,7 +119,7 @@ progress under indefinite starvation or a claim about intermediate trees.
 
 Prose-only. This is the concrete B1–B4 witness for the non-hydrating
 R-088 root, not a new model. The bodies and lifecycle are in
-`harness/flight-wire.mjs` at Q54 archive commit
+`harness/flight/flight-wire.mjs` at Q54 archive commit
 `9a6858806bc10dc28ca185e197a2f1d10d2f72ed` (162–168, 202–212, 295–320). Use the history-free root only. Its container starts
 empty, renders once after root fulfillment, and is sampled before
 unmount. Fix the component definitions, built-ins, DOM environment,

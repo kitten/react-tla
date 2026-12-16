@@ -127,10 +127,10 @@ producer and consumer. Its evidence includes loaded bundle hashes,
 complete captured byte words, row roles and public reader assertions.
 
 ```sh
-NODE_ENV=development pnpm exec node --conditions=react-server harness/flight-text-result.mjs pin
-NODE_ENV=production pnpm exec node --conditions=react-server harness/flight-text-result.mjs pin
-NODE_ENV=development pnpm exec node --conditions=react-server harness/flight-text-result.mjs release
-NODE_ENV=production pnpm exec node --conditions=react-server harness/flight-text-result.mjs release
+NODE_ENV=development pnpm exec node --conditions=react-server harness/flight/flight-text-result.mjs pin
+NODE_ENV=production pnpm exec node --conditions=react-server harness/flight/flight-text-result.mjs pin
+NODE_ENV=development pnpm exec node --conditions=react-server harness/flight/flight-text-result.mjs release
+NODE_ENV=production pnpm exec node --conditions=react-server harness/flight/flight-text-result.mjs release
 ```
 
 Early subscription is tested before the result model's newline, or

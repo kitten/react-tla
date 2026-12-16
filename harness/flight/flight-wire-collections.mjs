@@ -5,11 +5,11 @@ import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { setImmediate } from 'node:timers/promises';
-import { capturePhases, phaseStream } from './flight/flight-wire-producer.mjs';
+import { capturePhases, phaseStream } from './flight-wire-producer.mjs';
 import {
   assertFlightStamps, harnessFlightRequire, loadHarnessReact,
   readFlightPin, sha256 as digest, wireBundleHashes,
-} from '../scripts/flight/shared/node-artifacts.mjs';
+} from '../../scripts/flight/shared/node-artifacts.mjs';
 
 const [target, action, anchor, first] = process.argv.slice(2);
 assert(['pin', 'release'].includes(target));

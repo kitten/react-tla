@@ -83,7 +83,7 @@ program under service.
 - [LLP 0094 verification](0094-flight-ordered-terminal.explainer.md#verification-and-completion)
   documents the archived public Node producer and decoder cases for React
   `f732f2ad70f3` and the 19.3.1 release, in development and production. Its linked
-  harness entry point, [flight-ordered-terminal.mjs](../harness/flight-ordered-terminal.mjs),
+  harness entry point, [flight-ordered-terminal.mjs](../harness/flight/flight-ordered-terminal.mjs),
   specifies the two call lists, releases, and assertions.
 
 ## Invariants

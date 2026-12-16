@@ -1,13 +1,13 @@
 // @ref LLP 0264#b2
 import assert from 'node:assert/strict';
-import { holdProducerEnd } from './flight/flight-wire-producer.mjs';
+import { holdProducerEnd } from './flight-wire-producer.mjs';
 import { setImmediate as nextImmediate } from 'node:timers/promises';
 import {
   assertFlightStamps,
   flightNodePairHashes,
   harnessFlightRequire,
   loadHarnessPair,
-} from '../scripts/flight/shared/node-artifacts.mjs';
+} from '../../scripts/flight/shared/node-artifacts.mjs';
 
 const [target] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
@@ -17,8 +17,8 @@ const require = harnessFlightRequire(target, import.meta.url);
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
 if (target === 'pin') {
   assertFlightStamps(pin, [
-    new URL('../react.sha', import.meta.url),
-    new URL('../.react/flight.sha', import.meta.url),
+    new URL('../../react.sha', import.meta.url),
+    new URL('../../.react/flight.sha', import.meta.url),
   ]);
 }
 const {

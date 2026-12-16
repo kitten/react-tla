@@ -179,10 +179,10 @@ no additional identity or content projection requiring Q53 or Q54.
 
 ```sh
 pnpm flight wire-binary -- "$report_dir"
-NODE_ENV=development pnpm exec node harness/flight-wire-binary.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-wire-binary.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-wire-binary.mjs release
-NODE_ENV=production pnpm exec node harness/flight-wire-binary.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-binary.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-binary.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-binary.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-binary.mjs release
 ```
 
 The harness checks 13 tags with empty and nonempty windows, paired

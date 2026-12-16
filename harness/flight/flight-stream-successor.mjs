@@ -7,7 +7,7 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import {
   assertFlightStamps, harnessFlightRequire, loadHarnessReact, sha256 as hash, webpackBundleEntries,
-} from '../scripts/flight/shared/node-artifacts.mjs';
+} from '../../scripts/flight/shared/node-artifacts.mjs';
 
 const [target, order] = process.argv.slice(2);
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
@@ -15,7 +15,7 @@ assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
 const require = harnessFlightRequire(target, import.meta.url);
 const React = loadHarnessReact(target, require);
-if (target === 'pin') assertFlightStamps(pin, [new URL('../.react/flight.sha', import.meta.url)]);
+if (target === 'pin') assertFlightStamps(pin, [new URL('../../.react/flight.sha', import.meta.url)]);
 const bundles = () => webpackBundleEntries(require).sort();
 
 const orders = { first: [0, 'direct', 1], second: [1, 'direct', 0], paid: [0, 1, 'direct'] };

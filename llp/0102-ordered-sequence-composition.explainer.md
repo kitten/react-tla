@@ -105,7 +105,7 @@ primary, alternate and zero-cap profiles. Named controls detect early
 dispatch, ignoring a writer, retaining the old tail, losing detached
 listeners and dropping service fairness.
 
-The Node fixture in `harness/flight-stream-successor.mjs` captures three
+The Node fixture in `harness/flight/flight-stream-successor.mjs` captures three
 producer schedules and checks live and retained demand with write, row
 and one-byte partitions. In the A–D–B capture, the direct item overtakes
 the second model under live demand on both builds and under retained
@@ -344,7 +344,7 @@ webpack Node artifacts from before the pin refresh.
 ```sh
 for target in pin release; do
   for mode in development production; do
-    NODE_ENV=$mode pnpm exec node --conditions=react-server harness/flight-stream-successor.mjs "$target"
+    NODE_ENV=$mode pnpm exec node --conditions=react-server harness/flight/flight-stream-successor.mjs "$target"
   done
 done
 ```

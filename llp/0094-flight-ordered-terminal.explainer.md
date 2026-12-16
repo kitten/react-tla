@@ -361,15 +361,15 @@ harnesses check that historical pin against `react.sha`, `built.sha`,
 `flight.sha` and the React source checkout.
 
 ```sh
-NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-ordered-terminal.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-ordered-terminal.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-ordered-terminal.mjs pin
 ```
 
 Run the public release replay with the locked 19.3.1 packages:
 
 ```sh
-NODE_ENV=development pnpm exec node harness/flight-ordered-terminal.mjs release
-NODE_ENV=production pnpm exec node harness/flight-ordered-terminal.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-ordered-terminal.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-ordered-terminal.mjs release
 ```
 
 The harness uses the public Node producer and decoder with empty manifests
@@ -394,15 +394,15 @@ Use the same historical checkout and stamped artifacts for the pinned
 byte-stream replay:
 
 ```sh
-NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-byte-stream.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-byte-stream.mjs pin
 ```
 
 Use the locked 19.3.1 packages for the public byte-stream replay:
 
 ```sh
-NODE_ENV=development pnpm exec node harness/flight-byte-stream.mjs release
-NODE_ENV=production pnpm exec node harness/flight-byte-stream.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-byte-stream.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-byte-stream.mjs release
 ```
 
 The byte harness captures only ordinary server API output, then replays

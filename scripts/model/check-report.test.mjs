@@ -376,7 +376,7 @@ test('Flight iterable bounds require the Error prefix and distinguish safety fro
 
 test('Flight harnesses resolve pinned React from the caller checkout by default', () => {
   withScratch('flight-harness-react-', dir => {
-    const caller = pathToFileURL(join(dir, 'checkout/harness/replay.mjs'));
+    const caller = pathToFileURL(join(dir, 'checkout/harness/flight/replay.mjs'));
     const makeReact = path => {
       const pkg = join(dir, path, 'node_modules/react');
       mkdirSync(pkg, { recursive: true });

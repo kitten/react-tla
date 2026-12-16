@@ -244,10 +244,10 @@ Run the standalone checker and harness.
 
 ```sh
 pnpm flight ordered-completion -- "$report_dir"
-NODE_ENV=development pnpm exec node harness/flight-ordered-completion.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-ordered-completion.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-ordered-completion.mjs release
-NODE_ENV=production pnpm exec node harness/flight-ordered-completion.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-ordered-completion.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-ordered-completion.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-ordered-completion.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-ordered-completion.mjs release
 ```
 
 `pnpm check` runs main and alt and the mutant in

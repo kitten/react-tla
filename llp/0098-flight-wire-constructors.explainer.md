@@ -283,10 +283,10 @@ Blob. The fresh-author bound does not waive that discrepancy.
 
 ```sh
 pnpm flight wire-constructors -- "$report_dir"
-NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-wire-constructors.mjs release
-NODE_ENV=production pnpm exec node harness/flight-wire-constructors.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-constructors.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-constructors.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-constructors.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-constructors.mjs release
 ```
 
 For the bounded ordinary root, use [`native-constructors` and `native-constructors-source` in LLP 0245](0245-flight-native-constructor-row.explainer.md#verification-and-completion).

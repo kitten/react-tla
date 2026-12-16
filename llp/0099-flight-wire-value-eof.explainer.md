@@ -200,10 +200,10 @@ record loss remains R-087. Q1–Q54 are unchanged. [Q61](0003-sources-and-ruling
 
 ```sh
 pnpm flight wire-value-eof -- "$report_dir"
-NODE_ENV=development pnpm exec node harness/flight-wire-value-eof.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-wire-value-eof.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-wire-value-eof.mjs release
-NODE_ENV=production pnpm exec node harness/flight-wire-value-eof.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-value-eof.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-value-eof.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-value-eof.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-value-eof.mjs release
 ```
 
 For empty, six-byte and 8192-byte values on both builds, root value rows

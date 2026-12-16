@@ -46,7 +46,7 @@ try {
     for (const mode of ['development', 'production']) {
       const name = `${target}-${mode}`;
       const fixtures =
-        captureReplay(report, name, ['--conditions=react-server', 'harness/flight-client.mjs', target], {
+        captureReplay(report, name, ['--conditions=react-server', 'harness/flight/flight-client.mjs', target], {
           mode, timeout: 10_000, format: 'ndjson', saveOnError: true,
         });
       assert.deepEqual(fixtures.map(f => f.name), names);

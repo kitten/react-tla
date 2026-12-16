@@ -271,10 +271,10 @@ fragment. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q6
 
 ```sh
 pnpm flight wire-collections -- "$report_dir"
-NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-wire-collections.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-wire-collections.mjs release
-NODE_ENV=production pnpm exec node harness/flight-wire-collections.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-collections.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-collections.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-wire-collections.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-wire-collections.mjs release
 ```
 
 The harness uses the public webpack Node producer and consumer with empty
@@ -310,7 +310,7 @@ stamped pinned production build. Both commands are offline.
 ```sh
 pnpm flight collection-bound -- "$report_dir/model" "$everystate"
 FLIGHT_ARTIFACTS="$artifacts" FLIGHT_COLLECTION_BOUND=1 NODE_ENV=production \
-  pnpm exec node harness/flight-wire-collections.mjs pin > "$report_dir/native.json"
+  pnpm exec node harness/flight/flight-wire-collections.mjs pin > "$report_dir/native.json"
 ```
 
 The baseline explores 10,730 generated and 3,136 distinct states with

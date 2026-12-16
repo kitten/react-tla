@@ -9,7 +9,7 @@ import {
   flightVersions,
   sha256 as sha,
   terminalBundleHashes,
-} from '../scripts/flight/shared/node-artifacts.mjs';
+} from '../../scripts/flight/shared/node-artifacts.mjs';
 
 const [target, producer] = process.argv.slice(2);
 const mode = process.env.NODE_ENV;
@@ -17,7 +17,7 @@ assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(mode));
 
 const pin = 'f732f2ad70f3334c7631b4cf7da413b0471521ea';
-const source = new URL('../.react/source/', import.meta.url);
+const source = new URL('../../.react/source/', import.meta.url);
 const build = new URL('build/node_modules/', source);
 const load = createRequire(target === 'pin' ? build : import.meta.url);
 const versions = flightVersions(load, [

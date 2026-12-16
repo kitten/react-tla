@@ -406,7 +406,7 @@ Run the focused public Node fixture for each combination of
 `NODE_ENV=development|production` and `pin|release`:
 
 ```sh
-NODE_ENV=development pnpm exec node --conditions=react-server harness/flight-ordinary-certificate.mjs pin
+NODE_ENV=development pnpm exec node --conditions=react-server harness/flight/flight-ordinary-certificate.mjs pin
 ```
 
 Opposite settlements move both first addresses and definition IDs.

@@ -809,7 +809,7 @@ development and production:
 ```sh
 for target in pin release; do
   for mode in development production; do
-    NODE_ENV=$mode pnpm exec node --conditions=react-server harness/flight-public-abort.mjs "$target"
+    NODE_ENV=$mode pnpm exec node --conditions=react-server harness/flight/flight-public-abort.mjs "$target"
   done
 done
 ```
@@ -832,7 +832,7 @@ The separate async-diagnostic baseline manifest SHA-256 is
 `71d893271f9e79942612eb8283fd6b47c4ac7a08b64a03065a16e006b79714e3`.
 Neither baseline is rerun for this source argument.
 
-For B8, use `harness/flight-public-mixed-abort.mjs` from
+For B8, use `harness/flight/flight-public-mixed-abort.mjs` from
 `ed36a3b780e5abef943986f9170961c4244def75` in the same matrix. Each
 archived build runs a late-open and a late-closed case and reports the
 complete word and loaded bundle hashes. The current fixture checks the
@@ -884,8 +884,8 @@ observation word in memory and asserts that the checker reports
 | Module and replay script | Generated inputs | Existing negative replay variants |
 | --- | --- | --- |
 | `TraceFlightServer` · [`pnpm flight server`](../scripts/flight/sessions/server.mjs) | [Server harness](../harness/flight/flight-server.mjs) public words from release and pin in development and production, plus pinned work words. The script defines `Observations` and `Internal`, which the config binds to `Words` and `Grey`. | `reject-truncated`, `reject-unregistered-work-value` |
-| `TraceFlightClient` · [`pnpm flight client`](../scripts/flight/sessions/client.mjs) | [Client harness](../harness/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
-| `TraceFlightWire` · [`pnpm flight wire`](../scripts/flight/values/wire.mjs) | [Wire harness](../harness/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
+| `TraceFlightClient` · [`pnpm flight client`](../scripts/flight/sessions/client.mjs) | [Client harness](../harness/flight/flight-client.mjs) fixture steps from release and pin in both modes. The script defines `Words` from projected public steps or pinned work steps with chunk stages, and sets `Grey` for work replay. | `reject-missing-end`, `reject-premature-result`, `reject-premature-stage`, `reject-row-labeled-read`, `reject-row-labeled-continuation` |
+| `TraceFlightWire` · [`pnpm flight wire`](../scripts/flight/values/wire.mjs) | [Wire harness](../harness/flight/flight-wire.mjs) authored tokens and observations from release and pin in both modes and both delivery orders. The script defines the token domain and replay words, adding hidden reservation and publication steps. | `reject-early-prefix-result`, `reject-missing-end` |
 
 The replay entries describe existing coverage. The verification run
 for this change was limited to the abstract lifecycle checks above.

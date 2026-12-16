@@ -56,7 +56,7 @@ cut at that send.
 - [LLP 0094 B1, B3 and B4](0094-flight-ordered-terminal.explainer.md#behaviour)
   gives the ready-record enqueue, successful close, complete EOF, and
   native reader discard correspondence.
-- The [archived driver](../harness/flight-ordered-terminal.mjs) at base
+- The [archived driver](../harness/flight/flight-ordered-terminal.mjs) at base
   `3f7c2576` sends steps 1, 2 and 3 in order after validating the first
   read. Step 3 releases the producer's independent tail. The client
   validates the tail, awaits EOF, awaits reader cancel and validates

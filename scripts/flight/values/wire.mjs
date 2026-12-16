@@ -63,7 +63,7 @@ try {
     for (const mode of modes) for (const order of ['forward', 'reverse']) {
       const name = target + '-' + mode + (order === 'forward' ? '' : '-reverse');
       const { authored, observations, scope, ordered, producer, cycles, branchingCycles, multicycles, deferredPath, deferredCut } =
-        captureReplay(report, name, ['harness/flight-wire.mjs', target, order], {
+        captureReplay(report, name, ['harness/flight/flight-wire.mjs', target, order], {
           mode, timeout: 20_000, format: 'json', saveOnError: true,
         });
       assert.deepEqual(ordered.schedules.map(({ blocked, split, beforeTarget, reads, alias, doneBeforeTransportEnd }) =>

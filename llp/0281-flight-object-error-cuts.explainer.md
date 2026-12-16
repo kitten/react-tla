@@ -59,7 +59,7 @@ prose-only
 
 - [LLP 0094 B1–B4 and verification](0094-flight-ordered-terminal.explainer.md)
   gives the pinned enqueue, terminal and EOF correspondence. The
-  [committed driver](../harness/flight-ordered-terminal.mjs) from
+  [committed driver](../harness/flight/flight-ordered-terminal.mjs) from
   `1898f5c1`, as present at `dd0c8a86`, supplies both branches and the cancel
   control. Both error scenarios take the same producer branch. The first read
   precedes producer step 0. The second read precedes step 1 in

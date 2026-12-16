@@ -9,14 +9,14 @@ import {
   flightFileHash,
   readFlightPin,
   uniqueFlightBundle,
-} from '../scripts/flight/shared/node-artifacts.mjs';
+} from '../../scripts/flight/shared/node-artifacts.mjs';
 
 const target = process.argv[2];
 assert(['pin', 'release'].includes(target));
 assert(['development', 'production'].includes(process.env.NODE_ENV));
 
 const pin = readFlightPin();
-const built = new URL('../.react/source/build/node_modules/', import.meta.url);
+const built = new URL('../../.react/source/build/node_modules/', import.meta.url);
 const load = createRequire(target === 'pin' ? built : import.meta.url);
 const versions = checkHarnessVersions(load, target, pin, [
   'built.sha',

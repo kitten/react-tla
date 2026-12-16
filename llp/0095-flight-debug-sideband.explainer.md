@@ -220,10 +220,10 @@ build, so verify its provenance before running it. The `release`
 argument uses the archive’s locked React 19.3.1 packages.
 
 ```sh
-NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-debug-sideband.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-debug-sideband.mjs release
-NODE_ENV=production pnpm exec node harness/flight-debug-sideband.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-debug-sideband.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-debug-sideband.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-debug-sideband.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-debug-sideband.mjs release
 ```
 
 The original model runner in archive `16536c73` takes a TLC jar and

@@ -77,7 +77,7 @@ remain separate obligations.
 - [Archived client audit](0092-flight-client.explainer.md#conformance)
   records eager and late supplied fulfillment, explicit E, and both
   pending and late missing-child rejection. The archived
-  [fixture assertions](../harness/flight-client.mjs) check the root
+  [fixture assertions](../harness/flight/flight-client.mjs) check the root
   field and thenable, child label, E digest, connection-closed error
   class and message, and single settlement at each callback.
 - The archived production direct service paths at React `f732f2ad70f3` are

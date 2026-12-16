@@ -107,7 +107,7 @@ test('explain separates bare file and archive citations from commands', async ()
       return lines.slice(first - 1, last);
     }).join('\n');
   }
-  expect(cited('0102#b8', 'LLP file')).toContain('harness/flight-stream-successor.mjs');
+  expect(cited('0102#b8', 'LLP file')).toContain('harness/flight/flight-stream-successor.mjs');
   expect(cited('0102#b8', 'LLP command')).toContain('pnpm exec sh scripts/model/check-ordered-sequence.sh');
   expect(cited('0149#b14', 'Historical script').match(/scripts\/check-flight-/g)).toHaveLength(4);
   expect(cited('0149#b14', 'LLP command')).not.toMatch(/check-flight-|publication-block\.sh/);

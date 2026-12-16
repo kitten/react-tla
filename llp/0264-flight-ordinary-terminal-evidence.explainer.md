@@ -362,7 +362,7 @@ For the public abort fixture, use the pre-refresh repository archive
 ```sh
 for target in pin release; do
   for mode in development production; do
-    NODE_ENV="$mode" pnpm exec node --conditions=react-server harness/flight-public-mixed-abort.mjs "$target"
+    NODE_ENV="$mode" pnpm exec node --conditions=react-server harness/flight/flight-public-mixed-abort.mjs "$target"
   done
 done
 ```

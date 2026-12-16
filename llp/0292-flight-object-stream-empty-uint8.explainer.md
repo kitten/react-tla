@@ -76,7 +76,7 @@ combinations yields a reachable counterexample in the model.
   and `Source packages/react-client/src/ReactFlightClient.js:4044@f732f2ad70f3`.
 - [LLP 0101](0101-flight-ordered-completion.explainer.md#verification-and-completion)
   names the sealed historical report. Its
-  [driver](../harness/flight-ordered-completion.mjs#L191) checks the head,
+  [driver](../harness/flight/flight-ordered-completion.mjs#L191) checks the head,
   an empty Uint8Array with `done: false`, and then `done: true` with
   undefined. The stream driver issues one live read before EOF. Its
   subsequent reads run after EOF in both demand profiles.

@@ -279,7 +279,7 @@ independently of diagnostic steps.
 
 ### B7: Adapt the pinned R-088 production fragment with ledgers enabled
 
-Prose-only. Fix the exact author in `harness/flight-wire.mjs` at
+Prose-only. Fix the exact author in `harness/flight/flight-wire.mjs` at
 `9a6858806bc10dc28ca185e197a2f1d10d2f72ed`: a fresh plain record
 with own fields `label: '$🍐'` and `branches`, a fresh dense two-entry
 array of distinct native Promises, and fixed successful string results

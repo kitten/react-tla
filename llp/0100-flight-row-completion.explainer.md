@@ -290,10 +290,10 @@ Run the standalone checker and harness only:
 
 ```sh
 pnpm flight row-completion -- "$report_dir"
-NODE_ENV=development pnpm exec node harness/flight-row-completion.mjs pin
-NODE_ENV=production pnpm exec node harness/flight-row-completion.mjs pin
-NODE_ENV=development pnpm exec node harness/flight-row-completion.mjs release
-NODE_ENV=production pnpm exec node harness/flight-row-completion.mjs release
+NODE_ENV=development pnpm exec node harness/flight/flight-row-completion.mjs pin
+NODE_ENV=production pnpm exec node harness/flight/flight-row-completion.mjs pin
+NODE_ENV=development pnpm exec node harness/flight/flight-row-completion.mjs release
+NODE_ENV=production pnpm exec node harness/flight/flight-row-completion.mjs release
 ```
 
 `pnpm check` runs main and alt and the mutant in
