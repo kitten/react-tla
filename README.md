@@ -16,7 +16,7 @@ workspace without switching branches. This example uses a verified revision.
 Replace it with another full commit ID to try an upgrade in a fresh directory.
 
 ```sh
-revision=d367477cdb64dcd16ab77c8461f03ae2d87719ef
+revision=f3b27e352ee26ef537ce68b307dd5a4e52ff444e
 proofs=$(mktemp -d)
 git archive --format=tar --prefix=react-tla/ --output="$proofs/source.tar" "$revision"
 tar -xf "$proofs/source.tar" -C "$proofs"
@@ -93,8 +93,8 @@ run the examples from the same installed root.
 To run the checker or kit helpers inside another project,
 [install a local archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive).
 Before using the installed copy, [verify its files and imports](llp/0002-using-llp-in-react-tla.guide.md#verify-the-installed-archive).
-Use the extracted source for workspace commands and models that still need
-relative TLA links. The local dependency can omit those links.
+Use the extracted source for workspace commands. Public contracts and standard
+consumer environments live under `public/contracts/` and `public/environments/`.
 Then [isolate a fault in your own caller](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant)
 and check that the other properties still hold.
 [Check a bounded rewrite](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite)
