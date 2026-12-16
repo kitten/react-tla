@@ -325,8 +325,9 @@ The next free question is Q90.
 | # | Decision | Effect |
 |---|---|---|
 | Q90 | <a id="q90"></a>Adding or altering package.json export names is approved; consumer usability is the goal and packaging export changes are approved. This lifts the earlier exclusion on exporting the Q76 and Q89 standard consumer environments (`UpdateQueueEnvironment`, `UpdateQueueClassSelection`, `SuspenseEnvironment`, `SuspenseTransitionsEnvironment`, `RootEnvironment`) and public consumer helpers. Chosen export names: `.` (`public/api.mjs`, unified consumer API), `./public-contracts` (`public/public-contracts.mjs`), `./explain` (`scripts/reference/explain.mjs`), `./adapter-protocol` (`kit/adapter-protocol.mjs`), `./contract-catalogue.json` (`public/contract-catalogue.json`), `./SKILL.md` (`skills/react-tla/SKILL.md`), and five kebab-case `./environments/*.tla` exports (`update-queue.tla`, `update-queue-class-selection.tla`, `suspense.tla`, `suspense-transitions.tla`, `root.tla`) mirroring `./contracts/*.tla`, plus TypeScript `.d.ts` declarations on all JavaScript exports while preserving existing semantic and legacy subpaths. No additional contract is promoted to a Q75 public library interface. This does not authorize publishing, a visibility change, a licence choice, or upstream filing. | Updates `package.json` `exports` and `files`, adds `public/api.mjs` and `.d.ts` declarations, ships `skills/react-tla/SKILL.md`, and updates LLP 0331 and LLP 0002. |
+| Q91 | <a id="q91"></a>Driver ruling subject to owner override. Carry the react-tla commit in `git archive` using an `export-subst` stamp. Replay checks the Git checkout first, then `package.json`'s `gitHead`, then the stamp. Q80 stands. No `version` is added. This does not authorize publishing or a visibility change. | `kit/host-replay.mjs` reads `react-tla.sha`. The staged `pnpm pack` route leaves the placeholder unexpanded, so callers must still supply `reactTlaRevision` as described in [LLP 0002](0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive). |
 
-The next free question is Q91.
+The next free question is Q92.
 
 <!-- Ruling records -->
 
