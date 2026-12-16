@@ -61,9 +61,9 @@ const evidencePaths = [
   /^[\w-]+-index\.md$/,
   /^react-bug-[\w-]+-draft\.md$/,
   /^external-store-r001\/trace-uses(?:-silent)?\.ndjson$/,
-  /^flight-date-roundtrip\/(?:pin|release)\.json$/,
-  /^flight-(?:blob-render|promise-rejection|demand-render)\/replay\.mjs$/,
-  /^flight-demand-render\/mixed-framing\.mjs$/,
+  /^flight\/flight-date-roundtrip\/(?:pin|release)\.json$/,
+  /^flight\/flight-(?:blob-render|promise-rejection|demand-render)\/replay\.mjs$/,
+  /^flight\/flight-demand-render\/mixed-framing\.mjs$/,
 ];
 
 function evidenceLocations(file, text, mentions) {
@@ -579,7 +579,7 @@ function recordedRuns() {
       const outcome = `${verdict}${property ? ' ' + property : ''} exit ${status}`;
       const run = `${outcome}  ${counts}${ruling ? ' ' + ruling : ''}  ${file}:${i + 1}`;
       const profile = cfg.replace(/^docs\/support\/flight-collection-row-boundary\/actual\.cfg(?=$|#(?:identity|registered)$)/,
-        'conformance/flight-collection-row-boundary/actual.cfg');
+        'conformance/flight/flight-collection-row-boundary/actual.cfg');
       append(evidence, profile, { run, property });
     }
   }
@@ -686,7 +686,7 @@ export async function proofLookup(options = {}) {
       ...(premiseLinks.length ? [`  Premises  ${premiseLinks.join(', ')}`] : []),
     ];
     for (const cfg of profileList) {
-      const boundary = module === 'conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla';
+      const boundary = module === 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla';
       const manual = isManualConfig(cfg) || boundary;
       const trace = cfg.endsWith('.trace.cfg');
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
@@ -766,8 +766,8 @@ export async function proofLookup(options = {}) {
       catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
     // Accept original full-path selectors without opening a file at that path.
-    canonical = canonical.replace(/^docs\/support\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
-      'conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#');
+    canonical = canonical.replace(/^(?:docs\/support|conformance)\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
+      'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#');
 
     const matches = [];
     if (flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });

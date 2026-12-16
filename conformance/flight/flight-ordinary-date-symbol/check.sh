@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 runner() {
   pnpm --config.verify-deps-before-run=false --offline exec everystate "$@"
 }
@@ -68,7 +68,7 @@ runner -config "$dir/coverage.cfg" "$mutant"
 
 if [ "$#" -gt 0 ]; then
   NODE_ENV=production node --conditions=react-server \
-    conformance/flight-ordinary-date-symbol/replay.mjs "$1" "$dir"
+    conformance/flight/flight-ordinary-date-symbol/replay.mjs "$1" "$dir"
   for trace in "$dir/"*.jsonl; do
     runner conform -json -hidden 8 -trace "$trace" -config "$spec.cfg" "$spec.tla"
   done

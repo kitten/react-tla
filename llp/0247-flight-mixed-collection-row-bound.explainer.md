@@ -101,13 +101,13 @@ continues to record both enrolled failures.
 The [verification record](0247-flight-mixed-collection-row-bound.explainer.md#verification)
 records the exhaustive model run, faults and public replays. Run the
 separate R-093 registration control with
-`pnpm exec sh conformance/flight-collection-row-boundary/check.sh`.
+`pnpm exec sh conformance/flight/flight-collection-row-boundary/check.sh`.
 That model checks publication and completion with the unregistered
 placement, demonstrates the identity counterexample, then checks
 identity with registration enabled.
 
 The public runner requires the
-[historical artifact manifest](../conformance/flight-date-roundtrip/pin.json)
+[historical artifact manifest](../conformance/flight/flight-date-roundtrip/pin.json)
 for React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a
 manifest-matching build. The focused model check runs from the current
@@ -117,9 +117,9 @@ checkout independently of that build.
 
 ## Mixed collection measurements
 
-The [graph generator](../conformance/flight-mixed-collection-row/graphs.mjs),
-[model checks](../conformance/flight-mixed-collection-row/check.mjs) and
-[replay](../conformance/flight-mixed-collection-row/replay.mjs) share
+The [graph generator](../conformance/flight/flight-mixed-collection-row/graphs.mjs),
+[model checks](../conformance/flight/flight-mixed-collection-row/check.mjs) and
+[replay](../conformance/flight/flight-mixed-collection-row/replay.mjs) share
 [the historical pin requirement](0133-flight-date-symbol.explainer.md#sealed-replays).
 
 Eight member-first products cross three independent choices.
@@ -149,7 +149,7 @@ own batch. The two physical append orders are:
 | Map first | Root, text, Set input, binary, Map input, A, B, Alias, H, I | Map input pair 0 value (member-first) or pair 2 value (key-first) |
 | Set first | Root, text, Set input, B, binary, Map input, A, Alias, H, I | B field `set` |
 
-The [positive-only runner](../conformance/flight-mixed-collection-row/replay.mjs)
+The [positive-only runner](../conformance/flight/flight-mixed-collection-row/replay.mjs)
 uses the pinned production public server and client APIs. It checks
 the producer batches byte for byte and replays the captured bytes
 in three ways. Bytewise FIFO subscribes early and checks each row's

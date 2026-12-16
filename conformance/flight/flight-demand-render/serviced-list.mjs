@@ -7,9 +7,9 @@ import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { captureFlight } from '../../scripts/flight/command.mjs';
-import { fixture, owedProfiles } from '../../scripts/flight/iterators/fixtures/mixed-iterator-fixture.mjs';
-import { loadProductionFlight, until } from '../../scripts/flight/shared/production-replay.mjs';
+import { captureFlight } from '../../../scripts/flight/command.mjs';
+import { fixture, owedProfiles } from '../../../scripts/flight/iterators/fixtures/mixed-iterator-fixture.mjs';
+import { loadProductionFlight, until } from '../../../scripts/flight/shared/production-replay.mjs';
 import { mixedFraming } from './mixed-framing.mjs';
 import { positionalRenderer } from './renderer.mjs';
 
@@ -21,9 +21,9 @@ const report = resolve(reportArg);
 const artifacts = join(worktree, '.react');
 const checker = join(worktree, 'node_modules/.bin/everystate');
 assert.deepEqual(readFileSync(join(worktree, 'pnpm-lock.yaml')),
-  readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url)));
+  readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url)));
 assert.deepEqual(readFileSync(join(artifacts, 'dom.sha')),
-  readFileSync(new URL('../../react.sha', import.meta.url)));
+  readFileSync(new URL('../../../react.sha', import.meta.url)));
 assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
 const { createFromNodeStream, manifest } = loadProductionFlight(artifacts);
 const load = createRequire(join(artifacts, 'source/build/node_modules/react/package.json'));
@@ -40,7 +40,7 @@ const modelName = main ? 'FlightServicedMain' : mixed ? 'FlightServicedAlternate
 const safety = main ? 'MainSafety' : mixed ? 'AltSafety' : 'SafetySpec';
 const rowToken = ({ id, tag, role, owner, dependency, successor }) =>
   [id, tag, role, owner, dependency, successor];
-const model = fileURLToPath(new URL(`../../tree/l4/flight-wire/${modelName}.tla`, import.meta.url));
+const model = fileURLToPath(new URL(`../../../tree/l4/flight-wire/${modelName}.tla`, import.meta.url));
 const actions = mixed ? {
   RootGrant: main ? 'WireGrant' : 'Grant', Issue: main ? 'WireCall' : 'Call',
   Dispatch: main ? 'FinishSuffix' : 'Drain', EOFDelivery: main ? 'WireEnd' : 'End',

@@ -9,14 +9,14 @@ import { author, cases, recipe } from './words.mjs';
 
 const checkout = resolve(process.argv[2]);
 const read = path => readFileSync(new URL(path, import.meta.url));
-const pin = read('../../react.sha').toString().trim();
+const pin = read('../../../react.sha').toString().trim();
 const manifest = JSON.parse(read('../flight-date-roundtrip/pin.json'));
 assert.equal(manifest.pin, pin);
 assert.equal(process.env.NODE_ENV, 'production');
 assert.equal(process.version, manifest.node);
 assert.equal(process.platform, manifest.platform);
 assert.equal(process.arch, manifest.arch);
-assert.deepEqual(read('../../pnpm-lock.yaml'), readFileSync(join(checkout, 'pnpm-lock.yaml')));
+assert.deepEqual(read('../../../pnpm-lock.yaml'), readFileSync(join(checkout, 'pnpm-lock.yaml')));
 for (const stamp of ['built', 'flight']) {
   assert.equal(readFileSync(join(checkout, '.react', stamp + '.sha'), 'utf8').trim(), pin);
 }

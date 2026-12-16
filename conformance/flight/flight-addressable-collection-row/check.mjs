@@ -19,7 +19,7 @@ for (const scenario of cases) {
   siblings |-> ${set(siblings)}, alias |-> ${results[2]}]`);
 }
 
-const modelDir = new URL('../../tree/l4/flight-wire/', import.meta.url);
+const modelDir = new URL('../../../tree/l4/flight-wire/', import.meta.url);
 const graphModule = `---- MODULE AddressableGraphs ----
 AddressableGraphs == ${set([...graphs])}
 ====

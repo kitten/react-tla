@@ -8,11 +8,11 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setTimeout } from 'node:timers/promises';
-import { captureFlight } from '../../scripts/flight/command.mjs';
-import { passiveObserver } from '../../scripts/flight/iterators/fixtures/iterator-passive-observer.mjs';
-import { recordProfiles } from '../../scripts/flight/iterators/fixtures/record-yield-fixture.mjs';
-import { loadProductionFlight, until } from '../../scripts/flight/shared/production-replay.mjs';
-import { longFieldsRows, profiles } from '../../scripts/flight/iterators/fixtures/long-fields-fixture.mjs';
+import { captureFlight } from '../../../scripts/flight/command.mjs';
+import { passiveObserver } from '../../../scripts/flight/iterators/fixtures/iterator-passive-observer.mjs';
+import { recordProfiles } from '../../../scripts/flight/iterators/fixtures/record-yield-fixture.mjs';
+import { loadProductionFlight, until } from '../../../scripts/flight/shared/production-replay.mjs';
+import { longFieldsRows, profiles } from '../../../scripts/flight/iterators/fixtures/long-fields-fixture.mjs';
 
 const [artifactArg, reportArg, mode] = process.argv.slice(2);
 const recordYields = mode === '--record-yields';
@@ -26,9 +26,9 @@ const worktree = resolve(artifactArg);
 const report = resolve(reportArg);
 const artifacts = join(worktree, '.react');
 assert.deepEqual(readFileSync(join(worktree, 'pnpm-lock.yaml')),
-  readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url)));
+  readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url)));
 assert.equal(readFileSync(join(artifacts, 'dom.sha'), 'utf8'),
-  readFileSync(new URL('../../react.sha', import.meta.url), 'utf8'));
+  readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8'));
 const { createFromNodeStream, manifest } = loadProductionFlight(artifacts);
 const load = createRequire(join(artifacts, 'source/build/node_modules/react/package.json'));
 const { JSDOM } = createRequire(join(worktree, 'harness/package.json'))('jsdom');

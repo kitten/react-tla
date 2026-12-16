@@ -8,7 +8,7 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 
 const artifacts = join(resolve(process.argv[2]), '.react');
-const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
+const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
 const mode = process.env.NODE_ENV;
 assert(['development', 'production'].includes(mode));
 assert(process.execArgv.includes('--conditions=react-server'));

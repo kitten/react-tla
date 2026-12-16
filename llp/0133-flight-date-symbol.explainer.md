@@ -428,7 +428,7 @@ pnpm check --only l4/flight-wire/FlightOrdinaryDateSymbol.cfg \
 
 The B5–B7 evidence reports give the witness and replay commands. The
 B6 and B7 public runners require the historical
-[artifact manifest](../conformance/flight-date-roundtrip/pin.json)
+[artifact manifest](../conformance/flight/flight-date-roundtrip/pin.json)
 for React `f732f2ad70f3`. To reproduce those runs, use a repository
 archive before the pin refresh (`d5a96215^`) with manifest-matching
 artifacts. The runners stop before capture if the repository pin and
@@ -466,7 +466,7 @@ or other transport is added.
 
 ### Evidence
 
-The [replay](../conformance/flight-date-roundtrip/replay.mjs) uses only
+The [replay](../conformance/flight/flight-date-roundtrip/replay.mjs) uses only
 `renderToPipeableStream` and `createFromNodeStream` from the public
 webpack Node entry points. It holds authored epochs and fulfillments
 fixed, waits for successful producer completion, and gives the
@@ -475,8 +475,8 @@ default Node readable. It awaits delivery, the decoded root and all
 four designated Promise results. There is no alternate delivery or
 settlement schedule in this check.
 
-The [pin](../conformance/flight-date-roundtrip/pin.json) and
-[React 19.3.1](../conformance/flight-date-roundtrip/release.json) agree in production.
+The [pin](../conformance/flight/flight-date-roundtrip/pin.json) and
+[React 19.3.1](../conformance/flight/flight-date-roundtrip/release.json) agree in production.
 The results enumerate the authored and revived equality partitions
 independently of the epochs. Reusing one Date in two fields, two
 indices and two bare Promise results does not preserve its alias
@@ -493,7 +493,7 @@ target (`pin` and `release`) with a separate output directory.
 
 ```sh
 NODE_ENV=production node --conditions=react-server \
-  conformance/flight-date-roundtrip/replay.mjs "$PWD" pin .react/date-replay-pin
+  conformance/flight/flight-date-roundtrip/replay.mjs "$PWD" pin .react/date-replay-pin
 ```
 
 The reports hash the resolved entry points and loaded production
@@ -506,7 +506,7 @@ SHA-256 `7ce2e6f6986c783ff469feb5aa827950ef88a1f0ad10aa8eed85a6b45bf427a6`.
 
 ## Sealed replays
 
-The [manifest](../conformance/flight-date-roundtrip/pin.json) fixes React
+The [manifest](../conformance/flight/flight-date-roundtrip/pin.json) fixes React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`, Node, platform and bundle
 hashes. The Date/symbol row, ordinary profiles and addressable and mixed
 collection readers compare it with the **proof checkout's** react.sha.
@@ -529,7 +529,7 @@ uses the current build independently of the sealed profiles.
 ## Date and symbol traces
 
 ```sh
-conformance/flight-ordinary-date-symbol/check.sh <workspace-with-pinned-Flight-build>
+conformance/flight/flight-ordinary-date-symbol/check.sh <workspace-with-pinned-Flight-build>
 ```
 
 Omit the argument to run only the model and controls. Existing deps
@@ -599,8 +599,8 @@ nor the model covers the full ordinary DAG row.
 
 ## Five ordinary profiles
 
-See the [model](../conformance/flight-ordinary-profiles/check.mjs)
-and [sealed replay](../conformance/flight-ordinary-profiles/replay.mjs).
+See the [model](../conformance/flight/flight-ordinary-profiles/check.mjs)
+and [sealed replay](../conformance/flight/flight-ordinary-profiles/replay.mjs).
 
 Let `d` be a valid unmodified native Date at epoch 253402300800000 (extended ISO year +010000), `e` a distinct Date at the same epoch, and `d1` a Date one millisecond later. Let `s = Symbol.for('q69-ordinary-λ')`, `t = Symbol.for('$Sline\n\ud800')` and `u = Symbol.for('react.transitional.element')`. All object own fields and array indices are in the displayed order.
 
@@ -620,14 +620,14 @@ The two ordinary sentinel placements were sent as authored values through `rende
 
 Everystate 0.4.7 exhausts 16,166 generated and 4,147 distinct states, depth 24, empty queue, and checks fair completion over the full graph without symmetry. Each nonstuttering action permanently consumes a finite obligation, so weak fairness on their disjunction suffices here. Deliberately false assertions reach the P-first split flush, the reverse H home, EOF before any demand, and a bare symbol result grant before EOF. Dropping the symbol charge, using epoch as Date allocation identity, swapping the registry key, dropping the sentinel, and removing progress fairness are all caught by their configured properties.
 
-The pinned public production replay checks exact bytes and all resolved artifact hashes against the [prior pin manifest](../conformance/flight-date-roundtrip/pin.json). On Node v24.22.3 it runs twelve writer schedules producing eleven distinct words. It samples each schedule with eager root/result subscriptions and one-byte chunks, and again with late subscriptions after one whole-word write and clean EOF. Eager reads assert grants at every complete row boundary, and both modes assert the concrete alias partition, epochs and kinds, ordered own keys and dense indices, registry values, and fulfillment through all designated positions. Native replay checks actual publication milestones and concrete identities, not model-internal steps. Byte partitioning is sampled here, not exhaustively integrated into this model.
+The pinned public production replay checks exact bytes and all resolved artifact hashes against the [prior pin manifest](../conformance/flight/flight-date-roundtrip/pin.json). On Node v24.22.3 it runs twelve writer schedules producing eleven distinct words. It samples each schedule with eager root/result subscriptions and one-byte chunks, and again with late subscriptions after one whole-word write and clean EOF. Eager reads assert grants at every complete row boundary, and both modes assert the concrete alias partition, epochs and kinds, ordered own keys and dense indices, registry values, and fulfillment through all designated positions. Native replay checks actual publication milestones and concrete identities, not model-internal steps. Byte partitioning is sampled here, not exhaustively integrated into this model.
 
 Only the seven exact profiles are candidates for bounded producer evidence. This is neither a Q60 cutoff nor closure of the full matrix row. In particular, the batch excludes invalid Dates (B1's location-dependent conversion is not checked), other sentinel placements, nonregistry or local symbols, other layouts and larger DAGs, cross-feature composition, non-accepting writables outside the independent B5 evidence, abnormal termination and renderer observations. R-092's authored alias loss is unchanged.
 
 ## Shared shell measurements
 
-See the [model](../conformance/flight-date-symbol-row/check.mjs)
-and [sealed replay](../conformance/flight-date-symbol-row/replay.mjs).
+See the [model](../conformance/flight/flight-date-symbol-row/check.mjs)
+and [sealed replay](../conformance/flight/flight-date-symbol-row/replay.mjs).
 
 P and Q are distinct native Promises. The root starts with
 `[P, Q, P, Q]`. The two results have ordered sites `[s, H, H, d, t]`
@@ -673,7 +673,7 @@ and at row boundaries the eager route checks exactly which callbacks
 have run. All reads check native kind, epochs, the entire Date
 partition, registry values, own keys and repeated reference identity.
 Build stamps and all six resolved artifact hashes matched the
-[R-092 manifest](../conformance/flight-date-roundtrip/pin.json).
+[R-092 manifest](../conformance/flight/flight-date-roundtrip/pin.json).
 
 B5 reran at 91,944 generated and 30,666 distinct states, with all
 24 native traces conforming. B6 reran at 16,166 generated and 4,147

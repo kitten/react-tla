@@ -3004,7 +3004,7 @@ pnpm flight mixed-iterator-slices-source --mode production -- "$artifacts" "$rep
 pnpm flight mixed-callbacks-source --mode production -- "$artifacts" "$reports/callbacks"
 pnpm flight mixed-callbacks-source --mode production -- "$artifacts" "$reports/pair" --pair
 pnpm flight mixed-site-pairs-source --mode production -- "$artifacts" "$checker"
-NODE_ENV=production pnpm exec node conformance/flight-demand-render/serviced-list.mjs \
+NODE_ENV=production pnpm exec node conformance/flight/flight-demand-render/serviced-list.mjs \
   "$PWD" "$reports/serviced-alternate" alternate-callbacks
 ```
 

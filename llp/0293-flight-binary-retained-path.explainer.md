@@ -128,7 +128,7 @@ Row 52 and Q62 remain open.
 ## Verification and completion
 
 The [runner](../scripts/flight/blobs/binary-retained-path.mjs) checks
-the lockfile, the [existing artifact manifest](../conformance/flight-date-roundtrip/pin.json),
+the lockfile, the [existing artifact manifest](../conformance/flight/flight-date-roundtrip/pin.json),
 the two build stamps and the pinned source checkout. The manifest
 requires React `f732f2ad70f3`. Reproduce the recorded replay from the
 repository archive before the pin refresh (`d5a96215^`) with a

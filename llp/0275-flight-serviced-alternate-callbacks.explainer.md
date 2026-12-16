@@ -16,7 +16,7 @@ those of LLP 0270.
 ### B1: Map the two captured words to dispatch and ordered reader sites
 
 Prose-only. Check the complete server capture against the authored word.
-The [framing check](../conformance/flight-demand-render/mixed-framing.mjs)
+The [framing check](../conformance/flight/flight-demand-render/mixed-framing.mjs)
 independently lists physical IDs, tags and roles. It calculates each
 row's span and the first prefix at which the bounded parser can dispatch
 it. For line rows the prefix includes the newline. For nonempty text it

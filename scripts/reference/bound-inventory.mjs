@@ -42,7 +42,7 @@ for (const [llp, doc] of lp) {
 
 const manualConfigs = treeFiles.filter(isManualConfig);
 const extra = manualConfigs.concat(
-  filesUnder(join(root, 'conformance/flight-collection-row-boundary')),
+  filesUnder(join(root, 'conformance/flight/flight-collection-row-boundary')),
   filesUnder(join(root, 'conformance/runner-evaluation-everystate')),
 )
   .filter((path) => path.endsWith('.cfg')).map((path) => {
@@ -56,7 +56,7 @@ const extra = manualConfigs.concat(
       properties: Object.fromEntries(properties) };
   });
 
-const rowBoundary = 'conformance/flight-collection-row-boundary/';
+const rowBoundary = 'conformance/flight/flight-collection-row-boundary/';
 const boundaryConfig = rowBoundary + 'actual.cfg';
 const boundaryModel = rowBoundary + 'FlightCollectionRowBoundary.tla';
 const identityProfile = boundaryConfig + '#identity';

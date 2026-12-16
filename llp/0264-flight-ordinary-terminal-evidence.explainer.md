@@ -153,7 +153,7 @@ check conditional service.
 ## Boundary contract
 
 For B6–B8, the model starts with the plain root already acquired.
-The [public replay](../conformance/flight-promise-rejection/replay.mjs)
+The [public replay](../conformance/flight/flight-promise-rejection/replay.mjs)
 adapts the deferred native Promise and plain Error from
 `string-rejected-child` and uses the two independent root fields of the
 server audit. The producer's public root write gates settlement, and
