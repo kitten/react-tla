@@ -229,9 +229,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(publishText).toContain('Guide  llp/0331-contract-catalogue.guide.md:');
   expect(publishText).toContain('Public allow-list  tree/l5/library-contracts/public-contracts.mjs');
   expect(publishText).toContain('Export  react-tla/contracts/update-queue.tla');
+  expect(publishText).toContain('Kind  safety · checked at bounds');
+  expect(publishText).toContain('Source tag  DOCUMENTED');
+  expect(publishText).toContain('Premises  llp/0010-update-queue.explainer.md#model');
   expect(publishText).toContain('Owning LLP  0010  llp/0010-update-queue.explainer.md');
-  // Item 3.4 fields must not be added in Q85.
-  expect(publishText).not.toMatch(/^(?:Bounds|Source tag|Premises)\b|\buntagged\b/im);
   expect(run('UpdateQueueContract#Publish')).toMatchObject({ status: 0, stdout: publishText + '\n', stderr: '' });
 
   // Unlisted operators, non-public contract operators, wrong case, and prototype names remain unknown.
@@ -277,4 +278,48 @@ test('explain rejects a key that matches more than one kind (checked property an
   expect(lookup('ExternalStoreContract#Reads')).toBeDefined();
   expect(lookup('ExternalStoreContract#PublicListen')).toBeDefined();
   expect(lookup('useState')).toBeDefined();
+});
+
+test('explain shows profile bounds, safety or progress, checked at bounds, source tag or untagged, and catalogue premises (item 3.4)', async () => {
+  const lookup = await proofLookup();
+  const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
+
+  // 0010#b3: tagged property with profile constant MaxCalls and catalogue premises
+  const b3 = lookup('0010#b3').join('\n');
+  expect(b3).toContain('Kind  safety · checked at bounds');
+  expect(b3).toContain('Source tag  COMMENTED');
+  expect(b3).toContain('Bounds  MaxCalls = 5');
+  expect(b3).toContain('Premises  llp/0010-update-queue.explainer.md#model');
+  expect(b3).toContain('llp/0010-update-queue.explainer.md#r-008');
+  expect(run('0010#b3')).toMatchObject({ status: 0, stdout: b3 + '\n', stderr: '' });
+
+  // Property with no inline @source tag prints "untagged", plus profile constants and premises
+  const untagged = lookup('0329#b1').join('\n');
+  expect(untagged).toContain('Kind  safety · checked at bounds');
+  expect(untagged).toContain('Source tag  untagged');
+  expect(untagged).toContain('Bounds  Budget = 3; Values = {0, 1, 3}');
+  expect(untagged).toContain('Bounds  Budget = 5; Values = {0, 1, 2, 3}');
+  expect(untagged).toContain('Premises  llp/0019-external-store.explainer.md#model');
+  expect(untagged).toContain('llp/0019-external-store.explainer.md#r-001');
+
+  // Transitive contract dependency inherits catalogue premises
+  const caller = lookup('0329#b3').join('\n');
+  expect(caller).toContain('Source tag  untagged');
+  expect(caller).toContain('Premises  llp/0019-external-store.explainer.md#model');
+
+  // Progress properties report "progress · checked at bounds"
+  const drains = lookup('ScheduleReductionContract#FixtureDrains').join('\n');
+  expect(drains).toContain('Kind  progress · checked at bounds');
+  expect(drains).toContain('Source tag  untagged');
+  expect(drains).toContain('Bounds  MaxSites = 4; FanInBudget = 1; Fault = "none"');
+  expect(drains).toContain('Premises  llp/0105-schedule-reduction.explainer.md#boundary-contract, llp/0105-schedule-reduction.explainer.md#model');
+  expect(lookup('Reconciler#Starvation').join('\n')).toContain('Kind  progress · checked at bounds');
+  expect(lookup('LanesSchedulerWorkLoop#Starve').join('\n')).toContain('Kind  progress · checked at bounds');
+
+  // Contract operator with configured profiles includes its bounds, tag, and premises
+  const req = lookup('ExternalStoreContract#Request').join('\n');
+  expect(req).toContain('Kind  safety · checked at bounds');
+  expect(req).toContain('Source tag  DOCUMENTED');
+  expect(req).toContain('Premises  llp/0019-external-store.explainer.md#model');
+  expect(req).toContain('Bounds  tree/l0/external-store/ExternalStoreContract.cfg');
 });

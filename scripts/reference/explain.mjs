@@ -1,9 +1,9 @@
-import { readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flightCases } from '../flight/command.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
-import { configuredSpecs, filesUnder, isManualConfig, read } from '../specs.mjs';
+import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, read, readConfig } from '../specs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const local = file => relative(root, file);
@@ -356,8 +356,183 @@ function findOperatorLine(relPath, operator) {
   return 0;
 }
 
-function operatorIndex(docs, catalogueOverride) {
-  const catalogue = catalogueOverride ?? JSON.parse(read(join(root, catalogueFile)));
+const validSourceTags = new Set(['DOCUMENTED', 'TESTED', 'COMMENTED', 'OBSERVED', 'DERIVED']);
+const cfgKeywords = new Set([
+  'SPECIFICATION', 'INIT', 'NEXT', 'INVARIANT', 'INVARIANTS',
+  'PROPERTY', 'PROPERTIES', 'CONSTANT', 'CONSTANTS',
+  'CONSTRAINT', 'CONSTRAINTS', 'ACTION_CONSTRAINT', 'ACTION_CONSTRAINTS',
+  'SYMMETRY', 'VIEW', 'CHECK_DEADLOCK', 'ALIAS', 'POSTCONDITION',
+]);
+
+function stripTlaComments(source) {
+  return source.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, ' ');
+}
+
+function parseCfgConstants(text) {
+  const cleaned = text.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, '');
+  const raw = [];
+  let inConst = false;
+  for (const rawLine of cleaned.split('\n')) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const first = line.split(/\s+/)[0];
+    if (first === 'CONSTANT' || first === 'CONSTANTS') {
+      inConst = true;
+      const rest = line.slice(first.length).trim();
+      if (rest) raw.push(rest);
+      continue;
+    }
+    if (cfgKeywords.has(first)) {
+      inConst = false;
+      continue;
+    }
+    if (inConst) raw.push(line);
+  }
+  const joined = raw.join(' ').replace(/\s+/g, ' ').trim();
+  if (!joined) return [];
+  const starts = [...joined.matchAll(/(?:^|\s)([A-Za-z_]\w*\s*(?:=|<-))/g)];
+  if (!starts.length) return [joined];
+  const items = [];
+  for (let i = 0; i < starts.length; i++) {
+    const from = starts[i].index + (starts[i][0].startsWith(' ') ? 1 : 0);
+    const to = i + 1 < starts.length ? starts[i + 1].index : joined.length;
+    items.push(joined.slice(from, to).trim());
+  }
+  return items;
+}
+
+function readCfgMeta(cfg, cache) {
+  const rel = cfg.split('#')[0];
+  if (cache.has(rel)) return cache.get(rel);
+  const full = join(root, rel);
+  if (!existsSync(full)) {
+    const empty = { constants: [], properties: new Map() };
+    cache.set(rel, empty);
+    return empty;
+  }
+  const text = read(full);
+  const meta = { constants: parseCfgConstants(text), properties: readConfig(text).properties };
+  cache.set(rel, meta);
+  return meta;
+}
+
+function readTla(relPath, cache) {
+  if (cache.has(relPath)) return cache.get(relPath);
+  const full = join(root, relPath);
+  const text = existsSync(full) ? read(full) : '';
+  const entry = {
+    text,
+    clean: text ? stripTlaComments(text) : '',
+    imports: text ? moduleImports(text) : [],
+  };
+  cache.set(relPath, entry);
+  return entry;
+}
+
+function operatorBody(clean, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp(
+    `^[ \\t]*${escaped}(?:\\([^)]*\\))?\\s*==([\\s\\S]*?)(?=\\n[ \\t]*[A-Za-z_]\\w*(?:\\([^)]*\\))?\\s*==|\\n====|$(?![\\s\\S]))`,
+    'm',
+  ).exec(clean);
+  return match ? match[1] : '';
+}
+
+function propertySafetyOrProgress(relTla, property, profileList, cfgCache, tlaCache) {
+  let isTemporal = false;
+  for (const cfg of profileList) {
+    if (readCfgMeta(cfg, cfgCache).properties.get(property) === 'PROPERTY') {
+      isTemporal = true;
+      break;
+    }
+  }
+  if (!isTemporal) return 'safety';
+  const { clean } = readTla(relTla, tlaCache);
+  if (!clean) return 'safety';
+  const body = operatorBody(clean, property);
+  const hasProgress = text => /~>|(?<!<)<>(?!>)|!Progress\b/.test(text);
+  if (hasProgress(body)) return 'progress';
+  for (const [, ref] of body.matchAll(/\b([A-Z][A-Za-z0-9_]*)\b/g)) {
+    if (ref === property) continue;
+    if (hasProgress(operatorBody(clean, ref))) return 'progress';
+  }
+  return 'safety';
+}
+
+function inlineSourceTag(relTla, property, sourcesByTla) {
+  const candidates = [...(sourcesByTla.get(relTla) ?? [])];
+  const tlaFull = join(root, relTla);
+  if (!candidates.includes(tlaFull) && existsSync(tlaFull)) candidates.push(tlaFull);
+  const tags = [];
+  for (const source of candidates) {
+    const ann = annotation(source, property);
+    if (!ann) continue;
+    for (const [, list] of ann.matchAll(/@source\s+([A-Z]+(?:[\s,]+[A-Z]+)*)/g)) {
+      for (const token of list.trim().split(/[\s,]+/)) {
+        if (validSourceTags.has(token) && !tags.includes(token)) tags.push(token);
+      }
+    }
+    if (tags.length) break;
+  }
+  return tags.length ? tags.join(', ') : 'untagged';
+}
+
+function formatPremise(ref, docs) {
+  const [id, anchor] = ref.split('#');
+  const doc = docs.get(id);
+  return doc && anchor ? `${local(doc.file)}#${anchor}` : ref;
+}
+
+function premisesForModule(relTla, catByModule, catByDir, tlaByName, docs, tlaCache) {
+  const mod = basename(relTla, '.tla');
+  const matched = [];
+  const seen = new Set();
+  const add = entry => {
+    if (!entry || seen.has(entry.module)) return;
+    seen.add(entry.module);
+    matched.push(entry);
+  };
+
+  if (catByModule.has(mod)) {
+    add(catByModule.get(mod));
+  } else {
+    let frontier = readTla(relTla, tlaCache).imports;
+    const visited = new Set([mod]);
+    while (frontier.length && !matched.length) {
+      const next = [];
+      for (const imp of frontier) {
+        if (visited.has(imp)) continue;
+        visited.add(imp);
+        if (catByModule.has(imp)) {
+          add(catByModule.get(imp));
+          continue;
+        }
+        const sameDir = join(dirname(relTla), `${imp}.tla`);
+        const target = existsSync(join(root, sameDir)) ? sameDir : tlaByName.get(imp);
+        if (target) next.push(...readTla(target, tlaCache).imports);
+      }
+      frontier = next;
+    }
+    if (!matched.length) {
+      for (const entry of catByDir.get(dirname(relTla)) ?? []) add(entry);
+    }
+  }
+
+  const anchors = [];
+  const seenAnchors = new Set();
+  for (const entry of matched) {
+    for (const ref of entry.premises ?? []) {
+      const formatted = formatPremise(ref, docs);
+      if (!seenAnchors.has(formatted)) {
+        seenAnchors.add(formatted);
+        anchors.push(formatted);
+      }
+    }
+  }
+  return anchors;
+}
+
+function operatorIndex(docs, catalogue, cfgCache) {
   const guidePath = catalogue.proseGuide ?? 'llp/0331-contract-catalogue.guide.md';
   const guideLines = lines(guidePath);
   const result = new Map();
@@ -367,6 +542,10 @@ function operatorIndex(docs, catalogueOverride) {
     const guideRow = guideLines.findIndex(line => line.startsWith(`| \`${entry.module}\` |`)) + 1;
     const llpRefs = (entry.llps ?? [])
       .map(id => (docs.has(id) ? `${id}  ${local(docs.get(id).file)}` : id));
+    const premiseLinks = (entry.premises ?? []).map(ref => formatPremise(ref, docs));
+    const configBounds = (entry.configs ?? [])
+      .map(cfg => [cfg, readCfgMeta(cfg, cfgCache).constants])
+      .filter(([, constants]) => constants.length);
     for (const op of entry.callableRelations) {
       const defLine = findOperatorLine(entry.path, op);
       const out = [
@@ -378,6 +557,10 @@ function operatorIndex(docs, catalogueOverride) {
       if (entry.packageExport) out.push(`Export  ${entry.packageExport}`);
       if (entry.shape) out.push(`Shape  ${entry.shape}`);
       if (entry.directionOfUse) out.push(`Direction  ${entry.directionOfUse}`);
+      if (entry.safetyOrProgress) out.push(`Kind  ${entry.safetyOrProgress} · checked at bounds`);
+      out.push(`Source tag  ${entry.sourceTag ?? 'untagged'}`);
+      if (premiseLinks.length) out.push(`Premises  ${premiseLinks.join(', ')}`);
+      for (const [cfg, constants] of configBounds) out.push(`Bounds  ${cfg}  ${constants.join('; ')}`);
       for (const llpRef of llpRefs) out.push(`Owning LLP  ${llpRef}`);
       result.set(`${entry.module}#${op}`, out);
       result.set(`${entry.path}#${op}`, out);
@@ -451,6 +634,33 @@ export async function proofLookup(options = {}) {
   const rulings = new Map();
   const { docs, rules, citations, recipes, focused } = documentIndex(rulings);
   const files = filesUnder(join(root, 'tree'));
+  const specs = configuredSpecs(join(root, 'tree'), files);
+  const sourcesByTla = new Map();
+  for (const spec of specs) {
+    const rel = local(spec.tla);
+    if (!sourcesByTla.has(rel)) sourcesByTla.set(rel, []);
+    if (!sourcesByTla.get(rel).includes(spec.source)) sourcesByTla.get(rel).push(spec.source);
+  }
+  const catalogue = options.catalogue ?? JSON.parse(read(join(root, catalogueFile)));
+  const catByModule = new Map();
+  const catByDir = new Map();
+  for (const entry of catalogue.contracts ?? []) {
+    catByModule.set(entry.module, entry);
+    append(catByDir, entry.directory ?? dirname(entry.path), entry);
+  }
+  const tlaByName = new Map();
+  const tlaCounts = new Map();
+  for (const file of files) {
+    if (!file.endsWith('.tla')) continue;
+    const name = basename(file, '.tla');
+    tlaCounts.set(name, (tlaCounts.get(name) ?? 0) + 1);
+    tlaByName.set(name, local(file));
+  }
+  for (const [name, count] of tlaCounts) {
+    if (count > 1) tlaByName.delete(name);
+  }
+  const cfgCache = new Map();
+  const tlaCache = new Map();
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
   const evidence = recordedRuns();
@@ -459,6 +669,7 @@ export async function proofLookup(options = {}) {
     if (!i) continue;
     const [id, refs, profiles, , controls, disposition] = line.split('\t');
     const [module, property] = id.split('#');
+    const profileList = profiles.split(', ');
     const owners = refs ? refs.split(', ') : [];
     const paired = owners.some(key => rules.get(key).props.includes(id));
     for (const key of owners) if (!rules.get(key).props.includes(id)) rules.get(key).props.push(id);
@@ -466,13 +677,24 @@ export async function proofLookup(options = {}) {
     if (ruling.startsWith('R-') && !rulings.has(ruling)) throw new Error(`Unknown ruling for ${id}: ${ruling}`);
     if (ruling.startsWith('R-')) append(byRuling, ruling, `${id}  ${table}:${i + 1}`);
     const authority = (ruling.startsWith('R-') ? local(rulings.get(ruling).file) : decisions) + '#' + ruling.toLowerCase();
-    const result = [`${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`, `${disposition}  ${authority}`];
-    for (const cfg of profiles.split(', ')) {
+    const safetyOrProgress = propertySafetyOrProgress(module, property, profileList, cfgCache, tlaCache);
+    const sourceTag = inlineSourceTag(module, property, sourcesByTla);
+    const premiseLinks = premisesForModule(module, catByModule, catByDir, tlaByName, docs, tlaCache);
+    const result = [
+      `${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`,
+      `${disposition}  ${authority}`,
+      `  Kind  ${safetyOrProgress} · checked at bounds`,
+      `  Source tag  ${sourceTag}`,
+      ...(premiseLinks.length ? [`  Premises  ${premiseLinks.join(', ')}`] : []),
+    ];
+    for (const cfg of profileList) {
       const boundary = module === 'conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla';
       const manual = isManualConfig(cfg) || boundary;
       const trace = cfg.endsWith('.trace.cfg');
       const kind = manual ? 'Manual' : trace ? 'Trace template' : cfg.includes('Caller') ? 'Caller' : 'Profile';
       result.push(`  ${kind}  ${cfg}${controls.split(', ').includes(cfg) ? ' (control)' : ''}`);
+      const { constants } = readCfgMeta(cfg, cfgCache);
+      if (constants.length) result.push(`    Bounds  ${constants.join('; ')}`);
       for (const { run, property: target } of evidence.get(cfg) ?? []) {
         const label = paired && target && target !== property ? `Configuration association only for ${property} · ` : '';
         result.push('    ' + label + run);
@@ -506,7 +728,7 @@ export async function proofLookup(options = {}) {
   const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const apiEntries = apiIndex(rulings, rules, rows);
-  const operatorEntries = operatorIndex(docs, options.catalogue);
+  const operatorEntries = operatorIndex(docs, catalogue, cfgCache);
 
   function flightResult(key) {
     const entry = flightCases.get(key);
