@@ -29,7 +29,7 @@ const allHosts = ['mutation', 'persistence'];
 const selectAxis = (value, choices) => value === 'both' ? choices : choices.includes(value) ? [value] : null;
 
 export async function gradePair({
-  mode, hostMode, sources, strict, generate, scheduled, leaves, pin, adapterHref, expectedVersion,
+  mode, hostMode, sources, strict, generate, scheduled, leaves, pin, adapterHref, expectedVersion, projection,
 }) {
   const adapter = adapterHref ? new URL(adapterHref) : undefined;
   const target = adapter ? { adapter, expectedVersion } : {};
@@ -56,7 +56,7 @@ export async function gradePair({
       }
     }
     if (want('update-queue')) {
-      for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict, adapter, expectedVersion));
+      for (const fixture of fixtures) produced.push(...await gradeFixture(variant, fixture, strict, adapter, expectedVersion, projection));
     }
     produced.push(...await gradeLeaves(variant, chosen, target));
     if (!chosen) produced.push(...pinnedFlightFindings(variant, pin));
@@ -101,14 +101,23 @@ export async function report(args, { fullDefault = false, changed, gate = false,
       'per-change': { type: 'boolean' },
       adapter: { type: 'string' },
       'adapter-version': { type: 'string' },
+      projection: { type: 'string' },
       leaf: { type: 'string', multiple: true },
       report: { type: 'string' },
     },
   });
   const hasAdapter = values.adapter !== undefined;
-  if (gate && (hasAdapter || values['adapter-version'] !== undefined ||
+  const hasProjection = values.projection !== undefined;
+  if (gate && (hasAdapter || values['adapter-version'] !== undefined || hasProjection ||
       values.leaf !== undefined || values.report !== undefined)) {
-    throw new Error('gate rejects --adapter, --adapter-version, --leaf and --report');
+    throw new Error('gate rejects --adapter, --adapter-version, --projection, --leaf and --report');
+  }
+  if (hasProjection) {
+    if (values.projection !== 'drained') throw new Error('--projection only supports "drained"');
+    if (!hasAdapter) throw new Error('--projection drained requires --adapter');
+    if (values['write-reports'] || values.scheduled || values['per-change']) {
+      throw new Error('--projection drained cannot be used with --write-reports, --scheduled or --per-change');
+    }
   }
   if (values['adapter-version'] !== undefined) {
     if (!hasAdapter) throw new Error('--adapter-version requires --adapter');
@@ -163,6 +172,7 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   }
   if (values.scheduled && !values.strict) throw new Error('--scheduled requires --strict');
   const expectedVersion = values['adapter-version']?.trim();
+  const projection = values.projection;
   const reportPath = values.report !== undefined ? resolve(values.report) : null;
   const leaves = values['per-change'] ? selectLeaves(changed ?? changedPaths())
     : values.leaf !== undefined ? [...new Set(rawLeaves)]
@@ -187,6 +197,7 @@ export async function report(args, { fullDefault = false, changed, gate = false,
       ...(expectedVersion !== undefined ? { version: expectedVersion } : { release }),
     } : { source, mode, observation: 'black-box', release },
     grading: values.strict ? 'strict' : 'standard',
+    ...(projection ? { projection } : {}),
     checks: [],
   })));
   const pairs = modes.flatMap((mode) => hosts.map((hostMode) => ({ mode, hostMode })));
@@ -201,6 +212,7 @@ export async function report(args, { fullDefault = false, changed, gate = false,
     pin,
     ...(adapterUrl ? { adapterHref: adapterUrl.href } : {}),
     ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    ...(projection ? { projection } : {}),
   }));
   graded.forEach((bySource, index) => {
     const { mode } = pairs[index];
@@ -219,11 +231,14 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   return {
     reports, checks, variants, scheduled: values.scheduled, writeReports: values['write-reports'],
     reportPath,
+    adapter: Boolean(adapterUrl),
+    expectedVersion,
+    ...(projection ? { projection } : {}),
     scope: values['per-change'] || leaves ? checks.map(({ id }) => id) : null,
   };
 }
 
-export function summarizeReport({ checks = [], unexpected = [], unused = [], drift = null } = {}) {
+export function summarizeReport({ checks = [], unexpected = [], unused = [], drift = null, projection } = {}) {
   const rowRulings = (check) => {
     const ids = new Set();
     if (check && typeof check === 'object') {
@@ -300,6 +315,7 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
   const verdict = !clean ? 'FAIL' : checks.length === 0 ? 'no checks run' : 'checked at bounds';
   return {
     verdict,
+    ...(projection ? { projection } : {}),
     checks: checks.length,
     passed,
     failed,
@@ -325,7 +341,8 @@ export function formatReportSummary(summary) {
     `[${summary.allowedFails} allowed FAIL, ${summary.unexpectedFails} unexpected FAIL], ` +
     `${summary.skipped} SKIP, ${summary.info} INFO); allowed FAIL rulings: ${rulingsText}; ` +
     `unexpected: ${summary.unexpected}, unused: ${summary.unused}` +
-    (summary.drift ? `, drift: ${summary.drift}` : '');
+    (summary.drift ? `, drift: ${summary.drift}` : '') +
+    (summary.projection ? `; projection: ${summary.projection}` : '');
 }
 
 export async function runReport(args, { gate = false, repoRoot = root } = {}) {
@@ -334,13 +351,15 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
     gate,
     repoRoot,
   });
-  const { reports, checks, variants, scope, scheduled, writeReports, reportPath } = result;
+  const { reports, checks, variants, scope, scheduled, writeReports, reportPath, adapter, expectedVersion, projection } = result;
+  const nonReactAdapter = Boolean(adapter && expectedVersion !== undefined && expectedVersion !== release.react);
+  const ignoreUnused = Boolean(adapter && (nonReactAdapter || projection === 'drained'));
   const { unexpected, unused } = await evaluateGate(checks, {
-    reports, variants, complete: gate ? scope === null : writeReports,
+    reports, variants, complete: gate ? scope === null : writeReports, ignoreUnused,
   });
   const clean = unexpected.length === 0 && unused.length === 0;
   const drift = gate && !scheduled && !writeReports ? await reportDrift(reports, variants, scope) : null;
-  const summary = summarizeReport({ checks, unexpected, unused, drift });
+  const summary = summarizeReport({ checks, unexpected, unused, drift, projection });
   if (writeReports && clean) await writeCommittedReports(reports);
   if (reportPath) {
     mkdirSync(dirname(reportPath), { recursive: true });
@@ -349,8 +368,9 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
   return { reports, checks, unexpected, unused, clean, drift, reportPath, summary };
 }
 
-export async function gradeFixture(variant, fixture, strict = true, adapter, expectedVersion) {
+export async function gradeFixture(variant, fixture, strict = true, adapter, expectedVersion, projection) {
   const { source, mode, hostMode } = variant;
+  const expectedDrained = Array.isArray(fixture.expected) && fixture.expected.length ? fixture.expected.at(-1) : null;
   const check = {
     id: `update-queue/${fixture.id}/${source}/${mode}/${hostMode}`,
     sourceTag: fixture.sourceTag,
@@ -366,19 +386,34 @@ export async function gradeFixture(variant, fixture, strict = true, adapter, exp
       throw new Error(`Unexpected React release ${version}`);
     }
     const { accepted, ...evidence } = checkQueue(trace, variant);
-    const retention = fixture.id === 'isolated-adjustment-retention' ? [gradeRetention(check, fixture, evidence)] : [];
+    const observedDrained = Array.isArray(evidence.publications) && evidence.publications.length
+      ? evidence.publications.at(-1)
+      : null;
+    const drainedMatched = expectedDrained !== null && observedDrained !== null && observedDrained === expectedDrained;
+    const drainedInfo = { expectedDrained, observedDrained, drainedMatched };
+    const drainedMode = projection === 'drained';
+    const retention = !drainedMode && fixture.id === 'isolated-adjustment-retention'
+      ? [gradeRetention(check, fixture, evidence)]
+      : [];
     const divergence = fixture.expected.findIndex((value, index) => value !== evidence.publications[index]);
     const matched = divergence === -1 && evidence.publications.length === fixture.expected.length;
-    if (!accepted || !matched) {
+    const passed = drainedMode ? (accepted && drainedMatched) : (accepted && matched);
+    if (!passed) {
       const end = divergence < 0 ? fixture.expected.length + 1 : divergence + 1;
-      return [{ ...check, ...evidence, version, status: check.level === 'INFO' ? 'INFO' : 'FAIL',
-        finding: !accepted ? 'No matching update-queue behavior' : 'Unexpected host publication',
-        ...(!matched ? { expectedPrefix: fixture.expected.slice(0, end),
-          observedPrefix: evidence.publications.slice(0, end) } : {}) }, ...retention];
+      const finding = !accepted
+        ? 'No matching update-queue behavior'
+        : drainedMode ? 'Unexpected drained publication' : 'Unexpected host publication';
+      return [{
+        ...check, ...evidence, ...drainedInfo, version,
+        status: check.level === 'INFO' ? 'INFO' : 'FAIL',
+        finding,
+        ...(!drainedMode && !matched ? { expectedPrefix: fixture.expected.slice(0, end),
+          observedPrefix: evidence.publications.slice(0, end) } : {}),
+      }, ...retention];
     }
-    return [{ ...check, ...evidence, version, status: 'PASS' }, ...retention];
+    return [{ ...check, ...evidence, ...drainedInfo, version, status: 'PASS' }, ...retention];
   } catch (error) {
-    return [{ ...check, status: 'FAIL', finding: error.message }];
+    return [{ ...check, expectedDrained, observedDrained: null, drainedMatched: false, status: 'FAIL', finding: error.message }];
   }
 }
 

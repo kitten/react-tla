@@ -11,7 +11,10 @@ function filename({ build }) {
 }
 
 function stableReport(report) {
-  return { ...report, checks: report.checks.map(({ wallMs, ...check }) => check) };
+  return {
+    ...report,
+    checks: report.checks.map(({ wallMs, expectedDrained, observedDrained, drainedMatched, ...check }) => check),
+  };
 }
 
 export async function writeCommittedReports(reports, destination = directory) {

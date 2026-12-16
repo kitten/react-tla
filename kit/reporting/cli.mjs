@@ -8,6 +8,7 @@ try {
     console.log(JSON.stringify({
       report: reportPath,
       verdict: summary.verdict,
+      ...(summary.projection ? { projection: summary.projection } : {}),
       checks: summary.checks,
       passed: summary.passed,
       failed: summary.failed,

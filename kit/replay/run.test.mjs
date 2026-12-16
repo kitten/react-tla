@@ -286,6 +286,13 @@ test('conformance CLI runs selected adapter areas, writes a report file and reje
 
     await expect(runReport(['--adapter', 'harness/adapter.mjs'], { gate: true })).rejects.toThrow('gate rejects');
     await expect(runReport(['--leaf', 'context'], { gate: true })).rejects.toThrow('gate rejects');
+    await expect(runReport(['--projection', 'drained'], { gate: true })).rejects.toThrow('gate rejects');
+    await expect(runReport(['--projection', 'drained'])).rejects.toThrow('--projection drained requires --adapter');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--projection', 'invalid'])).rejects.toThrow('--projection only supports "drained"');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--projection', 'drained', '--write-reports', '--strict'])).rejects.toThrow('--projection drained cannot be used with');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--projection', 'drained', '--scheduled', '--strict'])).rejects.toThrow('--projection drained cannot be used with');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--projection', 'drained', '--per-change'])).rejects.toThrow('--projection drained cannot be used with');
+    await expect(runReport(['--adapter', 'harness/adapter.mjs', '--projection', 'drained', '--leaf', 'lanes'])).rejects.toThrow('does not support leaf: lanes');
     await expect(runReport(['--adapter', 'harness/adapter.mjs', '--source', 'main'])).rejects.toThrow('--source release');
     await expect(runReport(['--adapter', 'harness/adapter.mjs', '--leaf', 'noop'])).rejects.toThrow('does not support leaf: noop');
     await expect(runReport(['--adapter', 'harness/adapter.mjs', '--leaf', 'lanes'])).rejects.toThrow('does not support leaf: lanes');
@@ -370,3 +377,239 @@ test('a duplicate, extra case and missing host prevent a queue comparison', () =
   expect(candidate.errors).toContain('extra extra');
   expect(candidate.errors).toContain('missing ' + rebase.replace('mutation', 'persistence'));
 }, 35000);
+
+test('D2: update-queue rows attach drained fields, React 19.3.1 keeps R-002 allowance, and non-React / --projection drained suppresses spurious unused failures', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'react-tla-d2-'));
+  try {
+    // 1. React 19.3.1 via --adapter keeps conformance/allowed.json (R-002) active and attaches drained fields.
+    const reactRun = await runReport([
+      '--adapter', 'harness/adapter.mjs',
+      '--leaf', 'update-queue',
+      '--strict',
+      '--mode', 'production',
+      '--host', 'mutation',
+    ]);
+    expect(reactRun.clean).toBe(true);
+    expect(reactRun.unexpected).toEqual([]);
+    expect(reactRun.unused).toEqual([]);
+    expect(reactRun.summary.allowedFails).toBe(1);
+    expect(reactRun.summary.rulings).toEqual(['R-002']);
+    expect(reactRun.summary).not.toHaveProperty('projection');
+    const reactRebase = reactRun.checks.find(c => c.id === 'update-queue/rebase/release/production/mutation');
+    expect(reactRebase).toMatchObject({
+      status: 'PASS',
+      expectedDrained: '1234',
+      observedDrained: '1234',
+      drainedMatched: true,
+    });
+
+    // Explicit --adapter-version 19.3.1 matches release.react and still enforces R-002 allowance.
+    const reactExplicit = await runReport([
+      '--adapter', 'harness/adapter.mjs',
+      '--adapter-version', '19.3.1',
+      '--leaf', 'update-queue',
+      '--strict',
+      '--mode', 'production',
+      '--host', 'mutation',
+    ]);
+    expect(reactExplicit.clean).toBe(true);
+    expect(reactExplicit.summary.allowedFails).toBe(1);
+    expect(reactExplicit.summary.rulings).toEqual(['R-002']);
+
+    // 2. Non-React synchronous-draining adapter (version 10.29.8):
+    // Replays the release adapter protocol, draining synchronously in one commit per drain step.
+    const syncAdapter = join(dir, 'sync-alt-adapter.mjs');
+    writeFileSync(syncAdapter, `
+import { createInterface } from 'node:readline';
+
+const [source, mode, hostMode] = process.argv.slice(2);
+const version = process.env.ALT_VERSION || '10.29.8';
+const breakDrain = process.env.ALT_BREAK_DRAIN === '1';
+const keepAdj = process.env.ALT_KEEP_ADJ === '1';
+const send = m => process.stdout.write(JSON.stringify(m) + '\\n');
+let seq = 0;
+let fixtureId = '';
+let mounted = false;
+let callId = 0;
+let value = '';
+let lastPublished = '';
+let pending = [];
+let pendingAdj = null;
+
+function emit(event, fields) {
+  send({ op: 'event', event, seq: seq++, fields });
+}
+
+function applyAdj() {
+  if (!pendingAdj) return;
+  const { id, unless } = pendingAdj;
+  if (!value.includes(String(id)) && (!unless || !value.includes(unless))) {
+    emit('host:queue-adjustment', { id: ++callId, label: id });
+    value += String(id);
+  }
+}
+
+function applyPending() {
+  for (const u of pending) {
+    if (u.kind === 'append') value += String(u.label);
+    else if (u.kind === 'value') value = String(u.label);
+  }
+  pending = [];
+}
+
+for await (const line of createInterface({ input: process.stdin })) {
+  const req = JSON.parse(line);
+  if (req.op === 'hello') {
+    send({ op: 'ready', protocol: 1, source, mode, hostMode, version, events: 'ndjson' });
+  } else if (req.op === 'mount') {
+    fixtureId = req.fixture;
+    mounted = false;
+    callId = 0;
+    value = '';
+    lastPublished = '';
+    pending = [];
+    pendingAdj = null;
+    send({ op: 'mounted' });
+  } else if (req.op === 'drain') {
+    emit('host:queue-run', {});
+    if (!mounted) {
+      mounted = true;
+      emit('host:queue-publication', { value: '' });
+      emit('host:queue-drain', { value: '' });
+    } else if (keepAdj && fixtureId === 'isolated-adjustment-retention' && pendingAdj) {
+      applyPending();
+      emit('host:queue-adjustment', { id: ++callId, label: pendingAdj.id });
+      value += String(pendingAdj.id);
+      emit('host:queue-publication', { value });
+      lastPublished = value;
+      emit('host:queue-drain', { value });
+    } else {
+      applyPending();
+      applyAdj();
+      if (breakDrain && fixtureId === 'rebase') value = '134';
+      if (value !== lastPublished) {
+        emit('host:queue-publication', { value });
+        lastPublished = value;
+      }
+      emit('host:queue-drain', { value });
+    }
+    send({ op: 'stepped' });
+  } else if (req.op === 'update') {
+    const kind = req.kind ?? 'append';
+    emit('host:queue-request', { id: ++callId, priority: req.priority, kind, label: req.id });
+    pending.push({ label: req.id, kind });
+    send({ op: 'stepped' });
+  } else if (req.op === 'adjust') {
+    pendingAdj = { id: req.id, unless: req.unless };
+    send({ op: 'stepped' });
+  } else if (req.op === 'clear-adjustment') {
+    pendingAdj = null;
+    send({ op: 'stepped' });
+  } else if (req.op === 'yield' || req.op === 'commit') {
+    emit('host:queue-run', {});
+    if (pendingAdj && pending.every(u => u.kind === 'identity')) {
+      applyAdj();
+    }
+    emit('host:queue-yield', {});
+    send({ op: 'stepped' });
+  } else if (req.op === 'flush') {
+    send({ op: 'idle', childCount: 1 });
+  } else if (req.op === 'unmount') {
+    send({ op: 'unmounted' });
+  } else if (req.op === 'close') {
+    send({ op: 'closed' });
+    break;
+  }
+}
+`);
+
+    // 2a. Default every-frame mode on non-React version: rebase fails every-frame but reports drainedMatched: true,
+    // and passing retain-render-adjustments (no R-002 bug) produces zero spurious unused allowance failures.
+    const prevKeep = process.env.ALT_KEEP_ADJ;
+    process.env.ALT_KEEP_ADJ = '1';
+    try {
+      const nonReactFrames = await runReport([
+        '--adapter', syncAdapter,
+        '--adapter-version', '10.29.8',
+        '--leaf', 'update-queue',
+        '--strict',
+        '--mode', 'production',
+        '--host', 'mutation',
+      ]);
+      expect(nonReactFrames.unused).toEqual([]);
+      const retentionRow = nonReactFrames.checks.find(c => c.id === 'update-queue/retain-render-adjustments/release/production/mutation');
+      expect(retentionRow.status).toBe('PASS');
+      const altRebase = nonReactFrames.checks.find(c => c.id === 'update-queue/rebase/release/production/mutation');
+      expect(altRebase).toMatchObject({
+        status: 'FAIL',
+        finding: 'Unexpected host publication',
+        expectedDrained: '1234',
+        observedDrained: '1234',
+        drainedMatched: true,
+      });
+    } finally {
+      if (prevKeep === undefined) delete process.env.ALT_KEEP_ADJ;
+      else process.env.ALT_KEEP_ADJ = prevKeep;
+    }
+
+    // 2b. --projection drained on non-React runtime: marks report & summary with projection: "drained" and passes cleanly.
+    const outPath = join(dir, 'drained-report.json');
+    const drainedRun = await runReport([
+      '--adapter', syncAdapter,
+      '--adapter-version', '10.29.8',
+      '--projection', 'drained',
+      '--leaf', 'update-queue',
+      '--strict',
+      '--mode', 'production',
+      '--host', 'mutation',
+      '--report', outPath,
+    ]);
+    expect(drainedRun.clean, JSON.stringify(drainedRun.checks.filter(c => c.status !== 'PASS'))).toBe(true);
+    expect(drainedRun.unexpected).toEqual([]);
+    expect(drainedRun.unused).toEqual([]);
+    expect(drainedRun.reports[0].projection).toBe('drained');
+    expect(drainedRun.summary.projection).toBe('drained');
+    const savedDrained = JSON.parse(readFileSync(outPath, 'utf8'));
+    expect(savedDrained.summary.projection).toBe('drained');
+    expect(savedDrained.reports[0].projection).toBe('drained');
+
+    // 2c. --projection drained still catches wrong drained value AND still enforces Q84 version matching.
+    const prevBreak = process.env.ALT_BREAK_DRAIN;
+    process.env.ALT_BREAK_DRAIN = '1';
+    try {
+      const broken = await runReport([
+        '--adapter', syncAdapter,
+        '--adapter-version', '10.29.8',
+        '--projection', 'drained',
+        '--leaf', 'update-queue',
+        '--strict',
+        '--mode', 'production',
+        '--host', 'mutation',
+      ]);
+      expect(broken.clean).toBe(false);
+      const badRebase = broken.checks.find(c => c.id === 'update-queue/rebase/release/production/mutation');
+      expect(badRebase).toMatchObject({
+        status: 'FAIL',
+        expectedDrained: '1234',
+        observedDrained: '134',
+        drainedMatched: false,
+      });
+    } finally {
+      if (prevBreak === undefined) delete process.env.ALT_BREAK_DRAIN;
+      else process.env.ALT_BREAK_DRAIN = prevBreak;
+    }
+
+    const versionMismatch = await runReport([
+      '--adapter', syncAdapter,
+      '--adapter-version', '10.29.7',
+      '--projection', 'drained',
+      '--leaf', 'empty-root',
+      '--mode', 'production',
+      '--host', 'mutation',
+    ]);
+    expect(versionMismatch.clean).toBe(false);
+    expect(versionMismatch.checks[0].finding).toBe('Adapter handshake did not identify the requested build');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 45000);

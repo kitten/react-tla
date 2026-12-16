@@ -104,6 +104,17 @@ describe('item 1.2: exported result summaries and model-check markers', () => {
     const empty = summarizeReport({ checks: [], unexpected: [], unused: [] });
     expect(empty.verdict).toBe('no checks run');
     expect(empty.clean).toBe(true);
+    expect(empty).not.toHaveProperty('projection');
+
+    const drained = summarizeReport({
+      checks: [{ id: 'update-queue/rebase/release/production/mutation', status: 'PASS' }],
+      unexpected: [],
+      unused: [],
+      projection: 'drained',
+    });
+    expect(drained.projection).toBe('drained');
+    expect(drained.verdict).toBe('checked at bounds');
+    expect(formatReportSummary(drained)).toContain('projection: drained');
   });
 
   test('attributes allowed FAIL rulings only from actually allowed rows on duplicate IDs', async () => {

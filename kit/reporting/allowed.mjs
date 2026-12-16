@@ -142,7 +142,7 @@ export function failAdjudicationFor(unexpected, checks) {
   };
 }
 
-export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry, reports } = {}) {
+export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry, reports, ignoreUnused = false } = {}) {
   const exceptions = new Map();
   const used = new Set();
   const active = variants && new Set(variants.map(variantKey));
@@ -226,7 +226,7 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
     }
   }
 
-  if (active) {
+  if (active && !ignoreUnused) {
     for (const [id, {scopes}] of exceptions) {
       if (scopes.size) {
         for (const [variant, witnesses] of scopes) {

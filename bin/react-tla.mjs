@@ -9,7 +9,7 @@ export const usage = `Usage:
   react-tla check [suite|model options]
 
 Conformance options include --source, --mode, --host, --strict, --leaf <name>,
---adapter <path>, --adapter-version <ver> and --report <path>.`;
+--adapter <path>, --adapter-version <ver>, --projection drained and --report <path>.`;
 
 export async function runCli(
   argv = process.argv.slice(2),
@@ -44,6 +44,7 @@ export async function runCli(
       stdout(JSON.stringify({
         report: reportPath,
         verdict: summary.verdict,
+        ...(summary.projection ? { projection: summary.projection } : {}),
         checks: summary.checks,
         passed: summary.passed,
         failed: summary.failed,
