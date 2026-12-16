@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://react-tla.local/schemas/adapter-protocol.schema.json",
+  "title": "react-tla Language-Neutral NDJSON Release Adapter Protocol",
+  "description": "Newline-delimited JSON (UTF-8) stdin/stdout protocol for local release adapters. Limited to the 23 opened release adapter areas (21 leaf names, 20 wire leaf values; lanes excluded per Q78). Keeps the exact React version match rule (Q84).",
+  "x-counts": {
+    "wireLeaves": 20,
+    "leafNames": 21,
+    "areas": 23
+  },
+  "x-excluded-leaves": [
+    "lanes"
+  ],
+  "x-keyed-leaves": [
+    "child-reconcile",
+    "reconciler"
+  ],
+  "x-drains-first-leaves": [
+    "root-schedule"
+  ],
+  "x-area-wire-map": {
+    "empty-root": { "route": "empty-root", "wireLeaf": null },
+    "update-queue": { "route": "update-queue", "wireLeaf": null },
+    "root-schedule": { "route": "leaf", "wireLeaf": "root-schedule" },
+    "context": { "route": "leaf", "wireLeaf": "context" },
+    "render-phase": { "route": "leaf", "wireLeaf": "render-phase" },
+    "commit-phase": { "route": "leaf", "wireLeaf": "commit-phase" },
+    "effects": { "route": "leaf", "wireLeaf": "effects" },
+    "refs": { "route": "leaf", "wireLeaf": "refs" },
+    "concurrent-updates": { "route": "leaf", "wireLeaf": "concurrent-updates" },
+    "effects-refs": { "route": "leaf", "wireLeaf": "effects-refs" },
+    "render-commit": { "route": "leaf", "wireLeaf": "render-commit" },
+    "suspense": { "route": "leaf", "wireLeaf": "suspense" },
+    "suspense-transitions": { "route": "leaf", "wireLeaf": "suspense-transitions" },
+    "lanes-scheduler-work-loop": { "route": "leaf", "wireLeaf": "lanes-scheduler-work-loop" },
+    "context-propagation": { "route": "leaf", "wireLeaf": "context-propagation" },
+    "transitions": { "route": "leaf", "wireLeaf": "transitions" },
+    "activity": { "route": "leaf", "wireLeaf": "activity" },
+    "child-reconcile": { "route": "leaf", "wireLeaf": "child-reconcile" },
+    "reconciler": { "route": "leaf", "wireLeaf": "reconciler" },
+    "strict-mode": { "route": "leaf", "wireLeaf": "strict-mode" },
+    "error-boundaries": { "route": "leaf", "wireLeaf": "error-boundaries" },
+    "external-store": { "route": "leaf", "wireLeaf": "external-store" },
+    "external-stores": { "route": "leaf", "wireLeaf": "external-store" }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/reply" },
+    { "$ref": "#/$defs/event" }
+  ],
+  "$defs": {
+    "wireLeaf": {
+      "type": "string",
+      "description": "The 20 wire leaf values accepted by kit/run.mjs (releaseAdapterLeaves).",
+      "enum": [
+        "reconciler",
+        "lanes-scheduler-work-loop",
+        "child-reconcile",
+        "root-schedule",
+        "context",
+        "context-propagation",
+        "render-phase",
+        "render-commit",
+        "concurrent-updates",
+        "commit-phase",
+        "effects",
+        "effects-refs",
+        "refs",
+        "external-store",
+        "suspense",
+        "suspense-transitions",
+        "transitions",
+        "activity",
+        "strict-mode",
+        "error-boundaries"
+      ]
+    },
+    "leafName": {
+      "type": "string",
+      "description": "The 21 adapter leaf names in kit/leaves.mjs (adapterLeaves). external-stores runs with wire leaf external-store.",
+      "enum": [
+        "root-schedule",
+        "context",
+        "render-phase",
+        "commit-phase",
+        "effects",
+        "refs",
+        "concurrent-updates",
+        "effects-refs",
+        "render-commit",
+        "suspense",
+        "suspense-transitions",
+        "lanes-scheduler-work-loop",
+        "context-propagation",
+        "transitions",
+        "activity",
+        "child-reconcile",
+        "reconciler",
+        "strict-mode",
+        "error-boundaries",
+        "external-store",
+        "external-stores"
+      ]
+    },
+    "area": {
+      "type": "string",
+      "description": "The 23 release adapter areas in kit/report.mjs (adapterAreas).",
+      "enum": [
+        "empty-root",
+        "update-queue",
+        "root-schedule",
+        "context",
+        "render-phase",
+        "commit-phase",
+        "effects",
+        "refs",
+        "concurrent-updates",
+        "effects-refs",
+        "render-commit",
+        "suspense",
+        "suspense-transitions",
+        "lanes-scheduler-work-loop",
+        "context-propagation",
+        "transitions",
+        "activity",
+        "child-reconcile",
+        "reconciler",
+        "strict-mode",
+        "error-boundaries",
+        "external-store",
+        "external-stores"
+      ]
+    },
+    "keyedLeaf": {
+      "type": "string",
+      "enum": ["child-reconcile", "reconciler"]
+    },
+    "queueStep": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["op", "id", "priority"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "update" },
+            "id": { "type": "integer" },
+            "priority": { "enum": ["sync", "transition"] },
+            "kind": { "enum": ["append", "identity", "value"] },
+            "group": { "enum": ["transition-a", "transition-b"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op", "id"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "adjust" },
+            "id": { "type": "integer" },
+            "priority": { "enum": ["sync", "transition"] },
+            "unless": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "yield" },
+            "optional": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "enum": ["drain", "clear-adjustment", "commit"] }
+          }
+        }
+      ]
+    },
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["op", "protocol"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "hello" },
+            "protocol": { "const": 1 },
+            "leaf": { "$ref": "#/$defs/keyedLeaf" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op", "fixture"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "mount" },
+            "fixture": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "flush" }
+          }
+        },
+        { "$ref": "#/$defs/queueStep" },
+        {
+          "type": "object",
+          "required": ["op", "cases"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "explore" },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["steps", "position"],
+                "additionalProperties": false,
+                "properties": {
+                  "steps": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/queueStep" }
+                  },
+                  "position": {
+                    "oneOf": [
+                      { "type": "null" },
+                      { "type": "integer", "minimum": 0, "maximum": 9 }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op", "leaf"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "leaf-mount" },
+            "leaf": { "$ref": "#/$defs/wireLeaf" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op", "step"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "leaf-step" },
+            "step": {
+              "type": "object",
+              "required": ["op"],
+              "properties": {
+                "op": { "type": "string", "minLength": 1 }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op", "leaf", "cases"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "leaf-explore" },
+            "leaf": { "$ref": "#/$defs/wireLeaf" },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["steps"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["op"],
+                      "properties": {
+                        "op": { "type": "string", "minLength": 1 }
+                      },
+                      "additionalProperties": true
+                    }
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["op", "protocol", "source", "mode", "hostMode", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "ready" },
+            "protocol": { "const": 1 },
+            "source": { "const": "release" },
+            "mode": { "enum": ["development", "production"] },
+            "hostMode": { "enum": ["mutation", "persistence"] },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Must strictly equal expectedVersion (--adapter-version) if supplied, or harness/package.json dependencies.react otherwise."
+            },
+            "events": {
+              "const": "ndjson",
+              "description": "Present on language-neutral NDJSON adapters; observations are written as stdout op='event' lines instead of the 2g side-channel."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "enum": ["mounted", "stepped", "explored"] }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["op", "childCount"],
+          "additionalProperties": false,
+          "properties": {
+            "op": { "const": "idle" },
+            "childCount": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "description": "Inline observation emitted on stdout before a control reply when ready.events is 'ndjson'. Release adapters must emit host:* events only, with contiguous 0-based seq. Payload properties live inside optional 'fields' so keys like 'op' never collide with the envelope.",
+      "required": ["op", "event", "seq"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "event" },
+        "event": { "type": "string", "pattern": "^host:.+" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "fields": {
+          "type": "object",
+          "not": {
+            "anyOf": [
+              { "required": ["event"] },
+              { "required": ["seq"] }
+            ]
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

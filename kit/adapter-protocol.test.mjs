@@ -1,0 +1,338 @@
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import {
+  adapterSpawnTarget, areaWireMap, parseNdjsonEvent, protocolSchema, releaseWireLeaves, validateReadyShape,
+} from './adapter-protocol.mjs';
+import { adapterLeaves } from './leaves.mjs';
+import { adapterAreas, gradeFixture } from './report.mjs';
+import { releaseAdapterLeaves, run } from './run.mjs';
+import { fixtures as queueFixtures } from '../tree/l0/update-queue/drive.mjs';
+
+const binPath = fileURLToPath(new URL('../bin/react-tla.mjs', import.meta.url));
+const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
+
+async function withTempDir(fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'rtla-q84-'));
+  try {
+    return await fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// A pure POSIX /bin/sh executable speaking the language-neutral NDJSON protocol
+// with zero Node.js or 2g dependency.
+function writeShellAdapter(dir, name, {
+  version = '19.3.1',
+  declareNdjson = true,
+  badSeq = false,
+  emitInternal = false,
+} = {}) {
+  const file = join(dir, name);
+  const readyExtra = declareNdjson ? ',"events":"ndjson"' : '';
+  const commitEvent = emitInternal ? 'react:commit' : 'host:commit-start';
+  const secondSeq = badSeq ? 5 : 1;
+  const script = `#!/bin/sh
+set -eu
+SOURCE="$1"
+MODE="$2"
+HOST_MODE="$3"
+SEQ=0
+MOUNTED=""
+emit() {
+  if [ -n "$2" ]; then
+    printf '{"op":"event","event":"%s","seq":%d,"fields":{%s}}\\n' "$1" "$SEQ" "$2"
+  else
+    printf '{"op":"event","event":"%s","seq":%d}\\n' "$1" "$SEQ"
+  fi
+  SEQ=$((SEQ + 1))
+}
+while IFS= read -r line; do
+  case "$line" in
+    *'"op":"hello"'*)
+      printf '{"op":"ready","protocol":1,"source":"%s","mode":"%s","hostMode":"%s","version":"%s"%s}\\n' "$SOURCE" "$MODE" "$HOST_MODE" "${version}" '${readyExtra}'
+      ;;
+    *'"op":"mount","fixture":"empty"'*)
+      MOUNTED="empty"
+      printf '{"op":"mounted"}\\n'
+      ;;
+    *'"op":"flush"'*)
+      printf '{"op":"event","event":"${commitEvent}","seq":0}\\n'
+      printf '{"op":"event","event":"host:commit-phase","seq":${secondSeq},"fields":{"phase":"prepare"}}\\n'
+      printf '{"op":"event","event":"host:commit-phase","seq":2,"fields":{"phase":"reset"}}\\n'
+      printf '{"op":"event","event":"host:commit-end","seq":3,"fields":{"childCount":0}}\\n'
+      printf '{"op":"idle","childCount":0}\\n'
+      ;;
+    *'"op":"mount","fixture":"rebase"'*)
+      MOUNTED="rebase"
+      printf '{"op":"mounted"}\\n'
+      ;;
+    *'"op":"drain"'*)
+      if [ "$MOUNTED" = "rebase" ]; then
+        if [ "$SEQ" -eq 0 ]; then
+          emit "host:queue-publication" '"value":""'
+          emit "host:queue-drain" '"value":""'
+        else
+          emit "host:queue-run" ""
+          emit "host:queue-publication" '"value":"13"'
+          emit "host:queue-publication" '"value":"1234"'
+          emit "host:queue-drain" '"value":"1234"'
+        fi
+      fi
+      printf '{"op":"stepped"}\\n'
+      ;;
+    *'"op":"update","id":1'*)
+      emit "host:queue-request" '"id":1,"label":1,"priority":"sync","kind":"append"'
+      printf '{"op":"stepped"}\\n'
+      ;;
+    *'"op":"update","id":2'*)
+      emit "host:queue-request" '"id":2,"label":2,"priority":"transition","kind":"append"'
+      printf '{"op":"stepped"}\\n'
+      ;;
+    *'"op":"update","id":3'*)
+      emit "host:queue-request" '"id":3,"label":3,"priority":"sync","kind":"append"'
+      printf '{"op":"stepped"}\\n'
+      ;;
+    *'"op":"update","id":4'*)
+      emit "host:queue-request" '"id":4,"label":4,"priority":"transition","kind":"append"'
+      printf '{"op":"stepped"}\\n'
+      ;;
+    *'"op":"leaf-mount","leaf":"external-store"'*)
+      MOUNTED="external-store"
+      printf '{"op":"mounted"}\\n'
+      ;;
+    *'"op":"leaf-step"'*)
+      emit "host:external-store" '"op":"read","reader":0,"version":0,"value":0'
+      printf '{"op":"stepped"}\\n'
+      ;;
+    *)
+      echo "unexpected request: $line" >&2
+      exit 2
+      ;;
+  esac
+done
+`;
+  writeFileSync(file, script, 'utf8');
+  chmodSync(file, 0o755);
+  return file;
+}
+
+describe('Q84 NDJSON adapter protocol schema and mapping', () => {
+  test('schema names the 20 wire leaf values, 21 leaf names, and 23 areas with external-stores mapped to external-store', () => {
+    expect(protocolSchema['x-counts']).toEqual({ wireLeaves: 20, leafNames: 21, areas: 23 });
+    expect(releaseWireLeaves).toEqual([...releaseAdapterLeaves]);
+    expect(releaseWireLeaves).toHaveLength(20);
+    expect(releaseWireLeaves).not.toContain('lanes');
+
+    expect(protocolSchema.$defs.leafName.enum).toEqual([...adapterLeaves]);
+    expect(protocolSchema.$defs.leafName.enum).toHaveLength(21);
+    expect(protocolSchema.$defs.leafName.enum).not.toContain('lanes');
+
+    expect(protocolSchema.$defs.area.enum).toEqual([...adapterAreas]);
+    expect(protocolSchema.$defs.area.enum).toHaveLength(23);
+    expect(protocolSchema['x-excluded-leaves']).toEqual(['lanes']);
+
+    expect(Object.keys(areaWireMap)).toEqual([...adapterAreas]);
+    expect(areaWireMap['empty-root']).toEqual({ route: 'empty-root', wireLeaf: null });
+    expect(areaWireMap['update-queue']).toEqual({ route: 'update-queue', wireLeaf: null });
+    expect(areaWireMap['external-stores']).toEqual({ route: 'leaf', wireLeaf: 'external-store' });
+    for (const leaf of releaseWireLeaves) {
+      expect(areaWireMap[leaf]).toEqual({ route: 'leaf', wireLeaf: leaf });
+    }
+  });
+});
+
+describe('Q84 language-neutral NDJSON adapter execution and version match rule', () => {
+  test('runs a non-Node POSIX sh executable adapter for empty-root, update-queue rebase, and external-store', async () => {
+    await withTempDir(async (dir) => {
+      const adapterFile = writeShellAdapter(dir, 'adapter.sh');
+      const url = pathToFileURL(adapterFile);
+
+      const empty = await run(variant, url);
+      expect(empty).toEqual({
+        version: '19.3.1',
+        trace: [
+          { event: 'host:commit-start', seq: 0 },
+          { event: 'host:commit-phase', seq: 1, phase: 'prepare' },
+          { event: 'host:commit-phase', seq: 2, phase: 'reset' },
+          { event: 'host:commit-end', seq: 3, childCount: 0 },
+        ],
+      });
+
+      const rebase = queueFixtures.find(f => f.id === 'rebase');
+      const [row] = await gradeFixture(variant, rebase, true, url);
+      expect(row.status).toBe('PASS');
+      expect(row.version).toBe('19.3.1');
+      expect(row.publications).toEqual(['', '13', '1234']);
+
+      const ext = await run({ ...variant, leaf: 'external-store', fixture: { steps: [{ op: 'mount' }] } }, url);
+      expect(ext.version).toBe('19.3.1');
+      expect(ext.trace).toEqual([{ event: 'host:external-store', seq: 0, op: 'read', reader: 0, version: 0, value: 0 }]);
+    });
+  });
+
+  test('keeps the exact React version match rule and --adapter-version / expectedVersion', async () => {
+    await withTempDir(async (dir) => {
+      const customFile = writeShellAdapter(dir, 'custom.sh', { version: '19.4.0' });
+      const url = pathToFileURL(customFile);
+
+      // Different React version without expectedVersion is rejected.
+      await expect(run(variant, url)).rejects.toThrow('Adapter handshake did not identify the requested build');
+
+      // Mismatched expectedVersion is rejected.
+      await expect(run({ ...variant, expectedVersion: '19.3.1' }, url))
+        .rejects.toThrow('Adapter handshake did not identify the requested build');
+
+      // Matching expectedVersion is accepted and preserves the reported version.
+      const ok = await run({ ...variant, expectedVersion: '19.4.0' }, url);
+      expect(ok.version).toBe('19.4.0');
+
+      const rebase = queueFixtures.find(f => f.id === 'rebase');
+      const [mismatchRow] = await gradeFixture(variant, rebase, true, url);
+      expect(mismatchRow.status).toBe('FAIL');
+      const [matchRow] = await gradeFixture(variant, rebase, true, url, '19.4.0');
+      expect(matchRow.status).toBe('PASS');
+      expect(matchRow.version).toBe('19.4.0');
+    });
+  });
+
+  test('rejects react:* events, non-contiguous seq, undeclared events, mixed channels, non-executable files, and lanes', async () => {
+    await withTempDir(async (dir) => {
+      const internalUrl = pathToFileURL(writeShellAdapter(dir, 'internal.sh', { emitInternal: true }));
+      await expect(run(variant, internalUrl)).rejects.toThrow('Unexpected internal events in release trace');
+
+      const badSeqUrl = pathToFileURL(writeShellAdapter(dir, 'badseq.sh', { badSeq: true }));
+      await expect(run(variant, badSeqUrl)).rejects.toThrow('Invalid trace sequence');
+
+      const undeclaredUrl = pathToFileURL(writeShellAdapter(dir, 'undeclared.sh', { declareNdjson: false }));
+      await expect(run(variant, undeclaredUrl)).rejects.toThrow('Expected idle');
+
+      const nonExec = join(dir, 'not-exec.sh');
+      writeFileSync(nonExec, '#!/bin/sh\nexit 0\n');
+      chmodSync(nonExec, 0o644);
+      await expect(run(variant, pathToFileURL(nonExec)))
+        .rejects.toThrow('Local adapter must be a .mjs/.cjs/.js module or an executable file');
+      expect(() => adapterSpawnTarget(dir))
+        .toThrow('Local adapter must be a .mjs/.cjs/.js module or an executable file');
+
+      const readyBase = { op: 'ready', protocol: 1, source: 'release', mode: 'production', hostMode: 'mutation', version: '19.3.1' };
+      expect(validateReadyShape({ ...readyBase, events: 'ndjson' }, false)).toBeNull();
+      expect(validateReadyShape({ ...readyBase, events: 'other' }, true)).toBeNull();
+      expect(validateReadyShape({ ...readyBase, events: 'ndjson' }, true)).toEqual({ ndjson: true });
+
+      expect(() => parseNdjsonEvent({ op: 'event', event: 'host:x', seq: 0, extra: 1 }, 0))
+        .toThrow('Invalid adapter observation');
+      expect(() => parseNdjsonEvent({ op: 'event', event: 'host:x', seq: 0, fields: { event: 'host:y' } }, 0))
+        .toThrow('Invalid adapter observation');
+      expect(() => parseNdjsonEvent({ op: 'event', event: 'host:x', seq: 0, fields: { seq: 1 } }, 0))
+        .toThrow('Invalid adapter observation');
+      expect(() => parseNdjsonEvent({ op: 'event', event: 'host:x', seq: 0, fields: [] }, 0))
+        .toThrow('Invalid adapter observation');
+
+      const goodUrl = pathToFileURL(writeShellAdapter(dir, 'good.sh'));
+      await expect(run({ ...variant, leaf: 'lanes', fixture: { steps: [] } }, goodUrl))
+        .rejects.toThrow('Local adapter does not support leaf: lanes');
+
+      // A JS adapter that declares events:"ndjson" AND emits via 2g must be rejected.
+      const mixed = join(dir, 'mixed.mjs');
+      const twoG = import.meta.resolve('2g');
+      writeFileSync(mixed, `
+        import { createInterface } from 'node:readline';
+        import { events, installEventLogger, flushEventLogger } from ${JSON.stringify(twoG)};
+        installEventLogger();
+        const log = events('host');
+        const [source, mode, hostMode] = process.argv.slice(2);
+        const send = m => process.stdout.write(JSON.stringify(m) + '\\n');
+        for await (const line of createInterface({ input: process.stdin })) {
+          const req = JSON.parse(line);
+          if (req.op === 'hello') send({ op: 'ready', protocol: 1, source, mode, hostMode, version: '19.3.1', events: 'ndjson' });
+          else if (req.op === 'mount') send({ op: 'mounted' });
+          else if (req.op === 'flush') {
+            log('commit-start', { seq: 0 });
+            await flushEventLogger();
+            send({ op: 'event', event: 'host:commit-start', seq: 0 });
+            send({ op: 'event', event: 'host:commit-phase', seq: 1, fields: { phase: 'prepare' } });
+            send({ op: 'event', event: 'host:commit-phase', seq: 2, fields: { phase: 'reset' } });
+            send({ op: 'event', event: 'host:commit-end', seq: 3, fields: { childCount: 0 } });
+            send({ op: 'idle', childCount: 0 });
+          }
+        }
+      `);
+      await expect(run(variant, pathToFileURL(mixed)))
+        .rejects.toThrow('Adapter cannot mix ndjson and 2g event channels');
+    });
+  });
+});
+
+describe('Q84 react-tla CLI binary', () => {
+  test('supports --help, explain, check --list, and rejects unknown commands', () => {
+    const help = spawnSync(binPath, ['--help'], { encoding: 'utf8' });
+    expect(help.status, help.stderr).toBe(0);
+    expect(help.stdout).toContain('react-tla conformance');
+    expect(help.stdout).toContain('react-tla explain');
+    expect(help.stdout).toContain('react-tla check');
+
+    const explain = spawnSync(binPath, ['explain', '0010#b9'], { encoding: 'utf8' });
+    expect(explain.status, explain.stderr).toBe(0);
+    expect(explain.stdout).toContain('LLP 0010#b9');
+
+    const list = spawnSync(binPath, ['check', '--list'], { encoding: 'utf8' });
+    expect(list.status, list.stderr).toBe(0);
+    expect(list.stdout).toContain('UpdateQueueClassSelectionCheck');
+
+    const bad = spawnSync(binPath, ['bogus'], { encoding: 'utf8' });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain('Unknown react-tla command: bogus');
+  });
+
+  test('runs conformance with a relative non-Node NDJSON adapter, respects --adapter-version, and rejects lanes', async () => {
+    await withTempDir((dir) => {
+      writeShellAdapter(dir, 'my-adapter.sh');
+      const ok = spawnSync(
+        binPath,
+        ['conformance', '--adapter', './my-adapter.sh', '--leaf', 'empty-root', '--report', './out.json'],
+        { cwd: dir, encoding: 'utf8' },
+      );
+      expect(ok.status, ok.stderr).toBe(0);
+      const summary = JSON.parse(ok.stdout);
+      expect(summary).toMatchObject({ checks: 1, passed: 1, failed: 0, clean: true });
+      const saved = JSON.parse(readFileSync(join(dir, 'out.json'), 'utf8'));
+      expect(saved.reports[0].checks[0]).toMatchObject({
+        id: 'empty-root/release/development/mutation',
+        status: 'PASS',
+        version: '19.3.1',
+      });
+
+      writeShellAdapter(dir, 'v1940.sh', { version: '19.4.0' });
+      const mismatch = spawnSync(
+        binPath,
+        ['conformance', '--adapter', './v1940.sh', '--leaf', 'empty-root'],
+        { cwd: dir, encoding: 'utf8' },
+      );
+      expect(mismatch.status).toBe(1);
+      const mismatchReport = JSON.parse(mismatch.stdout);
+      expect(mismatchReport.reports[0].checks[0].status).toBe('FAIL');
+
+      const matched = spawnSync(
+        binPath,
+        ['conformance', '--adapter', './v1940.sh', '--adapter-version', '19.4.0', '--leaf', 'empty-root'],
+        { cwd: dir, encoding: 'utf8' },
+      );
+      expect(matched.status, matched.stderr).toBe(0);
+      const matchedReport = JSON.parse(matched.stdout);
+      expect(matchedReport.reports[0].checks[0]).toMatchObject({ status: 'PASS', version: '19.4.0' });
+
+      const lanes = spawnSync(
+        binPath,
+        ['conformance', '--adapter', './my-adapter.sh', '--leaf', 'lanes'],
+        { cwd: dir, encoding: 'utf8' },
+      );
+      expect(lanes.status).toBe(1);
+      expect(lanes.stderr).toContain('Local adapter does not support leaf: lanes');
+    });
+  });
+});

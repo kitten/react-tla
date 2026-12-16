@@ -205,7 +205,7 @@ Keep the archive and consumer lockfile with that commit ID. Repeat the
 install with `pnpm install --frozen-lockfile`. Add `--offline` when the
 packages and metadata are cached. Try upgrades in a fresh directory.
 The imports here are paths in that pinned tree. The package has no root
-entry point or command-line binary. Use the [source workspace](../README.md#pin-the-proofs)
+entry point; it exposes the `react-tla` command-line binary. Use the [source workspace](../README.md#pin-the-proofs)
 for the full suite and models that depend on symlinks, which can be
 missing from the installed archive.
 
@@ -1203,7 +1203,9 @@ Recheck them on each upgrade, including both engines where available.
 | [kit/run.mjs](../kit/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
 | [kit/report.mjs](../kit/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
 
-The private ESM package has no root import or binary. Its `exports` map
+The private ESM package has no root import; it exposes the `react-tla`
+binary (`bin/react-tla.mjs`) and the language-neutral NDJSON adapter
+protocol schema (`react-tla/adapter-protocol.schema.json`). Its `exports` map
 exposes the subpaths above along with `react-tla/contracts/*.tla` and
 `react-tla/tree/*`, and its `files` allow-list scopes packed archives
 to the consumer surface without committed reports or `docs/` (once a

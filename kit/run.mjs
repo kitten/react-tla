@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { driveFixture } from '../harness/drive.mjs';
 import { captureEvents } from '2g/api';
+import { adapterSpawnTarget, parseNdjsonEvent, validateReadyShape } from './adapter-protocol.mjs';
 
 const adapter = fileURLToPath(new URL('../harness/adapter.mjs', import.meta.url));
 export const releaseAdapterLeaves = Object.freeze([
@@ -108,8 +109,9 @@ export async function run({
   } else if (expectedVersion !== undefined) {
     throw new Error('expectedVersion requires a local adapter');
   }
+  const target = script !== undefined ? adapterSpawnTarget(entry) : { command: process.execPath, argsPrefix: [entry] };
   const capture = captureEvents({ filter: ['react:*', 'host:*'] });
-  const child = spawn(process.execPath, [entry, source, mode, hostMode], capture.spawnOptions({
+  const child = spawn(target.command, [...target.argsPrefix, source, mode, hostMode], capture.spawnOptions({
     env: { ...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: mutatedBundle ?? '' },
     stdio: ['pipe', 'pipe', 'pipe'],
   }));
@@ -126,17 +128,32 @@ export async function run({
   child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
   child.stdin.on('error', () => {});
 
+  let ndjsonMode = false;
+  const ndjsonEvents = [];
+
   async function exchange(request, expected) {
     child.stdin.write(JSON.stringify(request) + '\n');
-    const response = await lines.next();
-    if (response.done) throw new Error(`Adapter closed before ${expected}`);
-    const message = JSON.parse(response.value);
-    const size = expected === 'ready' ? 6 : expected === 'idle' ? 2 : 1;
-    if (message?.op !== expected || Object.keys(message).length !== size ||
-        (expected === 'idle' && !Number.isSafeInteger(message.childCount))) {
-      throw new Error(`Expected ${expected}, received ${response.value}`);
+    while (true) {
+      const response = await lines.next();
+      if (response.done) throw new Error(`Adapter closed before ${expected}`);
+      const message = JSON.parse(response.value);
+      if (ndjsonMode && message?.op === 'event') {
+        ndjsonEvents.push(parseNdjsonEvent(message, ndjsonEvents.length));
+        continue;
+      }
+      if (expected === 'ready') {
+        const shape = validateReadyShape(message, script !== undefined);
+        if (!shape) throw new Error(`Expected ${expected}, received ${response.value}`);
+        ndjsonMode = shape.ndjson;
+        return message;
+      }
+      const size = expected === 'idle' ? 2 : 1;
+      if (message?.op !== expected || Object.keys(message).length !== size ||
+          (expected === 'idle' && !Number.isSafeInteger(message.childCount))) {
+        throw new Error(`Expected ${expected}, received ${response.value}`);
+      }
+      return message;
     }
-    return message;
   }
 
   try {
@@ -171,7 +188,10 @@ export async function run({
     if (code !== 0) throw new Error(`Adapter exited with status ${code}`);
     if (!(await lines.next()).done) throw new Error('Unexpected trailing adapter reply');
 
-    const trace = events.map(({ _e, _t, _d, _l, _w, ...fields }, index) => {
+    if (ndjsonMode && events.length > 0) {
+      throw new Error('Adapter cannot mix ndjson and 2g event channels');
+    }
+    const trace = ndjsonMode ? ndjsonEvents : events.map(({ _e, _t, _d, _l, _w, ...fields }, index) => {
       if (fields.seq !== index) throw new Error('Invalid trace sequence');
       if (typeof _e !== 'string' || !/^(host|react):.+/.test(_e) || Object.hasOwn(fields, 'event')) {
         throw new Error('Invalid adapter observation');

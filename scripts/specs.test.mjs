@@ -142,8 +142,10 @@ test('loads the documented archive and semantic exports with the runtime depende
   });
   expect(manifest).not.toHaveProperty('version');
   expect(Object.keys(manifest.dependencies).sort()).toEqual(['2g', 'everystate', 'tla-ts-legacy']);
-  for (const key of ['main', 'bin']) expect(manifest).not.toHaveProperty(key);
+  expect(manifest).not.toHaveProperty('main');
+  expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
+  expect(manifest.files).toContain('bin/');
   expect(manifest.files).not.toContain('conformance/reports/');
   expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
   expect(manifest.exports).toMatchObject({
@@ -167,7 +169,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   symlinkSync(twoG, join(pkg, 'node_modules/2g'));
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
-  for (const entry of ['react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
+  for (const entry of ['bin', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
   const aliases = new Map();
   for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
@@ -187,6 +189,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   const input = [
     ...[...imports].map(([path, names], i) => `import * as p${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in p${i})) throw new Error('${path}:' + k);`),
     ...[...aliases].map(([path, names], i) => `import * as a${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in a${i})) throw new Error('${path}:' + k);`),
+    `import.meta.resolve('react-tla/adapter-protocol.schema.json');`,
     `import.meta.resolve('react-tla/contracts/external-store.tla');`,
     `import.meta.resolve('react-tla/tree/l0/root-schedule/drive.mjs');`,
   ].join('\n');
