@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
+
+const requireModule = createRequire(import.meta.url);
+let specsModule;
+let publicContractsModule;
+const loadSpecs = () => (specsModule ??= requireModule('./specs.mjs'));
+const loadPublicContracts = () => (publicContractsModule ??= requireModule('../public/public-contracts.mjs'));
 
 // Standalone Flight checks take an explicit executable or an offline pnpm
 // command. They don't load the suite's engine or module discovery settings.
@@ -254,7 +261,37 @@ function parseViolation(run) {
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }
 
-export function consumerVerdict({ pristine, properties, faults, witnesses = [], minStates = 2 } = {}) {
+function parsePristineConfig(pristineConfig, reasons) {
+  if (pristineConfig === undefined) return null;
+  if (pristineConfig && typeof pristineConfig === 'object' &&
+      Object.hasOwn(pristineConfig, 'properties') && pristineConfig.properties instanceof Map) {
+    return pristineConfig.properties;
+  }
+  if (typeof pristineConfig !== 'string') {
+    reasons.push('pristineConfig must be a config text string, .cfg file path, or readConfig() result');
+    return null;
+  }
+  let text = pristineConfig;
+  if (!pristineConfig.includes('\n')) {
+    if (existsSync(pristineConfig)) {
+      text = readFileSync(pristineConfig, 'utf8');
+    } else if (/\.cfg$/i.test(pristineConfig.trim())) {
+      reasons.push(`pristineConfig file not found: ${pristineConfig}`);
+      return null;
+    }
+  }
+  return loadSpecs().readConfig(text).properties;
+}
+
+export function consumerVerdict({
+  pristine,
+  properties,
+  faults,
+  witnesses = [],
+  minStates = 2,
+  pristineConfig,
+  modelFiles,
+} = {}) {
   const reasons = [];
   const validMin = Number.isSafeInteger(minStates) && minStates >= 1;
   const requiredStates = validMin ? Math.max(2, minStates) : 2;
@@ -293,7 +330,13 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
     }
   }
 
+  const effectiveConfig = pristineConfig !== undefined
+    ? pristineConfig
+    : (pristine && typeof pristine === 'object' && Object.hasOwn(pristine, 'config') ? pristine.config : undefined);
+  const pristineProperties = parsePristineConfig(effectiveConfig, reasons);
+
   const checkedProperties = [];
+  const faultSections = new Map();
   if (Array.isArray(faults)) {
     const parsedFaults = [];
     for (const [index, entry] of faults.entries()) {
@@ -307,6 +350,7 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
       if (!match) {
         reasons.push(`property ${name} was not violated by any fault run`);
       } else {
+        faultSections.set(name, match.section);
         checkedProperties.push({ name, kind: match.kind, status: match.status, states: match.states });
       }
     }
@@ -320,6 +364,7 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
       if (!match || match.property !== name || (section !== undefined && match.section !== section)) {
         reasons.push(`fault run for ${name} did not violate ${name} alone with a trace`);
       } else {
+        faultSections.set(name, match.section);
         checkedProperties.push({ name, kind: match.kind, status: match.status, states: match.states });
       }
     }
@@ -327,9 +372,26 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
     reasons.push('faults must be an array or map of checker runs');
   }
 
+  if (pristineProperties) {
+    for (const { name, section } of normalizedProperties) {
+      if (!pristineProperties.has(name)) {
+        reasons.push(`pristine config did not declare property ${name}`);
+        continue;
+      }
+      const declaredSection = pristineProperties.get(name);
+      if (section !== undefined && declaredSection !== section) {
+        reasons.push(`pristine config declared ${name} as ${declaredSection}, expected ${section}`);
+      } else if (faultSections.has(name) && declaredSection !== faultSections.get(name)) {
+        reasons.push(`pristine config declared ${name} as ${declaredSection}, but fault run violated it as ${faultSections.get(name)}`);
+      }
+    }
+  }
+
   const checkedWitnesses = [];
   if (!Array.isArray(witnesses)) {
     reasons.push('witnesses must be an array of checker runs');
+  } else if (witnesses.length === 0) {
+    reasons.push('witnesses must contain at least one multi-state reachability witness');
   } else {
     for (const [index, entry] of witnesses.entries()) {
       const wrapped = entry !== null && typeof entry === 'object' && Object.hasOwn(entry, 'run');
@@ -350,26 +412,59 @@ export function consumerVerdict({ pristine, properties, faults, witnesses = [], 
     }
   }
 
-  if (reasons.length > 0) {
+  let boundaryAssumptions;
+  if (modelFiles !== undefined) {
+    const validTarget = (typeof modelFiles === 'string' && modelFiles.trim().length > 0)
+      || (Array.isArray(modelFiles) && modelFiles.length > 0 && modelFiles.every(file => typeof file === 'string' && file.trim().length > 0));
+    if (!validTarget) {
+      reasons.push('modelFiles must be a directory path or non-empty array of .tla file paths');
+    } else {
+      try {
+        boundaryAssumptions = loadPublicContracts().checkPublicBoundary(modelFiles).assumptions;
+      } catch (error) {
+        reasons.push(`public boundary check failed: ${error.message}`);
+      }
+    }
+  }
+
+  const checkedNames = new Set(checkedProperties.map(p => p.name));
+  const hasTemporal = checkedProperties.some(p => p.kind === 'Temporal property')
+    || normalizedProperties.some(p => p.section === 'PROPERTY' && !checkedNames.has(p.name));
+  const hasSafety = checkedProperties.some(p => p.kind !== 'Temporal property')
+    || normalizedProperties.some(p => p.section !== 'PROPERTY' && !checkedNames.has(p.name));
+  const claimKind = hasTemporal ? (hasSafety ? 'safety + progress' : 'progress') : 'safety';
+
+  const pass = reasons.length === 0;
+  const verdict = pass ? 'checked at bounds' : 'failed';
+  const claim = {
+    verdict,
+    kind: claimKind,
+    states: counts,
+    ...(boundaryAssumptions !== undefined ? { assumptions: boundaryAssumptions } : {}),
+  };
+
+  if (!pass) {
     return {
       pass: false,
-      verdict: 'failed',
+      verdict,
       expected: reasons.join('; '),
       reasons,
       states: counts,
       minStates: requiredStates,
       properties: checkedProperties,
       witnesses: checkedWitnesses,
+      claim,
     };
   }
   return {
     pass: true,
-    verdict: 'checked at bounds',
+    verdict,
     states: counts,
     minStates: requiredStates,
     properties: checkedProperties,
     witnesses: checkedWitnesses,
     reasons: [],
+    claim,
   };
 }
 

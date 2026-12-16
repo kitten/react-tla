@@ -1,9 +1,13 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
 import { consumerVerdict, mutantVerdict } from './check-report.mjs';
+import { readConfig } from './specs.mjs';
+
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
 function makePristine(distinct, { generated = distinct * 2, left = 0, extra = '' } = {}) {
   return {
@@ -75,6 +79,11 @@ describe('consumerVerdict', () => {
         { property: 'ReachedOther', status: 12, states: 2 },
       ],
       reasons: [],
+      claim: {
+        verdict: 'checked at bounds',
+        kind: 'safety + progress',
+        states: { generated: 10, distinct: 5 },
+      },
     });
 
     const mapped = consumerVerdict({
@@ -85,6 +94,11 @@ describe('consumerVerdict', () => {
     });
     expect(mapped.pass).toBe(true);
     expect(mapped.verdict).toBe('checked at bounds');
+    expect(mapped.claim).toEqual({
+      verdict: 'checked at bounds',
+      kind: 'safety',
+      states: { generated: 6, distinct: 3 },
+    });
   });
 
   test('enforces pristine completion, at least two distinct states and the caller minimum', () => {
@@ -205,6 +219,105 @@ describe('consumerVerdict', () => {
     }
 
     expect(consumerVerdict({ ...base, witnesses: 'not-an-array' }).pass).toBe(false);
+
+    const emptyWitnesses = consumerVerdict({ ...base, witnesses: [] });
+    expect(emptyWitnesses.pass).toBe(false);
+    expect(emptyWitnesses.verdict).toBe('failed');
+    expect(emptyWitnesses.expected).toContain('at least one');
+
+    const omittedWitnesses = consumerVerdict(base);
+    expect(omittedWitnesses.pass).toBe(false);
+    expect(omittedWitnesses.expected).toContain('at least one');
+  });
+
+  test('verifies pristineConfig declarations and optional modelFiles boundary audit', () => {
+    const base = {
+      pristine: makePristine(4),
+      properties: ['Safe', { name: 'Live', section: 'PROPERTY' }],
+      faults: [
+        makeViolation('Safe', { kind: 'Invariant', states: 2 }),
+        makeViolation('Live', { kind: 'Temporal property', states: 2, stutter: true }),
+      ],
+      witnesses: [makeViolation('Witness', { states: 2 })],
+    };
+
+    const completeCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT Safe\nPROPERTY Live\n';
+    expect(consumerVerdict({ ...base, pristineConfig: completeCfg }).pass).toBe(true);
+    expect(consumerVerdict({ ...base, pristineConfig: readConfig(completeCfg) }).pass).toBe(true);
+    expect(consumerVerdict({
+      ...base,
+      pristine: { ...base.pristine, config: completeCfg },
+    }).pass).toBe(true);
+
+    const missingProp = consumerVerdict({
+      ...base,
+      pristineConfig: 'SPECIFICATION Spec\nINVARIANT Safe\n',
+    });
+    expect(missingProp.pass).toBe(false);
+    expect(missingProp.expected).toContain('pristine config did not declare property Live');
+
+    const wrongSection = consumerVerdict({
+      ...base,
+      pristineConfig: 'SPECIFICATION Spec\nINVARIANT Safe\nINVARIANT Live\n',
+    });
+    expect(wrongSection.pass).toBe(false);
+    expect(wrongSection.expected).toContain('declared Live as INVARIANT, expected PROPERTY');
+
+    const bareFaultMismatch = consumerVerdict({
+      pristine: makePristine(4),
+      properties: ['Safe'],
+      faults: [makeViolation('Safe', { kind: 'Invariant', states: 2 })],
+      witnesses: [makeViolation('Witness', { states: 2 })],
+      pristineConfig: 'SPECIFICATION Spec\nPROPERTY Safe\n',
+    });
+    expect(bareFaultMismatch.pass).toBe(false);
+    expect(bareFaultMismatch.expected).toContain('declared Safe as PROPERTY, but fault run violated it as INVARIANT');
+
+    const missingCfgFile = consumerVerdict({
+      ...base,
+      pristineConfig: join(repoRoot, 'nonexistent-pristine.cfg'),
+    });
+    expect(missingCfgFile.pass).toBe(false);
+    expect(missingCfgFile.expected).toContain('pristineConfig file not found');
+
+    expect(consumerVerdict({ ...base, pristineConfig: 42 }).pass).toBe(false);
+
+    // modelFiles runs checkPublicBoundary and records assumptions in claim.
+    const withBoundary = consumerVerdict({
+      pristine: makePristine(4),
+      properties: [{ name: 'Live', section: 'PROPERTY' }],
+      faults: [makeViolation('Live', { kind: 'Temporal property', states: 2, stutter: true })],
+      witnesses: [makeViolation('Witness', { states: 2 })],
+      modelFiles: [join(repoRoot, 'tree/l0/update-queue/UpdateQueueLibrary.tla')],
+    });
+    expect(withBoundary.pass).toBe(true);
+    expect(withBoundary.claim).toEqual({
+      verdict: 'checked at bounds',
+      kind: 'progress',
+      states: { generated: 8, distinct: 4 },
+      assumptions: ['UpdateQueueContract'],
+    });
+
+    const badBoundary = consumerVerdict({
+      ...base,
+      modelFiles: [join(repoRoot, 'tree/l0/strict-mode/StrictMode.tla')],
+    });
+    expect(badBoundary.pass).toBe(false);
+    expect(badBoundary.expected).toContain('public boundary check failed');
+
+    const emptyModelFiles = consumerVerdict({ ...base, modelFiles: [] });
+    expect(emptyModelFiles.pass).toBe(false);
+    expect(emptyModelFiles.expected).toContain('modelFiles must be');
+
+    // Action property stays safety rather than progress.
+    const actionOnly = consumerVerdict({
+      pristine: makePristine(4),
+      properties: [{ name: 'StepSafe', section: 'PROPERTY' }],
+      faults: [makeViolation('StepSafe', { kind: 'Action property', status: 13, states: 2 })],
+      witnesses: [makeViolation('Witness', { states: 2 })],
+    });
+    expect(actionOnly.pass).toBe(true);
+    expect(actionOnly.claim.kind).toBe('safety');
   });
 
   test('grades real checkModule outputs from the pinned checker engine', () => {
@@ -260,11 +373,28 @@ describe('consumerVerdict', () => {
         faults: [faultSafe, faultLive],
         witnesses: [witness],
         minStates: 3,
+        pristineConfig: pristineCfg,
       });
       expect(ok.pass).toBe(true);
       expect(ok.verdict).toBe('checked at bounds');
       expect(ok.states.distinct).toBe(3);
       expect(ok.witnesses).toEqual([{ property: 'ReachedTwo', status: 12, states: 3 }]);
+      expect(ok.claim).toEqual({
+        verdict: 'checked at bounds',
+        kind: 'safety + progress',
+        states: { generated: 3, distinct: 3 },
+      });
+
+      const missingFromCfg = consumerVerdict({
+        pristine,
+        properties: [{ name: 'Safe', section: 'INVARIANT' }, { name: 'Live', section: 'PROPERTY' }],
+        faults: [faultSafe, faultLive],
+        witnesses: [witness],
+        minStates: 3,
+        pristineConfig: faultSafeCfg,
+      });
+      expect(missingFromCfg.pass).toBe(false);
+      expect(missingFromCfg.expected).toContain('pristine config did not declare property Live');
 
       const badWitness = consumerVerdict({
         pristine,
@@ -423,13 +553,17 @@ describe('consumerVerdict', () => {
         ].join('\n'),
       },
     ];
+    const validWitness = makeViolation('Witness', { states: 2 });
     for (const target of shapes) {
       expect(mutantVerdict([good, target, { ...good }], 'NotifyOK', 'INVARIANT').pass).toBe(true);
-      expect(consumerVerdict({
+      const verdict = consumerVerdict({
         pristine: good,
         properties: ['NotifyOK'],
         faults: [target],
-      }).pass).toBe(false);
+        witnesses: [validWitness],
+      });
+      expect(verdict.pass).toBe(false);
+      expect(verdict.expected).toContain('fault run 0');
     }
   });
 });
