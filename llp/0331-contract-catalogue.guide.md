@@ -98,6 +98,21 @@ and separate from the internal shared-field boundary table in
 | `FlightWireContract` | `tree/l4/flight-wire` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0093#boundary-contract, @ref LLP 0093#model | safety | `COMMENTED` | [0093](0093-flight-wire.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `ScheduleReductionContract` | `tree/l4/schedule-reduction` | not a library interface | stateful transition | internal proof reduction | @ref LLP 0105#boundary-contract, @ref LLP 0105#model | safety + progress | `DERIVED` | [0105](0105-schedule-reduction.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 
+## Standard consumer environments and class-selection module
+
+Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list and do not introduce new `package.json` export names.
+
+Four of the five are standard consumer environments layered directly over a public contract:
+
+- [UpdateQueueEnvironment](../public/environments/UpdateQueueEnvironment.tla) — standard urgent (`Sync`) and deferred (`DeferredClasses`) scheduling environment over `UpdateQueueContract` (@ref LLP 0010#b7).
+- [SuspenseEnvironment](../public/environments/SuspenseEnvironment.tla) — standard Suspense boundary environment over `SuspenseContract` (@ref LLP 0020#b6).
+- [SuspenseTransitionsEnvironment](../public/environments/SuspenseTransitionsEnvironment.tla) — standard Suspense + transition environment over `SuspenseTransitionsContract` (@ref LLP 0044#b6).
+- [RootEnvironment](../public/environments/RootEnvironment.tla) — standard root lifecycle environment over `ReconcilerContract` (@ref LLP 0060#b2).
+
+The fifth module has a distinct role:
+
+- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — **not** a drop-in scheduling environment, but a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b8 and Q76). Sync preemption of an already-reserved deferred attempt remains open at the `RootSchedule` / work-loop boundary rather than being enforced by this module.
+
 ## Verification
 
 Automated checks in [contract-catalogue.test.mjs](../scripts/contract-catalogue.test.mjs)

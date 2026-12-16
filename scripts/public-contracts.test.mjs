@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
 import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../tree/l5/library-contracts/check.mjs';
-import { checkPublicBoundary, contracts, library, publicRoot, tree } from '../public/public-contracts.mjs';
+import { checkPublicBoundary, contracts, environments, library, publicRoot, tree } from '../public/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(read(join(repoRoot, 'package.json')));
@@ -29,7 +29,8 @@ describe('package exports, public allow-list, and contract catalogue', () => {
   test('package.json ./contracts/* exports match the public-contracts allow-list 1-to-1', () => {
     expect(manifest).toMatchObject({ name: 'react-tla', private: true });
     expect(manifest).not.toHaveProperty('version');
-    expect(manifest.files.some(entry => entry.startsWith('docs/') || entry.startsWith('llp/'))).toBe(false);
+    expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
+    expect(manifest.files).toContain('llp/');
 
     const exportEntries = Object.entries(manifest.exports)
       .filter(([key]) => key.startsWith('./contracts/'));
@@ -68,8 +69,8 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     expect(resolved.status, resolved.stderr).toBe(0);
   });
 
-  test('every admitted relation is defined in its contract module', () => {
-    for (const [name, [dir, relations]] of Object.entries(contracts)) {
+  test('every admitted relation is defined in its contract or environment module', () => {
+    for (const [name, [dir, relations]] of [...Object.entries(contracts), ...Object.entries(environments)]) {
       expect(relations.length).toBeGreaterThan(0);
       const source = read(resolve(tree, dir, `${name}.tla`))
         .replace(/\(\*[\s\S]*?\*\)/g, ' ')
@@ -79,6 +80,13 @@ describe('package exports, public allow-list, and contract catalogue', () => {
         expect(source, `${name}!${relation} should be defined`).toMatch(def);
       }
     }
+    expect(Object.keys(environments).sort()).toEqual([
+      'RootEnvironment',
+      'SuspenseEnvironment',
+      'SuspenseTransitionsEnvironment',
+      'UpdateQueueClassSelection',
+      'UpdateQueueEnvironment',
+    ]);
   });
 
   test('machine-readable contract catalogue is separate from the allow-list and matches public/contracts/ and tree/', () => {
@@ -155,6 +163,46 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       modules: 1,
       assumptions: ['UpdateQueueContract'],
     });
+  });
+
+  test('accepts in-repo callers of the five standard consumer environments and reports their underlying public contracts', () => {
+    const cases = [
+      ['l0/update-queue/UpdateQueueEnvironmentCheck.tla', ['UpdateQueueContract']],
+      ['l0/update-queue/UpdateQueueClassSelectionCheck.tla', ['UpdateQueueContract']],
+      ['l0/suspense/SuspenseEnvironmentCheck.tla', ['SuspenseContract']],
+      ['l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.tla', ['SuspenseTransitionsContract']],
+      ['l2/reconciler/RootEnvironmentCheck.tla', ['ReconcilerContract']],
+    ];
+    for (const [relPath, expectedAssumptions] of cases) {
+      expect(checkPublicBoundary([join(tree, relPath)]), relPath).toEqual({
+        modules: 1,
+        assumptions: expectedAssumptions,
+      });
+    }
+  });
+
+  test('rejects internal sub-instance access and bare imports on admitted environments', () => {
+    const dir = makeTempDir('rtla-env-bad-op-');
+    writeFileSync(join(dir, 'BadEnvOp.tla'), [
+      '---- MODULE BadEnvOp ----',
+      'EXTENDS Naturals, Sequences',
+      'VARIABLES requests, acknowledged, value, calculations',
+      'Apply(v, r) == v',
+      'Env == INSTANCE UpdateQueueEnvironment WITH InitialValue <- 0, Apply <- Apply, DeferredClasses <- {"d"}',
+      'Bad == Env!Queue!Init',
+      '====',
+      '',
+    ].join('\n'));
+    expect(() => checkPublicBoundary(dir)).toThrow(/Non-public relation: UpdateQueueEnvironment!Queue/);
+
+    const bare = makeTempDir('rtla-env-bare-');
+    writeFileSync(join(bare, 'BareEnv.tla'), [
+      '---- MODULE BareEnv ----',
+      'EXTENDS UpdateQueueEnvironment',
+      '====',
+      '',
+    ].join('\n'));
+    expect(() => checkPublicBoundary(bare)).toThrow(/Use a named public instance: UpdateQueueEnvironment/);
   });
 
   test('accepts in-repo RenderCommitContract callers (ProfilerCommit, EffectEvent, ViewTransitionCommit)', () => {

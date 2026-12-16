@@ -16,7 +16,33 @@ export const contracts = Object.freeze({
   RenderCommitContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Event', 'Begin', 'Mutation', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
   ReconcilerContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
 });
+export const environments = Object.freeze({
+  UpdateQueueEnvironment: Object.freeze(['../public/environments', Object.freeze([
+    'Sync', 'ValidClasses', 'Classes', 'Init', 'SubmitUrgent', 'SubmitDeferred',
+    'Calculate', 'Publish', 'AcknowledgeNoops', 'Drain', 'Quiescent', 'Behavior',
+  ])]),
+  UpdateQueueClassSelection: Object.freeze(['../public/environments', Object.freeze([
+    'Sync', 'ValidClasses', 'Classes', 'OutstandingClasses', 'AdmissibleSelection',
+    'Init', 'SubmitUrgent', 'SubmitDeferred', 'Calculate', 'AcknowledgeNoops',
+    'Reserve', 'Abort', 'Publish', 'Quiescent', 'Behavior',
+  ])]),
+  SuspenseEnvironment: Object.freeze(['../public/environments', Object.freeze([
+    'ValidBounds', 'Empty', 'FallbackOf', 'Init', 'Suspend', 'Settle',
+    'Invalidate', 'ShowFallback', 'Reveal', 'Step', 'Settled',
+  ])]),
+  SuspenseTransitionsEnvironment: Object.freeze(['../public/environments', Object.freeze([
+    'ValidBounds', 'Empty', 'Init', 'StartUrgent', 'StartTransition', 'Settle',
+    'PublishPreview', 'PublishFallback', 'PublishResult', 'Quiescent',
+  ])]),
+  RootEnvironment: Object.freeze(['../public/environments', Object.freeze([
+    'ValidBounds', 'LastAppliedId', 'TokenFor', 'FrameFor', 'Init', 'Submit',
+    'Publish', 'RunLayout', 'RunPassive', 'RunPaint', 'Quiescent', 'Behavior',
+  ])]),
+});
 const standard = new Set(['Naturals', 'Integers', 'Sequences', 'FiniteSets']);
+const admitted = name => (Object.hasOwn(contracts, name)
+  ? contracts[name]
+  : Object.hasOwn(environments, name) ? environments[name] : null);
 
 export function checkPublicBoundary(target = library) {
   const index = moduleIndex(tree);
@@ -28,6 +54,7 @@ export function checkPublicBoundary(target = library) {
     const name = basename(file, '.tla');
     assert.ok(!local.has(name), `Duplicate local module: ${name}`);
     assert.ok(!Object.hasOwn(contracts, name), `Local module shadows public contract: ${name}`);
+    assert.ok(!Object.hasOwn(environments, name), `Local module shadows public environment: ${name}`);
     local.set(name, file);
   }
   const seen = new Set();
@@ -35,7 +62,8 @@ export function checkPublicBoundary(target = library) {
   function check(name) {
     if (standard.has(name) || seen.has(name)) return;
     seen.add(name);
-    assert.ok(local.has(name) || Object.hasOwn(contracts, name), `Non-public dependency: ${name}`);
+    const entry = admitted(name);
+    assert.ok(local.has(name) || Boolean(entry), `Non-public dependency: ${name}`);
     let source;
     if (local.has(name)) {
       const file = resolve(local.get(name));
@@ -47,7 +75,7 @@ export function checkPublicBoundary(target = library) {
       }
       source = read(file);
     } else {
-      const directory = contracts[name][0];
+      const directory = entry[0];
       assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
       source = read(resolve(tree, directory, name + '.tla'));
     }
@@ -58,15 +86,16 @@ export function checkPublicBoundary(target = library) {
     const vocabulary = definitions.replace(/\b(\w+)[ \t]*==\s*INSTANCE\s+ReconcilerContract\b/g, '$1 == INSTANCE ');
     assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
       `Internal vocabulary in ${name}`);
-    for (const [, alias, contract] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
-      assert.ok(Object.hasOwn(contracts, contract), `Unexpected instance target: ${contract}`);
+    for (const [, alias, targetModule] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
+      const allowed = admitted(targetModule);
+      assert.ok(allowed, `Unexpected instance target: ${targetModule}`);
       for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}!(\\w+)`, 'g'))) {
-        assert.ok(contracts[contract][1].includes(operator), `Non-public relation: ${contract}!${operator}`);
+        assert.ok(allowed[1].includes(operator), `Non-public relation: ${targetModule}!${operator}`);
       }
     }
     const withoutNamedInstances = definitions.replace(/\b\w+[ \t]*==\s*INSTANCE\s+\w+/g, '');
     for (const imported of moduleImports(withoutNamedInstances)) {
-      assert.ok(!Object.hasOwn(contracts, imported), `Use a named public instance: ${imported}`);
+      assert.ok(!admitted(imported), `Use a named public instance: ${imported}`);
     }
   }
   for (const name of local.keys()) check(name);
