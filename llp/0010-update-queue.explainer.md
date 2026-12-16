@@ -283,6 +283,82 @@ parameterized by the same `InitialValue` and `Apply`.
 TLA tree/l0/update-queue/UpdateQueueApplyIndependence.tla#ScreenMatchesApplyFold
 TLA tree/l0/update-queue/UpdateQueueApplyIndependence.tla#RefinesContractWithApply
 
+<a id="b9"></a>
+### B9: Consumer class-selection relation and preemption boundary
+
+`UpdateQueueClassSelection.tla` defines a stateful consumer class-selection
+relation over `UpdateQueueContract` with an explicit `reserved` class set
+(`Reserve`, `Abort`, `Publish`) and two entanglement premises owned by the
+relation itself (leaving `LaneSelection.tla` and `ConcurrentUpdates.tla`
+unchanged):
+
+- **P1 (live deferred entanglement):** `entangled` is a subset of
+  `(pending \cap DeferredClasses) \ rootChoice`.
+- **P2 (sync never entangles deferred):** `rootChoice = {Sync}` implies
+  `entangled = {}`.
+
+`LaneSelection.tla` and `ConcurrentUpdates.tla` disagree on entanglement:
+`LaneSelection!Select` admits any `entangled \subseteq Deferred` even when
+`rootChoice = {Sync}` or when an entangled class is not pending, whereas
+`ConcurrentUpdates!Prepare` restricts `extra \subseteq pending \ {lane}`
+and `lane = Sync => extra = {}`. `UpdateQueueClassSelection` adopts P1 and
+P2 as its own premises and passes `checkPublicBoundary`.
+
+A stateless publication-time class-selection rule cannot both refine
+`ConcurrentUpdates` and reject deferred-over-sync tampered frames. In
+`ConcurrentUpdates`, classes are chosen at `Prepare` (attempt start) and
+consumed at `Commit` (`Publish`), while a `Sync` dispatch may arrive in
+between without forcing `Discard`. `ConcurrentUpdatesClassSelectionRefinement.tla`
+checks exhaustively that `ConcurrentUpdates` refines the stateful
+`UpdateQueueClassSelection` relation under `Reserved == IF Idle THEN {} ELSE selected`.
+
+On the repository's update-queue fixtures (`tree/l0/update-queue/fixtures.json`):
+
+- On `rebase` (`1 sync, 2 deferred-1, 3 sync, 4 deferred-1`, expected
+  `["", "13", "1234"]`), `UpdateQueueClassSelection` accepts `["", "13", "1234"]`
+  and rejects both the deferred-before-sync tampered frame `["", "24", "1234"]`
+  and the sync-entangles-deferred tampered frame `["", "1234"]`.
+- **Recorded negative result (Q76):** on `interrupt` (`1 deferred-1, yield,
+  2 sync, drain`, expected `["", "2", "12"]`), the tampered frame
+  `["", "1", "12"]` (committing the reserved deferred attempt after `2 sync`
+  arrives) is not rejected by `UpdateQueueClassSelection` alone. Adding a
+  publication-time preemption premise (`Sync \in OutstandingClasses =>
+  Sync \in reserved`) rejects `["", "1", "12"]`, but `ConcurrentUpdates`
+  violates that premise (caught as a mutant in 1,542 generated / 487 distinct
+  states on `ConcurrentUpdatesClassSelectionRefinement.alt.cfg`). No sound
+  class-selection premise discharged by `ConcurrentUpdates` alone rejects
+  the `interrupt` tampered frame; in-flight sync preemption stays open here.
+
+Module-set comparison with Q87 (`RootSchedule` composition, not started):
+Item 4.2 spans `UpdateQueueContract`, `UpdateQueueEnvironment`,
+`UpdateQueueClassSelection`, `LaneSelection`, `ClassInclusion`, and L1
+`ConcurrentUpdates` (`RenderPhaseContract`, `FiberLanesBoundary`,
+`HookPendingBoundary`, `ConcurrentUpdatesContract`). Q87 connects
+`RootScheduleContract` / `RootSchedule` / `ScheduleBoundary` /
+`SchedulerContract` with `LanesSchedulerWorkLoop` (`StarvationBoundary`,
+`StarvationContract`) and `Reconciler` (`ReconcilerContract`,
+`RootWorkBoundary`, `RootTreeBoundary`). They share `LaneSelection` and
+`ConcurrentUpdatesContract`, while host turns, scheduler callbacks, and
+in-flight sync preemption belong to the `RootSchedule` / work-loop boundary
+in Q87 rather than to Item 4.2.
+
+Checked profiles:
+
+- `UpdateQueueClassSelectionCheck.cfg` (`MaxCalls = 2`,
+  `DeferredClasses = {"deferred-1"}`): 50 generated states, 30 distinct states.
+- `UpdateQueueClassSelectionCheck.alt.cfg` (`MaxCalls = 3`,
+  `DeferredClasses = {"deferred-1", "deferred-2"}`): 838 generated states,
+  398 distinct states.
+- `ConcurrentUpdatesClassSelectionRefinement.cfg` (`MaxUpdates = 3`,
+  `DeferredClasses = {"d1", "d2"}`): 572,015 generated states, 95,322
+  distinct states.
+- `ConcurrentUpdatesClassSelectionRefinement.alt.cfg` (`MaxUpdates = 2`,
+  `DeferredClasses = {"d1"}`): 14,609 generated states, 3,132 distinct states.
+
+TLA tree/l0/update-queue/UpdateQueueClassSelectionCheck.tla#ReservedRespectsEntanglementPremise
+TLA tree/l0/update-queue/UpdateQueueClassSelectionCheck.tla#ReservationMatchesPending
+TLA tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.tla#RefinesClassSelection
+
 ## Sources
 
 - B1, COMMENTED. `Source packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:45@f732f2ad70f3`,

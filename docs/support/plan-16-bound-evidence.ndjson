@@ -8,3 +8,7 @@
 {"cfg":"tree/l0/update-queue/UpdateQueueApplyIndependence.cfg","verdict":"pass","status":0,"generated":278797,"distinct":90979}
 {"cfg":"tree/l0/update-queue/UpdateQueueEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":2284,"distinct":276}
 {"cfg":"tree/l0/update-queue/UpdateQueueEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":335,"distinct":79}
+{"cfg":"tree/l0/update-queue/UpdateQueueClassSelectionCheck.alt.cfg","verdict":"pass","status":0,"generated":838,"distinct":398}
+{"cfg":"tree/l0/update-queue/UpdateQueueClassSelectionCheck.cfg","verdict":"pass","status":0,"generated":50,"distinct":30}
+{"cfg":"tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.alt.cfg","verdict":"pass","status":0,"generated":14609,"distinct":3132}
+{"cfg":"tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.cfg","verdict":"pass","status":0,"generated":572015,"distinct":95322}

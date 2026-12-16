@@ -1,0 +1,333 @@
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { consumerVerdict } from './check-report.mjs';
+import { checkModule } from './checker.mjs';
+import { moduleIndex, moduleLibraries } from './specs.mjs';
+import { checkPublicBoundary } from '../tree/l5/library-contracts/public-contracts.mjs';
+import selMutants from '../tree/l0/update-queue/updateQueueClassSelection.mutants.mjs';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const tree = join(root, 'tree');
+const queueDir = join(tree, 'l0/update-queue');
+const lanesDir = join(tree, 'l0/lanes');
+const concurrentDir = join(tree, 'l1/concurrent-updates');
+const index = moduleIndex(tree);
+
+function withTempDir(fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'react-tla-uq-sel-'));
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function toTlaSeq(frame) {
+  if (!frame) return '<<>>';
+  return `<<${frame.split('').map(Number).join(', ')}>>`;
+}
+
+// Build a replay harness over UpdateQueueClassSelection for a fixture's
+// submission sequence (with optional yield point) and target publication frames.
+function buildFixtureChecker(moduleName, steps, frames, { preemptAtPublish = false } = {}) {
+  const submitEvents = [];
+  for (const step of steps) {
+    if (step.op === 'update') {
+      submitEvents.push({
+        op: 'submit',
+        id: step.id,
+        cls: step.priority === 'sync' ? 'sync' : 'deferred-1',
+      });
+    } else if (step.op === 'yield') {
+      submitEvents.push({ op: 'yield' });
+    }
+  }
+  const nonEmptyFrames = frames.slice(1); // frame 0 is initial ""
+  const publishGuard = preemptAtPublish
+    ? '  /\\ (Sel!Sync \\in Sel!OutstandingClasses => Sel!Sync \\in reserved)\n'
+    : '';
+
+  const submitBranches = submitEvents
+    .map((ev, i) => {
+      if (ev.op === 'yield') {
+        // Yield allows an in-flight deferred reservation to be active before later submits.
+        return `  \\/ (step = ${i + 1} /\\ reserved # {} /\\ step' = ${i + 2} /\\ UNCHANGED <<requests, acknowledged, value, calculations, reserved, pubIdx>>)`;
+      }
+      const action = ev.cls === 'sync'
+        ? `Sel!SubmitUrgent([id |-> ${ev.id}])`
+        : `Sel!SubmitDeferred([id |-> ${ev.id}], "${ev.cls}")`;
+      return `  \\/ (step = ${i + 1} /\\ ${action} /\\ step' = ${i + 2} /\\ UNCHANGED pubIdx)`;
+    })
+    .join('\n');
+
+  const frameSeq = `<<${nonEmptyFrames.map(toTlaSeq).join(', ')}>>`;
+  const totalSteps = submitEvents.length + 1;
+
+  return `---- MODULE ${moduleName} ----
+EXTENDS Naturals, Sequences, FiniteSets
+VARIABLES requests, acknowledged, value, calculations, reserved, step, pubIdx
+
+ApplyRequest(current, request) == Append(current, request.id)
+Sel == INSTANCE UpdateQueueClassSelection WITH
+  InitialValue <- <<>>, Apply <- ApplyRequest, DeferredClasses <- {"deferred-1"}
+
+Frames == ${frameSeq}
+
+Init ==
+  /\\ Sel!Init
+  /\\ step = 1
+  /\\ pubIdx = 0
+
+SubmitOrYield ==
+${submitBranches}
+
+ReserveStep ==
+  /\\ \\E cls \\in Sel!Classes, extra \\in SUBSET {"deferred-1"} :
+       Sel!Reserve({cls}, extra)
+  /\\ UNCHANGED <<step, pubIdx>>
+
+AbortStep ==
+  /\\ Sel!Abort
+  /\\ UNCHANGED <<step, pubIdx>>
+
+PublishStep ==
+  /\\ step = ${totalSteps}
+  /\\ pubIdx < Len(Frames)
+${publishGuard}  /\\ Sel!Publish(Len(requests) + 1, <<>>)
+  /\\ value' = Frames[pubIdx + 1]
+  /\\ pubIdx' = pubIdx + 1
+  /\\ UNCHANGED step
+
+Next == SubmitOrYield \\/ ReserveStep \\/ AbortStep \\/ PublishStep
+
+ReachedGoal == step = ${totalSteps} /\\ pubIdx = Len(Frames) /\\ Sel!Quiescent
+NeverAccepted == ~ReachedGoal
+====
+`;
+}
+
+function runFixtureCheck(dir, name, steps, frames, opts) {
+  const tla = join(dir, `${name}.tla`);
+  const cfg = join(dir, `${name}.cfg`);
+  writeFileSync(tla, buildFixtureChecker(name, steps, frames, opts));
+  writeFileSync(cfg, [
+    'CHECK_DEADLOCK FALSE',
+    'INIT Init',
+    'NEXT Next',
+    'INVARIANT NeverAccepted',
+    '',
+  ].join('\n'));
+  return checkModule(tla, cfg, dir, 1, [queueDir]);
+}
+
+describe('UpdateQueueClassSelection (Q76 item 4.2)', () => {
+  it('UpdateQueueClassSelection passes the public-contract boundary check', () => {
+    const result = checkPublicBoundary([join(queueDir, 'UpdateQueueClassSelection.tla')]);
+    expect(result).toEqual({
+      modules: 1,
+      assumptions: ['UpdateQueueContract'],
+    });
+  });
+
+  it('records the entanglement disagreement between LaneSelection and UpdateQueueClassSelection without modifying LaneSelection', () => {
+    withTempDir((dir) => {
+      const tla = join(dir, 'EntanglementDisagreement.tla');
+      const cfg = join(dir, 'EntanglementDisagreement.cfg');
+      writeFileSync(tla, `---- MODULE EntanglementDisagreement ----
+EXTENDS Naturals, Sequences, FiniteSets
+VARIABLES pending, selected, requests, acknowledged, value, calculations, reserved
+
+ApplyRequest(current, request) == Append(current, request.id)
+L == INSTANCE LaneSelection WITH Sync <- "sync", Deferred <- {"d1", "d2"}, DeferredClassCount <- 2
+S == INSTANCE UpdateQueueClassSelection WITH InitialValue <- <<>>, Apply <- ApplyRequest, DeferredClasses <- {"d1", "d2"}
+
+Init ==
+  /\\ pending = {"sync", "d1"}
+  /\\ selected = {}
+  /\\ S!Init
+
+Next ==
+  \\/ (L!Select({"sync"}, {"d1"}) /\\ UNCHANGED <<requests, acknowledged, value, calculations, reserved>>)
+  \\/ (pending' = {"d1"} /\\ selected' = {} /\\ UNCHANGED <<requests, acknowledged, value, calculations, reserved>>)
+  \\/ (L!Select({"d1"}, {"d2"}) /\\ UNCHANGED <<requests, acknowledged, value, calculations, reserved>>)
+
+\\* LaneSelection admits both Sync+deferred and non-pending deferred entanglement,
+\\* while UpdateQueueClassSelection!AdmissibleSelection rejects both.
+DisagreementHolds ==
+  /\\ ~S!AdmissibleSelection({"sync", "d1"}, {"sync"}, {"d1"})
+  /\\ ~S!AdmissibleSelection({"d1"}, {"d1"}, {"d2"})
+  /\\ S!AdmissibleSelection({"sync", "d1"}, {"sync"}, {})
+  /\\ S!AdmissibleSelection({"d1", "d2"}, {"d1"}, {"d2"})
+
+LaneSelectionAllowsSyncEntangle == ~(selected = {"sync", "d1"})
+LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
+====
+`);
+      // 1. DisagreementHolds is an invariant across all states.
+      writeFileSync(cfg, 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT DisagreementHolds\n');
+      const agrees = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir]);
+      expect(agrees.status).toBe(0);
+      expect(agrees.output).toContain('No error has been found');
+
+      // 2. LaneSelection reaches selected = {"sync", "d1"} (violates LaneSelectionAllowsSyncEntangle).
+      writeFileSync(cfg, 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT LaneSelectionAllowsSyncEntangle\n');
+      const syncEnt = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir]);
+      expect(syncEnt.status).toBe(12);
+      expect(syncEnt.output).toContain('Invariant LaneSelectionAllowsSyncEntangle is violated.');
+
+      // 3. LaneSelection reaches selected = {"d1", "d2"} from pending = {"d1"} (violates LaneSelectionAllowsNonPendingEntangle).
+      writeFileSync(cfg, 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT LaneSelectionAllowsNonPendingEntangle\n');
+      const nonPendingEnt = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir]);
+      expect(nonPendingEnt.status).toBe(12);
+      expect(nonPendingEnt.output).toContain('Invariant LaneSelectionAllowsNonPendingEntangle is violated.');
+    });
+  });
+
+  it('exercises tampered frames defined on tree/l0/update-queue/fixtures.json (rebase and interrupt) and records the Q76 negative result', () => {
+    const fixtures = JSON.parse(readFileSync(join(queueDir, 'fixtures.json'), 'utf8'));
+    const rebase = fixtures.find(f => f.id === 'rebase');
+    const interrupt = fixtures.find(f => f.id === 'interrupt');
+    expect(rebase?.expected).toEqual(['', '13', '1234']);
+    expect(interrupt?.expected).toEqual(['', '2', '12']);
+
+    withTempDir((dir) => {
+      // rebase: expected ["", "13", "1234"] is ACCEPTED (NeverAccepted violated, exit 12).
+      const rebaseOk = runFixtureCheck(dir, 'RebaseExpected', rebase.steps, rebase.expected);
+      expect(rebaseOk.status).toBe(12);
+      expect(rebaseOk.output).toContain('Invariant NeverAccepted is violated.');
+
+      // rebase tampered frame 1: ["", "24", "1234"] (deferred before sync) is REJECTED (exit 0).
+      const rebaseDeferredFirst = runFixtureCheck(dir, 'RebaseTamperedDeferred', rebase.steps, ['', '24', '1234']);
+      expect(rebaseDeferredFirst.status).toBe(0);
+      expect(rebaseDeferredFirst.output).toContain('No error has been found');
+
+      // rebase tampered frame 2: ["", "1234"] (sync entangles deferred) is REJECTED (exit 0).
+      const rebaseSyncEntangled = runFixtureCheck(dir, 'RebaseTamperedEntangled', rebase.steps, ['', '1234']);
+      expect(rebaseSyncEntangled.status).toBe(0);
+      expect(rebaseSyncEntangled.output).toContain('No error has been found');
+
+      // interrupt: expected ["", "2", "12"] is ACCEPTED (exit 12).
+      const interruptOk = runFixtureCheck(dir, 'InterruptExpected', interrupt.steps, interrupt.expected);
+      expect(interruptOk.status).toBe(12);
+      expect(interruptOk.output).toContain('Invariant NeverAccepted is violated.');
+
+      // interrupt tampered frame 3: ["", "1", "12"] (deferred commits after sync arrives following yield).
+      // Under UpdateQueueClassSelection alone (what ConcurrentUpdates refines), it is NOT rejected (exit 12):
+      // this is the recorded Q76 negative result.
+      const interruptTamperedOpen = runFixtureCheck(dir, 'InterruptTamperedOpen', interrupt.steps, ['', '1', '12']);
+      expect(interruptTamperedOpen.status).toBe(12);
+      expect(interruptTamperedOpen.output).toContain('Invariant NeverAccepted is violated.');
+
+      // With an explicit publication-time sync-preemption premise, ["", "1", "12"] IS rejected (exit 0),
+      // while ConcurrentUpdatesClassSelectionRefinement's mutant proves ConcurrentUpdates does not discharge it.
+      const interruptTamperedPreempt = runFixtureCheck(
+        dir, 'InterruptTamperedPreempt', interrupt.steps, ['', '1', '12'], { preemptAtPublish: true },
+      );
+      expect(interruptTamperedPreempt.status).toBe(0);
+      expect(interruptTamperedPreempt.output).toContain('No error has been found');
+    });
+  });
+
+  it('UpdateQueueClassSelectionCheck passes consumerVerdict with pristine, fault, and multi-state witness runs', () => {
+    withTempDir((dir) => {
+      const selTla = join(queueDir, 'UpdateQueueClassSelection.tla');
+      const checkTla = join(queueDir, 'UpdateQueueClassSelectionCheck.tla');
+      const checkAltCfg = join(queueDir, 'UpdateQueueClassSelectionCheck.alt.cfg');
+      const libs = moduleLibraries(tree, index, checkTla);
+
+      const pristine = checkModule(checkTla, checkAltCfg, queueDir, 1, libs);
+
+      const syncEntMutant = selMutants.find(m => m.property === 'ReservedRespectsEntanglementPremise');
+      const pendingMutant = selMutants.find(m => m.property === 'ReservationMatchesPending' && m.config);
+      expect(syncEntMutant).toBeDefined();
+      expect(pendingMutant).toBeDefined();
+
+      const selSource = readFileSync(selTla, 'utf8');
+      const checkSource = readFileSync(checkTla, 'utf8');
+      const cfgSource = readFileSync(checkAltCfg, 'utf8');
+
+      const fault1Dir = mkdtempSync(join(dir, 'fault-ent-'));
+      writeFileSync(join(fault1Dir, 'UpdateQueueClassSelection.tla'), selSource.replace(syncEntMutant.find, syncEntMutant.replace));
+      writeFileSync(join(fault1Dir, 'UpdateQueueClassSelectionCheck.tla'), checkSource);
+      writeFileSync(join(fault1Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'), cfgSource);
+      const fault1 = checkModule(
+        join(fault1Dir, 'UpdateQueueClassSelectionCheck.tla'),
+        join(fault1Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
+        fault1Dir,
+        1,
+        [queueDir],
+      );
+
+      const fault2Dir = mkdtempSync(join(dir, 'fault-pend-'));
+      writeFileSync(join(fault2Dir, 'UpdateQueueClassSelection.tla'), selSource.replace(pendingMutant.find, pendingMutant.replace));
+      writeFileSync(join(fault2Dir, 'UpdateQueueClassSelectionCheck.tla'), checkSource);
+      writeFileSync(join(fault2Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'), cfgSource);
+      const fault2 = checkModule(
+        join(fault2Dir, 'UpdateQueueClassSelectionCheck.tla'),
+        join(fault2Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
+        fault2Dir,
+        1,
+        [queueDir],
+      );
+
+      const witnessDir = mkdtempSync(join(dir, 'witness-'));
+      writeFileSync(
+        join(witnessDir, 'UpdateQueueClassSelectionCheck.tla'),
+        checkSource.replace(/^====$/m, 'NoTwoDeferredEntangled == ~(reserved = {"deferred-1", "deferred-2"})\n===='),
+      );
+      writeFileSync(
+        join(witnessDir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
+        [
+          'SPECIFICATION Spec',
+          'CONSTANTS',
+          '  MaxCalls = 3',
+          '  DeferredClasses = {"deferred-1", "deferred-2"}',
+          'INVARIANT NoTwoDeferredEntangled',
+          'CHECK_DEADLOCK FALSE',
+          '',
+        ].join('\n'),
+      );
+      const witness = checkModule(
+        join(witnessDir, 'UpdateQueueClassSelectionCheck.tla'),
+        join(witnessDir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
+        witnessDir,
+        1,
+        [queueDir],
+      );
+
+      const verdict = consumerVerdict({
+        pristine,
+        properties: [
+          { name: 'ReservedRespectsEntanglementPremise', section: 'INVARIANT' },
+          { name: 'ReservationMatchesPending', section: 'PROPERTY' },
+        ],
+        faults: {
+          ReservedRespectsEntanglementPremise: fault1,
+          ReservationMatchesPending: fault2,
+        },
+        witnesses: [{ property: 'NoTwoDeferredEntangled', run: witness }],
+        minStates: 100,
+      });
+
+      expect(verdict.pass).toBe(true);
+      expect(verdict.verdict).toBe('checked at bounds');
+      expect(verdict.states).toEqual({ generated: 838, distinct: 398 });
+      expect(verdict.witnesses).toHaveLength(1);
+      expect(verdict.witnesses[0].property).toBe('NoTwoDeferredEntangled');
+      expect(verdict.witnesses[0].states).toBeGreaterThan(1);
+    });
+  });
+
+  it('adds no .tla symlinks in tree/l0/update-queue or tree/l1/concurrent-updates', () => {
+    for (const dir of [queueDir, concurrentDir]) {
+      for (const name of readdirSync(dir)) {
+        if (name.endsWith('.tla')) {
+          expect(lstatSync(join(dir, name)).isSymbolicLink()).toBe(false);
+        }
+      }
+    }
+  });
+});
