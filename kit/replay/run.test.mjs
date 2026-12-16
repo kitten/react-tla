@@ -613,3 +613,38 @@ for await (const line of createInterface({ input: process.stdin })) {
     rmSync(dir, { recursive: true, force: true });
   }
 }, 45000);
+
+test('D3: documented --adapter recipe catches drop-replay-copy on npm react-reconciler with exit 1', () => {
+  const section = guide.split('### Test a patched npm `react-reconciler` bundle via `--adapter`\n')[1];
+  expect(section).toBeTruthy();
+  const recipe = section.split('```sh\n')[1].split('\n```')[0];
+  const dir = mkdtempSync(join(tmpdir(), 'rtla-d3-recipe-'));
+  try {
+    const outReport = join(dir, 'report.json');
+    const script = recipe.replace('"$scratch/report.json"', JSON.stringify(outReport));
+    const run = spawnSync('sh', ['-e'], {
+      cwd: new URL('../../', import.meta.url),
+      input: script + '\n',
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    expect(run.status, run.stderr).toBe(1);
+    const saved = JSON.parse(readFileSync(outReport, 'utf8'));
+    expect(saved.summary.verdict).toBe('FAIL');
+    expect(saved.summary.allowedFails).toBe(1);
+    expect(saved.summary.unexpectedFails).toBe(4);
+    expect(saved.unused).toEqual([]);
+    expect(saved.unexpected).toContain('update-queue/rebase/release/production/mutation');
+    const rebase = saved.reports[0].checks.find(c => c.id === 'update-queue/rebase/release/production/mutation');
+    expect(rebase).toMatchObject({
+      status: 'FAIL',
+      finding: 'No matching update-queue behavior',
+      publications: ['', '13', '124'],
+      expectedDrained: '1234',
+      observedDrained: '124',
+      drainedMatched: false,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 40000);

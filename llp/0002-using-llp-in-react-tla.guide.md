@@ -1012,6 +1012,57 @@ This compares a finite set of observations. It gives no credit for
 unrun schedules, progress or general equivalence. The full gate still
 checks the generated words and their individual counterexamples.
 
+### Test a patched npm `react-reconciler` bundle via `--adapter`
+
+`RTLA_MUTATED_BUNDLE` in [harness/adapter/load-react.mjs](../harness/adapter/load-react.mjs)
+stays restricted to `--source main` (a built React checkout). To inject a
+fault into the installed npm `react-reconciler` release bundle without building
+React from source or editing `node_modules`, write a patched copy and a thin
+`--adapter` wrapper in a temporary directory and run `pnpm check conformance`.
+
+This recipe applies the `drop-replay-copy` edit from
+[mutants/react/make.mjs](../mutants/react/make.mjs) to npm
+`react-reconciler.production.js` and delegates the protocol to
+[harness/adapter.mjs](../harness/adapter.mjs):
+
+```sh
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+node --input-type=module - "$scratch" <<'JS'
+import { createRequire } from 'node:module'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const dir = process.argv[2]
+const target = createRequire(join(process.cwd(), 'harness/package.json'))
+  .resolve('react-reconciler/cjs/react-reconciler.production.js')
+const original = readFileSync(target, 'utf8')
+const start = original.indexOf('function updateReducerImpl(')
+const end = original.indexOf('function rerenderReducer(', start)
+const clone = /\(newBaseQueueLast = newBaseQueueLast\.next =\s*\{\s*lane: 0,\s*revertLane: 0,\s*gesture: null,\s*action: update\.action,\s*hasEagerState: update\.hasEagerState,\s*eagerState: update\.eagerState,\s*next: null\s*\}\)/g
+const body = original.slice(start, end)
+if ([...body.matchAll(clone)].length !== 1) throw new Error('Expected one hook replay copy')
+const patched = join(dir, 'react-reconciler.production.js')
+writeFileSync(patched, original.slice(0, start) + body.replace(clone, 'void 0') + original.slice(end))
+writeFileSync(join(dir, 'adapter.mjs'), `import Module from 'node:module'
+import { readFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+const patch = readFileSync(${JSON.stringify(patched)}, 'utf8')
+const prev = Module._extensions['.js']
+Module._extensions['.js'] = function (mod, filename) {
+  if (filename === ${JSON.stringify(target)}) return mod._compile(patch, filename)
+  return prev(mod, filename)
+}
+await import(pathToFileURL(${JSON.stringify(join(process.cwd(), 'harness/adapter.mjs'))}).href)
+`)
+JS
+pnpm check conformance --adapter "$scratch/adapter.mjs" --leaf update-queue --strict --mode production --host mutation --report "$scratch/report.json"
+```
+
+Expect exit 1 with four unexpected failures (`rebase`, `interrupt`,
+`silent-transition-commit`, and `eager-with-base-identity`) while the known
+[R-002](0010-update-queue.explainer.md#r-002) retention finding stays allowed.
+
 ## Check a bounded rewrite
 
 Can one bit replace a stored snapshot in a listener's change test?
