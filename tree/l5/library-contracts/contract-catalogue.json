@@ -1,13 +1,17 @@
 {
   "publicAllowList": "tree/l5/library-contracts/public-contracts.mjs",
+  "proseGuide": "llp/0331-contract-catalogue.guide.md",
+  "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
   "contracts": [
     {
       "module": "ActivityContract",
       "path": "tree/l0/activity/ActivityContract.tla",
+      "directory": "tree/l0/activity",
       "level": "l0",
       "llps": [
         "0022"
       ],
+      "owningLlp": "0022",
       "imports": [
         "Integers",
         "Sequences"
@@ -18,15 +22,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "observation offer",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0022#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ChildReconcileContract",
       "path": "tree/l0/child-reconcile/ChildReconcileContract.tla",
+      "directory": "tree/l0/child-reconcile",
       "level": "l0",
       "llps": [
         "0025"
       ],
+      "owningLlp": "0025",
       "imports": [
         "Integers",
         "Sequences",
@@ -38,15 +53,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "observation offer",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0025#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ChildrenContract",
       "path": "tree/l0/children-traversal/ChildrenContract.tla",
+      "directory": "tree/l0/children-traversal",
       "level": "l0",
       "llps": [
         "0315"
       ],
+      "owningLlp": "0315",
       "imports": [
         "Naturals",
         "Sequences"
@@ -54,15 +80,26 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0315#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "CommitPhaseContract",
       "path": "tree/l0/commit-phase/CommitPhaseContract.tla",
+      "directory": "tree/l0/commit-phase",
       "level": "l0",
       "llps": [
         "0015"
       ],
+      "owningLlp": "0015",
       "imports": [
         "Integers",
         "Sequences",
@@ -72,15 +109,27 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0015#boundary-contract",
+        "0015#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ContextContract",
       "path": "tree/l0/context/ContextContract.tla",
+      "directory": "tree/l0/context",
       "level": "l0",
       "llps": [
         "0018"
       ],
+      "owningLlp": "0018",
       "imports": [
         "Integers",
         "FiniteSets"
@@ -91,15 +140,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0018#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "EffectsContract",
       "path": "tree/l0/effects/EffectsContract.tla",
+      "directory": "tree/l0/effects",
       "level": "l0",
       "llps": [
         "0016"
       ],
+      "owningLlp": "0016",
       "imports": [
         "Integers",
         "Sequences"
@@ -110,15 +170,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0016#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ErrorBoundariesContract",
       "path": "tree/l0/error-boundaries/ErrorBoundariesContract.tla",
+      "directory": "tree/l0/error-boundaries",
       "level": "l0",
       "llps": [
         "0023"
       ],
+      "owningLlp": "0023",
       "imports": [
         "Sequences",
         "Integers"
@@ -129,15 +200,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "observation offer",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0023#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ExternalStoreContract",
       "path": "tree/l0/external-store/ExternalStoreContract.tla",
+      "directory": "tree/l0/external-store",
       "level": "l0",
       "llps": [
         "0019"
       ],
+      "owningLlp": "0019",
       "imports": [
         "Integers"
       ],
@@ -150,15 +232,32 @@
       "admittedRelations": [
         "Request",
         "Reads"
-      ]
+      ],
+      "callableRelations": [
+        "Request",
+        "Reads"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0019#model",
+        "0019#b1",
+        "0019#b3",
+        "0019#r-001"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "HydrationContract",
       "path": "tree/l0/hydration/HydrationContract.tla",
+      "directory": "tree/l0/hydration",
       "level": "l0",
       "llps": [
         "0076"
       ],
+      "owningLlp": "0076",
       "imports": [
         "Naturals",
         "Sequences"
@@ -169,15 +268,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0076#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "RefsContract",
       "path": "tree/l0/refs/RefsContract.tla",
+      "directory": "tree/l0/refs",
       "level": "l0",
       "llps": [
         "0017"
       ],
+      "owningLlp": "0017",
       "imports": [
         "Integers"
       ],
@@ -187,15 +297,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0017#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "RenderPhaseContract",
       "path": "tree/l0/render-phase/RenderPhaseContract.tla",
+      "directory": "tree/l0/render-phase",
       "level": "l0",
       "llps": [
         "0014"
       ],
+      "owningLlp": "0014",
       "imports": [
         "Integers",
         "FiniteSets",
@@ -204,15 +325,26 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0014#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "RootScheduleContract",
       "path": "tree/l0/root-schedule/RootScheduleContract.tla",
+      "directory": "tree/l0/root-schedule",
       "level": "l0",
       "llps": [
         "0013"
       ],
+      "owningLlp": "0013",
       "imports": [
         "Integers",
         "FiniteSets",
@@ -225,15 +357,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0013#boundary-contract",
+        "0013#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "SchedulerContract",
       "path": "tree/l0/scheduler/SchedulerContract.tla",
+      "directory": "tree/l0/scheduler",
       "level": "l0",
       "llps": [
         "0012"
       ],
+      "owningLlp": "0012",
       "imports": [
         "Integers",
         "FiniteSets",
@@ -242,15 +386,26 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0012#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "StrictModeContract",
       "path": "tree/l0/strict-mode/StrictModeContract.tla",
+      "directory": "tree/l0/strict-mode",
       "level": "l0",
       "llps": [
         "0024"
       ],
+      "owningLlp": "0024",
       "imports": [
         "Integers",
         "Sequences"
@@ -266,15 +421,34 @@
         "Allows",
         "Ordered",
         "Offer"
-      ]
+      ],
+      "callableRelations": [
+        "Event",
+        "Allows",
+        "Ordered",
+        "Offer"
+      ],
+      "shape": "observation offer",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0024#model",
+        "0024#b1",
+        "0024#b2",
+        "0024#b3"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "SuspenseContract",
       "path": "tree/l0/suspense/SuspenseContract.tla",
+      "directory": "tree/l0/suspense",
       "level": "l0",
       "llps": [
         "0020"
       ],
+      "owningLlp": "0020",
       "imports": [],
       "configs": [
         "tree/l0/suspense/SuspenseContract.alt.cfg",
@@ -285,15 +459,32 @@
       "admittedRelations": [
         "Content",
         "ShowContent"
-      ]
+      ],
+      "callableRelations": [
+        "Content",
+        "ShowContent"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0020#model",
+        "0020#b1",
+        "0020#b2",
+        "0020#b5"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "TransitionsContract",
       "path": "tree/l0/transitions/TransitionsContract.tla",
+      "directory": "tree/l0/transitions",
       "level": "l0",
       "llps": [
         "0021"
       ],
+      "owningLlp": "0021",
       "imports": [
         "Naturals",
         "Sequences"
@@ -306,15 +497,30 @@
       "packageExport": "react-tla/contracts/transitions.tla",
       "admittedRelations": [
         "Pending"
-      ]
+      ],
+      "callableRelations": [
+        "Pending"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0021#model",
+        "0021#b1",
+        "0021#b2"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "UpdateQueueContract",
       "path": "tree/l0/update-queue/UpdateQueueContract.tla",
+      "directory": "tree/l0/update-queue",
       "level": "l0",
       "llps": [
         "0010"
       ],
+      "owningLlp": "0010",
       "imports": [
         "Naturals",
         "Sequences"
@@ -329,15 +535,37 @@
         "Calculate",
         "AcknowledgeNoops",
         "Behavior"
-      ]
+      ],
+      "callableRelations": [
+        "Init",
+        "Submit",
+        "Publish",
+        "Calculate",
+        "AcknowledgeNoops",
+        "Behavior"
+      ],
+      "shape": "stateful transition",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0010#model",
+        "0010#b2",
+        "0010#b3",
+        "0010#b6",
+        "0010#r-008"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ConcurrentUpdatesContract",
       "path": "tree/l1/concurrent-updates/ConcurrentUpdatesContract.tla",
+      "directory": "tree/l1/concurrent-updates",
       "level": "l1",
       "llps": [
         "0041"
       ],
+      "owningLlp": "0041",
       "imports": [
         "Integers",
         "Sequences"
@@ -345,43 +573,79 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0041#boundary-contract",
+        "0041#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ContextPropagationContract",
       "path": "tree/l1/context-propagation/ContextPropagationContract.tla",
+      "directory": "tree/l1/context-propagation",
       "level": "l1",
       "llps": [
         "0045"
       ],
+      "owningLlp": "0045",
       "imports": [
         "Integers"
       ],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0045#boundary-contract",
+        "0045#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "EffectsRefsContract",
       "path": "tree/l1/effects-refs/EffectsRefsContract.tla",
+      "directory": "tree/l1/effects-refs",
       "level": "l1",
       "llps": [
         "0042"
       ],
+      "owningLlp": "0042",
       "imports": [],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0042#boundary-contract",
+        "0042#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ExternalStoresContract",
       "path": "tree/l1/external-stores/ExternalStoresContract.tla",
+      "directory": "tree/l1/external-stores",
       "level": "l1",
       "llps": [
         "0043"
       ],
+      "owningLlp": "0043",
       "imports": [
         "Integers",
         "Sequences"
@@ -389,15 +653,27 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0043#boundary-contract",
+        "0043#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "StarvationContract",
       "path": "tree/l1/lanes-scheduler-work-loop/StarvationContract.tla",
+      "directory": "tree/l1/lanes-scheduler-work-loop",
       "level": "l1",
       "llps": [
         "0046"
       ],
+      "owningLlp": "0046",
       "imports": [
         "Integers",
         "Sequences"
@@ -405,15 +681,27 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal model refinement and composition",
+      "premises": [
+        "0046#boundary-contract",
+        "0046#model"
+      ],
+      "safetyOrProgress": "safety + progress",
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "RenderCommitContract",
       "path": "tree/l1/render-commit/RenderCommitContract.tla",
+      "directory": "tree/l1/render-commit",
       "level": "l1",
       "llps": [
         "0040"
       ],
+      "owningLlp": "0040",
       "imports": [
         "Integers",
         "Sequences"
@@ -430,15 +718,39 @@
         "Passive",
         "Paint",
         "Behavior"
-      ]
+      ],
+      "callableRelations": [
+        "Init",
+        "Event",
+        "Begin",
+        "Mutation",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ],
+      "shape": "stateful transition",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0040#boundary-contract",
+        "0040#model",
+        "0040#b1",
+        "0040#b3",
+        "0040#b4"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "SuspenseTransitionsContract",
       "path": "tree/l1/suspense-transitions/SuspenseTransitionsContract.tla",
+      "directory": "tree/l1/suspense-transitions",
       "level": "l1",
       "llps": [
         "0044"
       ],
+      "owningLlp": "0044",
       "imports": [],
       "configs": [],
       "publicLibraryInterface": true,
@@ -446,15 +758,31 @@
       "admittedRelations": [
         "Allows",
         "Frame"
-      ]
+      ],
+      "callableRelations": [
+        "Allows",
+        "Frame"
+      ],
+      "shape": "frame predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0044#boundary-contract",
+        "0044#model",
+        "0044#b5"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ReconcilerContract",
       "path": "tree/l2/reconciler/ReconcilerContract.tla",
+      "directory": "tree/l2/reconciler",
       "level": "l2",
       "llps": [
         "0060"
       ],
+      "owningLlp": "0060",
       "imports": [
         "Integers",
         "Sequences",
@@ -474,15 +802,36 @@
         "Passive",
         "Paint",
         "Behavior"
-      ]
+      ],
+      "callableRelations": [
+        "Init",
+        "Request",
+        "Publication",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ],
+      "shape": "stateful transition",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0060#boundary-contract",
+        "0060#model",
+        "0060#b1"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMHostContract",
       "path": "tree/l3/dom/DOMHostContract.tla",
+      "directory": "tree/l3/dom",
       "level": "l3",
       "llps": [
         "0073"
       ],
+      "owningLlp": "0073",
       "imports": [
         "Naturals",
         "Sequences",
@@ -494,15 +843,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0073#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMResourcesContract",
       "path": "tree/l3/dom/DOMResourcesContract.tla",
+      "directory": "tree/l3/dom",
       "level": "l3",
       "llps": [
         "0074"
       ],
+      "owningLlp": "0074",
       "imports": [
         "Naturals",
         "FiniteSets",
@@ -514,15 +874,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0074#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMSingletonsContract",
       "path": "tree/l3/dom/DOMSingletonsContract.tla",
+      "directory": "tree/l3/dom",
       "level": "l3",
       "llps": [
         "0075"
       ],
+      "owningLlp": "0075",
       "imports": [
         "Naturals",
         "TLC"
@@ -533,15 +904,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0075#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMDispatchContract",
       "path": "tree/l3/dom/events/DOMDispatchContract.tla",
+      "directory": "tree/l3/dom/events",
       "level": "l3",
       "llps": [
         "0308"
       ],
+      "owningLlp": "0308",
       "imports": [
         "Sequences",
         "Naturals"
@@ -549,71 +931,128 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0308#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMEventPriorityContract",
       "path": "tree/l3/dom/events/DOMEventPriorityContract.tla",
+      "directory": "tree/l3/dom/events",
       "level": "l3",
       "llps": [
         "0309"
       ],
+      "owningLlp": "0309",
       "imports": [],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0309#boundary-contract",
+        "0309#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMHydrationEventContract",
       "path": "tree/l3/dom/events/DOMHydrationEventContract.tla",
+      "directory": "tree/l3/dom/events",
       "level": "l3",
       "llps": [
         "0310"
       ],
+      "owningLlp": "0310",
       "imports": [],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0310#boundary-contract",
+        "0310#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMListenerContract",
       "path": "tree/l3/dom/events/DOMListenerContract.tla",
+      "directory": "tree/l3/dom/events",
       "level": "l3",
       "llps": [
         "0306"
       ],
+      "owningLlp": "0306",
       "imports": [
         "Sequences"
       ],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0306#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "DOMPluginContract",
       "path": "tree/l3/dom/events/DOMPluginContract.tla",
+      "directory": "tree/l3/dom/events",
       "level": "l3",
       "llps": [
         "0307"
       ],
+      "owningLlp": "0307",
       "imports": [
         "Sequences"
       ],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0307#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "HostConfigContract",
       "path": "tree/l3/host-config/HostConfigContract.tla",
+      "directory": "tree/l3/host-config",
       "level": "l3",
       "llps": [
         "0070"
       ],
+      "owningLlp": "0070",
       "imports": [
         "Naturals",
         "Sequences",
@@ -625,16 +1064,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0070#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "NoopContract",
       "path": "tree/l3/noop/NoopContract.tla",
+      "directory": "tree/l3/noop",
       "level": "l3",
       "llps": [
         "0070",
         "0071"
       ],
+      "owningLlp": "0070, 0071",
       "imports": [
         "Naturals",
         "Sequences",
@@ -646,15 +1096,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0070#model",
+        "0071#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "TestHostContract",
       "path": "tree/l3/test/TestHostContract.tla",
+      "directory": "tree/l3/test",
       "level": "l3",
       "llps": [
         "0072"
       ],
+      "owningLlp": "0072",
       "imports": [
         "Naturals",
         "Sequences",
@@ -666,41 +1128,76 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0072#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FabricEventContract",
       "path": "tree/l4/fabric/FabricEventContract.tla",
+      "directory": "tree/l4/fabric",
       "level": "l4",
       "llps": [
         "0304"
       ],
+      "owningLlp": "0304",
       "imports": [],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0304#boundary-contract",
+        "0304#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FabricPropContract",
       "path": "tree/l4/fabric/FabricPropContract.tla",
+      "directory": "tree/l4/fabric",
       "level": "l4",
       "llps": [
         "0303"
       ],
+      "owningLlp": "0303",
       "imports": [],
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0303#boundary-contract",
+        "0303#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FabricQueueContract",
       "path": "tree/l4/fabric/FabricQueueContract.tla",
+      "directory": "tree/l4/fabric",
       "level": "l4",
       "llps": [
         "0305"
       ],
+      "owningLlp": "0305",
       "imports": [
         "Sequences",
         "Naturals"
@@ -708,16 +1205,28 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0305#boundary-contract",
+        "0305#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FabricSurfaceContract",
       "path": "tree/l4/fabric/FabricSurfaceContract.tla",
+      "directory": "tree/l4/fabric",
       "level": "l4",
       "llps": [
         "0301",
         "0302"
       ],
+      "owningLlp": "0301, 0302",
       "imports": [
         "Sequences",
         "Naturals",
@@ -726,15 +1235,29 @@
       "configs": [],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateless relation",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0301#boundary-contract",
+        "0301#model",
+        "0302#boundary-contract",
+        "0302#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FizzHydrationContract",
       "path": "tree/l4/fizz-hydration/FizzHydrationContract.tla",
+      "directory": "tree/l4/fizz-hydration",
       "level": "l4",
       "llps": [
         "0080"
       ],
+      "owningLlp": "0080",
       "imports": [
         "Naturals",
         "Sequences",
@@ -748,15 +1271,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0080#boundary-contract",
+        "0080#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FizzStreamContract",
       "path": "tree/l4/fizz/FizzStreamContract.tla",
+      "directory": "tree/l4/fizz",
       "level": "l4",
       "llps": [
         "0077"
       ],
+      "owningLlp": "0077",
       "imports": [
         "Naturals",
         "Sequences",
@@ -768,15 +1303,26 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0077#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FlightClientContract",
       "path": "tree/l4/flight-client/FlightClientContract.tla",
+      "directory": "tree/l4/flight-client",
       "level": "l4",
       "llps": [
         "0092"
       ],
+      "owningLlp": "0092",
       "imports": [
         "Naturals"
       ],
@@ -786,15 +1332,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0092#boundary-contract",
+        "0092#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FlightServerContract",
       "path": "tree/l4/flight-server/FlightServerContract.tla",
+      "directory": "tree/l4/flight-server",
       "level": "l4",
       "llps": [
         "0091"
       ],
+      "owningLlp": "0091",
       "imports": [
         "Naturals",
         "Sequences",
@@ -806,15 +1364,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0091#boundary-contract",
+        "0091#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "FlightWireContract",
       "path": "tree/l4/flight-wire/FlightWireContract.tla",
+      "directory": "tree/l4/flight-wire",
       "level": "l4",
       "llps": [
         "0093"
       ],
+      "owningLlp": "0093",
       "imports": [
         "Naturals",
         "Sequences",
@@ -827,15 +1397,27 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "renderer, host, or transport refinement",
+      "premises": [
+        "0093#boundary-contract",
+        "0093#model"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
       "module": "ScheduleReductionContract",
       "path": "tree/l4/schedule-reduction/ScheduleReductionContract.tla",
+      "directory": "tree/l4/schedule-reduction",
       "level": "l4",
       "llps": [
         "0105"
       ],
+      "owningLlp": "0105",
       "imports": [
         "Integers",
         "FiniteSets"
@@ -846,7 +1428,17 @@
       ],
       "publicLibraryInterface": false,
       "packageExport": null,
-      "admittedRelations": null
+      "admittedRelations": null,
+      "callableRelations": "not a library interface",
+      "shape": "stateful transition",
+      "directionOfUse": "internal proof reduction",
+      "premises": [
+        "0105#boundary-contract",
+        "0105#model"
+      ],
+      "safetyOrProgress": "safety + progress",
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     }
   ]
 }

@@ -1,0 +1,113 @@
+# Contract catalogue
+
+**Type:** Guide
+**Status:** Active
+**Systems:** Contract modules and public library interfaces
+
+## Intent and status
+
+This guide is the readable counterpart to the machine-readable
+[contract catalogue](../tree/l5/library-contracts/contract-catalogue.json).
+Every `*Contract.tla` module under `tree/` appears once below, excluding the
+two Flight wire compatibility symlinks (`tree/l4/flight-wire/FlightClientContract.tla`
+and `tree/l4/flight-wire/FlightServerContract.tla`), whose canonical modules are
+catalogued under `tree/l4/flight-client` and `tree/l4/flight-server`.
+
+The catalogue is separate from the public library allow-list in
+[public-contracts.mjs](../tree/l5/library-contracts/public-contracts.mjs)
+and separate from the internal shared-field boundary table in
+@ref LLP 0005#b1. Eight contract modules are public library interfaces:
+`ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`, and
+`SuspenseTransitionsContract` from the initial library-contracts boundary, plus
+`UpdateQueueContract`, `StrictModeContract`, `RenderCommitContract`, and
+`ReconcilerContract` under Q75. Every other contract module, including
+`HostConfigContract`, is marked `not a library interface`.
+
+## Reading the columns
+
+- **Callable relations** lists the exact TLA+ operators admitted by
+  [public-contracts.mjs](../tree/l5/library-contracts/public-contracts.mjs) for
+  public library interfaces, or `not a library interface` for non-public contracts.
+- **Shape** distinguishes `stateless relation`, `observation predicate`,
+  `observation offer`, `frame predicate`, and `stateful transition` modules.
+- **Direction of use** records whether a contract serves as the
+  `environment of library model` (@ref LLP 0002#check-your-own-library-model),
+  for `internal model refinement and composition`, for
+  `renderer, host, or transport refinement`, or for `internal proof reduction`.
+- **Premises** lists the LLP anchors that govern the contract's profile, rules,
+  or boundary assumptions.
+- **Safety or progress** describes the contract module itself. All eight public
+  library interfaces are `safety` contracts and place no deadline on publication
+  (`Reconciler.tla` checks `Starvation` separately from `ReconcilerContract`).
+  Only `StarvationContract` and `ScheduleReductionContract` define progress
+  obligations directly (`safety + progress`).
+- **Source tag** uses the provenance vocabulary of @ref LLP 0003#b1
+  (`DOCUMENTED`, `TESTED`, `COMMENTED`, `OBSERVED`, `DERIVED`) grounded in the
+  owning LLP's Sources section.
+- **Owning LLP** links to the LLP(s) specifying the contract.
+- **React pin** records the pinned React commit in [react.sha](../react.sha).
+
+## Contract catalogue table
+
+| Module | Directory | Callable relations | Shape | Direction of use | Premises | Safety or progress | Source tag | Owning LLP | React pin |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ActivityContract` | `tree/l0/activity` | not a library interface | observation offer | internal model refinement and composition | @ref LLP 0022#model | safety | `TESTED` | [0022](0022-activity.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ChildReconcileContract` | `tree/l0/child-reconcile` | not a library interface | observation offer | internal model refinement and composition | @ref LLP 0025#model | safety | `COMMENTED` | [0025](0025-child-reconcile.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ChildrenContract` | `tree/l0/children-traversal` | not a library interface | stateless relation | internal model refinement and composition | @ref LLP 0315#model | safety | `TESTED` | [0315](0315-children-traversal.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `CommitPhaseContract` | `tree/l0/commit-phase` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0015#boundary-contract, @ref LLP 0015#model | safety | `COMMENTED` | [0015](0015-commit-phase.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ContextContract` | `tree/l0/context` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0018#model | safety | `COMMENTED` | [0018](0018-context.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `EffectsContract` | `tree/l0/effects` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0016#model | safety | `COMMENTED` | [0016](0016-effects.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ErrorBoundariesContract` | `tree/l0/error-boundaries` | not a library interface | observation offer | internal model refinement and composition | @ref LLP 0023#model | safety | `TESTED` | [0023](0023-error-boundaries.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ExternalStoreContract` | `tree/l0/external-store` | `Request`, `Reads` | observation predicate | environment of library model | @ref LLP 0019#model, @ref LLP 0019#b1, @ref LLP 0019#b3, @ref LLP 0019#r-001 | safety | `DOCUMENTED` | [0019](0019-external-store.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `HydrationContract` | `tree/l0/hydration` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0076#model | safety | `COMMENTED` | [0076](0076-hydration.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `RefsContract` | `tree/l0/refs` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0017#model | safety | `COMMENTED` | [0017](0017-refs.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `RenderPhaseContract` | `tree/l0/render-phase` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0014#model | safety | `TESTED` | [0014](0014-render-phase.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `RootScheduleContract` | `tree/l0/root-schedule` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0013#boundary-contract, @ref LLP 0013#model | safety | `COMMENTED` | [0013](0013-root-schedule.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `SchedulerContract` | `tree/l0/scheduler` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0012#model | safety | `COMMENTED` | [0012](0012-scheduler.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `StrictModeContract` | `tree/l0/strict-mode` | `Event`, `Allows`, `Ordered`, `Offer` | observation offer | environment of library model | @ref LLP 0024#model, @ref LLP 0024#b1, @ref LLP 0024#b2, @ref LLP 0024#b3 | safety | `TESTED` | [0024](0024-strict-mode.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `SuspenseContract` | `tree/l0/suspense` | `Content`, `ShowContent` | observation predicate | environment of library model | @ref LLP 0020#model, @ref LLP 0020#b1, @ref LLP 0020#b2, @ref LLP 0020#b5 | safety | `DOCUMENTED` | [0020](0020-suspense.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `TransitionsContract` | `tree/l0/transitions` | `Pending` | observation predicate | environment of library model | @ref LLP 0021#model, @ref LLP 0021#b1, @ref LLP 0021#b2 | safety | `DOCUMENTED` | [0021](0021-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `UpdateQueueContract` | `tree/l0/update-queue` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | stateful transition | environment of library model | @ref LLP 0010#model, @ref LLP 0010#b2, @ref LLP 0010#b3, @ref LLP 0010#b6, @ref LLP 0010#r-008 | safety | `DOCUMENTED` | [0010](0010-update-queue.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ConcurrentUpdatesContract` | `tree/l1/concurrent-updates` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0041#boundary-contract, @ref LLP 0041#model | safety | `COMMENTED` | [0041](0041-concurrent-updates.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ContextPropagationContract` | `tree/l1/context-propagation` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0045#boundary-contract, @ref LLP 0045#model | safety | `DERIVED` | [0045](0045-context-propagation.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `EffectsRefsContract` | `tree/l1/effects-refs` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0042#boundary-contract, @ref LLP 0042#model | safety | `COMMENTED` | [0042](0042-effects-refs.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ExternalStoresContract` | `tree/l1/external-stores` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0043#boundary-contract, @ref LLP 0043#model | safety | `COMMENTED` | [0043](0043-external-stores.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `StarvationContract` | `tree/l1/lanes-scheduler-work-loop` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0046#boundary-contract, @ref LLP 0046#model | safety + progress | `DERIVED` | [0046](0046-lanes-scheduler-work-loop.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `RenderCommitContract` | `tree/l1/render-commit` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` | stateful transition | environment of library model | @ref LLP 0040#boundary-contract, @ref LLP 0040#model, @ref LLP 0040#b1, @ref LLP 0040#b3, @ref LLP 0040#b4 | safety | `COMMENTED` | [0040](0040-render-commit-cycle.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `SuspenseTransitionsContract` | `tree/l1/suspense-transitions` | `Allows`, `Frame` | frame predicate | environment of library model | @ref LLP 0044#boundary-contract, @ref LLP 0044#model, @ref LLP 0044#b5 | safety | `DOCUMENTED` | [0044](0044-suspense-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ReconcilerContract` | `tree/l2/reconciler` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` | stateful transition | environment of library model | @ref LLP 0060#boundary-contract, @ref LLP 0060#model, @ref LLP 0060#b1 | safety | `DERIVED` | [0060](0060-reconciler.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMHostContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0073#model | safety | `COMMENTED` | [0073](0073-dom-mutation-host.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMResourcesContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0074#model | safety | `COMMENTED` | [0074](0074-dom-resources.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMSingletonsContract` | `tree/l3/dom` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0075#model | safety | `COMMENTED` | [0075](0075-dom-singletons.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMDispatchContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0308#model | safety | `COMMENTED` | [0308](0308-dom-event-dispatch.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMEventPriorityContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0309#boundary-contract, @ref LLP 0309#model | safety | `COMMENTED` | [0309](0309-dom-event-priority.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMHydrationEventContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0310#boundary-contract, @ref LLP 0310#model | safety | `COMMENTED` | [0310](0310-dom-event-hydration.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMListenerContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0306#model | safety | `COMMENTED` | [0306](0306-dom-event-listeners.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `DOMPluginContract` | `tree/l3/dom/events` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0307#model | safety | `COMMENTED` | [0307](0307-dom-event-plugins.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `HostConfigContract` | `tree/l3/host-config` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0070#model | safety | `COMMENTED` | [0070](0070-host-config-contracts.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `NoopContract` | `tree/l3/noop` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0070#model, @ref LLP 0071#model | safety | `COMMENTED` | [0070](0070-host-config-contracts.explainer.md), [0071](0071-noop-host.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `TestHostContract` | `tree/l3/test` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0072#model | safety | `COMMENTED` | [0072](0072-test-renderer-host.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FabricEventContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0304#boundary-contract, @ref LLP 0304#model | safety | `COMMENTED` | [0304](0304-fabric-update-priorities.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FabricPropContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0303#boundary-contract, @ref LLP 0303#model | safety | `COMMENTED` | [0303](0303-fabric-imperative-props.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FabricQueueContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0305#boundary-contract, @ref LLP 0305#model | safety | `COMMENTED` | [0305](0305-fabric-event-delivery.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FabricSurfaceContract` | `tree/l4/fabric` | not a library interface | stateless relation | renderer, host, or transport refinement | @ref LLP 0301#boundary-contract, @ref LLP 0301#model, @ref LLP 0302#boundary-contract, @ref LLP 0302#model | safety | `COMMENTED` | [0301](0301-fabric-persistence.explainer.md), [0302](0302-fabric-mounting.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FizzHydrationContract` | `tree/l4/fizz-hydration` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0080#boundary-contract, @ref LLP 0080#model | safety | `COMMENTED` | [0080](0080-fizz-hydration.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FizzStreamContract` | `tree/l4/fizz` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0077#model | safety | `COMMENTED` | [0077](0077-fizz-streaming.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FlightClientContract` | `tree/l4/flight-client` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0092#boundary-contract, @ref LLP 0092#model | safety | `COMMENTED` | [0092](0092-flight-client.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FlightServerContract` | `tree/l4/flight-server` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0091#boundary-contract, @ref LLP 0091#model | safety | `COMMENTED` | [0091](0091-flight-server.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `FlightWireContract` | `tree/l4/flight-wire` | not a library interface | stateful transition | renderer, host, or transport refinement | @ref LLP 0093#boundary-contract, @ref LLP 0093#model | safety | `COMMENTED` | [0093](0093-flight-wire.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `ScheduleReductionContract` | `tree/l4/schedule-reduction` | not a library interface | stateful transition | internal proof reduction | @ref LLP 0105#boundary-contract, @ref LLP 0105#model | safety + progress | `DERIVED` | [0105](0105-schedule-reduction.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+
+## Verification
+
+Automated checks in [contract-catalogue.test.mjs](../scripts/contract-catalogue.test.mjs)
+and [public-contracts.test.mjs](../scripts/public-contracts.test.mjs) verify that:
+
+- Every real `*Contract.tla` file under `tree/` has an entry in both
+  [contract-catalogue.json](../tree/l5/library-contracts/contract-catalogue.json)
+  and the table above, with either admitted callable relations or
+  `not a library interface`.
+- Every listed callable relation exists as a TLA+ operator definition in its module.
+- Every premise anchor resolves in its target LLP.
+- Every column of the prose table agrees with `contract-catalogue.json`.
+- An uncatalogued contract file fails the check.
