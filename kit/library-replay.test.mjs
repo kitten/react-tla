@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { makeHost } from '../harness/host.mjs';
 import { loadReact, release } from '../harness/load-react.mjs';
@@ -48,6 +48,33 @@ function makeTempDir(prefix) {
 afterEach(() => {
   while (tempDirs.length) rmSync(tempDirs.pop(), { recursive: true, force: true });
 });
+
+async function makeTempHostReplay(dir, manifest) {
+  mkdirSync(join(dir, 'kit'), { recursive: true });
+  mkdirSync(join(dir, 'harness'), { recursive: true });
+  cpSync(join(repoRoot, 'kit/host-replay.mjs'), join(dir, 'kit/host-replay.mjs'));
+  cpSync(join(repoRoot, 'harness/package.json'), join(dir, 'harness/package.json'));
+  if (manifest !== undefined) {
+    writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest) + '\n');
+  }
+  return import(pathToFileURL(join(dir, 'kit/host-replay.mjs')).href);
+}
+
+function initTempGitRepo(dir) {
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'Test',
+    GIT_AUTHOR_EMAIL: 'test@example.com',
+    GIT_COMMITTER_NAME: 'Test',
+    GIT_COMMITTER_EMAIL: 'test@example.com',
+  };
+  delete env.GIT_DIR;
+  delete env.GIT_WORK_TREE;
+  execFileSync('git', ['init', '-q'], { cwd: dir, env });
+  execFileSync('git', ['add', '.'], { cwd: dir, env });
+  execFileSync('git', ['commit', '-q', '-m', 'init'], { cwd: dir, env });
+  return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, env, encoding: 'utf8' }).trim();
+}
 
 async function captureSelectorStoreRelease() {
   let host;
@@ -103,8 +130,8 @@ async function captureSelectorStoreRelease() {
   return { reactVersion: react.version, rows };
 }
 
-function replaySelector(overrides = {}) {
-  return replayLibraryTrace({
+function replaySelector(overrides = {}, helper = replayLibraryTrace) {
+  return helper({
     model: 'SelectorStoreTrace',
     config: selectorConfig,
     rows: selectorStoreTrace,
@@ -136,7 +163,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(result.output).toContain('No error has been found');
   });
 
-  test('item 5.1: rejects empty traces, undrained prefixes, and traces with trailing events after an earlier drain', () => {
+  test('item 5.1 (finding 1): rejects undrained last rows even if drainedKind is passed, plus empty/sparse/inherited/non-enumerable rows', () => {
     let called = 0;
     const spyChecker = (...args) => {
       called += 1;
@@ -155,11 +182,15 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(writePrefix.lastKind).toBe('write');
     expect(writePrefix.reason).toMatch(/must end with a "drained" row/);
 
-    // Ends in frame without the final drained checkpoint.
-    const framePrefix = replaySelector({ rows: selectorStoreTrace.slice(0, -1), checkModule: spyChecker });
-    expect(framePrefix.accepted).toBe(false);
-    expect(framePrefix.lastKind).toBe('frame');
-    expect(framePrefix.drainedCount).toBe(4);
+    // Passing drainedKind: 'write' or 'frame' must NOT let an undrained last row pass.
+    const forcedWrite = replaySelector({ rows: selectorStoreTrace.slice(0, 2), drainedKind: 'write', checkModule: spyChecker });
+    expect(forcedWrite.accepted).toBe(false);
+    expect(forcedWrite.reason).toMatch(/must end with a "drained" row/);
+
+    const forcedFrame = replaySelector({ rows: selectorStoreTrace.slice(0, -1), drainedKind: 'frame', checkModule: spyChecker });
+    expect(forcedFrame.accepted).toBe(false);
+    expect(forcedFrame.lastKind).toBe('frame');
+    expect(forcedFrame.drainedCount).toBe(4);
 
     // Earlier drained row followed by an undrained write.
     const trailingWrite = replaySelector({ rows: selectorStoreTrace.slice(0, 5), checkModule: spyChecker });
@@ -167,12 +198,19 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(trailingWrite.lastKind).toBe('write');
     expect(trailingWrite.drainedCount).toBe(1);
 
-    // Inherited prototype kind must not satisfy the drained-row check.
+    // Inherited prototype kind and non-enumerable own kind must both be rejected before running TLC.
     const protoRow = Object.create({ kind: 'drained' });
     protoRow.selected = [0, 0];
-    const inherited = replaySelector({ rows: [protoRow], checkModule: spyChecker });
-    expect(inherited.accepted).toBe(false);
-    expect(inherited.reason).toMatch(/Invalid observation row/);
+    expect(replaySelector({ rows: [protoRow], checkModule: spyChecker }).accepted).toBe(false);
+
+    const nonEnumRow = { selected: [0, 0] };
+    Object.defineProperty(nonEnumRow, 'kind', { value: 'drained', enumerable: false });
+    expect(replaySelector({ rows: [nonEnumRow], checkModule: spyChecker }).accepted).toBe(false);
+
+    // Sparse array with a hole before a drained row.
+    const sparse = [];
+    sparse[1] = { kind: 'drained', selected: [0, 0] };
+    expect(replaySelector({ rows: sparse, checkModule: spyChecker }).accepted).toBe(false);
 
     expect(called).toBe(0);
   });
@@ -202,7 +240,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(staleFrameResult.reason).toContain('Invariant ReplaySelectors is violated');
   });
 
-  test('item 5.2 & Q84: records version and revision, and never lets a missing or different React version pass', () => {
+  test('item 5.2 & Q84 (finding 3): rejects missing, padded, or different React versions even if expectedReactVersion is passed', () => {
     let called = 0;
     const spyChecker = (...args) => {
       called += 1;
@@ -218,6 +256,20 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     });
     expect(different.reason).toContain('Unexpected React version 18.3.1');
 
+    // Passing expectedReactVersion must NOT allow a different loaded React version to pass.
+    const overrideAttempt = replaySelector({
+      reactVersion: '18.3.1',
+      expectedReactVersion: '18.3.1',
+      checkModule: spyChecker,
+    });
+    expect(overrideAttempt).toMatchObject({
+      accepted: false,
+      reactVersion: '18.3.1',
+      expectedReactVersion: release.react,
+      reactTlaRevision: headRevision,
+    });
+    expect(overrideAttempt.reason).toContain(`expected ${release.react}`);
+
     const missing = replaySelector({ reactVersion: undefined, checkModule: spyChecker });
     expect(missing).toMatchObject({
       accepted: false,
@@ -231,83 +283,186 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(padded.accepted).toBe(false);
     expect(padded.reactVersion).toBeNull();
 
-    const wrongExplicit = replaySelector({
-      reactVersion: '19.3.0-experimental-other',
-      expectedReactVersion: '19.3.0-experimental-bd1b10d82',
-      checkModule: spyChecker,
-    });
-    expect(wrongExplicit.accepted).toBe(false);
-    expect(wrongExplicit.reactVersion).toBe('19.3.0-experimental-other');
-    expect(wrongExplicit.expectedReactVersion).toBe('19.3.0-experimental-bd1b10d82');
-
     expect(called).toBe(0);
   });
 
-  test('item 5.2: resolves react-tla revision from git checkout and does not climb outside an unpacked archive', () => {
+  test('item 5.2 (finding 4): reactTlaRevision requires clean 40-hex SHA, ignores semver/short gitHead/outer git/dirty checkouts/other roots', async () => {
     expect(reactTlaRevision()).toBe(headRevision);
 
-    // Simulate an unpacked archive nested inside a git repo (no own .git, no package version).
+    // Passing root to another git checkout must not stamp that repo's HEAD.
+    const otherRepo = makeTempDir('rtla-other-git-');
+    await makeTempHostReplay(otherRepo, { name: 'other', private: true });
+    const otherHead = initTempGitRepo(otherRepo);
+    expect(otherHead).not.toBe(headRevision);
+    expect(reactTlaRevision(otherRepo)).toBe(headRevision);
+    const spoofedRoot = replaySelector({
+      root: otherRepo,
+      reactTlaRevision: otherHead,
+      checkModule: () => { throw new Error('should not run'); },
+    });
+    expect(spoofedRoot.accepted).toBe(false);
+    expect(spoofedRoot.reason).toContain('react-tla revision mismatch');
+
+    // Dirty git checkout must return null and reject replay even with an explicit 40-hex SHA.
+    const dirtyRepo = makeTempDir('rtla-dirty-git-');
+    const dirtyMod = await makeTempHostReplay(dirtyRepo, { name: 'react-tla', private: true });
+    const dirtyHead = initTempGitRepo(dirtyRepo);
+    expect(dirtyMod.reactTlaRevision()).toBe(dirtyHead);
+    writeFileSync(join(dirtyRepo, 'untracked.txt'), 'dirty\n');
+    expect(dirtyMod.reactTlaRevision()).toBeNull();
+    const dirtyNoExplicit = replaySelector({ checkModule: () => { throw new Error('should not run'); } }, dirtyMod.replayLibraryTrace);
+    expect(dirtyNoExplicit).toMatchObject({ accepted: false, reactTlaRevision: null });
+    expect(dirtyNoExplicit.reason).toContain('uncommitted changes');
+    const dirtyWithExplicit = replaySelector({
+      reactTlaRevision: dirtyHead,
+      checkModule: () => { throw new Error('should not run'); },
+    }, dirtyMod.replayLibraryTrace);
+    expect(dirtyWithExplicit).toMatchObject({ accepted: false, reactTlaRevision: null });
+    expect(dirtyWithExplicit.reason).toContain('uncommitted changes');
+
+    // Unpacked archive nested inside an outer git repo with semver version: no outer climb, no semver stamp.
     const outer = makeTempDir('rtla-outer-git-');
     mkdirSync(join(outer, '.git'));
-    const archive = join(outer, 'node_modules/react-tla');
-    mkdirSync(archive, { recursive: true });
-    writeFileSync(join(archive, 'package.json'), '{"name":"react-tla","private":true}\n');
-    expect(reactTlaRevision(archive)).toBeNull();
+    const semverArchive = join(outer, 'node_modules/react-tla');
+    const semverMod = await makeTempHostReplay(semverArchive, { name: 'react-tla', private: true, version: '1.2.3' });
+    expect(semverMod.reactTlaRevision()).toBeNull();
+    expect(replaySelector({ checkModule: () => { throw new Error('should not run'); } }, semverMod.replayLibraryTrace))
+      .toMatchObject({ accepted: false, reactTlaRevision: null });
 
-    // Without an explicit revision, an unpacked archive without .git or version must not pass.
-    const missingRev = replaySelector({ root: archive, checkModule: () => { throw new Error('should not run'); } });
-    expect(missingRev).toMatchObject({ accepted: false, reactTlaRevision: null });
-    expect(missingRev.reason).toContain('Missing react-tla revision');
+    // Non-40-hex explicit strings must be rejected even when detection returns null.
+    for (const badRev of ['not-a-revision', 'deadbeef', '1.2.3', 'A'.repeat(40), ' ' + 'a'.repeat(40)]) {
+      const rejected = replaySelector({
+        reactTlaRevision: badRev,
+        checkModule: () => { throw new Error('should not run'); },
+      }, semverMod.replayLibraryTrace);
+      expect(rejected.accepted, badRev).toBe(false);
+      expect(rejected.reason).toContain('40-character lowercase hex');
+    }
 
-    // Supplying the archive pin lets the replay pass and records that revision.
+    // Valid explicit 40-hex archive pin passes when .git is absent and package.json has no gitHead.
     const explicitRev = 'a'.repeat(40);
-    const archivedPass = replaySelector({ root: archive, reactTlaRevision: explicitRev });
-    expect(archivedPass).toMatchObject({
+    expect(replaySelector({ reactTlaRevision: explicitRev }, semverMod.replayLibraryTrace)).toMatchObject({
       accepted: true,
       reactVersion: release.react,
       reactTlaRevision: explicitRev,
       states: { generated: 18, distinct: 18 },
     });
 
-    // Inside a git checkout, a mismatched explicit revision is rejected.
-    const spoofed = replaySelector({
-      reactTlaRevision: 'b'.repeat(40),
-      checkModule: () => { throw new Error('should not run'); },
+    // Short gitHead in package.json is rejected.
+    const shortHeadArchive = makeTempDir('rtla-short-githead-');
+    const shortMod = await makeTempHostReplay(shortHeadArchive, { name: 'react-tla', private: true, gitHead: 'deadbeef', version: '1.2.3' });
+    expect(shortMod.reactTlaRevision()).toBeNull();
+
+    // Valid 40-hex gitHead in package.json is accepted and mismatching explicit SHA is rejected.
+    const validHead = 'c'.repeat(40);
+    const gitHeadArchive = makeTempDir('rtla-valid-githead-');
+    const gitHeadMod = await makeTempHostReplay(gitHeadArchive, { name: 'react-tla', private: true, gitHead: validHead });
+    expect(gitHeadMod.reactTlaRevision()).toBe(validHead);
+    expect(replaySelector({}, gitHeadMod.replayLibraryTrace)).toMatchObject({
+      accepted: true,
+      reactTlaRevision: validHead,
     });
-    expect(spoofed.accepted).toBe(false);
-    expect(spoofed.reason).toContain('react-tla revision mismatch');
+    const gitHeadMismatch = replaySelector({
+      reactTlaRevision: 'd'.repeat(40),
+      checkModule: () => { throw new Error('should not run'); },
+    }, gitHeadMod.replayLibraryTrace);
+    expect(gitHeadMismatch.accepted).toBe(false);
+    expect(gitHeadMismatch.reason).toContain('react-tla revision mismatch');
   });
 
-  test('rejects undrained, non-canonical, or vacuous checker outputs and cleans scratch directories', () => {
+  test('finding 2: rejects unanchored/malformed trailing counts, non-canonical tokens, leading-space Error:, and vacuous runs', () => {
     let seenScratch;
     const makeStub = output => (_file, _cfg, scratch) => {
       seenScratch = scratch;
       return { status: 0, output };
     };
 
-    const earlierZeroThenUndrained = [
-      'Model checking completed. No error has been found.',
-      '18 states generated, 18 distinct states found, 0 states left on queue.',
-      '19 states generated, 19 distinct states found, 1 states left on queue.',
-      'Finished in 00s',
-    ].join('\n');
-    expect(replaySelector({ checkModule: makeStub(earlierZeroThenUndrained) }).accepted).toBe(false);
-    expect(existsSync(seenScratch)).toBe(false);
+    const drained = '18 states generated, 18 distinct states found, 0 states left on queue.';
+    const badOutputs = [
+      ['earlier zero then undrained', [
+        'Model checking completed. No error has been found.',
+        drained,
+        '19 states generated, 19 distinct states found, 1 states left on queue.',
+        'Finished in 00s',
+      ]],
+      ['earlier zero then leading-space counts', [
+        'Model checking completed. No error has been found.',
+        drained,
+        ' ' + drained,
+        'Finished in 00s',
+      ]],
+      ['earlier zero then Progress-prefixed counts', [
+        'Model checking completed. No error has been found.',
+        drained,
+        'Progress(3): 19 states generated, 19 distinct states found, 0 states left on queue.',
+        'Finished in 00s',
+      ]],
+      ['earlier zero then no-period omitted queue clause', [
+        'Model checking completed. No error has been found.',
+        drained,
+        '18 states generated, 18 distinct states found',
+        'Finished in 00s',
+      ]],
+      ['earlier zero then period omitted queue clause', [
+        'Model checking completed. No error has been found.',
+        drained,
+        '18 states generated, 18 distinct states found.',
+        'Finished in 00s',
+      ]],
+      ['earlier zero then doubled space before queue token', [
+        'Model checking completed. No error has been found.',
+        drained,
+        '18 states generated, 18 distinct states found,  0 states left on queue.',
+        'Finished in 00s',
+      ]],
+      ['trailing text after drained counts', [
+        'Model checking completed. No error has been found.',
+        drained + ' extra',
+        'Finished in 00s',
+      ]],
+      ['non-canonical 0,000 queue token', [
+        'Model checking completed. No error has been found.',
+        '18 states generated, 18 distinct states found, 0,000 states left on queue.',
+        'Finished in 00s',
+      ]],
+      ['non-canonical 00 queue token', [
+        'Model checking completed. No error has been found.',
+        '18 states generated, 18 distinct states found, 00 states left on queue.',
+        'Finished in 00s',
+      ]],
+      ['comma-only queue token', [
+        'Model checking completed. No error has been found.',
+        '18 states generated, 18 distinct states found, , states left on queue.',
+        'Finished in 00s',
+      ]],
+      ['leading-space Error line', [
+        'Model checking completed. No error has been found.',
+        ' Error: Invariant ReplaySelectors is violated.',
+        drained,
+        'Finished in 00s',
+      ]],
+      ['vacuous short run', [
+        'Model checking completed. No error has been found.',
+        '10 states generated, 10 distinct states found, 0 states left on queue.',
+        'Finished in 00s',
+      ]],
+    ];
 
-    const nonCanonicalQueue = [
-      'Model checking completed. No error has been found.',
-      '18 states generated, 18 distinct states found, 0,000 states left on queue.',
-      'Finished in 00s',
-    ].join('\n');
-    expect(replaySelector({ checkModule: makeStub(nonCanonicalQueue) }).accepted).toBe(false);
+    for (const [label, lines] of badOutputs) {
+      const result = replaySelector({ checkModule: makeStub(lines.join('\n')) });
+      expect(result.accepted, label).toBe(false);
+      expect(existsSync(seenScratch)).toBe(false);
+    }
 
-    const tooFewStates = [
+    // Valid comma-formatted generated/distinct counts with literal 0 queue token still passes.
+    const commaFormatted = [
       'Model checking completed. No error has been found.',
-      '10 states generated, 10 distinct states found, 0 states left on queue.',
+      '1,000 states generated, 1,000 distinct states found, 0 states left on queue.',
       'Finished in 00s',
     ].join('\n');
-    const shortResult = replaySelector({ checkModule: makeStub(tooFewStates) });
-    expect(shortResult.accepted).toBe(false);
-    expect(shortResult.reason).toContain('Incomplete trace replay: 10 distinct states for 17 rows');
+    expect(replaySelector({ checkModule: makeStub(commaFormatted) })).toMatchObject({
+      accepted: true,
+      states: { generated: 1000, distinct: 1000 },
+    });
   });
 });

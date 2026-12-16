@@ -12,8 +12,9 @@ const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const releaseReactVersion = JSON.parse(
   readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
 ).dependencies.react;
-const replayCountsLine = /^([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue)?\.$/gm;
+const replayCountsPattern = /([\d,]+) states generated, ([\d,]+) distinct states found(?:, ([\d,]+) states left on queue\.)?/g;
 const canonicalCount = /^(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)$/;
+const sha40 = /^[0-9a-f]{40}$/;
 const tlaIdentifier = /^[A-Za-z_]\w*$/;
 
 export function runInherited({ executable, argv, cwd, env }, { unknownSignal } = {}) {
@@ -270,35 +271,40 @@ export function runFixtureChecks(fixtures, checkFixture) {
   if (failed) process.exitCode = 1;
 }
 
-export function reactTlaRevision(root = repoRoot) {
-  const dir = typeof root === 'string' ? root : fileURLToPath(root);
-  if (existsSync(join(dir, '.git'))) {
+function inspectRevision() {
+  if (existsSync(join(repoRoot, '.git'))) {
     const env = { ...process.env };
     delete env.GIT_DIR;
     delete env.GIT_WORK_TREE;
     try {
-      const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, env, encoding: 'utf8' }).trim();
-      if (/^[0-9a-f]{40}$/.test(revision)) return revision;
+      const status = execFileSync('git', ['status', '--porcelain'], { cwd: repoRoot, env, encoding: 'utf8' });
+      if (status.length > 0) return { revision: null, dirty: true };
+      const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, env, encoding: 'utf8' }).trim();
+      return { revision: sha40.test(revision) ? revision : null, dirty: false };
     } catch {
-      // Fall through to package metadata if .git cannot be read.
+      return { revision: null, dirty: false };
     }
   }
-  const manifestPath = join(dir, 'package.json');
+  const manifestPath = join(repoRoot, 'package.json');
   if (existsSync(manifestPath)) {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    for (const key of ['gitHead', 'version']) {
-      if (Object.hasOwn(manifest, key) && typeof manifest[key] === 'string' && manifest[key].trim()) {
-        return manifest[key].trim();
-      }
+    if (Object.hasOwn(manifest, 'gitHead') && typeof manifest.gitHead === 'string' && sha40.test(manifest.gitHead)) {
+      return { revision: manifest.gitHead, dirty: false };
     }
   }
-  return null;
+  return { revision: null, dirty: false };
+}
+
+export function reactTlaRevision() {
+  return inspectRevision().revision;
 }
 
 function finalReplayCounts(output) {
-  const matches = [...output.matchAll(replayCountsLine)];
-  const last = matches.at(-1);
+  const last = [...output.matchAll(replayCountsPattern)].at(-1);
   if (!last || last[3] !== '0') return null;
+  if (output.lastIndexOf('\n', last.index) + 1 !== last.index) return null;
+  const end = last.index + last[0].length;
+  if (end < output.length && output[end] !== '\n' && output[end] !== '\r') return null;
   if (!canonicalCount.test(last[1]) || !canonicalCount.test(last[2])) return null;
   const generated = Number(last[1].replaceAll(',', ''));
   const distinct = Number(last[2].replaceAll(',', ''));
@@ -313,13 +319,10 @@ export function replayLibraryTrace({
   checkModule,
   libraries = [],
   reactVersion,
-  expectedReactVersion = releaseReactVersion,
   reactTlaRevision: suppliedRevision,
-  drainedKind = 'drained',
   witnessName = 'Witness',
   prefix = 'react-tla-library-replay-',
   workers = 1,
-  root = repoRoot,
 } = {}) {
   if (typeof model !== 'string' || !tlaIdentifier.test(model)) {
     throw new TypeError('model must be a valid TLA+ module name');
@@ -336,12 +339,6 @@ export function replayLibraryTrace({
   if (!Array.isArray(libraries) && typeof libraries !== 'function') {
     throw new TypeError('libraries must be an array or resolver function');
   }
-  if (typeof drainedKind !== 'string' || !drainedKind.trim()) {
-    throw new TypeError('drainedKind must be a non-empty string');
-  }
-  if (typeof expectedReactVersion !== 'string' || !expectedReactVersion.length || expectedReactVersion !== expectedReactVersion.trim()) {
-    throw new TypeError('expectedReactVersion must be a non-empty string without surrounding whitespace');
-  }
   if (!Number.isSafeInteger(workers) || workers < 1) {
     throw new TypeError('workers must be a positive integer');
   }
@@ -349,8 +346,8 @@ export function replayLibraryTrace({
   const loadedReactVersion = typeof reactVersion === 'string' && reactVersion.length > 0 && reactVersion === reactVersion.trim()
     ? reactVersion
     : null;
-  const detectedRevision = reactTlaRevision(root);
-  const explicitRevision = typeof suppliedRevision === 'string' && suppliedRevision.length > 0 && suppliedRevision === suppliedRevision.trim()
+  const { revision: detectedRevision, dirty } = inspectRevision();
+  const explicitRevision = typeof suppliedRevision === 'string' && sha40.test(suppliedRevision)
     ? suppliedRevision
     : null;
   const revision = suppliedRevision !== undefined ? explicitRevision : detectedRevision;
@@ -362,7 +359,7 @@ export function replayLibraryTrace({
     lastKind: null,
     drainedCount: 0,
     reactVersion: loadedReactVersion,
-    expectedReactVersion,
+    expectedReactVersion: releaseReactVersion,
     reactTlaRevision: revision,
     states: null,
     status: null,
@@ -370,8 +367,9 @@ export function replayLibraryTrace({
     ...extra,
   });
 
+  if (dirty) return fail('react-tla checkout has uncommitted changes', { reactTlaRevision: null });
   if (suppliedRevision !== undefined) {
-    if (explicitRevision === null) return fail('reactTlaRevision must be a non-empty string without surrounding whitespace');
+    if (explicitRevision === null) return fail('reactTlaRevision must be a 40-character lowercase hex revision');
     if (detectedRevision !== null && explicitRevision !== detectedRevision) {
       return fail(`react-tla revision mismatch: ${explicitRevision} !== ${detectedRevision}`);
     }
@@ -380,25 +378,26 @@ export function replayLibraryTrace({
   }
 
   if (loadedReactVersion === null) return fail('Missing loaded React version');
-  if (loadedReactVersion !== expectedReactVersion) {
-    return fail(`Unexpected React version ${loadedReactVersion} (expected ${expectedReactVersion})`);
+  if (loadedReactVersion !== releaseReactVersion) {
+    return fail(`Unexpected React version ${loadedReactVersion} (expected ${releaseReactVersion})`);
   }
 
   if (!Array.isArray(rows) || rows.length === 0) {
-    return fail(`Replay trace must be a non-empty array ending with a "${drainedKind}" row`);
+    return fail('Replay trace must be a non-empty array ending with a "drained" row');
   }
   let drainedCount = 0;
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     if (typeof row !== 'object' || row === null || Array.isArray(row) ||
-        !Object.hasOwn(row, 'kind') || typeof row.kind !== 'string' || row.kind.length === 0) {
+        !Object.prototype.propertyIsEnumerable.call(row, 'kind') ||
+        typeof row.kind !== 'string' || row.kind.length === 0) {
       return fail(`Invalid observation row at index ${i}`);
     }
-    if (row.kind === drainedKind) drainedCount += 1;
+    if (row.kind === 'drained') drainedCount += 1;
   }
   const lastKind = rows[rows.length - 1].kind;
-  if (lastKind !== drainedKind) {
-    return fail(`Replay trace must end with a "${drainedKind}" row (got "${lastKind}")`, { lastKind, drainedCount });
+  if (lastKind !== 'drained') {
+    return fail(`Replay trace must end with a "drained" row (got "${lastKind}")`, { lastKind, drainedCount });
   }
 
   const configText = readFileSync(config);
@@ -424,8 +423,11 @@ export function replayLibraryTrace({
     if (!run || typeof run !== 'object' || run.error || run.signal) {
       return fail('Checker did not complete normally', base);
     }
-    if (!output || !completedModelCheck(run) || /^Error:/m.test(output) || !/^Finished in /m.test(output)) {
-      const diagnostic = output ? (firstCheckerError(output) ?? `Checker exited with status ${status}`) : 'Missing checker output';
+    if (!output || !completedModelCheck(run) ||
+        !/Model checking completed\. No error has been found\./.test(output) ||
+        /^\s*Error:/m.test(output) || !/^Finished in /m.test(output)) {
+      const errorLine = output?.split('\n').map(line => line.trim()).find(line => line.startsWith('Error:'));
+      const diagnostic = errorLine ?? (output ? `Checker exited with status ${status}` : 'Missing checker output');
       return fail(diagnostic, base);
     }
     const states = finalReplayCounts(output);
@@ -441,7 +443,7 @@ export function replayLibraryTrace({
       lastKind,
       drainedCount,
       reactVersion: loadedReactVersion,
-      expectedReactVersion,
+      expectedReactVersion: releaseReactVersion,
       reactTlaRevision: revision,
       states,
       status,
