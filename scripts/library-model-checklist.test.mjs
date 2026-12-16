@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { loadLLPs } from './reference/llps.mjs';
-import { checkPublicBoundary } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { checkPublicBoundary } from '../public/public-contracts.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const guidePath = join(root, 'llp/0002-using-llp-in-react-tla.guide.md');

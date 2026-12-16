@@ -1,8 +1,336 @@
 {
-  "publicAllowList": "tree/l5/library-contracts/public-contracts.mjs",
+  "publicAllowList": "public/public-contracts.mjs",
   "proseGuide": "llp/0331-contract-catalogue.guide.md",
   "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
   "contracts": [
+    {
+      "module": "ExternalStoreContract",
+      "path": "public/contracts/ExternalStoreContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0019"
+      ],
+      "owningLlp": "0019",
+      "imports": [
+        "Integers"
+      ],
+      "configs": [
+        "tree/l0/external-store/ExternalStoreContract.alt.cfg",
+        "tree/l0/external-store/ExternalStoreContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/external-store.tla",
+      "admittedRelations": [
+        "Request",
+        "Reads"
+      ],
+      "callableRelations": [
+        "Request",
+        "Reads"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0019#model",
+        "0019#b1",
+        "0019#b3",
+        "0019#r-001"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "ReconcilerContract",
+      "path": "public/contracts/ReconcilerContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0060"
+      ],
+      "owningLlp": "0060",
+      "imports": [
+        "Integers",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l2/reconciler/ReconcilerContract.alt.cfg",
+        "tree/l2/reconciler/ReconcilerContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/reconciler.tla",
+      "admittedRelations": [
+        "Init",
+        "Request",
+        "Publication",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ],
+      "callableRelations": [
+        "Init",
+        "Request",
+        "Publication",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ],
+      "shape": "stateful transition",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0060#boundary-contract",
+        "0060#model",
+        "0060#b1"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DERIVED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "RenderCommitContract",
+      "path": "public/contracts/RenderCommitContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0040"
+      ],
+      "owningLlp": "0040",
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/render-commit.tla",
+      "admittedRelations": [
+        "Init",
+        "Event",
+        "Begin",
+        "Mutation",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ],
+      "callableRelations": [
+        "Init",
+        "Event",
+        "Begin",
+        "Mutation",
+        "Layout",
+        "Passive",
+        "Paint",
+        "Behavior"
+      ],
+      "shape": "stateful transition",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0040#boundary-contract",
+        "0040#model",
+        "0040#b1",
+        "0040#b3",
+        "0040#b4"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "COMMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "StrictModeContract",
+      "path": "public/contracts/StrictModeContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0024"
+      ],
+      "owningLlp": "0024",
+      "imports": [
+        "Integers",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/strict-mode/StrictModeContract.alt.cfg",
+        "tree/l0/strict-mode/StrictModeContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/strict-mode.tla",
+      "admittedRelations": [
+        "Event",
+        "Allows",
+        "Ordered",
+        "Offer"
+      ],
+      "callableRelations": [
+        "Event",
+        "Allows",
+        "Ordered",
+        "Offer"
+      ],
+      "shape": "observation offer",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0024#model",
+        "0024#b1",
+        "0024#b2",
+        "0024#b3"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "TESTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "SuspenseContract",
+      "path": "public/contracts/SuspenseContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0020"
+      ],
+      "owningLlp": "0020",
+      "imports": [],
+      "configs": [
+        "tree/l0/suspense/SuspenseContract.alt.cfg",
+        "tree/l0/suspense/SuspenseContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/suspense.tla",
+      "admittedRelations": [
+        "Content",
+        "ShowContent"
+      ],
+      "callableRelations": [
+        "Content",
+        "ShowContent"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0020#model",
+        "0020#b1",
+        "0020#b2",
+        "0020#b5"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "SuspenseTransitionsContract",
+      "path": "public/contracts/SuspenseTransitionsContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0044"
+      ],
+      "owningLlp": "0044",
+      "imports": [],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/suspense-transitions.tla",
+      "admittedRelations": [
+        "Allows",
+        "Frame"
+      ],
+      "callableRelations": [
+        "Allows",
+        "Frame"
+      ],
+      "shape": "frame predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0044#boundary-contract",
+        "0044#model",
+        "0044#b5"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "TransitionsContract",
+      "path": "public/contracts/TransitionsContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0021"
+      ],
+      "owningLlp": "0021",
+      "imports": [
+        "Naturals",
+        "Sequences"
+      ],
+      "configs": [
+        "tree/l0/transitions/TransitionsContract.alt.cfg",
+        "tree/l0/transitions/TransitionsContract.cfg"
+      ],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/transitions.tla",
+      "admittedRelations": [
+        "Pending"
+      ],
+      "callableRelations": [
+        "Pending"
+      ],
+      "shape": "observation predicate",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0021#model",
+        "0021#b1",
+        "0021#b2"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
+    {
+      "module": "UpdateQueueContract",
+      "path": "public/contracts/UpdateQueueContract.tla",
+      "directory": "public/contracts",
+      "level": "public",
+      "llps": [
+        "0010"
+      ],
+      "owningLlp": "0010",
+      "imports": [
+        "Naturals",
+        "Sequences"
+      ],
+      "configs": [],
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/update-queue.tla",
+      "admittedRelations": [
+        "Init",
+        "Submit",
+        "Publish",
+        "Calculate",
+        "AcknowledgeNoops",
+        "Behavior"
+      ],
+      "callableRelations": [
+        "Init",
+        "Submit",
+        "Publish",
+        "Calculate",
+        "AcknowledgeNoops",
+        "Behavior"
+      ],
+      "shape": "stateful transition",
+      "directionOfUse": "environment of library model",
+      "premises": [
+        "0010#model",
+        "0010#b2",
+        "0010#b3",
+        "0010#b6",
+        "0010#r-008"
+      ],
+      "safetyOrProgress": "safety",
+      "sourceTag": "DOCUMENTED",
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+    },
     {
       "module": "ActivityContract",
       "path": "tree/l0/activity/ActivityContract.tla",
@@ -212,44 +540,6 @@
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
-      "module": "ExternalStoreContract",
-      "path": "tree/l0/external-store/ExternalStoreContract.tla",
-      "directory": "tree/l0/external-store",
-      "level": "l0",
-      "llps": [
-        "0019"
-      ],
-      "owningLlp": "0019",
-      "imports": [
-        "Integers"
-      ],
-      "configs": [
-        "tree/l0/external-store/ExternalStoreContract.alt.cfg",
-        "tree/l0/external-store/ExternalStoreContract.cfg"
-      ],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/external-store.tla",
-      "admittedRelations": [
-        "Request",
-        "Reads"
-      ],
-      "callableRelations": [
-        "Request",
-        "Reads"
-      ],
-      "shape": "observation predicate",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0019#model",
-        "0019#b1",
-        "0019#b3",
-        "0019#r-001"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "DOCUMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
       "module": "HydrationContract",
       "path": "tree/l0/hydration/HydrationContract.tla",
       "directory": "tree/l0/hydration",
@@ -398,166 +688,6 @@
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },
     {
-      "module": "StrictModeContract",
-      "path": "tree/l0/strict-mode/StrictModeContract.tla",
-      "directory": "tree/l0/strict-mode",
-      "level": "l0",
-      "llps": [
-        "0024"
-      ],
-      "owningLlp": "0024",
-      "imports": [
-        "Integers",
-        "Sequences"
-      ],
-      "configs": [
-        "tree/l0/strict-mode/StrictModeContract.alt.cfg",
-        "tree/l0/strict-mode/StrictModeContract.cfg"
-      ],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/strict-mode.tla",
-      "admittedRelations": [
-        "Event",
-        "Allows",
-        "Ordered",
-        "Offer"
-      ],
-      "callableRelations": [
-        "Event",
-        "Allows",
-        "Ordered",
-        "Offer"
-      ],
-      "shape": "observation offer",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0024#model",
-        "0024#b1",
-        "0024#b2",
-        "0024#b3"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "TESTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
-      "module": "SuspenseContract",
-      "path": "tree/l0/suspense/SuspenseContract.tla",
-      "directory": "tree/l0/suspense",
-      "level": "l0",
-      "llps": [
-        "0020"
-      ],
-      "owningLlp": "0020",
-      "imports": [],
-      "configs": [
-        "tree/l0/suspense/SuspenseContract.alt.cfg",
-        "tree/l0/suspense/SuspenseContract.cfg"
-      ],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/suspense.tla",
-      "admittedRelations": [
-        "Content",
-        "ShowContent"
-      ],
-      "callableRelations": [
-        "Content",
-        "ShowContent"
-      ],
-      "shape": "observation predicate",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0020#model",
-        "0020#b1",
-        "0020#b2",
-        "0020#b5"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "DOCUMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
-      "module": "TransitionsContract",
-      "path": "tree/l0/transitions/TransitionsContract.tla",
-      "directory": "tree/l0/transitions",
-      "level": "l0",
-      "llps": [
-        "0021"
-      ],
-      "owningLlp": "0021",
-      "imports": [
-        "Naturals",
-        "Sequences"
-      ],
-      "configs": [
-        "tree/l0/transitions/TransitionsContract.alt.cfg",
-        "tree/l0/transitions/TransitionsContract.cfg"
-      ],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/transitions.tla",
-      "admittedRelations": [
-        "Pending"
-      ],
-      "callableRelations": [
-        "Pending"
-      ],
-      "shape": "observation predicate",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0021#model",
-        "0021#b1",
-        "0021#b2"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "DOCUMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
-      "module": "UpdateQueueContract",
-      "path": "tree/l0/update-queue/UpdateQueueContract.tla",
-      "directory": "tree/l0/update-queue",
-      "level": "l0",
-      "llps": [
-        "0010"
-      ],
-      "owningLlp": "0010",
-      "imports": [
-        "Naturals",
-        "Sequences"
-      ],
-      "configs": [],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/update-queue.tla",
-      "admittedRelations": [
-        "Init",
-        "Submit",
-        "Publish",
-        "Calculate",
-        "AcknowledgeNoops",
-        "Behavior"
-      ],
-      "callableRelations": [
-        "Init",
-        "Submit",
-        "Publish",
-        "Calculate",
-        "AcknowledgeNoops",
-        "Behavior"
-      ],
-      "shape": "stateful transition",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0010#model",
-        "0010#b2",
-        "0010#b3",
-        "0010#b6",
-        "0010#r-008"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "DOCUMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
       "module": "ConcurrentUpdatesContract",
       "path": "tree/l1/concurrent-updates/ConcurrentUpdatesContract.tla",
       "directory": "tree/l1/concurrent-updates",
@@ -690,136 +820,6 @@
         "0046#model"
       ],
       "safetyOrProgress": "safety + progress",
-      "sourceTag": "DERIVED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
-      "module": "RenderCommitContract",
-      "path": "tree/l1/render-commit/RenderCommitContract.tla",
-      "directory": "tree/l1/render-commit",
-      "level": "l1",
-      "llps": [
-        "0040"
-      ],
-      "owningLlp": "0040",
-      "imports": [
-        "Integers",
-        "Sequences"
-      ],
-      "configs": [],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/render-commit.tla",
-      "admittedRelations": [
-        "Init",
-        "Event",
-        "Begin",
-        "Mutation",
-        "Layout",
-        "Passive",
-        "Paint",
-        "Behavior"
-      ],
-      "callableRelations": [
-        "Init",
-        "Event",
-        "Begin",
-        "Mutation",
-        "Layout",
-        "Passive",
-        "Paint",
-        "Behavior"
-      ],
-      "shape": "stateful transition",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0040#boundary-contract",
-        "0040#model",
-        "0040#b1",
-        "0040#b3",
-        "0040#b4"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
-      "module": "SuspenseTransitionsContract",
-      "path": "tree/l1/suspense-transitions/SuspenseTransitionsContract.tla",
-      "directory": "tree/l1/suspense-transitions",
-      "level": "l1",
-      "llps": [
-        "0044"
-      ],
-      "owningLlp": "0044",
-      "imports": [],
-      "configs": [],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/suspense-transitions.tla",
-      "admittedRelations": [
-        "Allows",
-        "Frame"
-      ],
-      "callableRelations": [
-        "Allows",
-        "Frame"
-      ],
-      "shape": "frame predicate",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0044#boundary-contract",
-        "0044#model",
-        "0044#b5"
-      ],
-      "safetyOrProgress": "safety",
-      "sourceTag": "DOCUMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
-    },
-    {
-      "module": "ReconcilerContract",
-      "path": "tree/l2/reconciler/ReconcilerContract.tla",
-      "directory": "tree/l2/reconciler",
-      "level": "l2",
-      "llps": [
-        "0060"
-      ],
-      "owningLlp": "0060",
-      "imports": [
-        "Integers",
-        "Sequences",
-        "FiniteSets"
-      ],
-      "configs": [
-        "tree/l2/reconciler/ReconcilerContract.alt.cfg",
-        "tree/l2/reconciler/ReconcilerContract.cfg"
-      ],
-      "publicLibraryInterface": true,
-      "packageExport": "react-tla/contracts/reconciler.tla",
-      "admittedRelations": [
-        "Init",
-        "Request",
-        "Publication",
-        "Layout",
-        "Passive",
-        "Paint",
-        "Behavior"
-      ],
-      "callableRelations": [
-        "Init",
-        "Request",
-        "Publication",
-        "Layout",
-        "Passive",
-        "Paint",
-        "Behavior"
-      ],
-      "shape": "stateful transition",
-      "directionOfUse": "environment of library model",
-      "premises": [
-        "0060#boundary-contract",
-        "0060#model",
-        "0060#b1"
-      ],
-      "safetyOrProgress": "safety",
       "sourceTag": "DERIVED",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
     },

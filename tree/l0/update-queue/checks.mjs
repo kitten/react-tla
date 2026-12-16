@@ -155,9 +155,10 @@ function queueObservation(trace, steps, greyBox, callLabels, goal) {
 
 function matches(trace, steps, greyBox, callLabels) {
   return withScratch('react-tla-observation-', scratch => {
-    for (const file of ['UpdateQueue.tla', 'UpdateQueueContract.tla', 'UpdateQueueRefinement.tla', 'TraceUpdateQueue.tla']) {
+    for (const file of ['UpdateQueue.tla', 'UpdateQueueRefinement.tla', 'TraceUpdateQueue.tla']) {
       cpSync(new URL(file, assets), join(scratch, file));
     }
+    cpSync(new URL('../../../public/contracts/UpdateQueueContract.tla', assets), join(scratch, 'UpdateQueueContract.tla'));
     cpSync(types, join(scratch, 'TraceTypes.tla'));
     cpSync(new URL('TraceUpdateQueue.trace.cfg', assets), join(scratch, 'Trace.cfg'));
 
@@ -231,7 +232,7 @@ function checkSchema(trace, fields) {
 export function makeTraceChecker({
   model = readFileSync(new URL('UpdateQueue.tla', assets), 'utf8'),
   source = readFileSync(new URL('TraceUpdateQueue.tla', assets), 'utf8'),
-  contract = readFileSync(new URL('UpdateQueueContract.tla', assets), 'utf8'),
+  contract = readFileSync(new URL('../../../public/contracts/UpdateQueueContract.tla', assets), 'utf8'),
   seed = 0,
 } = {}) {
   const refinement = readFileSync(new URL('UpdateQueueRefinement.tla', assets), 'utf8');

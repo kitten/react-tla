@@ -6,7 +6,7 @@ import {check} from '../../../scripts/model/model-check.mjs';
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const modules = {
   ProfilerCommit: read('ProfilerCommit.tla'),
-  RenderCommitContract: read('../render-commit/RenderCommitContract.tla'),
+  RenderCommitContract: read('../../../public/contracts/RenderCommitContract.tla'),
 };
 const bool = value => value ? 'TRUE' : 'FALSE';
 

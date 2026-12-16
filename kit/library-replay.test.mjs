@@ -8,7 +8,7 @@ import { makeHost } from '../harness/host.mjs';
 import { loadReact, release } from '../harness/load-react.mjs';
 import { checkModule } from '../scripts/checker.mjs';
 import { moduleIndex, moduleLibraries } from '../scripts/specs.mjs';
-import { library, tree } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { library, tree } from '../public/public-contracts.mjs';
 import { reactTlaRevision, replayLibraryTrace } from './host-replay.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));

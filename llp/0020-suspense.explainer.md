@@ -20,7 +20,7 @@ already revealed content on screen.
 A pending thenable thrown by the children blocks the current attempt. Neither
 this outcome nor settling the thenable publishes a new view. A new attempt
 can still suspend. TLA tree/l0/suspense/Suspense.tla#CaptureNotPublication.
-TLA tree/l0/suspense/SuspenseContract.tla#PublicWait.
+TLA public/contracts/SuspenseContract.tla#PublicWait.
 
 ### B2: fallback replaces the visible children
 
@@ -30,8 +30,8 @@ hides them without discarding their identity. Their layout effects stop
 while hidden. The replay checks the layout lifecycle separately.
 TLA tree/l0/suspense/Suspense.tla#FirstFallbackHasNoPrimary.
 TLA tree/l0/suspense/Suspense.tla#FallbackHides.
-TLA tree/l0/suspense/SuspenseContract.tla#PublicFirstFallback.
-TLA tree/l0/suspense/SuspenseContract.tla#PublicRetainedFallback.
+TLA public/contracts/SuspenseContract.tla#PublicFirstFallback.
+TLA public/contracts/SuspenseContract.tla#PublicRetainedFallback.
 
 ### B3: the root listens before fallback publishes
 
@@ -59,7 +59,7 @@ Previously mounted children of the same identity become visible again
 and their layout effects restart. An earlier attempt that suspended
 before any primary mount does not provide state for the first reveal.
 TLA tree/l0/suspense/Suspense.tla#NoUnfinishedReveal.
-TLA tree/l0/suspense/SuspenseContract.tla#PublicReveal.
+TLA public/contracts/SuspenseContract.tla#PublicReveal.
 
 <a id="b6"></a>
 ### B6: standard React consumer environment for SuspenseContract

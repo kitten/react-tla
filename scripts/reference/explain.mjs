@@ -12,7 +12,7 @@ const table = 'conformance/bound-table.tsv';
 const index = 'README.md';
 const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
 const decisions = 'llp/0003-sources-and-rulings.explainer.md';
-const catalogueFile = 'tree/l5/library-contracts/contract-catalogue.json';
+const catalogueFile = 'public/contract-catalogue.json';
 const apiMaps = [
   'tree/l5/api-coverage/react-api-coverage.md',
   'tree/l5/api-coverage/renderer-api-coverage.md',
@@ -760,7 +760,7 @@ export async function proofLookup(options = {}) {
 
   return key => {
     let canonical = key;
-    if (/^tree\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
+    if (/^(?:tree|public)\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
       const [file, property] = canonical.split('#');
       try { canonical = relative(realpathSync(root), realpathSync(join(root, file))) + '#' + property; }
       catch (error) { if (error.code !== 'ENOENT') throw error; }

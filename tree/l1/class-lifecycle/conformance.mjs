@@ -9,8 +9,8 @@ const modules = Object.fromEntries(Object.entries({
   ClassPayload: '../../l0/class-queue/ClassPayload.tla',
   ClassShallow: 'ClassShallow.tla',
   ClassComparison: 'ClassComparison.tla',
-  RenderCommitContract: '../render-commit/RenderCommitContract.tla',
-  ReconcilerContract: '../../l2/reconciler/ReconcilerContract.tla',
+  RenderCommitContract: '../../../public/contracts/RenderCommitContract.tla',
+  ReconcilerContract: '../../../public/contracts/ReconcilerContract.tla',
 }).map(([name, file]) => [name, read(file)]));
 
 const literal = value => Array.isArray(value) ? `<<${value.map(literal).join(', ')}>>` :

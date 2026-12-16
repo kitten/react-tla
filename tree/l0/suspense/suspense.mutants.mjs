@@ -3,7 +3,7 @@ const model = (name, property, find, replace) => ({
 });
 const offer = "Offer(e) == Allows(e) /\\ observation' = e";
 const publicModel = (name, property, change, alternate = false) => ({
-  name, property, file: 'SuspenseContract.tla', find: offer,
+  name, property, file: '../../../public/contracts/SuspenseContract.tla', find: offer,
   replace: `Offer(e) == ${change}`,
   ...(alternate ? { config: 'SuspenseContract.alt.cfg' } : {}),
 });

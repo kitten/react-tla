@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { checkModuleAsync } from '../checker.mjs';
 import { deep } from './check-deep.mjs';
 import { detail, failureReport, modelVerdict, mutantVerdict, pool, stateCounts } from '../check-report.mjs';
-import { annotation, configuredSpecs, filesUnder, legacyPackage, moduleIndex, moduleLibraries, read } from '../specs.mjs';
+import { annotation, configuredSpecs, filesUnder, legacyPackage, moduleIndex, moduleLibraries, publicDir, read } from '../specs.mjs';
 
 // With no options this is the exhaustive check. --quick skips the deep
 // items of check-deep.mjs and --only selects items by name; either one is
@@ -33,18 +33,24 @@ const workers = count('workers');
 const partial = options.quick || options.only.length > 0;
 
 const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile.js')).href);
-const coreTree = fileURLToPath(new URL('../../tree/', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
+const coreTree = join(repoRoot, 'tree');
 const addons = join(coreTree, 'addons');
 const addon = options.addon;
 if (addon !== undefined && !/^[a-z][a-z0-9-]*$/.test(addon)) throw new Error('Invalid add-on name');
 const tree = addon ? join(addons, addon) : coreTree;
+const pub = addon ? null : publicDir(tree);
 const exclude = addon ? undefined : addons;
 const files = filesUnder(tree, exclude);
 const specs = configuredSpecs(tree, files).filter(({ trace }) => !trace);
 const primary = specs.filter(({ alternate }) => !alternate);
 const configured = new Map(primary.map((spec) => [spec.tla, spec]));
 const configs = new Map(specs.map((spec) => [spec.cfg, spec]));
-const inCopy = (file, copy) => join(copy, relative(tree, file));
+const inCopy = (file, copyRoot) => join(copyRoot, relative(repoRoot, file));
+const within = (base, target) => {
+  const rel = relative(base, target);
+  return Boolean(rel) && !rel.startsWith('..');
+};
 const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
 const modules = moduleIndex(tree, files);
 const modelKey = (spec) => relative(tree, spec.cfg);
@@ -98,7 +104,9 @@ function selection(index, key, ...names) {
 
 try {
   const baseline = join(scratch, 'baseline');
-  cpSync(tree, baseline, { recursive: true, verbatimSymlinks: true, filter: (file) => file !== exclude });
+  const baselineTree = inCopy(tree, baseline);
+  cpSync(tree, baselineTree, { recursive: true, verbatimSymlinks: true, filter: (file) => file !== exclude });
+  if (pub) cpSync(pub, inCopy(pub, baseline), { recursive: true, verbatimSymlinks: true });
   const targets = new Set(specs.map(({ source }) => source));
   for (const file of files.filter((path) => /(?<!\.d)\.ts$/.test(path))) {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);
@@ -110,7 +118,7 @@ try {
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
     const key = modelKey(spec);
     return { ...spec, key, ...selection(deepModels, key, spec.name), module, config,
-      libraries: moduleLibraries(baseline, modules, module) };
+      libraries: moduleLibraries(baselineTree, modules, module) };
   });
 
   const altCovered = new Set();
@@ -132,8 +140,8 @@ try {
       }
       const section = checked?.properties.get(property);
       if (!section) throw new Error(`${name}: no configured property ${property}`);
-      if (!relative(tree, target) || relative(tree, target).startsWith('..')) {
-        throw new Error(`${name}: mutant target must be within tree/`);
+      if (!within(tree, target) && !(pub && within(pub, target))) {
+        throw new Error(`${name}: mutant target must be within tree/ or public/`);
       }
       const original = read(target);
       if (!find || original.split(find).length !== 2 || find === replace) {
@@ -159,7 +167,7 @@ try {
       const moduleFile = inCopy(checked.tla, copy);
       const config = join(dirname(moduleFile), 'Mutant.cfg');
       writeFileSync(config, [...checked.rest, `${section} ${property}`, ''].join('\n'));
-      Object.assign(mutant, { moduleFile, config, libraries: moduleLibraries(copy, modules, moduleFile) });
+      Object.assign(mutant, { moduleFile, config, libraries: moduleLibraries(inCopy(tree, copy), modules, moduleFile) });
     }
   }
 
@@ -182,7 +190,7 @@ try {
     const cases = [
       ...models.map((model) => ({
         kind: 'model', key: model.key, label: model.name,
-        check: timed('model', model.key, () => checkModuleAsync(basename(model.module), basename(model.config),
+        check: timed('model', model.key, () => checkModuleAsync(basename(model.module), model.config,
           dirname(model.module), workers, model.libraries)),
         verdict: modelVerdict,
         pass: (result) => `PASS ${model.name}${took(result)}`,
@@ -191,7 +199,7 @@ try {
         const { name, key, property, section, checked } = mutant;
         return {
           kind: 'mutant', key, label: `${name} against ${checked.name}`,
-          check: timed('mutant', key, () => checkModuleAsync(basename(mutant.moduleFile), basename(mutant.config),
+          check: timed('mutant', key, () => checkModuleAsync(basename(mutant.moduleFile), mutant.config,
             dirname(mutant.moduleFile), workers, mutant.libraries)),
           verdict: (result) => mutantVerdict(result, property, section),
           pass: (result) => {

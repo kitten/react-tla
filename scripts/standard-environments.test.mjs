@@ -7,13 +7,15 @@ import { consumerVerdict } from './check-report.mjs';
 import { checkModule } from './checker.mjs';
 import { proofLookup } from './reference/explain.mjs';
 import { moduleIndex, moduleLibraries } from './specs.mjs';
-import { checkPublicBoundary, contracts } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { checkPublicBoundary, contracts } from '../public/public-contracts.mjs';
 import suspenseMutants from '../tree/l0/suspense/suspenseEnvironment.mutants.mjs';
 import suspenseTransitionsMutants from '../tree/l1/suspense-transitions/suspenseTransitionsEnvironment.mutants.mjs';
 import rootMutants from '../tree/l2/reconciler/rootEnvironment.mutants.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const tree = join(root, 'tree');
+const publicContractsDir = join(root, 'public/contracts');
+const publicEnvsDir = join(root, 'public/environments');
 const suspenseDir = join(tree, 'l0/suspense');
 const stDir = join(tree, 'l1/suspense-transitions');
 const reconcilerDir = join(tree, 'l2/reconciler');
@@ -30,10 +32,10 @@ function withTempDir(fn) {
 
 function stageMutantRun(dir, prefix, envName, checkName, cfgName, sourceDir, mutant) {
   const stage = mkdtempSync(join(dir, prefix));
-  const envSource = readFileSync(join(sourceDir, envName), 'utf8');
+  const envSource = readFileSync(join(publicEnvsDir, envName), 'utf8');
   const checkSource = readFileSync(join(sourceDir, checkName), 'utf8');
   const cfgSource = readFileSync(join(sourceDir, cfgName), 'utf8');
-  if (mutant.file === envName) {
+  if (mutant.file.endsWith(envName)) {
     const mutated = envSource.replace(mutant.find, mutant.replace);
     expect(mutated).not.toBe(envSource);
     writeFileSync(join(stage, envName), mutated);
@@ -45,7 +47,7 @@ function stageMutantRun(dir, prefix, envName, checkName, cfgName, sourceDir, mut
     writeFileSync(join(stage, checkName), mutated);
   }
   writeFileSync(join(stage, cfgName), cfgSource);
-  return checkModule(join(stage, checkName), join(stage, cfgName), stage, 1, [sourceDir]);
+  return checkModule(join(stage, checkName), join(stage, cfgName), stage, 1, [sourceDir, publicContractsDir]);
 }
 
 // Negative control 1: ContentStaysVisible passes under first-mount-only fallback, fails under SuspenseEnvironment.
@@ -196,15 +198,15 @@ PassiveBeforePaint == (visible.id > 0 /\\ painted = visible.id) => phase # "pass
 
 describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)', () => {
   it('all three environment modules pass checkPublicBoundary without expanding public-contracts.mjs or package.json', () => {
-    expect(checkPublicBoundary([join(suspenseDir, 'SuspenseEnvironment.tla')])).toEqual({
+    expect(checkPublicBoundary([join(publicEnvsDir, 'SuspenseEnvironment.tla')])).toEqual({
       modules: 1,
       assumptions: ['SuspenseContract'],
     });
-    expect(checkPublicBoundary([join(stDir, 'SuspenseTransitionsEnvironment.tla')])).toEqual({
+    expect(checkPublicBoundary([join(publicEnvsDir, 'SuspenseTransitionsEnvironment.tla')])).toEqual({
       modules: 1,
       assumptions: ['SuspenseTransitionsContract'],
     });
-    expect(checkPublicBoundary([join(reconcilerDir, 'RootEnvironment.tla')])).toEqual({
+    expect(checkPublicBoundary([join(publicEnvsDir, 'RootEnvironment.tla')])).toEqual({
       modules: 1,
       assumptions: ['ReconcilerContract'],
     });
@@ -256,7 +258,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
         join(witnessStage, 'SuspenseEnvironmentCheck.cfg'),
         witnessStage,
         1,
-        [suspenseDir],
+        [suspenseDir, publicContractsDir, publicEnvsDir],
       );
 
       const verdict = consumerVerdict({
@@ -279,14 +281,14 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       const narrowCfg = join(dir, 'ContentStaysVisibleFirstMountOnly.cfg');
       writeFileSync(narrowTla, suspenseFirstMountOnly);
       writeFileSync(narrowCfg, 'INIT Init\nNEXT Next\nCONSTANTS\n  Identities = {1}\n  MaxSteps = 4\nINVARIANT ContentStaysVisible\nCHECK_DEADLOCK FALSE\n');
-      const narrowRun = checkModule(narrowTla, narrowCfg, dir, 1, [suspenseDir]);
+      const narrowRun = checkModule(narrowTla, narrowCfg, dir, 1, [suspenseDir, publicContractsDir, publicEnvsDir]);
       expect(narrowRun.status).toBe(0);
 
       const envTla = join(dir, 'ContentStaysVisibleEnv.tla');
       const envCfg = join(dir, 'ContentStaysVisibleEnv.cfg');
       writeFileSync(envTla, suspenseEnvConsumer);
       writeFileSync(envCfg, 'INIT Init\nNEXT Next\nCONSTANTS\n  Identities = {1}\n  MaxSteps = 4\nINVARIANT ContentStaysVisible\nCHECK_DEADLOCK FALSE\n');
-      const envRun = checkModule(envTla, envCfg, dir, 1, [suspenseDir]);
+      const envRun = checkModule(envTla, envCfg, dir, 1, [suspenseDir, publicContractsDir, publicEnvsDir]);
       expect(envRun.status).toBe(12);
       expect(envRun.output).toContain('Invariant ContentStaysVisible is violated.');
 
@@ -325,7 +327,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
         join(witnessStage, 'SuspenseTransitionsEnvironmentCheck.cfg'),
         witnessStage,
         1,
-        [stDir],
+        [stDir, publicContractsDir, publicEnvsDir],
       );
 
       const verdict = consumerVerdict({
@@ -348,13 +350,13 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       const narrowCfg = join(dir, 'AlwaysKeepsContentTransitionOnly.cfg');
       writeFileSync(narrowTla, stTransitionOnly);
       writeFileSync(narrowCfg, 'INIT Init\nNEXT Next\nCONSTANTS\n  Identities = {1}\n  Values = {1}\n  MaxPublishes = 2\nINVARIANT AlwaysKeepsContent\nCHECK_DEADLOCK FALSE\n');
-      expect(checkModule(narrowTla, narrowCfg, dir, 1, [stDir]).status).toBe(0);
+      expect(checkModule(narrowTla, narrowCfg, dir, 1, [stDir, publicContractsDir, publicEnvsDir]).status).toBe(0);
 
       const envTla = join(dir, 'AlwaysKeepsContentEnv.tla');
       const envCfg = join(dir, 'AlwaysKeepsContentEnv.cfg');
       writeFileSync(envTla, stEnvConsumer);
       writeFileSync(envCfg, 'INIT Init\nNEXT Next\nCONSTANTS\n  Identities = {1}\n  Values = {1}\n  MaxPublishes = 2\nINVARIANT AlwaysKeepsContent\nCHECK_DEADLOCK FALSE\n');
-      const envRun = checkModule(envTla, envCfg, dir, 1, [stDir]);
+      const envRun = checkModule(envTla, envCfg, dir, 1, [stDir, publicContractsDir, publicEnvsDir]);
       expect(envRun.status).toBe(12);
       expect(envRun.output).toContain('Invariant AlwaysKeepsContent is violated.');
 
@@ -393,7 +395,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
         join(witnessStage, 'RootEnvironmentCheck.cfg'),
         witnessStage,
         1,
-        [reconcilerDir],
+        [reconcilerDir, publicContractsDir, publicEnvsDir],
       );
 
       const verdict = consumerVerdict({
@@ -416,13 +418,13 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       const narrowCfg = join(dir, 'PassiveBeforePaintSettledOnly.cfg');
       writeFileSync(narrowTla, rootSettledPaintOnly);
       writeFileSync(narrowCfg, 'INIT Init\nNEXT Next\nCONSTANTS\n  StoreValues = {0}\n  MaxRequests = 2\n  MaxPublishes = 2\nINVARIANT PassiveBeforePaint\nCHECK_DEADLOCK FALSE\n');
-      expect(checkModule(narrowTla, narrowCfg, dir, 1, [reconcilerDir]).status).toBe(0);
+      expect(checkModule(narrowTla, narrowCfg, dir, 1, [reconcilerDir, publicContractsDir, publicEnvsDir]).status).toBe(0);
 
       const envTla = join(dir, 'PassiveBeforePaintEnv.tla');
       const envCfg = join(dir, 'PassiveBeforePaintEnv.cfg');
       writeFileSync(envTla, rootEnvConsumer);
       writeFileSync(envCfg, 'INIT Init\nNEXT Next\nCONSTANTS\n  StoreValues = {0}\n  MaxRequests = 2\n  MaxPublishes = 2\nINVARIANT PassiveBeforePaint\nCHECK_DEADLOCK FALSE\n');
-      const envRun = checkModule(envTla, envCfg, dir, 1, [reconcilerDir]);
+      const envRun = checkModule(envTla, envCfg, dir, 1, [reconcilerDir, publicContractsDir, publicEnvsDir]);
       expect(envRun.status).toBe(12);
       expect(envRun.output).toContain('Invariant PassiveBeforePaint is violated.');
 

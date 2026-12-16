@@ -7,10 +7,10 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const modules = {
   ClassQueue: read('ClassQueue.tla'),
   ClassPayload: read('ClassPayload.tla'),
-  UpdateQueueContract: read('../update-queue/UpdateQueueContract.tla'),
+  UpdateQueueContract: read('../../../public/contracts/UpdateQueueContract.tla'),
   ClassReconciler: read('../../l2/class-reconciler/ClassReconciler.tla'),
-  RenderCommitContract: read('../../l1/render-commit/RenderCommitContract.tla'),
-  ReconcilerContract: read('../../l2/reconciler/ReconcilerContract.tla'),
+  RenderCommitContract: read('../../../public/contracts/RenderCommitContract.tla'),
+  ReconcilerContract: read('../../../public/contracts/ReconcilerContract.tla'),
 };
 const config = read('ClassQueue.alt.cfg').replace('SPECIFICATION Spec', 'SPECIFICATION ReplaySpec')
   .replace(/^INVARIANTS .+$/m, 'INVARIANT NeverAccepted')

@@ -6,7 +6,7 @@ import {check} from '../../../scripts/model/model-check.mjs';
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const modules = {
   EffectEvent: read('EffectEvent.tla'),
-  RenderCommitContract: read('../render-commit/RenderCommitContract.tla'),
+  RenderCommitContract: read('../../../public/contracts/RenderCommitContract.tla'),
 };
 
 async function accepts(observed) {

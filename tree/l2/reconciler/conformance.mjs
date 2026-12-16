@@ -33,9 +33,9 @@ export async function replay(steps) {
       '../../l1/context-propagation/ContextPropagationContract.tla',
       '../../l1/effects-refs/EffectsRefsContract.tla',
       '../../l1/external-stores/ExternalStoresContract.tla',
-      '../../l1/render-commit/RenderCommitContract.tla',
+      '../../../public/contracts/RenderCommitContract.tla',
       '../../l1/lanes-scheduler-work-loop/StarvationContract.tla',
-      '../../l1/suspense-transitions/SuspenseTransitionsContract.tla',
+      '../../../public/contracts/SuspenseTransitionsContract.tla',
     ];
     stageModelFiles(scratch, import.meta.url, files);
     writeFileSync(join(scratch, 'ReconcilerObservation.tla'),

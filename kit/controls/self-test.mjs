@@ -14,7 +14,7 @@ import { gradeFixture } from '../reporting/report.mjs';
 
 function unpublishedCalculationMutant(mutants) {
   const matches = mutants.filter(({ name, file }) =>
-    name === 'forget an unpublished calculation' && file === 'UpdateQueueContract.tla');
+    name === 'forget an unpublished calculation' && file.endsWith('UpdateQueueContract.tla'));
   if (matches.length !== 1) throw new Error('Expected one unpublished-calculation mutant');
   return matches[0];
 }
@@ -23,7 +23,7 @@ const calculationMutant = unpublishedCalculationMutant(contractMutants);
 if (calculationMutant !== unpublishedCalculationMutant(contractMutants.toReversed())) {
   throw new Error('Unpublished-calculation selection depends on manifest order');
 }
-const contractFile = new URL('../../tree/l0/update-queue/UpdateQueueContract.tla', import.meta.url);
+const contractFile = new URL('../../public/contracts/UpdateQueueContract.tla', import.meta.url);
 const contract = revised(readFileSync(contractFile, 'utf8'), calculationMutant.find, calculationMutant.replace);
 
 await import('../../harness/trace/generate-trace-types.mjs');

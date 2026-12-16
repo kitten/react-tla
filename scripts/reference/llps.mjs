@@ -14,7 +14,7 @@ export const ledgers = [
 ];
 
 export const llpRef = /@ref LLP (\d{4})(?:#([\w-]+))?/g;
-export const tlaRef = /TLA (tree\/[\w./-]+\.tla#[A-Za-z_][\w]*)/g;
+export const tlaRef = /TLA ((?:tree|public)\/[\w./-]+\.tla#[A-Za-z_][\w]*)/g;
 
 export const tlaTargets = text => [...text.matchAll(tlaRef)].map(match => match[1]);
 

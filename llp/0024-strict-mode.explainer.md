@@ -25,7 +25,7 @@ same current state. There is one publication of the resulting view. Removing
 the component publishes the removal without calling its body. Production
 does not add a call merely because the component is wrapped in Strict Mode.
 
-TLA tree/l0/strict-mode/StrictModeContract.tla#PublicRender
+TLA public/contracts/StrictModeContract.tla#PublicRender
 
 TLA tree/l0/strict-mode/StrictMode.tla#RenderRefines
 
@@ -38,7 +38,7 @@ The extra cycle is absent on a retained update, actual removal, outside
 Strict Mode, and in production. An absent callback group contributes no
 events. The ordinary update and removal callbacks still follow LLP 0016.
 
-TLA tree/l0/strict-mode/StrictModeContract.tla#PublicEffects
+TLA public/contracts/StrictModeContract.tla#PublicEffects
 
 TLA tree/l0/strict-mode/StrictMode.tla#EffectsRefine
 
@@ -50,7 +50,7 @@ publication. The extra cycle follows all ordinary callbacks and introduces
 no additional render or publication. It repeats callback lifetimes without
 resetting component state.
 
-TLA tree/l0/strict-mode/StrictModeContract.tla#PublicOrder
+TLA public/contracts/StrictModeContract.tla#PublicOrder
 
 TLA tree/l0/strict-mode/StrictMode.tla#OrderRefines
 

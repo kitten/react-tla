@@ -8,7 +8,7 @@ const source = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const dependencies = Object.fromEntries([
   ['RenderCommit', './RenderCommit.tla'],
   ['EffectListBoundary', './EffectListBoundary.tla'],
-  ['RenderCommitContract', './RenderCommitContract.tla'],
+  ['RenderCommitContract', '../../../public/contracts/RenderCommitContract.tla'],
   ['RenderPhaseContract', '../../l0/render-phase/RenderPhaseContract.tla'],
   ['CommitPhaseContract', '../../l0/commit-phase/CommitPhaseContract.tla'],
   ['EffectsContract', '../../l0/effects/EffectsContract.tla'],

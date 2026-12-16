@@ -1,7 +1,7 @@
 const composition = (name, property, find, replace, config) =>
   ({ name, property, find, replace, file: 'Reconciler.tla', ...(config ? { config } : {}) });
 const contract = (name, property, find, replace, config, module) =>
-  ({ name, property, find, replace, file: 'ReconcilerContract.tla',
+  ({ name, property, find, replace, file: '../../../public/contracts/ReconcilerContract.tla',
     ...(config ? { config } : {}), ...(module ? { module } : {}) });
 
 const uniqueKeysGuard = '  /\\ Cardinality({request.children[i][1] : i \\in DOMAIN request.children}) = Len(request.children)\n';

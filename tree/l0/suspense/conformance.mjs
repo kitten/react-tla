@@ -16,7 +16,7 @@ const tla = v => typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE')
 
 export function checkObservations(observations) {
   return withScratch('rtla-suspense-', scratch => {
-    cpSync(new URL('SuspenseContract.tla', import.meta.url), join(scratch, 'SuspenseContract.tla'));
+    cpSync(new URL('../../../public/contracts/SuspenseContract.tla', import.meta.url), join(scratch, 'SuspenseContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS SuspenseContract',
       "ReplayNext == UNCHANGED observation",

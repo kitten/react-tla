@@ -1,4 +1,4 @@
-const contract = 'ExternalStoreContract.tla';
+const contract = '../../../public/contracts/ExternalStoreContract.tla';
 const leaf = 'ExternalStore.tla';
 const publicMutant = (name, property, rule, alternate = false) => ({
   name, file: contract, property,

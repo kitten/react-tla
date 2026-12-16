@@ -134,8 +134,8 @@ export function replay(steps) {
       ['ExternalStores', 'ExternalStores.tla'],
       ['ExternalStoresContract', 'ExternalStoresContract.tla'],
       ['StoreWorkBoundary', 'StoreWorkBoundary.tla'],
-      ['ExternalStoreContract', '../../l0/external-store/ExternalStoreContract.tla'],
-      ['RenderCommitContract', '../render-commit/RenderCommitContract.tla'],
+      ['ExternalStoreContract', '../../../public/contracts/ExternalStoreContract.tla'],
+      ['RenderCommitContract', '../../../public/contracts/RenderCommitContract.tla'],
       ['ConcurrentUpdatesContract', '../concurrent-updates/ConcurrentUpdatesContract.tla'],
       ['TraceExternalStores', 'TraceExternalStores.tla'],
     ]) {

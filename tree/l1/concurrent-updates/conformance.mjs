@@ -10,7 +10,7 @@ const modules = Object.fromEntries([
   ['ConcurrentUpdatesContract', 'ConcurrentUpdatesContract.tla'],
   ['FiberLanesBoundary', 'FiberLanesBoundary.tla'],
   ['HookPendingBoundary', 'HookPendingBoundary.tla'],
-  ['UpdateQueueContract', '../../l0/update-queue/UpdateQueueContract.tla'],
+  ['UpdateQueueContract', '../../../public/contracts/UpdateQueueContract.tla'],
   ['LaneSelection', '../../l0/lanes/LaneSelection.tla'],
   ['RenderPhaseContract', '../../l0/render-phase/RenderPhaseContract.tla'],
 ].map(([name, file]) => [name, read(file)]));

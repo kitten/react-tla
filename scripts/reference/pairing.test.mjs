@@ -222,12 +222,12 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   // Module#Operator: UpdateQueueContract#Publish (and full path)
   const publish = lookup('UpdateQueueContract#Publish');
   expect(publish).toBeDefined();
-  expect(publish).toEqual(lookup('tree/l0/update-queue/UpdateQueueContract.tla#Publish'));
+  expect(publish).toEqual(lookup('public/contracts/UpdateQueueContract.tla#Publish'));
   const publishText = publish.join('\n');
-  expect(publishText).toContain('Operator  UpdateQueueContract#Publish  tree/l0/update-queue/UpdateQueueContract.tla:53');
-  expect(publishText).toContain('Contract  tree/l0/update-queue/UpdateQueueContract.tla  tree/l5/library-contracts/contract-catalogue.json');
+  expect(publishText).toContain('Operator  UpdateQueueContract#Publish  public/contracts/UpdateQueueContract.tla:53');
+  expect(publishText).toContain('Contract  public/contracts/UpdateQueueContract.tla  public/contract-catalogue.json');
   expect(publishText).toContain('Guide  llp/0331-contract-catalogue.guide.md:');
-  expect(publishText).toContain('Public allow-list  tree/l5/library-contracts/public-contracts.mjs');
+  expect(publishText).toContain('Public allow-list  public/public-contracts.mjs');
   expect(publishText).toContain('Export  react-tla/contracts/update-queue.tla');
   expect(publishText).toContain('Kind  safety · checked at bounds');
   expect(publishText).toContain('Source tag  DOCUMENTED');
@@ -258,7 +258,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 });
 
 test('explain rejects a key that matches more than one kind (checked property and listed relation)', async () => {
-  const baseCatalogue = JSON.parse(read('tree/l5/library-contracts/contract-catalogue.json'));
+  const baseCatalogue = JSON.parse(read('public/contract-catalogue.json'));
   const collidingCatalogue = {
     ...baseCatalogue,
     contracts: baseCatalogue.contracts.map(entry =>
@@ -271,8 +271,8 @@ test('explain rejects a key that matches more than one kind (checked property an
 
   expect(() => lookup('ExternalStoreContract#PublicRead'))
     .toThrow('Ambiguous proof key: ExternalStoreContract#PublicRead (matches property, operator)');
-  expect(() => lookup('tree/l0/external-store/ExternalStoreContract.tla#PublicRead'))
-    .toThrow('Ambiguous proof key: tree/l0/external-store/ExternalStoreContract.tla#PublicRead (matches property, operator)');
+  expect(() => lookup('public/contracts/ExternalStoreContract.tla#PublicRead'))
+    .toThrow('Ambiguous proof key: public/contracts/ExternalStoreContract.tla#PublicRead (matches property, operator)');
 
   // Non-colliding keys of single kinds still succeed.
   expect(lookup('ExternalStoreContract#Reads')).toBeDefined();

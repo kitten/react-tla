@@ -1,7 +1,7 @@
 export default [
   {
     name: 'reveal bypasses ShowContent readiness and identity guard',
-    file: 'SuspenseEnvironment.tla',
+    file: '../../../public/environments/SuspenseEnvironment.tla',
     module: 'SuspenseEnvironmentCheck.tla',
     find: '  /\\ Boundary!ShowContent(screen, Boundary!Content(id), ready, id)\n',
     replace: '',
@@ -9,7 +9,7 @@ export default [
   },
   {
     name: 'reveal allows switching mounted identity on wider Identities bound',
-    file: 'SuspenseEnvironment.tla',
+    file: '../../../public/environments/SuspenseEnvironment.tla',
     config: 'SuspenseEnvironmentCheck.alt.cfg',
     find: '  /\\ Boundary!ShowContent(screen, Boundary!Content(id), ready, id)',
     replace: '  /\\ ready',
@@ -17,7 +17,7 @@ export default [
   },
   {
     name: 'fallback drops mounted primary identity to 0',
-    file: 'SuspenseEnvironment.tla',
+    file: '../../../public/environments/SuspenseEnvironment.tla',
     module: 'SuspenseEnvironmentCheck.tla',
     find: 'FallbackOf(before) == [view |-> "fallback", identity |-> before.identity]',
     replace: 'FallbackOf(before) == [view |-> "fallback", identity |-> 0]',

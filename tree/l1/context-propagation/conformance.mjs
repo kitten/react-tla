@@ -114,7 +114,7 @@ export function replay(steps) {
   return withScratch('rtla-context-propagation-', scratch => {
     stageModelFiles(scratch, import.meta.url, ['ContextPropagation.tla', 'ContextPropagationContract.tla',
       'ContextPropagationBoundary.tla', '../../l0/context/ContextContract.tla',
-      '../concurrent-updates/ConcurrentUpdatesContract.tla', '../render-commit/RenderCommitContract.tla',
+      '../concurrent-updates/ConcurrentUpdatesContract.tla', '../../../public/contracts/RenderCommitContract.tla',
       'TraceContextPropagation.tla', 'TraceContextPropagation.trace.cfg']);
     writeFileSync(join(scratch, 'ContextPropagationObservation.tla'),
       '---- MODULE ContextPropagationObservation ----\nSteps == ' + tla(steps) + '\n====\n');

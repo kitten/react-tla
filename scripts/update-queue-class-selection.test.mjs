@@ -6,11 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { consumerVerdict } from './check-report.mjs';
 import { checkModule } from './checker.mjs';
 import { moduleIndex, moduleLibraries } from './specs.mjs';
-import { checkPublicBoundary } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { checkPublicBoundary } from '../public/public-contracts.mjs';
 import selMutants from '../tree/l0/update-queue/updateQueueClassSelection.mutants.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const tree = join(root, 'tree');
+const publicContractsDir = join(root, 'public/contracts');
+const publicEnvsDir = join(root, 'public/environments');
 const queueDir = join(tree, 'l0/update-queue');
 const lanesDir = join(tree, 'l0/lanes');
 const concurrentDir = join(tree, 'l1/concurrent-updates');
@@ -120,12 +122,12 @@ function runFixtureCheck(dir, name, steps, frames, opts) {
     'INVARIANT NeverAccepted',
     '',
   ].join('\n'));
-  return checkModule(tla, cfg, dir, 1, [queueDir]);
+  return checkModule(tla, cfg, dir, 1, [queueDir, publicContractsDir, publicEnvsDir]);
 }
 
 describe('UpdateQueueClassSelection (Q76 item 4.2)', () => {
   it('UpdateQueueClassSelection passes the public-contract boundary check', () => {
-    const result = checkPublicBoundary([join(queueDir, 'UpdateQueueClassSelection.tla')]);
+    const result = checkPublicBoundary([join(publicEnvsDir, 'UpdateQueueClassSelection.tla')]);
     expect(result).toEqual({
       modules: 1,
       assumptions: ['UpdateQueueContract'],
@@ -168,19 +170,19 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
 `);
       // 1. DisagreementHolds is an invariant across all states.
       writeFileSync(cfg, 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT DisagreementHolds\n');
-      const agrees = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir]);
+      const agrees = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir, publicContractsDir, publicEnvsDir]);
       expect(agrees.status).toBe(0);
       expect(agrees.output).toContain('No error has been found');
 
       // 2. LaneSelection reaches selected = {"sync", "d1"} (violates LaneSelectionAllowsSyncEntangle).
       writeFileSync(cfg, 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT LaneSelectionAllowsSyncEntangle\n');
-      const syncEnt = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir]);
+      const syncEnt = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir, publicContractsDir, publicEnvsDir]);
       expect(syncEnt.status).toBe(12);
       expect(syncEnt.output).toContain('Invariant LaneSelectionAllowsSyncEntangle is violated.');
 
       // 3. LaneSelection reaches selected = {"d1", "d2"} from pending = {"d1"} (violates LaneSelectionAllowsNonPendingEntangle).
       writeFileSync(cfg, 'CHECK_DEADLOCK FALSE\nINIT Init\nNEXT Next\nINVARIANT LaneSelectionAllowsNonPendingEntangle\n');
-      const nonPendingEnt = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir]);
+      const nonPendingEnt = checkModule(tla, cfg, dir, 1, [lanesDir, queueDir, publicContractsDir, publicEnvsDir]);
       expect(nonPendingEnt.status).toBe(12);
       expect(nonPendingEnt.output).toContain('Invariant LaneSelectionAllowsNonPendingEntangle is violated.');
     });
@@ -233,7 +235,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
 
   it('UpdateQueueClassSelectionCheck passes consumerVerdict with pristine, fault, and multi-state witness runs', () => {
     withTempDir((dir) => {
-      const selTla = join(queueDir, 'UpdateQueueClassSelection.tla');
+      const selTla = join(publicEnvsDir, 'UpdateQueueClassSelection.tla');
       const checkTla = join(queueDir, 'UpdateQueueClassSelectionCheck.tla');
       const checkAltCfg = join(queueDir, 'UpdateQueueClassSelectionCheck.alt.cfg');
       const libs = moduleLibraries(tree, index, checkTla);
@@ -258,7 +260,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
         join(fault1Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
         fault1Dir,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir],
       );
 
       const fault2Dir = mkdtempSync(join(dir, 'fault-pend-'));
@@ -270,7 +272,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
         join(fault2Dir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
         fault2Dir,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir],
       );
 
       const witnessDir = mkdtempSync(join(dir, 'witness-'));
@@ -295,7 +297,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
         join(witnessDir, 'UpdateQueueClassSelectionCheck.alt.cfg'),
         witnessDir,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir, publicEnvsDir],
       );
 
       const verdict = consumerVerdict({

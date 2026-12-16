@@ -7,7 +7,7 @@ import {observeTextSync} from '../../../kit/host-replay.mjs';
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
 const modules = {
   ViewTransitionCommit: read('ViewTransitionCommit.tla'),
-  RenderCommitContract: read('../../l1/render-commit/RenderCommitContract.tla'),
+  RenderCommitContract: read('../../../public/contracts/RenderCommitContract.tla'),
 };
 const literal = values => `<<${values.map(value => JSON.stringify(value)).join(', ')}>>`;
 

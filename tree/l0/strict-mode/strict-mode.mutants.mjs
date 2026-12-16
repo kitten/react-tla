@@ -2,7 +2,7 @@ const local = (name, property, find, replace) => ({
   name: 'strict-mode-' + name, property, file: 'StrictMode.tla', find, replace,
 });
 const explorer = (name, property, trace, config) => ({
-  name: 'strict-mode-public-' + name, property, file: 'StrictModeContract.tla', config,
+  name: 'strict-mode-public-' + name, property, file: '../../../public/contracts/StrictModeContract.tla', config,
   find: "Offer(e) == Allows(e) /\\ observation' = e",
   replace: "Offer(e) == Allows(e) /\\ observation' = [e EXCEPT !.trace = " + trace + "]",
 });

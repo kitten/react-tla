@@ -6,7 +6,7 @@ import { fixtures } from './drive.mjs';
 import { checkHostOfferReplay, mapHostTraceWindows, tlaHostTuple as tla } from '../../../kit/host-replay.mjs';
 
 export function checkOffers(events) {
-  return checkHostOfferReplay('rtla-strict-mode-', import.meta.url, ['StrictModeContract.tla'], () => {
+  return checkHostOfferReplay('rtla-strict-mode-', import.meta.url, ['../../../public/contracts/StrictModeContract.tla'], () => {
     const source = [
       '---- MODULE Replay ----', 'EXTENDS StrictModeContract',
       'ReplayNext ==',

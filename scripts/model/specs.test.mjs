@@ -156,7 +156,7 @@ test('loads the documented archive and semantic exports with the runtime depende
     './gate': './kit/reporting/allowed.mjs',
     './run': './kit/replay/run.mjs',
     './report': './kit/reporting/report.mjs',
-    './contracts/external-store.tla': './tree/l0/external-store/ExternalStoreContract.tla',
+    './contracts/external-store.tla': './public/contracts/ExternalStoreContract.tla',
     './tree/*': './tree/*',
     './package.json': './package.json',
   });
@@ -169,7 +169,7 @@ test('loads the documented archive and semantic exports with the runtime depende
   symlinkSync(twoG, join(pkg, 'node_modules/2g'));
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
-  for (const entry of ['bin', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
+  for (const entry of ['bin', 'public', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
   const aliases = new Map();
   for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {

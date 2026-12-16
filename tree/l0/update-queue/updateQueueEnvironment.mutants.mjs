@@ -1,7 +1,7 @@
 export default [
   {
     name: 'urgent request uses a non-Sync class',
-    file: 'UpdateQueueEnvironment.tla',
+    file: '../../../public/environments/UpdateQueueEnvironment.tla',
     module: 'UpdateQueueEnvironmentCheck.tla',
     find: 'Queue!Submit(request, Sync, calculations)',
     replace: 'Queue!Submit(request, "urgent-other", calculations)',
@@ -9,7 +9,7 @@ export default [
   },
   {
     name: 'deferred request collapses into Sync on two deferred classes',
-    file: 'UpdateQueueEnvironment.tla',
+    file: '../../../public/environments/UpdateQueueEnvironment.tla',
     config: 'UpdateQueueEnvironmentCheck.alt.cfg',
     find: 'Queue!Submit(request, requestClass, calculations)',
     replace: 'Queue!Submit(request, Sync, calculations)',

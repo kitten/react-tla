@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { loadLLPs } from './reference/llps.mjs';
 import { filesUnder, read } from './specs.mjs';
-import { contracts, library, tree } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { contracts, publicRoot, tree } from '../public/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-const cataloguePath = join(library, 'contract-catalogue.json');
+const cataloguePath = join(publicRoot, 'contract-catalogue.json');
 const guidePath = join(repoRoot, 'llp/0331-contract-catalogue.guide.md');
 const reactPin = read(join(repoRoot, 'react.sha')).trim();
 
@@ -296,7 +296,7 @@ describe('item 3.1 contract catalogue and LLP 0331 prose guide', () => {
   const llpDocs = loadLLPs(repoRoot);
   const catalogue = JSON.parse(read(cataloguePath));
   const proseMarkdown = read(guidePath);
-  const contractFiles = filesUnder(tree)
+  const contractFiles = [...filesUnder(join(publicRoot, 'contracts')), ...filesUnder(tree)]
     .filter((file) => file.endsWith('Contract.tla'))
     .map((file) => relative(repoRoot, file))
     .sort();
@@ -428,7 +428,7 @@ describe('item 3.1 contract catalogue and LLP 0331 prose guide', () => {
       readModule,
     });
     expect(badOpErrors).toContain(
-      'SuspenseContract: listed callable relation NonExistentOp is not defined in tree/l0/suspense/SuspenseContract.tla',
+      'SuspenseContract: listed callable relation NonExistentOp is not defined in public/contracts/SuspenseContract.tla',
     );
 
     const badPremiseCatalogue = {
@@ -451,8 +451,8 @@ describe('item 3.1 contract catalogue and LLP 0331 prose guide', () => {
     expect(badPremiseErrors).toContain('UpdateQueueContract: unresolved premise anchor 0010#does-not-exist');
 
     const driftedProse = proseMarkdown.replace(
-      '| `UpdateQueueContract` | `tree/l0/update-queue` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | stateful transition |',
-      '| `UpdateQueueContract` | `tree/l0/update-queue` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | observation offer |',
+      '| `UpdateQueueContract` | `public/contracts` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | stateful transition |',
+      '| `UpdateQueueContract` | `public/contracts` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | observation offer |',
     );
     expect(driftedProse).not.toBe(proseMarkdown);
     const driftErrors = validateContractCatalogue({

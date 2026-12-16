@@ -13,7 +13,7 @@ const tla = value => Array.isArray(value) ? `<<${value.map(tla).join(', ')}>>`
 
 export function checkObservations(events) {
   return withScratch('rtla-transitions-', scratch => {
-    cpSync(new URL('TransitionsContract.tla', import.meta.url), join(scratch, 'TransitionsContract.tla'));
+    cpSync(new URL('../../../public/contracts/TransitionsContract.tla', import.meta.url), join(scratch, 'TransitionsContract.tla'));
     const predicates = events.map(([kind, args]) => `  /\\ Allows(Event(${tla(kind)}, ${tla(args)}))`);
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----', 'EXTENDS TransitionsContract',

@@ -20,7 +20,7 @@ function tla(value) {
 
 export function checkObservations(observations) {
   return withScratch('rtla-store-', scratch => {
-    cpSync(new URL('ExternalStoreContract.tla', import.meta.url), join(scratch, 'ExternalStoreContract.tla'));
+    cpSync(new URL('../../../public/contracts/ExternalStoreContract.tla', import.meta.url), join(scratch, 'ExternalStoreContract.tla'));
     writeFileSync(join(scratch, 'Replay.tla'), [
       '---- MODULE Replay ----',
       'EXTENDS ExternalStoreContract',

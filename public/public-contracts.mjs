@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { filesUnder, moduleImports, moduleIndex, read } from '../../../scripts/specs.mjs';
+import { filesUnder, moduleImports, moduleIndex, read } from '../scripts/specs.mjs';
 
-export const library = fileURLToPath(new URL('.', import.meta.url));
-export const tree = fileURLToPath(new URL('../../', import.meta.url));
+export const publicRoot = fileURLToPath(new URL('.', import.meta.url));
+export const library = fileURLToPath(new URL('../tree/l5/library-contracts/', import.meta.url));
+export const tree = fileURLToPath(new URL('../tree/', import.meta.url));
 export const contracts = Object.freeze({
-  ExternalStoreContract: Object.freeze(['l0/external-store', Object.freeze(['Request', 'Reads'])]),
-  SuspenseContract: Object.freeze(['l0/suspense', Object.freeze(['Content', 'ShowContent'])]),
-  TransitionsContract: Object.freeze(['l0/transitions', Object.freeze(['Pending'])]),
-  SuspenseTransitionsContract: Object.freeze(['l1/suspense-transitions', Object.freeze(['Allows', 'Frame'])]),
-  UpdateQueueContract: Object.freeze(['l0/update-queue', Object.freeze(['Init', 'Submit', 'Publish', 'Calculate', 'AcknowledgeNoops', 'Behavior'])]),
-  StrictModeContract: Object.freeze(['l0/strict-mode', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer'])]),
-  RenderCommitContract: Object.freeze(['l1/render-commit', Object.freeze(['Init', 'Event', 'Begin', 'Mutation', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
-  ReconcilerContract: Object.freeze(['l2/reconciler', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
+  ExternalStoreContract: Object.freeze(['../public/contracts', Object.freeze(['Request', 'Reads'])]),
+  SuspenseContract: Object.freeze(['../public/contracts', Object.freeze(['Content', 'ShowContent'])]),
+  TransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Pending'])]),
+  SuspenseTransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Allows', 'Frame'])]),
+  UpdateQueueContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Submit', 'Publish', 'Calculate', 'AcknowledgeNoops', 'Behavior'])]),
+  StrictModeContract: Object.freeze(['../public/contracts', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer'])]),
+  RenderCommitContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Event', 'Begin', 'Mutation', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
+  ReconcilerContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
 });
 const standard = new Set(['Naturals', 'Integers', 'Sequences', 'FiniteSets']);
 
@@ -41,12 +42,14 @@ export function checkPublicBoundary(target = library) {
       const directory = relative(tree, dirname(file));
       if (directory === '' || (directory !== '..' && !directory.startsWith('..' + sep) && !isAbsolute(directory))) {
         assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
+      } else if (dirname(file).startsWith(resolve(publicRoot) + sep) || dirname(file) === resolve(publicRoot)) {
+        assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
       }
       source = read(file);
     } else {
       const directory = contracts[name][0];
       assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
-      source = read(join(tree, directory, name + '.tla'));
+      source = read(resolve(tree, directory, name + '.tla'));
     }
     for (const dependency of moduleImports(source)) check(dependency);
     if (!local.has(name)) return;

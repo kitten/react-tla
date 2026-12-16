@@ -66,9 +66,9 @@ stuttering, so eventual settlement requires a progress premise.
 Check choice availability and liveness separately when comparing a rewrite.
 
 TLA tree/l2/reconciler/Reconciler.tla#RefinesPublic
-TLA tree/l2/reconciler/ReconcilerContract.tla#ExplorerOffers
-TLA tree/l2/reconciler/ReconcilerContract.tla#PublicCoherence
-TLA tree/l2/reconciler/ReconcilerContract.tla#PublicProjection
+TLA public/contracts/ReconcilerContract.tla#ExplorerOffers
+TLA public/contracts/ReconcilerContract.tla#PublicCoherence
+TLA public/contracts/ReconcilerContract.tla#PublicProjection
 TLA tree/l2/reconciler/ReconcilerCaller.tla#CallerEnabled
 TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsDuplicateRequestKeys
 TLA tree/l2/reconciler/ReconcilerCaller.tla#RejectsMissingReads

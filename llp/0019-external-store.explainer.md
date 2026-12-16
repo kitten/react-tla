@@ -20,7 +20,7 @@ A successful render reads the supplied getter and returns that result.
 Model tokens identify Object.is classes, not serialized object contents.
 
 TLA tree/l0/external-store/ExternalStore.tla#SnapshotRead
-TLA tree/l0/external-store/ExternalStoreContract.tla#PublicRead
+TLA public/contracts/ExternalStoreContract.tla#PublicRead
 
 <a id="b2"></a>
 ### B2: Subscribe after publication and clean up on replacement or removal
@@ -31,7 +31,7 @@ the reader cleans up its last subscription. Changing only the getter does
 not replace the listener.
 
 TLA tree/l0/external-store/ExternalStore.tla#SubscriptionLifecycle
-TLA tree/l0/external-store/ExternalStoreContract.tla#PublicListen
+TLA public/contracts/ExternalStoreContract.tla#PublicListen
 
 <a id="b3"></a>
 ### B3: Request synchronous-priority work when a listener detects change
@@ -41,7 +41,7 @@ differs or throws, request synchronous-priority work. An equal result
 does not request work. A request does not promise immediate publication.
 
 TLA tree/l0/external-store/ExternalStore.tla#NotificationRequests
-TLA tree/l0/external-store/ExternalStoreContract.tla#PublicNotify
+TLA public/contracts/ExternalStoreContract.tla#PublicNotify
 
 <a id="b4"></a>
 ### B4: Catch writes missed before the listener is ready
@@ -51,7 +51,7 @@ and check again using B3's comparison. This catches a write even if the
 listener was not installed yet or was using older comparison inputs.
 
 TLA tree/l0/external-store/ExternalStore.tla#RefreshRequests
-TLA tree/l0/external-store/ExternalStoreContract.tla#PublicRefresh
+TLA public/contracts/ExternalStoreContract.tla#PublicRefresh
 
 <a id="b5"></a>
 ### B5: Reject stale reads offered for review
@@ -66,7 +66,7 @@ register new checks.
 TLA tree/l0/external-store/ExternalStore.tla#RegistrationMatches
 TLA tree/l0/external-store/ExternalStore.tla#ReviewRejectsStale
 TLA tree/l0/external-store/ExternalStore.tla#RejectedCandidateNotPublished
-TLA tree/l0/external-store/ExternalStoreContract.tla#PublicReview
+TLA public/contracts/ExternalStoreContract.tla#PublicReview
 
 ## Sources
 

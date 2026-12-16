@@ -22,7 +22,7 @@ A setter inside the active call is marked as a Transition. The original
 wrap does not mark setters in an async continuation. A new wrap does.
 The model uses nested entry and exit to represent the active call.
 TLA tree/l0/transitions/Transitions.tla#ScopedMarking.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicScope.
+TLA public/contracts/TransitionsContract.tla#PublicScope.
 
 ### B2: overlapping async Actions can share completion
 
@@ -34,7 +34,7 @@ The pin creates a shared completion thenable and lane, and decrements
 one outstanding count on each fulfillment or rejection.
 TLA tree/l0/transitions/Transitions.tla#GroupAccounting.
 TLA tree/l0/transitions/Transitions.tla#NoPrematureClear.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicPending.
+TLA public/contracts/TransitionsContract.tla#PublicPending.
 
 ### B3: optimistic changes fold over the current base
 
@@ -45,7 +45,7 @@ A publication after completion that includes no optimistic changes
 shows the base. The relation uses a caller-supplied fold over the
 displayed changes, not a specification of when publication occurs.
 TLA tree/l0/transitions/Transitions.tla#OptimisticRebase.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicOptimistic.
+TLA public/contracts/TransitionsContract.tla#PublicOptimistic.
 
 ### B4: urgent changes can publish with a stale deferred value
 
@@ -58,7 +58,7 @@ value. An update already in a Transition can publish the new input
 directly. The model does not cover hidden mounts or initial-value
 changes before leaving the initial phase.
 TLA tree/l0/transitions/Transitions.tla#DeferredPublication.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicDeferred.
+TLA public/contracts/TransitionsContract.tla#PublicDeferred.
 
 ### B5: Action state runs in order and publishes separately
 
@@ -70,8 +70,8 @@ batch dispatched in one Transition, a pending publication retains
 the prior value and a completed publication shows the final result.
 TLA tree/l0/transitions/Transitions.tla#SerialActions.
 TLA tree/l0/transitions/Transitions.tla#ActionPublication.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicActionOrder.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicActionView.
+TLA public/contracts/TransitionsContract.tla#PublicActionOrder.
+TLA public/contracts/TransitionsContract.tla#PublicActionView.
 
 ### B6: failed Action state stops the batch
 
@@ -79,7 +79,7 @@ If the running Action rejects, do not invoke later requests in that
 batch or publish a successful result for it. The replay observes the
 error in a boundary without specifying boundary recovery.
 TLA tree/l0/transitions/Transitions.tla#FailureStopsActions.
-TLA tree/l0/transitions/TransitionsContract.tla#PublicActionFailure.
+TLA public/contracts/TransitionsContract.tla#PublicActionFailure.
 
 ## Sources
 

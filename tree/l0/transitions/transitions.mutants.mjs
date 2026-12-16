@@ -9,7 +9,7 @@ const rules = {
   ActionFailure: 'FailureEvent',
 };
 const publicWithout = (name, rule) => ({
-  name: `transitions-public-${name}`, property: `Public${rule}`, file: 'TransitionsContract.tla',
+  name: `transitions-public-${name}`, property: `Public${rule}`, file: '../../../public/contracts/TransitionsContract.tla',
   find: offer,
   replace: `Offer(e) == ${Object.entries(rules).filter(([key]) => key !== rule)
     .map(([, predicate]) => `/\\ ${predicate}(e)`).join(' ')} /\\ observation' = e`,
@@ -37,7 +37,7 @@ export default [
   publicWithout('continue-after-rejection', 'ActionFailure'),
   {
     name: 'transitions-public-truncate-third-participant', property: 'PublicPending',
-    file: 'TransitionsContract.tla', config: 'TransitionsContract.alt.cfg', find: offer,
+    file: '../../../public/contracts/TransitionsContract.tla', config: 'TransitionsContract.alt.cfg', find: offer,
     replace: `Offer(e) == Allows(e) /\\ observation' =
       IF e.kind = "pending" THEN [e EXCEPT !.args[3] = @ \\cap {1, 2, 4}] ELSE e`,
   },

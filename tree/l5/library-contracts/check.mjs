@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { replayJsonSync, withScratch } from '../../../kit/host-replay.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { moduleIndex, moduleLibraries } from '../../../scripts/specs.mjs';
-import { checkPublicBoundary, library, tree } from './public-contracts.mjs';
+import { checkPublicBoundary, library, tree } from '../../../public/public-contracts.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const builtReactStampMessage = 'Run pnpm build react for the current pin';

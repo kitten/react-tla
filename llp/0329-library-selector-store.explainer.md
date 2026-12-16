@@ -151,7 +151,7 @@ of drain checkpoints come from the fixture.
 ### Check a caller outside the workspace
 
 You can check your own observations against four contracts from the
-[public allow-list](../tree/l5/library-contracts/public-contracts.mjs).
+[public allow-list](../public/public-contracts.mjs).
 Run this block from the installed source root. It copies the modules to a
 fresh directory and writes a caller and its own configuration there.
 `Replay` is a scratch model. It needs neither a React build nor a trace.
@@ -180,10 +180,10 @@ The invariants project them onto the public relations.
 (
 set -eu
 work=$(mktemp -d)
-cp tree/l0/external-store/ExternalStoreContract.tla \
-   tree/l0/suspense/SuspenseContract.tla \
-   tree/l0/transitions/TransitionsContract.tla \
-   tree/l1/suspense-transitions/SuspenseTransitionsContract.tla "$work/"
+cp public/contracts/ExternalStoreContract.tla \
+   public/contracts/SuspenseContract.tla \
+   public/contracts/TransitionsContract.tla \
+   public/contracts/SuspenseTransitionsContract.tla "$work/"
 
 cat > "$work/Replay.tla" <<'TLA'
 ---- MODULE Replay ----
@@ -342,7 +342,7 @@ same pinned write and publication and is rejected by ReplaySelectors.
 ## Public contract inventory
 
 Use the [contract catalogue](0331-contract-catalogue.guide.md), the
-[public allow-list](../tree/l5/library-contracts/public-contracts.mjs), and the
+[public allow-list](../public/public-contracts.mjs), and the
 [API](../tree/l5/api-coverage/react-api-coverage.md),
 [renderer](../tree/l5/api-coverage/renderer-api-coverage.md) and
 [package](../tree/l5/api-coverage/react-package-coverage.md) maps to
@@ -378,7 +378,7 @@ drain and publication actions. The zero-budget callers test availability
 of their library operations without introducing a liveness premise.
 
 The model boundary is checked transitively. Only the eight public library
-interfaces admitted by [public-contracts.mjs](../tree/l5/library-contracts/public-contracts.mjs)
+interfaces admitted by [public-contracts.mjs](../public/public-contracts.mjs)
 (`ExternalStoreContract`, `SuspenseContract`, `TransitionsContract`,
 `SuspenseTransitionsContract`, `UpdateQueueContract`, `StrictModeContract`,
 `RenderCommitContract` and `ReconcilerContract`), standard TLA+ modules and

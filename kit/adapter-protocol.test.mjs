@@ -316,7 +316,7 @@ describe('Q84 react-tla CLI binary', () => {
   });
 
   test('prints a single-line error with no stack trace when react-tla explain hits an ambiguous key', async () => {
-    const cataloguePath = fileURLToPath(new URL('../tree/l5/library-contracts/contract-catalogue.json', import.meta.url));
+    const cataloguePath = fileURLToPath(new URL('../public/contract-catalogue.json', import.meta.url));
     const baseCatalogue = JSON.parse(readFileSync(cataloguePath, 'utf8'));
     const collidingCatalogue = {
       ...baseCatalogue,

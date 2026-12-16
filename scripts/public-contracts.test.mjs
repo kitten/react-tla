@@ -1,17 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, relative } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
 import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../tree/l5/library-contracts/check.mjs';
-import { checkPublicBoundary, contracts, library, tree } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { checkPublicBoundary, contracts, library, publicRoot, tree } from '../public/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(read(join(repoRoot, 'package.json')));
-const cataloguePath = join(library, 'contract-catalogue.json');
+const cataloguePath = join(publicRoot, 'contract-catalogue.json');
 const catalogue = JSON.parse(read(cataloguePath));
 const tempDirs = [];
 
@@ -38,27 +38,28 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     const exportedByPath = new Map();
     for (const [subpath, target] of exportEntries) {
       expect(subpath).toMatch(/^\.\/contracts\/[a-z-]+\.tla$/);
-      expect(target.startsWith('./tree/')).toBe(true);
+      expect(target.startsWith('./public/contracts/')).toBe(true);
       const rel = target.slice('./'.length);
       expect(read(join(repoRoot, rel)).length).toBeGreaterThan(0);
       exportedByPath.set(rel, subpath);
     }
 
     const allowListPaths = new Map(
-      Object.entries(contracts).map(([name, [dir]]) => [`tree/${dir}/${name}.tla`, name]),
+      Object.entries(contracts).map(([name, [dir]]) => [relative(repoRoot, resolve(tree, dir, `${name}.tla`)), name]),
     );
     expect([...exportedByPath.keys()].sort()).toEqual([...allowListPaths.keys()].sort());
 
     const consumer = makeTempDir('rtla-q75-exports-');
     const pkg = join(consumer, 'node_modules/react-tla');
     cpSync(join(repoRoot, 'package.json'), join(pkg, 'package.json'));
+    cpSync(join(repoRoot, 'public'), join(pkg, 'public'), { recursive: true });
     cpSync(join(repoRoot, 'tree'), join(pkg, 'tree'), { recursive: true });
     const checks = [
       ...exportEntries.map(([subpath]) =>
         `import.meta.resolve(${JSON.stringify('react-tla/' + subpath.slice('./'.length))});`),
       `import { readFileSync } from 'node:fs';`,
       `import { fileURLToPath } from 'node:url';`,
-      `const cat = JSON.parse(readFileSync(fileURLToPath(import.meta.resolve('react-tla/tree/l5/library-contracts/contract-catalogue.json')), 'utf8'));`,
+      `const cat = JSON.parse(readFileSync(fileURLToPath(new URL('public/contract-catalogue.json', import.meta.resolve('react-tla/package.json'))), 'utf8'));`,
       `if (cat.contracts.filter(c => c.publicLibraryInterface).length !== ${Object.keys(contracts).length}) throw new Error('catalogue mismatch');`,
     ].join('\n');
     const resolved = spawnSync(process.execPath, ['--input-type=module'], {
@@ -70,7 +71,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
   test('every admitted relation is defined in its contract module', () => {
     for (const [name, [dir, relations]] of Object.entries(contracts)) {
       expect(relations.length).toBeGreaterThan(0);
-      const source = read(join(tree, dir, `${name}.tla`))
+      const source = read(resolve(tree, dir, `${name}.tla`))
         .replace(/\(\*[\s\S]*?\*\)/g, ' ')
         .replace(/\\\*[^\n]*/g, ' ');
       for (const relation of relations) {
@@ -80,11 +81,11 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     }
   });
 
-  test('machine-readable contract catalogue is separate from the allow-list and matches tree/', () => {
-    expect(catalogue.publicAllowList).toBe('tree/l5/library-contracts/public-contracts.mjs');
-    expect(cataloguePath).not.toBe(join(library, 'public-contracts.mjs'));
+  test('machine-readable contract catalogue is separate from the allow-list and matches public/contracts/ and tree/', () => {
+    expect(catalogue.publicAllowList).toBe('public/public-contracts.mjs');
+    expect(cataloguePath).not.toBe(join(publicRoot, 'public-contracts.mjs'));
 
-    const actualFiles = filesUnder(tree)
+    const actualFiles = [...filesUnder(join(publicRoot, 'contracts')), ...filesUnder(tree)]
       .filter(file => file.endsWith('Contract.tla'))
       .map(file => relative(repoRoot, file))
       .sort();
@@ -114,7 +115,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     for (const entry of catalogue.contracts) {
       const file = join(repoRoot, entry.path);
       expect(entry.module).toBe(basename(file, '.tla'));
-      expect(entry.level).toBe(entry.path.split('/')[1]);
+      expect(entry.level).toBe(entry.path.startsWith('public/') ? 'public' : entry.path.split('/')[1]);
       expect(entry.llps.length).toBeGreaterThan(0);
       for (const id of entry.llps) expect(llpIds.has(id), `LLP ${id} for ${entry.module}`).toBe(true);
       expect(entry.imports).toEqual(moduleImports(read(file)));

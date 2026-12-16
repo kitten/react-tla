@@ -6,11 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { consumerVerdict } from './check-report.mjs';
 import { checkModule } from './checker.mjs';
 import { moduleIndex, moduleLibraries } from './specs.mjs';
-import { checkPublicBoundary } from '../tree/l5/library-contracts/public-contracts.mjs';
+import { checkPublicBoundary } from '../public/public-contracts.mjs';
 import envMutants from '../tree/l0/update-queue/updateQueueEnvironment.mutants.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const tree = join(root, 'tree');
+const publicContractsDir = join(root, 'public/contracts');
+const publicEnvsDir = join(root, 'public/environments');
 const queueDir = join(tree, 'l0/update-queue');
 const index = moduleIndex(tree);
 
@@ -104,7 +106,7 @@ SyncFirstStaysFirst ==
 
 describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
   it('UpdateQueueEnvironment passes the public-contract boundary check', () => {
-    const result = checkPublicBoundary([join(queueDir, 'UpdateQueueEnvironment.tla')]);
+    const result = checkPublicBoundary([join(publicEnvsDir, 'UpdateQueueEnvironment.tla')]);
     expect(result).toEqual({
       modules: 1,
       assumptions: ['UpdateQueueContract'],
@@ -113,7 +115,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
 
   it('UpdateQueueEnvironmentCheck passes consumerVerdict with pristine, fault, and multi-state witness runs', () => {
     withTempDir((dir) => {
-      const envTla = join(queueDir, 'UpdateQueueEnvironment.tla');
+      const envTla = join(publicEnvsDir, 'UpdateQueueEnvironment.tla');
       const checkTla = join(queueDir, 'UpdateQueueEnvironmentCheck.tla');
       const checkCfg = join(queueDir, 'UpdateQueueEnvironmentCheck.cfg');
       const libs = moduleLibraries(tree, index, checkTla);
@@ -139,7 +141,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         join(urgentDir, 'UpdateQueueEnvironmentCheck.cfg'),
         urgentDir,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir, publicEnvsDir],
       );
 
       const orderDir = mkdtempSync(join(dir, 'order-'));
@@ -150,7 +152,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'),
         orderDir,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir, publicEnvsDir],
       );
 
       const witnessStage = mkdtempSync(join(dir, 'witness-'));
@@ -175,7 +177,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         join(witnessStage, 'UpdateQueueEnvironmentCheck.cfg'),
         witnessStage,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir, publicEnvsDir],
       );
 
       const verdict = consumerVerdict({
@@ -211,7 +213,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         'INVARIANT SyncFirstStaysFirst',
         '',
       ].join('\n'));
-      const syncRun = checkModule(syncTla, syncCfg, dir, 1, [queueDir]);
+      const syncRun = checkModule(syncTla, syncCfg, dir, 1, [queueDir, publicContractsDir, publicEnvsDir]);
       expect(syncRun.status).toBe(0);
       expect(syncRun.output).toContain('No error has been found');
 
@@ -227,7 +229,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         'INVARIANT SyncFirstStaysFirst',
         '',
       ].join('\n'));
-      const envRun = checkModule(envTla, envCfg, dir, 1, [queueDir]);
+      const envRun = checkModule(envTla, envCfg, dir, 1, [queueDir, publicContractsDir, publicEnvsDir]);
       expect(envRun.status).toBe(12);
       expect(envRun.output).toContain('Invariant SyncFirstStaysFirst is violated.');
 
@@ -246,7 +248,7 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         join(orderDir, 'UpdateQueueEnvironmentCheck.cfg'),
         orderDir,
         1,
-        [queueDir],
+        [queueDir, publicContractsDir, publicEnvsDir],
       );
 
       const verdict = consumerVerdict({
