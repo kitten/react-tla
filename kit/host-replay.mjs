@@ -475,3 +475,252 @@ export function replayLibraryTrace({
     };
   });
 }
+
+const requireHostHelper = createRequire(import.meta.url);
+let checkReportModule;
+const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../scripts/check-report.mjs'));
+
+function validateObservationRows(rows, label) {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { ok: false, reason: `${label} must be a non-empty array of observation rows`, drainedCount: 0, lastKind: null };
+  }
+  let drainedCount = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (typeof row !== 'object' || row === null || Array.isArray(row) ||
+        !Object.prototype.propertyIsEnumerable.call(row, 'kind') ||
+        typeof row.kind !== 'string' || row.kind.length === 0) {
+      return { ok: false, reason: `Invalid observation row in ${label} at index ${i}`, drainedCount, lastKind: null };
+    }
+    if (row.kind === 'drained') drainedCount += 1;
+  }
+  return { ok: true, drainedCount, lastKind: rows[rows.length - 1].kind };
+}
+
+function resolveFaultSpec(spec, goodWord, tamperedWord, defaultConfig, label) {
+  if (typeof spec === 'function') {
+    return { source: spec(goodWord, tamperedWord), config: defaultConfig, modules: {} };
+  }
+  if (typeof spec === 'string') {
+    return { source: spec, config: defaultConfig, modules: {} };
+  }
+  if (spec && typeof spec === 'object' && Object.hasOwn(spec, 'source')) {
+    const source = typeof spec.source === 'function' ? spec.source(goodWord, tamperedWord) : spec.source;
+    if (typeof source !== 'string' || !source.trim()) {
+      throw new TypeError(`${label} source must be a non-empty string`);
+    }
+    const config = Object.hasOwn(spec, 'config') ? spec.config : defaultConfig;
+    const extraModules = Object.hasOwn(spec, 'modules') ? spec.modules : {};
+    return { source, config, modules: extraModules };
+  }
+  throw new TypeError(`${label} must be a source string, render function, or { source, config?, modules? } object`);
+}
+
+export function replayWordTrace({
+  model,
+  renderModule,
+  safetyConfig,
+  acceptConfig,
+  properties,
+  faults,
+  rows,
+  tamperedRows,
+  checkModule,
+  modules = {},
+  libraries = [],
+  reactVersion,
+  reactTlaRevision: suppliedRevision,
+  acceptProperty = 'NeverAccepted',
+  minStates,
+  prefix = 'react-tla-word-replay-',
+  workers = 1,
+} = {}) {
+  if (typeof model !== 'string' || !tlaIdentifier.test(model)) {
+    throw new TypeError('model must be a valid TLA+ module name');
+  }
+  if (typeof renderModule !== 'function') {
+    throw new TypeError('renderModule must be a function');
+  }
+  if (typeof safetyConfig !== 'string' || !safetyConfig.trim()) {
+    throw new TypeError('safetyConfig must be a non-empty config string');
+  }
+  if (typeof acceptConfig !== 'string' || !acceptConfig.trim()) {
+    throw new TypeError('acceptConfig must be a non-empty config string');
+  }
+  if (!Array.isArray(properties) || properties.length === 0) {
+    throw new TypeError('properties must be a non-empty array');
+  }
+  if (!Array.isArray(faults) && (typeof faults !== 'object' || faults === null)) {
+    throw new TypeError('faults must be an array or object map of fault specifications');
+  }
+  if (typeof checkModule !== 'function') {
+    throw new TypeError('checkModule must be a function');
+  }
+  if (typeof acceptProperty !== 'string' || !tlaIdentifier.test(acceptProperty)) {
+    throw new TypeError('acceptProperty must be a valid TLA+ identifier');
+  }
+  if (typeof modules !== 'object' || modules === null || Array.isArray(modules)) {
+    throw new TypeError('modules must be a plain object mapping filenames to file contents');
+  }
+  if (!Array.isArray(libraries) && typeof libraries !== 'function') {
+    throw new TypeError('libraries must be an array or resolver function');
+  }
+  if (minStates !== undefined && (!Number.isSafeInteger(minStates) || minStates < 1)) {
+    throw new TypeError('minStates must be a positive integer');
+  }
+  if (!Number.isSafeInteger(workers) || workers < 1) {
+    throw new TypeError('workers must be a positive integer');
+  }
+
+  const loadedReactVersion = typeof reactVersion === 'string' && reactVersion.length > 0 && reactVersion === reactVersion.trim()
+    ? reactVersion
+    : null;
+  const versionMatch = loadedReactVersion !== null && loadedReactVersion === releaseReactVersion;
+  const { revision: detectedRevision, dirty } = inspectRevision();
+  const explicitRevision = typeof suppliedRevision === 'string' && sha40.test(suppliedRevision)
+    ? suppliedRevision
+    : null;
+  const revision = suppliedRevision !== undefined ? explicitRevision : detectedRevision;
+
+  const fail = (reason, extra = {}) => ({
+    accepted: false,
+    reason,
+    rows: Array.isArray(rows) ? rows.length : 0,
+    lastKind: null,
+    drainedCount: 0,
+    reactVersion: loadedReactVersion,
+    loadedReactVersion,
+    expectedReactVersion: releaseReactVersion,
+    versionMatch,
+    reactTlaRevision: revision,
+    states: null,
+    verdict: null,
+    claim: null,
+    rejectedTampered: false,
+    runs: null,
+    ...extra,
+  });
+
+  if (dirty) return fail('react-tla checkout has uncommitted changes', { reactTlaRevision: null });
+  if (suppliedRevision !== undefined) {
+    if (explicitRevision === null) return fail('reactTlaRevision must be a 40-character lowercase hex revision');
+    if (detectedRevision !== null && explicitRevision !== detectedRevision) {
+      return fail(`react-tla revision mismatch: ${explicitRevision} !== ${detectedRevision}`);
+    }
+  } else if (revision === null) {
+    return fail('Missing react-tla revision');
+  }
+
+  if (loadedReactVersion === null) return fail('Missing loaded React version');
+  if (!versionMatch) {
+    return fail(`Unexpected React version ${loadedReactVersion} (expected ${releaseReactVersion})`);
+  }
+
+  const goodCheck = validateObservationRows(rows, 'Replay trace');
+  if (!goodCheck.ok) {
+    return fail(
+      Array.isArray(rows) && rows.length === 0
+        ? 'Replay trace must be a non-empty array ending with a "drained" row'
+        : goodCheck.reason,
+      { lastKind: goodCheck.lastKind, drainedCount: goodCheck.drainedCount },
+    );
+  }
+  const { lastKind, drainedCount } = goodCheck;
+  if (lastKind !== 'drained') {
+    return fail(`Replay trace must end with a "drained" row (got "${lastKind}")`, { lastKind, drainedCount });
+  }
+
+  const tamperedCheck = validateObservationRows(tamperedRows, 'Tampered trace');
+  if (!tamperedCheck.ok) {
+    return fail(tamperedCheck.reason, { lastKind, drainedCount });
+  }
+
+  const { consumerVerdict, modelVerdict, stageProfile } = loadCheckReport();
+  const goodWord = tlaTraceValue(rows);
+  const tamperedWord = tlaTraceValue(tamperedRows);
+  const requiredStates = Math.max(rows.length + 1, minStates ?? 2);
+
+  return withScratch(prefix, scratch => {
+    const runStage = (subdir, source, cfgText, extraModules = {}) => {
+      const home = join(scratch, subdir);
+      stageProfile(home, model, source, cfgText, { ...modules, ...extraModules });
+      const tlaFile = join(home, `${model}.tla`);
+      const cfgFile = join(home, `${model}.cfg`);
+      const resolvedLibraries = typeof libraries === 'function' ? libraries(tlaFile) : libraries;
+      return checkModule(tlaFile, cfgFile, home, workers, resolvedLibraries);
+    };
+
+    const pristineSource = renderModule(goodWord);
+    const tamperedSource = renderModule(tamperedWord);
+    const pristine = runStage('pristine', pristineSource, safetyConfig);
+
+    let faultRuns;
+    if (Array.isArray(faults)) {
+      faultRuns = faults.map((spec, index) => {
+        const resolved = resolveFaultSpec(spec, goodWord, tamperedWord, safetyConfig, `faults[${index}]`);
+        return runStage(`fault-${index}`, resolved.source, resolved.config, resolved.modules);
+      });
+    } else {
+      faultRuns = {};
+      let index = 0;
+      for (const [key, spec] of Object.entries(faults)) {
+        const resolved = resolveFaultSpec(spec, goodWord, tamperedWord, safetyConfig, `faults.${key}`);
+        faultRuns[key] = runStage(`fault-${index}`, resolved.source, resolved.config, resolved.modules);
+        index += 1;
+      }
+    }
+
+    const accepted = runStage('accept', pristineSource, acceptConfig);
+    const rejected = runStage('tampered', tamperedSource, acceptConfig);
+    const rejectedOutput = typeof rejected?.output === 'string' ? rejected.output : '';
+    const rejectedTampered = Boolean(
+      rejected && typeof rejected === 'object' && !rejected.error && !rejected.signal &&
+      modelVerdict(rejected).pass &&
+      !/^\s*Error:/m.test(rejectedOutput) &&
+      /^Finished in /m.test(rejectedOutput) &&
+      finalReplayCounts(rejectedOutput),
+    );
+
+    const verdict = consumerVerdict({
+      pristine,
+      properties,
+      faults: faultRuns,
+      witnesses: [{ name: acceptProperty, run: accepted }],
+      minStates: requiredStates,
+      pristineConfig: safetyConfig,
+    });
+
+    const runs = { pristine, faults: faultRuns, accepted, rejected };
+    const base = {
+      lastKind,
+      drainedCount,
+      states: verdict.states,
+      verdict,
+      claim: verdict.claim,
+      rejectedTampered,
+      runs,
+    };
+
+    if (!verdict.pass) return fail(verdict.expected, base);
+    if (!rejectedTampered) {
+      return fail(`Tampered trace was not rejected (${acceptProperty} did not hold)`, base);
+    }
+
+    return {
+      accepted: true,
+      rows: rows.length,
+      lastKind,
+      drainedCount,
+      reactVersion: loadedReactVersion,
+      loadedReactVersion,
+      expectedReactVersion: releaseReactVersion,
+      versionMatch: true,
+      reactTlaRevision: revision,
+      states: verdict.states,
+      verdict,
+      claim: verdict.claim,
+      rejectedTampered: true,
+      runs,
+    };
+  });
+}

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ import { loadReact, release } from '../harness/load-react.mjs';
 import { checkModule } from '../scripts/checker.mjs';
 import { moduleIndex, moduleLibraries } from '../scripts/specs.mjs';
 import { library, tree } from '../public/public-contracts.mjs';
-import { reactTlaRevision, replayLibraryTrace } from './host-replay.mjs';
+import { reactTlaRevision, replayLibraryTrace, replayWordTrace } from './host-replay.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const headRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
@@ -464,5 +464,178 @@ describe('items 5.1 and 5.2: library replay helper', () => {
       accepted: true,
       states: { generated: 1000, distinct: 1000 },
     });
+  });
+});
+
+describe('Plan B4: replayWordTrace consumer helper', () => {
+  const suspenseContract = readFileSync(join(repoRoot, 'public/contracts/SuspenseContract.tla'), 'utf8');
+  const goodRows = [
+    { kind: 'settle' },
+    { kind: 'reveal', view: 'content', identity: 1 },
+    { kind: 'drained', view: 'content', identity: 1 },
+  ];
+  const tamperedRows = [
+    { kind: 'reveal', view: 'content', identity: 1 },
+    { kind: 'settle' },
+    { kind: 'drained', view: 'content', identity: 1 },
+  ];
+  const revealGuard = 'Boundary!ShowContent(screen, [view |-> row.view, identity |-> row.identity], ready, 1)';
+  const safetyConfig = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT RevealRequiresReady\n';
+  const acceptConfig = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT NeverAccepted\n';
+
+  function renderReveal(word, guard = revealGuard) {
+    return [
+      '---- MODULE RevealTrace ----',
+      'EXTENDS Naturals, Sequences',
+      'VARIABLES cursor, ready, screen',
+      'Boundary == INSTANCE SuspenseContract WITH Identities <- {1}, observation <- screen',
+      `Word == ${word}`,
+      'Init == cursor = 1 /\\ ready = FALSE /\\ screen = [view |-> "fallback", identity |-> 1]',
+      'Step(row) ==',
+      '  CASE row.kind = "settle" -> ready\' = TRUE /\\ UNCHANGED screen',
+      `    [] row.kind = "reveal" -> ${guard} /\\ screen' = [view |-> row.view, identity |-> row.identity] /\\ UNCHANGED ready`,
+      '    [] row.kind = "drained" -> ready /\\ screen = [view |-> row.view, identity |-> row.identity] /\\ UNCHANGED <<ready, screen>>',
+      'Next == cursor <= Len(Word) /\\ Step(Word[cursor]) /\\ cursor\' = cursor + 1',
+      'Spec == Init /\\ [][Next]_<<cursor, ready, screen>>',
+      'RevealRequiresReady == screen.view = "content" => ready',
+      'NeverAccepted == cursor <= Len(Word)',
+      '====',
+      '',
+    ].join('\n');
+  }
+
+  function runWord(overrides = {}, helper = replayWordTrace) {
+    return helper({
+      model: 'RevealTrace',
+      renderModule: word => renderReveal(word),
+      safetyConfig,
+      acceptConfig,
+      properties: ['RevealRequiresReady'],
+      faults: { RevealRequiresReady: (_word, tampered) => renderReveal(tampered, 'TRUE') },
+      rows: goodRows,
+      tamperedRows,
+      modules: { 'SuspenseContract.tla': suspenseContract },
+      checkModule,
+      reactVersion: release.react,
+      ...overrides,
+    });
+  }
+
+  test('accepts a valid word trace, rejects tampered word, and grades through consumerVerdict', () => {
+    const result = runWord();
+    expect(result).toMatchObject({
+      accepted: true,
+      rows: 3,
+      lastKind: 'drained',
+      drainedCount: 1,
+      reactVersion: release.react,
+      loadedReactVersion: release.react,
+      expectedReactVersion: release.react,
+      versionMatch: true,
+      reactTlaRevision: headRevision,
+      states: { generated: 4, distinct: 4 },
+      rejectedTampered: true,
+      claim: {
+        verdict: 'checked at bounds',
+        kind: 'safety',
+        states: { generated: 4, distinct: 4 },
+      },
+    });
+    expect(result.verdict.pass).toBe(true);
+    expect(result.verdict.verdict).toBe('checked at bounds');
+    expect(result.verdict.witnesses).toEqual([{ property: 'NeverAccepted', status: 12, states: 4 }]);
+  });
+
+  test('rejects missing or non-terminal drained rows before invoking checker', () => {
+    let called = 0;
+    const spyChecker = (...args) => {
+      called += 1;
+      return checkModule(...args);
+    };
+
+    const empty = runWord({ rows: [], checkModule: spyChecker });
+    expect(empty.accepted).toBe(false);
+    expect(empty.reason).toMatch(/non-empty array/);
+
+    const undrained = runWord({ rows: goodRows.slice(0, 2), checkModule: spyChecker });
+    expect(undrained.accepted).toBe(false);
+    expect(undrained.lastKind).toBe('reveal');
+    expect(undrained.reason).toMatch(/must end with a "drained" row/);
+
+    const forcedKind = runWord({ rows: goodRows.slice(0, 2), drainedKind: 'reveal', checkModule: spyChecker });
+    expect(forcedKind.accepted).toBe(false);
+    expect(forcedKind.reason).toMatch(/must end with a "drained" row/);
+
+    const emptyTampered = runWord({ tamperedRows: [], checkModule: spyChecker });
+    expect(emptyTampered.accepted).toBe(false);
+    expect(emptyTampered.reason).toMatch(/Tampered trace must be a non-empty array/);
+
+    expect(called).toBe(0);
+  });
+
+  test('fails when tampered word is accepted or when safetyConfig omits a claimed property', () => {
+    // Passing goodRows as tamperedRows means the model accepts the "tampered" word (NeverAccepted violated).
+    const acceptedTampered = runWord({ tamperedRows: goodRows });
+    expect(acceptedTampered.accepted).toBe(false);
+    expect(acceptedTampered.rejectedTampered).toBe(false);
+    expect(acceptedTampered.reason).toContain('Tampered trace was not rejected');
+
+    // Dropping the claimed invariant from safetyConfig is caught by consumerVerdict's pristineConfig check.
+    const omittedInvariant = runWord({
+      safetyConfig: 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\n',
+    });
+    expect(omittedInvariant.accepted).toBe(false);
+    expect(omittedInvariant.verdict.pass).toBe(false);
+    expect(omittedInvariant.reason).toContain('pristine config did not declare property RevealRequiresReady');
+
+    // Weak fault that never violates RevealRequiresReady fails consumerVerdict.
+    const weakFault = runWord({
+      faults: { RevealRequiresReady: word => renderReveal(word) },
+    });
+    expect(weakFault.accepted).toBe(false);
+    expect(weakFault.reason).toContain('did not violate RevealRequiresReady');
+  });
+
+  test('Q84: reports loadedReactVersion vs expectedReactVersion and rejects mismatches even if expectedReactVersion is passed', () => {
+    let called = 0;
+    const spyChecker = (...args) => {
+      called += 1;
+      return checkModule(...args);
+    };
+
+    const different = runWord({ reactVersion: '18.3.1', checkModule: spyChecker });
+    expect(different).toMatchObject({
+      accepted: false,
+      reactVersion: '18.3.1',
+      loadedReactVersion: '18.3.1',
+      expectedReactVersion: release.react,
+      versionMatch: false,
+      reactTlaRevision: headRevision,
+    });
+    expect(different.reason).toContain('Unexpected React version 18.3.1');
+
+    const overrideAttempt = runWord({
+      reactVersion: '18.3.1',
+      expectedReactVersion: '18.3.1',
+      checkModule: spyChecker,
+    });
+    expect(overrideAttempt).toMatchObject({
+      accepted: false,
+      loadedReactVersion: '18.3.1',
+      expectedReactVersion: release.react,
+      versionMatch: false,
+    });
+    expect(overrideAttempt.reason).toContain(`expected ${release.react}`);
+
+    const missing = runWord({ reactVersion: undefined, checkModule: spyChecker });
+    expect(missing).toMatchObject({
+      accepted: false,
+      loadedReactVersion: null,
+      expectedReactVersion: release.react,
+      versionMatch: false,
+    });
+    expect(missing.reason).toContain('Missing loaded React version');
+
+    expect(called).toBe(0);
   });
 });

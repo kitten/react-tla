@@ -54,6 +54,9 @@ describe('item 1.3: Check your own library model section in LLP 0002', () => {
     expect(section).toContain('Word');
     expect(section).toContain('cursor');
     expect(section).toContain('NeverAccepted');
+    expect(section).toContain('auditPublicBoundary');
+    expect(section).toContain('replayWordTrace');
+    expect(section).toContain('R-161');
     expect(section).not.toContain('../docs/');
     expect(section).not.toMatch(/useUndoHistory|useSubscription/i);
 

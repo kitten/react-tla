@@ -1380,6 +1380,39 @@ console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejec
 JS
 ```
 
+    For repeated consumer replays, `replayWordTrace` in
+    [kit/host-replay.mjs](../kit/host-replay.mjs) (`react-tla/host-replay`,
+    companion to `replayLibraryTrace`) packages those four runs — pristine,
+    property faults, `NeverAccepted` acceptance witness, and tampered-word
+    rejection — together with `loadedReactVersion` vs `expectedReactVersion`
+    checking (a different React version is never treated as a match, Q84),
+    terminal `drained` row enforcement, `pristineConfig` verification, and
+    `consumerVerdict` grading:
+
+```js
+import { checkModule } from 'react-tla/checker'
+import { replayWordTrace } from 'react-tla/host-replay'
+
+const result = replayWordTrace({
+  model: 'RevealTrace',
+  renderModule: word => traceModule(word, guard),
+  safetyConfig: safetyCfg,
+  acceptConfig: acceptCfg,
+  properties: ['RevealRequiresReady'],
+  faults: { RevealRequiresReady: (_word, tampered) => traceModule(tampered, 'TRUE') },
+  rows: goodRows,
+  tamperedRows,
+  modules: { 'SuspenseContract.tla': contract },
+  checkModule,
+  reactVersion: loadedReactVersion,
+})
+```
+
+    `replayWordTrace` checks the TLA+ word and controls mechanically, but
+    JavaScript-to-TLA+ semantic projection — such as `Object.is` snapshot token
+    mapping ([R-161](0329-library-selector-store.explainer.md#r-161)) and `inc`
+    class attribution — remains a caller-justified obligation under Rule 8.
+
 ## Verify the installed archive
 
 Use the [local dependency](#use-the-checker-from-a-local-archive) for the
@@ -1393,7 +1426,7 @@ Recheck them on each upgrade, including both engines where available.
 | [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` (also `react-tla/checker`) |
 | [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` (also `react-tla/specs`) |
 | [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` (also `react-tla/mutants`) |
-| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch` (also `react-tla/host-replay`) |
+| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch`, `replayLibraryTrace`, `replayWordTrace` (also `react-tla/host-replay`) |
 | [kit/reporting/allowed.mjs](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
 | [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
 | [kit/reporting/report.mjs](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
