@@ -12,6 +12,7 @@ import {
 } from './flight-wire-findings.mjs';
 
 const root = new URL('../../', import.meta.url);
+const failAdjudications = new WeakMap();
 const variantKey = ({ source, mode, hostMode }) => `${source}/${mode}/${hostMode}`;
 const rulingId = /^R-\d+$/;
 const validVariant = /^(main|release)\/(development|production)\/(mutation|persistence)$/;
@@ -123,6 +124,24 @@ function witnessKey(witness) {
   return wordKey(witness);
 }
 
+export function failAdjudicationFor(unexpected, checks) {
+  if (!Array.isArray(unexpected) || !Array.isArray(checks)) return null;
+  const record = failAdjudications.get(unexpected);
+  if (!record || record.checks.length !== checks.length || record.unexpected.length !== unexpected.length) {
+    return null;
+  }
+  for (let i = 0; i < checks.length; i++) {
+    if (record.checks[i] !== checks[i]) return null;
+  }
+  for (let i = 0; i < unexpected.length; i++) {
+    if (record.unexpected[i] !== unexpected[i]) return null;
+  }
+  return {
+    allowedFailIndices: record.allowedFailIndices,
+    unexpectedFailIndices: record.unexpectedFailIndices,
+  };
+}
+
 export function evaluateAllowList(checks, allowed, citations, { variants, complete = false, hasEntry, reports } = {}) {
   const exceptions = new Map();
   const used = new Set();
@@ -161,7 +180,9 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
 
   const unexpected = [...malformed];
   const unused = [];
-  for (const check of checks) {
+  const allowedFailIndices = new Set();
+  const unexpectedFailIndices = new Set();
+  for (const [index, check] of checks.entries()) {
     const { id, status, ruling, counterexamples } = check;
     if (status === 'SKIP') {
       if (!permitsSkip(check, hasEntry)) unexpected.push(id);
@@ -177,7 +198,12 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
         used.add(`${witness.ruling}:${variant}:${key}`);
         return false;
       });
-      if (!counterexamples?.length || unmatched.length) unexpected.push(id);
+      if (!counterexamples?.length || unmatched.length) {
+        unexpected.push(id);
+        unexpectedFailIndices.add(index);
+      } else {
+        allowedFailIndices.add(index);
+      }
     } else {
       const entry = exceptions.get(id);
       const q64 = id === rejectingRepeatableId || entry?.citation === 'Q64';
@@ -190,8 +216,13 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
           (q65 && (entry.citation !== 'Q65' || !matchesLatePipeOwedItemFailure(check, reports))) ||
           (collectionAlias && (entry.citation !== 'R-093' || !matchesCollectionAliasFailure(check, reports))) ||
           (nativeConstructorAlias && (entry.citation !== 'R-096' || entry.finding !== check.finding ||
-            !matchesNativeConstructorAliasFailure(check, reports)))) unexpected.push(id);
-      else used.add(id);
+            !matchesNativeConstructorAliasFailure(check, reports)))) {
+        unexpected.push(id);
+        unexpectedFailIndices.add(index);
+      } else {
+        used.add(id);
+        allowedFailIndices.add(index);
+      }
     }
   }
 
@@ -214,5 +245,11 @@ export function evaluateAllowList(checks, allowed, citations, { variants, comple
       }
     }
   }
+  failAdjudications.set(unexpected, {
+    checks: [...checks],
+    unexpected: [...unexpected],
+    allowedFailIndices,
+    unexpectedFailIndices,
+  });
   return { unexpected, unused };
 }

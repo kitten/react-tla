@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { evaluateGate } from './allowed.mjs';
+import { evaluateAllowList, evaluateGate } from './allowed.mjs';
 import { formatReportSummary, summarizeReport } from './report.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -104,6 +104,125 @@ describe('item 1.2: exported result summaries and model-check markers', () => {
     const empty = summarizeReport({ checks: [], unexpected: [], unused: [] });
     expect(empty.verdict).toBe('no checks run');
     expect(empty.clean).toBe(true);
+  });
+
+  test('attributes allowed FAIL rulings only from actually allowed rows on duplicate IDs', async () => {
+    const id = 'update-queue/retain-render-adjustments/main/production/mutation';
+
+    // Exact duplicate-ID fixture from kit/reporting/allowed.test.mjs:14-23
+    const allowedTestFixture = [
+      { id, status: 'FAIL', ruling: 'R-002' },
+      { id, status: 'FAIL', ruling: 'R-001' },
+      { id, status: 'FAIL' },
+      { id: 'update-queue/rebase/main/production/mutation', status: 'FAIL' },
+      { id: 'report-only', status: 'INFO' },
+    ];
+    const gate = await evaluateGate(allowedTestFixture);
+    expect(gate).toEqual({
+      unexpected: [id, id, 'update-queue/rebase/main/production/mutation'],
+      unused: [],
+    });
+    const fixtureSummary = summarizeReport({ checks: allowedTestFixture, ...gate });
+    expect(fixtureSummary).toMatchObject({
+      verdict: 'FAIL',
+      checks: 5,
+      passed: 0,
+      failed: 4,
+      allowedFails: 1,
+      unexpectedFails: 3,
+      info: 1,
+      rulings: ['R-002'],
+      rulingCounts: { 'R-002': 1 },
+      unexpected: 3,
+      unused: 0,
+      clean: false,
+    });
+    const fixtureLine = formatReportSummary(fixtureSummary);
+    expect(fixtureLine).toContain('1 allowed FAIL, 3 unexpected FAIL');
+    expect(fixtureLine).toContain('allowed FAIL rulings: R-002 (1)');
+    expect(fixtureLine).not.toContain('R-001');
+
+    // Two ruled rows sharing an ID when only one is unexpected, in both orders
+    for (const pair of [
+      [{ id, status: 'FAIL', ruling: 'R-002' }, { id, status: 'FAIL', ruling: 'R-001' }],
+      [{ id, status: 'FAIL', ruling: 'R-001' }, { id, status: 'FAIL', ruling: 'R-002' }],
+    ]) {
+      const result = await evaluateGate(pair);
+      expect(result).toEqual({ unexpected: [id], unused: [] });
+      const summary = summarizeReport({ checks: pair, ...result });
+      expect(summary).toMatchObject({
+        verdict: 'FAIL',
+        allowedFails: 1,
+        unexpectedFails: 1,
+        rulings: ['R-002'],
+        rulingCounts: { 'R-002': 1 },
+      });
+      expect(formatReportSummary(summary)).toContain('allowed FAIL rulings: R-002 (1)');
+      expect(formatReportSummary(summary)).not.toContain('R-001');
+    }
+
+    // Custom allow-list allowing R-001 instead of R-002 proves adjudication drives attribution
+    const customPair = [
+      { id, status: 'FAIL', ruling: 'R-002' },
+      { id, status: 'FAIL', ruling: 'R-001' },
+    ];
+    const customGate = evaluateAllowList(
+      customPair,
+      [{ id, reason: 'Synthetic test exception', citation: 'R-001' }],
+      new Set(['R-001']),
+    );
+    expect(customGate).toEqual({ unexpected: [id], unused: [] });
+    const customSummary = summarizeReport({ checks: customPair, ...customGate });
+    expect(customSummary).toMatchObject({
+      verdict: 'FAIL',
+      allowedFails: 1,
+      unexpectedFails: 1,
+      rulings: ['R-001'],
+      rulingCounts: { 'R-001': 1 },
+    });
+    expect(formatReportSummary(customSummary)).not.toContain('R-002');
+
+    // Generated duplicate-ID rows: one allowed (R-158) and one unexpected (R-999)
+    const variant = { source: 'release', mode: 'production', hostMode: 'mutation' };
+    const witness = { sequence: ['urgent'], position: null };
+    const genId = 'update-queue/generated/release/production/mutation';
+    const genPair = [
+      { ...variant, id: genId, status: 'FAIL', counterexamples: [{ ...witness, ruling: 'R-158' }] },
+      { ...variant, id: genId, status: 'FAIL', counterexamples: [{ ...witness, ruling: 'R-999' }] },
+    ];
+    const genGate = evaluateAllowList(
+      genPair,
+      [{ id: 'R-158', citation: 'R-158', reason: 'Recorded', scope: [{ ...variant, witnesses: [witness] }] }],
+      new Set(['R-158']),
+      { variants: [variant] },
+    );
+    expect(genGate).toEqual({ unexpected: [genId], unused: [] });
+    const genSummary = summarizeReport({ checks: genPair, ...genGate });
+    expect(genSummary).toMatchObject({
+      verdict: 'FAIL',
+      allowedFails: 1,
+      unexpectedFails: 1,
+      rulings: ['R-158'],
+      rulingCounts: { 'R-158': 1 },
+    });
+    expect(formatReportSummary(genSummary)).not.toContain('R-999');
+
+    // Manually constructed unexpected array with ambiguous duplicate IDs does not guess or leak rulings
+    const manualAmbiguous = summarizeReport({
+      checks: [
+        { id, status: 'FAIL', ruling: 'R-002' },
+        { id, status: 'FAIL', ruling: 'R-001' },
+      ],
+      unexpected: [id],
+      unused: [],
+    });
+    expect(manualAmbiguous).toMatchObject({
+      verdict: 'FAIL',
+      allowedFails: 1,
+      unexpectedFails: 1,
+      rulings: [],
+      rulingCounts: {},
+    });
   });
 
   test('conformance CLI and react-tla bin print allowed FAIL counts, ruling IDs, and checked at bounds', () => {

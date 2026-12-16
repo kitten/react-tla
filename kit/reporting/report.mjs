@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pool } from '../../scripts/check-report.mjs';
-import { evaluateGate } from './allowed.mjs';
+import { evaluateGate, failAdjudicationFor } from './allowed.mjs';
 import { selectLeaves } from './changed.mjs';
 import { release } from '../../harness/adapter/load-react.mjs';
 import { fixtures } from '../../tree/l0/update-queue/drive.mjs';
@@ -217,10 +217,6 @@ export async function report(args, { fullDefault = false, changed, gate = false 
 }
 
 export function summarizeReport({ checks = [], unexpected = [], unused = [], drift = null } = {}) {
-  const remainingUnexpected = new Map();
-  for (const id of unexpected) {
-    remainingUnexpected.set(id, (remainingUnexpected.get(id) ?? 0) + 1);
-  }
   const rowRulings = (check) => {
     const ids = new Set();
     if (check && typeof check === 'object') {
@@ -238,31 +234,57 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
     }
     return ids;
   };
+  const adjudication = failAdjudicationFor(unexpected, checks);
   let passed = 0, failed = 0, skipped = 0, info = 0;
-  const failRows = [];
-  for (const check of checks) {
+  let allowedFails = 0, unexpectedFails = 0;
+  const rulingCounts = new Map();
+  const failGroups = new Map();
+
+  for (const [index, check] of checks.entries()) {
     if (check.status === 'PASS') passed++;
     else if (check.status === 'SKIP') skipped++;
     else if (check.status === 'INFO') info++;
     else if (check.status === 'FAIL') {
       failed++;
-      failRows.push({ check, rulings: rowRulings(check) });
+      const ids = rowRulings(check);
+      if (adjudication) {
+        if (adjudication.allowedFailIndices.has(index)) {
+          allowedFails++;
+          for (const id of ids) rulingCounts.set(id, (rulingCounts.get(id) ?? 0) + 1);
+        } else {
+          unexpectedFails++;
+        }
+      } else {
+        const group = failGroups.get(check.id) ?? [];
+        group.push({ check, rulings: ids });
+        failGroups.set(check.id, group);
+      }
     }
   }
-  let allowedFails = 0, unexpectedFails = 0;
-  const rulingCounts = new Map();
-  const orderedFails = [
-    ...failRows.filter(({ rulings }) => rulings.size === 0),
-    ...failRows.filter(({ rulings }) => rulings.size > 0),
-  ];
-  for (const { check, rulings: ids } of orderedFails) {
-    const left = remainingUnexpected.get(check.id) ?? 0;
-    if (left > 0) {
-      remainingUnexpected.set(check.id, left - 1);
-      unexpectedFails++;
-    } else {
-      allowedFails++;
-      for (const id of ids) rulingCounts.set(id, (rulingCounts.get(id) ?? 0) + 1);
+
+  if (!adjudication) {
+    const remainingUnexpected = new Map();
+    for (const id of unexpected) {
+      remainingUnexpected.set(id, (remainingUnexpected.get(id) ?? 0) + 1);
+    }
+    for (const [id, group] of failGroups) {
+      const unexpCount = Math.min(group.length, remainingUnexpected.get(id) ?? 0);
+      const allowCount = group.length - unexpCount;
+      unexpectedFails += unexpCount;
+      allowedFails += allowCount;
+      if (allowCount === 0) continue;
+      if (unexpCount === 0) {
+        for (const { rulings: ids } of group) {
+          for (const r of ids) rulingCounts.set(r, (rulingCounts.get(r) ?? 0) + 1);
+        }
+      } else {
+        const keys = group.map(({ rulings: ids }) => JSON.stringify([...ids].sort()));
+        if (keys.every((key) => key === keys[0])) {
+          for (const r of group[0].rulings) {
+            rulingCounts.set(r, (rulingCounts.get(r) ?? 0) + allowCount);
+          }
+        }
+      }
     }
   }
   const rulings = [...rulingCounts.keys()].sort();
@@ -288,8 +310,9 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
 }
 
 export function formatReportSummary(summary) {
+  const counts = summary.rulingCounts && typeof summary.rulingCounts === 'object' ? summary.rulingCounts : {};
   const rulingsText = summary.rulings.length
-    ? summary.rulings.map((id) => `${id} (${summary.rulingCounts[id]})`).join(', ')
+    ? summary.rulings.map((id) => `${id} (${Object.hasOwn(counts, id) ? counts[id] : 0})`).join(', ')
     : 'none';
   return `${summary.verdict}: ${summary.checks} checks (${summary.passed} PASS, ${summary.failed} FAIL ` +
     `[${summary.allowedFails} allowed FAIL, ${summary.unexpectedFails} unexpected FAIL], ` +
