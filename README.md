@@ -31,6 +31,10 @@ pnpm add file:./react-tla.tgz
 pnpm exec react-tla --help
 ```
 
+Trace replay reads the commit from a [Git archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive).
+For a staged `pnpm pack` install, pass the original commit as
+`reactTlaRevision` to `replayWordTrace` or `replayLibraryTrace`.
+
 From an installed package, `react-tla explain`, `react-tla check`, release
 adapter `react-tla conformance`, and all JavaScript/TypeScript and TLA+ exports
 work without building React from source.

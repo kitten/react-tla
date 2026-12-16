@@ -204,6 +204,15 @@ pnpm install
 Keep the archive and consumer lockfile with that commit ID. Repeat the
 install with `pnpm install --frozen-lockfile`. Add `--offline` when the
 packages and metadata are cached. Try upgrades in a fresh directory.
+
+For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
+`HEAD` in a clean Git checkout. Outside a checkout it checks `gitHead` in
+`package.json`, then [react-tla.sha](../react-tla.sha), which `git archive`
+fills with the commit ID. The [staged pack route](../README.md#install-as-a-package-dependency)
+leaves the placeholder unexpanded. Record the source commit before staging
+and pass it to `replayWordTrace` as `reactTlaRevision: packedCommit`
+([rule 11](#check-your-own-library-model), [Q91](0003-sources-and-rulings.explainer.md#q91)).
+
 Under [Q90](0003-sources-and-rulings.explainer.md#q90), the package exposes a
 root entry point (`react-tla`), focused subpath exports with TypeScript
 declarations, `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`,
@@ -1434,14 +1443,21 @@ console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejec
 JS
 ```
 
-    For repeated consumer replays, `replayWordTrace` in
-    [kit/host-replay.mjs](../kit/host-replay.mjs) (`react-tla/host-replay`,
-    companion to `replayLibraryTrace`) packages those four runs — pristine,
-    property faults, `NeverAccepted` acceptance witness, and tampered-word
-    rejection — together with `loadedReactVersion` vs `expectedReactVersion`
-    checking (a different React version is never treated as a match, Q84),
-    terminal `drained` row enforcement, `pristineConfig` verification, and
-    `consumerVerdict` grading:
+For repeated consumer replays, `replayWordTrace` in
+[kit/host-replay.mjs](../kit/host-replay.mjs) (`react-tla/host-replay`,
+companion to `replayLibraryTrace`) packages those four runs — pristine,
+property faults, `NeverAccepted` acceptance witness, and tampered-word
+rejection — together with `loadedReactVersion` vs `expectedReactVersion`
+checking (a different React version is never treated as a match, Q84),
+terminal `drained` row enforcement, `pristineConfig` verification, and
+`consumerVerdict` grading.
+
+Omit `reactTlaRevision` for a clean Git checkout (`HEAD`) or a
+`git archive` install (the commit in `react-tla.sha`). Outside a
+checkout a valid `gitHead` takes precedence over the stamp. For
+`pnpm pack` from a staged copy, uncomment the option below and set
+`packedCommit` to the original 40-character lowercase Git SHA.
+Replay rejects dirty checkouts and mismatched revisions.
 
 ```js
 import { checkModule } from 'react-tla/scripts/checker.mjs'
@@ -1459,13 +1475,14 @@ const result = replayWordTrace({
   modules: { 'SuspenseContract.tla': contract },
   checkModule,
   reactVersion: loadedReactVersion,
+  // reactTlaRevision: packedCommit,
 })
 ```
 
-    `replayWordTrace` checks the TLA+ word and controls mechanically, but
-    JavaScript-to-TLA+ semantic projection — such as `Object.is` snapshot token
-    mapping ([R-161](0329-library-selector-store.explainer.md#r-161)) and `inc`
-    class attribution — remains a caller-justified obligation under Rule 8.
+`replayWordTrace` checks the TLA+ word and controls mechanically, but
+JavaScript-to-TLA+ semantic projection — such as `Object.is` snapshot token
+mapping ([R-161](0329-library-selector-store.explainer.md#r-161)) and `inc`
+class attribution — remains a caller-justified obligation under Rule 8.
 
 ## Verify the installed archive
 
@@ -1480,7 +1497,7 @@ Recheck them on each upgrade, including both engines where available.
 | [scripts/checker.mjs](../scripts/checker.mjs) | `checkModule`, `checkModuleAsync`, `checkerCommand` (also `react-tla/checker`) |
 | [scripts/specs.mjs](../scripts/specs.mjs) | `moduleIndex`, `moduleLibraries`, `readConfig` (also `react-tla/specs`) |
 | [scripts/check-report.mjs](../scripts/check-report.mjs) | `stageProfile`, `mutantVerdict`, `modelVerdict`, `consumerVerdict`, `stateCounts` (also `react-tla/mutants`) |
-| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch`, `replayLibraryTrace`, `replayWordTrace` (also `react-tla/host-replay`) |
+| [kit/host-replay.mjs](../kit/host-replay.mjs) | `withScratch`, `reactTlaRevision`, `replayLibraryTrace`, `replayWordTrace` (also `react-tla/host-replay`) |
 | [kit/reporting/allowed.mjs](../kit/reporting/allowed.mjs) | `evaluateAllowList`, `evaluateGate` (also `react-tla/gate`) |
 | [kit/replay/run.mjs](../kit/replay/run.mjs) | `run`, `releaseAdapterLeaves` (also `react-tla/run`) |
 | [kit/reporting/report.mjs](../kit/reporting/report.mjs) | `gradeFixture`, `adjustmentCheck`, `report`, `runReport`, `adapterAreas`, `allAreas` (also `react-tla/report`) |
@@ -1496,7 +1513,7 @@ adapter protocol schema (`react-tla/adapter-protocol.schema.json`) and helpers
 Under [Q90](0003-sources-and-rulings.explainer.md#q90), its `exports` map
 exposes the semantic subpaths above with TypeScript `.d.ts` declarations along
 with `react-tla/contracts/*.tla`, `react-tla/environments/*.tla`, and
-`react-tla/tree/*`. Its `files` allow-list ships `bin/`, `skills/`, `public/`,
+`react-tla/tree/*`. Its `files` allow-list ships `react-tla.sha`, `bin/`, `skills/`, `public/`,
 `llp/`, citation indexes, bound evidence, and runtime helpers without
 committed reports, unfiled bug drafts, or `docs/`. `evaluateGate` and
 `react-tla explain` both run from a `files`-filtered tarball install. Other
