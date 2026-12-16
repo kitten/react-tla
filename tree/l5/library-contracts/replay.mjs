@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { loadReact } from '../../../harness/adapter/load-react.mjs';
+import { builtReactStampMessage, loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeHost } from '../../../harness/adapter/host.mjs';
 
 const [mode, hostMode, pattern, order] = process.argv.slice(2);
@@ -8,10 +8,20 @@ assert.ok(['mutation', 'persistence'].includes(hostMode));
 process.env.NODE_ENV = mode;
 
 let host;
-const { react, reconciler, constants, scheduler } = loadReact('main', mode, (api, config) => {
-  host = makeHost(api, config, () => {}, hostMode);
-  return host.config;
-});
+let loaded;
+try {
+  loaded = loadReact('main', mode, (api, config) => {
+    host = makeHost(api, config, () => {}, hostMode);
+    return host.config;
+  });
+} catch (error) {
+  if (error?.message === builtReactStampMessage) {
+    console.error(builtReactStampMessage);
+    process.exit(1);
+  }
+  throw error;
+}
+const { react, reconciler, constants, scheduler } = loaded;
 const h = react.createElement;
 const raise = error => { throw error; };
 const root = reconciler.createContainer(

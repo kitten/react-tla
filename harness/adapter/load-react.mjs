@@ -1,12 +1,27 @@
 import Module, { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { instrument } from '../probes/transform.mjs';
 
 const root = new URL('../../', import.meta.url);
 const requireRelease = createRequire(new URL('../package.json', import.meta.url));
 const { dependencies } = requireRelease('./package.json');
+
+export const builtReactStampMessage = 'Run pnpm build react for the current pin';
+
+export function hasBuiltReactStamp(repoRoot = root) {
+  const dir = typeof repoRoot === 'string' ? repoRoot : fileURLToPath(repoRoot);
+  const pin = readFileSync(join(dir, 'react.sha'), 'utf8');
+  let built;
+  try {
+    built = readFileSync(join(dir, '.react/built.sha'), 'utf8');
+  } catch (error) {
+    if (error?.code === 'ENOENT') return false;
+    throw error;
+  }
+  return pin.trim().length > 0 && built === pin;
+}
 
 export const release = Object.fromEntries(
   ['react', 'react-reconciler', 'scheduler'].map((name) => [name, dependencies[name]]),
@@ -15,11 +30,8 @@ export const release = Object.fromEntries(
 export function loadReact(source, mode, hostConfig, { keyedChildren = false, bind = (factory, config) => factory(config) } = {}) {
   const build = new URL('.react/source/build/node_modules/', root);
   const main = source === 'main';
-  if (main) {
-    const pin = readFileSync(new URL('react.sha', root), 'utf8');
-    if (readFileSync(new URL('.react/built.sha', root), 'utf8') !== pin) {
-      throw new Error('Run pnpm build react for the current pin');
-    }
+  if (main && !hasBuiltReactStamp(root)) {
+    throw new Error(builtReactStampMessage);
   }
   if (!main) {
     for (const [name, expected] of Object.entries(release)) {

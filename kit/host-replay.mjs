@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
+const builtReactStampMessage = 'Run pnpm build react for the current pin';
+const activeScratches = new Set();
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const releaseReactVersion = JSON.parse(
   readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
@@ -46,7 +48,25 @@ export function observeTextSync(script, args, mode, timeout) {
 }
 
 export function replayJsonSync(script, args) {
-  return JSON.parse(execFileSync(process.execPath, [script, ...args], { encoding: 'utf8' }));
+  const { error, status, signal, stdout, stderr } = spawnSync(
+    process.execPath,
+    [script, ...args],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  if (error) throw error;
+  if (status !== 0) {
+    const lines = (stderr ?? '').split('\n').map(line => line.trim());
+    if (status !== null && (lines.includes(builtReactStampMessage) || lines.includes(`Error: ${builtReactStampMessage}`))) {
+      for (const dir of activeScratches) rmSync(dir, { recursive: true, force: true });
+      activeScratches.clear();
+      console.error(builtReactStampMessage);
+      process.exit(status);
+    }
+    if (stderr) process.stderr.write(stderr);
+    const reason = signal ? `terminated by signal ${signal}` : `exited with status ${status}`;
+    throw new Error(`Command failed: ${process.execPath} ${[script, ...args].join(' ')} (${reason})`);
+  }
+  return JSON.parse(stdout);
 }
 
 export function replayDOMVariants(url) {
@@ -97,7 +117,11 @@ export function latch() {
 
 export function withScratch(prefix, run) {
   const scratch = mkdtempSync(join(tmpdir(), prefix));
-  const clean = () => rmSync(scratch, { recursive: true, force: true });
+  activeScratches.add(scratch);
+  const clean = () => {
+    activeScratches.delete(scratch);
+    rmSync(scratch, { recursive: true, force: true });
+  };
   let result;
   try {
     result = run(scratch);

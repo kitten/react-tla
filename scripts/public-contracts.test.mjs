@@ -366,4 +366,120 @@ describe('item 2.1: library-contracts built.sha stamp check', () => {
     expect(result.stderr.trim().split('\n')).toHaveLength(1);
     expect(result.stderr).toContain('pnpm build react');
   });
+
+  test('harness/adapter/load-react.mjs guards missing and stale .react/built.sha and still loads a matching stamp', async () => {
+    const dir = makeTempDir('rtla-loader-guard-');
+    const pin = 'bd1b10d8245dafb4aa78bd459ea546464fd0faa0\n';
+    writeFileSync(join(dir, 'react.sha'), pin);
+    mkdirSync(join(dir, 'harness/adapter'), { recursive: true });
+    mkdirSync(join(dir, 'harness/probes'), { recursive: true });
+    cpSync(join(repoRoot, 'harness/package.json'), join(dir, 'harness/package.json'));
+    cpSync(join(repoRoot, 'harness/load-react.mjs'), join(dir, 'harness/load-react.mjs'));
+    cpSync(join(repoRoot, 'harness/adapter/load-react.mjs'), join(dir, 'harness/adapter/load-react.mjs'));
+    cpSync(join(repoRoot, 'harness/probes/transform.mjs'), join(dir, 'harness/probes/transform.mjs'));
+    cpSync(join(repoRoot, 'harness/probes/manifest.json'), join(dir, 'harness/probes/manifest.json'));
+
+    const loaderMod = await import(pathToFileURL(join(dir, 'harness/adapter/load-react.mjs')).href);
+    const shimMod = await import(pathToFileURL(join(dir, 'harness/load-react.mjs')).href);
+    expect(shimMod.loadReact).toBe(loaderMod.loadReact);
+    expect(shimMod.builtReactStampMessage).toBe(builtReactStampMessage);
+
+    // Missing .react/built.sha throws the pnpm build react message (not raw ENOENT).
+    expect(() => loaderMod.loadReact('main', 'production', () => ({}))).toThrow(builtReactStampMessage);
+    expect(() => shimMod.loadReact('main', 'production', () => ({}))).toThrow(builtReactStampMessage);
+
+    // Stale .react/built.sha throws the pnpm build react message.
+    mkdirSync(join(dir, '.react'));
+    writeFileSync(join(dir, '.react/built.sha'), '0'.repeat(40) + '\n');
+    expect(() => loaderMod.loadReact('main', 'production', () => ({}))).toThrow(builtReactStampMessage);
+
+    // Non-ENOENT filesystem error (directory at .react/built.sha) rethrows EISDIR.
+    rmSync(join(dir, '.react/built.sha'));
+    mkdirSync(join(dir, '.react/built.sha'));
+    expect(() => loaderMod.loadReact('main', 'production', () => ({}))).toThrow(/EISDIR/);
+
+    // Matching stamp loads the built React modules as before.
+    rmSync(join(dir, '.react/built.sha'), { recursive: true });
+    writeFileSync(join(dir, '.react/built.sha'), pin);
+    const buildNodeModules = join(dir, '.react/source/build/node_modules');
+    mkdirSync(join(buildNodeModules, 'react'), { recursive: true });
+    mkdirSync(join(buildNodeModules, 'scheduler'), { recursive: true });
+    mkdirSync(join(buildNodeModules, 'react-reconciler/cjs'), { recursive: true });
+    writeFileSync(join(buildNodeModules, 'react/package.json'), '{"name":"react","version":"19.3.1"}\n');
+    writeFileSync(join(buildNodeModules, 'react/index.js'), 'module.exports = { version: "19.3.1-main-stub" };\n');
+    writeFileSync(join(buildNodeModules, 'scheduler/unstable_mock.js'), 'module.exports = { unstable_flushAll: () => {} };\n');
+    writeFileSync(join(buildNodeModules, 'react-reconciler/constants.js'), 'module.exports = { ConcurrentRoot: 1 };\n');
+    const manifest = JSON.parse(read(join(repoRoot, 'harness/probes/manifest.json')));
+    const probeStubs = manifest
+      .filter(entry => !entry.optional)
+      .map(entry => `function ${entry.fn}(${(entry.args ?? []).join(', ')}) {}`)
+      .join('\n');
+    writeFileSync(
+      join(buildNodeModules, 'react-reconciler/cjs/react-reconciler.production.js'),
+      `const sched = require('scheduler');\n${probeStubs}\nfunction checkSample(getSnapshot, check) { if (!objectIs(getSnapshot(), check)) return !1; }\nmodule.exports = (config) => ({ config, sched });\n`,
+    );
+
+    const loaded = loaderMod.loadReact('main', 'production', (react, constants) => ({
+      tag: react.version,
+      rootType: constants.ConcurrentRoot,
+    }));
+    expect(loaded.react.version).toBe('19.3.1-main-stub');
+    expect(loaded.constants.ConcurrentRoot).toBe(1);
+    expect(loaded.reconciler.config).toEqual({ tag: '19.3.1-main-stub', rootType: 1 });
+    expect(loaded.reconciler.sched).toBe(loaded.scheduler);
+  });
+
+  test('replay.mjs, replayJsonSync, and pnpm check libraries print one line with no stack trace when .react is missing', () => {
+    if (existsSync(join(repoRoot, '.react/built.sha'))) return;
+
+    // 1. Direct invocation of tree/l5/library-contracts/replay.mjs prints one line, no stack trace.
+    const replayScript = join(repoRoot, 'tree/l5/library-contracts/replay.mjs');
+    const direct = spawnSync(process.execPath, [replayScript, 'development', 'mutation', 'selectors', 'batched'], {
+      cwd: repoRoot, encoding: 'utf8',
+    });
+    expect(direct.status).toBe(1);
+    expect(direct.stdout).toBe('');
+    expect(direct.stderr).toBe(`${builtReactStampMessage}\n`);
+
+    // 2. Child run through replayJsonSync inside withScratch prints one line, no stack trace, and cleans scratch.
+    const hostReplayHref = pathToFileURL(join(repoRoot, 'kit/host-replay.mjs')).href;
+    const loaderHref = pathToFileURL(join(repoRoot, 'harness/adapter/load-react.mjs')).href;
+    const scratchMarker = join(makeTempDir('rtla-replay-marker-'), 'scratch-path.txt');
+    const unguardedChild = join(makeTempDir('rtla-unguarded-child-'), 'child.mjs');
+    writeFileSync(
+      unguardedChild,
+      `import { loadReact } from ${JSON.stringify(loaderHref)};\nloadReact('main', 'production', () => ({}));\n`,
+    );
+    for (const childPath of [replayScript, unguardedChild]) {
+      const childArgs = childPath === replayScript ? ['development', 'mutation', 'selectors', 'batched'] : [];
+      const viaReplay = spawnSync(
+        process.execPath,
+        [
+          '--input-type=module', '-e',
+          `import { writeFileSync } from 'node:fs';
+           import { replayJsonSync, withScratch } from ${JSON.stringify(hostReplayHref)};
+           withScratch('rtla-guard-scratch-', dir => {
+             writeFileSync(${JSON.stringify(scratchMarker)}, dir);
+             replayJsonSync(${JSON.stringify(childPath)}, ${JSON.stringify(childArgs)});
+           });`,
+        ],
+        { cwd: repoRoot, encoding: 'utf8' },
+      );
+      expect(viaReplay.status).toBe(1);
+      expect(viaReplay.stdout).toBe('');
+      expect(viaReplay.stderr).toBe(`${builtReactStampMessage}\n`);
+      expect(existsSync(read(scratchMarker))).toBe(false);
+    }
+
+    // 3. pnpm check libraries (via check-suite.mjs) prints one error line naming pnpm build react, no stack trace, exits non-zero.
+    const libraries = spawnSync(process.execPath, [join(repoRoot, 'scripts/check-suite.mjs'), 'libraries'], {
+      cwd: repoRoot, encoding: 'utf8', timeout: 30000,
+    });
+    expect(libraries.status).toBe(1);
+    expect(libraries.stderr).toBe(`${builtReactStampMessage}\n`);
+    expect(libraries.stderr.trim().split('\n')).toHaveLength(1);
+    expect(libraries.stderr).toContain('pnpm build react');
+    expect(libraries.stdout).not.toMatch(/\bat\s+\S+\s+\(/);
+    expect(libraries.stderr).not.toMatch(/\bat\s+\S+\s+\(/);
+  }, 40000);
 });
