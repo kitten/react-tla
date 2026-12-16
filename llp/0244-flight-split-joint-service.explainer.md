@@ -142,7 +142,7 @@ authored graphs follow from the finite shuffle.
 ## Model
 
 The model starts with the words recognized by `cuts` in
-[scripts/flight/split-joint-source.mjs](../scripts/flight/split-joint-source.mjs).
+[scripts/flight/split-stream/split-joint-source.mjs](../scripts/flight/split-stream/split-joint-source.mjs).
 Its two reader cursors advance through the seven main and five debug
 milestones in B2. Early demand permits each of the 792 FIFO shuffles.
 The two late policies choose an endpoint to finish first and start app

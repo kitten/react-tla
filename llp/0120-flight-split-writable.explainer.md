@@ -180,7 +180,7 @@ readiness. The finite checker is not a new TLA contract.
 
 ## Model
 
-See the [checker](../scripts/flight/split-writable.mjs) and
+See the [checker](../scripts/flight/split-stream/split-writable.mjs) and
 [external bounds](../scripts/flight/split-stream/bounds/split-writable.bounds.json).
 Zero removes timing, the optional argument, replay and sampled pressure,
 while retaining the mandatory endpoint and demand skeleton. Alternate

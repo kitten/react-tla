@@ -229,7 +229,7 @@ Model fairness is conditional on those service premises.
   `createLazyChunkWrapper` supplies the initializer that reads the
   target chunk. `ReactChildFiber.js` resolves a lazy child during
   reconciliation.
-- [Public production replay](../scripts/flight/evaluated-host-boundary.mjs)
+- [Public production replay](../scripts/flight/host/evaluated-host-boundary.mjs)
   checks the stamped server, client and DOM path with ordinary FIFO
   delivery of the producer's words and normal end.
 

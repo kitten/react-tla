@@ -122,7 +122,7 @@ an Error destination. All model prerequisites occur before root
 dispatch and every row in the inventory is needed for the specified
 production and diagnostic comparison.
 
-The [checker driver](../scripts/flight/error-data-bound.mjs)
+The [checker driver](../scripts/flight/text/error-data-bound.mjs)
 walks the expected ordered row recipes, registers each constructor site,
 and follows only references to already materialized destinations. It
 checks the secondary diagnostic dependencies and derives the symbolic

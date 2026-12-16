@@ -118,7 +118,7 @@ TLA tree/l4/flight-wire/FlightEvaluatedHost.tla#Service
   `Source packages/react-client/src/ReactFlightClient.js:6507@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:6535@f732f2ad70f3`
   cover escaping and positional element revival.
-- [Public production replay](../scripts/flight/evaluated-host.mjs)
+- [Public production replay](../scripts/flight/host/evaluated-host.mjs)
   uses pinned `renderToPipeableStream`, `createFromNodeStream`,
   `createRoot` and `flushSync` without instrumenting those bundles.
 

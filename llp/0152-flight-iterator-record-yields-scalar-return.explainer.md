@@ -392,7 +392,7 @@ at once (`RDoneCell`), and a client that never reads the writer row
 (`RWriterReady`), a reserved terminal cell left resolved at `C`
 (`RDoneCell`), and a writer row that the client ignores (`RetRefines`).
 
-[`scripts/flight/yield-return.sh`](../scripts/flight/yield-return.sh)
+[`scripts/flight/iterators/yield-return.sh`](../scripts/flight/iterators/yield-return.sh)
 runs:
 
 - the certificate on six item sequences (the tree, three adjacent
@@ -582,7 +582,7 @@ chunk `U` (`RSMWriterReady`); a client that drops a definition
 (`RSMDefsReady`); and a `then` that reuses the last object
 (`RSMCellIdentity`).
 
-[`scripts/flight/return-split.sh`](../scripts/flight/return-split.sh)
+[`scripts/flight/iterators/return-split.sh`](../scripts/flight/iterators/return-split.sh)
 runs the certificate on four item sequences (the tree, three adjacent
 records, one record after a text, and records of three and two fields)
 with every split invariant, `SListenerLaw` and `STerminates`, and

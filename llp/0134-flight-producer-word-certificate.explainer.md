@@ -575,7 +575,7 @@ Keep three results apart.
 3. **Gate grading.** Unchanged. The Q64 input stays the one counted
    FAIL under its existing allowance, with the
    `FlightRejectingX` evidence of LLP 0130 B10
-   (`scripts/flight/rejecting-x.sh`). Covered inputs add no
+   (`scripts/flight/iterators/rejecting-x.sh`). Covered inputs add no
    pass to the gate. Q62 still needs an all-orders proof or a Q60
    justified bound for every open input. The full authored round trip
    and the Q61 renderer correspondence remain separate.

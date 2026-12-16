@@ -6,9 +6,9 @@ import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
-import { loadProductionFlight, until } from '../../scripts/flight-production-replay.mjs';
-import { orders, produceOutcomeBlobs } from '../../scripts/flight-outcome-blob-fixture.mjs';
-import { produceRootBlob, profiles, sourceOrders } from '../../scripts/flight-root-blob-fixture.mjs';
+import { loadProductionFlight, until } from '../../scripts/flight/shared/production-replay.mjs';
+import { orders, produceOutcomeBlobs } from '../../scripts/flight/blobs/fixtures/outcome-blob-fixture.mjs';
+import { produceRootBlob, profiles, sourceOrders } from '../../scripts/flight/blobs/fixtures/root-blob-fixture.mjs';
 
 const [artifactArg, reportArg] = process.argv.slice(2);
 assert(artifactArg && reportArg, 'usage: replay.mjs <offline worktree> <new report directory>');

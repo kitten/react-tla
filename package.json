@@ -54,7 +54,7 @@
   ],
   "scripts": {
     "build": "sh scripts/build.sh",
-    "flight": "node scripts/run-flight.mjs",
+    "flight": "node scripts/flight/run.mjs",
     "check": "node scripts/check-suite.mjs",
     "test": "vitest run"
   },

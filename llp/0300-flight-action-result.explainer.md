@@ -56,7 +56,7 @@ remain outside the result leg.
 
 ## Sources
 
-- The [runner](../scripts/flight/action-result.mjs) and
+- The [runner](../scripts/flight/replies/action-result.mjs) and
   [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) establish
   the concrete source, receiver and completed observations.
 - [R-107](0090-flight.explainer.md#r-107) records the credited bound

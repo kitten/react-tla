@@ -8,8 +8,8 @@ import { finished } from 'node:stream/promises';
 import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { captureFlight } from '../../scripts/flight/command.mjs';
-import { fixture, owedProfiles } from '../../scripts/flight-mixed-iterator-fixture.mjs';
-import { loadProductionFlight, until } from '../../scripts/flight-production-replay.mjs';
+import { fixture, owedProfiles } from '../../scripts/flight/iterators/fixtures/mixed-iterator-fixture.mjs';
+import { loadProductionFlight, until } from '../../scripts/flight/shared/production-replay.mjs';
 import { mixedFraming } from './mixed-framing.mjs';
 import { positionalRenderer } from './renderer.mjs';
 

@@ -497,7 +497,7 @@ with `o` the observation of `y`.
 
 No new module. `FlightPublicationBlock.alt.cfg` and the profiles of B9
 are in
-[`scripts/flight/publication-block.sh`](../scripts/flight/publication-block.sh).
+[`scripts/flight/iterators/publication-block.sh`](../scripts/flight/iterators/publication-block.sh).
 The model omits row content, IDs, the text, the client cells and the
 dispatcher. B2–B8 explain the source behavior. Checked credit is limited to
 [R-109](0090-flight.explainer.md#r-109), for the alternate publication-block profile, and B9, for the other finite profiles. The every-size extension remains open.

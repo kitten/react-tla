@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const manifest = JSON.parse(readFileSync(new URL('../flight-cases.json', import.meta.url), 'utf8'));
+const manifest = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8'));
 export const flightCases = new Map(manifest.cases.map((entry) => [entry.id, entry]));
 
 export function flightCommand(entry, args, { mode, extraNodeArgs = [] } = {}) {

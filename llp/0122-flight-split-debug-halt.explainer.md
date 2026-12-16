@@ -185,7 +185,7 @@ readiness is independent of diagnostic demand. No new TLA contract.
 
 ## Model
 
-See the [checker](../scripts/flight/split-debug-halt.mjs) and
+See the [checker](../scripts/flight/split-stream/split-debug-halt.mjs) and
 [external bounds](../scripts/flight/split-stream/bounds/split-debug-halt.bounds.json).
 
 ## Rulings

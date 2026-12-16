@@ -489,8 +489,8 @@ test('suite and Flight dispatch preserve child signals and stop at the failed st
     status: 143, stderr: '', calls: [{ ...call, argv: ['scripts/check.mjs', ...models.flatMap(m => ['--only', m])] }],
   });
   const args = ['pin', 'checkout', 'date'];
-  const argv = ['--conditions=react-server', join(here, 'flight/reply-values.mjs'), ...args];
-  expect(intercepted('run-flight.mjs', ['reply-values', '--mode', 'production', '--', ...args], killed))
+  const argv = ['--conditions=react-server', join(here, 'flight/replies/reply-values.mjs'), ...args];
+  expect(intercepted('flight/run.mjs', ['reply-values', '--mode', 'production', '--', ...args], killed))
     .toStrictEqual({ status: 143, stderr: '', calls: [{ ...call, mode: 'production', argv }] });
 });
 
@@ -593,9 +593,9 @@ test('suite help names the option groups and quick forwards overrides after its 
 
 test('Flight flag values use the same positional grammar as the usage message', () => {
   const args = ['record-return', '--', 'report', 'text', '--jobs'];
-  const [call] = intercepted('run-flight.mjs', [...args, '5'], { status: 0 }).calls;
+  const [call] = intercepted('flight/run.mjs', [...args, '5'], { status: 0 }).calls;
   expect(call.argv.slice(-4)).toEqual(['report', 'text', '--jobs', '5']);
-  expect(intercepted('run-flight.mjs', [...args, '05'], { status: 0 })).toEqual({
+  expect(intercepted('flight/run.mjs', [...args, '05'], { status: 0 })).toEqual({
     status: 2, calls: [], stderr: 'Flight runner: --jobs requires <jobs:integer>\n',
   });
 });

@@ -177,7 +177,7 @@ profiles, or renderer observations require separate evidence.
 
 ## Verification and completion
 
-[demand-render implementation](../scripts/flight/demand-render.sh)
+[demand-render implementation](../scripts/flight/iterators/demand-render.sh)
 takes a lock-matched offline worktree with everystate 0.4.7 and a new
 report directory. `pnpm flight demand-render` generates the `zero`,
 `mixed` and `hint` profiles from the primary config, which itself runs

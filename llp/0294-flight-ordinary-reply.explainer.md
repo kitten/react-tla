@@ -56,7 +56,7 @@ The observation ends with decoded arguments.
 
 ## Sources
 
-- The [reply runner](../scripts/flight/ordinary-reply.mjs) calls
+- The [reply runner](../scripts/flight/replies/ordinary-reply.mjs) calls
   both public entry points and records body lengths and fingerprints.
 - The [artifact manifest](../conformance/flight-date-roundtrip/pin.json)
   identifies the matching Node wrappers and loaded production bundles.
@@ -137,7 +137,7 @@ retained failures, and named obstructions are in the
 
 ### Data-only result delivery
 
-The [action-result replay](../scripts/flight/action-result.mjs)
+The [action-result replay](../scripts/flight/replies/action-result.mjs)
 calls a local, already selected handler for each of two inputs. It sends
 each returned record through `renderToPipeableStream` and
 `createFromNodeStream` with empty manifests. Each replay verifies the

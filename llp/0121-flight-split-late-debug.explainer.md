@@ -189,7 +189,7 @@ attempts and finite service. No new TLA contract.
 
 ## Model
 
-See the [checker](../scripts/flight/split-late-debug.mjs) and
+See the [checker](../scripts/flight/split-stream/split-late-debug.mjs) and
 [external bounds](../scripts/flight/split-stream/bounds/split-late-debug.bounds.json).
 
 ## Rulings

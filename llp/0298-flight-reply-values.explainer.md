@@ -61,7 +61,7 @@ this delivery schedule.
 
 ## Sources
 
-- The [runner](../scripts/flight/reply-values.mjs) checks the
+- The [runner](../scripts/flight/replies/reply-values.mjs) checks the
   artifact checkout's lockfile, pin stamps, resolved package versions,
   and loaded bundle paths. It emits bundle hashes and completed values.
 - [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) defines

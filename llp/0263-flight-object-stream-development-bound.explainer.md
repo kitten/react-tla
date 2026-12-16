@@ -44,7 +44,7 @@ give the source correspondence at React
 `f732f2ad70f3334c7631b4cf7da413b0471521ea`. The
 [performance-track patch](../patches/0001-enable-scheduling-profiler.patch)
 accounts for the observed absence of timing D. The
-[public probe](../scripts/flight/object-stream-delivery.mjs)
+[public probe](../scripts/flight/object-streams/object-stream-delivery.mjs)
 uses only authored native values and public Flight APIs for capture
 and replays captured bytes in order.
 
