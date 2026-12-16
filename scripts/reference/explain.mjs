@@ -768,8 +768,12 @@ export async function proofLookup(options = {}) {
       catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
     // Accept original full-path selectors without opening a file at that path.
-    canonical = canonical.replace(/^(?:docs\/support|conformance)\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
-      'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#');
+    canonical = canonical
+      .replace(/^(?:docs\/support|conformance)\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
+        'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#')
+      .replace(/^tree\/l0\/root-schedule\/ScheduleBoundary\.tla#/, 'tree/l0/scheduler/ScheduleBoundary.tla#')
+      .replace(/^tree\/l4\/flight-wire\/FlightClientContract\.tla#/, 'tree/l4/flight-client/FlightClientContract.tla#')
+      .replace(/^tree\/l4\/flight-wire\/FlightServerContract\.tla#/, 'tree/l4/flight-server/FlightServerContract.tla#');
 
     const matches = [];
     if (flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });

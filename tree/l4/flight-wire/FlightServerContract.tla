@@ -1,1 +1,0 @@
-../flight-server/FlightServerContract.tla

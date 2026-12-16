@@ -15,8 +15,12 @@ const targets = ['pin', 'release'];
 const flag = b => b ? 'TRUE' : 'FALSE';
 
 try {
-  for (const file of ['FlightWireContract', 'FlightServerContract', 'FlightClientContract']) {
-    copyFileSync(join(base, file + '.tla'), join(scratch, file + '.tla'));
+  for (const [dir, file] of [
+    [base, 'FlightWireContract.tla'],
+    ['tree/l4/flight-server', 'FlightServerContract.tla'],
+    ['tree/l4/flight-client', 'FlightClientContract.tla'],
+  ]) {
+    copyFileSync(join(dir, file), join(scratch, file));
   }
   copyFileSync(join(base, 'TraceFlightWire.trace.cfg'), join(scratch, 'TraceFlightWire.cfg'));
   const common = new Map();

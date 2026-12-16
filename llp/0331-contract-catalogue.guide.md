@@ -8,10 +8,7 @@
 
 This guide is the readable counterpart to the machine-readable
 [contract catalogue](../public/contract-catalogue.json).
-Every `*Contract.tla` module under `public/contracts/` and `tree/` appears once below, excluding the
-two Flight wire compatibility symlinks (`tree/l4/flight-wire/FlightClientContract.tla`
-and `tree/l4/flight-wire/FlightServerContract.tla`), whose canonical modules are
-catalogued under `tree/l4/flight-client` and `tree/l4/flight-server`.
+Every `*Contract.tla` module under `public/contracts/` and `tree/` appears once below.
 
 The catalogue is separate from the public library allow-list in
 [public-contracts.mjs](../public/public-contracts.mjs)
