@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { makeHost } from '../harness/host.mjs';
 import { loadReact, release } from '../harness/load-react.mjs';
 import { checkModule } from '../scripts/checker.mjs';
+import { consumerVerdict } from '../scripts/check-report.mjs';
 import { moduleIndex, moduleLibraries } from '../scripts/specs.mjs';
 import { library, tree } from '../public/public-contracts.mjs';
 import { reactTlaRevision, replayLibraryTrace, replayWordTrace } from './host-replay.mjs';
@@ -165,6 +166,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
       status: 0,
     });
     expect(result.output).toContain('No error has been found');
+    expect(consumerVerdict({ replay: result }).claim.evidence).toBe('model + real trace replay');
   });
 
   test('item 5.1 (finding 1): rejects undrained last rows even if drainedKind is passed, plus empty/sparse/inherited/non-enumerable rows', () => {
@@ -579,6 +581,26 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
     expect(result.verdict.pass).toBe(true);
     expect(result.verdict.verdict).toBe('checked at bounds');
     expect(result.verdict.witnesses).toEqual([{ property: 'NeverAccepted', status: 12, states: 4 }]);
+  });
+
+  test('credits an accepted word replay and fails the same claim on a rejected replay', () => {
+    const replay = runWord();
+    const { pristine, faults, accepted } = replay.runs;
+    const options = {
+      pristine, pristineConfig: safetyConfig, properties: ['RevealRequiresReady'],
+      faults, witnesses: [accepted],
+    };
+    const supported = consumerVerdict({ ...options, replay });
+    expect(supported.pass, supported.expected).toBe(true);
+    expect(supported.claim.evidence).toBe('model + real trace replay');
+    expect(supported.claim.caveats).not.toContain('model only');
+
+    const rejected = runWord({ rows: goodRows.slice(0, 2) });
+    const failed = consumerVerdict({ ...options, replay: rejected });
+    expect(failed.verdict).toBe('failed');
+    expect(failed.expected).toContain(rejected.reason);
+    expect(failed.claim.evidence).toBe('model only');
+    expect(failed.claim.caveats).toContain('model only');
   });
 
   test('rejects missing or non-terminal drained rows before invoking checker', () => {

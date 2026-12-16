@@ -56,7 +56,9 @@ const unauditedClaim = {
   premises: [],
   notices: [],
   projection: 'not stated',
-  caveats: ['boundary not audited'],
+  evidence: 'model only',
+  profiles: 1,
+  caveats: ['boundary not audited', 'model only', 'single profile'],
 };
 
 describe('consumerVerdict', () => {
@@ -110,6 +112,52 @@ describe('consumerVerdict', () => {
       kind: 'safety',
       states: { generated: 6, distinct: 3 },
     });
+  });
+
+  test('counts profiles and fails a bad alternate by index, including missing configured properties', () => {
+    const base = {
+      pristine: makePristine(3),
+      properties: ['Safe'],
+      faults: [makeViolation('Safe')],
+      witnesses: [makeViolation('Witness')],
+    };
+    const single = consumerVerdict(base);
+    expect(single.pass).toBe(true);
+    expect(single.claim.profiles).toBe(1);
+    expect(single.claim.caveats).toContain('single profile');
+
+    const clean = { ...makePristine(4), config: readConfig('INVARIANT Safe') };
+    const pair = consumerVerdict({ ...base, alternates: [clean] });
+    expect(pair.pass).toBe(true);
+    expect(pair.claim.profiles).toBe(2);
+    expect(pair.claim.caveats).not.toContain('single profile');
+    for (const run of [makeViolation('Safe'), makePristine(4, { left: 1 }), null,
+      { ...clean, config: 'INVARIANT Other' }, { ...clean, config: 'PROPERTY Safe' }]) {
+      const failed = consumerVerdict({ ...base, alternates: [clean, run] });
+      expect(failed.verdict).toBe('failed');
+      expect(failed.expected).toContain('alternates[1]');
+    }
+    expect(consumerVerdict({ ...base, alternates: clean }).pass).toBe(false);
+  });
+
+  test('reports model-only evidence and rejects malformed replays and unsupported projections', () => {
+    const base = {
+      pristine: makePristine(3),
+      properties: ['Safe'],
+      faults: [makeViolation('Safe')],
+      witnesses: [makeViolation('Witness')],
+    };
+    const model = consumerVerdict(base);
+    expect(model.claim.evidence).toBe('model only');
+    expect(model.claim.caveats).toContain('model only');
+    for (const replay of [null, true, {}, { accepted: true }, { accepted: 'true' }]) {
+      const failed = consumerVerdict({ ...base, replay });
+      expect(failed.verdict).toBe('failed');
+      expect(failed.expected).toContain('replay');
+      expect(failed.claim.evidence).toBe('model only');
+    }
+    expect(consumerVerdict({ ...base, projection: 'all' }).pass).toBe(false);
+    expect(consumerVerdict({ ...base, declaredPremises: { drainedProjectionOnly: true } }).pass).toBe(false);
   });
 
   test('enforces pristine completion, at least two distinct states and the caller minimum', () => {
@@ -313,7 +361,9 @@ describe('consumerVerdict', () => {
       premises: ['noFinishedIdentityNoops'],
       notices: [],
       projection: 'not stated',
-      caveats: [],
+      evidence: 'model only',
+      profiles: 1,
+      caveats: ['model only', 'single profile'],
     });
 
     const badBoundary = consumerVerdict({

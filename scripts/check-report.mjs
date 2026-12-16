@@ -262,14 +262,14 @@ function parseViolation(run) {
   return { kind, property, section: invariant ? 'INVARIANT' : 'PROPERTY', status: run.status, states };
 }
 
-function parsePristineConfig(pristineConfig, reasons) {
+function parsePristineConfig(pristineConfig, reasons, label) {
   if (pristineConfig === undefined) return null;
   if (pristineConfig && typeof pristineConfig === 'object' &&
       Object.hasOwn(pristineConfig, 'properties') && pristineConfig.properties instanceof Map) {
     return pristineConfig.properties;
   }
   if (typeof pristineConfig !== 'string') {
-    reasons.push('pristineConfig must be a config text string, .cfg file path, or readConfig() result');
+    reasons.push(`${label} must be a config text string, .cfg file path, or readConfig() result`);
     return null;
   }
   let text = pristineConfig;
@@ -277,7 +277,7 @@ function parsePristineConfig(pristineConfig, reasons) {
     if (existsSync(pristineConfig)) {
       text = readFileSync(pristineConfig, 'utf8');
     } else if (/\.cfg$/i.test(pristineConfig.trim())) {
-      reasons.push(`pristineConfig file not found: ${pristineConfig}`);
+      reasons.push(`${label} file not found: ${pristineConfig}`);
       return null;
     }
   }
@@ -312,6 +312,32 @@ function consumerBoundary(modelFiles, declaredPremises, projection, reasons) {
   return claim;
 }
 
+function replayEvidence(replay, reasons) {
+  if (replay === undefined) return 'model only';
+  if (replay?.accepted === false) {
+    reasons.push(`replay was not accepted: ${replay.reason ?? 'unknown reason'}`);
+    return 'model only';
+  }
+  // Both helpers report a versioned, fully consumed word. Only the word
+  // helper returns a nested verdict and a tampered-word control.
+  const complete = replay?.accepted === true && Number.isSafeInteger(replay.rows) && replay.rows > 0 &&
+    replay.lastKind === 'drained' && Number.isSafeInteger(replay.drainedCount) &&
+    replay.drainedCount > 0 && replay.drainedCount <= replay.rows &&
+    typeof replay.reactVersion === 'string' && replay.reactVersion.length > 0 &&
+    replay.reactVersion === replay.expectedReactVersion &&
+    typeof replay.reactTlaRevision === 'string' && /^[0-9a-f]{40}$/.test(replay.reactTlaRevision) &&
+    Number.isSafeInteger(replay.states?.generated) &&
+    Number.isSafeInteger(replay.states?.distinct) && replay.states.distinct > replay.rows;
+  if (complete && (Object.hasOwn(replay, 'verdict')
+    ? replay.verdict?.pass === true && replay.versionMatch === true && replay.rejectedTampered === true &&
+      replay.loadedReactVersion === replay.reactVersion && consumerPristineClean(replay.runs?.pristine)
+    : consumerPristineClean(replay))) {
+    return 'model + real trace replay';
+  }
+  reasons.push('replay must be an accepted replayWordTrace or replayLibraryTrace result');
+  return 'model only';
+}
+
 export function consumerVerdict({
   pristine,
   properties,
@@ -322,6 +348,8 @@ export function consumerVerdict({
   modelFiles,
   declaredPremises,
   projection,
+  replay,
+  alternates = [],
 } = {}) {
   const reasons = [];
   const validMin = Number.isSafeInteger(minStates) && minStates >= 1;
@@ -361,11 +389,6 @@ export function consumerVerdict({
     }
   }
 
-  const effectiveConfig = pristineConfig !== undefined
-    ? pristineConfig
-    : (pristine && typeof pristine === 'object' && Object.hasOwn(pristine, 'config') ? pristine.config : undefined);
-  const pristineProperties = parsePristineConfig(effectiveConfig, reasons);
-
   const checkedProperties = [];
   const faultSections = new Map();
   if (Array.isArray(faults)) {
@@ -403,18 +426,35 @@ export function consumerVerdict({
     reasons.push('faults must be an array or map of checker runs');
   }
 
-  if (pristineProperties) {
+  function checkConfig(config, label) {
+    const pristineProperties = parsePristineConfig(config, reasons, label === 'pristine' ? 'pristineConfig' : `${label}.config`);
+    if (!pristineProperties) return;
     for (const { name, section } of normalizedProperties) {
       if (!pristineProperties.has(name)) {
-        reasons.push(`pristine config did not declare property ${name}`);
+        reasons.push(`${label} config did not declare property ${name}`);
         continue;
       }
       const declaredSection = pristineProperties.get(name);
       if (section !== undefined && declaredSection !== section) {
-        reasons.push(`pristine config declared ${name} as ${declaredSection}, expected ${section}`);
+        reasons.push(`${label} config declared ${name} as ${declaredSection}, expected ${section}`);
       } else if (faultSections.has(name) && declaredSection !== faultSections.get(name)) {
-        reasons.push(`pristine config declared ${name} as ${declaredSection}, but fault run violated it as ${faultSections.get(name)}`);
+        reasons.push(`${label} config declared ${name} as ${declaredSection}, but fault run violated it as ${faultSections.get(name)}`);
       }
+    }
+  }
+
+  const effectiveConfig = pristineConfig !== undefined
+    ? pristineConfig
+    : (pristine && typeof pristine === 'object' && Object.hasOwn(pristine, 'config') ? pristine.config : undefined);
+  checkConfig(effectiveConfig, 'pristine');
+  if (!Array.isArray(alternates)) {
+    reasons.push('alternates must be an array of pristine runs');
+  } else {
+    for (const [index, run] of alternates.entries()) {
+      const label = `alternates[${index}]`;
+      if (!consumerPristineClean(run)) reasons.push(`${label} did not complete without error`);
+      else if (stateCounts(run.output).distinct < 2) reasons.push(`${label} needs at least 2 distinct states`);
+      checkConfig(run?.config, label);
     }
   }
 
@@ -445,6 +485,11 @@ export function consumerVerdict({
 
   const boundary = consumerBoundary(modelFiles, declaredPremises, projection, reasons);
 
+  const evidence = replayEvidence(replay, reasons);
+  const profiles = 1 + (Array.isArray(alternates) ? alternates.length : 0);
+  if (evidence === 'model only') boundary.caveats.push('model only');
+  if (profiles === 1) boundary.caveats.push('single profile');
+
   const checkedNames = new Set(checkedProperties.map(p => p.name));
   const hasTemporal = checkedProperties.some(p => p.kind === 'Temporal property')
     || normalizedProperties.some(p => p.section === 'PROPERTY' && !checkedNames.has(p.name));
@@ -459,6 +504,8 @@ export function consumerVerdict({
     kind: claimKind,
     states: counts,
     ...boundary,
+    evidence,
+    profiles,
   };
 
   if (!pass) {

@@ -1,3 +1,4 @@
+import type { ReplayLibraryTraceResult, ReplayWordTraceResult } from '../kit/host-replay.js';
 import type { AuditPublicBoundaryOptions, BoundaryNotice } from '../public/public-contracts.js';
 import type { ParsedConfig, PropertySection } from './specs.js';
 
@@ -70,12 +71,16 @@ export interface ConsumerClaim {
   assumptions?: string[];
   premises: string[];
   notices: BoundaryNotice[];
+  evidence: 'model only' | 'model + real trace replay';
+  profiles: number;
   caveats: string[];
   projection: 'every frame' | 'drained' | 'not stated';
 }
 
 export interface ConsumerVerdictOptions extends AuditPublicBoundaryOptions {
   pristine: CheckerRun;
+  alternates?: readonly CheckerRun[];
+  replay?: ReplayLibraryTraceResult | ReplayWordTraceResult;
   properties: readonly ConsumerPropertySpec[];
   faults: readonly (CheckerRun | { run: CheckerRun })[] | Record<string, CheckerRun>;
   witnesses?: readonly ConsumerWitnessSpec[];
