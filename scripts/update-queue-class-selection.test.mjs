@@ -1,3 +1,5 @@
+import { replayWordTrace } from '../kit/host-replay.mjs';
+import { release } from '../harness/load-react.mjs';
 import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -332,4 +334,75 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
       }
     }
   });
+});
+
+it('warns when a rebase replay admits a deferred publication ahead of pending sync work', () => {
+  const { steps, expected } = JSON.parse(readFileSync(join(queueDir, 'fixtures.json')))
+    .find(f => f.id === 'rebase');
+  const recorded = [
+    ...steps.filter(s => s.op === 'update').map(s => ({ kind: s.priority, id: s.id })),
+    ...expected.slice(1).map(frame => ({ kind: 'frame', value: Array.from(frame, Number) })),
+    { kind: 'drained', value: Array.from(expected.at(-1), Number) },
+  ];
+  const deferredFirst = recorded.with(4, { kind: 'frame', value: [2, 4] });
+  const impossible = recorded.with(-1, { kind: 'drained', value: [9] });
+
+  function replay(environment, rows) {
+    const selection = environment === 'UpdateQueueClassSelection';
+    const renderModule = word => String.raw`---- MODULE QueueReplay ----
+EXTENDS Naturals, Sequences, FiniteSets
+VARIABLES requests, acknowledged, value, calculations, cursor${selection ? ', reserved' : ''}
+ApplyRequest(v, request) == Append(v, request.id)
+(* INSTANCE UpdateQueueEnvironment *)
+Label == "INSTANCE UpdateQueueEnvironment"
+Env == INSTANCE ${environment} WITH
+  InitialValue <- <<>>, Apply <- ApplyRequest, DeferredClasses <- {"d"}
+Word == ${word}
+Init == Env!Init /\ cursor = 1
+Step(row) ==
+  CASE row.kind = "sync" -> Env!SubmitUrgent([id |-> row.id])
+    [] row.kind = "transition" -> Env!SubmitDeferred([id |-> row.id], "d")
+    [] row.kind = "frame" ->
+         /\ ${selection ? 'Env!Publish(Len(requests) + 1, <<>>)'
+           : String.raw`(\E chosen \in SUBSET Env!Classes : Env!Publish(chosen, Len(requests) + 1, <<>>))`}
+         /\ value' = row.value
+    [] row.kind = "drained" ->
+         /\ Env!Quiescent /\ value = row.value
+         /\ UNCHANGED <<requests, acknowledged, value, calculations${selection ? ', reserved' : ''}>>
+Next ==
+  \/ /\ cursor <= Len(Word)
+     /\ Step(Word[cursor])
+     /\ cursor' = cursor + 1
+${selection ? String.raw`  \/ /\ (\E cls \in Env!Classes : Env!Reserve({cls}, {}))
+     /\ UNCHANGED cursor` : ''}
+SubmittedOnly == \A i \in DOMAIN value : value[i] \in DOMAIN requests
+NeverAccepted == cursor <= Len(Word)
+====
+`;
+    const config = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ';
+    return replayWordTrace({
+      model: 'QueueReplay', renderModule, rows, tamperedRows: impossible,
+      checkModule, libraries: [publicContractsDir, publicEnvsDir], reactVersion: release.react,
+      safetyConfig: config + 'SubmittedOnly\n', acceptConfig: config + 'NeverAccepted\n',
+      properties: ['SubmittedOnly'],
+      faults: { SubmittedOnly: word => renderModule(word)
+        .replace('Append(v, request.id)', 'Append(v, 9)').replace("value' = row.value", 'TRUE') },
+    });
+  }
+
+  const permissive = replay('UpdateQueueEnvironment', deferredFirst);
+  expect(permissive.accepted, permissive.reason).toBe(true);
+  expect(permissive.notices).toEqual([expect.objectContaining({
+    id: 'permissiveReplayEnvironment', reason: expect.stringMatching(/UpdateQueueClassSelection.*LLP 0010 B9/),
+  })]);
+  expect(permissive.claim.notices).toEqual(permissive.notices);
+  const restricted = replay('UpdateQueueClassSelection', deferredFirst);
+  expect(restricted.accepted).toBe(false);
+  expect(restricted.runs.accepted.status).toBe(0);
+  expect(restricted.runs.accepted.output).toContain('No error has been found');
+  expect(restricted.notices).toEqual([]);
+  expect(restricted.claim.notices).toEqual([]);
+  const real = replay('UpdateQueueClassSelection', recorded);
+  expect(real.accepted, real.reason).toBe(true);
+  expect(real.notices).toEqual([]);
 });

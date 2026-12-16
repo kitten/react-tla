@@ -89,6 +89,7 @@ export interface ReplayWordTraceResult {
   states: StateCounts | null;
   verdict: (Omit<ConsumerVerdictResult, 'claim'> & { claim: WordTraceClaim }) | null;
   claim: WordTraceClaim | null;
+  notices: ConsumerClaim['notices'];
   rejectedTampered: boolean;
   runs: {
     pristine: CheckModuleResult;

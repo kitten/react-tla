@@ -1390,6 +1390,16 @@ Verdict: checked at bounds
     revision, as `replayLibraryTrace` in [kit/host-replay.mjs](../kit/host-replay.mjs)
     does for the pinned release).
 11. **Use a minimal `Word` + cursor + `NeverAccepted` trace-model template.**
+    Replay update-queue traces through `UpdateQueueClassSelection`.
+    `replayWordTrace` adds a non-failing `permissiveReplayEnvironment` notice
+    to `result.notices` and `result.claim.notices` when the rendered pristine
+    module instantiates `UpdateQueueEnvironment`. Its `Publish` permits any
+    non-empty class subset. Class selection is stronger but incomplete.
+    Under [Q76](0003-sources-and-rulings.explainer.md#q76), it rejects the
+    deferred-first `rebase` frame but still admits the tampered `interrupt`
+    word `["", "1", "12"]` after a deferred reservation precedes a sync request
+    ([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
+
     The runnable example below checks a three-step Suspense content-reveal trace
     (`RevealTrace`) against `SuspenseContract!ShowContent` through
     `checkModule` and `consumerVerdict`. `Word` holds the captured steps,

@@ -6,6 +6,7 @@ import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { moduleCode } from '../public/module-code.mjs';
 import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
@@ -588,6 +589,7 @@ export function replayWordTrace({
     reactTlaRevision: revision,
     states: null,
     verdict: null,
+    notices: [],
     claim: null,
     rejectedTampered: false,
     runs: null,
@@ -676,6 +678,15 @@ export function replayWordTrace({
       pristineConfig: safetyConfig,
     });
 
+    const { notices } = verdict.claim;
+    if (/\bINSTANCE\s+UpdateQueueEnvironment\b/.test(moduleCode(pristineSource))) {
+      notices.push({
+        id: 'permissiveReplayEnvironment',
+        contracts: ['UpdateQueueContract'],
+        declared: false,
+        reason: 'UpdateQueueEnvironment allows arbitrary non-empty class subsets. Replay queue traces through UpdateQueueClassSelection (LLP 0010 B9). The interrupt tampering remains possible.',
+      });
+    }
     verdict.claim.caveats = verdict.claim.caveats.map(caveat =>
       caveat === 'boundary not audited' ? traceCaveat : caveat);
 
@@ -686,6 +697,7 @@ export function replayWordTrace({
       states: verdict.states,
       verdict,
       claim: verdict.claim,
+      notices,
       rejectedTampered,
       runs,
     };
@@ -710,6 +722,7 @@ export function replayWordTrace({
       states: verdict.states,
       verdict,
       claim: verdict.claim,
+      notices,
       rejectedTampered: true,
       runs,
     };

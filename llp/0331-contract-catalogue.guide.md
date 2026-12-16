@@ -129,6 +129,11 @@ Drain alone requires
 
 Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list; under [Q90](0003-sources-and-rulings.explainer.md#q90) they are exported under `react-tla/environments/*.tla`.
 
+For queue traces, use `UpdateQueueClassSelection`. A direct instance of
+`UpdateQueueEnvironment` in the pristine trace module triggers the
+`permissiveReplayEnvironment` notice from `replayWordTrace`
+([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
+
 Four of the five are standard consumer environments layered directly over a public contract:
 
 - [UpdateQueueEnvironment](../public/environments/UpdateQueueEnvironment.tla) — standard urgent (`Sync`) and deferred (`DeferredClasses`) scheduling environment over `UpdateQueueContract` (@ref LLP 0010#b7).

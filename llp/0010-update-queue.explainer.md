@@ -312,6 +312,11 @@ between without forcing `Discard`. `ConcurrentUpdatesClassSelectionRefinement.tl
 checks exhaustively that `ConcurrentUpdates` refines the stateful
 `UpdateQueueClassSelection` relation under `Reserved == IF Idle THEN {} ELSE selected`.
 
+Replay update-queue traces through `UpdateQueueClassSelection`. Its
+`Reserve(rootChoice, entangled)` restricts the choice that
+`UpdateQueueEnvironment!Publish` leaves open to any non-empty class
+subset. This stronger check is incomplete for in-flight preemption.
+
 On the repository's update-queue fixtures (`tree/l0/update-queue/fixtures.json`):
 
 - On `rebase` (`1 sync, 2 deferred-1, 3 sync, 4 deferred-1`, expected

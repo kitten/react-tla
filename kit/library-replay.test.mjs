@@ -56,6 +56,7 @@ afterEach(() => {
 async function makeTempHostReplay(dir, manifest) {
   mkdirSync(join(dir, 'kit'), { recursive: true });
   mkdirSync(join(dir, 'harness'), { recursive: true });
+  cpSync(join(repoRoot, 'public/module-code.mjs'), join(dir, 'public/module-code.mjs'));
   cpSync(join(repoRoot, 'kit/host-replay.mjs'), join(dir, 'kit/host-replay.mjs'));
   cpSync(join(repoRoot, 'kit/replay-validation.mjs'), join(dir, 'kit/replay-validation.mjs'));
   cpSync(join(repoRoot, 'harness/package.json'), join(dir, 'harness/package.json'));
