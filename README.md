@@ -38,7 +38,7 @@ offline with `pnpm install --frozen-lockfile --offline`.
 
 ## Find a proof
 
-After install, `pnpm check explain` takes one exact, case-sensitive key.
+After install, `pnpm check explain` takes one exact, case-sensitive key with no flags.
 It reads local records without building React or running checks.
 
 ```sh
@@ -46,13 +46,20 @@ pnpm check explain '0329#b1'
 pnpm check explain 'SelectorStore#FreshSelection'
 pnpm check explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSelection'
 pnpm check explain pin-refresh
+pnpm check explain useState
+pnpm check explain R-001
+pnpm check explain Q28
+pnpm check explain 'UpdateQueueContract#Publish'
 ```
 
 The first three lookups reach the same [behaviour](llp/0329-library-selector-store.explainer.md#b1-each-published-selection-comes-from-the-store-read)
 by LLP anchor, module and property, or repository-relative TLA path and
 property. Paths can include aliases. The fourth uses a Flight case ID.
 Flight results locate recipe mentions, including historical scripts,
-without inferring a property binding from a case name.
+without inferring a property binding from a case name. The remaining four
+look up an API name (printing all mapped rules for that API), a ruling ID,
+a decision ID, or a listed contract operator (`Module#Operator`). A key that
+matches more than one kind is rejected.
 
 ### Run the selector check without building React
 

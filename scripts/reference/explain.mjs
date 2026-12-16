@@ -12,6 +12,11 @@ const table = 'conformance/bound-table.tsv';
 const index = 'README.md';
 const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
 const decisions = 'llp/0003-sources-and-rulings.explainer.md';
+const catalogueFile = 'tree/l5/library-contracts/contract-catalogue.json';
+const apiMaps = [
+  'tree/l5/api-coverage/react-api-coverage.md',
+  'tree/l5/api-coverage/renderer-api-coverage.md',
+];
 
 function append(map, key, value) {
   if (!map.has(key)) map.set(key, []);
@@ -146,7 +151,239 @@ function documentIndex(rulings) {
     }
   }
 
-  return { rules, citations, recipes, focused };
+  return { docs, rules, citations, recipes, focused };
+}
+
+function headingSlug(heading) {
+  return heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
+}
+
+function decisionIndex(docs) {
+  const result = new Map();
+  const doc = docs.get('0003');
+  if (!doc) return result;
+  const all = doc.text.split('\n');
+  const start = all.indexOf('## Decisions');
+  if (start < 0) return result;
+  const end = all.findIndex((line, i) => i > start && line === '<!-- Ruling records -->');
+  const limit = end >= 0 ? end : all.length;
+
+  for (let i = start + 1; i < limit; i++) {
+    const line = all[i];
+    const row = /^\|\s*(Q\d+[a-z]?)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|$/.exec(line);
+    if (row) {
+      const [, id, rawSummary, effect] = row;
+      const anchorMatch = /<a (?:id|name)="([\w-]+)"><\/a>/.exec(rawSummary);
+      const anchor = anchorMatch ? anchorMatch[1] : id.toLowerCase();
+      const summary = rawSummary.replace(/<a (?:id|name)="[\w-]+"><\/a>/g, '').trim();
+      const out = [
+        `Decision  ${id}  ${decisions}:${i + 1}`,
+        `Anchor  ${decisions}#${anchor}`,
+        `Summary  ${summary}`,
+      ];
+      if (effect.trim()) out.push(`Effect  ${effect.trim()}`);
+      result.set(id, out);
+      continue;
+    }
+    const sub = /^###\s+(Q\d+[a-z]?)\b(.*)$/.exec(line);
+    if (sub) {
+      const [, id, rest] = sub;
+      const title = `${id}${rest}`.trim();
+      const anchor = headingSlug(title);
+      const body = [];
+      let j = i + 1;
+      for (; j < limit; j++) {
+        if (/^#{2,3}\s+/.test(all[j])) break;
+        if (all[j].trim()) body.push(all[j].trim());
+      }
+      const out = [
+        `Decision  ${id}  ${decisions}:${i + 1}`,
+        `Anchor  ${decisions}#${anchor}`,
+        `Title  ${title}`,
+        ...body.map(paragraph => '  ' + paragraph),
+      ];
+      result.set(id, out);
+      i = j - 1;
+    }
+  }
+  return result;
+}
+
+function rulingCategories(docs) {
+  const categories = new Map();
+  const doc = docs.get('0003');
+  if (!doc) return categories;
+  const all = doc.text.split('\n');
+  const start = all.indexOf('### Category counts');
+  if (start < 0) return categories;
+  let category;
+  for (let i = start + 1; i < all.length; i++) {
+    const line = all[i];
+    if (line.startsWith('## ')) break;
+    if (line.startsWith('### ')) {
+      category = line.slice(4).trim();
+      continue;
+    }
+    if (!category) continue;
+    const row = /^\|\s*\[(R-\d+)\]\([^)]+\)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$/.exec(line);
+    if (row) {
+      const [, id, scope, disposition] = row;
+      categories.set(id, { category, line: i + 1, scope, disposition });
+    }
+  }
+  return categories;
+}
+
+function rulingIndex(rulings, docs, byRuling) {
+  const categories = rulingCategories(docs);
+  const result = new Map();
+  for (const [id, { file, section }] of rulings) {
+    const rel = local(file);
+    const all = read(file).split('\n');
+    const headingLine = all.findIndex(line => line.trim() === `## ${id}`) + 1;
+    const out = [
+      `Ruling  ${id}  ${rel}${headingLine ? ':' + headingLine : ''}`,
+      `Anchor  ${rel}#${id.toLowerCase()}`,
+    ];
+    const meta = categories.get(id);
+    if (meta) {
+      out.push(`Category  ${meta.category}  ${decisions}:${meta.line}`);
+      if (meta.scope) out.push(`Scope  ${meta.scope}`);
+      if (meta.disposition) out.push(`Disposition  ${meta.disposition}`);
+    }
+    const body = section.split('\n').slice(1).join('\n').trim();
+    if (body) {
+      for (const line of body.split('\n')) {
+        if (line.trim()) out.push('  ' + line.trim());
+      }
+    }
+    for (const prop of byRuling.get(id) ?? []) {
+      out.push(`Property  ${prop}`);
+    }
+    result.set(id, out);
+  }
+  return result;
+}
+
+function apiIndex(rulings, rules, rows) {
+  const entries = new Map();
+  for (const mapFile of apiMaps) {
+    const all = lines(mapFile);
+    let surface = '';
+    for (let i = 0; i < all.length; i++) {
+      const line = all[i];
+      if (line.startsWith('## ')) {
+        surface = line.slice(3).trim();
+        continue;
+      }
+      const row = /^\|\s*`([^`]+)`\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|$/.exec(line);
+      if (!row) continue;
+      const [, name, targetEntries, rawRules, scope, rawRuling] = row;
+      const ruleKeys = [...rawRules.matchAll(/\b(\d{4}#b\d+)\b/g)].map(match => match[1]);
+      const rulingId = /\b(R-\d+)\b/.exec(rawRuling)?.[1];
+      append(entries, name, {
+        surface,
+        location: `${mapFile}:${i + 1}`,
+        entries: targetEntries.trim(),
+        ruleKeys,
+        scope: scope.trim(),
+        rulingId,
+      });
+    }
+  }
+
+  const result = new Map();
+  for (const [name, list] of entries) {
+    const out = [];
+    const seenRules = new Set();
+    for (const item of list) {
+      out.push(`API  ${name} (${item.surface})  ${item.location}`);
+      if (item.entries) out.push(`  Entries  ${item.entries}`);
+      if (item.scope) out.push(`  Scope  ${item.scope}`);
+      if (item.rulingId) {
+        const ref = rulings.has(item.rulingId)
+          ? `${local(rulings.get(item.rulingId).file)}#${item.rulingId.toLowerCase()}`
+          : decisions;
+        out.push(`  Ruling  ${item.rulingId}  ${ref}`);
+      }
+      if (item.ruleKeys.length) {
+        out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
+        for (const rk of item.ruleKeys) seenRules.add(rk);
+      } else {
+        out.push('  Unbound: no paired LLP rule');
+      }
+    }
+    const validRules = [...seenRules].filter(rk => rules.has(rk));
+    if (validRules.length) {
+      out.push(...new Set(validRules.flatMap(rk => rules.get(rk).details)));
+      const propIds = [...new Set(validRules.flatMap(rk => rules.get(rk).props))];
+      if (!propIds.length) out.push('Prose-only: no configured property');
+      else out.push(...propIds.flatMap(id => rows.get(id).result));
+    }
+    result.set(name, out);
+  }
+  return result;
+}
+
+function findOperatorLine(relPath, operator) {
+  const all = lines(relPath);
+  const escaped = operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`^\\s*${escaped}(?:\\([^)]*\\))?\\s*==`);
+  let inBlock = false;
+  for (let i = 0; i < all.length; i++) {
+    let line = all[i];
+    if (inBlock) {
+      const end = line.indexOf('*)');
+      if (end < 0) continue;
+      line = line.slice(end + 2);
+      inBlock = false;
+    }
+    while (line.includes('(*')) {
+      const start = line.indexOf('(*');
+      const end = line.indexOf('*)', start + 2);
+      if (end >= 0) {
+        line = line.slice(0, start) + ' ' + line.slice(end + 2);
+      } else {
+        line = line.slice(0, start);
+        inBlock = true;
+        break;
+      }
+    }
+    const comment = line.indexOf('\\*');
+    if (comment >= 0) line = line.slice(0, comment);
+    if (pattern.test(line)) return i + 1;
+  }
+  return 0;
+}
+
+function operatorIndex(docs, catalogueOverride) {
+  const catalogue = catalogueOverride ?? JSON.parse(read(join(root, catalogueFile)));
+  const guidePath = catalogue.proseGuide ?? 'llp/0331-contract-catalogue.guide.md';
+  const guideLines = lines(guidePath);
+  const result = new Map();
+
+  for (const entry of catalogue.contracts ?? []) {
+    if (!Array.isArray(entry.callableRelations) || !entry.callableRelations.length) continue;
+    const guideRow = guideLines.findIndex(line => line.startsWith(`| \`${entry.module}\` |`)) + 1;
+    const llpRefs = (entry.llps ?? [])
+      .map(id => (docs.has(id) ? `${id}  ${local(docs.get(id).file)}` : id));
+    for (const op of entry.callableRelations) {
+      const defLine = findOperatorLine(entry.path, op);
+      const out = [
+        `Operator  ${entry.module}#${op}  ${entry.path}${defLine ? ':' + defLine : ''}`,
+        `Contract  ${entry.path}  ${catalogueFile}`,
+        `Guide  ${guidePath}${guideRow ? ':' + guideRow : ''}`,
+      ];
+      if (catalogue.publicAllowList) out.push(`Public allow-list  ${catalogue.publicAllowList}`);
+      if (entry.packageExport) out.push(`Export  ${entry.packageExport}`);
+      if (entry.shape) out.push(`Shape  ${entry.shape}`);
+      if (entry.directionOfUse) out.push(`Direction  ${entry.directionOfUse}`);
+      for (const llpRef of llpRefs) out.push(`Owning LLP  ${llpRef}`);
+      result.set(`${entry.module}#${op}`, out);
+      result.set(`${entry.path}#${op}`, out);
+    }
+  }
+  return result;
 }
 
 function recordedRuns() {
@@ -210,14 +447,14 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
-export async function proofLookup() {
+export async function proofLookup(options = {}) {
   const rulings = new Map();
-  const { rules, citations, recipes, focused } = documentIndex(rulings);
+  const { docs, rules, citations, recipes, focused } = documentIndex(rulings);
   const files = filesUnder(join(root, 'tree'));
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
   const evidence = recordedRuns();
-  const rows = new Map(), reverse = new Map(), related = new Map();
+  const rows = new Map(), reverse = new Map(), related = new Map(), byRuling = new Map();
   for (const [i, line] of lines(table).entries()) {
     if (!i) continue;
     const [id, refs, profiles, , controls, disposition] = line.split('\t');
@@ -227,6 +464,7 @@ export async function proofLookup() {
     for (const key of owners) if (!rules.get(key).props.includes(id)) rules.get(key).props.push(id);
     const ruling = disposition.split(':')[0];
     if (ruling.startsWith('R-') && !rulings.has(ruling)) throw new Error(`Unknown ruling for ${id}: ${ruling}`);
+    if (ruling.startsWith('R-')) append(byRuling, ruling, `${id}  ${table}:${i + 1}`);
     const authority = (ruling.startsWith('R-') ? local(rulings.get(ruling).file) : decisions) + '#' + ruling.toLowerCase();
     const result = [`${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`, `${disposition}  ${authority}`];
     for (const cfg of profiles.split(', ')) {
@@ -264,50 +502,98 @@ export async function proofLookup() {
     rows.set(id, { owners, result });
     append(reverse, basename(module, '.tla') + '#' + property, id);
   }
-  return key => {
-    if (flightCases.has(key)) {
-      const entry = flightCases.get(key);
-      const result = [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
-        'Checks  ' + Object.keys(entry.checks).join(', ')];
-      if (!citations.has(key)) {
-        result.push(...flightContext(key, models.get(key), rules, rulings), 'Unbound: no direct LLP recipe');
-      }
-      for (const [number, group] of citations.get(key) ?? []) {
-        result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);
-        for (const loc of group.recipes) {
-          const label = key === 'late-pipe-witness' ? (number === '0001' ? 'Usage example' : 'Direct model recipe') : 'Recipe';
-          result.push(`  ${label}  ${loc}`);
-        }
-        if (group.recipes.length && related.has(number)) {
-          result.push(`Separate model runs for LLP ${number}`);
-          for (const run of new Set(related.get(number))) {
-            if (number === '0094' && models.has(key)) {
-              const direct = run.startsWith(`  tree/l4/flight-wire/${models.get(key)}.`);
-              result.push((direct ? '  Case profile' : '  Related LLP profile') + run);
-            } else result.push(run);
-          }
-        }
-        if (group.historical.length) {
-          result.push('Historical name matches only. Check the cited checkout, pin and arguments.');
-          for (const loc of group.historical) result.push('  Historical script  ' + loc);
-        }
-      }
-      return result;
+
+  const decisionEntries = decisionIndex(docs);
+  const rulingEntries = rulingIndex(rulings, docs, byRuling);
+  const apiEntries = apiIndex(rulings, rules, rows);
+  const operatorEntries = operatorIndex(docs, options.catalogue);
+
+  function flightResult(key) {
+    const entry = flightCases.get(key);
+    const result = [`Flight  ${key}  scripts/${entry.script}`, 'pnpm flight --describe ' + key,
+      'Checks  ' + Object.keys(entry.checks).join(', ')];
+    if (!citations.has(key)) {
+      result.push(...flightContext(key, models.get(key), rules, rulings), 'Unbound: no direct LLP recipe');
     }
-    if (/^tree\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(key)) {
-      const [file, property] = key.split('#');
-      try { key = relative(realpathSync(root), realpathSync(join(root, file))) + '#' + property; }
+    for (const [number, group] of citations.get(key) ?? []) {
+      result.push(`LLP context  ${number}  ${group.guide}`, ...group.context);
+      for (const loc of group.recipes) {
+        const label = key === 'late-pipe-witness' ? (number === '0001' ? 'Usage example' : 'Direct model recipe') : 'Recipe';
+        result.push(`  ${label}  ${loc}`);
+      }
+      if (group.recipes.length && related.has(number)) {
+        result.push(`Separate model runs for LLP ${number}`);
+        for (const run of new Set(related.get(number))) {
+          if (number === '0094' && models.has(key)) {
+            const direct = run.startsWith(`  tree/l4/flight-wire/${models.get(key)}.`);
+            result.push((direct ? '  Case profile' : '  Related LLP profile') + run);
+          } else result.push(run);
+        }
+      }
+      if (group.historical.length) {
+        result.push('Historical name matches only. Check the cited checkout, pin and arguments.');
+        for (const loc of group.historical) result.push('  Historical script  ' + loc);
+      }
+    }
+    return result;
+  }
+
+  return key => {
+    let canonical = key;
+    if (/^tree\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
+      const [file, property] = canonical.split('#');
+      try { canonical = relative(realpathSync(root), realpathSync(join(root, file))) + '#' + property; }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
     // Accept original full-path selectors without opening a file at that path.
-    key = key.replace(/^docs\/support\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
+    canonical = canonical.replace(/^docs\/support\/flight-collection-row-boundary\/FlightCollectionRowBoundary\.tla#/,
       'conformance/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#');
-    const rule = rules.get(key);
-    const ids = rule ? [...new Set(rule.props)] : rows.has(key) ? [key] : reverse.get(key);
-    if (!ids) return;
-    const owners = rule ? [key] : [...new Set(ids.flatMap(id => rows.get(id).owners))];
-    return [...new Set(owners.flatMap(owner => rules.get(owner).details)),
-      ...(!owners.length ? ['Unbound: no paired LLP rule'] : []),
-      ...(!ids.length ? ['Prose-only: no configured property'] : ids.flatMap(id => rows.get(id).result))];
+
+    const matches = [];
+    if (flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });
+
+    if (rules.has(canonical)) {
+      const rule = rules.get(canonical);
+      const ids = [...new Set(rule.props)];
+      matches.push({
+        kind: 'rule',
+        lines: [
+          ...rule.details,
+          ...(!ids.length ? ['Prose-only: no configured property'] : ids.flatMap(id => rows.get(id).result)),
+        ],
+      });
+    }
+
+    const propIds = rows.has(canonical) ? [canonical] : reverse.get(canonical);
+    if (propIds) {
+      const owners = [...new Set(propIds.flatMap(id => rows.get(id).owners))];
+      matches.push({
+        kind: 'property',
+        lines: [
+          ...new Set(owners.flatMap(owner => rules.get(owner).details)),
+          ...(!owners.length ? ['Unbound: no paired LLP rule'] : []),
+          ...propIds.flatMap(id => rows.get(id).result),
+        ],
+      });
+    }
+
+    if (operatorEntries.has(canonical)) {
+      matches.push({ kind: 'operator', lines: operatorEntries.get(canonical) });
+    }
+    if (apiEntries.has(key)) {
+      matches.push({ kind: 'api', lines: apiEntries.get(key) });
+    }
+    if (rulingEntries.has(key)) {
+      matches.push({ kind: 'ruling', lines: rulingEntries.get(key) });
+    }
+    if (decisionEntries.has(key)) {
+      matches.push({ kind: 'decision', lines: decisionEntries.get(key) });
+    }
+
+    if (!matches.length) return;
+    if (matches.length > 1) {
+      throw new Error(`Ambiguous proof key: ${key} (matches ${matches.map(m => m.kind).join(', ')})`);
+    }
+    return matches[0].lines;
   };
 }

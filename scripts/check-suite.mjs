@@ -31,7 +31,7 @@ const args = process.argv.slice(2);
 const usage = `Usage:
   pnpm check [model options]
   pnpm check <suite> [suite options]
-  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Flight-case-ID>
+  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>
 
 Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.
@@ -70,11 +70,21 @@ function run() {
 }
 
 if (args[0] === 'explain') {
-  const { proofLookup } = await import('./reference/explain.mjs');
-  const lines = args.length === 2 && (await proofLookup())(args[1]);
-  if (lines) console.log(lines.join('\n'));
-  else {
-    console.error(args.length === 2 ? `Unknown proof: ${args[1]}` : 'explain takes exactly one proof key.');
+  if (args.length !== 2) {
+    console.error('explain takes exactly one proof key.');
     process.exitCode = 1;
+  } else {
+    const { proofLookup } = await import('./reference/explain.mjs');
+    try {
+      const lines = (await proofLookup())(args[1]);
+      if (lines) console.log(lines.join('\n'));
+      else {
+        console.error(`Unknown proof: ${args[1]}`);
+        process.exitCode = 1;
+      }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
   }
 } else process.exitCode = run();

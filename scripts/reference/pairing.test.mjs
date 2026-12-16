@@ -174,3 +174,107 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
     expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
   }
 });
+
+test('explain supports Q85 API names, rulings, decisions, and Module#Operator (read-only, no new flags)', async () => {
+  const lookup = await proofLookup();
+  const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
+
+  // API name: useState maps to multiple rules of the same kind and prints them all.
+  const useState = lookup('useState');
+  expect(useState).toBeDefined();
+  const useStateText = useState.join('\n');
+  expect(useStateText).toContain('API  useState (Runtime exports)  tree/l5/api-coverage/react-api-coverage.md:');
+  expect(useStateText).toContain('Ruling  R-154  llp/0000-boundaries.explainer.md#r-154');
+  expect(useStateText).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6');
+  for (const rule of ['LLP 0010#b1', 'LLP 0010#b2', 'LLP 0010#b3', 'LLP 0010#b6']) {
+    expect(useStateText).toContain(rule);
+  }
+  expect(useStateText).toContain('Model  tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference');
+  expect(run('useState')).toMatchObject({ status: 0, stdout: useStateText + '\n', stderr: '' });
+
+  // API appearing in multiple renderer tables (same kind) prints all rows without rejecting.
+  const createRoot = lookup('createRoot').join('\n');
+  expect(createRoot).toContain('API  createRoot (react-dom)');
+  expect(createRoot).toContain('API  createRoot (react-dom/client)');
+  expect(createRoot).toContain('LLP 0060#b1');
+
+  // Ruling ID: R-001
+  const r001 = lookup('R-001');
+  expect(r001).toBeDefined();
+  const r001Text = r001.join('\n');
+  expect(r001Text).toContain('Ruling  R-001  llp/0019-external-store.explainer.md:');
+  expect(r001Text).toContain('Anchor  llp/0019-external-store.explainer.md#r-001');
+  expect(r001Text).toContain('Category  UNDOCUMENTED  llp/0003-sources-and-rulings.explainer.md:');
+  expect(r001Text).toContain('Q6: UNDOCUMENTED React behaviour.');
+  expect(run('R-001')).toMatchObject({ status: 0, stdout: r001Text + '\n', stderr: '' });
+
+  // Decision ID: Q28 (table row) and Q69 (subheading)
+  const q28 = lookup('Q28');
+  expect(q28).toBeDefined();
+  const q28Text = q28.join('\n');
+  expect(q28Text).toContain('Decision  Q28  llp/0003-sources-and-rulings.explainer.md:');
+  expect(q28Text).toContain('Anchor  llp/0003-sources-and-rulings.explainer.md#q28');
+  expect(q28Text).toContain('UpdateQueueContract');
+  expect(q28Text).toContain('Effect  Plan 2 contract and LLP 0010');
+  expect(run('Q28')).toMatchObject({ status: 0, stdout: q28Text + '\n', stderr: '' });
+  expect(lookup('Q69').join('\n')).toContain('Decision  Q69  llp/0003-sources-and-rulings.explainer.md:');
+
+  // Module#Operator: UpdateQueueContract#Publish (and full path)
+  const publish = lookup('UpdateQueueContract#Publish');
+  expect(publish).toBeDefined();
+  expect(publish).toEqual(lookup('tree/l0/update-queue/UpdateQueueContract.tla#Publish'));
+  const publishText = publish.join('\n');
+  expect(publishText).toContain('Operator  UpdateQueueContract#Publish  tree/l0/update-queue/UpdateQueueContract.tla:53');
+  expect(publishText).toContain('Contract  tree/l0/update-queue/UpdateQueueContract.tla  tree/l5/library-contracts/contract-catalogue.json');
+  expect(publishText).toContain('Guide  llp/0331-contract-catalogue.guide.md:');
+  expect(publishText).toContain('Public allow-list  tree/l5/library-contracts/public-contracts.mjs');
+  expect(publishText).toContain('Export  react-tla/contracts/update-queue.tla');
+  expect(publishText).toContain('Owning LLP  0010  llp/0010-update-queue.explainer.md');
+  // Item 3.4 fields must not be added in Q85.
+  expect(publishText).not.toMatch(/^(?:Bounds|Source tag|Premises)\b|\buntagged\b/im);
+  expect(run('UpdateQueueContract#Publish')).toMatchObject({ status: 0, stdout: publishText + '\n', stderr: '' });
+
+  // Unlisted operators, non-public contract operators, wrong case, and prototype names remain unknown.
+  for (const unknown of [
+    'usestate',
+    'r-001',
+    'q28',
+    'UpdateQueueContract#publish',
+    'UpdateQueueContract#Through',
+    'HostConfigContract#Call',
+    'toString',
+    'constructor',
+  ]) {
+    expect(lookup(unknown), unknown).toBeUndefined();
+  }
+  expect(run('UpdateQueueContract#Through')).toMatchObject({
+    status: 1, stdout: '', stderr: 'Unknown proof: UpdateQueueContract#Through\n',
+  });
+  // No new flags accepted.
+  for (const args of [['--api', 'useState'], ['useState', '--json'], ['--operator', 'UpdateQueueContract#Publish']]) {
+    expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
+  }
+});
+
+test('explain rejects a key that matches more than one kind (checked property and listed relation)', async () => {
+  const baseCatalogue = JSON.parse(read('tree/l5/library-contracts/contract-catalogue.json'));
+  const collidingCatalogue = {
+    ...baseCatalogue,
+    contracts: baseCatalogue.contracts.map(entry =>
+      entry.module === 'ExternalStoreContract'
+        ? { ...entry, callableRelations: [...entry.callableRelations, 'PublicRead'] }
+        : entry,
+    ),
+  };
+  const lookup = await proofLookup({ catalogue: collidingCatalogue });
+
+  expect(() => lookup('ExternalStoreContract#PublicRead'))
+    .toThrow('Ambiguous proof key: ExternalStoreContract#PublicRead (matches property, operator)');
+  expect(() => lookup('tree/l0/external-store/ExternalStoreContract.tla#PublicRead'))
+    .toThrow('Ambiguous proof key: tree/l0/external-store/ExternalStoreContract.tla#PublicRead (matches property, operator)');
+
+  // Non-colliding keys of single kinds still succeed.
+  expect(lookup('ExternalStoreContract#Reads')).toBeDefined();
+  expect(lookup('ExternalStoreContract#PublicListen')).toBeDefined();
+  expect(lookup('useState')).toBeDefined();
+});
