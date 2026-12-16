@@ -425,7 +425,20 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     cwd: consumer, input: snippet, encoding: 'utf8', timeout: 30_000,
   });
   expect(skillRun.status, skillRun.stderr).toBe(0);
-  expect(skillRun.stdout).toContain('checked at bounds');
+  const claim = JSON.parse(skillRun.stdout);
+  expect(claim).toMatchObject({
+    verdict: 'checked at bounds',
+    assumptions: ['SuspenseContract'],
+    premises: [],
+    projection: 'every frame',
+    evidence: 'model only',
+    profiles: 1,
+  });
+  expect(claim.caveats).toEqual(expect.arrayContaining(['model only', 'single profile']));
+  if (read(join(staged, 'react-tla.sha')).trim() === '$Format:%H$') {
+    expect(claim.reactTlaRevision).toBeNull();
+    expect(claim.caveats).toContain('react-tla revision unknown');
+  }
 
   // Verify every typed export compiles under strict NodeNext TypeScript without @types/node.
   const tscBin = join(repoRoot, 'harness/node_modules/.bin/tsc');
@@ -451,6 +464,14 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   writeFileSync(join(consumer, 'types-check.ts'), [
     ...importsTs,
     `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,
+    `import { consumerVerdict, type CheckerRun, type ReplayWordTraceResult, type ReplayLibraryTraceResult } from 'react-tla';`,
+    `declare const run: CheckerRun, replay: ReplayWordTraceResult | ReplayLibraryTraceResult;`,
+    `const { claim } = consumerVerdict({`,
+    `  pristine: run, alternates: [run], replay, properties: [{ name: 'Safe', statement: 'Ready before reveal' }],`,
+    `  faults: [run], witnesses: [run], modelFiles: ['Gate.tla'], declaredPremises: [], projection: 'every frame',`,
+    `});`,
+    `void [claim.statements.Safe, claim.nonGuarantees.SuspenseContract, claim.reactPin, claim.reactTlaRevision,`,
+    `  claim.projection, claim.premises, claim.notices, claim.caveats, claim.profiles, claim.evidence];`,
   ].join('\n') + '\n');
   const tsRes = spawnSync(tscBin, ['-p', join(consumer, 'tsconfig.json')], {
     cwd: consumer, encoding: 'utf8', timeout: 30_000,

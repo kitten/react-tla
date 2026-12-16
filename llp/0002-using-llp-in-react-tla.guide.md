@@ -1268,13 +1268,28 @@ contracts so finite checks do not produce false or overstated proofs:
    fault run violates that exact property while the pristine run passes, and
    supply at least one multi-state reachability witness (exit `12`, trace longer
    than one state) per model so vacuous or one-state models cannot pass. See
-   [Isolate a caller's mutant](#isolate-a-callers-mutant).
-3. **Do not restrict React's publication choices; keep class labels as fine as React's.**
+   [Isolate a caller's mutant](#isolate-a-callers-mutant). A detected fault
+   shows sensitivity to that fault at this bound. It cannot show that the
+   property is strong enough. For example, a range check can catch overflow
+   while allowing an incorrect in-range value. There is no mechanical guard
+   against a weak property.
+3. **Keep React's publication choices and class distinctions for every-frame claims.**
    Do not filter or collapse which pending classes or publication orders a React
    contract may choose. Keep abstract priority and deferred class labels as fine
    as React's own lanes so interleavings between distinct classes stay reachable;
    see [LLP 0010 Model](0010-update-queue.explainer.md#model) and
    [R-008](0010-update-queue.explainer.md#r-008).
+   Set `projection` to `'every frame'` or `'drained'` per
+   [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim).
+   Omitting it gives `claim.projection` of `not stated`. In
+   `UpdateQueueEnvironment`, `Drain` publishes all classes. When a consumer
+   references `Env!Drain` without `Env!Publish` for the same instance, the
+   audit requires `drainedProjectionOnly`. Declaring it requires
+   `projection: 'drained'`. Such a claim says nothing about intermediate frames.
+   The audit reads names only, in the declaring module and local modules that
+   import it directly or indirectly. It misses a fixed class set passed to
+   `Publish`, a fixed `Reserve` choice in `UpdateQueueClassSelection`, and a
+   consumer of `UpdateQueueContract` that never publishes.
 4. **Use the contract as the library's environment, not as a promise of React's schedule.**
    Direction of use: the React contract is the environment of your library model.
    A contract relation states what React *can* do, not what React *will* do. Your
@@ -1289,24 +1304,53 @@ contracts so finite checks do not produce false or overstated proofs:
    explicit premise that replaces them (`noRenderAdjustments` for `Calculate`,
    `noFinishedIdentityNoops` for `AcknowledgeNoops`; see
    [LLP 0010 B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)).
-   The contract cannot detect a library model that silently omits those steps;
-   run `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs)
-   to inspect consumer-local modules for omitted transitions and record
-   explicit `declaredPremises`.
+   Pass the pristine consumer modules as `modelFiles` (directory or array
+   of paths, excluding staged contract and environment copies) to
+   `consumerVerdict`. It runs [`auditPublicBoundary`](../public/public-contracts.mjs)
+   and fails for every remaining `requiredPremises` entry. Supply
+   `declaredPremises` as an array or Set of IDs, or a plain object mapping IDs to
+   `true` or non-empty justifications. Review the justifications yourself.
+   `claim.premises` lists declared IDs and `claim.notices` includes any
+   cross-contract composition notice. Omitting `modelFiles` bypasses the audit
+   and can still give `checked at bounds` with `boundary not audited` in
+   `claim.caveats`. The replay helpers check one recorded run, so their
+   claims say `premises not applicable: trace replay` instead.
 6. **Record commit, React version, profile, bounds and engine with every claim.**
-   State the verdict as `checked at bounds`, not as an unbounded proof, and
-   record the full identity of the run using this template:
+   State a passing result as `checked at bounds`. It gives no unbounded proof.
+   Give each property a non-empty `statement` alongside its `name` to record
+   it in `claim.statements`. Include the catalogue's `claim.reactPin`,
+   `claim.nonGuarantees` by contract and `claim.reactTlaRevision`. A dirty
+   or unidentified package gives a null revision and the caveat
+   `react-tla revision unknown`. Record the source commit separately in that case.
+
+   `claim.profiles` counts the pristine run plus optional `alternates` at
+   other bounds. Each alternate must finish cleanly with at least two
+   distinct states. Attach its config as `run.config` to check the same
+   property declarations. Verify the bounds yourself and record each run's
+   counts, as `claim.states` covers only the first run. One profile adds
+   `single profile` to the caveats.
+
+   Pass an accepted `replayWordTrace` or `replayLibraryTrace` result as
+   `replay` for `claim.evidence` of `model + real trace replay`. A rejected
+   or malformed result fails the grade. Omitting it gives `model only` as
+   evidence and a caveat. The caller must establish that the rows came from
+   the claimed React run and correspond to this model (Rule 8). Keep the
+   caveats with the bounded verdict when filling in this template.
 
 ```text
 Claim: <library and property name>
+Property in plain words: <what the user can observe>
 Property kind: <safety | progress (fairness premise: ...)>
+Projection: <every frame | drained>
+Premises and limits: <justifications, notices, non-guarantees and caveats>
 react-tla commit: <40-hex Git SHA>
+React pin: <catalogue SHA>
 React version: <loaded version, build source, mode, host mode>
 Profile: <config / profile name>
 Bounds: <domain sizes, step/word limits, generated and distinct states>
 Engine: <everystate 0.4.7 | legacy tla-ts 0.0.10 | TLC version>
 Negative controls: <one planted fault per property + reachability witness(es)>
-Trace replay: <real build trace count, ending in drained>
+Trace replay: <model only | real build trace count, ending in drained>
 Verdict: checked at bounds
 ```
 

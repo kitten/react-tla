@@ -105,25 +105,27 @@ withScratch('rtla-skill-', (dir) => {
   const pristine = run('pristine', makeModel(guard), safetyCfg);
   const fault = run('fault', makeModel('TRUE'), safetyCfg);
   const witness = run('witness', makeModel(guard), witnessCfg);
-  const audit = auditPublicBoundary([join(pristine.home, 'Gate.tla')]);
+  const modelFiles = [join(pristine.home, 'Gate.tla')];
+  const declaredPremises = [];
+  assert.deepEqual(auditPublicBoundary(modelFiles, { declaredPremises }).requiredPremises, []);
   const grade = consumerVerdict({
     pristine: pristine.res,
     pristineConfig: safetyCfg,
-    properties: ['Safe'],
+    properties: [{ name: 'Safe', statement: 'Content appears only after the gate is ready.' }],
     faults: { Safe: fault.res },
     witnesses: [{ name: 'NeverRevealed', run: witness.res }],
-    modelFiles: [join(pristine.home, 'Gate.tla')],
+    modelFiles, declaredPremises, projection: 'every frame',
   });
   assert.equal(grade.pass, true, grade.expected);
-  console.log({ verdict: grade.verdict, states: grade.states, assumptions: audit.assumptions });
+  console.log(JSON.stringify(grade.claim, null, 2));
 });
 JS
 ```
 
 Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model):
 - Always grade via `checkModule` and `consumerVerdict` with `pristineConfig`, one planted fault per property, and a multi-state reachability witness.
-- Run `auditPublicBoundary` to surface omitted `Calculate` / `AcknowledgeNoops` transitions (`noRenderAdjustments`, `noFinishedIdentityNoops`) and uncertified multi-contract coupling (`multiContractComposition`).
-- For real React trace replays, use `replayWordTrace` from `react-tla` (enforces loaded React version match, terminal `drained` row, and tampered-word rejection).
+- Pass consumer `modelFiles` to enforce the audit. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
+- This example passes with `model only` and `single profile` in `claim.caveats`. Add pristine runs at other bounds as `alternates` and an accepted real React `replayWordTrace` or `replayLibraryTrace` result as `replay`.
 - Set `REACT_TLA_ENGINE=legacy` to run `tla-ts 0.0.10` when no native `everystate` binary exists for the platform.
 
 ## Read rulings and provenance

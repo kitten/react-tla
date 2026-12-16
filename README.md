@@ -110,11 +110,13 @@ PASS selector read may return a cached unequal value caught by FreshSelection (S
 ```
 
 Before verifying your own library, read the
-[eleven consumer verification rules](llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model)
-(grade through `checkModule` and `consumerVerdict` with planted faults and a
-multi-state witness, check `auditPublicBoundary` for omitted `Calculate` /
-`AcknowledgeNoops` transitions and cross-contract notices, and record claims as
-`checked at bounds`). See also
+[eleven consumer verification rules](llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+Grade `checkModule` runs with `consumerVerdict`, a planted fault per property
+and a multi-state witness. Supply `modelFiles` so `auditPublicBoundary` checks
+for omitted queue transitions and drain-only publication. Justify any
+`declaredPremises` and state the `projection`. Keep the claim's caveats,
+cross-contract notices and non-guarantees with a `checked at bounds` verdict.
+See also
 [selector store boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract),
 [cache router](llp/0330-library-cache-router.explainer.md),
 [caller mutant isolation](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant),
