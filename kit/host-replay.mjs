@@ -179,7 +179,7 @@ export function mapHostTraceWindows(trace, {
 
 export function checkHostOfferReplay(prefix, base, files, replay, checkModule, failure) {
   return withScratch(prefix, scratch => {
-    for (const file of files) cpSync(new URL(file, base), join(scratch, file));
+    for (const file of files) cpSync(new URL(file, base), join(scratch, basename(file)));
     const { source, config } = replay();
     writeFileSync(join(scratch, 'Replay.tla'), source);
     writeFileSync(join(scratch, 'Replay.cfg'), config);
