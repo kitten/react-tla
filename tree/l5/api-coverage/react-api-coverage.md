@@ -26,8 +26,8 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `Fragment` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0316#b1 0316#b2 0324#b1 0324#b2 | Normalization and selected lifetime observations. DOM Fragment refs and immediate-child listener delivery are checked. See also R-135. | [R-145](../../../llp/0324-dom-fragment-listeners.explainer.md#r-145) |
 | `Profiler` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0321#b1 0321#b2 | Callback phase, timing projection and effect order for ordinary mount and update. DevTools remains Plan 15. | [R-142](../../../llp/0321-profiler-commit.explainer.md#r-142) |
 | `PureComponent` | I, C, F, D, P, TD, TP, FB | 0023#b1 0023#b2 0023#b3 0023#b4 0023#b5 0311#b1 0311#b2 0311#b3 0311#b4 0311#b5 0311#b6 0312#b1 0312#b2 0312#b3 0312#b4 0312#b5 0312#b6 0312#b7 0314#b1 0314#b2 0314#b3 0314#b4 0314#b5 0313#b1 0313#b2 | Class boundary behavior and the bounded class queue, lifecycle and commit profiles. Pure shallow comparison is checked for props and state. R-131 through R-133 record the related profile limits. | [R-130](../../../llp/0311-class-update-queue.explainer.md#r-130) |
-| `StrictMode` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0024#b1 0024#b2 0024#b3 | Development replay and effect ordering. Production has ordinary lifecycle. | — |
-| `Suspense` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b2 0020#b4 0020#b5 0076#b4 | Fallback, retained primary, retries and selected hydration. | — |
+| `StrictMode` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0024#b1 0024#b2 0024#b3 0024#b4 | Development replay and effect ordering. Production has ordinary lifecycle. | — |
+| `Suspense` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b2 0020#b4 0020#b5 0020#b6 0044#b7 0076#b4 | Fallback, retained primary, retries and selected hydration. | — |
 | `ViewTransition` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0323#b1 0323#b2 0323#b3 | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | [R-144](../../../llp/0323-view-transition-commit.explainer.md#r-144) |
 | `__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | I, C, F, D, P, TD, TP, FB | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](../../../llp/0000-boundaries.explainer.md#r-124) |
 | `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](../../../llp/0322-compiler-cache.explainer.md#r-143) |
@@ -61,7 +61,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 | Suspense wait/reveal seam. Loader caching, resolution, rejection and wrapper shape remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b2 | Shallow/custom comparator, ref and selected state work in ordinary render pairs. | [R-136](../../../llp/0317-memoization.explainer.md#r-136) |
 | `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics remain uncovered. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 | Client transition scope and overlapping async Actions. Server dispatch semantics remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 0044#b7 | Client transition scope and overlapping async Actions. Server dispatch semantics remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. Coordinated reveal is checked in the pair fixture. | — |
 | `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
@@ -87,11 +87,11 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useMemo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b1 | Computed value reuse or replacement in selected dependency pairs. | [R-136](../../../llp/0317-memoization.explainer.md#r-136) |
 | `useOptimistic` | I, C, F, D, P, TD, TP, FB | 0021#b3 | Optimistic folding and rebase over updated base. | — |
-| `useReducer` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `useReducer` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 0010#b7 0010#b8 0010#b9 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `useRef` | I, C, F, D, P, TD, TP, FB | 0017#b1 0017#b2 0017#b3 | Attached object ref updates. Allocation, render-time access and return identity are unmodeled. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `useState` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `useState` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 0010#b7 0010#b8 0010#b9 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `useSyncExternalStore` | I, C, F, D, P, TD, TP, FB | 0019#b1 0019#b2 0019#b3 0019#b4 0019#b5 | Snapshot subscription and commit review. Server snapshot semantics remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `useTransition` | I, C, F, D, P, TD, TP, FB | 0021#b1 0021#b2 | Scoped update marking and pending completion. | — |
+| `useTransition` | I, C, F, D, P, TD, TP, FB | 0021#b1 0021#b2 0044#b7 | Scoped update marking and pending completion. | — |
 | `version` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](../../../llp/0000-boundaries.explainer.md#r-124) |
 
 ## Type exports

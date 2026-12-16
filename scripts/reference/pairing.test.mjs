@@ -185,8 +185,8 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   const useStateText = useState.join('\n');
   expect(useStateText).toContain('API  useState (Runtime exports)  tree/l5/api-coverage/react-api-coverage.md:');
   expect(useStateText).toContain('Ruling  R-154  llp/0000-boundaries.explainer.md#r-154');
-  expect(useStateText).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6');
-  for (const rule of ['LLP 0010#b1', 'LLP 0010#b2', 'LLP 0010#b3', 'LLP 0010#b6']) {
+  expect(useStateText).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9');
+  for (const rule of ['LLP 0010#b1', 'LLP 0010#b2', 'LLP 0010#b3', 'LLP 0010#b6', 'LLP 0010#b7', 'LLP 0010#b8', 'LLP 0010#b9']) {
     expect(useStateText).toContain(rule);
   }
   expect(useStateText).toContain('Model  tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference');
@@ -212,6 +212,25 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(useReducer.indexOf('Public contract')).toBeLessThan(useReducer.indexOf('LLP 0010#b1'));
   expect(useReducer).not.toContain('react-tla/environments/');
   expect(useReducer).not.toContain('react-tla/public-contracts');
+  expect(useReducer).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9');
+
+  // C-2: Audited rules 0020#b6, 0044#b7, and 0024#b4 are linked on their owning APIs.
+  const suspense = lookup('Suspense').join('\n');
+  expect(suspense).toContain('0020#b6');
+  expect(suspense).toContain('0044#b7');
+  expect(suspense).toContain('Standard environment  SuspenseEnvironment  public/environments/SuspenseEnvironment.tla');
+  expect(suspense).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla');
+
+  for (const api of ['startTransition', 'useTransition']) {
+    const text = lookup(api).join('\n');
+    expect(text, api).toContain('0044#b7');
+    expect(text, api).toContain('Public contract  SuspenseTransitionsContract  public/contracts/SuspenseTransitionsContract.tla');
+    expect(text, api).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla');
+  }
+
+  const strictMode = lookup('StrictMode').join('\n');
+  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4');
+  expect(strictMode).toContain('LLP 0024#b4');
 
   const externalStore = lookup('useSyncExternalStore').join('\n');
   expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
