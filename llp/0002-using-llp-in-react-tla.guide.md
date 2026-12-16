@@ -1288,8 +1288,10 @@ contracts so finite checks do not produce false or overstated proofs:
    skips comments and strings, and allows whitespace around `!`.
    `Env!Drain` without `Env!Publish` requires `drainedProjectionOnly` and
    `projection: 'drained'`. Such a claim says nothing about intermediate frames.
-   Any textual `Env!Publish` in that scope clears this requirement, even if
-   an importer reuses `Env` for another instance. The scan misses a fixed class
+   An `Env!Publish` reference in that scope clears this requirement, even if
+   an importer reuses `Env` for another instance. A prime directly after the
+   name makes `Env!Publish'` a different reference for this audit.
+   The scan misses a fixed class
    set passed to `Publish`, a fixed `Reserve` choice in `UpdateQueueClassSelection`, and a
    consumer of `UpdateQueueContract` that never publishes.
 4. **Use the contract as the library's environment, not as a promise of React's schedule.**

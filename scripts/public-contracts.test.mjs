@@ -517,6 +517,24 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     ]);
   });
 
+  test('ignores module headers and terminators inside unterminated multiline strings', () => {
+    const dir = makeTempDir('rtla-boundary-string-');
+    writeFileSync(join(dir, 'Counter.tla'), [
+      '"preamble',
+      '---- MODULE Old ----',
+      '====',
+      '"',
+      '---- MODULE Counter ----',
+      'Env == INSTANCE UpdateQueueEnvironment',
+      'Label == "unfinished',
+      '====',
+      '(* Env!Publish *)"',
+      'Step == Env!Drain(3, <<>>)',
+      '====',
+    ].join('\n'));
+    expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toContain('drainedProjectionOnly');
+  });
+
   test('ignores non-public relations after a commented-out module header', () => {
     const dir = makeTempDir('rtla-boundary-preamble-');
     writeFileSync(join(dir, 'Counter.tla'), [

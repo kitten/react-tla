@@ -107,8 +107,10 @@ omitted `Calculate` and `AcknowledgeNoops` references and, for an
 `UpdateQueueEnvironment` alias `Env`, for `Env!Drain` without `Env!Publish`.
 It scans from the module header to `====` in the declaring module and its
 direct and indirect local importers, ignoring comments and strings and
-allowing whitespace around `!`. Any textual `Env!Publish` in that scope counts,
-even if an importer reuses `Env` for another instance. Drain alone requires
+allowing whitespace around `!`. An `Env!Publish` reference in that scope counts,
+even if an importer reuses `Env` for another instance. A prime directly
+after the name means `Env!Publish'` does not count as `Publish` for this audit.
+Drain alone requires
 `drainedProjectionOnly` and `projection: 'drained'` under
 [LLP 0002 Rules 3 and 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 

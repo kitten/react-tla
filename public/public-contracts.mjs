@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { moduleCode } from './module-code.mjs';
 import { normalizeDeclaredPremises } from './declared-premises.mjs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,33 +47,6 @@ const admitted = name => (Object.hasOwn(contracts, name)
   : Object.hasOwn(environments, name) ? environments[name] : null);
 
 const namedInstance = /\b(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
-
-function moduleCode(source) {
-  const lines = source.split(/\r?\n/);
-  const code = [];
-  const token = /\\\*.*|"(?:\\.|[^"\\])*"|\(\*/g;
-  const block = /\(\*|\*\)/g;
-  let depth = 0;
-  for (const line of lines) {
-    let clean = '';
-    let offset = 0;
-    // Inside nested block comments only the comment delimiters matter.
-    while (offset < line.length) {
-      const pattern = depth ? block : token;
-      pattern.lastIndex = offset;
-      const match = pattern.exec(line);
-      if (!depth) clean += line.slice(offset, match?.index) + ' ';
-      if (!match) break;
-      if (match[0] === '(*') depth++;
-      if (match[0] === '*)') depth--;
-      offset = pattern.lastIndex;
-    }
-    code.push(clean);
-  }
-  const definitions = code.join('\n');
-  const start = definitions.search(/^[ \t]*-{4,}\s*MODULE\b/m);
-  return definitions.slice(Math.max(0, start)).split(/^[ \t]*={4,}[ \t]*$/m, 1)[0];
-}
 
 export function checkPublicBoundary(target = library) {
   const index = moduleIndex(tree);
