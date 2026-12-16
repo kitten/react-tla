@@ -103,12 +103,12 @@ Four of the five are standard consumer environments layered directly over a publ
 
 - [UpdateQueueEnvironment](../public/environments/UpdateQueueEnvironment.tla) — standard urgent (`Sync`) and deferred (`DeferredClasses`) scheduling environment over `UpdateQueueContract` (@ref LLP 0010#b7).
 - [SuspenseEnvironment](../public/environments/SuspenseEnvironment.tla) — standard Suspense boundary environment over `SuspenseContract` (@ref LLP 0020#b6).
-- [SuspenseTransitionsEnvironment](../public/environments/SuspenseTransitionsEnvironment.tla) — standard Suspense + transition environment over `SuspenseTransitionsContract` (@ref LLP 0044#b6).
-- [RootEnvironment](../public/environments/RootEnvironment.tla) — standard root lifecycle environment over `ReconcilerContract` (@ref LLP 0060#b2).
+- [SuspenseTransitionsEnvironment](../public/environments/SuspenseTransitionsEnvironment.tla) — standard Suspense + transition environment over `SuspenseTransitionsContract` (@ref LLP 0044#b7).
+- [RootEnvironment](../public/environments/RootEnvironment.tla) — standard root lifecycle environment over `ReconcilerContract` (@ref LLP 0060#b12).
 
 The fifth module has a distinct role:
 
-- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — **not** a drop-in scheduling environment, but a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b8 and Q76). Sync preemption of an already-reserved deferred attempt remains open at the `RootSchedule` / work-loop boundary rather than being enforced by this module.
+- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — **not** a drop-in scheduling environment, but a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and Q76). Sync preemption of an already-reserved deferred attempt remains open at the `RootSchedule` / work-loop boundary rather than being enforced by this module.
 
 ## Verification
 

@@ -54,7 +54,10 @@ export function checkPublicBoundary(target = library) {
     const name = basename(file, '.tla');
     assert.ok(!local.has(name), `Duplicate local module: ${name}`);
     assert.ok(!Object.hasOwn(contracts, name), `Local module shadows public contract: ${name}`);
-    assert.ok(!Object.hasOwn(environments, name), `Local module shadows public environment: ${name}`);
+    if (Object.hasOwn(environments, name)) {
+      const canonical = resolve(tree, environments[name][0], `${name}.tla`);
+      assert.equal(resolve(file), canonical, `Local module shadows public environment: ${name}`);
+    }
     local.set(name, file);
   }
   const seen = new Set();

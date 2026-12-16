@@ -203,6 +203,10 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       '',
     ].join('\n'));
     expect(() => checkPublicBoundary(bare)).toThrow(/Use a named public instance: UpdateQueueEnvironment/);
+
+    const shadow = makeTempDir('rtla-env-shadow-');
+    writeFileSync(join(shadow, 'UpdateQueueEnvironment.tla'), '---- MODULE UpdateQueueEnvironment ----\n====\n');
+    expect(() => checkPublicBoundary(shadow)).toThrow(/Local module shadows public environment: UpdateQueueEnvironment/);
   });
 
   test('accepts in-repo RenderCommitContract callers (ProfilerCommit, EffectEvent, ViewTransitionCommit)', () => {
