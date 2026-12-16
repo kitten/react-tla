@@ -29,7 +29,7 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
 
   const errors = [];
   const { react, reconciler, root, host, constants, scheduler, sync, flush } =
-    releaseHost(mode, error => errors.push(error));
+    releaseHost(mode, error => errors.unshift(error));
   const rows = [];
   function record(kind) {
     rows.push({ ...structuredClone(read(host.container.children)), kind });
@@ -55,9 +55,7 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
     }
     throw new Error(`Release host still has pending work after ${maxRounds} flush rounds`);
   }
-  let drained = false;
   function dispatch(priority, run) {
-    drained = false;
     switch (priority) {
       case 'sync': return sync(run);
       case 'default': return withUpdatePriority(host, constants.DefaultEventPriority, run);
@@ -75,7 +73,6 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
   function drain() {
     settle();
     record('drained');
-    drained = true;
   }
 
   reconciler.updateContainer(react.createElement(Render), root, null, null);
@@ -85,7 +82,8 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
       const result = steps({ dispatch, yield: yieldRender, flush: runRound, drain });
       if (result?.then) throw new TypeError('Capture steps must be synchronous');
     }
-    if (!drained) drain();
+    settle();
+    if (rows.at(-1)?.kind !== 'drained') record('drained');
     return { rows, reactVersion: react.version };
   } finally {
     host.setCommitObserver(null);

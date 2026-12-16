@@ -53,3 +53,27 @@ test('bounds passive work and isolates the scheduler and mode across captures', 
     expect(require('react')).toBe(original);
   }
 });
+
+test('preserves a render error when the failed mount has no host child to read', () => {
+  expect(() => captureReleaseTrace({
+    component() { throw new Error('Failed render'); },
+    read: ([node]) => ({ value: node.props.value }),
+  })).toThrow('Failed render');
+});
+
+test('the terminal drain includes work queued directly after an explicit drain', () => {
+  let increment;
+  const { rows } = captureReleaseTrace({
+    component(React) {
+      const [value, add] = React.useReducer(n => n + 1, 0);
+      increment = add;
+      return React.createElement('count', { value });
+    },
+    read: ([node]) => ({ value: node.props.value }),
+    steps(s) {
+      s.drain();
+      increment();
+    },
+  });
+  expect(rows.at(-1)).toEqual({ kind: 'drained', value: 1 });
+});
