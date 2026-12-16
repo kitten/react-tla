@@ -8,6 +8,7 @@ export interface SpawnTarget {
   argsPrefix: string[];
 }
 
+export const sequentialQueueAdapterPath: string;
 export const protocolSchemaPath: string;
 export const protocolSchema: Readonly<Record<string, unknown>>;
 export const releaseWireLeaves: readonly string[];

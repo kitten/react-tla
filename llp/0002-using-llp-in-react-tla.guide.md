@@ -622,6 +622,53 @@ check and cannot supply a `SKIP` or an allowance to the repository gate.
 The [release gesture prerequisite](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
 and full strict coverage still apply there.
 
+## Adapt a sequential queue
+
+The [example adapter](../kit/sequential-queue.mjs) uses a plain JavaScript
+queue with no dependencies. This runtime is **not React**. It handles only
+`update-queue` fixtures. It records priorities but applies all pending
+updates in submission order on each yield or drain, then applies the
+current adjustment if its label and `unless` guard permit it. It publishes
+on mount and when the value changes. Mismatches are expected.
+
+The kit passes `release`, mode and host mode as arguments and sends
+`{"op":"hello","protocol":1}`. Reply with `op: "ready"`, `protocol: 1`,
+`source`, `mode`, `hostMode`, `version: "sequential-1"` and `events: "ndjson"`.
+Reply `mounted` to `mount`. For the initial drain and each subsequent step,
+write observations on stdout before replying `{"op":"stepped"}`. Use one
+JSON object per line, for example
+`{"op":"event","event":"host:queue-run","seq":0}`. Increment `seq` across
+the session, starting at zero. Put payloads in `fields`. The
+[schema](../kit/adapter-protocol.schema.json) covers the envelope and
+[host event declarations](../harness/trace/events.d.ts) give the fields.
+
+| Fixture event | Meaning |
+| --- | --- |
+| `host:queue-run` | Start work on the queue, with no payload. |
+| `host:queue-request` | Record an update with numeric call `id`, numeric step `label`, `priority` and `kind` (default `append`). |
+| `host:queue-adjustment` | Record an applied adjustment with numeric `id` and `label`. Requests and adjustments share consecutive call IDs starting at 1. |
+| `host:queue-publication` | Publish the visible string `value`, initially `""`. |
+| `host:queue-yield` | Return control before a drain, with no payload. |
+| `host:queue-drain` | End a run with the final string `value`, even if unchanged. |
+
+From an [archive consumer](#use-the-checker-from-a-local-archive), run
+both projections from [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim).
+Neither needs a React build. The declared runtime version must match the
+handshake. Run each command even though each exits 1.
+
+```sh
+adapter=$(pnpm exec node --input-type=module -e "import { sequentialQueueAdapterPath } from 'react-tla'; console.log(sequentialQueueAdapterPath)")
+pnpm exec react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --report every.json
+pnpm exec react-tla conformance --adapter "$adapter" --adapter-version sequential-1 --leaf update-queue --strict --mode production --host mutation --projection drained --report drained.json
+```
+
+- **Every frame** gives 24 checks, 11 PASS and 13 FAIL. The sequential
+  `rebase` jumps from `""` to `"1234"`, skipping `"13"`.
+- **Drained** gives 23 checks, 22 PASS and 1 FAIL. The separate retention
+  check drops out. `discard-render-adjustment` still fails because the
+  yield already published `"12"` and clearing the adjustment cannot restore
+  `"1"`. This projection still requires model acceptance of the trace.
+
 ## Recheck library observations offline
 
 A [selector write](0329-library-selector-store.explainer.md#b4-apply-every-captured-input-and-frame-in-order) can be

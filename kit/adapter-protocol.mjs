@@ -2,6 +2,7 @@ import { accessSync, constants, readFileSync, statSync } from 'node:fs';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+export const sequentialQueueAdapterPath = fileURLToPath(new URL('./sequential-queue.mjs', import.meta.url));
 export const protocolSchemaPath = fileURLToPath(new URL('./adapter-protocol.schema.json', import.meta.url));
 export const protocolSchema = Object.freeze(JSON.parse(readFileSync(protocolSchemaPath, 'utf8')));
 export const releaseWireLeaves = Object.freeze([...protocolSchema.$defs.wireLeaf.enum]);

@@ -58,6 +58,7 @@ export {
   areaWireMap,
   protocolSchema,
   protocolSchemaPath,
+  sequentialQueueAdapterPath,
   releaseWireLeaves,
 } from '../kit/adapter-protocol.js';
 export type { AreaWireEntry } from '../kit/adapter-protocol.js';

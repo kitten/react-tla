@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import {
   adapterSpawnTarget, areaWireMap, parseNdjsonEvent, protocolSchema, releaseWireLeaves, validateReadyShape,
+  sequentialQueueAdapterPath,
 } from './adapter-protocol.mjs';
 import { adapterLeaves } from './replay/leaves.mjs';
 import { adapterAreas, gradeFixture } from './reporting/report.mjs';
@@ -432,3 +433,25 @@ describe('Q84 react-tla CLI binary', () => {
     });
   });
 });
+
+test.each([
+  ['every frame', 24, 11, 13],
+  ['drained', 23, 22, 1],
+])('grades the sequential queue example by %s', async (projection, checks, passed, failed) => {
+  await withTempDir(dir => {
+    const extra = projection === 'drained' ? ['--projection', 'drained'] : [];
+    const result = spawnSync(binPath, [
+      'conformance', '--adapter', sequentialQueueAdapterPath, '--adapter-version', 'sequential-1',
+      '--leaf', 'update-queue', '--strict', '--mode', 'production', '--host', 'mutation',
+      ...extra, '--report', 'report.json',
+    ], { cwd: dir, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(1);
+    expect(JSON.parse(result.stdout)).toMatchObject({ checks, passed, failed, unexpectedFails: failed });
+    const [report] = JSON.parse(readFileSync(join(dir, 'report.json'))).reports;
+    expect(report.checks.find(c => c.id.startsWith('update-queue/rebase/'))).toMatchObject({
+      version: 'sequential-1', publications: ['', '1234'], status: extra.length ? 'PASS' : 'FAIL',
+    });
+    expect(report.checks.find(c => c.id.startsWith('update-queue/discard-render-adjustment/')))
+      .toMatchObject({ status: 'FAIL', expectedDrained: '1', observedDrained: '12' });
+  });
+}, 30_000);

@@ -28,6 +28,7 @@ export {
   areaWireMap,
   protocolSchema,
   protocolSchemaPath,
+  sequentialQueueAdapterPath,
   releaseWireLeaves,
 } from '../kit/adapter-protocol.mjs';
 export { releaseAdapterLeaves, run } from '../kit/replay/run.mjs';
