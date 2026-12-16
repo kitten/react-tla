@@ -4,3 +4,7 @@
 {"cfg":"tree/l5/library-contracts/SelectorStore.alt.cfg","verdict":"pass","status":0,"generated":58,"distinct":24,"ruling":"R-163"}
 {"cfg":"tree/l5/library-contracts/SelectorStore.cfg","verdict":"pass","status":0,"generated":537,"distinct":110,"ruling":"R-163"}
 {"cfg":"tree/l5/library-contracts/SelectorStoreCaller.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-163"}
+{"cfg":"tree/l0/update-queue/UpdateQueueApplyIndependence.alt.cfg","verdict":"pass","status":0,"generated":147032,"distinct":28848}
+{"cfg":"tree/l0/update-queue/UpdateQueueApplyIndependence.cfg","verdict":"pass","status":0,"generated":278797,"distinct":90979}
+{"cfg":"tree/l0/update-queue/UpdateQueueEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":2284,"distinct":276}
+{"cfg":"tree/l0/update-queue/UpdateQueueEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":335,"distinct":79}
