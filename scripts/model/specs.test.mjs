@@ -141,22 +141,34 @@ test('loads the documented archive and semantic exports with the runtime depende
     name: 'react-tla', private: true, type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.14.0',
   });
   expect(manifest).not.toHaveProperty('version');
-  expect(Object.keys(manifest.dependencies).sort()).toEqual(['2g', 'everystate', 'tla-ts-legacy']);
+  expect(Object.keys(manifest.dependencies).sort()).toEqual([
+    '2g', 'everystate', 'react', 'react-reconciler', 'scheduler', 'tla-ts-legacy',
+  ]);
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
   expect(Array.isArray(manifest.files) && manifest.files.length > 0).toBe(true);
   expect(manifest.files).toContain('bin/');
+  expect(manifest.files).toContain('skills/');
+  expect(manifest.files).toContain('conformance/*-index.md');
   expect(manifest.files).not.toContain('conformance/reports/');
   expect(manifest.files.some(entry => entry.startsWith('docs/'))).toBe(false);
   expect(manifest.exports).toMatchObject({
-    './checker': './scripts/checker.mjs',
-    './specs': './scripts/specs.mjs',
-    './mutants': './scripts/check-report.mjs',
-    './host-replay': './kit/host-replay.mjs',
-    './gate': './kit/reporting/allowed.mjs',
-    './run': './kit/replay/run.mjs',
-    './report': './kit/reporting/report.mjs',
+    '.': { types: './public/api.d.ts', default: './public/api.mjs' },
+    './checker': { types: './scripts/checker.d.ts', default: './scripts/checker.mjs' },
+    './specs': { types: './scripts/specs.d.ts', default: './scripts/specs.mjs' },
+    './mutants': { types: './scripts/check-report.d.ts', default: './scripts/check-report.mjs' },
+    './public-contracts': { types: './public/public-contracts.d.ts', default: './public/public-contracts.mjs' },
+    './explain': { types: './scripts/reference/explain.d.ts', default: './scripts/reference/explain.mjs' },
+    './host-replay': { types: './kit/host-replay.d.ts', default: './kit/host-replay.mjs' },
+    './gate': { types: './kit/reporting/allowed.d.ts', default: './kit/reporting/allowed.mjs' },
+    './run': { types: './kit/replay/run.d.ts', default: './kit/replay/run.mjs' },
+    './report': { types: './kit/reporting/report.d.ts', default: './kit/reporting/report.mjs' },
+    './adapter-protocol': { types: './kit/adapter-protocol.d.ts', default: './kit/adapter-protocol.mjs' },
+    './adapter-protocol.schema.json': './kit/adapter-protocol.schema.json',
+    './contract-catalogue.json': './public/contract-catalogue.json',
+    './SKILL.md': './skills/react-tla/SKILL.md',
     './contracts/external-store.tla': './public/contracts/ExternalStoreContract.tla',
+    './environments/update-queue.tla': './public/environments/UpdateQueueEnvironment.tla',
     './tree/*': './tree/*',
     './package.json': './package.json',
   });
@@ -165,11 +177,12 @@ test('loads the documented archive and semantic exports with the runtime depende
   }
   // Keep runtime dependencies below react-tla, out of the caller's search path.
   mkdirSync(join(pkg, 'node_modules'));
-  const twoG = realpathSync(new URL('../../node_modules/2g', import.meta.url));
-  symlinkSync(twoG, join(pkg, 'node_modules/2g'));
+  for (const dep of ['2g', 'react', 'react-reconciler', 'scheduler']) {
+    symlinkSync(realpathSync(new URL(`../../node_modules/${dep}`, import.meta.url)), join(pkg, `node_modules/${dep}`));
+  }
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
   symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
-  for (const entry of ['bin', 'public', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
+  for (const entry of ['bin', 'skills', 'public', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
   const aliases = new Map();
   for (const [, path, rest] of install.matchAll(/^\| \[([^\]]+\.mjs)\]\(.+?\) \| (.+) \|$/gm)) {
@@ -187,10 +200,14 @@ test('loads the documented archive and semantic exports with the runtime depende
     for (const name of names.split(', ')) expect(imports.get(path)?.split(', ')).toContain(name);
   }
   const input = [
+    `import * as rootApi from 'react-tla'; for (const k of ['checkModule', 'consumerVerdict', 'checkPublicBoundary', 'auditPublicBoundary', 'proofLookup', 'replayWordTrace', 'run', 'runReport']) if (!(k in rootApi)) throw new Error('react-tla:' + k);`,
     ...[...imports].map(([path, names], i) => `import * as p${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in p${i})) throw new Error('${path}:' + k);`),
     ...[...aliases].map(([path, names], i) => `import * as a${i} from '${path}'; for (const k of ${JSON.stringify(names.split(', '))}) if (!(k in a${i})) throw new Error('${path}:' + k);`),
     `import.meta.resolve('react-tla/adapter-protocol.schema.json');`,
+    `import.meta.resolve('react-tla/contract-catalogue.json');`,
+    `import.meta.resolve('react-tla/SKILL.md');`,
     `import.meta.resolve('react-tla/contracts/external-store.tla');`,
+    `import.meta.resolve('react-tla/environments/update-queue.tla');`,
     `import.meta.resolve('react-tla/tree/l0/root-schedule/drive.mjs');`,
   ].join('\n');
   const result = spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input, encoding: 'utf8' });
@@ -288,13 +305,13 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
   await expect(checkModuleAsync('M.tla', 'M.cfg', root)).rejects.toThrow(diagnostic);
 });
 
-test('packed tarball runs react-tla explain and react-tla conformance and excludes docs/', () => {
+test('packed tarball installed in clean temp consumer runs bin, SKILL.md, exports, and tsc', () => {
   const repoRoot = realpathSync(new URL('../../', import.meta.url));
   const staged = join(root, 'staged');
   mkdirSync(staged);
   for (const entry of [
-    'package.json', 'README.md', 'react.sha', 'react-native.sha',
-    'bin', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
+    'package.json', 'README.md', 'AGENTS.md', 'react.sha', 'react-native.sha',
+    'bin', 'skills', 'public', 'llp', 'conformance', 'harness', 'kit', 'scripts', 'tree',
   ]) {
     cpSync(join(repoRoot, entry), join(staged, entry), {
       recursive: true,
@@ -315,59 +332,117 @@ test('packed tarball runs react-tla explain and react-tla conformance and exclud
   const tarball = packed.stdout.trim().split('\n').at(-1);
   expect(existsSync(tarball)).toBe(true);
 
-  const unpacked = join(root, 'unpacked');
-  mkdirSync(unpacked);
-  const untar = spawnSync('tar', ['-xzf', tarball, '-C', unpacked], {
-    encoding: 'utf8', timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'],
+  const tarList = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8', timeout: 15_000 });
+  expect(tarList.status, tarList.stderr).toBe(0);
+  const tarEntries = tarList.stdout.trim().split('\n');
+  expect(tarEntries.some(f => f.startsWith('package/docs/'))).toBe(false);
+  expect(tarEntries.some(f => f.startsWith('package/conformance/reports/'))).toBe(false);
+  expect(tarEntries.some(f => f.includes('react-bug-'))).toBe(false);
+  expect(tarEntries).toContain('package/skills/react-tla/SKILL.md');
+  expect(tarEntries).toContain('package/public/api.d.ts');
+
+  const consumer = join(root, 'consumer');
+  mkdirSync(consumer);
+  writeFileSync(join(consumer, 'package.json'), JSON.stringify({
+    name: 'pack-consumer',
+    private: true,
+    type: 'module',
+    dependencies: { 'react-tla': `file:${tarball}` },
+  }, null, 2) + '\n');
+
+  const installed = spawnSync('pnpm', ['install', '--store-dir', join(repoRoot, '.react/pnpm-store')], {
+    cwd: consumer, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
   });
-  expect(untar.status, untar.stderr).toBe(0);
+  expect(installed.status, installed.stderr).toBe(0);
+  expect(installed.stdout).toMatch(/Agent skills awaiting approval:.*react-tla/);
 
-  const pkg = join(unpacked, 'package');
-  expect(existsSync(join(pkg, 'docs'))).toBe(false);
-  expect(existsSync(join(pkg, 'conformance/reports'))).toBe(false);
-  expect(existsSync(join(pkg, 'public/contracts/ExternalStoreContract.tla'))).toBe(true);
-  expect(existsSync(join(pkg, 'public/environments/UpdateQueueEnvironment.tla'))).toBe(true);
-
-  symlinkSync(join(repoRoot, 'node_modules'), join(pkg, 'node_modules'));
-  symlinkSync(join(repoRoot, 'harness/node_modules'), join(pkg, 'harness/node_modules'));
+  const execBin = (args, timeout = 30_000) => spawnSync('pnpm', ['exec', 'react-tla', ...args], {
+    cwd: consumer, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'],
+  });
 
   for (const [key, expected] of [
-    ['useReducer', 'API  useReducer'],
+    ['useReducer', 'export: react-tla/environments/update-queue.tla'],
     ['ExternalStoreContract#PublicRead', 'public/contracts/ExternalStoreContract.tla#PublicRead'],
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],
     ['R-001', 'Ruling  R-001'],
     ['Q75', 'Decision  Q75'],
+    ['Q90', 'Decision  Q90'],
     ['pin-refresh', 'Flight  pin-refresh'],
   ]) {
-    const res = spawnSync(process.execPath, ['bin/react-tla.mjs', 'explain', key], {
-      cwd: pkg, encoding: 'utf8', timeout: 20_000, stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const res = execBin(['explain', key]);
     expect(res.status, `explain ${key}: ${res.stderr}`).toBe(0);
     expect(res.stdout).toContain(expected);
   }
 
-  const conf = spawnSync(process.execPath, [
-    'bin/react-tla.mjs', 'conformance',
-    '--source', 'release', '--mode', 'production', '--host', 'mutation', '--leaf', 'strict-mode',
-  ], {
-    cwd: pkg, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  expect(conf.status, conf.stderr).toBe(0);
-  const parsed = JSON.parse(conf.stdout);
-  expect(parsed.summary.unexpectedFails).toBe(0);
-  expect(parsed.summary.passed).toBeGreaterThan(0);
-
-  // A5: --source release --strict without built React fails fast with one line and no stack trace
-  for (const args of [
-    ['bin/react-tla.mjs', 'conformance', '--source', 'release', '--strict'],
-    ['kit/reporting/cli.mjs', '--source', 'release', '--strict'],
-  ]) {
-    const strictRes = spawnSync(process.execPath, args, {
-      cwd: pkg, encoding: 'utf8', timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    expect(strictRes.status).toBe(1);
-    expect(strictRes.stdout).toBe('');
-    expect(strictRes.stderr).toBe('Run pnpm build react for the current pin\n');
+  for (const leaf of ['strict-mode', 'update-queue']) {
+    const conf = execBin([
+      'conformance', '--source', 'release', '--mode', 'production', '--host', 'mutation', '--leaf', leaf,
+    ]);
+    expect(conf.status, `conformance ${leaf}: ${conf.stderr}`).toBe(0);
+    const parsed = JSON.parse(conf.stdout);
+    expect(parsed.summary.unexpectedFails).toBe(0);
+    expect(parsed.summary.passed).toBeGreaterThan(0);
   }
-}, 60_000);
+
+  const llpRefs = execBin(['check', 'llp-refs']);
+  expect(llpRefs.status, llpRefs.stderr).toBe(0);
+  expect(llpRefs.stdout).toMatch(/Checked \d+ LLP references/);
+
+  const pairing = execBin(['check', 'pairing']);
+  expect(pairing.status, pairing.stderr).toBe(0);
+  expect(pairing.stdout).toMatch(/Checked pairing/);
+
+  // Clean errors without built React (no stack trace).
+  for (const args of [
+    ['conformance', '--source', 'release', '--strict'],
+    ['conformance', '--source', 'main'],
+    ['check', 'self-test'],
+    ['check', 'leaf-mutants'],
+  ]) {
+    const res = execBin(args, 15_000);
+    expect(res.status).toBe(1);
+    expect(res.stdout).toBe('');
+    expect(res.stderr).toBe('Run pnpm build react for the current pin\n');
+  }
+
+  // Execute the SKILL.md library verification snippet from the installed tarball.
+  const skillText = read(join(repoRoot, 'skills/react-tla/SKILL.md'));
+  const snippet = /<<'JS'\n([\s\S]*?)\nJS/.exec(skillText)?.[1];
+  expect(snippet).toBeTruthy();
+  const skillRun = spawnSync(process.execPath, ['--input-type=module'], {
+    cwd: consumer, input: snippet, encoding: 'utf8', timeout: 30_000,
+  });
+  expect(skillRun.status, skillRun.stderr).toBe(0);
+  expect(skillRun.stdout).toContain('checked at bounds');
+
+  // Verify every typed export compiles under strict NodeNext TypeScript without @types/node.
+  const tscBin = join(repoRoot, 'harness/node_modules/.bin/tsc');
+  const typedEntries = Object.entries(stagedManifest.exports)
+    .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target);
+  expect(typedEntries.length).toBeGreaterThan(0);
+  const importsTs = typedEntries.map(([key], i) => {
+    const spec = key === '.' ? 'react-tla' : `react-tla/${key.slice(2)}`;
+    return `import * as m${i} from ${JSON.stringify(spec)};`;
+  });
+  writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({
+    compilerOptions: {
+      target: 'ES2022',
+      module: 'NodeNext',
+      moduleResolution: 'NodeNext',
+      strict: true,
+      noEmit: true,
+      skipLibCheck: false,
+      types: [],
+    },
+    files: ['types-check.ts'],
+  }, null, 2));
+  writeFileSync(join(consumer, 'types-check.ts'), [
+    ...importsTs,
+    `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,
+  ].join('\n') + '\n');
+  const tsRes = spawnSync(tscBin, ['-p', join(consumer, 'tsconfig.json')], {
+    cwd: consumer, encoding: 'utf8', timeout: 30_000,
+  });
+  expect(tsRes.status, tsRes.stdout + tsRes.stderr).toBe(0);
+}, 120_000);

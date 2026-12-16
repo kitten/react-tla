@@ -69,6 +69,53 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     expect(resolved.status, resolved.stderr).toBe(0);
   });
 
+  test('package.json ./environments/* exports match the public environments allow-list 1-to-1 and .d.ts files match runtime exports', async () => {
+    const envExports = Object.entries(manifest.exports)
+      .filter(([key]) => key.startsWith('./environments/'));
+    expect(envExports.length).toBe(Object.keys(environments).length);
+
+    const exportedEnvPaths = new Map();
+    for (const [subpath, target] of envExports) {
+      expect(subpath).toMatch(/^\.\/environments\/[a-z-]+\.tla$/);
+      expect(typeof target === 'string' && target.startsWith('./public/environments/')).toBe(true);
+      const rel = target.slice('./'.length);
+      expect(read(join(repoRoot, rel)).length).toBeGreaterThan(0);
+      exportedEnvPaths.set(rel, subpath);
+    }
+    const allowEnvPaths = new Map(
+      Object.entries(environments).map(([name, [dir]]) => [relative(repoRoot, resolve(tree, dir, `${name}.tla`)), name]),
+    );
+    expect([...exportedEnvPaths.keys()].sort()).toEqual([...allowEnvPaths.keys()].sort());
+
+    const typedTargets = new Map();
+    for (const [, target] of Object.entries(manifest.exports)) {
+      if (target && typeof target === 'object' && target.types && target.default) {
+        typedTargets.set(target.default, target.types);
+      }
+    }
+    expect(typedTargets.size).toBeGreaterThan(0);
+    for (const [jsRel, dtsRel] of typedTargets) {
+      const mod = await import(pathToFileURL(join(repoRoot, jsRel)).href);
+      const dts = read(join(repoRoot, dtsRel));
+      const declared = new Set();
+      for (const [, name] of dts.matchAll(/^export\s+(?:declare\s+)?(?:const|function)\s+([A-Za-z_]\w*)\b/gm)) {
+        declared.add(name);
+      }
+      for (const [, block] of dts.matchAll(/^export\s*\{([^}]+)\}\s*from\s*['"][^'"]+['"];?$/gm)) {
+        for (const token of block.split(',').map(s => s.trim()).filter(Boolean)) {
+          declared.add(token.split(/\s+as\s+/).at(-1));
+        }
+      }
+      expect(declared.size, `${dtsRel} should declare runtime exports`).toBeGreaterThan(0);
+      for (const name of declared) {
+        expect(Object.hasOwn(mod, name), `${dtsRel} declares ${name} missing from ${jsRel}`).toBe(true);
+      }
+      for (const name of Object.keys(mod)) {
+        expect(declared.has(name), `${jsRel} exports ${name} missing from ${dtsRel}`).toBe(true);
+      }
+    }
+  });
+
   test('every admitted relation is defined in its contract or environment module', () => {
     for (const [name, [dir, relations]] of [...Object.entries(contracts), ...Object.entries(environments)]) {
       expect(relations.length).toBeGreaterThan(0);

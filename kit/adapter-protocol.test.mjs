@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { deriveTraceTypes } from '../harness/trace/trace-types.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -313,7 +314,51 @@ describe('Q84 react-tla CLI binary', () => {
     const bad = spawnSync(binPath, ['bogus'], { encoding: 'utf8' });
     expect(bad.status).toBe(1);
     expect(bad.stderr).toContain('Unknown react-tla command: bogus');
-  });
+
+    const confHelp = spawnSync(binPath, ['conformance', '--help'], { encoding: 'utf8' });
+    expect(confHelp.status, confHelp.stderr).toBe(0);
+    expect(confHelp.stdout).toContain('--projection drained');
+    expect(confHelp.stdout).toContain('--adapter-version');
+
+    const explainHelp = spawnSync(binPath, ['explain', '--help'], { encoding: 'utf8' });
+    expect(explainHelp.status, explainHelp.stderr).toBe(0);
+    expect(explainHelp.stdout).toContain('API name');
+
+    const badFlag = spawnSync(binPath, ['conformance', '--unknown-flag'], { encoding: 'utf8' });
+    expect(badFlag.status).toBe(1);
+    expect(badFlag.stdout).toBe('');
+    expect(badFlag.stderr).toContain("Unknown option '--unknown-flag'");
+    expect(badFlag.stderr).not.toContain('    at ');
+
+    const missingAdapter = spawnSync(binPath, ['conformance', '--adapter', './missing-adapter.sh'], { encoding: 'utf8' });
+    expect(missingAdapter.status).toBe(1);
+    expect(missingAdapter.stdout).toBe('');
+    expect(missingAdapter.stderr).toBe('Local adapter not found: ./missing-adapter.sh\n');
+  }, 20_000);
+
+  test('resolves --timings-json relative to caller cwd and derives TraceTypes matching generated output', async () => {
+    await withTempDir((dir) => {
+      const timings = spawnSync(
+        binPath,
+        ['check', '--only', 'l5/library-contracts/SelectorStore.alt.cfg', '--timings-json', './timings.json'],
+        { cwd: dir, encoding: 'utf8' },
+      );
+      expect(timings.status, timings.stderr).toBe(0);
+      expect(existsSync(join(dir, 'timings.json'))).toBe(true);
+      const parsed = JSON.parse(readFileSync(join(dir, 'timings.json'), 'utf8'));
+      expect(Array.isArray(parsed.cases ?? parsed.items ?? parsed)).toBe(true);
+    });
+
+    const derived = deriveTraceTypes();
+    expect(derived.tla).toContain('---- MODULE TraceTypes ----');
+    expect(derived.json['host:queue-publication']).toEqual({ seq: 'number', value: 'string' });
+    const genTla = fileURLToPath(new URL('../harness/trace/generated/TraceTypes.tla', import.meta.url));
+    const genJson = fileURLToPath(new URL('../harness/trace/generated/TraceTypes.json', import.meta.url));
+    if (existsSync(genTla) && existsSync(genJson)) {
+      expect(derived.tla).toBe(readFileSync(genTla, 'utf8'));
+      expect(derived.json).toEqual(JSON.parse(readFileSync(genJson, 'utf8')));
+    }
+  }, 20_000);
 
   test('prints a single-line error with no stack trace when react-tla explain hits an ambiguous key', async () => {
     const cataloguePath = fileURLToPath(new URL('../public/contract-catalogue.json', import.meta.url));

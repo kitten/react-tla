@@ -201,31 +201,29 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(createRoot).toContain('Entries legend  tree/l5/api-coverage/renderer-api-coverage.md:3-9');
   expect(createRoot).toContain('LLP 0060#b1');
 
-  // C-1: Consumer-first summary appears right after API/Scope/Ruling and before internal proof lines.
+  // C-1 & Q90: Consumer-first summary appears right after API/Scope/Ruling and before internal proof lines.
   const useReducer = lookup('useReducer').join('\n');
   expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: react-tla/contracts/update-queue.tla)');
-  expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla');
-  expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla');
+  expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla  (export: react-tla/environments/update-queue.tla)');
+  expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla  (export: react-tla/environments/update-queue-class-selection.tla)');
   expect(useReducer).toContain('Entries legend  tree/l5/api-coverage/react-api-coverage.md:10-19');
   expect(useReducer).toContain('Non-DOCUMENTED provenance');
   expect(useReducer.indexOf('Public contract')).toBeGreaterThan(useReducer.indexOf('Ruling  R-154'));
   expect(useReducer.indexOf('Public contract')).toBeLessThan(useReducer.indexOf('LLP 0010#b1'));
-  expect(useReducer).not.toContain('react-tla/environments/');
-  expect(useReducer).not.toContain('react-tla/public-contracts');
   expect(useReducer).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9');
 
   // C-2: Audited rules 0020#b6, 0044#b7, and 0024#b4 are linked on their owning APIs.
   const suspense = lookup('Suspense').join('\n');
   expect(suspense).toContain('0020#b6');
   expect(suspense).toContain('0044#b7');
-  expect(suspense).toContain('Standard environment  SuspenseEnvironment  public/environments/SuspenseEnvironment.tla');
-  expect(suspense).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla');
+  expect(suspense).toContain('Standard environment  SuspenseEnvironment  public/environments/SuspenseEnvironment.tla  (export: react-tla/environments/suspense.tla)');
+  expect(suspense).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla  (export: react-tla/environments/suspense-transitions.tla)');
 
   for (const api of ['startTransition', 'useTransition']) {
     const text = lookup(api).join('\n');
     expect(text, api).toContain('0044#b7');
     expect(text, api).toContain('Public contract  SuspenseTransitionsContract  public/contracts/SuspenseTransitionsContract.tla');
-    expect(text, api).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla');
+    expect(text, api).toContain('Standard environment  SuspenseTransitionsEnvironment  public/environments/SuspenseTransitionsEnvironment.tla  (export: react-tla/environments/suspense-transitions.tla)');
   }
 
   const strictMode = lookup('StrictMode').join('\n');
@@ -263,6 +261,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(q28Text).toContain('Effect  Plan 2 contract and LLP 0010');
   expect(run('Q28')).toMatchObject({ status: 0, stdout: q28Text + '\n', stderr: '' });
   expect(lookup('Q69').join('\n')).toContain('Decision  Q69  llp/0003-sources-and-rulings.explainer.md:');
+  expect(lookup('Q90').join('\n')).toContain('Decision  Q90  llp/0003-sources-and-rulings.explainer.md:');
 
   // Module#Operator: UpdateQueueContract#Publish (and full path)
   const publish = lookup('UpdateQueueContract#Publish');

@@ -197,7 +197,7 @@ PassiveBeforePaint == (visible.id > 0 /\\ painted = visible.id) => phase # "pass
 `;
 
 describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)', () => {
-  it('all three environment modules pass checkPublicBoundary without expanding public-contracts.mjs or package.json', () => {
+  it('all three environment modules pass checkPublicBoundary without expanding Q75 contracts and match Q90 exports', () => {
     expect(checkPublicBoundary([join(publicEnvsDir, 'SuspenseEnvironment.tla')])).toEqual({
       modules: 1,
       assumptions: ['SuspenseContract'],
@@ -217,11 +217,9 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
     expect(Object.hasOwn(contracts, 'RootEnvironment')).toBe(false);
 
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    for (const exp of Object.values(pkg.exports)) {
-      expect(exp).not.toContain('SuspenseEnvironment');
-      expect(exp).not.toContain('SuspenseTransitionsEnvironment');
-      expect(exp).not.toContain('RootEnvironment');
-    }
+    expect(pkg.exports['./environments/suspense.tla']).toBe('./public/environments/SuspenseEnvironment.tla');
+    expect(pkg.exports['./environments/suspense-transitions.tla']).toBe('./public/environments/SuspenseTransitionsEnvironment.tla');
+    expect(pkg.exports['./environments/root.tla']).toBe('./public/environments/RootEnvironment.tla');
 
     for (const dir of [suspenseDir, stDir, reconcilerDir]) {
       for (const name of readdirSync(dir)) {
