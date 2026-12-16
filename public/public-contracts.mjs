@@ -123,7 +123,7 @@ export function checkPublicBoundary(target = library) {
     for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}`);
-      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+'?)`, 'g'))) {
+      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
         assert.ok(allowed[1].includes(operator), `Non-public relation: ${targetModule}!${operator}`);
       }
     }

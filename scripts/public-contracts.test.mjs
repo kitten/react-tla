@@ -532,7 +532,23 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     expect(checkPublicBoundary(dir).assumptions).toEqual(['UpdateQueueContract']);
   });
 
-  test('rejects a primed Publish locally and does not count it as Publish in an importer', () => {
+  test('checks the relation name before a postfix prime against the public allow-list', () => {
+    const dir = makeTempDir('rtla-boundary-prime-');
+    const file = join(dir, 'Counter.tla');
+    const source = [
+      '---- MODULE Counter ----',
+      'Env == INSTANCE UpdateQueueEnvironment',
+      "Step == ~Env!Quiescent'",
+      '====',
+    ].join('\n');
+    writeFileSync(file, source);
+    expect(checkPublicBoundary([file]).assumptions).toEqual(['UpdateQueueContract']);
+
+    writeFileSync(file, source.replace('Quiescent', 'Queue'));
+    expect(() => checkPublicBoundary([file])).toThrow(/^Non-public relation: UpdateQueueEnvironment!Queue$/);
+  });
+
+  test('does not count a prime before Publish arguments as a publication locally or in an importer', () => {
     const dir = makeTempDir('rtla-audit-prime-');
     const file = join(dir, 'Counter.tla');
     const instance = 'Env == INSTANCE UpdateQueueEnvironment';
@@ -544,7 +560,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       '====',
     ].join('\n');
     writeFileSync(file, source);
-    expect(() => checkPublicBoundary(dir)).toThrow("Non-public relation: UpdateQueueEnvironment!Publish'");
+    expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toContain('drainedProjectionOnly');
 
     writeFileSync(join(dir, 'Base.tla'), ['---- MODULE Base ----', instance, '===='].join('\n'));
     writeFileSync(file, source.replace(instance, 'EXTENDS Base'));
