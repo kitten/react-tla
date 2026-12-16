@@ -850,6 +850,80 @@ marker supplied by the producer or a digest computed from the received
 file alone cannot establish completion. Credit covers these observations
 and choices only, with the [trace limit](0004-conformance-and-verification.explainer.md#r-129).
 
+### Capture release commits
+
+From an [archive consumer](#use-the-checker-from-a-local-archive), use
+`captureReleaseTrace` for synchronous work on the release mutation host.
+No React build is needed. Use the supplied React instance for hooks.
+`read` projects the committed host children to cloneable fields for
+`tlaTraceValue`. The helper adds `kind` and records every commit, including
+equal consecutive frames. A drain repeats host microtasks and mock scheduler
+flushes until idle, throwing after `maxRounds` (default 100) if work remains.
+It does not wait for external promises, timers or I/O.
+
+The counter starts at zero. Its only passive effect dispatches one increment.
+The host's `value` prop is the reducer state. The trace model requires the
+mount, the increment and a drain at the committed value. The safety property
+limits the count to one. Doubling the increment should violate it, and the
+original model must reject a recording with that doubled value.
+
+```sh
+pnpm exec node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { captureReleaseTrace, checkModule, replayWordTrace } from 'react-tla'
+
+const capture = captureReleaseTrace({
+  mode: 'production',
+  component(React) {
+    const [value, add] = React.useReducer((n, delta) => n + delta, 0)
+    React.useEffect(() => { add(1) }, [])
+    return React.createElement('count', { value })
+  },
+  read: ([child]) => ({ value: child.props.value }),
+})
+const render = (word, delta = 1) => String.raw`---- MODULE CountTrace ----
+EXTENDS Naturals, Sequences
+VARIABLES cursor, count
+Word == ${word}
+Init == cursor = 1 /\ count = 0
+Next ==
+  /\ cursor <= Len(Word)
+  /\ LET row == Word[cursor] IN
+       /\ CASE cursor = 1 -> row.kind = "frame" /\ UNCHANGED count
+            [] cursor = 2 -> row.kind = "frame" /\ count' = count + ${delta}
+            [] OTHER -> cursor = 3 /\ row.kind = "drained" /\ UNCHANGED count
+       /\ count' = row.value
+  /\ cursor' = cursor + 1
+AtMostOne == count <= 1
+NeverAccepted == cursor <= Len(Word) \/ cursor # 4
+====
+`
+const cfg = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT '
+const result = replayWordTrace({
+  ...capture, model: 'CountTrace', renderModule: render, checkModule,
+  safetyConfig: cfg + 'AtMostOne\n', acceptConfig: cfg + 'NeverAccepted\n',
+  properties: ['AtMostOne'],
+  faults: { AtMostOne: (_, tampered) => render(tampered, 2) },
+  tamperedRows: capture.rows.with(1, { kind: 'frame', value: 2 }),
+})
+assert.ok(result.accepted, result.reason)
+assert.ok(result.rejectedTampered)
+console.log(JSON.stringify({ ...capture, accepted: result.accepted, rejectedTampered: result.rejectedTampered }))
+JS
+```
+
+Expect React `19.3.1`, frames `0` and `1`, then `drained` at `1`, with both
+checks true. This grades one recorded word. Follow the
+[consumer rules](#check-your-own-library-model) for a library claim.
+
+For more steps, retain the reducer dispatcher in a closure and supply a
+synchronous `steps(s)` callback. After mount settles, call
+`s.dispatch('transition', () => add(2))` (also `'sync'` or `'default'`),
+`s.yield()` to let concurrent work run up to a render yield, `s.flush()`
+for one round, or `s.drain()` to record a drained row. The helper finishes
+with a drain and unmounts off the record. Set `mode: 'development'` to
+repeat in development.
+
 ## Grade saved conformance reports
 
 From a prepared checkout, capture the exit status with the report.
@@ -1464,7 +1538,7 @@ Verdict: checked at bounds
    synthetic sequences alone, and require each replayed trace to end in a
    `drained` row: a legal prefix passes safety checks without proving a complete
    run. See [LLP 0329 B4](0329-library-selector-store.explainer.md#b4-apply-every-captured-input-and-frame-in-order)
-   and [Recheck library observations offline](#recheck-library-observations-offline).
+   and [Capture release commits](#capture-release-commits) for a runnable replay.
 9. **State reliance on `OBSERVED`, `UNDOCUMENTED`, or `REACT-BUG` classifications.**
    This project, not the React team, assigns source tags and ruling verdicts
    ([LLP 0003 B1](0003-sources-and-rulings.explainer.md#b1-grade-by-source),

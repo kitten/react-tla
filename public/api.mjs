@@ -44,3 +44,4 @@ export {
   summarizeReport,
 } from '../kit/reporting/report.mjs';
 export { positionsFor, replay } from '../kit/replay/explore.mjs';
+export { captureReleaseTrace } from '../kit/release-capture.mjs';

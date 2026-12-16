@@ -1,0 +1,55 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { expect, test } from 'vitest';
+import { captureReleaseTrace } from '../public/api.mjs';
+import { release } from '../harness/adapter/load-react.mjs';
+
+test('the guide captures a passive increment, replays it and rejects a doubled frame', () => {
+  const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
+  const input = guide.split('### Capture release commits\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
+  const run = spawnSync(process.execPath, ['--input-type=module'], {
+    cwd: new URL('../', import.meta.url), input, encoding: 'utf8', timeout: 30_000,
+  });
+  expect(run.status, run.stderr).toBe(0);
+  expect(JSON.parse(run.stdout)).toEqual({
+    reactVersion: release.react, accepted: true, rejectedTampered: true,
+    rows: [{ kind: 'frame', value: 0 }, { kind: 'frame', value: 1 }, { kind: 'drained', value: 1 }],
+  });
+});
+
+test('bounds passive work and isolates the scheduler and mode across captures', () => {
+  const require = createRequire(import.meta.url);
+  const original = require('react');
+  const previous = process.env.NODE_ENV;
+  let add;
+  const counter = {
+    component(React) {
+      const [value, dispatch] = React.useReducer((n, delta) => n + delta, 0);
+      add = dispatch;
+      React.useEffect(() => { add(1); }, []);
+      return React.createElement('count', { value });
+    },
+    read: ([child]) => ({ value: child.props.value, dev: Object.isFrozen(child.props) }),
+  };
+  expect(() => captureReleaseTrace({ ...counter, maxRounds: 1 })).toThrow(/pending work after 1 flush/);
+  for (const mode of ['development', 'production']) {
+    const { rows } = captureReleaseTrace({
+      ...counter, mode,
+      steps(s) {
+        s.dispatch('transition', () => add(2));
+        s.yield();
+        s.dispatch('sync', () => add(4));
+        s.flush();
+        s.drain();
+        s.dispatch('default', () => add(8));
+      },
+    });
+    expect(rows.map(r => [r.kind, r.value])).toEqual([
+      ['frame', 0], ['frame', 1], ['frame', 5], ['frame', 7], ['drained', 7], ['frame', 15], ['drained', 15],
+    ]);
+    expect(rows.every(r => r.dev === (mode === 'development'))).toBe(true);
+    expect(process.env.NODE_ENV).toBe(previous);
+    expect(require('react')).toBe(original);
+  }
+});
