@@ -1220,10 +1220,16 @@ contracts so finite checks do not produce false or overstated proofs:
    [LLP 0005 B2](0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition)
    and [LLP 0010 B7](0010-update-queue.explainer.md#b7-standard-react-scheduling-environment-for-updatequeuecontract).
 5. **Include `Calculate` and `AcknowledgeNoops` steps, or state the replacing premise.**
-   When composing with `UpdateQueueContract`, model both `Calculate` and
-   `AcknowledgeNoops` transitions, or record and justify the explicit premise
-   that replaces them (see [LLP 0010 B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)).
-   The contract cannot detect a library model that silently omits those steps.
+   When composing with `UpdateQueueContract` (directly or through
+   `UpdateQueueEnvironment` / `UpdateQueueClassSelection`), model both
+   `Calculate` and `AcknowledgeNoops` transitions, or record and justify the
+   explicit premise that replaces them (`noRenderAdjustments` for `Calculate`,
+   `noFinishedIdentityNoops` for `AcknowledgeNoops`; see
+   [LLP 0010 B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)).
+   The contract cannot detect a library model that silently omits those steps;
+   run `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs)
+   to inspect consumer-local modules for omitted transitions and record
+   explicit `declaredPremises`.
 6. **Record commit, React version, profile, bounds and engine with every claim.**
    State the verdict as `checked at bounds`, not as an unbounded proof, and
    record the full identity of the run using this template:

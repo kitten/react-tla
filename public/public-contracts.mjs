@@ -104,3 +104,130 @@ export function checkPublicBoundary(target = library) {
   for (const name of local.keys()) check(name);
   return { modules: local.size, assumptions: [...seen].filter(name => Object.hasOwn(contracts, name)).sort() };
 }
+
+const updateQueueTargets = new Set([
+  'UpdateQueueContract',
+  'UpdateQueueEnvironment',
+  'UpdateQueueClassSelection',
+]);
+
+function stripTlaComments(source) {
+  return source.replace(/\(\*[\s\S]*?\*\)/g, ' ').replace(/\\\*[^\n]*/g, ' ');
+}
+
+function normalizeDeclaredPremises(declaredPremises) {
+  if (declaredPremises === undefined) return new Set();
+  if (Array.isArray(declaredPremises) || declaredPremises instanceof Set) {
+    const out = new Set();
+    for (const item of declaredPremises) {
+      if (typeof item !== 'string' || !item.trim()) {
+        throw new TypeError('declaredPremises entries must be non-empty strings');
+      }
+      out.add(item.trim());
+    }
+    return out;
+  }
+  if (declaredPremises !== null && typeof declaredPremises === 'object') {
+    const out = new Set();
+    for (const [key, value] of Object.entries(declaredPremises)) {
+      if (value === true || (typeof value === 'string' && value.trim().length > 0)) {
+        out.add(key);
+      }
+    }
+    return out;
+  }
+  throw new TypeError('declaredPremises must be an array, Set, or plain object');
+}
+
+export function auditPublicBoundary(target = library, options = {}) {
+  const boundary = checkPublicBoundary(target);
+  const declared = normalizeDeclaredPremises(options?.declaredPremises);
+  const files = Array.isArray(target)
+    ? target
+    : filesUnder(target).filter(file => file.endsWith('.tla'));
+
+  const localSources = new Map();
+  const localImports = new Map();
+  for (const file of files) {
+    const name = basename(file, '.tla');
+    const definitions = stripTlaComments(read(file));
+    localSources.set(name, definitions);
+  }
+  for (const [name, definitions] of localSources) {
+    localImports.set(
+      name,
+      new Set(moduleImports(definitions).filter(dep => localSources.has(dep) && dep !== name)),
+    );
+  }
+
+  function referencingLocalModules(declaring) {
+    const group = new Set([declaring]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const [mod, deps] of localImports) {
+        if (!group.has(mod) && [...deps].some(dep => group.has(dep))) {
+          group.add(mod);
+          changed = true;
+        }
+      }
+    }
+    return group;
+  }
+
+  const missingCalculateModules = new Set();
+  const missingCalculateTargets = new Set();
+  const missingAcknowledgeModules = new Set();
+  const missingAcknowledgeTargets = new Set();
+
+  for (const [name, definitions] of localSources) {
+    const scope = referencingLocalModules(name);
+    for (const [, alias, targetModule] of definitions.matchAll(/\b(\w+)[ \t]*==\s*INSTANCE\s+(\w+)/g)) {
+      if (!updateQueueTargets.has(targetModule)) continue;
+      const calcPattern = new RegExp(`\\b${alias}!Calculate\\b`);
+      const noopPattern = new RegExp(`\\b${alias}!AcknowledgeNoops\\b`);
+      const callsCalc = [...scope].some(mod => calcPattern.test(localSources.get(mod)));
+      const callsNoop = [...scope].some(mod => noopPattern.test(localSources.get(mod)));
+      if (!callsCalc) {
+        missingCalculateModules.add(name);
+        missingCalculateTargets.add(targetModule);
+      }
+      if (!callsNoop) {
+        missingAcknowledgeModules.add(name);
+        missingAcknowledgeTargets.add(targetModule);
+      }
+    }
+  }
+
+  const requiredPremises = [];
+  if (missingCalculateModules.size > 0 && !declared.has('noRenderAdjustments')) {
+    requiredPremises.push({
+      id: 'noRenderAdjustments',
+      operator: 'Calculate',
+      modules: [...missingCalculateModules].sort(),
+      contracts: [...missingCalculateTargets].sort(),
+      rule: 'LLP 0002 Rule 5',
+      ref: '0010#b6',
+      reason: 'Consumer instantiates UpdateQueueContract or an UpdateQueue environment without calling Calculate; model Calculate or declare noRenderAdjustments.',
+    });
+  }
+  if (missingAcknowledgeModules.size > 0 && !declared.has('noFinishedIdentityNoops')) {
+    requiredPremises.push({
+      id: 'noFinishedIdentityNoops',
+      operator: 'AcknowledgeNoops',
+      modules: [...missingAcknowledgeModules].sort(),
+      contracts: [...missingAcknowledgeTargets].sort(),
+      rule: 'LLP 0002 Rule 5',
+      ref: '0010#b2',
+      reason: 'Consumer instantiates UpdateQueueContract or an UpdateQueue environment without calling AcknowledgeNoops; model AcknowledgeNoops or declare noFinishedIdentityNoops.',
+    });
+  }
+
+  return {
+    modules: boundary.modules,
+    assumptions: boundary.assumptions,
+    requiredPremises,
+    declaredPremises: [...declared].sort(),
+    notices: [],
+  };
+}

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { checkModule } from './checker.mjs';
 import { configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../tree/l5/library-contracts/check.mjs';
-import { checkPublicBoundary, contracts, environments, library, publicRoot, tree } from '../public/public-contracts.mjs';
+import { auditPublicBoundary, checkPublicBoundary, contracts, environments, library, publicRoot, tree } from '../public/public-contracts.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(read(join(repoRoot, 'package.json')));
@@ -335,6 +335,98 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     const shadowDir = makeTempDir('rtla-q75-shadow-');
     writeFileSync(join(shadowDir, 'ReconcilerContract.tla'), '---- MODULE ReconcilerContract ----\n====\n');
     expect(() => checkPublicBoundary(shadowDir)).toThrow(/Local module shadows public contract: ReconcilerContract/);
+  });
+
+  test('auditPublicBoundary flags omitted Calculate and AcknowledgeNoops on consumer-local modules only', () => {
+    // UpdateQueueLibrary calls Queue!Calculate but omits Queue!AcknowledgeNoops.
+    const libAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueLibrary.tla')]);
+    expect(libAudit.modules).toBe(1);
+    expect(libAudit.assumptions).toEqual(['UpdateQueueContract']);
+    expect(libAudit.requiredPremises.map(p => p.id)).toEqual(['noFinishedIdentityNoops']);
+    expect(libAudit.requiredPremises[0]).toMatchObject({
+      id: 'noFinishedIdentityNoops',
+      operator: 'AcknowledgeNoops',
+      modules: ['UpdateQueueLibrary'],
+      contracts: ['UpdateQueueContract'],
+      ref: '0010#b2',
+    });
+
+    // UpdateQueueEnvironmentCheck omits both in consumer-local code even though UpdateQueueEnvironment.tla calls them internally.
+    const envAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueEnvironmentCheck.tla')]);
+    expect(envAudit.assumptions).toEqual(['UpdateQueueContract']);
+    expect(envAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(envAudit.requiredPremises[0]).toMatchObject({
+      id: 'noRenderAdjustments',
+      operator: 'Calculate',
+      modules: ['UpdateQueueEnvironmentCheck'],
+      contracts: ['UpdateQueueEnvironment'],
+      ref: '0010#b6',
+    });
+
+    // UpdateQueueClassSelectionCheck also omits both in consumer-local code.
+    const selAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueClassSelectionCheck.tla')]);
+    expect(selAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(selAudit.requiredPremises[0].contracts).toEqual(['UpdateQueueClassSelection']);
+
+    // Commented calls and unprefixed local operators must not clear the obligations.
+    const commentDir = makeTempDir('rtla-audit-comment-');
+    writeFileSync(join(commentDir, 'Consumer.tla'), [
+      '---- MODULE Consumer ----',
+      'EXTENDS Naturals, Sequences',
+      'VARIABLES requests, acknowledged, value, calculations',
+      'Apply(v, r) == v',
+      'Q == INSTANCE UpdateQueueContract WITH InitialValue <- 0, Apply <- Apply',
+      '\\* Q!Calculate(<<>>) and Q!AcknowledgeNoops({})',
+      'Calculate == TRUE',
+      'AcknowledgeNoops == TRUE',
+      'Init == Q!Init',
+      '====',
+      '',
+    ].join('\n'));
+    const commentAudit = auditPublicBoundary(commentDir);
+    expect(commentAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+
+    // Explicitly declaring premises (via array, Set, or justification object) clears matching obligations.
+    const clearedArray = auditPublicBoundary(commentDir, {
+      declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
+    });
+    expect(clearedArray.requiredPremises).toEqual([]);
+    expect(clearedArray.declaredPremises).toEqual(['noFinishedIdentityNoops', 'noRenderAdjustments']);
+
+    const clearedObj = auditPublicBoundary(commentDir, {
+      declaredPremises: {
+        noRenderAdjustments: 'Hook never calls setState during render.',
+        noFinishedIdentityNoops: '',
+      },
+    });
+    expect(clearedObj.requiredPremises.map(p => p.id)).toEqual(['noFinishedIdentityNoops']);
+
+    // Calling both through an environment instance (including from a sibling local module) clears both obligations.
+    const fullDir = makeTempDir('rtla-audit-full-');
+    writeFileSync(join(fullDir, 'Base.tla'), [
+      '---- MODULE Base ----',
+      'EXTENDS Naturals, Sequences',
+      'VARIABLES requests, acknowledged, value, calculations',
+      'Apply(v, r) == v',
+      'Env == INSTANCE UpdateQueueEnvironment WITH InitialValue <- 0, Apply <- Apply, DeferredClasses <- {"d"}',
+      'Init == Env!Init',
+      '====',
+      '',
+    ].join('\n'));
+    writeFileSync(join(fullDir, 'App.tla'), [
+      '---- MODULE App ----',
+      'EXTENDS Base',
+      'Step == Env!Calculate(<<>>) \\/ Env!AcknowledgeNoops({})',
+      '====',
+      '',
+    ].join('\n'));
+    const fullAudit = auditPublicBoundary(fullDir);
+    expect(fullAudit.requiredPremises).toEqual([]);
+    expect(fullAudit.assumptions).toEqual(['UpdateQueueContract']);
+
+    // Boundary violations still throw as in checkPublicBoundary.
+    expect(() => auditPublicBoundary([join(tree, 'l0/strict-mode/StrictMode.tla')]))
+      .toThrow(/Non-public dependency/);
   });
 });
 
