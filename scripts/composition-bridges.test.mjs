@@ -1,0 +1,159 @@
+import { spawnSync } from 'node:child_process';
+import { lstatSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import { checkModule } from './checker.mjs';
+import { moduleImports, moduleIndex, moduleLibraries, read } from './specs.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const tree = join(root, 'tree');
+
+const bridges = [
+  {
+    name: 'ActivityReconcilerComposition',
+    tla: 'l2/reconciler/ActivityReconcilerComposition.tla',
+    cfgs: [
+      ['l2/reconciler/ActivityReconcilerComposition.cfg', 1393, 957],
+      ['l2/reconciler/ActivityReconcilerComposition.alt.cfg', 6375, 4017],
+    ],
+    imports: ['ActivityContract', 'RenderCommitContract', 'ReconcilerContract'],
+    anchor: '0022#b7',
+    sampleProp: 'tree/l2/reconciler/ActivityReconcilerComposition.tla#ActivityContractAgrees',
+  },
+  {
+    name: 'ErrorBoundariesReconcilerComposition',
+    tla: 'l2/reconciler/ErrorBoundariesReconcilerComposition.tla',
+    cfgs: [
+      ['l2/reconciler/ErrorBoundariesReconcilerComposition.cfg', 10801, 6589],
+      ['l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg', 121237, 67213],
+    ],
+    imports: ['ErrorBoundariesContract', 'RenderCommitContract', 'ReconcilerContract'],
+    anchor: '0023#b6',
+    sampleProp: 'tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ErrorBoundaryContractAgrees',
+  },
+  {
+    name: 'StrictModeReconcilerComposition',
+    tla: 'l2/reconciler/StrictModeReconcilerComposition.tla',
+    cfgs: [
+      ['l2/reconciler/StrictModeReconcilerComposition.cfg', 248, 183],
+      ['l2/reconciler/StrictModeReconcilerComposition.alt.cfg', 11160, 7672],
+    ],
+    imports: ['StrictModeContract', 'RenderCommitContract', 'ReconcilerContract'],
+    anchor: '0024#b4',
+    sampleProp: 'tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgrees',
+  },
+  {
+    name: 'RootScheduleWorkLoopComposition',
+    tla: 'l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla',
+    cfgs: [
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg', 1551, 1214],
+      ['l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg', 3174, 1797],
+    ],
+    imports: [
+      'RootScheduleContract',
+      'LaneSelection',
+      'SchedulerContract',
+      'ConcurrentUpdatesContract',
+      'StarvationContract',
+      'ReconcilerContract',
+    ],
+    anchor: '0013#b9',
+    sampleProp: 'tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsInFlightYield',
+  },
+  {
+    name: 'HostConfigContract',
+    tla: 'l3/host-config/HostConfigContract.tla',
+    cfgs: [
+      ['l3/host-config/HostConfigContract.cfg', 246, 110],
+      ['l3/host-config/HostConfigContract.alt.cfg', 1097, 419],
+    ],
+    imports: [],
+    anchor: '0070#b4',
+    sampleProp: 'tree/l3/host-config/HostConfigContract.tla#CapabilityBoundary',
+  },
+  {
+    name: 'ReconcilerHostBridge',
+    tla: 'l3/host-config/ReconcilerHostBridge.tla',
+    cfgs: [
+      ['l3/host-config/ReconcilerHostBridge.cfg', 321, 269],
+      ['l3/host-config/ReconcilerHostBridge.alt.cfg', 843, 641],
+    ],
+    imports: [
+      'ReconcilerContract',
+      'RenderCommitContract',
+      'HostConfigContract',
+      'NoopContract',
+      'TestHostContract',
+      'DOMHostContract',
+      'FabricSurfaceContract',
+    ],
+    anchor: '0070#b5',
+    sampleProp: 'tree/l3/host-config/ReconcilerHostBridge.tla#WindowAligned',
+  },
+  {
+    name: 'FlightSuspenseBridge',
+    tla: 'l4/flight-client/FlightSuspenseBridge.tla',
+    cfgs: [
+      ['l4/flight-client/FlightSuspenseBridge.cfg', 322, 195],
+      ['l4/flight-client/FlightSuspenseBridge.alt.cfg', 2979, 1365],
+    ],
+    imports: [
+      'FlightClientContract',
+      'SuspenseContract',
+      'SuspenseTransitionsContract',
+      'ErrorBoundariesContract',
+    ],
+    anchor: '0092#b6',
+    sampleProp: 'tree/l4/flight-client/FlightSuspenseBridge.tla#NoRevealWithoutFulfilledRow',
+  },
+];
+
+describe('Q87/Q88 upward compositions and bridges', () => {
+  test('new modules use library resolution with no symlinks and link the expected contracts', () => {
+    const index = moduleIndex(tree);
+    for (const item of bridges) {
+      const file = join(tree, item.tla);
+      expect(lstatSync(file).isSymbolicLink(), item.tla).toBe(false);
+      const imported = moduleImports(read(file));
+      for (const dep of item.imports) {
+        expect(imported, `${item.name} should import ${dep}`).toContain(dep);
+      }
+      const files = [];
+      const libs = moduleLibraries(tree, index, file, files);
+      if (item.imports.length > 0) expect(libs.length).toBeGreaterThan(0);
+      expect(files.map(f => lstatSync(f).isSymbolicLink())).not.toContain(true);
+    }
+  });
+
+  test('new composition and bridge profiles exhaust with expected state counts', () => {
+    const index = moduleIndex(tree);
+    for (const item of bridges) {
+      const file = join(tree, item.tla);
+      const libs = moduleLibraries(tree, index, file);
+      for (const [relCfg, generated, distinct] of item.cfgs) {
+        const cfg = join(tree, relCfg);
+        const result = checkModule(file, cfg, root, 1, libs);
+        expect(result.status, `${relCfg}\n${result.output}`).toBe(0);
+        expect(result.output).toContain('No error has been found');
+        expect(result.output).toMatch(
+          new RegExp(`^${generated} states generated, ${distinct} distinct states found, 0 states left on queue\\.$`, 'm'),
+        );
+      }
+    }
+  }, 60_000);
+
+  test('pnpm check explain resolves every new LLP anchor and module property', () => {
+    for (const item of bridges) {
+      for (const key of [item.anchor, item.sampleProp]) {
+        const result = spawnSync(process.execPath, [join(root, 'scripts/check-suite.mjs'), 'explain', key], {
+          cwd: root,
+          encoding: 'utf8',
+        });
+        expect(result.status, `${key}: ${result.stderr}`).toBe(0);
+        expect(result.stdout).not.toContain('Unknown proof');
+        expect(result.stdout).toContain(item.name);
+      }
+    }
+  }, 30_000);
+});

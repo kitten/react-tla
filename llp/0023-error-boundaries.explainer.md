@@ -80,6 +80,28 @@ TLA tree/l0/error-boundaries/ErrorBoundaries.tla#RetryBeforePublication
 
 TLA tree/l0/error-boundaries/ErrorBoundaries.tla#RetryOnlyOnce
 
+### B6: Upward error-boundary composition with RenderCommitContract and ReconcilerContract
+
+`ErrorBoundariesReconcilerComposition.tla` composes `ErrorBoundariesContract`
+upward with `RenderCommitContract` (L1) and `ReconcilerContract` (L2) without
+altering any existing module. Capture walks, throwing-fallback escapes, and the
+optional single root retry run before publication without changing `screen`,
+`visible`, `view`, or `report`. Fault commits, recovery commits, and latched
+fallback resets refine `ErrorBoundariesContract!Allows`, `RenderCommitContract`,
+and `ReconcilerContract`; replacing a failed subtree or resetting a latched
+fallback with a fresh key retires the replaced lifetime token in
+`ReconcilerContract!retired`, while same-key updates keep the fallback latched.
+
+Checked profiles:
+- `ErrorBoundariesReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxEpisodes = 2`, `Values = {1}`): 10,801 generated, 6,589 distinct states.
+- `ErrorBoundariesReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxEpisodes = 2`, `Values = {1, 2}`): 121,237 generated, 67,213 distinct states.
+
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ErrorBoundaryContractAgrees
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#RetryBeforeFailureCommit
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#NoEarlyPublicationBeforeCommit
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#ReplacementRetiresFailedSubtree
+TLA tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla#RefinesRenderCommitAndReconciler
+
 ## Sources
 
 - `Source packages/react-reconciler/src/ReactFiberThrow.js:79@f732f2ad70f3`

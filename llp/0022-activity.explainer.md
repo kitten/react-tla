@@ -89,6 +89,27 @@ TLA tree/l0/activity/Activity.tla#RecoverDeferred
 
 TLA tree/l0/activity/Activity.tla#ClearTagOnCompletion
 
+### B7: Upward Activity composition with RenderCommitContract and ReconcilerContract
+
+`ActivityReconcilerComposition.tla` composes `ActivityContract` upward with
+`RenderCommitContract` (L1) and `ReconcilerContract` (L2) without altering any
+existing module. Nested visibility changes, retained state updates, coordinated
+reveal pairing, and effect connect/disconnect edges drive `RenderCommitContract`
+(`Begin`, `Mutation`, `Layout`, `Passive`, `Paint`) and `ReconcilerContract`
+(`Request`, `Publication`, `Layout`, `Passive`, `Paint`) while keeping the
+Activity child's lifetime token unretired across hide and reveal transitions.
+Foreground `OffscreenLane` deferral and lane-tag recovery remain in `Activity.tla`
+(B5–B6), because `RenderCommitContract` and `ReconcilerContract` do not model
+`OffscreenLane`.
+
+Checked profiles:
+- `ActivityReconcilerComposition.cfg` (`MaxDepth = 2`, `MaxCommits = 2`, `Changes = {0, 1}`): 1,393 generated, 957 distinct states.
+- `ActivityReconcilerComposition.alt.cfg` (`MaxDepth = 3`, `MaxCommits = 2`, `Changes = {1, 2}`): 6,375 generated, 4,017 distinct states.
+
+TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#ActivityContractAgrees
+TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#IdentityRetainedAcrossVisibility
+TLA tree/l2/reconciler/ActivityReconcilerComposition.tla#RefinesRenderCommitAndReconciler
+
 ## Sources
 
 Tests on the React pin cover the behaviour and the scheduler distinction.

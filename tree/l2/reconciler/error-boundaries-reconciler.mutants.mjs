@@ -1,0 +1,45 @@
+export default [
+  {
+    name: 'error boundary skips eligible root retry before committing failure',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    find: '/\\ stage = "failed" /\\ (~retry \\/ retried)',
+    replace: '/\\ stage = "failed"',
+    property: 'RetryBeforeFailureCommit',
+  },
+  {
+    name: 'throwing fallback boundary recaptures itself instead of escaping outward',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    find: 'THEN /\\ stage\' = "capturing" /\\ start\' = target + 1',
+    replace: 'THEN /\\ stage\' = "failed" /\\ UNCHANGED start',
+    property: 'ErrorBoundaryContractAgrees',
+  },
+  {
+    name: 'same-key reset clears latched fallback without fresh key at depth 3',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    config: 'ErrorBoundariesReconcilerComposition.alt.cfg',
+    find: 'LET nextView == IF fresh THEN <<"child", v>> ELSE view',
+    replace: 'LET nextView == <<"child", v>>',
+    property: 'ErrorBoundaryContractAgrees',
+  },
+  {
+    name: 'capture publishes error report before commit',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    find: '  /\\ target\' = Select\n  /\\ UNCHANGED <<path, start, retry, retried, view, report,',
+    replace: '  /\\ target\' = Select\n  /\\ report\' = <<"caught", 1>>\n  /\\ UNCHANGED <<path, start, retry, retried, view,',
+    property: 'NoEarlyPublicationBeforeCommit',
+  },
+  {
+    name: 'fault replacement skips retiring replaced subtree token',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    find: '        /\\ RC!Publication(frame, d.mutClean)',
+    replace: '        /\\ visible\' = frame /\\ attached\' = attached /\\ phase\' = "layout" /\\ callbacks\' = d.mutClean /\\ UNCHANGED <<requests, painted, retired>>',
+    property: 'ReplacementRetiresFailedSubtree',
+  },
+  {
+    name: 'error boundary paints during layout window violating RenderCommitContract',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    find: '  /\\ C!Paint /\\ RC!Paint',
+    replace: '  /\\ (IF window = "layout" THEN painted\' = screen.id /\\ UNCHANGED <<screen, ticket, window, events, requests, visible, attached, phase, callbacks, retired>> ELSE C!Paint /\\ RC!Paint)',
+    property: 'RefinesRenderCommitAndReconciler',
+  },
+];

@@ -12,3 +12,17 @@
 {"cfg":"tree/l0/update-queue/UpdateQueueClassSelectionCheck.cfg","verdict":"pass","status":0,"generated":50,"distinct":30}
 {"cfg":"tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.alt.cfg","verdict":"pass","status":0,"generated":14609,"distinct":3132}
 {"cfg":"tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.cfg","verdict":"pass","status":0,"generated":572015,"distinct":95322}
+{"cfg":"tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.alt.cfg","verdict":"pass","status":0,"generated":3174,"distinct":1797}
+{"cfg":"tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.cfg","verdict":"pass","status":0,"generated":1551,"distinct":1214}
+{"cfg":"tree/l2/reconciler/ActivityReconcilerComposition.alt.cfg","verdict":"pass","status":0,"generated":6375,"distinct":4017}
+{"cfg":"tree/l2/reconciler/ActivityReconcilerComposition.cfg","verdict":"pass","status":0,"generated":1393,"distinct":957}
+{"cfg":"tree/l2/reconciler/ErrorBoundariesReconcilerComposition.alt.cfg","verdict":"pass","status":0,"generated":121237,"distinct":67213}
+{"cfg":"tree/l2/reconciler/ErrorBoundariesReconcilerComposition.cfg","verdict":"pass","status":0,"generated":10801,"distinct":6589}
+{"cfg":"tree/l2/reconciler/StrictModeReconcilerComposition.alt.cfg","verdict":"pass","status":0,"generated":11160,"distinct":7672}
+{"cfg":"tree/l2/reconciler/StrictModeReconcilerComposition.cfg","verdict":"pass","status":0,"generated":248,"distinct":183}
+{"cfg":"tree/l3/host-config/HostConfigContract.alt.cfg","verdict":"pass","status":0,"generated":1097,"distinct":419}
+{"cfg":"tree/l3/host-config/HostConfigContract.cfg","verdict":"pass","status":0,"generated":246,"distinct":110}
+{"cfg":"tree/l3/host-config/ReconcilerHostBridge.alt.cfg","verdict":"pass","status":0,"generated":843,"distinct":641}
+{"cfg":"tree/l3/host-config/ReconcilerHostBridge.cfg","verdict":"pass","status":0,"generated":321,"distinct":269}
+{"cfg":"tree/l4/flight-client/FlightSuspenseBridge.alt.cfg","verdict":"pass","status":0,"generated":2979,"distinct":1365}
+{"cfg":"tree/l4/flight-client/FlightSuspenseBridge.cfg","verdict":"pass","status":0,"generated":322,"distinct":195}

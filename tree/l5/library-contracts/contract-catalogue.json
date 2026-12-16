@@ -608,6 +608,26 @@
       "admittedRelations": null
     },
     {
+      "module": "HostConfigContract",
+      "path": "tree/l3/host-config/HostConfigContract.tla",
+      "level": "l3",
+      "llps": [
+        "0070"
+      ],
+      "imports": [
+        "Naturals",
+        "Sequences",
+        "FiniteSets"
+      ],
+      "configs": [
+        "tree/l3/host-config/HostConfigContract.alt.cfg",
+        "tree/l3/host-config/HostConfigContract.cfg"
+      ],
+      "publicLibraryInterface": false,
+      "packageExport": null,
+      "admittedRelations": null
+    },
+    {
       "module": "NoopContract",
       "path": "tree/l3/noop/NoopContract.tla",
       "level": "l3",

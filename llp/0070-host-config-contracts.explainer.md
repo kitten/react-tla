@@ -51,6 +51,50 @@ published persistence tree need not end a lifetime. A persistence child set is a
 candidate, not a list of incremental splice instructions. Concrete
 lifetimes and grammar are checked in LLP 0071.
 
+### B4: Shared L3/L4 host-config contract
+
+`HostConfigContract.tla` packages the shared L3/L4 host-config state machine
+across mutation and persistence renderers without altering `NoopContract`,
+`TestHostContract`, `DOMHostContract`, or `FabricSurfaceContract`. Outside the
+commit window (`~open`), detached creation, persistence candidate sealing, and
+candidate discard never edit live edges or the published snapshot; inside the
+window (`open`), mutation mode admits live edits and persistence mode admits
+whole-tree replacement of a sealed candidate; `reset` closes the window and
+publishes the whole resulting snapshot; removed identities retire monotonically
+and never reappear as live roots.
+
+Checked profiles:
+- `HostConfigContract.cfg` (`Modes = {"mutation", "persistence"}`, `Objects = {"a", "b"}`, `Values = {"x"}`, `MaxCalls = 4`): 246 generated, 110 distinct states.
+- `HostConfigContract.alt.cfg` (`Modes = {"mutation", "persistence"}`, `Objects = {"a", "b"}`, `Values = {"x", "y"}`, `MaxCalls = 5`): 1,097 generated, 419 distinct states.
+
+TLA tree/l3/host-config/HostConfigContract.tla#Window
+TLA tree/l3/host-config/HostConfigContract.tla#Settled
+TLA tree/l3/host-config/HostConfigContract.tla#CapabilityBoundary
+TLA tree/l3/host-config/HostConfigContract.tla#Lifetime
+
+### B5: Reconciler-to-host bridge across mutation and persistence renderers
+
+`ReconcilerHostBridge.tla` connects L2 `ReconcilerContract` and L1
+`RenderCommitContract` to `HostConfigContract` and the concrete renderer
+contracts (`NoopContract`, `TestHostContract`, and `DOMHostContract` in mutation
+mode; `NoopContract` and `FabricSurfaceContract` in persistence mode). Fresh
+host objects are created (and finalized in DOM or assembled/sealed/optionally
+discarded in persistence) outside the commit window; `Begin` opens the commit
+window on every active host (`host.open = (window = "mutation")`); mutation
+edits or persistence whole-tree replacement run inside the window; `Publication`
+and `reset` close the window together so the settled published root tokens and
+retired token sets agree exactly between `ReconcilerContract` and every active
+host contract before `Layout` and `Paint`.
+
+Checked profiles:
+- `ReconcilerHostBridge.cfg` (`Mode = "mutation"`, `MaxCommits = 2`): 321 generated, 269 distinct states.
+- `ReconcilerHostBridge.alt.cfg` (`Mode = "persistence"`, `MaxCommits = 2`): 843 generated, 641 distinct states.
+
+TLA tree/l3/host-config/ReconcilerHostBridge.tla#WindowAligned
+TLA tree/l3/host-config/ReconcilerHostBridge.tla#PublishedTreeMatchesReconciler
+TLA tree/l3/host-config/ReconcilerHostBridge.tla#RetiredTokensAgree
+TLA tree/l3/host-config/ReconcilerHostBridge.tla#RefinesReconcilerAndHostContracts
+
 ## Sources
 
 - `Source packages/react-reconciler/src/ReactFiberConfig.js:12@f732f2ad70f3`
@@ -63,6 +107,13 @@ lifetimes and grammar are checked in LLP 0071.
 
 - INV-ATOMIC window TLA tree/l3/noop/NoopContract.tla#Window
 - INV-ATOMIC settled snapshot TLA tree/l3/noop/NoopContract.tla#Settled
+- INV-ATOMIC host config window TLA tree/l3/host-config/HostConfigContract.tla#Window
+- INV-ATOMIC host config settled snapshot TLA tree/l3/host-config/HostConfigContract.tla#Settled
+- INV-HOST host config capability boundary TLA tree/l3/host-config/HostConfigContract.tla#CapabilityBoundary
+- INV-HOST host config lifetime TLA tree/l3/host-config/HostConfigContract.tla#Lifetime
+- INV-ATOMIC reconciler host window alignment TLA tree/l3/host-config/ReconcilerHostBridge.tla#WindowAligned
+- INV-ATOMIC reconciler host published tree TLA tree/l3/host-config/ReconcilerHostBridge.tla#PublishedTreeMatchesReconciler
+- INV-HOST reconciler host retirement agreement TLA tree/l3/host-config/ReconcilerHostBridge.tla#RetiredTokensAgree
 
 ## Model
 

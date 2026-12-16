@@ -54,6 +54,27 @@ TLA tree/l0/strict-mode/StrictModeContract.tla#PublicOrder
 
 TLA tree/l0/strict-mode/StrictMode.tla#OrderRefines
 
+### B4: Upward Strict Mode composition with RenderCommitContract and ReconcilerContract
+
+`StrictModeReconcilerComposition.tla` composes `StrictModeContract` upward with
+`RenderCommitContract` (L1) and `ReconcilerContract` (L2) without altering any
+existing module. Ordinary mount, retained update, and unmount publications drive
+`RenderCommitContract` and `ReconcilerContract`, while development Strict Mode's
+second body call and post-passive mount effect replay (`layout-clean ->
+passive-clean -> layout-setup -> passive-setup`) stutter on both contracts. This
+keeps `RenderCommitContract` and `ReconcilerContract` unchanged (their `Passive`
+actions admit only ordinary passive logs) while checking that the extra render
+and replay add no publication and preserve committed state, refs, and the full
+`StrictModeContract!Allows` trace ordering.
+
+Checked profiles:
+- `StrictModeReconcilerComposition.cfg` (`MaxOps = 2`, `Values = {1}`, `HasLayout = {TRUE}`, `HasPassive = {TRUE}`): 248 generated, 183 distinct states.
+- `StrictModeReconcilerComposition.alt.cfg` (`MaxOps = 3`, `Values = {1, 2}`, `HasLayout = {FALSE, TRUE}`, `HasPassive = {FALSE, TRUE}`): 11,160 generated, 7,672 distinct states.
+
+TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgrees
+TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication
+TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#RefinesRenderCommitAndReconciler
+
 ## Sources
 
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:565@f732f2ad70f3`

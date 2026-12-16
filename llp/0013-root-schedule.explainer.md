@@ -278,6 +278,38 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#TurnRenderDiscardsOtherRender
 TLA tree/l0/root-schedule/RootScheduleContract.tla#WindowStateIsSettled
 TLA tree/l0/root-schedule/RootScheduleContract.tla#RequeuedOrdinaryWorkKeepsTask
 
+<a id="b9"></a>
+### B9: Upward RootSchedule composition with LaneSelection, SchedulerContract, and ReconcilerContract
+
+`RootScheduleWorkLoopComposition.tla` composes `RootScheduleContract` upward
+with `LaneSelection`, `SchedulerContract`, `ConcurrentUpdatesContract`,
+`StarvationContract`, and `ReconcilerContract` on one root without modifying
+`LaneSelection.tla`, `ConcurrentUpdates.tla`, or the Item 4.2 class-selection
+modules ([LLP 0010 B9](0010-update-queue.explainer.md#b9)). Updates enter
+`RootScheduleContract`, `LaneSelection`, `ConcurrentUpdatesContract`,
+`StarvationContract`, and `ReconcilerContract` together; a pending microtask
+blocks `BeginCallback`, flushes sync work (and claimed ordinary work when
+`ExperimentalCutoff = TRUE`), cancels any live root task, and preempts any
+in-flight yielded transition render before scheduling a fresh task for remaining
+deferred work; a yielded callback preserves both its root task node and its
+`SchedulerContract` expiration.
+
+Two `RootScheduleContract` features remain in `RootScheduleContract` alone
+because linking them upward would require changing the checked behaviour of
+existing contracts: gesture suspended commits (`"gesture"` has no lane or
+suspended-commit state in `LaneSelection`, `ConcurrentUpdatesContract`,
+`LanesSchedulerWorkLoop`, or `ReconcilerContract`) and multi-root inter-root
+ordering (`LanesSchedulerWorkLoop` and `ReconcilerContract` are single-root).
+
+Checked profiles:
+- `RootScheduleWorkLoopComposition.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = FALSE`): 1,551 generated, 1,214 distinct states.
+- `RootScheduleWorkLoopComposition.alt.cfg` (`MaxOffers = 2`, `ExperimentalCutoff = TRUE`): 3,174 generated, 1,797 distinct states.
+
+TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsBeforeCallback
+TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#TaskAlignedWithSchedule
+TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#SyncPreemptsInFlightYield
+TLA tree/l1/lanes-scheduler-work-loop/RootScheduleWorkLoopComposition.tla#RefinesRootScheduleAndWorkLoop
+
 ## Sources
 
 - B1, B2, COMMENTED. `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:304@f732f2ad70f3`

@@ -82,6 +82,32 @@ and the word can include reads after end.
 
 TLA tree/l4/flight-client/TraceFlightClient.tla#Replay
 
+### B6: Flight client bridge to Suspense, transitions, and error boundaries
+
+`FlightSuspenseBridge.tla` bridges `FlightClientContract` (L4) to
+`SuspenseContract` (L0, [LLP 0020](0020-suspense.explainer.md)),
+`SuspenseTransitionsContract` (L1, [LLP 0044](0044-suspense-transitions.explainer.md)),
+and `ErrorBoundariesContract` (L0, [LLP 0023](0023-error-boundaries.explainer.md))
+without changing any existing model. Reading a waiting Flight slot suspends the
+boundary; an urgent mount or urgent child update may publish a fallback while a
+background transition over an already-revealed root shell keeps showing revealed
+content (`pending = TRUE`) instead of regressing to fallback; content reveals
+only when the active Flight slot is fulfilled, including after transport `End`
+for an already-delivered row; and an explicit server error row (`"rejected"`) or
+an absent slot at EOF (`"missing"`, R-080) routes to `ErrorBoundariesContract`
+as distinct fault causes (`"server-error"` vs `"missing-at-eof"`) without
+revealing content.
+
+Checked profiles:
+- `FlightSuspenseBridge.cfg` (`MaxSlots = 2`, `ModelValues = {"ok1"}`, `ErrorValue = "err1"`, `MaxSteps = 6`): 322 generated, 195 distinct states.
+- `FlightSuspenseBridge.alt.cfg` (`MaxSlots = 3`, `ModelValues = {"ok1", "ok2"}`, `ErrorValue = "err1"`, `MaxSteps = 6`): 2,979 generated, 1,365 distinct states.
+
+TLA tree/l4/flight-client/FlightSuspenseBridge.tla#NoRevealWithoutFulfilledRow
+TLA tree/l4/flight-client/FlightSuspenseBridge.tla#TransitionPreservesContentWhileWaiting
+TLA tree/l4/flight-client/FlightSuspenseBridge.tla#RejectionRoutesToErrorBoundary
+TLA tree/l4/flight-client/FlightSuspenseBridge.tla#ClosePreservesDeliveredContent
+TLA tree/l4/flight-client/FlightSuspenseBridge.tla#RefinesFlightAndSuspenseContracts
+
 ## Boundary contract
 
 Instantiate `FlightClientContract` and use `Initial` and
