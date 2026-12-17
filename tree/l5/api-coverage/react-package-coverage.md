@@ -32,7 +32,7 @@ refer to `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 | `react-devtools-extensions` | `packages/react-devtools-extensions/package.json` | DevTools extensions deferred under Q57. |
 | `react-devtools-facade` | `packages/react-devtools-facade/package.json` | DevTools facade deferred under Q57. |
 | `react-devtools-fusebox` | `packages/react-devtools-fusebox/package.json` | DevTools Fusebox integration deferred under Q57. |
-| `react-devtools-inline` | `packages/react-devtools-inline/package.json` | DevTools inline integration deferred under Q57. |
+| `react-devtools-inline` | `packages/react-devtools-inline/package.json` | LLP 0328 B11 checks embedded remount and inspection on in-memory walls. Default window messaging and other UI behaviour remain deferred under Q57. |
 | `react-devtools-shared` | `packages/react-devtools-shared/package.json` | LLP 0328 B8–B10 checks nine reads, edits and two recordings. A prior ID still edits the surviving root after reconnect. UI behaviour and other histories remain deferred under Q57. |
 | `react-devtools-shell` | `packages/react-devtools-shell/package.json` | DevTools shell deferred under Q57. |
 | `react-devtools` | `packages/react-devtools/package.json` | DevTools executable and shell deferred under Q57. |

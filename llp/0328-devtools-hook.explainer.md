@@ -149,6 +149,32 @@ update to the other root in the second interval. Require alternating
 status messages and exactly one commit for the corresponding root in
 each response. Timings and UI presentation remain open.
 
+### B11: Remount an embedded panel with fresh bridges
+
+TLA tree/addons/devtools/TraceInline.tla#InlineMount
+TLA tree/addons/devtools/TraceInline.tla#InlineDisposal
+
+Build the pinned inline frontend and backend together in development.
+Use the built React DOM client for the panel, a mutation renderer for
+the inspected component and fresh in-memory walls per mount. Read
+the component ID from the frontend store. Inspect through its bridge
+and check the response ID and label. Require the initial operations
+batch to name renderer 1 and root 1, then 4 on remount. The second
+read of App must return the updated prop.
+
+Project preference exchange, initialization, operations, inspection
+and shutdown onto their sending sides. The first activation waits
+for saved preferences. The second uses the same module's resolved
+promise. Its initial operations precede the second preference reply.
+
+Unmount synchronously shuts down the frontend bridge and clears
+the hook agent. The backend wall still has its listener. Require
+silence on the previous connection through the next mount and the
+target unmount. Explicitly shut down both backend bridges and require
+zero listeners. This is a lifecycle check in JSDOM with inert resize
+and theme observers. It excludes CSS rendering, the default window
+message transport, hook-name parsing and simultaneous panels.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -192,6 +218,11 @@ each response. Timings and UI presentation remain open.
 - OBSERVED B9, `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:7162@bd1b10d8245d`.
 - OBSERVED B10, `Source packages/react-devtools-shared/src/backend/agent.js:995@bd1b10d8245d`.
 - OBSERVED B10, `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:7365@bd1b10d8245d`.
+
+- OBSERVED B11, `Source packages/react-devtools-inline/src/backend.js:29@bd1b10d8245d`.
+- OBSERVED B11, `Source packages/react-devtools-inline/src/frontend.js:52@bd1b10d8245d`.
+- OBSERVED B11, `Source packages/react-devtools-shared/src/devtools/views/DevTools.js:278@bd1b10d8245d`.
+- OBSERVED B11, `Source packages/react-devtools-shared/src/bridge.js:404@bd1b10d8245d`.
 
 ## Invariants
 
@@ -319,6 +350,12 @@ sibling, revive a removed label, hide the observed prior-ID edit,
 retain the first root in the second recording or lose the final
 status. Each fails its named invariant. WebSocket transport, other
 renderer combinations, UI commands and general histories remain open.
+
+After `pnpm build react`, run `pnpm check devtools-inline`.
+The B11 trace checks two mounted sessions under R-129. Six controls
+lose the first preference reply, reuse the first owner or label,
+retain either wall listener after its shutdown or deliver a late
+event. Each fails its named invariant.
 
 ## Open proof obligations
 

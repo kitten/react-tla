@@ -13,18 +13,21 @@ const source = resolve(root, '.react/source');
 export const fromSource = createRequire(resolve(source, 'package.json'));
 export const fromBuild = createRequire(resolve(source, 'build/node_modules/react/package.json'));
 
-// Use the core OSS backend configuration. The repository builds React in
-// build/node_modules and leaves the inspector and react-is as Flow sources.
-export async function backendFixture() {
+export function verifyDevToolsSource(...packages) {
   process.env.NODE_ENV = 'development';
   const pin = readFileSync(resolve(root, 'react.sha'), 'utf8').trim();
   const git = (...args) => execFileSync('git', args, { cwd: source, encoding: 'utf8' }).trim();
   assert.equal(git('rev-parse', 'HEAD'), pin);
-  for (const stamp of ['built', 'devtools']) {
-    assert.equal(readFileSync(resolve(root, '.react', stamp + '.sha'), 'utf8').trim(), pin);
-  }
+  assert.equal(readFileSync(resolve(root, '.react/built.sha'), 'utf8').trim(), pin);
   git('diff', '--quiet', 'HEAD', '--', 'packages/react-devtools-core', 'packages/react-devtools-shared',
-    'packages/react-debug-tools', 'packages/react-is');
+    'packages/react-debug-tools', 'packages/react-is', ...packages.map(name => 'packages/' + name));
+  return source;
+}
+
+export async function backendFixture() {
+  verifyDevToolsSource();
+  assert.equal(readFileSync(resolve(root, '.react/devtools.sha'), 'utf8').trim(),
+    readFileSync(resolve(root, 'react.sha'), 'utf8').trim());
   const context = resolve(source, 'packages/react-devtools-core');
   const load = createRequire(resolve(context, 'package.json'));
   const webpack = load('webpack');
@@ -35,8 +38,17 @@ export async function backendFixture() {
   for (const name of ['react-debug-tools', 'react-is']) {
     config.resolve.alias[name] = resolve(source, 'packages', name);
   }
-  const compiler = webpack({ ...config, context, devtool: false,
-    output: { path: '/bundle', filename: '[name].cjs', library: { type: 'commonjs2' } } });
+  const fs = await compileInMemory(load, webpack({ ...config, context, devtool: false,
+    output: { path: '/bundle', filename: '[name].cjs', library: { type: 'commonjs2' } } }));
+  globalThis.window = globalThis;
+  const mod = { exports: {} };
+  compileFunction(fs.readFileSync('/bundle/backend.cjs', 'utf8'), ['module', 'exports'])(mod, mod.exports);
+  const backend = mod.exports;
+  backend.initialize(new Promise(() => {}), false, undefined, []);
+  return { backend, hook: globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__ };
+}
+
+export async function compileInMemory(load, compiler) {
   const { createFsFromVolume, Volume } = load('memfs');
   const fs = createFsFromVolume(new Volume());
   compiler.outputFileSystem = fs;
@@ -48,12 +60,7 @@ export async function backendFixture() {
   } finally {
     await new Promise((done, fail) => compiler.close(error => error ? fail(error) : done()));
   }
-  globalThis.window = globalThis;
-  const mod = { exports: {} };
-  compileFunction(fs.readFileSync('/bundle/backend.cjs', 'utf8'), ['module', 'exports'])(mod, mod.exports);
-  const backend = mod.exports;
-  backend.initialize(new Promise(() => {}), false, undefined, []);
-  return { backend, hook: globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__ };
+  return fs;
 }
 
 export function fiberHost() {
