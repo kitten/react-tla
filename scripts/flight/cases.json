@@ -10,7 +10,8 @@
       ],
       "host": "Node streams",
       "checks": {
-        "positive": "Capture and decode successful server action results and record the loaded artifact digests"
+        "positive": "Check actual offsets and joint root and EOF observations for three captures, including UTF-8 splits, and record loaded artifact digests",
+        "negative": "Reject skipped offsets, observation before either prerequisite and reversed fields"
       },
       "mode": "external",
       "nodeArgs": [

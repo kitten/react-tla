@@ -546,6 +546,8 @@ tree/l4/flight-action-result/FlightActionResult.tla#CompletionAfterEOF	0300#b3	t
 tree/l4/flight-action-result/FlightActionResult.tla#CompletedProjection	0300#b3	tree/l4/flight-action-result/FlightActionResult.cfg	tree/l4/flight-action-result/FlightActionResult.cfg		R-128
 tree/l4/flight-action-result/FlightActionResult.tla#EventuallyObserved	0300#b4	tree/l4/flight-action-result/FlightActionResult.cfg	tree/l4/flight-action-result/FlightActionResult.cfg		R-128
 tree/l4/flight-action-result/FlightActionResult.tla#OneByteSteps	0300#b2	tree/l4/flight-action-result/FlightActionResult.cfg	tree/l4/flight-action-result/FlightActionResult.cfg		R-128
+tree/l4/flight-action-result/TraceActionResult.tla#IndexedReceipt	0300#b5	tree/l4/flight-action-result/TraceActionResult.trace.cfg	tree/l4/flight-action-result/TraceActionResult.trace.cfg		R-129
+tree/l4/flight-action-result/TraceActionResult.tla#JointResult	0300#b6	tree/l4/flight-action-result/TraceActionResult.trace.cfg	tree/l4/flight-action-result/TraceActionResult.trace.cfg		R-129
 tree/l4/flight-client/FlightClient.tla#FramingSafety	0092#b2	tree/l4/flight-client/FlightClient.cfg	tree/l4/flight-client/FlightClient.cfg		R-128
 tree/l4/flight-client/FlightClient.tla#Lifecycle	0092#b3	tree/l4/flight-client/FlightClient.cfg	tree/l4/flight-client/FlightClient.cfg		R-128
 tree/l4/flight-client/FlightClient.tla#WorkAvailability	0092#b4	tree/l4/flight-client/FlightClient.cfg	tree/l4/flight-client/FlightClient.cfg		R-128
