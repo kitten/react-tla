@@ -86,10 +86,11 @@ if (args[0] === 'explain') {
   } else {
     const { proofLookup } = await import('./reference/explain.mjs');
     try {
-      const lines = (await proofLookup())(args[1]);
+      const lookup = await proofLookup();
+      const lines = lookup(args[1]);
       if (lines) console.log(lines.join('\n'));
       else {
-        console.error(`Unknown proof: ${args[1]}`);
+        console.error(lookup.unknownProof(args[1]));
         process.exitCode = 1;
       }
     } catch (error) {

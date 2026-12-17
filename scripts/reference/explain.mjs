@@ -799,6 +799,40 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
+const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID.';
+
+function editDistance(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return Infinity;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1,
+        previous[j - 1] + Number(a[i - 1] !== b[j - 1]));
+      best = Math.min(best, current[j]);
+    }
+    if (best > limit) return Infinity;
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+function nearKeys(key, indexes) {
+  const input = key.toLowerCase();
+  const limit = input.length < 5 ? 1 : 2;
+  const matches = [];
+  for (const index of indexes) {
+    for (const candidate of index.keys()) {
+      const distance = editDistance(input, candidate.toLowerCase(), limit);
+      if (distance > limit || indexes.some(other => other !== index && other.has(candidate))) continue;
+      matches.push({ candidate, distance });
+    }
+  }
+  return matches.sort((a, b) => a.distance - b.distance || a.candidate.localeCompare(b.candidate))
+    .slice(0, 5).map(match => match.candidate);
+}
+
 export async function proofLookup(options = {}) {
   const rulings = new Map();
   const { docs, rules, citations, recipes, focused } = documentIndex(rulings);
@@ -936,7 +970,7 @@ export async function proofLookup(options = {}) {
     return result;
   }
 
-  return key => {
+  function lookup(key) {
     let canonical = key;
     if (/^(?:tree|public)\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
       const [file, property] = canonical.split('#');
@@ -997,5 +1031,13 @@ export async function proofLookup(options = {}) {
       throw new Error(`Ambiguous proof key: ${key} (matches ${matches.map(m => m.kind).join(', ')})`);
     }
     return matches[0].lines;
+  }
+
+  lookup.unknownProof = key => {
+    const near = nearKeys(key, [flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
+    const message = [`Unknown proof: ${key}`];
+    if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);
+    return [...message, keyKinds].join('\n');
   };
+  return lookup;
 }

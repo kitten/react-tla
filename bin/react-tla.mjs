@@ -138,12 +138,13 @@ export async function runCli(
     }
     const loadLookup = proofLookup ?? (await import('../scripts/reference/explain.mjs')).proofLookup;
     try {
-      const lines = (await loadLookup())(rest[0]);
+      const lookup = await loadLookup();
+      const lines = lookup(rest[0]);
       if (lines) {
         stdout(lines.join('\n'));
         return 0;
       }
-      stderr(`Unknown proof: ${rest[0]}`);
+      stderr(lookup.unknownProof(rest[0]));
       return 1;
     } catch (error) {
       stderr(error?.message ?? String(error));

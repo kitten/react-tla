@@ -132,10 +132,21 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
+const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID.';
+
+test('both explain commands suggest exact keys only on stderr', () => {
+  for (const command of ['scripts/check-suite.mjs', 'bin/react-tla.mjs']) {
+    const result = spawnSync(process.execPath, [command, 'explain', 'usereducer'], { encoding: 'utf8' });
+    expect(result).toMatchObject({
+      status: 1, stdout: '', stderr: `Unknown proof: usereducer\nDid you mean: useReducer?\n${keyKinds}\n`,
+    });
+  }
+});
+
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
   expect(run('pin-refresh')).toMatchObject({ status: 0, stdout: expect.stringContaining('llp/0327-'), stderr: '' });
-  expect(run('unknown')).toMatchObject({ status: 1, stdout: '', stderr: 'Unknown proof: unknown\n' });
+  expect(run('unknown')).toMatchObject({ status: 1, stdout: '', stderr: `Unknown proof: unknown\n${keyKinds}\n` });
   for (const args of [[], ['0329#b1', '--list']]) {
     expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
   }
@@ -306,7 +317,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     expect(lookup(unknown), unknown).toBeUndefined();
   }
   expect(run('UpdateQueueContract#Through')).toMatchObject({
-    status: 1, stdout: '', stderr: 'Unknown proof: UpdateQueueContract#Through\n',
+    status: 1, stdout: '', stderr: `Unknown proof: UpdateQueueContract#Through\n${keyKinds}\n`,
   });
   // No new flags accepted.
   for (const args of [['--api', 'useState'], ['useState', '--json'], ['--operator', 'UpdateQueueContract#Publish']]) {
@@ -330,6 +341,13 @@ test('explain rejects a key that matches more than one kind (checked property an
     .toThrow('Ambiguous proof key: ExternalStoreContract#PublicRead (matches property, operator)');
   expect(() => lookup('public/contracts/ExternalStoreContract.tla#PublicRead'))
     .toThrow('Ambiguous proof key: public/contracts/ExternalStoreContract.tla#PublicRead (matches property, operator)');
+
+  expect(lookup.unknownProof('externalstorecontract#publicread')).not.toContain('ExternalStoreContract#PublicRead');
+  expect(lookup.unknownProof('useReducr')).toContain('Did you mean: useReducer?');
+  const suggestions = lookup.unknownProof('q28').split('\n')[1].slice('Did you mean: '.length, -1).split(', ');
+  expect(suggestions[0]).toBe('Q28');
+  expect(suggestions).toHaveLength(5);
+  for (const key of suggestions) expect(lookup(key)).toBeDefined();
 
   // Non-colliding keys of single kinds still succeed.
   expect(lookup('ExternalStoreContract#Reads')).toBeDefined();
