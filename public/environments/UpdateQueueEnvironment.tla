@@ -29,6 +29,11 @@ Publish(includedClasses, boundary, adjustments) ==
   /\ includedClasses # {}
   /\ Queue!Publish(includedClasses, boundary, adjustments)
 
+\* @ref LLP 0010#b7
+PublishAny(boundary, adjustments) ==
+  \E includedClasses \in (SUBSET Classes) \ {{}} :
+    Publish(includedClasses, boundary, adjustments)
+
 AcknowledgeNoops(ids) ==
   Queue!AcknowledgeNoops(ids)
 

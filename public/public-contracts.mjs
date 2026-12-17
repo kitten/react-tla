@@ -21,12 +21,12 @@ export const contracts = Object.freeze({
 export const environments = Object.freeze({
   UpdateQueueEnvironment: Object.freeze(['../public/environments', Object.freeze([
     'Sync', 'ValidClasses', 'Classes', 'Init', 'SubmitUrgent', 'SubmitDeferred',
-    'Calculate', 'Publish', 'AcknowledgeNoops', 'Drain', 'Quiescent', 'Behavior',
+    'Calculate', 'Publish', 'PublishAny', 'AcknowledgeNoops', 'Drain', 'Quiescent', 'Behavior',
   ])]),
   UpdateQueueClassSelection: Object.freeze(['../public/environments', Object.freeze([
     'Sync', 'ValidClasses', 'Classes', 'OutstandingClasses', 'AdmissibleSelection',
     'Init', 'SubmitUrgent', 'SubmitDeferred', 'Calculate', 'AcknowledgeNoops',
-    'Reserve', 'Abort', 'Publish', 'Quiescent', 'Behavior',
+    'Reserve', 'ReserveAny', 'Abort', 'Publish', 'Quiescent', 'Behavior',
   ])]),
   SuspenseEnvironment: Object.freeze(['../public/environments', Object.freeze([
     'ValidBounds', 'Empty', 'FallbackOf', 'Init', 'Suspend', 'Settle',
