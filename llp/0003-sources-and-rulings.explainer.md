@@ -436,8 +436,13 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-232](0408-dom-forms.explainer.md#r-232),
 [R-234](0410-element-inputs.explainer.md#r-234),
 [R-235](0410-element-inputs.explainer.md#r-235),
-[R-236](0410-element-inputs.explainer.md#r-236), and
-[R-237](0410-element-inputs.explainer.md#r-237).
+[R-236](0410-element-inputs.explainer.md#r-236),
+[R-237](0410-element-inputs.explainer.md#r-237),
+[R-240](0411-flight-observations.explainer.md#r-240),
+[R-241](0411-flight-observations.explainer.md#r-241),
+[R-242](0411-flight-observations.explainer.md#r-242),
+[R-243](0411-flight-observations.explainer.md#r-243), and
+[R-244](0412-native-sequence.explainer.md#r-244).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -507,6 +512,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 - [Experimental gesture scheduling draft for R-039](../conformance/react-bug-r039-draft.md)
 - [Experimental server transition draft for R-217](../conformance/react-bug-r217-draft.md)
 - [Production optimistic key draft for R-236](../conformance/react-bug-r236-draft.md)
+- [Unfinished tainted binary stream draft for R-242](../conformance/react-bug-r242-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -521,10 +527,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 8 |
+| REACT-BUG | 9 |
 | UNDOCUMENTED | 14 |
-| INTENDED | 24 |
-| Q69 checked bound | 61 |
+| INTENDED | 25 |
+| Q69 checked bound | 64 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -532,7 +538,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **175** |
+| **Total** | **180** |
 
 ### REACT-BUG
 
@@ -546,6 +552,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | Corrected for `useState` on refreshed main. See [R-166](0010-update-queue.explainer.md#r-166) for `useReducer`. Exact generated release difference stays enrolled. |
 | [R-217](0405-request-cache.explainer.md#r-217) | The experimental server startTransition throws before entering an empty callback. | Both pinned modes read types on an undefined transition. Release omits the server export. |
 | [R-236](0410-element-inputs.explainer.md#r-236) | Production JSX checks the separate argument while selecting a spread optimistic key. | The pinned client and server either throw or keep the wrong key. Development honors config precedence. |
+| [R-242](0411-flight-observations.explainer.md#r-242) | A tainted one-byte view rejects the client root but leaves an unpaid definition. | The pinned Writable remains open through eight immediate turns, abort and a further turn. |
 
 ### UNDOCUMENTED
 
@@ -594,6 +601,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-229](0408-dom-forms.explainer.md#r-229) | Reset request outside a transition and invalid form targets. | Development warns on the synchronous request. Invalid targets fail in both modes. |
 | [R-232](0408-dom-forms.explainer.md#r-232) | Empty-manifest action decoding with two unknown IDs. | Both reject. The application uses decoded fields and a local handler table under Q18. |
 | [R-235](0410-element-inputs.explainer.md#r-235) | JSX spread warning, symbol rejection and sentinel availability. | Development warns. Both release conditions omit the sentinel. |
+| [R-241](0411-flight-observations.explainer.md#r-241) | React 19.3.1 omits both experimental taint exports. | Ordinary values at the same locations serialize and finish. |
 
 ### Q69 checked bound
 
@@ -660,6 +668,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-231](0408-dom-forms.explainer.md#r-231) | Node form reference, arguments and destination state reuse. | Two submissions with four response variants, 32 distinct states and three mutants. |
 | [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. |
 | [R-234](0410-element-inputs.explainer.md#r-234) | Default props, descriptor choices, server JSX and optimistic sibling keys. | 364, 260 and 32 distinct states. Nine mutants and 72 rejected trace changes. |
+| [R-240](0411-flight-observations.explainer.md#r-240) | Reference, string, bigint and binary taint in overlapping Node requests. | 28 distinct states. Two owners exercise retention and final release. |
+| [R-243](0411-flight-observations.explainer.md#r-243) | Node and browser console replay and side channel attachment. | 80 distinct states and four mutants. Both adapters receive the delayed debug input in development. |
+| [R-244](0412-native-sequence.explainer.md#r-244) | Two native Flight sequence shapes and their ordered certificates. | 240 distinct states per model and six mutants, including a temporal service failure. |
 
 ### MODEL-ERROR
 

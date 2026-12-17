@@ -49,8 +49,8 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `createMinLedger` | SD, SP | 0403#b6 | Minimum across repeated, negative, positive and empty batches. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `createRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0017#b3 0404#b2 | Fresh object allocation, null initialization and development sealing. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `createSetLedger` | SD, SP | 0403#b7 | Primitive set membership, deduplication and cardinality across tasks. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
-| `experimental_taintObjectReference` | SD, SP | — | Object-identity taint lifetime and serialization rejection remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `experimental_taintUniqueValue` | SD, SP | — | Value taint lifetime and serialization rejection remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `experimental_taintObjectReference` | SD, SP | 0411#b1 | Object taint by identity across requests, message replacement and an unmarked clone. | [R-240](../../../llp/0411-flight-observations.explainer.md#r-240) |
+| `experimental_taintUniqueValue` | SD, SP | 0411#b2 | Shared value ownership, collection during pending work and serialization rejection. | [R-240](../../../llp/0411-flight-observations.explainer.md#r-240) |
 | `experimental_useEffectEvent` | FB | 0318#b1 0318#b2 0318#b3 | FB alias of the checked client Effect Event entry. Runtime evidence is from the OSS build. | [R-137](../../../llp/0318-effect-event-publication.explainer.md#r-137) |
 | `experimental_useOptimistic` | D, P | 0021#b3 0404#b6 | Experimental alias passthrough and per-call development warning. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0404#b3 | Wrapper identity, forwarded argument, prop exclusion and object ref attachment. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |

@@ -1669,3 +1669,12 @@ tree/l0/element-inputs/ElementInputs.tla#OptimisticInput	0410#b3	tree/l0/element
 tree/l0/element-inputs/OptimisticSlots.tla#SingleReplacement	0410#b3	tree/l0/element-inputs/OptimisticSlots.cfg	tree/l0/element-inputs/OptimisticSlots.cfg		R-234
 tree/l0/element-inputs/OptimisticSlots.tla#ArrayReplacement	0410#b3	tree/l0/element-inputs/OptimisticSlots.cfg	tree/l0/element-inputs/OptimisticSlots.cfg		R-234
 tree/l0/element-inputs/OptimisticSlots.tla#ExactMatch	0410#b3	tree/l0/element-inputs/OptimisticSlots.cfg	tree/l0/element-inputs/OptimisticSlots.cfg		R-234
+tree/l4/flight-observations/FlightTaint.tla#ObjectIdentity	0411#b1	tree/l4/flight-observations/FlightTaint.cfg	tree/l4/flight-observations/FlightTaint.cfg		R-240
+tree/l4/flight-observations/FlightTaint.tla#ValueLifetime	0411#b2	tree/l4/flight-observations/FlightTaint.cfg	tree/l4/flight-observations/FlightTaint.cfg		R-240
+tree/l4/flight-observations/FlightTaint.tla#BinaryEnd	0411#b3	tree/l4/flight-observations/FlightTaint.cfg	tree/l4/flight-observations/FlightTaint.cfg		R-240
+tree/l4/flight-observations/FlightDiagnosticAdapters.tla#ConsoleDelivery	0411#b4	tree/l4/flight-observations/FlightDiagnosticAdapters.cfg	tree/l4/flight-observations/FlightDiagnosticAdapters.cfg		R-243
+tree/l4/flight-observations/FlightDiagnosticAdapters.tla#DebugAdapter	0411#b5	tree/l4/flight-observations/FlightDiagnosticAdapters.cfg	tree/l4/flight-observations/FlightDiagnosticAdapters.cfg		R-243
+tree/l4/native-sequence/NativeSequence.tla#StreamEffects	0412#b1	tree/l4/native-sequence/NativeSequence.cfg	tree/l4/native-sequence/NativeSequence.cfg		R-244
+tree/l4/native-sequence/NativeSequence.tla#IndexedResults	0412#b2	tree/l4/native-sequence/NativeSequence.cfg	tree/l4/native-sequence/NativeSequence.cfg		R-244
+tree/l4/native-sequence/NativeTransfer.tla#NativePrefix	0412#b3	tree/l4/native-sequence/NativeTransfer.cfg	tree/l4/native-sequence/NativeTransfer.cfg		R-244
+tree/l4/native-sequence/NativeTransfer.tla#NativeDrain	0412#b4	tree/l4/native-sequence/NativeTransfer.cfg	tree/l4/native-sequence/NativeTransfer.cfg		R-244

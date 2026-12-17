@@ -80,3 +80,7 @@
 {"cfg":"tree/l0/element-inputs/ElementInputs.cfg","verdict":"pass","status":0,"generated":364,"distinct":364,"ruling":"R-234"}
 {"cfg":"tree/l0/element-inputs/PropDescriptor.cfg","verdict":"pass","status":0,"generated":260,"distinct":260,"ruling":"R-234"}
 {"cfg":"tree/l0/element-inputs/OptimisticSlots.cfg","verdict":"pass","status":0,"generated":32,"distinct":32,"ruling":"R-234"}
+{"cfg":"tree/l4/flight-observations/FlightTaint.cfg","verdict":"pass","status":0,"generated":28,"distinct":28,"ruling":"R-240"}
+{"cfg":"tree/l4/flight-observations/FlightDiagnosticAdapters.cfg","verdict":"pass","status":0,"generated":80,"distinct":80,"ruling":"R-243"}
+{"cfg":"tree/l4/native-sequence/NativeSequence.cfg","verdict":"pass","status":0,"generated":240,"distinct":240,"ruling":"R-244"}
+{"cfg":"tree/l4/native-sequence/NativeTransfer.cfg","verdict":"pass","status":0,"generated":240,"distinct":240,"ruling":"R-244"}

@@ -49,8 +49,8 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G17 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createMinLedger` row | marked | Minimum across repeated, negative, positive and empty batches. | other | yes | closed | [LLP 0403 B6](../../../llp/0403-ledger-aggregation.explainer.md#b6) and R-209. An empty capture gives undefined. |
 | G18 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createRef` row | marked | Fresh object allocation, null initialization and development sealing. | hooks | no | closed | [LLP 0404 B2](../../../llp/0404-client-wrappers.explainer.md#b2) and R-213. A write to one ref leaves the next allocation unchanged. |
 | G19 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createSetLedger` row | marked | Primitive set membership, deduplication and cardinality across tasks. | other | yes | closed | [LLP 0403 B7](../../../llp/0403-ledger-aggregation.explainer.md#b7) and R-209. Repeated NaN and both zero signs exercise equality. |
-| G20 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `experimental_taintObjectReference` row | marked | Object-identity taint lifetime and serialization rejection remain open. | other | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
-| G21 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `experimental_taintUniqueValue` row | marked | Value taint lifetime and serialization rejection remain open. | other | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
+| G20 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `experimental_taintObjectReference` row | marked | Object taint by identity across requests, message replacement and an unmarked clone. | other | yes | closed | [LLP 0411 B1](../../../llp/0411-flight-observations.explainer.md#b1) and R-240. R-241 distinguishes the release control. |
+| G21 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `experimental_taintUniqueValue` row | marked | Shared value ownership, collection during pending work and serialization rejection. | other | yes | closed | [LLP 0411 B2](../../../llp/0411-flight-observations.explainer.md#b2) and R-240. B3 and R-242 separate binary rejection from Writable completion. |
 | G22 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `experimental_useOptimistic` row | marked | Experimental alias passthrough and per-call development warning. | hooks | no | closed | [LLP 0404 B6](../../../llp/0404-client-wrappers.explainer.md#b6) and R-213. R-214 records the missing release alias and ordinary export control. |
 | G23 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `forwardRef` row | marked | Wrapper identity, forwarded argument, prop exclusion and object ref attachment. | hooks | no | closed | [LLP 0404 B3](../../../llp/0404-client-wrappers.explainer.md#b3) and R-213. Three renders precede removal and ref clearing. |
 | G24 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `lazy` row | marked | One lazy load across pending attempts and cached success or rejection. | hooks | no | closed | [LLP 0404 B7](../../../llp/0404-client-wrappers.explainer.md#b7) and R-213. Two fresh boundaries after settlement check the component or identical error. |
@@ -87,7 +87,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G55 | tree/l5/api-coverage/react-package-coverage.md, `jest-react` row | marked | Render matcher projection and comparison uncovered, R-149. | other | yes | still-open | R-149 (llp/0000-boundaries.explainer.md#r-149) records test and inspection helpers as uncovered. Blocked on a new model of the helper behaviour named in the row. |
 | G56 | tree/l5/api-coverage/react-package-coverage.md, `react-art` row | marked | Reconciler protocol has LLPs 0060 and 0070. Drawing, resources, events and host effects on an ART surface are uncovered, R-150. | host | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
 | G57 | tree/l5/api-coverage/react-package-coverage.md, `react-cache` row | marked | Experimental resource read and preload, context gating, and global LRU uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
-| G58 | tree/l5/api-coverage/react-package-coverage.md, `react-client` row | marked | Common Flight client and wire have LLPs 0092–0093 and the Flight matrix. Environment-specific console and debug adapters uncovered, R-150. | flight | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
+| G58 | tree/l5/api-coverage/react-package-coverage.md, `react-client` row | marked | Node and browser Flight console formatting, delayed debug delivery and warning deduplication. | flight | yes | closed | [LLP 0411 B4](../../../llp/0411-flight-observations.explainer.md#b4) and R-243. B5 checks the debug adapter with and without string code generation. |
 | G59 | tree/l5/api-coverage/react-package-coverage.md, `react-debug-tools` row | marked | Other hook types and error paths remain open. | devtools | no | ruled-out | R-200 (llp/0400-debug-values.explainer.md#r-200) checks [direct](../../../llp/0400-debug-values.explainer.md#b2) and [mounted inspection](../../../llp/0400-debug-values.explainer.md#b3) of one tree. The remaining inspection behaviour is optional under Q57. |
 | G60 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools-cdt-mcp` row | marked | LLP 0328 B13 checks twelve tool names, local discovery, selected requests and unregister. External MCP transport remains deferred under Q57. | devtools | no | ruled-out | Q57 defers this integration to optional Plan 15. [LLP 0328 B13](../../../llp/0328-devtools-hook.explainer.md#b13) checks the pinned fixture under R-129. |
 | G61 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools-core` row | marked | LLP 0328 B7–B9 and B18 check custom-protocol and loopback socket reconnection. Desktop UI, remote hosts and other schedules remain deferred under Q57. | devtools | no | ruled-out | Q57 defers this integration to optional Plan 15. LLP 0328 [B7](../../../llp/0328-devtools-hook.explainer.md#b7), [B8](../../../llp/0328-devtools-hook.explainer.md#b8), [B9](../../../llp/0328-devtools-hook.explainer.md#b9) and [B18](../../../llp/0328-devtools-hook.explainer.md#b18) check backend and socket histories under R-129. |
@@ -186,7 +186,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G154 | llp/0307-dom-event-plugins.explainer.md, Verification and completion | marked | Verification of arbitrary edit histories and the selection, composition, enter/leave and form action plugins remains open. | host | no | still-open | R-116 records the finite extraction profile. The DOM events coverage row does not repeat this sentence. Blocked on a new model. |
 | G155 | llp/0310-dom-event-hydration.explainer.md, Behaviour | marked | A direct runtime observation of the commitment-to-notification interval and a refinement proof for the actual replay scheduler remain open. | host | no | still-open | R-119 checks the finite hydration profiles. Blocked on a pin trace of the notification interval. |
 | G156 | llp/0300-flight-action-result.explainer.md, Rulings | marked | A Q60 cutoff for additional records or schedules remains open. | flight | no | ruled-out | [B5](../../../llp/0300-flight-action-result.explainer.md#b5) and [B6](../../../llp/0300-flight-action-result.explainer.md#b6) check actual offsets, completion and ordered fields for three authored records with whole writes, single bytes and interior UTF-8 splits. R-129 credits these traces. Q69 and Q70 leave the Q60 cutoff and public form correspondence open. |
-| G157 | llp/0103-flight-sequence-bridge.explainer.md, Intent and status | marked | The joint native transfer remains open. It is not agreement between the two shapes. | flight | no | still-open | The two shape refinements are separate. No Q69 ruling in this section records a checked joint transfer. Blocked on a new model. Q69 does not by itself close a transfer that was never given a finite ruling. |
+| G157 | llp/0103-flight-sequence-bridge.explainer.md, Intent and status | marked | Joint native stream effects and indexed iterator slots refine separate certified prefixes. | flight | no | closed | [LLP 0412 B3](../../../llp/0412-native-sequence.explainer.md#b3) and R-244. B1–B4 check readiness, prefix transfer and fair drain on the two shapes. |
 | G158 | llp/0135-flight-flush-cut.explainer.md, Intent and status | marked | General concrete transfer remains open beyond the listed finite profiles. | flight | no | ruled-out | Five production writer profiles now have concrete boundary checks. [LLP 0135 B8](../../../llp/0135-flight-flush-cut.explainer.md#b8) leaves the broader claim open under Q69, Q70 and R-153. |
 | G159 | llp/0173-flight-scalar-run-join.explainer.md, Intent and status | marked | The proposed reduction from larger shapes remains open. | flight | no | ruled-out | [LLP 0173 B12](../../../llp/0173-flight-scalar-run-join.explainer.md#b12) checks six symbol-only Node traces separately. F and G require a Promise. Both H bounds (two and four fields) stay fixed. One six-to-four-field projection preserves the order of slot and import ID pairs. Outstanding counts differ. Q69 and Q70 leave general reduction open. |
 | G160 | llp/0175-flight-length-row-framing.explainer.md, B4 | marked | The general partition claim remains open. | flight | no | ruled-out | [B6](../../../llp/0175-flight-length-row-framing.explainer.md#b6) compares the pinned parser with Iter on five decoder words and two producer captures. [B7](../../../llp/0175-flight-length-row-framing.explainer.md#b7) compares the effect of deleting one complete row. The B3 step reduction and arbitrary partitions remain open under Q69 (llp/0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) and Q70 (llp/0003-sources-and-rulings.explainer.md#q70-plan-9-landing). |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 80
-- still-open: 62
+- closed: 84
+- still-open: 58
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G6, G20, G21, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G58, G69, G71, G72, G73, G75, G76, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G94, G104, G105, G109, G110, G111, G112, G113, G114, G116, G117, G118, G148, G149, G150, G151, G153, G154, G155, G157
+G6, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G69, G71, G72, G73, G75, G76, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G94, G104, G105, G109, G110, G111, G112, G113, G114, G116, G117, G118, G148, G149, G150, G151, G153, G154, G155
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -339,6 +339,14 @@ G36, G103, G106, G145
 Closed by LLP 0410 at the R-234 bound:
 
 G14, G25, G152
+
+Closed by LLP 0411 at the R-240 bound:
+
+G20, G21, G58
+
+Closed by LLP 0412 at the R-244 bound:
+
+G157
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

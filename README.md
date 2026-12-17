@@ -483,6 +483,8 @@ for the caller assumptions and library examples.
 - [0408 · Form resets, pending status and Node postback](llp/0408-dom-forms.explainer.md)
 - [0409 · Reconciler priority scopes and explicit flushes](llp/0409-reconciler-priority.explainer.md)
 - [0410 · Element inputs, server JSX and optimistic slots](llp/0410-element-inputs.explainer.md)
+- [0411 · Flight taint lifetimes and diagnostic adapters](llp/0411-flight-observations.explainer.md)
+- [0412 · Native Flight sequences and ordered certificates](llp/0412-native-sequence.explainer.md)
 
 ## Proof evidence
 

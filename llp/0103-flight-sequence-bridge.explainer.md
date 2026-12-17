@@ -14,7 +14,9 @@ contract. The object stream
 refines the log by actual enqueue and close effects. The iterator refines
 it by a logical prefix of indexed results, not by settlement order.
 The proposed comparison concerns the certified prefixes of each
-shape separately. The joint native transfer remains open. It is not agreement between the two shapes.
+shape separately. [LLP 0412 B3](0412-native-sequence.explainer.md#b3)
+checks this joint transfer for the two-item native fixtures. Each
+shape has its own certificate.
 
 ## Behaviour
 
@@ -142,7 +144,7 @@ shapes under those hypotheses.
 ## Invariants
 
 No new checked invariants. B1–B4 explain the proposed concrete transfer of the abstract
-premises. The joint transfer remains open.
+premises. See [R-244](0412-native-sequence.explainer.md#r-244) for the joint check.
 
 ## Model
 
@@ -150,8 +152,8 @@ LLP 0101 checks bounded framing, writer gates, effect order and slot
 assignment for the audited shapes. LLP 0102 checks the abstract
 certificate adapter on a different, bounded writer graph. These checks
 are complementary, not a joint model of the native implementation.
-The proposed refinement uses these checks separately and still
-requires a correspondence for the joint native observations.
+The additional NativeTransfer model checks the correspondence
+with the joint native observations under the premises in LLP 0412.
 
 ## Rulings
 
