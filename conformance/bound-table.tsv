@@ -1678,3 +1678,13 @@ tree/l4/native-sequence/NativeSequence.tla#StreamEffects	0412#b1	tree/l4/native-
 tree/l4/native-sequence/NativeSequence.tla#IndexedResults	0412#b2	tree/l4/native-sequence/NativeSequence.cfg	tree/l4/native-sequence/NativeSequence.cfg		R-244
 tree/l4/native-sequence/NativeTransfer.tla#NativePrefix	0412#b3	tree/l4/native-sequence/NativeTransfer.cfg	tree/l4/native-sequence/NativeTransfer.cfg		R-244
 tree/l4/native-sequence/NativeTransfer.tla#NativeDrain	0412#b4	tree/l4/native-sequence/NativeTransfer.cfg	tree/l4/native-sequence/NativeTransfer.cfg		R-244
+tree/l3/hydration-entry/HydrationEntry.tla#ContinuousCall	0414#b1	tree/l3/hydration-entry/HydrationEntry.cfg	tree/l3/hydration-entry/HydrationEntry.cfg		R-248
+tree/l3/hydration-entry/HydrationEntry.tla#CurrentCall	0414#b2	tree/l3/hydration-entry/HydrationEntry.cfg	tree/l3/hydration-entry/HydrationEntry.cfg		R-248
+tree/l3/hydration-entry/HydrationEntry.tla#SynchronousCall	0414#b3	tree/l3/hydration-entry/HydrationEntry.cfg	tree/l3/hydration-entry/HydrationEntry.cfg		R-248
+tree/l3/hydration-entry/ReflectionEntry.tla#Constants	0414#b4	tree/l3/hydration-entry/ReflectionEntry.cfg	tree/l3/hydration-entry/ReflectionEntry.cfg		R-248
+tree/l3/hydration-entry/ReflectionEntry.tla#CurrentTree	0414#b5	tree/l3/hydration-entry/ReflectionEntry.cfg	tree/l3/hydration-entry/ReflectionEntry.cfg		R-248
+tree/l3/hydration-entry/ReflectionEntry.tla#FragmentTraversal	0414#b6	tree/l3/hydration-entry/ReflectionEntry.cfg	tree/l3/hydration-entry/ReflectionEntry.cfg		R-248
+tree/l3/hydration-entry/ReflectionEntry.tla#FragmentOrder	0414#b7	tree/l3/hydration-entry/ReflectionEntry.cfg	tree/l3/hydration-entry/ReflectionEntry.cfg		R-248
+tree/l3/fb-client/FBClient.tla#FindDOMNode	0415#b1	tree/l3/fb-client/FBClient.cfg	tree/l3/fb-client/FBClient.cfg		R-251
+tree/l3/fb-client/FBClient.tla#EventHandles	0415#b2	tree/l3/fb-client/FBClient.cfg	tree/l3/fb-client/FBClient.cfg		R-251
+tree/l3/fb-client/FBClient.tla#PriorityScope	0415#b3	tree/l3/fb-client/FBClient.cfg	tree/l3/fb-client/FBClient.cfg		R-251

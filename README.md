@@ -485,6 +485,8 @@ for the caller assumptions and library examples.
 - [0410 · Element inputs, server JSX and optimistic slots](llp/0410-element-inputs.explainer.md)
 - [0411 · Flight taint lifetimes and diagnostic adapters](llp/0411-flight-observations.explainer.md)
 - [0412 · Native Flight sequences and ordered certificates](llp/0412-native-sequence.explainer.md)
+- [0414 · Direct hydration calls and reconciler reflection](llp/0414-hydration-entry.explainer.md)
+- [0415 · FB DOM lookup, event handles and priority scopes](llp/0415-fb-client.explainer.md)
 
 ## Proof evidence
 

@@ -16,7 +16,7 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `browser` | OSS, FB, FB-modern | — | Build marker. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 0407#b1 | Portal brand, retained fields, key coercion and container validation. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `createRoot` | FB, FB-modern | 0060#b1 0060#b6 0073#b6 0407#b5 | Pinned FB root wrapper options, dialog defaults and container validator. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
-| `findDOMNode` | FB | — | FB host lookup and diagnostics remain open. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
+| `findDOMNode` | FB | 0415#b1 | Classic FB host lookup, strict diagnostics and removal. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
 | `flushSync` | OSS, FB, FB-modern | 0013#b2 0407#b2 | Callback return, errors, nested flushes and layout reentry. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `hydrateRoot` | FB, FB-modern | 0076#b1 0076#b2 0080#b3 0310#b1 0407#b6 | Pinned FB hydration wrapper, initial tree, caller overrides and recovery. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `preconnect` | OSS, FB, FB-modern, RSC | 0401#b1 | Connection hints normalize cross-origin settings and deduplicate by URL and credentials. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
@@ -29,8 +29,8 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `requestFormReset` | OSS, FB, FB-modern | 0408#b1 | Managed form validation, reset scheduling and commit. | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) |
 | `unmountComponentAtNode` | FB | — | FB source retains a throwing legacy API stub. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
 | `unstable_batchedUpdates` | OSS, FB, FB-modern | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `unstable_createEventHandle` | FB, FB-modern | — | FB imperative event-handle registration and disposal remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `unstable_runWithPriority` | FB, FB-modern | 0309#b1 | Event update admission is checked. Explicit FB priority scopes remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `unstable_createEventHandle` | FB, FB-modern | 0415#b2 | Imperative FB event handles, independent delivery and disposal. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
+| `unstable_runWithPriority` | FB, FB-modern | 0309#b1 0415#b3 | Nested FB update priority, exceptional restoration and published order. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
 | `useFormState` | OSS, FB, FB-modern | 0021#b5 0021#b6 0297#b2 0297#b4 | Alias reaches Action state. The existing client and progressive enhancement profiles apply. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `useFormStatus` | OSS, FB, FB-modern | 0408#b2 | Pending action, method and submitted data identity through settlement. | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) |
 | `version` | OSS, FB, FB-modern, RSC | — | Version metadata. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
@@ -61,9 +61,9 @@ legacy roots and R-139 the remaining renderer correspondence.
 | --- | --- | --- | --- | --- |
 | `CommonJS factory` | Factory | 0406#b1 | Distinct factory calls, captured host configuration and invalid configuration behavior. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `__esModule` | Factory | — | Module interop marker. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `attemptContinuousHydration` | Interface | 0076#b4 0310#b2 | Selection and continuous mouse replay projections. Direct external calls remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `attemptHydrationAtCurrentPriority` | Interface | 0076#b4 | Selected hydration projection. Current-priority call and scheduling remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `attemptSynchronousHydration` | Interface | 0310#b1 | Selected discrete capture unblock. Other target categories remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `attemptContinuousHydration` | Interface | 0076#b4 0310#b2 0414#b1 | Continuous hydration calls on four target kinds against idle work. | [R-248](../../../llp/0414-hydration-entry.explainer.md#r-248) |
+| `attemptHydrationAtCurrentPriority` | Interface | 0076#b4 0414#b2 | Current-priority hydration with competing work. | [R-248](../../../llp/0414-hydration-entry.explainer.md#r-248) |
+| `attemptSynchronousHydration` | Interface | 0310#b1 0414#b3 | Synchronous hydration of the root and ready boundary with non-boundary controls. | [R-248](../../../llp/0414-hydration-entry.explainer.md#r-248) |
 | `batchedUpdates` | Interface | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `createComponentSelector` | Interface | 0402#b1 | Component selector brand, retained argument and matches by function identity. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createContainer` | Interface | 0060#b1 0060#b6 0073#b6 0406#b2 | Creation with identifier prefix, strict option, initial client state and callback, followed by teardown. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
