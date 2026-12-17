@@ -24,9 +24,9 @@ always eligible. The next render starts from that base state and visits
 the retained updates in submission order. An exception is a render whose
 every update is an included identity that does not change the state. For
 `useState` at the refreshed pin those updates leave the current base
-queue during that render, so discarding the attempt does not restore them. They are
-acknowledged before a later commit. A commit records a render-phase
-adjustment in the request history only when the base queue is empty and
+queue during that render, so discarding the attempt does not restore
+them. They are acknowledged before a later commit. A commit records a
+render-phase adjustment in the request history only when the base queue is empty and
 every earlier request is already acknowledged or included in that commit.
 After a finished identity leaves the queue empty, a render-phase
 adjustment that is absent from the submission history can remain on
@@ -81,9 +81,11 @@ OBSERVED on pin `bd1b10d8245d` and React 19.3.1, development and
 production, mutation host, one hook, up to three requests. With no work
 pending, removing the last character of `""` returned an `Object.is`-equal
 value. Neither hook published a frame. `useState` skipped rendering
-(the setter's eager bailout), while `useReducer` rendered the component
-(`dispatchReducerAction` has no eager path). A transition append followed
-by a sync remove-last also drained at `""` with no post-mount frame.
+through the eager path in `dispatchSetState`
+(`enqueueConcurrentHookUpdateAndEagerlyBailout`). `useReducer` rendered
+the component. `dispatchReducerAction` has no eager path.
+A transition append followed by a sync remove-last also drained at `""`
+with no post-mount frame.
 The removal did nothing at submission but removed the append on replay.
 In the observed words without render adjustments the drained value always
 matched the submission-order fold with each action's own kind.
@@ -760,10 +762,10 @@ corrected match. No exception was added.
 Plan 14c. REACT-BUG in React 19.3.1, corrected on refreshed
 main for the observed `useState` words (see [R-166](#r-166) for
 `useReducer`). A `useState` render that applies only identity updates
-and changes no state
-now removes those updates from the current base queue before the render
-can be discarded. React 19.3.1 keeps the identity. After the interrupted
-render, the same final value is published once more. On the refreshed pin
+and changes no state now removes those updates from the current base
+queue before the render can be discarded. React 19.3.1 keeps the
+identity. After the interrupted render, the same final value is
+published once more. On the refreshed pin
 the extra publication is absent. The generated queue comparison records
 382 such runs in each release mode and host configuration. Each release
 publication list is the pinned main list plus one trailing copy of its

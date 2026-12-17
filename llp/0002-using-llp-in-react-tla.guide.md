@@ -1587,10 +1587,11 @@ Verdict: checked at bounds
     word `["", "1", "12"]` after a deferred reservation precedes a sync request
     ([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
 
-    For every-frame queue replay, allow a `Publish` or `Drain` with
-    `value' = value` that consumes work without consuming a trace row.
-    Otherwise a state-dependent no-op can block the final `drained` row
+    For every-frame replay, let a publication with `value' = value`
+    consume requests without advancing the trace cursor
     ([LLP 0010 B2](0010-update-queue.explainer.md#b2)).
+    Use `Publish` after reservation in `UpdateQueueClassSelection`, or
+    `Publish` or `Drain` in `UpdateQueueEnvironment`.
 
     The runnable example below checks a three-step Suspense content-reveal trace
     (`RevealTrace`) against `SuspenseContract!ShowContent` through

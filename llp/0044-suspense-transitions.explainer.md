@@ -112,9 +112,10 @@ a transition to 1 suspended and published `content(0, pending)`.
 A second transition to 2 suspended without a frame. Settling 2
 published `content(2)` and settling 1 later published nothing.
 Neither target 1 nor fallback appeared. Superseding 1 with the visible
-value instead ended at `content(0)`. The contract's `Frame` and `Allows`
-admitted these publications alone. The [release replay](../kit/observed-frames.test.mjs)
-also rejects a fallback in place of the pending preview. Extending
+value instead ended at `content(0)`. Using only the contract's `Frame`
+and `Allows` admitted both frame sequences without the environment.
+The [release replay](../kit/observed-frames.test.mjs) rejects a
+fallback in place of the pending preview. Extending
 the environment to express the second start remains undecided.
 
 `SuspenseTransitionsEnvironmentCheck.tla` checks that a transition
