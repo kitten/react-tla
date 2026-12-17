@@ -270,6 +270,7 @@ if (native) {
     ['Controller', (r) => r[5].controller.shift()],
     ['Controller', (r) => r[6].reads.at(-1)[1]++],
     ['Controller', (r) => r[77].prefix[0][0]++],
+    ['Controller', (r) => (r[2].prefix.at(-1)[1] = 1)],
     ['Surplus', (r) => (r[40].answers.at(-1)[1] = true)],
     ['Surplus', (r) => r[41].answers.pop()],
     ['Surplus', (r) => r[43].atIssue.pop()],
@@ -282,5 +283,5 @@ if (native) {
     assert.equal(failure.status, 'invariant-violation', name);
     assert.equal(failure.violation.name, name);
   }
-  console.log('PASS 24 producer layouts, 120 paired consumer programs and thirteen controls');
+  console.log('PASS 24 producer layouts, 120 paired consumer programs and fourteen controls');
 }

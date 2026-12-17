@@ -914,8 +914,10 @@ TLA tree/l4/flight-wire/TraceSurplusSource.tla#Controller
 
 Use [LLP 0178 B8](0178-flight-surplus-producer-word.explainer.md#b8).
 Sample one byte before each row completes. The partial row adds
-no dispatch and no new answer. Count previous complete items using
-the layout's last entry for each job. Compare the controller's
+no dispatch and no new answer. With demand at the root, count
+answered items by the layout's last entry for each prior complete
+job. With demand after EOF, require zero answers at every partial
+row, including cuts after the last item. Compare the controller's
 write index, buffer length and closed flag at model enqueue and
 close entry. At each next call also compare the reader index.
 The public answers and their own value fields must match a fresh
@@ -975,7 +977,7 @@ No ruling is added or changed. No [Q60](0003-sources-and-rulings.explainer.md#q6
 
 ## Verification and completion
 
-At bd1b10d8245d, `pnpm flight surplus-source` checks 120 programs. Omitting a controller call, changing either reentrant write cursor or inserting a partial-row dispatch violates `Controller`. These are R-129 observations.
+At bd1b10d8245d, `pnpm flight surplus-source` checks 120 programs. Omitting a controller call, changing either reentrant write cursor inserting a partial-row dispatch or inventing a pre-demand answer violates `Controller`. These are R-129 observations.
 
 The retired proof runner and its registrations are archived in commit
 `61d552ef15b168513c66ada626cb01ae0f646449`. Invoking
