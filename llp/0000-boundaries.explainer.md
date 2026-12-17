@@ -39,6 +39,53 @@ contracts and checks its own properties, such as which state can become
 visible after a restart. State the library's input and scheduling premises
 so the result can be reused by callers within the same scope.
 
+### B4: read input claims at the checked bounds
+
+Prose-only. Each model describes React behaviour for the inputs its LLP
+lists, at the bounds checked under @ref LLP 0003#q69-model-checking-evidence.
+The models make no security claim. No LLP states a security property as
+a checked claim, so do not infer one. Where an LLP includes malformed
+input, it lists the shapes checked. The functional result applies only
+to those shapes.
+
+- **Bounded inputs.** [The scheduler model](0012-scheduler.explainer.md#b8-check-generated-mock-turns-against-the-queue) disables words
+  with cancellation before scheduling. Flight checks nested strings ending in a lone
+  surrogate at [1 and 1,025 UTF-16 code units](0327-flight-lone-surrogate.explainer.md#model).
+  See also [inline escaping](0099-flight-wire-value-eof.explainer.md#scalar-leaves), the [fixed token replays](0189-flight-inline-tokens.explainer.md#b1-preserve-the-inline-leaf-at-its-own-destination)
+  and [symbol keys](0133-flight-date-symbol.explainer.md#shared-shell-measurements). The [adversarial case](0133-flight-date-symbol.explainer.md#date-and-symbol-traces)
+  concerns delivery order.
+- **Flight exclusions.** The following scopes exclude or leave open
+  malformed input or security checks.
+  - Rows, values and paths — [client](0092-flight-client.explainer.md#model), [text outlines](0093-flight-wire.explainer.md#first-backpatch-case-and-remaining-obligations),
+    [constructors](0098-flight-wire-constructors.explainer.md#model), [mixed collections](0117-flight-mixed-collections.explainer.md#closed-outline-measurements),
+    [shared Promises](0164-flight-same-holder-shared-promise.explainer.md#b9-limits), [reference release](0170-flight-reference-release-lemma.explainer.md#b5-exact-residual),
+    [framing](0175-flight-length-row-framing.explainer.md#b5-what-stays-open-for-the-producer-rows), [publication](0177-flight-definition-publication.explainer.md#b6-what-stays-open) and [plain text](0199-flight-plain-text-bound.explainer.md#rulings).
+  - Iterators and roots — [producer](0126-flight-iterator-producer.explainer.md#b10-valid-dates-in-item-trees-and-record-returns-sut), [repeatable](0130-flight-repeatable-iterator.explainer.md#b16-valid-dates-in-the-outcomes-of-one-x-mx1t-and-mx1t0),
+    [synchronous](0131-flight-sync-self-iterator.explainer.md#boundary-contract), [scalar returns](0145-flight-iterator-scalar-return.explainer.md#text-yield-slices),
+    [record yields](0152-flight-iterator-record-yields-scalar-return.explainer.md#record-yield-slices), [surplus calls](0155-flight-iterator-surplus-next.explainer.md#b9-observation-equality-and-limits),
+    [multiple fields](0156-flight-multiple-iterator-fields.explainer.md#normalized-producer-and-fixed-word), [mixed readers](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b17-development-mixed-roots-with-blob-fields-dates-and-registry-symbols-mxsb-mxsb-p-mxsbq-mxsbq-p-mxsd-and-mxsd-p),
+    [Blob leaves](0158-flight-blob-leaves-mixed-root.explainer.md#b33-footprint-table-of-date-symbol-and-blob-leaves-across-the-proposed-positions), [root fields](0159-flight-blob-root-fields.explainer.md#b34-the-compatible-union-of-mra-mrax-mrm-and-mrmx),
+    [callbacks](0161-flight-chunk-callback-delivery.explainer.md#b12-limits) and [hint calls](0162-flight-final-tree-lift.explainer.md#b20-joint-roots-with-hints-before-the-first-suspension).
+  - Host and transport — [flush cuts](0135-flight-flush-cut.explainer.md#boundary-contract), [rejecting iterators](0136-flight-rejecting-x-flush.explainer.md#intent-and-status)
+    and [late pipes](0138-flight-late-pipe-owed-item.explainer.md#intent-and-status). The [host premises](0112-flight-ordinary-end-to-end.explainer.md#b7-adapt-the-pinned-r-088-production-fragment-with-ledgers-enabled)
+    also exclude adversarial work.
+- **Conformance checks.** Malformed exchanges, IDs, frames, scripts and
+  keys concern the [adapter](0002-using-llp-in-react-tla.guide.md#follow-an-adapter-session), [gate](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report),
+  [test renderer](0072-test-renderer-host.explainer.md#verification-and-completion), [DOM mutations](0073-dom-mutation-host.explainer.md#verification-and-completion),
+  [resources](0074-dom-resources.explainer.md#verification-and-completion), [singletons](0075-dom-singletons.explainer.md#verification-and-completion),
+  [Fizz fixture decoder](0077-fizz-streaming.explainer.md#b7-conformance-requires-a-whole-stream-word) and [mapped-key decoder](0325-children-map-replacement.explainer.md#verification-and-completion).
+- **Other limits.** The [inline Date controls](0166-flight-inline-date-composition.explainer.md#inline-date-controls)
+  exclude malformed input and security cases. See also the limits on
+  [diagnostic mutations](0167-flight-dev-production-noninterference.explainer.md#model), [ordinary iterable examples](0240-flight-sync-iterable-row-bound.explainer.md#rulings)
+  and [unfiled drafts](0003-sources-and-rulings.explainer.md#q79).
+
+Under [R-107](0090-flight.explainer.md#r-107), the reply replays pass complete client encoder
+outputs to the server's `decodeReply` for [four string bodies](0294-flight-ordinary-reply.explainer.md#b1-encode-authored-arguments-and-replay-the-complete-body), [one multipart record](0296-flight-ordinary-multipart.explainer.md#b1-round-trip-the-encoders-formdata)
+and [five value profiles](0298-flight-reply-values.explainer.md#b1-observe-each-authored-data-profile-through-the-public-reply-apis). [Three invocation slots](0295-flight-server-actions.explainer.md#boundary-contract)
+and [two forms](0297-form-progressive-enhancement.explainer.md#intent-and-status) assume trusted, pre-resolved
+handlers and valid arguments, while [result delivery](0300-flight-action-result.explainer.md#boundary-contract)
+starts with a captured result after handler selection.
+
 ## Sources
 
 [Decisions](0003-sources-and-rulings.explainer.md#decisions)
