@@ -1,0 +1,25 @@
+const file = 'UseStateBailout.tla';
+const eager = 'site # "render" /\\ pending = "none" /\\ ObjectIs(Offer(class, Base(class)), Base(class))';
+export default [
+  {name: 'bailout-flipped', file, property: 'ClearLaneBailout',
+    find: eager,
+    replace: `~(${eager})`},
+  {name: 'bailout-flipped-edge', file, config: 'UseStateBailout.alt.cfg', property: 'ClearLaneBailout',
+    find: eager,
+    replace: `~(${eager})`},
+  {name: 'signed-zero-collapsed', file, property: 'ClearLaneBailout',
+    find: 'ObjectIs(a, b) == a = b',
+    replace: 'ObjectIs(a, b) == a = b \\/ {a, b} = {"pos0", "neg0"}'},
+  {name: 'nan-treated-unequal', file, property: 'ClearLaneBailout',
+    find: 'ObjectIs(a, b) == a = b',
+    replace: 'ObjectIs(a, b) == a = b /\\ a # "NaN"'},
+  {name: 'render-phase-uses-eager-path', file, property: 'RenderPhase',
+    find: 'site # "render" /\\ ',
+    replace: ''},
+  {name: 'pending-lane-ignored', file, property: 'PendingWork',
+    find: eager,
+    replace: 'site # "render" /\\ ObjectIs(Offer(class, Base(class)), Base(class))'},
+  {name: 'lazy-initializer-skipped', file, property: 'MountEdges',
+    find: 'name \\in {"lazy", "lazyUpdate", "storeFn", "callFn"}',
+    replace: 'name \\in {"callFn"}'},
+];

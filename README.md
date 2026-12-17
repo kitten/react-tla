@@ -462,6 +462,7 @@ for the caller assumptions and library examples.
 - [0329 · Selector subscribers to a settings store](llp/0329-library-selector-store.explainer.md)
 - [0330 · Client routing through a Suspense cache](llp/0330-library-cache-router.explainer.md)
 - [0331 · Contract catalogue](llp/0331-contract-catalogue.guide.md)
+- [0332 · useState Object.is bailout](llp/0332-usestate-bailout.explainer.md)
 
 ## Proof evidence
 

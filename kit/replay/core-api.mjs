@@ -7,6 +7,7 @@ const cases = {
   fragment: ['l0/fragment', 'observeFragment'],
   'fragment-listeners': ['l3/fragment-refs', 'observeFragmentListeners', 'dom'],
   memoization: ['l0/memoization', 'observeMemoization'],
+  'use-state-bailout': ['l0/hook-dispatch', 'observeUseStateBailout'],
   'effect-event': ['l1/effect-event', 'observeEffectEvent'],
   'use-id': ['l4/use-id', 'observeUseId', 'dom'],
   act: ['l1/act-queue', 'observeAct'],

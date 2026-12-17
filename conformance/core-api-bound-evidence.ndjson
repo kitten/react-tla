@@ -31,3 +31,5 @@
 {"cfg":"tree/l4/use-id/UseId.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-140"}
 {"cfg":"tree/l4/use-id/UseId.cfg","verdict":"pass","status":0,"generated":343,"distinct":37,"ruling":"R-140"}
 {"cfg":"tree/l4/use-id/UseIdCaller.cfg","verdict":"pass","status":0,"generated":2,"distinct":2,"ruling":"R-140"}
+{"cfg":"tree/l0/hook-dispatch/UseStateBailout.alt.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-168"}
+{"cfg":"tree/l0/hook-dispatch/UseStateBailout.cfg","verdict":"pass","status":0,"generated":119,"distinct":119,"ruling":"R-168"}

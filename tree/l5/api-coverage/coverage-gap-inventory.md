@@ -4,7 +4,7 @@ Checkout matches main at `314c450eb92f2d9e36a3ac3e8e284759786b553c`. This file l
 
 ## Cross-reference
 
-Batch 1 owns the `useState` row in `tree/l5/api-coverage/react-api-coverage.md` (Runtime exports). That work is `setState` with an `Object.is`-equal value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the row's initializer and dispatcher edges. `pnpm check explain useState` maps that row to 0010#b1–b3 and b6–b9. Those rules replay and rebase updates. UpdateQueue retires no-ops by kind `identity` and does not distinguish the value class. This inventory does not list that useState work as still open or as close.
+The `useState` row in `tree/l5/api-coverage/react-api-coverage.md` is closed by LLP 0332 B1–B4 and R-168. That covers `setState` with an `Object.is`-equal value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the row's initializer and dispatcher edges. `UpdateQueue` `renderPhase` still appends and does not apply `Object.is`. This inventory does not list that closed `useState` work. G1 is the `useReducer` twin, which stays open.
 
 ## Method
 

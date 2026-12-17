@@ -282,9 +282,9 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(useState).toBeDefined();
   const useStateText = useState.join('\n');
   expect(useStateText).toContain('API  useState (Runtime exports)  tree/l5/api-coverage/react-api-coverage.md:');
-  expect(useStateText).toContain('Ruling  R-154  llp/0000-boundaries.explainer.md#r-154');
-  expect(useStateText).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9');
-  for (const rule of ['LLP 0010#b1', 'LLP 0010#b2', 'LLP 0010#b3', 'LLP 0010#b6', 'LLP 0010#b7', 'LLP 0010#b8', 'LLP 0010#b9']) {
+  expect(useStateText).toContain('Ruling  R-168  llp/0332-usestate-bailout.explainer.md#r-168');
+  expect(useStateText).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9, 0332#b1, 0332#b2, 0332#b3, 0332#b4');
+  for (const rule of ['LLP 0010#b1', 'LLP 0010#b2', 'LLP 0010#b3', 'LLP 0010#b6', 'LLP 0010#b7', 'LLP 0010#b8', 'LLP 0010#b9', 'LLP 0332#b1', 'LLP 0332#b2', 'LLP 0332#b3', 'LLP 0332#b4']) {
     expect(useStateText).toContain(rule);
   }
   expect(useStateText).toContain('Model  tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference');
