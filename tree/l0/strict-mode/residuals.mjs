@@ -1,186 +1,143 @@
 import assert from 'node:assert/strict';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
-
-export const oracle = {
-  dev: {
-    layout: {parent: 2, child: 2, renders: 4, listeners: 0},
-    update: {held: 1, mount: 4, store: 5, listeners: 1},
-    readers: {parent: 7, child: 7, renders: 4, wrote: true},
-    render: {value: 3, renders: 3},
-  },
-  prod: {
-    layout: {parent: 2, child: 2, renders: 2, listeners: 0},
-    update: {held: 1, mount: 1, store: 4, listeners: 1},
-    readers: {parent: 1, child: 1, renders: 1, wrote: false},
-    render: {value: 3, renders: 2},
-  },
-};
+import {checkObservations} from '../../../scripts/model/check-observations.mjs';
 
 function session(source, mode) {
   const box = classHost({source, mode, hostMode: 'mutation'});
-  const log = [];
-  const note = (op, value) => log.push([op, value]);
-  const settle = () => {
+  const {react, host, root, reconciler} = box;
+  const h = react.createElement;
+  const events = [];
+  const listeners = new Set();
+  let snapshot = 1;
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => assert(listeners.delete(listener));
+  }
+  function write(value) {
+    events.push(['write', listeners.size]);
+    snapshot = value;
+    for (const listener of listeners) listener();
+  }
+  function settle() {
     for (let i = 0; i < 40; i++) {
       box.flush();
-      if (!box.scheduler.unstable_hasPendingWork() && box.root.pendingLanes === 0) return;
+      if (!box.scheduler.unstable_hasPendingWork() && root.pendingLanes === 0) {
+        return host.container.children[0];
+      }
     }
-    throw new Error(`pending work: ${JSON.stringify(log)}`);
-  };
-  return {...box, log, note, settle};
+    throw new Error(`pending work: ${JSON.stringify(events)}`);
+  }
+  function mount(Component) {
+    reconciler.updateContainer(h(react.StrictMode, null, h(Component)), root, null, null);
+    return settle();
+  }
+  return {react, h, subscribe, write, events, read: () => snapshot, mount, settle, sync: box.sync};
 }
 
-function count(log, op, name) {
-  return log.filter(([kind, value]) => kind === op && (name === undefined || value[0] === name)).length;
+function layout({react, h, subscribe, write, events, read, mount}) {
+  let parentRenders = 0, childRenders = 0;
+  function Child() {
+    childRenders++;
+    const value = react.useSyncExternalStore(subscribe, read);
+    react.useLayoutEffect(() => {
+      if (read() === 1) write(2);
+    }, []);
+    return h('text', {value});
+  }
+  function Parent() {
+    parentRenders++;
+    const value = react.useSyncExternalStore(subscribe, read);
+    return h('div', {value}, h(Child));
+  }
+  const node = mount(Parent);
+  return {parent: node.props.value, child: node.children[0].props.value,
+    parentRenders, childRenders, events};
+}
+
+function update({react, h, subscribe, write, events, read, mount, settle, sync}) {
+  function tracked(name, dep, callback) {
+    events.push(['subscribe', name, dep]);
+    const remove = subscribe(callback);
+    return () => {
+      remove();
+      events.push(['unsubscribe', name, dep]);
+    };
+  }
+  const stores = [0, 1].map(dep => callback => tracked('store', dep, callback));
+  let setDep;
+  function App() {
+    const [dep, set] = react.useState(0);
+    setDep = set;
+    const seen = react.useSyncExternalStore(stores[dep], read);
+    const [held, setHeld] = react.useState(read);
+    react.useEffect(() => tracked('effect', dep, () => setHeld(read())), [dep]);
+    react.useEffect(() => () => write(read() === 1 ? 4 : 5), [dep]);
+    return h('text', {dep, seen, held});
+  }
+  const mounted = mount(App).props;
+  events.push(['update']);
+  sync(() => setDep(1));
+  const after = settle().props;
+  assert.equal(after.dep, 1);
+  // A subsequent notification proves that both subscriptions are live.
+  sync(() => write(9));
+  const follow = settle().props;
+  return {mount: mounted.seen, store: after.seen, held: after.held,
+    follow: [follow.seen, follow.held], events};
+}
+
+function readers({react, h, subscribe, write, events, read, mount}, reconnect) {
+  const renders = [0, 0];
+  let setups = 0;
+  function Reader({index}) {
+    renders[index]++;
+    const seen = react.useSyncExternalStore(subscribe, read);
+    react.useEffect(() => {
+      if (reconnect && index === 0 && ++setups === 2) write(7);
+      return () => {
+        if (!reconnect && index === 1) write(7);
+      };
+    }, []);
+    return h('text', {seen});
+  }
+  function Tree() {
+    return h('div', null, h(Reader, {index: 0}), h(Reader, {index: 1}));
+  }
+  const node = mount(Tree);
+  return {values: node.children.map(child => child.props.seen), renders, events};
+}
+
+function render({react, h, mount}) {
+  const values = [];
+  function App() {
+    const [n, set] = react.useState(1);
+    if (n === 1) set(3);
+    values.push(n);
+    return h('text', {value: n});
+  }
+  return {published: mount(App).props.value, values};
 }
 
 export function measure(source, mode) {
-  const label = mode === 'development' ? 'dev' : 'prod';
-  const layout = session(source, mode);
-  {
-    const {react, reconciler, root, note, settle} = layout;
-    const h = react.createElement;
-    let snapshot = 1;
-    const listeners = new Set();
-    const subscribe = listener => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    };
-    function Child() {
-      const value = react.useSyncExternalStore(subscribe, () => snapshot);
-      react.useLayoutEffect(() => {
-        if (snapshot === 1) {
-          snapshot = 2;
-          note('write', listeners.size);
-          for (const listener of listeners) listener();
-        }
-      });
-      note('child', value);
-      return h('text', {value});
-    }
-    function Parent() {
-      const value = react.useSyncExternalStore(subscribe, () => snapshot);
-      note('parent', value);
-      return h(Child);
-    }
-    reconciler.updateContainer(h(react.StrictMode, null, h(Parent)), root, null, null);
-    settle();
-  }
-  const update = session(source, mode);
-  {
-    const {react, reconciler, root, sync, note, settle} = update;
-    const h = react.createElement;
-    let snapshot = 1;
-    let step = 0;
-    const listeners = new Set();
-    const subscribe = listener => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    };
-    let setDep;
-    function App() {
-      const [dep, set] = react.useState(0);
-      setDep = set;
-      const seen = react.useSyncExternalStore(subscribe, () => snapshot);
-      const [held] = react.useState(snapshot);
-      react.useEffect(() => () => {}, [dep]);
-      react.useEffect(() => () => {
-        step += 1;
-        snapshot = step + 3;
-        note('write', listeners.size);
-        for (const listener of listeners) listener();
-      }, [dep]);
-      note('render', [dep, seen, held]);
-      return h('text', {dep, seen, held});
-    }
-    reconciler.updateContainer(h(react.StrictMode, null, h(App)), root, null, null);
-    settle();
-    note('phase', 'mounted');
-    sync(() => setDep(1));
-    settle();
-  }
-  const readers = session(source, mode);
-  {
-    const {react, reconciler, root, note, settle} = readers;
-    const h = react.createElement;
-    let snapshot = 1;
-    const listeners = new Set();
-    const subscribe = listener => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    };
-    function Reader({name}) {
-      const seen = react.useSyncExternalStore(subscribe, () => snapshot);
-      react.useEffect(() => () => {
-        if (name === 'child') {
-          snapshot = 7;
-          note('write', listeners.size);
-          for (const listener of listeners) listener();
-        }
-      }, []);
-      note(name, seen);
-      return h('text', {name, seen});
-    }
-    function Tree() {
-      return h('div', null, h(Reader, {name: 'parent'}), h(Reader, {name: 'child'}));
-    }
-    reconciler.updateContainer(h(react.StrictMode, null, h(Tree)), root, null, null);
-    settle();
-  }
-  const render = session(source, mode);
-  {
-    const {react, reconciler, root, note, settle} = render;
-    const h = react.createElement;
-    function App() {
-      const [n, set] = react.useState(1);
-      if (n === 1) set(3);
-      note('render', n);
-      return h('text', {value: n});
-    }
-    reconciler.updateContainer(h(react.StrictMode, null, h(App)), root, null, null);
-    settle();
-  }
-  const layoutWrites = layout.log.filter(([op]) => op === 'write').map(([, size]) => size);
-  const updateWrites = update.log.filter(([op]) => op === 'write').map(([, size]) => size);
-  const mounted = update.log.findIndex(([op]) => op === 'phase');
-  const before = update.log.slice(0, mounted).filter(([op]) => op === 'render').at(-1)[1];
-  const after = update.log.filter(([op]) => op === 'render').at(-1)[1];
-  const parentValues = layout.log.filter(([op]) => op === 'parent').map(([, value]) => value);
-  const childValues = layout.log.filter(([op]) => op === 'child').map(([, value]) => value);
-  const readerParent = readers.log.filter(([op]) => op === 'parent').map(([, value]) => value);
-  const readerChild = readers.log.filter(([op]) => op === 'child').map(([, value]) => value);
-  const renderValues = render.log.filter(([op]) => op === 'render').map(([, value]) => value);
+  const run = () => session(source, mode);
   const measured = {
-    layout: {
-      parent: parentValues.at(-1),
-      child: childValues.at(-1),
-      renders: parentValues.length,
-      listeners: layoutWrites[0],
-    },
-    update: {
-      held: after[2],
-      mount: before[1],
-      store: after[1],
-      listeners: updateWrites.at(-1),
-    },
-    readers: {
-      parent: readerParent.at(-1),
-      child: readerChild.at(-1),
-      renders: readerParent.length,
-      wrote: readers.log.some(([op]) => op === 'write'),
-    },
-    render: {value: renderValues.at(-1), renders: renderValues.length},
+    layout: layout(run()),
+    update: update(run()),
+    readers: readers(run(), false),
+    reconnect: readers(run(), true),
+    render: render(run()),
   };
-  assert.equal(childValues.length, parentValues.length);
-  assert.equal(readerChild.length, readerParent.length);
-  assert.equal(count(readers.log, 'child'), readerChild.length);
-  assert.deepEqual(measured, oracle[label], JSON.stringify({measured, expected: oracle[label], layout: layout.log, update: update.log, readers: readers.log, render: render.log}));
+  const traces = Object.entries(measured).map(([name, observation]) => [
+    {state: {seen: false}},
+    {state: {mode: mode === 'development' ? 'dev' : 'prod', name, observation}},
+  ]);
+  const bad = structuredClone(traces[0]);
+  bad[1].state.observation.parentRenders = 1;
+  checkObservations('l0/strict-mode/StrictModeResiduals', traces, {reject: bad});
   return measured;
 }
 
-const source = process.argv[2];
-const mode = process.argv[3];
+const [source, mode] = process.argv.slice(2);
 if (source && mode) {
-  const measured = measure(source, mode);
-  console.log(JSON.stringify({source, mode, cells: Object.keys(measured).length}));
+  console.log(JSON.stringify({source, mode, cells: measure(source, mode)}));
 }

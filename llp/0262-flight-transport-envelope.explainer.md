@@ -75,31 +75,44 @@ retain both observations and classify the pair as unpaid.
 TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ProgramCertificate
 TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ComparisonCertificate
 
-### B5: Refine five concrete failed and incomplete words
+### B5: Compare two deliveries of the same failed or incomplete word
 
-Fix one ordinary value `ok` and two stream units `u1` then `u2`. The
-five words are the serviced observations of that author:
+Capture a webpack Node root with ordinary value `ok` and a ReadableStream
+of `u1`, `u2`. After the producer flushes both units, close the controller
+or error it with digest `stream-failed`. Each pair replays one capture,
+including its certified terminal, under the same read program. The two
+certificates never form a pair with each other.
 
-- `fast` aborts after `u1`. The loop reads `u1` and then a producer error.
-- `slow` aborts after `u2`. The loop reads both units and then a producer error.
-- `cut` destroys the pipe after `u1`. The loop reads `u1` and then
-  `Connection closed.`
-- `done` closes after both units. The loop reads both units and then done.
-- `empty` delivers no row. The root rejects, so every program is unpaid.
+All schedules obtain the root and ordinary result. The full schedule
+reads the requested units before delivering the captured terminal.
+The early and late schedules deliver exactly the same bytes through
+the second unit and omit the terminal. Early reads up to the requested
+number of units before EOF. Late delays the first read until after EOF.
+The interruption discards queued, unread units.
 
-A one-read program stops after `u1` and does not service the terminal.
-On the four words that deliver `u1`, those runs agree. A three-read
-program on `fast` services only `u1` plus the error, so it is unpaid
-beside a completed `slow` run of the same program. A through-terminal
-loop completes both of those runs and reports them as different. The
-same loop reports `cut` against `done`, `fast` against `cut`, and
-`slow` against `done` as different. The classification is the abstract
-pair verdict on the serviced ordinary result, unit sequence and terminal.
+| Program | Early cut | Late cut | Full delivery |
+| --- | --- | --- | --- |
+| One read | u1 | interruption | u1 |
+| Two reads | u1, u2 | interruption, one owed | u1, u2 |
+| Three reads | u1, u2, interruption | interruption, two owed | u1, u2, certified terminal |
+| Through terminal | u1, u2, interruption | interruption | u1, u2, certified terminal |
 
-The pin and React 19.3.1 agree in development and production. Production
-redacts the producer-error text. The answer class stays `error`. Q54
-already covers that redaction. BYOB offsets and other authors stay
-outside this pair.
+The loop distinguishes both interrupted runs despite their equal input
+and equal final answer. The three-read comparison is unpaid. The
+one-read comparison completes and disagrees. Early and full agree for
+one and two reads. On full delivery the loop and three-read program
+observe done or the certified producer error. The digest identifies the
+error even when production redacts its message.
+
+`FlightTransportConcrete` starts in `PairInit`. Each scheduled step must
+satisfy `Run` or use `SaveAndRestart`, preserving the terminal and program.
+The original `Verdict` compares the two snapshots. B5 also checks each
+snapshot against the receipt cut, read limit and delivery schedule.
+The abstraction maps `ok` to ordinary and the two units to first and
+second. The trace fixes both schedules and checks all observed results
+on both sides. Up to 40 unlogged model steps cover the pair, including
+the internal grant and effect steps. This establishes correspondence
+at the observed cuts without asserting internal callback timing.
 
 TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#Refinement
 TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#UnpaidThree
@@ -121,7 +134,7 @@ receipt, effect, and service argument and the interruption boundary.
 - INV-TRANSPORT-CUT tracks receipt and effect provenance. TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#ReceiptAndEffects
 - INV-TRANSPORT-STREAM validates the ordered item prefix and stream terminal. TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#StreamCertificate
 - INV-TRANSPORT-ORDINARY validates the ordinary answer against receipt and grant. TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#OrdinaryCertificate
-- INV-CONCRETE classifies the five concrete words with the abstract pair verdict. TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#Refinement TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#UnpaidThree TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#LoopSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#AnswerSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#PrefixSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#TerminalSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#ShortAgrees
+- INV-CONCRETE checks the two cuts and full delivery with the inherited pair verdict. TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#Refinement TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#UnpaidThree TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#LoopSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#AnswerSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#PrefixSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#TerminalSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#ShortAgrees
 
 ## Model
 
@@ -171,12 +184,22 @@ result in its concrete observation.
   [LLP 0094 B5–B6](0094-flight-ordered-terminal.explainer.md) and
   [LLP 0098 B3](0098-flight-wire-constructors.explainer.md#b3-a-byte-stream-row-is-not-a-successful-stream-terminal).
 
-The mixed ordinary/stream interruption witness has abstract scope.
-The archived controls establish individual local distinctions. B5 is
-the concrete paired refinement for these five words. BYOB offsets,
-other authors and arbitrary turns stay outside it.
+B5 supplies the paired correspondence for the two captured certificates.
+BYOB offsets, other authors and arbitrary turns stay outside it.
 
 ## Verification and completion
+
+For B5 run `pnpm check --only FlightTransportConcrete --only FlightTransportConcrete.alt`.
+After `pnpm build react` and `pnpm build flight`, run
+`pnpm exec vitest run scripts/flight/residuals/check.test.mjs`.
+It checks all four source and mode combinations. With only the React
+build the six pinned Flight tests are skipped. The six release tests
+still run. A present but stale Flight stamp fails the pin checks.
+
+The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
+record the capture hashes and each schedule's serviced results. Reproduce
+the transport entry with
+`NODE_ENV=production node --conditions=react-server scripts/flight/residuals/check.mjs transport main`.
 
 Run `pnpm flight transport-envelope -- <new-report-directory>`
 with Everystate 0.4.7. The envelope is one ordinary slot, two stream units and one
@@ -217,15 +240,19 @@ ordinary result in comparison.
 
 ## R-181
 
-Plan coverage residuals, Q4. CONCRETE PAIR for the failed and incomplete
-transport row at five words. The primary checks one step over 75 pairs,
-76 generated and 76 distinct states. The alternate checks 5 edge pairs,
-6 generated and 6 distinct states. Five mutants were rejected: a
-three-read counted complete, error collapsed with interruption, the unit
-prefix dropped, the terminal ignored, and a one-read program forced to
-owe. The pin and React 19.3.1 agree in development and production.
-`fast` against `slow` on the three-read program is unpaid. The loop
-reports `cut` against `done`, `fast` against `cut`, `fast` against
-`slow`, and `slow` against `done` as different. The one-read program
-agrees on the four words that deliver `u1`. An empty word is unpaid
-beside `done`. No release divergence was observed.
+Plan coverage residuals, Q4. CONCRETE PAIR. The earlier comparison
+mixed different producers and terminals. Its verdict table could not
+establish B4. The corrected bound uses two certificates, four programs
+and nine ordered schedule pairs per certificate and program. Everystate
+generated 2,208 states and found 2,160 distinct. The alternate fixes
+late against early for 236 generated and 228 distinct states.
+
+Seven mutants were caught. They moved delayed reads before EOF, counted
+an incomplete list as complete, delayed both first reads, omitted the
+prefix, omitted the terminal, left short programs unpaid or collapsed
+the loop difference. The checker also rejects a forged done answer.
+The pin and React 19.3.1 agree on all 72 pairs in both modes. A late
+interruption leaves two- and three-read programs unpaid. The late and
+early cuts give a completed disagreement for one read and for the loop.
+Full and early differ on the terminal for three reads and for the loop.
+These classifications retain all serviced results under B4.

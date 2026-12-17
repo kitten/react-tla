@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {PassThrough, Readable} from 'node:stream';
 import {finished} from 'node:stream/promises';
-import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {loadPinnedFlight} from '../shared/production-replay.mjs';
+import {checkObservations} from '../../model/check-observations.mjs';
+import {author, observe, replay} from '../values/constructor-observations.mjs';
+import {loadPinnedFlight, until} from '../shared/production-replay.mjs';
 
 const manifest = {moduleMap: {}, serverModuleMap: null, moduleLoading: null};
 
@@ -23,131 +25,106 @@ function openFlight(source) {
   return {render: loaded.renderToPipeableStream, create: loaded.createFromNodeStream, manifest: loaded.manifest};
 }
 
-async function capture(flight, input, decide) {
+async function capture(flight, input, beforeTerminal, onError) {
   const output = new PassThrough();
   const chunks = [];
   output.on('data', chunk => chunks.push(Buffer.from(chunk)));
-  const rendered = flight.render(input, flight.manifest, {onError() {}});
-  rendered.pipe(output);
+  const closed = finished(output, {signal: AbortSignal.timeout(3000)});
+  flight.render(input, flight.manifest, {onError: onError ?? (error => output.destroy(error))}).pipe(output);
   const bytes = () => Buffer.concat(chunks);
-  if (decide) await decide({bytes, abort: () => rendered.abort(new Error('cut')), destroy: () => output.destroy()});
-  try {
-    await finished(output, {signal: AbortSignal.timeout(2000)});
-  } catch { /* the cut closes the pipe */ }
+  if (beforeTerminal) await beforeTerminal(bytes);
+  await closed;
   return bytes();
 }
 
-async function untilBytes(bytes, needle) {
-  const deadline = Date.now() + 2000;
-  while (!bytes().includes(needle)) {
-    assert.ok(Date.now() < deadline, `timed out waiting for ${needle}: ${JSON.stringify(bytes().toString('utf8'))}`);
-    await delay(5);
-  }
+async function certificate(flight, terminal) {
+  let controller, prefix;
+  const stream = new ReadableStream({start(c) { controller = c; }});
+  controller.enqueue('u1');
+  controller.enqueue('u2');
+  const failure = new Error('stream failed');
+  const wire = await capture(flight, {ordinary: 'ok', stream}, async bytes => {
+    await until(() => bytes().includes('T2,u2'), 'waiting for both stream units');
+    prefix = bytes();
+    if (terminal === 'done') controller.close();
+    else controller.error(failure);
+  }, error => {
+    assert.equal(error, failure);
+    return 'stream-failed';
+  });
+  const suffix = wire.subarray(prefix.length);
+  assert.match(suffix.toString(), terminal === 'done' ? /^[0-9a-f]+:C/ : /^[0-9a-f]+:E/);
+  return {prefix, suffix, sha256: createHash('sha256').update(wire).digest('hex')};
 }
 
-function classify(message) {
-  if (message === 'Connection closed.') return 'interruption';
-  return 'error';
-}
-
-async function consume(flight, bytes, program) {
-  const stream = Readable.from([bytes]);
-  let root;
-  try {
-    root = await flight.create(stream, flight.manifest);
-  } catch (error) {
-    return {ordinary: 'none', units: [], answer: 'none', message: error.message};
-  }
-  if (program === 'ordinary') return {ordinary: root.ordinary, units: [], answer: 'unread'};
-  const items = [];
+async function consume(flight, {prefix, suffix}, schedule, program) {
+  const stream = new PassThrough();
+  const closed = finished(stream, {signal: AbortSignal.timeout(3000)});
+  const root = flight.create(stream, flight.manifest);
+  stream.write(prefix);
+  const {ordinary, stream: readable} = await root;
+  assert.equal(ordinary, 'ok');
+  const reader = readable.getReader();
+  const units = [];
   let answer = 'none';
-  const limit = program === 'one' ? 1 : program === 'three' ? 3 : 8;
-  try {
-    for await (const item of root.stream) {
-      items.push(item);
-      if (program !== 'loop' && items.length >= limit) break;
+  const read = async () => {
+    try {
+      const {done, value} = await reader.read();
+      if (done) answer = 'done';
+      else units.push(value);
+    } catch (error) {
+      if (error.digest === 'stream-failed') answer = 'producer error';
+      else {
+        assert.equal(error.message, 'Connection closed.');
+        answer = 'interruption';
+      }
     }
-    if (program === 'loop' || items.length < limit) answer = 'done';
-  } catch (error) {
-    answer = classify(error.message);
+  };
+  if (schedule !== 'late') {
+    while (units.length < 2 && (program === 0 || units.length < program)) {
+      await read();
+      assert.equal(answer, 'none');
+    }
   }
-  return {ordinary: root.ordinary, units: items, answer};
-}
-
-function owes(program, cut) {
-  if (cut.ordinary === 'none') return true;
-  if (program === 0) return cut.answer === 'none';
-  const length = cut.units.length + (cut.answer === 'none' ? 0 : 1);
-  return length !== program;
-}
-
-function verdict(program, left, right) {
-  if (owes(program, left) || owes(program, right)) return 'unpaid';
-  const same = left.ordinary === right.ordinary &&
-    left.answer === right.answer &&
-    JSON.stringify(left.units) === JSON.stringify(right.units);
-  return same ? 'equal' : 'different';
+  const full = schedule === 'full';
+  stream.end(full ? suffix : undefined);
+  await closed;
+  while (answer === 'none' && (program === 0 || units.length < program)) {
+    await read();
+    assert(units.length <= 2);
+  }
+  assert.deepEqual(units, ['u1', 'u2'].slice(0, units.length));
+  return {receipt: full ? 4 : 3, transport: full ? 'complete' : 'interrupted',
+    ordinary: 'ordinary', consumedCut: units.length, units: units.map(u => u === 'u1' ? 'first' : 'second'), answer};
 }
 
 async function transport(flight) {
-  let releaseSlow;
-  const slowGate = new Promise(resolve => { releaseSlow = resolve; });
-  const hang = {async *[Symbol.asyncIterator]() { yield 'u1'; await slowGate; yield 'u2'; await new Promise(() => {}); }};
-  const fastBytes = await capture(flight, {ordinary: 'ok', stream: {async *[Symbol.asyncIterator]() {
-    yield 'u1';
-    await new Promise(() => {});
-  }}}, async ({bytes, abort}) => { await untilBytes(bytes, Buffer.from('u1')); abort(); });
-  const slowBytes = await capture(flight, {ordinary: 'ok', stream: hang}, async ({bytes, abort}) => {
-    await untilBytes(bytes, Buffer.from('u1'));
-    releaseSlow();
-    await untilBytes(bytes, Buffer.from('u2'));
-    abort();
-  });
-  const cutBytes = await capture(flight, {ordinary: 'ok', stream: {async *[Symbol.asyncIterator]() {
-    yield 'u1';
-    await new Promise(() => {});
-  }}}, async ({bytes, destroy}) => { await untilBytes(bytes, Buffer.from('u1')); destroy(); });
-  const doneBytes = await capture(flight, {ordinary: 'ok', stream: {async *[Symbol.asyncIterator]() {
-    yield 'u1';
-    yield 'u2';
-  }}});
-  const empty = await consume(flight, Buffer.alloc(0), 'loop');
-  const words = {
-    fast: await consume(flight, fastBytes, 'loop'),
-    slow: await consume(flight, slowBytes, 'loop'),
-    cut: await consume(flight, cutBytes, 'loop'),
-    done: await consume(flight, doneBytes, 'loop'),
-    empty,
-  };
-  assert.deepEqual(words.fast, {ordinary: 'ok', units: ['u1'], answer: 'error'});
-  assert.deepEqual(words.slow, {ordinary: 'ok', units: ['u1', 'u2'], answer: 'error'});
-  assert.deepEqual(words.cut, {ordinary: 'ok', units: ['u1'], answer: 'interruption'});
-  assert.deepEqual(words.done, {ordinary: 'ok', units: ['u1', 'u2'], answer: 'done'});
-  assert.equal(words.empty.ordinary, 'none');
-  const programs = {0: 'loop', 1: 'one', 3: 'three'};
-  const pairs = [];
-  for (const [program, label] of Object.entries(programs)) {
-    const observed = {};
-    for (const [name, bytes] of [['fast', fastBytes], ['slow', slowBytes], ['cut', cutBytes], ['done', doneBytes]]) {
-      observed[name] = await consume(flight, bytes, label);
-    }
-    observed.empty = empty;
-    for (const left of Object.keys(observed)) {
-      for (const right of Object.keys(observed)) {
-        pairs.push({program: Number(program), left, right, verdict: verdict(label === 'one' ? 1 : label === 'three' ? 3 : 0, observed[left], observed[right])});
+  const traces = [], observations = [];
+  for (const terminal of ['done', 'producer error']) {
+    const word = await certificate(flight, terminal);
+    for (const program of [0, 1, 2, 3]) {
+      const runs = {};
+      for (const schedule of ['late', 'early', 'full']) {
+        runs[schedule] = await consume(flight, word, schedule, program);
+      }
+      observations.push({terminal, sha256: word.sha256, program, runs});
+      for (const [first, left] of Object.entries(runs)) {
+        for (const [second, right] of Object.entries(runs)) {
+          traces.push([
+            {state: {terminal, program, first, second}},
+            {state: {left, received: right.receipt, ended: right.transport,
+              ordinaryAnswer: right.ordinary, items: right.units, consumed: right.consumedCut,
+              streamAnswer: right.answer, streamEffect: second === 'full' ? terminal : 'interruption',
+              streamDemand: false}},
+          ]);
+        }
       }
     }
   }
-  const at = (program, left, right) => pairs.find(pair => pair.program === program && pair.left === left && pair.right === right).verdict;
-  assert.equal(at(3, 'fast', 'slow'), 'unpaid');
-  assert.equal(at(0, 'cut', 'done'), 'different');
-  assert.equal(at(0, 'fast', 'cut'), 'different');
-  assert.equal(at(0, 'fast', 'slow'), 'different');
-  assert.equal(at(0, 'slow', 'done'), 'different');
-  assert.equal(at(1, 'fast', 'slow'), 'equal');
-  assert.equal(at(1, 'cut', 'done'), 'equal');
-  assert.equal(at(0, 'empty', 'done'), 'unpaid');
-  return {words: {fast: words.fast, slow: words.slow, cut: words.cut, done: words.done, empty: words.empty.ordinary}, pairs: pairs.length};
+  const bad = structuredClone(traces[0]);
+  bad[1].state.left.answer = 'done';
+  checkObservations('l4/flight-transport-envelope/FlightTransportConcrete', traces, {hidden: 40, reject: bad});
+  return {observations, pairs: traces.length};
 }
 
 function dateInput(place, value) {
@@ -186,49 +163,59 @@ async function dates(flight) {
         assert.equal(view.time, 'none');
         assert.ok(!text.includes('$Dnull'));
       }
-      cells.push({place, class: timeClass, kind: view.kind, time: view.time});
+      const marker = text.includes('$Dnull') ? 'Dnull' : text.includes('$D1970-') ? 'Depoch' : 'null';
+      cells.push({place, class: timeClass, kind: view.kind, time: view.time, marker});
     }
   }
-  return {cells: cells.length};
+  const traces = cells.map(state => [{state: {seen: false}}, {state}]);
+  const bad = structuredClone(traces[1]);
+  bad[1].state.kind = 'date';
+  checkObservations('l4/flight-wire/FlightNonfiniteDate', traces, {reject: bad});
+  return {cells};
+}
+
+function fileValue({identities, slots: [a, b, form]}) {
+  assert.deepEqual(identities, [0, 1, 2]);
+  const payload = value => {
+    assert.equal(value.size, value.bytes.length);
+    return [value.kind.toLowerCase(), value.type, value.bytes];
+  };
+  return [payload(a), payload(b), form.entries.map(([key, entry]) => [key,
+    typeof entry === 'string' ? ['string', Array.from(entry, c => c.codePointAt(0))]
+      : [...payload(entry), entry.name, String(entry.lastModified)]])];
 }
 
 async function files(flight) {
-  const profiles = [
-    {name: 'authored', file: 'authored.txt', time: 123},
-    {name: 'other', file: 'other.txt', time: 456},
-  ];
-  const observed = [];
-  for (const profile of profiles) {
-    const form = new FormData();
-    form.append('dup', new File([Buffer.from([4, 10]), Buffer.from([5])], profile.file, {type: 'text/plain', lastModified: profile.time}));
-    const before = Date.now();
-    const bytes = await capture(flight, form);
-    const text = bytes.toString('utf8');
-    assert.ok(!text.includes(profile.file));
-    const root = await flight.create(Readable.from([bytes]), flight.manifest);
-    const after = Date.now();
-    assert.equal(root.constructor, FormData);
-    const entries = [...root.entries()];
-    assert.equal(entries.length, 1);
-    assert.equal(entries[0][0], 'dup');
-    const file = entries[0][1];
-    assert.equal(file.constructor, File);
-    assert.equal(file.name, 'blob');
-    assert.equal(file.type, 'text/plain');
-    assert.deepEqual([...new Uint8Array(await file.arrayBuffer())], [4, 10, 5]);
-    assert.notEqual(file.lastModified, profile.time);
-    assert.ok(file.lastModified >= before && file.lastModified <= after);
-    observed.push({
-      profile: profile.name,
-      authoredName: profile.file,
-      authoredTime: profile.time,
-      receivedName: file.name,
-      receivedTime: 'generated',
-      bytes: [4, 10, 5],
+  const observations = [];
+  let fresh;
+  for (const profile of ['original', 'changed']) {
+    const input = author(profile === 'original' ? 'fresh' : 'metadata');
+    const authored = await observe(input);
+    const wire = await capture(flight, input);
+    if (profile === 'original') fresh = wire;
+    else if (process.env.NODE_ENV === 'production') assert.deepEqual(wire, fresh);
+    const early = await replay(flight.create, flight.manifest, wire, true);
+    const late = await replay(flight.create, flight.manifest, wire, false);
+    assert(early.window[1] < late.window[0]);
+    const traces = [];
+    const clocks = {};
+    for (const [demand, {value, window}] of Object.entries({early, late})) {
+      const file = value.slots[2].entries[2][1];
+      assert(Number.isSafeInteger(file.lastModified));
+      assert(file.lastModified >= window[0] && file.lastModified <= window[1]);
+      clocks[demand] = file.lastModified;
+      traces.push([{state: {profile, demand, authored: fileValue(authored), outcome: fileValue(value)}}]);
+    }
+    const bad = structuredClone(traces[1]);
+    bad[0].state.outcome = traces[0][0].state.outcome;
+    checkObservations('l4/flight-wire/FlightFileMetadata', traces, {
+      configure: cfg => cfg.replace(/EarlyClock = "[0-9]+"/, `EarlyClock = "${clocks.early}"`)
+        .replace(/LateClock = "[0-9]+"/, `LateClock = "${clocks.late}"`),
+      reject: bad,
     });
+    observations.push({profile, sha256: createHash('sha256').update(wire).digest('hex'), authored, early, late});
   }
-  assert.deepEqual(observed.map(row => row.authoredName), ['authored.txt', 'other.txt']);
-  return {profiles: observed.length};
+  return {observations};
 }
 
 const [kind, source] = process.argv.slice(2);

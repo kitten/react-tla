@@ -1,68 +1,48 @@
 ---- MODULE FlightFileMetadata ----
 \* React bd1b10d8245dafb4aa78bd459ea546464fd0faa0.
-\* File bytes and MIME travel. The authored name and lastModified do not.
-\* The receiver records both, and supplies name "blob" plus a fresh clock token.
-EXTENDS Naturals
+EXTENDS FlightFreshFileMetadata
 
-CONSTANTS Budget, Focus
+\* Substitute the actual decimal clock readings for each replay. The
+\* checked profiles use the separated samples recorded in LLP 0285.
+CONSTANTS Focus, EarlyClock, LateClock
+VARIABLE authored
+Clocks == [early |-> EarlyClock, late |-> LateClock]
+Other == IF demand = "early" THEN "late" ELSE "early"
+Received == FileFields(outcome)
+SameWord == Receive(word, Clocks[Other])
 
-Profiles == {"authored", "other"}
-Edge == {"authored"}
-Cases == IF Focus = "all" THEN Profiles ELSE Edge
+Capture ==
+  /\ profile \in Profiles
+  /\ Focus = "all" \/ profile = "original"
+  /\ demand \in DOMAIN Clocks
+  /\ authored = Authored(profile)
+  /\ word = Encode(authored)
+  /\ outcome = Receive(word, Clocks[demand])
 
-AuthoredName(profile) == IF profile = "authored" THEN "authored.txt" ELSE "other.txt"
-AuthoredTime(profile) == IF profile = "authored" THEN "t123" ELSE "t456"
-Bytes(profile) == IF profile = "authored" THEN "bytesA" ELSE "bytesA"
-Mime == "text/plain"
-
-NameImpl == "blob"
-ClockImpl == "generated"
-BytesImpl == TRUE
-RetainImpl == TRUE
-
-VARIABLES remaining, seen, profile, receivedName, receivedTime, bytes, mime,
-  authoredName, authoredTime
-vars == <<remaining, seen, profile, receivedName, receivedTime, bytes, mime,
-  authoredName, authoredTime>>
-
-Init ==
-  /\ remaining = Budget
-  /\ seen = FALSE
-  /\ profile = "none"
-  /\ receivedName = "none"
-  /\ receivedTime = "none"
-  /\ bytes = "none"
-  /\ mime = "none"
-  /\ authoredName = "none"
-  /\ authoredTime = "none"
-
-Probe ==
-  \E name \in Cases :
-    /\ seen' = TRUE
-    /\ profile' = name
-    /\ receivedName' = NameImpl
-    /\ receivedTime' = ClockImpl
-    /\ bytes' = IF BytesImpl THEN Bytes(name) ELSE "lost"
-    /\ mime' = IF BytesImpl THEN Mime ELSE "lost"
-    /\ authoredName' = IF RetainImpl THEN AuthoredName(name) ELSE "dropped"
-    /\ authoredTime' = IF RetainImpl THEN AuthoredTime(name) ELSE "dropped"
-
-Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
-Spec == Init /\ [][Next]_vars
+Keep == UNCHANGED <<profile, demand, authored, word, outcome>>
 
 \* @ref LLP 0245#b3 @invariant INV-FILEMETA
 ReceiverName ==
-  ~seen \/ (receivedName = "blob" /\ receivedName # authoredName)
+  /\ Received[1] = "blob"
+  /\ Received[1] # FileFields(authored)[1]
+  /\ Received[1] = FileFields(SameWord)[1]
 
 \* @ref LLP 0245#b3 @invariant INV-FILEMETA
 ReceiverClock ==
-  ~seen \/ (receivedTime = "generated" /\ receivedTime # authoredTime)
+  /\ Received[2] = Clocks[demand]
+  /\ Received[2] # FileFields(authored)[2]
+  /\ Received[2] # FileFields(SameWord)[2]
+  /\ outcome # SameWord
 
 \* @ref LLP 0245#b3 @invariant INV-FILEMETA
 PayloadKept ==
-  ~seen \/ (bytes = Bytes(profile) /\ mime = Mime)
+  /\ ProducerOmission
+  /\ OrderedContent
+  /\ Content(outcome) = Content(SameWord)
 
 \* @ref LLP 0245#b3 @invariant INV-FILEMETA
 AuthoredRetained ==
-  ~seen \/ (authoredName = AuthoredName(profile) /\ authoredTime = AuthoredTime(profile))
+  /\ authored = Authored(profile)
+  /\ FileFields(authored) = Metadata[profile]
+  /\ authored # outcome
 ====

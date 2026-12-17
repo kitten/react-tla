@@ -88,9 +88,16 @@ receiver fields. Two authored pairs, `authored.txt` at 123 and
 `other.txt` at 456, share the bytes `[4, 10, 5]` and type `text/plain`.
 Both revive as name `blob` with a generated timestamp, not the authored
 one. The pin and React 19.3.1 agree in development and production.
-This is the R-097 loss, now with a checked correspondence. It does not
-waive authored equality under Q54, and it does not close the R-096 alias
-discrepancy.
+The check reuses [LLP 0285](0285-flight-fresh-file-metadata.explainer.md)'s
+fresh roots, recipe and receiver. Each run retains both direct Blobs,
+the ordered entries with duplicate keys, and the exact File fields.
+The production words coincide across the two authors. Early and late
+demand use the same bytes in separate construction windows. Each
+measured timestamp must fall inside its window. The checker binds the
+clock inputs to the two decimal readings and matches the full authored
+and received values, including the timestamp at each demand time.
+This checks the R-097 loss. Q54 gives no waiver for authored equality.
+The R-096 alias discrepancy remains open.
 
 TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverName
 TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverClock
@@ -138,11 +145,9 @@ shared-root disagreement changes two native values to null under
 early demand, so the failed comparison includes both slot values and aliases.
 R-096 limits the allowance to the exact combined pinned pair.
 
-The File observations remain separate. Any future correspondence for
-receiver-generated metadata must account for the raw timestamps and
-the exact generated name while retaining all remaining entry contents.
-The authored name and lastModified fields remain part of the authored
-comparison under R-097.
+The File observations remain separate. B3 retains the raw timestamps,
+the generated name and all entry contents. Authored name and lastModified
+remain part of the comparison under R-097.
 
 **[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** The ordinary constructor row stays open
 for the R-096 alias discrepancy. B3 checks the receiver fields for the
@@ -150,6 +155,13 @@ two authored metadata pairs. The existing fresh, metadata-projected
 evidence remains the LLP 0098 slice.
 
 ## Verification and completion
+
+For B3 run `pnpm check --only FlightFileMetadata --only FlightFileMetadata.alt`
+and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion).
+The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
+retain the full results. Run
+`NODE_ENV=production node --conditions=react-server scripts/flight/residuals/check.mjs file main`
+to obtain a new sample with its own clock readings.
 
 This section owns the shared `native-constructors` model and
 `native-constructors-source` replay recipes.
@@ -216,15 +228,17 @@ for the two audited pairs.
 
 ## R-182
 
-Plan coverage residuals, Q4 and Q54. RECEIVER FIELDS for the two authored
-File pairs in B3. The primary checks one step over both profiles, 3
-generated and 3 distinct states. The alternate checks the authored pair,
-2 generated and 2 distinct states. Four mutants were rejected: the
-authored name copied onto the receiver, the authored timestamp copied
-onto the clock, the bytes dropped, and the authored fields dropped from
-the result. The pin and React 19.3.1 agree in development and production.
-The received name is `blob`. The received timestamp is generated inside
-the construction window and is not the authored 123 or 456. The bytes
-are `[4, 10, 5]` and the type is `text/plain`. The authored name and
-timestamp remain in the result. Q54 still gives no equivalence waiver.
-R-096 stays open.
+Plan coverage residuals, Q4 and Q54. RECEIVER FIELDS. A single generated
+clock label erased the same-word disagreement required by R-097. The
+corrected primary crosses both fresh authors with early and late demand
+using the two LLP 0285 clock samples. It has 10 generated and 4 distinct
+states. The alternate fixes the original author for 4 generated and 2
+distinct states. Four mutants copy the authored name, reuse a clock,
+drop a byte part or drop the authored fields. Each was rejected.
+
+The pin and React 19.3.1 agree in both modes. Name becomes `blob`,
+lastModified differs from the authored value and the separated windows
+give different receiver timestamps. Both full literal comparisons fail,
+while the content projection agrees. Replaying the early result as the
+late observation is rejected. Q54 gives no equivalence waiver. R-096
+stays open.

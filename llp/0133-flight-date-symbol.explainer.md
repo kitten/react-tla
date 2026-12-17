@@ -443,6 +443,13 @@ these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
 
+Run `pnpm check --only FlightNonfiniteDate --only FlightNonfiniteDate.alt`
+and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion)
+for B8. Each of the twelve observations per build and mode must conform
+to the TLA+ placement model. Replacing a nested null with a Date is
+rejected. The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
+include the marker, kind and time class.
+
 Run the bounded model profiles together:
 
 ```sh

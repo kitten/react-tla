@@ -124,29 +124,32 @@ TLA public/contracts/StrictModeContract.tla#PublicFollow
 
 ### B6: Check the replay interleavings the field leaves out
 
-Four cells, in development Strict Mode and in production, on one store.
+Five cases run on a mutation host in development Strict Mode and in
+production. Each case checks the settled host values.
 
-A layout write during the first layout setup runs while no store listener
-is attached. Both a parent and a child `useSyncExternalStore` reader then
-publish 2. Development renders each component four times. Production
-renders each twice.
+A layout write during the first layout setup runs before either store
+listener attaches. The parent and child publish 2. Each renders four
+times in development and twice in production.
 
-An update that changes an effect dependency cleans up and subscribes
-again. The cleanup writes the next snapshot while the store listener is
-still attached and the hand-written state reader has already unsubscribed.
-The store reader publishes the new snapshot. The hand-written state stays
-at 1. Development mount replay has already moved the store from 1 to 4
-before that update, so the update publishes 5. Production has no mount
-replay, so the same update publishes 4.
+An update changes the `subscribe` identity for `useSyncExternalStore`
+and the dependency of a handwritten effect subscription. Both cleanups
+remove their listeners. A later cleanup writes with zero listeners.
+Both subscriptions then attach again. The store reader rechecks and
+publishes the new snapshot. The effect reader keeps 1. Development
+mount replay already moved the store to 4, so the update publishes 5.
+Production starts the update at 1 and publishes 4. A subsequent write
+with two listeners moves both readers to 9.
 
-Two store readers and a write in the child's replay cleanup, with no
-listeners attached, publish 7 from both components in development.
-Production does not replay, so the write does not run and both stay at 1.
+Two sibling store readers exercise two different replay positions.
+A write in the second reader's cleanup reaches zero listeners. A write
+after the first reader reconnects reaches one listener. Both cases
+publish 7 in each component. Production has no replay write and both
+readers keep 1.
 
-A `setState` during the first render of the mounted value publishes 3.
-Development records the renders 1, 3, 3. Production records 1, 3.
+A render-phase `setState` publishes 3. Development records the render
+sequence 1, 3, 3. Production records 1, 3.
 
-The pin and React 19.3.1 agree on all four cells in both modes.
+The pin and React 19.3.1 agree on all five cases in both modes.
 
 TLA tree/l0/strict-mode/StrictModeResiduals.tla#LayoutInterleave
 TLA tree/l0/strict-mode/StrictModeResiduals.tla#UpdateResubscribe
@@ -157,6 +160,7 @@ TLA tree/l0/strict-mode/StrictModeResiduals.tla#RenderInterleave
 
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1782@bd1b10d8245d`
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1789@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1843@bd1b10d8245d`
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1922@bd1b10d8245d`
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1941@bd1b10d8245d`
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1963@bd1b10d8245d`
@@ -256,18 +260,24 @@ window. `PublicFollow` rejects an update that ignores the seen value.
 Run `pnpm check --only StrictModeResiduals --only StrictModeResiduals.alt`
 for B6.
 
+Run `pnpm exec vitest run tree/l0/strict-mode/residuals.test.mjs` to check
+the observed host values, subscription events and render counts against
+the same TLA+ model on both builds.
+
 ## R-184
 
-Plan coverage residuals, Q105. REPLAY RESIDUALS outside the one-component
-mount field. The primary checks one step over 8 cells, 9 generated and 9
-distinct states. The alternate checks 4 edge cells, 5 generated and 5
-distinct states. Four mutants were rejected: the development reader replay
-skipped, the held state copied from the store, the development render
-count collapsed, and a layout write treated as already observed by a
-listener. The pin and React 19.3.1 agree in development and production.
-Development publishes 2 from both layout readers, 5 from the store after
-the update while held stays 1, 7 from both replay readers, and render
-values 1, 3, 3. Production publishes 2 from both layout readers, 4 from
-the store after the update while held stays 1, 1 from both readers with
-no replay write, and render values 1, 3. No release divergence was
-observed. Q105's mount field is unchanged.
+Plan coverage residuals, Q105. REPLAY RESIDUALS. The original update
+kept the store listener attached and had no effect subscription.
+The original production layout model also counted one render where
+React rendered twice. B6 now checks the full update subscription
+sequence, both replay positions and each component's render count.
+A forged single production layout render fails conformance.
+
+The primary covers ten cells, 11 generated and 11 distinct states.
+The alternate covers five cells, 6 generated and 6 distinct states.
+Six mutants lose reader replay, miss a connected listener, copy the
+store into the effect reader, skip re-subscription, collapse a render
+or lose a production layout render. All were rejected.
+The pin and React 19.3.1 agree on the B6 observations. The effect
+reader misses the update write in both modes and recovers on the next
+notification. Q105's one-component mount field is unchanged.

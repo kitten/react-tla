@@ -1,119 +1,104 @@
 ---- MODULE StrictModeResiduals ----
 \* React bd1b10d8245dafb4aa78bd459ea546464fd0faa0.
-\* The StrictModeContract field still records one mount window.
-\* These cells are the interleavings, the update re-subscribe, and two readers.
-EXTENDS Naturals
+EXTENDS Naturals, Sequences
 
 CONSTANTS Budget, Focus
-
 Modes == {"dev", "prod"}
-Names == {"layout", "update", "readers", "render"}
+Names == {"layout", "update", "readers", "reconnect", "render"}
 Cells == {[mode |-> m, name |-> n] : m \in Modes, n \in Names}
 Edge == {
-  [mode |-> "dev", name |-> "layout"],
-  [mode |-> "dev", name |-> "update"],
+  [mode |-> "prod", name |-> "layout"],
+  [mode |-> "prod", name |-> "update"],
   [mode |-> "dev", name |-> "readers"],
-  [mode |-> "prod", name |-> "render"]}
+  [mode |-> "dev", name |-> "reconnect"],
+  [mode |-> "dev", name |-> "render"]}
 Cases == IF Focus = "all" THEN Cells ELSE Edge
 
-ReplayReaders == TRUE
-HeldMisses == TRUE
-RenderDouble == TRUE
-ListenersClear == TRUE
+Bodies(m) == IF m = "dev" THEN 2 ELSE 1
+Layout(m) ==
+  LET n == 2 * Bodies(m)
+  IN [parent |-> 2, child |-> 2, parentRenders |-> n, childRenders |-> n,
+      events |-> << <<"write", 0>> >>]
 
-ParentImpl(mode, name) ==
-  IF name = "layout" THEN 2
-  ELSE IF name = "render" THEN 3
-  ELSE IF name = "readers" /\ mode = "dev" /\ ReplayReaders THEN 7
-  ELSE 1
+Subscribe(dep) == << <<"subscribe", "store", dep>>, <<"subscribe", "effect", dep>> >>
+Remove == << <<"unsubscribe", "store", 0>>, <<"unsubscribe", "effect", 0>> >>
+Gap(dep) == Remove \o << <<"write", 0>> >> \o Subscribe(dep)
+Update(m) ==
+  LET replay == m = "dev"
+      mounted == IF replay THEN 4 ELSE 1
+      written == IF mounted = 1 THEN 4 ELSE mounted + 1
+      history == Subscribe(0) \o (IF replay THEN Gap(0) ELSE <<>>)
+  IN [mount |-> mounted, store |-> written, held |-> 1, follow |-> <<9, 9>>,
+      events |-> history \o << <<"update">> >> \o Gap(1) \o << <<"write", 2>> >>]
 
-RendersImpl(mode, name) ==
-  IF name = "layout" /\ mode = "dev" THEN 4
-  ELSE IF name = "readers" /\ mode = "dev" /\ ReplayReaders THEN 4
-  ELSE IF name = "render" /\ mode = "dev" /\ RenderDouble THEN 3
-  ELSE IF name = "render" THEN 2
-  ELSE IF mode = "dev" /\ name = "layout" THEN 4
-  ELSE 1
+Readers(m, reconnect) ==
+  LET replay == m = "dev"
+      active == IF reconnect THEN 1 ELSE 0
+      value == IF replay THEN 7 ELSE 1
+      n == IF replay THEN 2 * Bodies(m) ELSE Bodies(m)
+  IN [values |-> <<value, value>>, renders |-> <<n, n>>,
+      events |-> IF replay THEN << <<"write", active>> >> ELSE <<>>]
 
-\* layout and readers use RendersImpl for each component.
-\* update stores the mount snapshot separately from the post-update snapshot.
-MountImpl(mode) == IF mode = "dev" /\ ReplayReaders THEN 4 ELSE 1
-StoreImpl(mode) == IF mode = "dev" THEN 5 ELSE 4
-HeldImpl(mode) == IF HeldMisses THEN 1 ELSE StoreImpl(mode)
-ListenerImpl(cellName) ==
-  IF cellName = "update" THEN 1
-  ELSE IF ListenersClear THEN 0
-  ELSE 1
-WroteImpl(mode, name) == name = "readers" /\ mode = "dev" /\ ReplayReaders
+Observe(m, n) ==
+  CASE n = "layout" -> Layout(m)
+    [] n = "update" -> Update(m)
+    [] n = "readers" -> Readers(m, FALSE)
+    [] n = "reconnect" -> Readers(m, TRUE)
+    [] n = "render" -> [published |-> 3, values |-> IF m = "dev" THEN <<1, 3, 3>> ELSE <<1, 3>>]
 
-ParentOracle(mode, name) ==
-  IF name = "layout" THEN 2
-  ELSE IF name = "readers" /\ mode = "dev" THEN 7
-  ELSE 1
-
-RendersOracle(mode, name) ==
-  IF name = "layout" /\ mode = "dev" THEN 4
-  ELSE IF name = "readers" /\ mode = "dev" THEN 4
-  ELSE IF name = "render" /\ mode = "dev" THEN 3
-  ELSE IF name = "render" THEN 2
-  ELSE 1
-
-MountOracle(mode) == IF mode = "dev" THEN 4 ELSE 1
-StoreOracle(mode) == IF mode = "dev" THEN 5 ELSE 4
-
-VARIABLES remaining, seen, mode, name, parent, child, renders, mount, store, held, listeners, wrote
-vars == <<remaining, seen, mode, name, parent, child, renders, mount, store, held, listeners, wrote>>
-
+VARIABLES remaining, seen, mode, name, observation
+vars == <<remaining, seen, mode, name, observation>>
 Init ==
   /\ remaining = Budget
   /\ seen = FALSE
   /\ mode = "none"
   /\ name = "none"
-  /\ parent = 0
-  /\ child = 0
-  /\ renders = 0
-  /\ mount = 0
-  /\ store = 0
-  /\ held = 0
-  /\ listeners = 0
-  /\ wrote = FALSE
-
-Probe ==
-  \E cell \in Cases :
-    /\ seen' = TRUE
-    /\ mode' = cell.mode
-    /\ name' = cell.name
-    /\ parent' = ParentImpl(cell.mode, cell.name)
-    /\ child' = ParentImpl(cell.mode, cell.name)
-    /\ renders' = RendersImpl(cell.mode, cell.name)
-    /\ mount' = MountImpl(cell.mode)
-    /\ store' = StoreImpl(cell.mode)
-    /\ held' = HeldImpl(cell.mode)
-    /\ listeners' = ListenerImpl(cell.name)
-    /\ wrote' = WroteImpl(cell.mode, cell.name)
-
-Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
+  /\ observation = "none"
+Next ==
+  /\ remaining > 0
+  /\ remaining' = remaining - 1
+  /\ seen' = TRUE
+  /\ \E cell \in Cases :
+       /\ mode' = cell.mode
+       /\ name' = cell.name
+       /\ observation' = Observe(cell.mode, cell.name)
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 LayoutInterleave ==
-  ~seen \/ name # "layout" \/
-  (parent = 2 /\ child = 2 /\ renders = RendersOracle(mode, "layout") /\
-   listeners = 0 /\ parent = ParentOracle(mode, "layout"))
+  seen /\ name = "layout" =>
+    /\ observation.parent = 2 /\ observation.child = 2
+    /\ observation.parentRenders = (IF mode = "dev" THEN 4 ELSE 2)
+    /\ observation.childRenders = observation.parentRenders
+    /\ observation.events = << <<"write", 0>> >>
 
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 UpdateResubscribe ==
-  ~seen \/ name # "update" \/
-  (held = 1 /\ mount = MountOracle(mode) /\ store = StoreOracle(mode) /\ listeners = 1)
+  seen /\ name = "update" =>
+    LET e == observation.events
+        i == Len(e) - 6
+    IN /\ observation.held = 1
+       /\ observation.mount = (IF mode = "dev" THEN 4 ELSE 1)
+       /\ observation.store = (IF mode = "dev" THEN 5 ELSE 4)
+       /\ observation.follow = <<9, 9>>
+       /\ SubSeq(e, i, Len(e)) =
+            << <<"update">>, <<"unsubscribe", "store", 0>>, <<"unsubscribe", "effect", 0>>,
+               <<"write", 0>>, <<"subscribe", "store", 1>>, <<"subscribe", "effect", 1>>,
+               <<"write", 2>> >>
 
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 TwoReaders ==
-  ~seen \/ name # "readers" \/
-  (parent = ParentOracle(mode, "readers") /\ child = parent /\
-   renders = RendersOracle(mode, "readers") /\ wrote = (mode = "dev"))
+  seen /\ name \in {"readers", "reconnect"} =>
+    IF mode = "dev" THEN
+      /\ observation.values = <<7, 7>> /\ observation.renders = <<4, 4>>
+      /\ observation.events = (IF name = "readers" THEN << <<"write", 0>> >> ELSE << <<"write", 1>> >>)
+    ELSE
+      /\ observation.values = <<1, 1>> /\ observation.renders = <<1, 1>>
+      /\ observation.events = <<>>
 
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 RenderInterleave ==
-  ~seen \/ name # "render" \/
-  (parent = 3 /\ renders = RendersOracle(mode, "render"))
+  seen /\ name = "render" =>
+    /\ observation.published = 3
+    /\ observation.values = (IF mode = "dev" THEN <<1, 3, 3>> ELSE <<1, 3>>)
 ====

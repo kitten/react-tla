@@ -15,5 +15,5 @@ test.each([
     encoding: 'utf8',
   });
   expect(result.status, result.stderr || result.stdout).toBe(0);
-  expect(result.stdout).toContain('"cells":4');
+  expect(Object.keys(JSON.parse(result.stdout).cells)).toEqual(['layout', 'update', 'readers', 'reconnect', 'render']);
 });

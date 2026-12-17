@@ -1,15 +1,13 @@
 const file = 'FlightFileMetadata.tla';
+const recipe = {file: 'FlightFreshFileMetadata.tla', module: file};
 export default [
-  {name: 'authored-name-kept', file, property: 'ReceiverName',
-    find: 'NameImpl == "blob"',
-    replace: 'NameImpl == "authored.txt"'},
-  {name: 'authored-clock-kept', file, property: 'ReceiverClock',
-    find: 'ClockImpl == "generated"',
-    replace: 'ClockImpl == "t123"'},
-  {name: 'bytes-dropped', file, property: 'PayloadKept',
-    find: 'BytesImpl == TRUE',
-    replace: 'BytesImpl == FALSE'},
+  {name: 'authored-name-kept', ...recipe, property: 'ReceiverName',
+    find: '<<"blob", timestamp>>', replace: '<<"authored.txt", timestamp>>'},
+  {name: 'clock-reused', file, property: 'ReceiverClock',
+    find: 'outcome = Receive(word, Clocks[demand])', replace: 'outcome = Receive(word, EarlyClock)'},
+  {name: 'bytes-dropped', ...recipe, property: 'PayloadKept',
+    find: 'Flatten(input[3])', replace: 'Head(input[3])'},
   {name: 'authored-fields-dropped', file, config: 'FlightFileMetadata.alt.cfg', property: 'AuthoredRetained',
-    find: 'RetainImpl == TRUE',
-    replace: 'RetainImpl == FALSE'},
+    find: 'authored = Authored(profile)\n  /\\ word = Encode(authored)',
+    replace: 'authored = Content(Authored(profile))\n  /\\ word = Encode(authored)'},
 ];
