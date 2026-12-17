@@ -54,7 +54,22 @@ function checkCoverageEvidence({name, refs, scope, ruling, llps, rulings}) {
 
 function checkRendererTables(llps, rulings) {
   const pinned = rendererInventory();
-  assert.deepEqual(pinned, JSON.parse(read('tree/l5/api-coverage/renderer-api-exports.json')), 'Renderer export inventory drifted');
+  const expected = JSON.parse(read('tree/l5/api-coverage/renderer-api-exports.json'));
+  if (existsSync(new URL('.react/fizz-platforms.sha', root))) {
+    assert.equal(read('.react/fizz-platforms.sha').trim(), expected.pin, 'Stale Fizz platform build');
+    // The optional bundles make these previously unavailable npm wrappers loadable.
+    // Compare against the committed source names in each mode.
+    const server = expected['react-dom/server'];
+    for (const [entry, modes] of Object.entries(server.commonJS)) {
+      const target = entry.split('.')[1] ?? 'node';
+      for (const mode of Object.keys(modes)) modes[mode] = server.wrappers[target];
+    }
+    for (const target of ['browser', 'edge']) {
+      const entry = expected.adjacentEntries['react-dom/static.' + target];
+      for (const mode of Object.keys(entry.built)) entry.built[mode] = entry.source;
+    }
+  }
+  assert.deepEqual(pinned, expected, 'Renderer export inventory drifted');
   const dom = pinned['react-dom'];
   const server = pinned['react-dom/server'];
   const reconciler = pinned['react-reconciler'];

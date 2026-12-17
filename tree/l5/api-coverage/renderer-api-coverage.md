@@ -4,8 +4,9 @@ The [inventory](renderer-api-exports.json) distinguishes source forks (FB,
 FB-modern), npm conditions and observed builds. Server rows include every
 targeted wrapper. The react-server condition rejects client and server
 entry points. The shared modern Fizz Node bundle has streaming and static
-functions. Wrappers needing legacy or platform bundles remain unavailable
-in this fixture. Credit their source and npm wrappers only. R-138 covers
+functions. The base build omits legacy and platform bundles. With
+`pnpm build fizz-platforms`, the checker also loads those wrappers and
+compares both modes with the source exports. R-138 covers
 legacy roots and R-139 the remaining renderer correspondence.
 
 ## react-dom

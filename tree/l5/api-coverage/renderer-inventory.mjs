@@ -34,9 +34,11 @@ if (rejection) throw Error(id + ' loaded despite the react-server guard');
 const names = target => Object.getOwnPropertyNames(target).sort();
 console.log(JSON.stringify(typeof value === 'function'
   ? {entry: names(value).filter(name => !['length', 'name', 'prototype'].includes(name)), factory: names(value({}))}
-  : names(value)));`,
+  : names(value)));
+// The browser renderer keeps a MessageChannel alive. This probe only reads exports.
+process.exit(0);`,
     built, id, entry, String(allowMissing), rejection,
-  ], {env: {...process.env, NODE_OPTIONS: '', NODE_ENV: mode}, encoding: 'utf8'}));
+  ], {env: {...process.env, NODE_OPTIONS: '', NODE_ENV: mode}, encoding: 'utf8', timeout: 15000}));
 }
 
 const domSource = file => sourceNames(file, 'react-dom');
