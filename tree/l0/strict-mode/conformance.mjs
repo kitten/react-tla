@@ -21,6 +21,55 @@ export function checkOffers(events) {
   }, checkModule, 'Strict Mode contract replay failed:\n');
 }
 
+export function checkWindowOffers(events) {
+  return checkHostOfferReplay('rtla-strict-window-', import.meta.url, ['../../../public/contracts/StrictModeContract.tla'], () => {
+    const word = events.map(([dev, strict, op, value, layout, passive, trace, window]) => {
+      const args = [dev, strict, op, value, layout, passive, trace].map(tla);
+      args.push(window ? 'Window(' + window.map(tla).join(', ') + ')' : 'NoWindow');
+      return 'Event(' + args.join(', ') + ')';
+    });
+    const source = [
+      '---- MODULE Replay ----', 'EXTENDS StrictModeContract',
+      'VARIABLE cursor',
+      'Word == <<' + word.join(', ') + '>>',
+      'ReplayInit == Init /\\ cursor = 1',
+      'ReplayNext ==',
+      '  /\\ cursor <= Len(Word)',
+      '  /\\ Offer(Word[cursor])',
+      "  /\\ cursor' = cursor + 1",
+      'Accepted == IF cursor <= Len(Word) THEN ENABLED Offer(Word[cursor])',
+      '            ELSE observation.replayWindow.outcome # "seen"',
+      '====', '',
+    ].join('\n');
+    const config =
+      'CONSTANTS MaxEffects = 0\nValues = {}\nINIT ReplayInit\nNEXT ReplayNext\nINVARIANT Accepted\nCHECK_DEADLOCK FALSE\n';
+    return { source, config };
+  }, checkModule, 'Strict Mode window replay failed:\n');
+}
+
+function projectWindow(reader, dev, value, observed) {
+  const passive = [['setup', 'sub'], ['setup', 'writer']];
+  const mount = observed.slice();
+  let window;
+  if (dev) {
+    const write = mount.findIndex(([op]) => op === 'write');
+    assert.ok(write >= 2, 'Expected a store write after both cleanups');
+    assert.deepEqual(mount.slice(write - 2, write + 3), [
+      ['cleanup', 'sub'], ['cleanup', 'writer'], ['write', [8, 0]], ...passive,
+    ]);
+    const [, [snapshot]] = mount.splice(write, 1)[0];
+    window = [reader, reader === 'store' ? 'seen' : 'missed', snapshot];
+  }
+  const published = mount.findIndex(([op]) => op === 'publish');
+  const nextRender = mount.findIndex(([op], i) => i > published && op === 'render');
+  const update = nextRender < 0 ? [] : mount.splice(nextRender);
+  const events = [[dev, true, 'mount', 7, [], passive, mount, window]];
+  if (update.length) events.push([dev, true, 'update', value, [], [], update]);
+  checkWindowOffers(events);
+  assert.equal(update.length > 0, dev && reader === 'store');
+  assert.equal(value, dev && reader === 'store' ? 8 : 7);
+}
+
 export function project(fixture, trace, { source, mode }) {
   const grey = source === 'main';
   const dev = mode === 'development';
@@ -30,6 +79,13 @@ export function project(fixture, trace, { source, mode }) {
     startOp: 'begin', endOp: 'end', grey,
     outside: 'Strict Mode observation outside a step window',
   }, (start, { step, value }, entries, i, within) => {
+    assert.ok(entries.every(e => e.step === step));
+    const observed = entries.map(e => [e.op, e.value]);
+    if (fixture.reader) {
+      assert.equal(start.value, 0);
+      projectWindow(fixture.reader, dev, value, observed);
+      return { step, value, trace: observed };
+    }
     const before = start.value;
     const mount = step === 'mount' || step === 'remount';
     const unmount = step === 'unmount';
@@ -40,8 +96,6 @@ export function project(fixture, trace, { source, mode }) {
       ...(!mount ? [['cleanup', [kind, before]]] : []),
       ...(!unmount ? [['setup', [kind, expected]]] : []),
     ];
-    assert.ok(entries.every(e => e.step === step));
-    const observed = entries.map(e => [e.op, e.value]);
     events.push([dev, fixture.strict, mount ? 'mount' : unmount ? 'unmount' : 'update',
       expected, ordinary('layout'), ordinary('passive'), observed]);
 
@@ -65,7 +119,7 @@ export function project(fixture, trace, { source, mode }) {
     }
     return { step, value, trace: observed, ...(grey ? { internal } : {}) };
   });
-  checkOffers(events);
+  if (!fixture.reader) checkOffers(events);
   return samples;
 }
 

@@ -86,6 +86,7 @@ function ruleFor(id, area, fixture, owners) {
   if (!owner) return;
   const [llp, rules] = owner;
   if (id.startsWith(adjustmentCheck + '/')) return llp + '#b2';
+  if (area === 'strict-mode' && strict.some(f => f.id === fixture && f.reader)) return llp + '#b5';
   if (area === 'update-queue' && fixture === 'generated') return llp + '#b5';
   // Prefer a paired trace rule. Otherwise point to the start of the area's behaviour.
   const replay = [...rules].find(([, rule]) => rule.targets.some(target => target.includes('/Trace')));

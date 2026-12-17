@@ -189,6 +189,7 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
       command, keyKinds, '',
     ].join('\n'),
   });
+  expect(lookup('strict-mode/window-store/main/development/mutation').join('\n')).toContain('LLP 0024#b5');
   const flight = 'flight-wire/late-pipe-owed-item/main/production/mutation';
   expect(lookup(flight)).toEqual([
     `Conformance  flight-wire · ${flight}`,

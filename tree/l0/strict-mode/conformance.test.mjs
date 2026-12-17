@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { run } from '../../../kit/replay/run.mjs';
-import { checkOffers, project } from './conformance.mjs';
+import { checkOffers, checkWindowOffers, project } from './conformance.mjs';
 import { fixtures } from './drive.mjs';
 
 const value = 327;
@@ -31,5 +31,36 @@ test('the replay rejects missing cleanup, lost render, and premature setup', () 
     [...head.slice(0, 2), setup[0], head[2], ...trace.slice(4)],
   ]) {
     expect(() => checkOffers([offer(damaged)])).toThrow(/EachOffered is violated|invariant of EachOffered is equal to FALSE/);
+  }
+});
+
+test('ordered window replay checks the reader, mount mode and publication before settling', () => {
+  const mount = (reader, outcome, dev = true) => [
+    dev, true, 'mount', value, setup, [], dev ? trace : [...head.slice(1), ...setup], [reader, outcome, 8],
+  ];
+  const update = n => [true, true, 'update', n, [], [], [['render', n], ['render', n], ['publish', n]]];
+  const seen = mount('store', 'seen');
+  expect(() => checkWindowOffers([seen, update(8)])).not.toThrow();
+  expect(() => checkWindowOffers([mount('effect', 'seen'), update(8)])).not.toThrow();
+  expect(() => checkWindowOffers([mount('effect', 'missed')])).not.toThrow();
+  for (const damaged of [
+    [mount('store', 'missed')],
+    [seen],
+    [seen, update(9)],
+    [mount('effect', 'missed', false)],
+  ]) {
+    expect(() => checkWindowOffers(damaged)).toThrow(/Accepted is violated|invariant of Accepted is equal to FALSE/);
+  }
+});
+
+test('window fixtures put the write after cleanup with no listener and only the store reader updates', async () => {
+  const variant = { source: 'release', mode: 'development', hostMode: 'mutation' };
+  for (const fixture of fixtures.filter(f => f.reader)) {
+    const { trace } = await run({ ...variant, leaf: 'strict-mode', fixture });
+    const [sample] = project(fixture, trace, variant);
+    expect(sample.value).toBe(fixture.reader === 'store' ? 8 : 7);
+    const write = trace.find(e => e.event === 'host:strict-mode' && e.op === 'write');
+    write.payload = JSON.stringify([8, 1]);
+    expect(() => project(fixture, trace, variant)).toThrow();
   }
 });
