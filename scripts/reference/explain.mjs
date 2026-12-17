@@ -312,6 +312,32 @@ const contractEnvironments = {
 };
 const provenanceRulingCategories = new Set(['OBSERVED', 'UNDOCUMENTED', 'REACT-BUG']);
 
+function profileSelector(cfg) {
+  return cfg.replace(/^tree\/(?:addons\/([\w-]+)\/)?/, (_, addon) =>
+    addon ? `--addon ${addon} --only ` : '--only ');
+}
+
+function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties) {
+  const scopes = new Set(list.map(item => item.scope));
+  const profiles = new Set(properties.flatMap(row => row.checkedProfiles));
+  const first = [...profiles].find(cfg => !isManualConfig(cfg) && !cfg.endsWith('.trace.cfg'));
+  const command = first ? 'check ' + profileSelector(first) : `explain '${ruleKeys[0] ?? [...rulingIds][0]}'`;
+  const none = ruleKeys.length
+    ? 'none (no mapped contract is a public library interface under Q75 and Q90)'
+    : 'none (no paired LLP rule)';
+  const environments = contracts.flatMap(entry => contractEnvironments[entry.module] ?? []);
+  const count = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
+  return [
+    `Summary  ${name}`,
+    `  Scope  ${[...scopes].join(' ')}`,
+    `  Public contract  ${contracts.map(entry => entry.module).join(', ') || none}`,
+    `  Standard environment  ${environments.map(env => env.module).join(', ') || 'none'}`,
+    `  Evidence  ${count(ruleKeys.length, 'rule')} · ${count(rulingIds.size, 'ruling')} · ${count(profiles.size, 'profile')} checked at bounds`,
+    `  Run  pnpm exec react-tla ${command}`,
+    '',
+  ];
+}
+
 function apiIndex(rulings, rules, rows, catalogue, categories) {
   const pubByLlp = new Map();
   for (const entry of catalogue.contracts ?? []) {
@@ -367,8 +393,19 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
       }
     }
 
-    const out = [];
     const propIds = [...new Set(validRules.flatMap(rk => rules.get(rk).props))];
+    const properties = propIds.map(id => rows.get(id));
+    const rulingIds = new Set(list.map(item => item.rulingId).filter(Boolean));
+    for (const rk of validRules) {
+      for (const detail of rules.get(rk).details) {
+        const cited = /^Cited  .+#(r-\d+)$/i.exec(detail);
+        if (cited) rulingIds.add(cited[1].toUpperCase());
+      }
+    }
+    for (const { ruling } of properties) {
+      if (ruling.startsWith('R-')) rulingIds.add(ruling);
+    }
+    const out = apiSummary(name, list, matchedPublic, validRules, rulingIds, properties);
 
     if (matchedPublic.length) {
       for (const item of list) {
@@ -404,23 +441,9 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
         }
       }
       const flaggedRulings = new Map();
-      const noteRuling = id => {
-        if (!id || flaggedRulings.has(id)) return;
-        const meta = categories.get(id);
-        if (meta && provenanceRulingCategories.has(meta.category)) {
-          flaggedRulings.set(id, meta.category);
-        }
-      };
-      for (const item of list) noteRuling(item.rulingId);
-      for (const rk of validRules) {
-        for (const detail of rules.get(rk).details) {
-          const cited = /^Cited  .+#(r-\d+)$/i.exec(detail);
-          if (cited) noteRuling(cited[1].toUpperCase());
-        }
-      }
-      for (const id of propIds) {
-        const disp = rows.get(id)?.ruling;
-        if (disp?.startsWith('R-')) noteRuling(disp);
+      for (const id of rulingIds) {
+        const category = categories.get(id)?.category;
+        if (provenanceRulingCategories.has(category)) flaggedRulings.set(id, category);
       }
       const provParts = [];
       if (nonDocContracts.length) provParts.push(`contract: ${nonDocContracts.join(', ')}`);
@@ -449,9 +472,6 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
         if (item.ruleKeys.length) out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
         else out.push('  Unbound: no paired LLP rule');
       }
-      out.push(validRules.length
-        ? '  Public contract  none (no mapped contract is a public library interface under Q75 and Q90)'
-        : '  Public contract  none (no paired LLP rule)');
     }
 
     if (validRules.length) {
@@ -875,7 +895,7 @@ export async function proofLookup(options = {}) {
   const rows = new Map(), reverse = new Map(), related = new Map(), byRuling = new Map();
   for (const [i, line] of lines(table).entries()) {
     if (!i) continue;
-    const [id, refs, profiles, , controls, disposition] = line.split('\t');
+    const [id, refs, profiles, passing, controls, disposition] = line.split('\t');
     const [module, property] = id.split('#');
     const profileList = profiles.split(', ');
     const owners = refs ? refs.split(', ') : [];
@@ -920,9 +940,7 @@ export async function proofLookup(options = {}) {
       }
       if (boundary) result.push('    Recipe  ' + local(rulings.get('R-093').file) + '#collection-row-boundary');
       if (!trace && !manual) {
-        const selector = cfg.replace(/^tree\/(?:addons\/([\w-]+)\/)?/, (_, addon) =>
-          addon ? `--addon ${addon} --only ` : '--only ');
-        result.push('    pnpm check ' + selector);
+        result.push('    pnpm check ' + profileSelector(cfg));
       }
     }
     if (module === 'tree/l4/schedule-reduction/ScheduleReductionContract.tla') {
@@ -934,7 +952,8 @@ export async function proofLookup(options = {}) {
       if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/model/check-schedule-reduction.sh`);
     }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
-    rows.set(id, { owners, result, sourceTag, ruling });
+    const checkedProfiles = passing.split(', ').filter(cfg => evidence.has(cfg));
+    rows.set(id, { owners, result, sourceTag, ruling, checkedProfiles });
     append(reverse, basename(module, '.tla') + '#' + property, id);
   }
 

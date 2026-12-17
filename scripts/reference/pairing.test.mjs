@@ -234,8 +234,19 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(createRoot).toContain('Entries legend  tree/l5/api-coverage/renderer-api-coverage.md:3-9');
   expect(createRoot).toContain('LLP 0060#b1');
 
-  // C-1 & Q90: Consumer-first summary appears right after API/Scope/Ruling and before internal proof lines.
-  const useReducer = lookup('useReducer').join('\n');
+  // The summary counts distinct profiles across properties and repeated ledger runs.
+  const reducerLines = lookup('useReducer');
+  expect(reducerLines.slice(0, 7)).toEqual([
+    'Summary  useReducer',
+    '  Scope  Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open.',
+    '  Public contract  UpdateQueueContract',
+    '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
+    '  Evidence  7 rules · 7 rulings · 13 profiles checked at bounds',
+    '  Run  pnpm exec react-tla check --only l0/update-queue/UpdateQueue.cfg',
+    '',
+  ]);
+  const useReducer = reducerLines.slice(7).join('\n');
+  expect(useReducer).toMatch(/^API  useReducer \(Runtime exports\)/);
   expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: react-tla/contracts/update-queue.tla)');
   expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla  (export: react-tla/environments/update-queue.tla)');
   expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla  (export: react-tla/environments/update-queue-class-selection.tla)');
@@ -265,7 +276,8 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 
   const externalStore = lookup('useSyncExternalStore').join('\n');
   expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
-  expect(externalStore).not.toContain('Standard environment');
+  expect(externalStore).toContain('Standard environment  none');
+  expect(externalStore).not.toContain('public/environments/');
   expect(externalStore).toContain('Non-DOCUMENTED provenance');
   expect(externalStore).toContain('R-001 (UNDOCUMENTED)');
   expect(externalStore.indexOf('Public contract')).toBeLessThan(externalStore.indexOf('LLP 0019#b1'));
@@ -277,6 +289,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   }
   expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75 and Q90)');
   expect(lookup('useDebugValue').join('\n')).toContain('Public contract  none (no paired LLP rule)');
+  expect(lookup('useDebugValue')).toContain("  Run  pnpm exec react-tla explain 'R-154'");
 
   // Ruling ID: R-001
   const r001 = lookup('R-001');
