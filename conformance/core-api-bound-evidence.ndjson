@@ -64,3 +64,5 @@
 {"cfg":"tree/l0/hook-dispatch/OptimisticPassthrough.cfg","verdict":"pass","status":0,"generated":33,"distinct":33,"ruling":"R-178"}
 {"cfg":"tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg","verdict":"pass","status":0,"generated":10,"distinct":10,"ruling":"R-178"}
 {"cfg":"tree/l0/hook-dispatch/DebugValue.cfg","verdict":"pass","status":0,"generated":50,"distinct":26,"ruling":"R-200"}
+{"cfg":"tree/l0/client-wrappers/ClientWrappers.cfg","verdict":"pass","status":0,"generated":20,"distinct":20,"ruling":"R-213"}
+{"cfg":"tree/l0/client-wrappers/LazyLoader.cfg","verdict":"pass","status":0,"generated":10,"distinct":10,"ruling":"R-213"}

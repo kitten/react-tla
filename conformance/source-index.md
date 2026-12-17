@@ -1447,3 +1447,17 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4977@bd1b10d8245d` — [Attach the renderer ping listener](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4977)
 - `Source packages/react-reconciler/src/ReactFiberCommitHostEffects.js:438@bd1b10d8245d` — [Place the host tree](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberCommitHostEffects.js#L438)
 - `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1077@bd1b10d8245d` — [Append the primary tree](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1077)
+
+## Context consumers, refs and lazy client wrappers
+
+- `Source packages/react/src/ReactContext.js:14@bd1b10d8245d` — [ReactContext.js, line 14](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactContext.js#L14)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:3715@bd1b10d8245d` — [ReactFiberBeginWork.js, line 3715](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L3715)
+- `Source packages/react/src/ReactCreateRef.js:12@bd1b10d8245d` — [ReactCreateRef.js, line 12](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactCreateRef.js#L12)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:2689@bd1b10d8245d` — [ReactFiberHooks.js, line 2689](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L2689)
+- `Source packages/react/src/ReactForwardRef.js:12@bd1b10d8245d` — [ReactForwardRef.js, line 12](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactForwardRef.js#L12)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:403@bd1b10d8245d` — [ReactFiberBeginWork.js, line 403](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L403)
+- `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:140@bd1b10d8245d` — [ReactFiberCommitEffects.js, line 140](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberCommitEffects.js#L140)
+- `Source packages/react/src/ReactOwnerStack.js:12@bd1b10d8245d` — [ReactOwnerStack.js, line 12](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactOwnerStack.js#L12)
+- `Source packages/react/index.experimental.js:70@bd1b10d8245d` — [index.experimental.js, line 70](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/index.experimental.js#L70)
+- `Source packages/react/src/ReactLazy.js:68@bd1b10d8245d` — [ReactLazy.js, line 68](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLazy.js#L68)
+- `Source packages/react/src/ReactLazy.js:224@bd1b10d8245d` — [ReactLazy.js, line 224](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLazy.js#L224)

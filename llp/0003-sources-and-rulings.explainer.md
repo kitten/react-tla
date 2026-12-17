@@ -405,8 +405,10 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-182](0245-flight-native-constructor-row.explainer.md#r-182),
 [R-183](0133-flight-date-symbol.explainer.md#r-183),
 [R-184](0024-strict-mode.explainer.md#r-184),
-[R-185](0019-external-store.explainer.md#r-185), and
-[R-200](0400-debug-values.explainer.md#r-200).
+[R-185](0019-external-store.explainer.md#r-185),
+[R-200](0400-debug-values.explainer.md#r-200),
+[R-213](0404-client-wrappers.explainer.md#r-213), and
+[R-214](0404-client-wrappers.explainer.md#r-214).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -490,8 +492,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 6 |
 | UNDOCUMENTED | 6 |
-| INTENDED | 15 |
-| Q69 checked bound | 50 |
+| INTENDED | 16 |
+| Q69 checked bound | 51 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -499,7 +501,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **144** |
+| **Total** | **146** |
 
 ### REACT-BUG
 
@@ -542,6 +544,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-087](0093-flight-wire.explainer.md#r-087) | Plain records lose enumerable own fields whose value is undefined. | Superseded bug draft. The qualified equivalence preserves array positions. |
 | [R-089](0094-flight-ordered-terminal.explainer.md#r-089) | Byte-stream writes may be split or merged into different reader chunks. | Ordered bytes and the serviced terminal are the observation. |
 | [R-166](0010-update-queue.explainer.md#r-166) | The interrupted `useReducer` words still publish a trailing duplicate on the pin and React 19.3.1. | A later render may use a different reducer. The R-158 correction is specific to `useState`. |
+| [R-214](0404-client-wrappers.explainer.md#r-214) | The prefixed optimistic export warns on every development invocation at the pin. | React 19.3.1 omits the alias and exposes the ordinary hook. |
 
 ### Q69 checked bound
 
@@ -597,6 +600,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-182](0245-flight-native-constructor-row.explainer.md#r-182) | Full authored and received File fields in two fresh roots at both demand timings. | Primary 4 distinct states and alternate 2. Pin and React 19.3.1 agree in both modes. |
 | [R-184](0024-strict-mode.explainer.md#r-184) | Strict Mode layout, update re-subscription, replay writes with zero or one listener and render-phase update. | Primary 11 distinct states and alternate 6. Pin and React 19.3.1 agree in both modes. |
 | [R-200](0400-debug-values.explainer.md#r-200) | Debug value forwarding and optional hook inspection. | Core dispatch has 26 distinct states. The 28-state add-on checks one owner tree. |
+| [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
 
 ### MODEL-ERROR
 
