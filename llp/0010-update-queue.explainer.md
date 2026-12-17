@@ -76,14 +76,32 @@ the same drained value.
 Reserve `"identity"` for an updater that returns its input for every
 state, as in the
 [B8 reducers](../tree/l0/update-queue/UpdateQueueApplyIndependence.tla).
-The records for finished no-ops cover only identity updaters. They do
-not record a reducer that returns the current state only in some states,
-and they do not record that result under a discarded render or an eager
-evaluation.
-The records do not show that this model matches every frame of real
-React for such a request, so back an every-frame claim with a real
-trace replay under
-[LLP 0002 Rule 8](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+
+OBSERVED on pin `bd1b10d8245d` and React 19.3.1, development and
+production, mutation host, one hook, up to three requests. With no work
+pending, removing the last character of `""` returned an `Object.is`-equal
+value. Neither hook published a frame. `useState` skipped rendering
+(the setter's eager bailout), while `useReducer` rendered the component
+(`dispatchReducerAction` has no eager path). A transition append followed
+by a sync remove-last also drained at `""` with no post-mount frame.
+The removal did nothing at submission but removed the append on replay.
+In the observed words without render adjustments the drained value always
+matched the submission-order fold with each action's own kind.
+
+In an every-frame replay over `UpdateQueueEnvironment`, matching each
+`Publish` to a frame blocked the append/remove word at `drained`.
+Allow a `Publish` or `Drain` with `value' = value` that consumes requests
+without advancing the trace cursor ([B4](#b4)). With this step and
+clamped removal, replay accepted all observed append, remove-last and
+identity words without adjustments and rejected all eight altered
+release production words. The drained projection could consume the
+requests at drain itself. Neither replay needed `AcknowledgeNoops`.
+
+The [B8 check](../tree/l0/update-queue/UpdateQueueApplyIndependence.tla)
+retires no-ops by `kind = "identity"`. The pin tests value equality for
+`basicStateReducer`. No check failed on this distinction. Queue fixtures
+use only `append`, `identity` and `value`. Back an every-frame claim with
+[real trace replay](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 
 [`AcknowledgeNoops(ids)`](../public/contracts/UpdateQueueContract.tla)
 requires `call.kind = "identity"` for each ID. It cannot take a decrement
@@ -405,6 +423,9 @@ TLA tree/l1/concurrent-updates/ConcurrentUpdatesClassSelectionRefinement.tla#Ref
 - B1 and B4, TESTED. `Test ReactHooksWithNoopRenderer-test.js "resumes after an interruption"`
   and `Test ReactHooksWithNoopRenderer-test.js "discards render phase updates if something suspends, but not other updates in the same component"`.
 - B2, DERIVED. @ref LLP 0003#invariant-catalogue and R-002–R-003.
+- B2, OBSERVED (idle removal and rebase). See the [frame tests](../kit/observed-frames.test.mjs),
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3689@bd1b10d8245d` and
+  `Source packages/react-reconciler/src/ReactFiberHooks.js:3782@bd1b10d8245d`.
 - B2, COMMENTED (finished identity no-ops). `Source packages/react-reconciler/src/ReactFiberHooks.js:1601@bd1b10d8245d`.
   React 19.3.1 keeps the no-op and can publish the same value again. R-158.
 - B3, DOCUMENTED (ordered updaters and same-component setters). `Docs useState#updating-state-based-on-the-previous-state`,

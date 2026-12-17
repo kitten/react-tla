@@ -1572,6 +1572,11 @@ Verdict: checked at bounds
     word `["", "1", "12"]` after a deferred reservation precedes a sync request
     ([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
 
+    For every-frame queue replay, allow a `Publish` or `Drain` with
+    `value' = value` that consumes work without consuming a trace row.
+    Otherwise a state-dependent no-op can block the final `drained` row
+    ([LLP 0010 B2](0010-update-queue.explainer.md#b2)).
+
     The runnable example below checks a three-step Suspense content-reveal trace
     (`RevealTrace`) against `SuspenseContract!ShowContent` through
     `checkModule` and `consumerVerdict`. `Word` holds the captured steps,
