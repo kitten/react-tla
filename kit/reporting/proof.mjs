@@ -66,6 +66,7 @@ function stem(area, fixture) {
     case 'class-components':
       return fixture === 'lifecycle' ? 'class-lifecycle' : fixture === 'pure-comparison' ? 'pure-component' : 'class-update-queue';
     case 'core-api':
+      if (fixture === 'fragment') return 'fragment-normalization';
       if (fixture === 'children') return 'children-traversal';
       if (fixture === 'use-state-bailout') return 'usestate-bailout';
       if (fixture === 'use-reducer-bailout') return 'usereducer-bailout';
