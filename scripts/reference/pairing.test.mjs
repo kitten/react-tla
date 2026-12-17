@@ -365,6 +365,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(reducer).toContain('Anchor  llp/0010-update-queue.explainer.md#r-166');
   expect(reducer).toContain('Category  INTENDED');
   expect(reducer).toContain('useReducer');
+  const fallback = lookup('R-167').join('\n');
+  expect(fallback).toContain('Anchor  llp/0044-suspense-transitions.explainer.md#r-167');
+  expect(fallback).toContain('Category  MODEL-ERROR');
+  expect(fallback).toContain('SuspenseTransitionsEnvironment');
 
   // Decision ID: Q28 (table row) and Q69 (subheading)
   const q28 = lookup('Q28');

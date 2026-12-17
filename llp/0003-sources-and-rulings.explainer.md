@@ -337,7 +337,7 @@ The next free question is Q90.
 | Q100 | <a id="q100"></a>Driver ruling subject to owner override. Supersede only the implicit audit bypass in [Q92](#q92). Require `modelFiles` or an explicit `skipBoundaryAudit: true` for `consumerVerdict`. | A skip adds the `boundary not audited` caveat. Combining a skip with files or passing a non-boolean fails. `alternates` and `replay` stay optional. |
 | Q101 | <a id="q101"></a>Driver ruling subject to owner override. Record `traceOrigin` on replays and claims. Recognize only an original kit replay result for unchanged rows from `captureReleaseTrace` in the same process. | Other accepted replay evidence carries `trace origin not verified` without changing the evidence label or verdict. See [LLP 0002 Rule 8](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model). |
 | Q102 | <a id="q102"></a>“Proposal 1: A, add PublishAny and have the audit require it” Add `PublishAny` to `UpdateQueueEnvironment` and `ReserveAny` to `UpdateQueueClassSelection`. Fixing the choices can hide a counterexample to an every-frame claim. | Require the corresponding operator or a declared premise for caller-chosen publications or reservations in the boundary audit. See [LLP 0010 B7](0010-update-queue.explainer.md#b7) and [B9](0010-update-queue.explainer.md#b9). |
-| Q103 | <a id="q103"></a>“Proposal 2: A, let StartTransition start while a transition is pending” Relax the guard of `SuspenseTransitionsEnvironment!StartTransition`. | Allows a new transition to start while an earlier transition is pending. |
+| Q103 | <a id="q103"></a>“Proposal 2: A, let StartTransition start while a transition is pending” Relax the guard of `SuspenseTransitionsEnvironment!StartTransition`. | A new transition can replace a pending one in `public/environments/SuspenseTransitionsEnvironment.tla`. See [LLP 0044 B7](0044-suspense-transitions.explainer.md#b7). |
 | Q104 | <a id="q104"></a>“Proposal 4: leave the texts as they are” Preserve the existing licence texts and instructions. | Leave `AGENTS.md` line 10, `llp/0001-project-setup.guide.md` line 200, [Q80](#q80) and `LICENSE` unchanged. |
 
 The next free question is Q105.
@@ -385,7 +385,8 @@ The classifications below follow the ledger and group its informal
 coverage, observation and correspondence dispositions by purpose. Q64
 and Q65 are decision IDs and appear in the review notes below, outside
 the 125 baseline rulings. R-156 records their refresh evidence.
-The current counts also include [R-166](0010-update-queue.explainer.md#r-166).
+The current counts also include [R-166](0010-update-queue.explainer.md#r-166)
+and [R-167](0044-suspense-transitions.explainer.md#r-167).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -471,14 +472,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 5 |
 | INTENDED | 15 |
 | Q69 checked bound | 41 |
-| MODEL-ERROR | 33 |
+| MODEL-ERROR | 34 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
 | Observation boundary | 3 |
 | Correspondence gap | 3 |
 | Coverage ruling | 15 |
 | Refresh confirmation | 1 |
-| **Total** | **126** |
+| **Total** | **127** |
 
 ### REACT-BUG
 
@@ -604,6 +605,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-162](0330-library-cache-router.explainer.md#r-162) | The router invariant demanded pending immediately at navigation rather than at publication. | The replay distinguishes the old view from the next publication. |
 | [R-164](0330-library-cache-router.explainer.md#r-164) | The initial router model admitted navigation before mount. | The guarded model rejects a premature reveal that its scratch mutant accepts. |
 | [R-165](0329-library-selector-store.explainer.md#r-165) | A stale repeated selector frame could stutter past the initial checker. | Each observed frame now checks the publication rule. |
+| [R-167](0044-suspense-transitions.explainer.md#r-167) | An urgent fallback during a pending transition retains the hidden primary's preview fields in React. | Compare `view`, `identity` and `value` on that frame or model `pending` and `input` in the consumer. |
 
 ### CONTRACT-VIOLATION
 
