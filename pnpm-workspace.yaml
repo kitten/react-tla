@@ -10,3 +10,7 @@ packageExtensions:
     peerDependenciesMeta:
       webpack:
         optional: true
+  jest-react@0.18.0:
+    peerDependenciesMeta:
+      jest:
+        optional: true
