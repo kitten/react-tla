@@ -66,6 +66,13 @@ function stem(area, fixture) {
     case 'class-components':
       return fixture === 'lifecycle' ? 'class-lifecycle' : fixture === 'pure-comparison' ? 'pure-component' : 'class-update-queue';
     case 'core-api':
+      // These recorded fixtures own a specific profile even when a second
+      // LLP later shares the same filename prefix.
+      if (fixture === 'act') return 'act-queue';
+      if (fixture === 'effect-event') return 'effect-event-publication';
+      if (fixture === 'use-id') return 'use-id-hydration';
+      if (fixture === 'profiler') return 'profiler-commit';
+      if (fixture === 'view-transition') return 'view-transition-commit';
       if (fixture === 'fragment') return 'fragment-normalization';
       if (fixture === 'children') return 'children-traversal';
       if (fixture === 'use-state-bailout') return 'usestate-bailout';

@@ -29,7 +29,12 @@ describe('exported result summaries and model-check markers', () => {
     const checkProof = checkProofIndex(docs);
     expect(checkProof('update-queue/custom-fixture/release/production/mutation'))
       .toMatchObject({ llp: '0010', key: '0010#b4' });
-    expect(checkProof('core-api/fragment/release/development/mutation')?.llp).toBe('0316');
+    for (const [fixture, llp] of Object.entries({
+      fragment: '0316', 'effect-event': '0318', 'use-id': '0319', act: '0320',
+      profiler: '0321', 'view-transition': '0323',
+    })) {
+      expect(checkProof(`core-api/${fixture}/release/development/mutation`)?.llp, fixture).toBe(llp);
+    }
     for (const { id } of checks) {
       const proof = checkProof(id);
       expect(proof, id).toBeDefined();
