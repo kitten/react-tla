@@ -604,13 +604,18 @@ the symbol installed at each wake, the remaining count, one complete
 authored value and the callback position relative to wakes and drain.
 
 In ABCBDC keep slots 1, 2, 4 and 5. They retain the stop, both B
-listeners and the final waking key D. After renumbering, the filtered
-wait and wake sequences match ABBD. Removing the second B wake
+listeners and the final waking key D. After renumbering, only the
+ordered (slot, import ID) pairs in each filtered wait and wake list
+are compared to ABBD. The outstanding counts still describe the full
+word. At the retained waits they are 1, 3, 4 versus 1, 2, 3. At the
+retained wakes they are 4, 3, 0 versus 2, 1, 0. Each run checks its
+own counts and listener ordinals. Removing the second B wake
 violates the listener property in both runs. Keeping 2, 3, 4 and 5
 instead produces BCBD. Without A the entire word fits in one write
 and the wait disappears. These are observations of one projection
 and one lost premise. They establish no deletion or padding theorem,
-no extension of the live H ID domain and no source witness for G.
+no extension of either H profile and no source witness for F or G.
+Both F and G require a Promise. ABCBDC exceeds both H field bounds.
 
 ## Boundary contract
 
