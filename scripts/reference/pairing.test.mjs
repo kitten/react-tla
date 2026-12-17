@@ -266,7 +266,10 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   expect(lookup('0188#b1').join('\n')).toContain('d5a96215^ at ');
   const historical = lookup('action-result').join('\n');
   expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
-  expect(historical).not.toContain('Separate model runs');
+  expect(historical).toMatch(/Recipe  llp\/0300-[\s\S]*Separate model runs for LLP 0300[\s\S]*FlightActionResult.cfg[\s\S]*Historical name matches only/);
+  const archivedOnly = lookup('binary-retained-path').join('\n');
+  expect(archivedOnly).toContain('Historical script  llp/0293-');
+  expect(archivedOnly).not.toContain('Separate model runs');
   expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/pin-refresh-bound-evidence/);
   for (const id of ['collection-row-boundary', 'cyclic-row-bound', 'ordinary-identity', 'scalar-record-return', 'warning-replay']) {
     expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
