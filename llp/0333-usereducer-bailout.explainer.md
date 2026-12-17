@@ -26,7 +26,7 @@ kind identity and does not apply `Object.is`.
 `dispatchReducerAction` does not compute an eager state and does not
 take `enqueueConcurrentHookUpdateAndEagerlyBailout`. On a passive
 effect, a layout effect, and a discrete event, a clear lane still runs
-the component function. An `Object.is`-equal result publishes no host
+the component function once. An `Object.is`-equal result publishes no host
 frame. `Object.is(NaN, NaN)` is true, so NaN to NaN renders and
 publishes nothing. `Object.is(-0, 0)` is false, so a change of sign
 renders and publishes. `Object.is(0, 0)` and `Object.is(-0, -0)` render
@@ -41,7 +41,7 @@ TLA tree/l0/hook-dispatch/UseReducerBailout.tla#ValuePreserved
 ### B2: Fold a queued update and a lane that is already present
 
 A queued unequal update in the same turn is applied before the probed
-action. The render publishes when that fold is not `Object.is` to the
+action. The component runs once and publishes when that fold is not `Object.is` to the
 committed state. Dispatching `9` and then `1` on a hook whose committed
 state is `1` renders and publishes nothing. Dispatching `9` and then an
 identity reducer stores `9` and publishes. A lane already on the fiber
@@ -77,7 +77,7 @@ Strict Mode calls the body and initializer once each. LLP 0024 B1 covers
 the repeated body.
 
 Dispatch uses the first argument as the action and never calls a second
-callback argument. Development warns about the callback. Production
+callback argument. Development warns once about the callback. Production
 does not warn. In the invalid nested-hook fixture, calling `useState`
 from the reducer fails the update with a missing queue on both builds.
 
@@ -101,14 +101,16 @@ INV-OBJECTIS An `Object.is`-equal reducer result leaves the state it was applied
 
 Profiles are hand-written. Values are identity tokens: `NaN` is one
 token, and `pos0` and `neg0` are distinct. `EagerImpl` is false on every
-cell. `EnteredImpl` is true for every dispatch. `PublishedImpl` is the
-host-frame decision. `StoredImpl` folds a queued sentinel `"nine"` before
+cell. `RendersImpl` counts body entries and `FramesImpl` counts host
+publications. `StoredImpl` folds a queued sentinel `"nine"` before
 the offer. The oracle uses an independent classification of the inputs.
 
 The primary `Focus = "all"` has every non-render site crossed with
 `none`, `queued`, and `lane`, and the render site crossed with `none`
-and `queued`, plus ten mount and dispatcher cases. The alternate has
-eight cases. `InitCalls` records initializer inputs and, for Strict Mode,
+and `queued`, plus eleven mount and dispatcher cases. The alternate has
+eight cases. Separate development and production dispatches record the
+number of callback calls and second-argument warnings.
+`InitCalls` records initializer inputs and, for Strict Mode,
 body entry. The call order is specific to the checked builds.
 
 The trace detects reduction during dispatch, counts body entries and
@@ -124,7 +126,8 @@ allowed. `CHECK_DEADLOCK` is false because the budget is one step.
 ## Rulings
 
 R-169 records the original bounds. R-173 corrects the initializer check
-and the development Strict Mode order.
+and the development Strict Mode order. R-177 checks exact counts and the
+second argument in each mode.
 
 ## Verification and completion
 
@@ -132,7 +135,7 @@ Run `pnpm check --only UseReducerBailout --only UseReducerBailout.alt`.
 The primary allows one probe over the full alphabet.
 The alternate allows one probe over the eight edge cells.
 
-`UseReducerBailout.cfg`: 121 generated, 121 distinct states.
+`UseReducerBailout.cfg`: 122 generated, 122 distinct states.
 `UseReducerBailout.alt.cfg`: 9 generated, 9 distinct states.
 
 `node tree/l0/hook-dispatch/equality-conformance.mjs reducer main development`
@@ -165,3 +168,17 @@ states. The alternate reaches 9. All ten mutants fail their named
 properties, including the misplaced Strict Mode call, lost input and
 queued identity faults. The pin and React 19.3.1 agree in both modes
 on mutation and persistence hosts.
+
+## R-177
+
+MODEL-ERROR. Boolean observations admitted a missing restart or two
+publications. The second-argument case checked only the stored value.
+The React traces already counted these events. The model now requires
+two body entries and one publication for B3. B4 checks that neither mode
+invokes the callback, development emits one warning and production emits
+none.
+
+The primary reaches 122 distinct states and the alternate reaches 9.
+All 15 mutants fail their named properties, including a missing restart,
+an extra frame, a callback invocation and both warning errors. The pin
+and React 19.3.1 agree on both hosts in both modes.

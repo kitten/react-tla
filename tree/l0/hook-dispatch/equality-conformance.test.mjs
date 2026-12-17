@@ -41,6 +41,12 @@ test('the deferred, optimistic, and context oracles keep NaN and signed zero apa
   expect(expectOptimistic('replace', 'negPos')).toEqual({
     before: 'nine', changed: false, shown: 'nine', final: 'pos0',
   });
+  expect(expectOptimistic('stable', 'nanNan')).toEqual({
+    shown: 'NaN', final: 'NaN', pendingFrames: [], completionFrames: [],
+  });
+  expect(expectOptimistic('stable', 'negPos')).toEqual({
+    shown: 'pos0', final: 'neg0', pendingFrames: ['pos0'], completionFrames: ['neg0'],
+  });
   expect(expectContext('nanNan')).toEqual({revised: false, reading: 'NaN'});
   expect(expectContext('negPos')).toEqual({revised: true, reading: 'pos0'});
   expect(expectContext('zeroZero')).toEqual({revised: false, reading: 'pos0'});
@@ -57,7 +63,7 @@ test.each([
 });
 
 const variants = [];
-for (const [which, cells] of Object.entries({reducer: 110, deferred: 16, optimistic: 24, context: 8})) {
+for (const [which, cells] of Object.entries({reducer: 110, deferred: 16, optimistic: 32, context: 8})) {
   for (const source of ['main', 'release']) {
     for (const mode of ['development', 'production']) {
       for (const host of ['mutation', 'persistence']) variants.push([which, source, mode, host, cells]);
@@ -86,6 +92,13 @@ const faults = [
     ['hook.baseState = passthrough;\n      return updateReducerImpl(',
       'if (!hook.baseQueue) hook.baseState = passthrough;\n      return updateReducerImpl('],
   ], 'pending action did not rebase on the offer'],
+  ['optimistic', 'strict equality after folding', [
+    ['!objectIs(baseFirst, hook.memoizedState)', 'baseFirst !== hook.memoizedState'],
+  ], 'stable nanNan'],
+  ['optimistic', 'collapsed signed zero after folding', [
+    ['!objectIs(baseFirst, hook.memoizedState)',
+      'baseFirst !== hook.memoizedState && !objectIs(baseFirst, hook.memoizedState)'],
+  ], 'stable negPos'],
   ['context', 'ignored provider changes', [
     ['objectIs(parent.pendingProps.value, currentParent.value)', 'true'],
     ['!objectIs(\n            isPrimaryRenderer ? context._currentValue : context._currentValue2,\n            currentDependencies.memoizedValue\n          )', 'false'],

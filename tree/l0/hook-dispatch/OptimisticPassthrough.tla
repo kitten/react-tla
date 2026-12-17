@@ -6,7 +6,7 @@ EXTENDS Naturals
 
 CONSTANTS Budget, Focus
 
-Pendings == {"none", "keep", "replace"}
+Pendings == {"none", "keep", "replace", "stable"}
 Classes == {"eqNum", "neqNum", "nanNan", "nanNum", "zeroZero", "negNeg",
   "negPos", "posNeg"}
 
@@ -36,6 +36,10 @@ Fold(pending, base) == IF pending = "replace" THEN "nine" ELSE base
 Rebase(pending, class) == Fold(pending, Offer(class))
 Complete(class) == Offer(class)
 
+\* With stable props the offer is the action itself. Only the folded
+\* value can cause a publication, both on dispatch and on removal.
+StableFrames(a, b) == IF ObjectIs(a, b) THEN <<>> ELSE <<b>>
+
 Full == {[pending |-> p, class |-> c] :
   p \in Pendings, c \in Classes}
 Edge == {
@@ -44,11 +48,14 @@ Edge == {
   [pending |-> "keep", class |-> "nanNan"],
   [pending |-> "keep", class |-> "posNeg"],
   [pending |-> "replace", class |-> "eqNum"],
-  [pending |-> "replace", class |-> "negPos"]}
+  [pending |-> "replace", class |-> "negPos"],
+  [pending |-> "stable", class |-> "nanNan"],
+  [pending |-> "stable", class |-> "negPos"],
+  [pending |-> "stable", class |-> "posNeg"]}
 Cases == IF Focus = "all" THEN Full ELSE Edge
 
-VARIABLES remaining, pending, class, before, shown, changed, final
-vars == <<remaining, pending, class, before, shown, changed, final>>
+VARIABLES remaining, pending, class, before, shown, changed, final, pendingFrames, completionFrames
+vars == <<remaining, pending, class, before, shown, changed, final, pendingFrames, completionFrames>>
 
 Init ==
   /\ remaining = Budget
@@ -58,15 +65,23 @@ Init ==
   /\ shown = "none"
   /\ changed = FALSE
   /\ final = "none"
+  /\ pendingFrames = <<>>
+  /\ completionFrames = <<>>
 
 Probe ==
   \E cell \in Cases :
     /\ pending' = cell.pending
     /\ class' = cell.class
     /\ before' = Fold(cell.pending, Base(cell.class))
-    /\ shown' = Rebase(cell.pending, cell.class)
+    /\ shown' = IF cell.pending = "stable" THEN Offer(cell.class) ELSE Rebase(cell.pending, cell.class)
     /\ changed' = ~ObjectIs(before', shown')
-    /\ final' = Complete(cell.class)
+    /\ IF cell.pending = "stable"
+       THEN /\ final' = Base(cell.class)
+            /\ pendingFrames' = StableFrames(before', shown')
+            /\ completionFrames' = StableFrames(shown', final')
+       ELSE /\ final' = Complete(cell.class)
+            /\ pendingFrames' = <<>>
+            /\ completionFrames' = <<>>
 
 Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
 Spec == Init /\ [][Next]_vars
@@ -87,6 +102,14 @@ IdentityRebase ==
 ReplacementRebase ==
   pending # "replace" \/
     (before = "nine" /\ shown = "nine" /\ ~changed /\ final = Offer(class))
+
+\* @ref LLP 0335#b4
+StableBaseFold ==
+  pending # "stable" \/
+    (before = Base(class) /\ shown = Offer(class) /\ final = Base(class) /\
+     changed = ~Equal(class) /\
+     pendingFrames = (IF Equal(class) THEN <<>> ELSE <<Offer(class)>>) /\
+     completionFrames = (IF Equal(class) THEN <<>> ELSE <<Base(class)>>))
 
 \* @ref LLP 0335#b1 @invariant INV-OBJECTIS
 EqualPassthrough ==

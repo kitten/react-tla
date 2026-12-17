@@ -34,6 +34,14 @@ export function expectDeferred(kind, name) {
 
 export function expectOptimistic(pending, name) {
   const offer = directValue(name);
+  if (pending === 'stable') {
+    const base = baseValue(name);
+    return {
+      shown: offer, final: base,
+      pendingFrames: equalClass.has(name) ? [] : [offer],
+      completionFrames: equalClass.has(name) ? [] : [base],
+    };
+  }
   const replace = pending === 'replace';
   return {
     before: replace ? 'nine' : baseValue(name),
@@ -361,18 +369,26 @@ async function measureOptimistic(variant, pending, spec) {
   }
   render(react.createElement(Child, {base: spec.base}));
   settle();
-  assert.equal(hostValue(box), token(spec.base));
+  assert.deepEqual(box.frames.splice(0), [token(spec.base)]);
   let release;
   if (pending !== 'none') {
     const gate = new Promise(resolve => { release = resolve; });
+    const action = {stable: spec.action, keep: 'keep', replace: 9}[pending];
     sync(() => react.startTransition(async () => {
-      add(pending === 'keep' ? 'keep' : 9);
+      add(action);
       await gate;
     }));
     host.drainMicrotasks();
     assert.deepEqual(folds, [token(spec.base)], 'initial optimistic action');
   }
   const before = hostValue(box);
+  if (pending === 'stable') {
+    const pendingFrames = box.frames.splice(0);
+    release();
+    await setImmediate();
+    settle();
+    return {shown: before, final: hostValue(box), pendingFrames, completionFrames: box.frames};
+  }
   inputs.length = folds.length = 0;
   sync(() => render(react.createElement(Child, {base: spec.action})));
   host.drainMicrotasks();
@@ -432,7 +448,7 @@ export function observeDeferredObjectIs(variant) {
 }
 
 export function observeOptimisticPassthrough(variant) {
-  return checkValues(variant, ['none', 'keep', 'replace'], measureOptimistic, expectOptimistic);
+  return checkValues(variant, ['none', 'keep', 'replace', 'stable'], measureOptimistic, expectOptimistic);
 }
 
 export function observeContextObjectIs(variant) {

@@ -397,8 +397,10 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-172](0336-context-objectis.explainer.md#r-172),
 [R-173](0333-usereducer-bailout.explainer.md#r-173),
 [R-174](0334-usedeferredvalue-objectis.explainer.md#r-174),
-[R-175](0335-useoptimistic-passthrough.explainer.md#r-175), and
-[R-176](0336-context-objectis.explainer.md#r-176).
+[R-175](0335-useoptimistic-passthrough.explainer.md#r-175),
+[R-176](0336-context-objectis.explainer.md#r-176),
+[R-177](0333-usereducer-bailout.explainer.md#r-177), and
+[R-178](0335-useoptimistic-passthrough.explainer.md#r-178).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -484,14 +486,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 5 |
 | INTENDED | 15 |
 | Q69 checked bound | 46 |
-| MODEL-ERROR | 38 |
+| MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
 | Observation boundary | 3 |
 | Correspondence gap | 3 |
 | Coverage ruling | 15 |
 | Refresh confirmation | 1 |
-| **Total** | **136** |
+| **Total** | **138** |
 
 ### REACT-BUG
 
@@ -627,6 +629,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-174](0334-usedeferredvalue-objectis.explainer.md#r-174) | A deferred render could be counted without its host publication. | Compare complete committed sequences and reject the dropped background frame. |
 | [R-175](0335-useoptimistic-passthrough.explainer.md#r-175) | A parent bailout hid equal passthroughs and draining could retire the identity action. | Offer props directly, check both reducer inputs and observe completion. |
 | [R-176](0336-context-objectis.explainer.md#r-176) | Parent and child renders masked the context comparison. | Update the provider around a stable child and check the committed reading under Q35. |
+| [R-177](0333-usereducer-bailout.explainer.md#r-177) | Boolean observations admitted a skipped restart or extra frame. Callback calls and warnings were unobserved. | Count body entries, frames, calls and warnings by mode. |
+| [R-178](0335-useoptimistic-passthrough.explainer.md#r-178) | Prop updates masked a faulty optimistic fold comparison. | Hold props fixed and check the action and completion frames independently. |
 
 ### CONTRACT-VIOLATION
 

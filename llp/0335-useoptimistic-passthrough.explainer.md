@@ -49,13 +49,25 @@ visible. This also holds when the base stayed NaN.
 
 TLA tree/l0/hook-dispatch/OptimisticPassthrough.tla#ReplacementRebase
 
+<a id="b4"></a>
+### B4: Publish the optimistic result and its removal with fixed props
+
+Keep the mounted passthrough fixed and dispatch an action that returns
+the offered value. When the result is `Object.is`-equal to the base,
+neither applying the action nor completing it publishes a host frame.
+This includes repeated NaN and either repeated sign of zero. A change
+from `-0` to `0` publishes `0` while pending and restores `-0` in one
+frame at completion. The reverse change publishes the opposite sequence.
+
+TLA tree/l0/hook-dispatch/OptimisticPassthrough.tla#StableBaseFold
+
 ## Sources
 
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:2086@bd1b10d8245d`.
 - COMMENTED B2 and B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:2092@bd1b10d8245d`.
 - COMMENTED B1, `Source packages/shared/objectIs.js:14@bd1b10d8245d`.
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:1391@bd1b10d8245d`.
-- COMMENTED B2 and B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:1615@bd1b10d8245d`.
+- COMMENTED B2–B4, `Source packages/react-reconciler/src/ReactFiberHooks.js:1615@bd1b10d8245d`.
 - DERIVED B1–B3 from LLP 0021 B3.
 
 ## Invariants
@@ -69,34 +81,37 @@ those values differ under `Object.is`, and the value after completion.
 `Fold` applies the pending action to each base. A change in the shown
 value is independent of the number of renders or host frames.
 
-The fixture replaces the root element's props directly. It holds an
+For B1–B3 the fixture replaces the root element's props directly. It holds an
 async Action open and drains only urgent microtasks before and after the
 offer. The reducer must receive the old base first and the offered base
 on replay, even for an equal offer. The trace reads the host at both
 points and again after releasing the Action and draining all work.
 
-The primary crosses `none`, `keep`, and `replace` with the eight value
-classes. The alternate keeps NaN, signed zero, and both replacement
-edges.
+For B4 the fixture never updates the root after mount. It records host
+frames separately before and after releasing the Action. The primary
+crosses `none`, `keep`, `replace`, and `stable` with the eight value
+classes. The alternate includes repeated NaN and both changes of sign
+with fixed props alongside the six original passthrough cases.
 
 One step from the initial state reaches each cell. Stutter remains
 allowed. `CHECK_DEADLOCK` is false because the budget is one step.
 
 ## Rulings
 
-R-171 records the bounds. R-175 corrects the rebase observation. The pin and React 19.3.1 agree on every
-cell in development and production.
+R-171 records the original bounds. R-175 corrects the rebase observation.
+R-178 isolates the folded-state comparison from prop updates.
 
 ## Verification and completion
 
 Run `pnpm check --only OptimisticPassthrough --only OptimisticPassthrough.alt`.
 
-`OptimisticPassthrough.cfg`: 25 generated, 25 distinct states.
-`OptimisticPassthrough.alt.cfg`: 7 generated, 7 distinct states.
+`OptimisticPassthrough.cfg`: 33 generated, 33 distinct states.
+`OptimisticPassthrough.alt.cfg`: 10 generated, 10 distinct states.
 
 `node tree/l0/hook-dispatch/equality-conformance.mjs optimistic main development`
 and the same command for `main production`, `release development`, and
-`release production` each check 24 passthrough cells.
+`release production` each check 24 passthrough cells and eight actions
+with fixed props.
 
 Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs`
 for both hosts and the pinned fault controls.
@@ -121,3 +136,17 @@ The corrected profiles reach 25 and 7 distinct states. Eight mutants
 fail their named properties, including loss of a replacement on equality
 and restoration of an obsolete base at completion. All 24 offers agree
 on both React builds in both modes and on both hosts.
+
+## R-178
+
+MODEL-ERROR. Replacing the folded-state comparison with `===` on the pin
+passed all 24 prop updates. New props could cause publication independently
+of the fold, and reverting from `9` distinguished neither comparator.
+With fixed props the fault publishes twice for repeated NaN and suppresses
+the sign changes. A second control retains NaN equality and collapses
+only signed zero. B4 rejects both controls.
+
+The primary reaches 33 distinct states and the alternate reaches 10.
+All 11 mutants fail their named properties, including loss of the
+completion frame alone. All 32 cases agree on the pin and React 19.3.1
+in development and production on mutation and persistence hosts.

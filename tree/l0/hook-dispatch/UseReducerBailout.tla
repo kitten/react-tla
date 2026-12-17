@@ -10,7 +10,7 @@ NonRender == {"passive", "layout", "event"}
 Classes == {"eqNum", "neqNum", "nanNan", "nanNum", "zeroZero", "negNeg",
   "negPos", "posNeg", "upEq", "upNeq"}
 MountNames == {"plain", "init", "initUpdate", "storeFn", "callInit",
-  "secondArg", "stable", "nested", "strictDev", "strictProd"}
+  "secondDev", "secondProd", "stable", "nested", "strictDev", "strictProd"}
 
 Equal(class) == class \in {"eqNum", "nanNan", "zeroZero", "negNeg", "upEq"}
 Restores(class) == class \in {"eqNum", "nanNan", "zeroZero", "negNeg"}
@@ -45,11 +45,11 @@ StoredImpl(class, pending) ==
 
 EagerImpl(site, class, pending) == FALSE
 
-EnteredImpl(site, class, pending) == TRUE
+RendersImpl(site) == IF site = "render" THEN 2 ELSE 1
 
-PublishedImpl(site, class, pending) ==
-  IF site = "render" THEN TRUE
-  ELSE ~ObjectIs(StoredImpl(class, pending), Base(class))
+FramesImpl(site, class, pending) ==
+  IF site = "render" THEN 1
+  ELSE IF ObjectIs(StoredImpl(class, pending), Base(class)) THEN 0 ELSE 1
 
 Direct(class) ==
   CASE class = "neqNum" -> "two"
@@ -82,7 +82,7 @@ OraclePublished(site, class, pending) ==
 InitialArg(name) ==
   CASE name = "storeFn" -> "fn"
     [] name = "callInit" -> "null"
-    [] name \in {"secondArg", "nested"} -> "zero"
+    [] name \in {"secondDev", "secondProd", "nested"} -> "zero"
     [] OTHER -> "four"
 
 InitCalls(name, arg) ==
@@ -95,7 +95,7 @@ MountStored(name, arg) ==
   CASE name = "init" -> IF arg = "four" THEN "eight" ELSE "wrong"
     [] name = "initUpdate" -> "ten"
     [] name = "callInit" -> "fortytwo"
-    [] name = "secondArg" -> "seven"
+    [] name \in {"secondDev", "secondProd"} -> "seven"
     [] name = "stable" -> "same"
     [] OTHER -> arg
 
@@ -117,8 +117,10 @@ Edge == {
   [kind |-> "mount", site |-> "mount", class |-> "init", pending |-> "none"]}
 Cases == IF Focus = "all" THEN Full ELSE Edge
 
-VARIABLES remaining, kind, site, class, pending, eager, entered, published, stored, calls, failed
-vars == <<remaining, kind, site, class, pending, eager, entered, published, stored, calls, failed>>
+VARIABLES remaining, kind, site, class, pending, eager, renders, frames,
+  stored, calls, callbackCalls, warnings, failed
+vars == <<remaining, kind, site, class, pending, eager, renders, frames,
+  stored, calls, callbackCalls, warnings, failed>>
 
 Init ==
   /\ remaining = Budget
@@ -127,10 +129,12 @@ Init ==
   /\ class = "none"
   /\ pending = "none"
   /\ eager = FALSE
-  /\ entered = FALSE
-  /\ published = FALSE
+  /\ renders = 0
+  /\ frames = 0
   /\ stored = "none"
   /\ calls = <<>>
+  /\ callbackCalls = 0
+  /\ warnings = 0
   /\ failed = FALSE
 
 Probe ==
@@ -139,16 +143,18 @@ Probe ==
     /\ site' = cell.site
     /\ class' = cell.class
     /\ pending' = cell.pending
+    /\ callbackCalls' = 0
+    /\ warnings' = IF cell.class = "secondDev" THEN 1 ELSE 0
     /\ IF cell.kind = "dispatch"
        THEN /\ eager' = EagerImpl(cell.site, cell.class, cell.pending)
-            /\ entered' = EnteredImpl(cell.site, cell.class, cell.pending)
-            /\ published' = PublishedImpl(cell.site, cell.class, cell.pending)
+            /\ renders' = RendersImpl(cell.site)
+            /\ frames' = FramesImpl(cell.site, cell.class, cell.pending)
             /\ stored' = StoredImpl(cell.class, cell.pending)
             /\ calls' = <<>>
             /\ failed' = FALSE
        ELSE /\ eager' = FALSE
-            /\ entered' = FALSE
-            /\ published' = FALSE
+            /\ renders' = 0
+            /\ frames' = 0
             /\ stored' = MountStored(cell.class, InitialArg(cell.class))
             /\ calls' = InitCalls(cell.class, InitialArg(cell.class))
             /\ failed' = (cell.class = "nested")
@@ -159,26 +165,28 @@ Spec == Init /\ [][Next]_vars
 \* @ref LLP 0333#b1
 ClearLaneRender ==
   kind # "dispatch" \/ site \notin NonRender \/ pending # "none" \/
-    (~eager /\ entered /\
-     published = OraclePublished(site, class, pending) /\
+    (~eager /\ renders = 1 /\
+     frames = (IF OraclePublished(site, class, pending) THEN 1 ELSE 0) /\
      stored = OracleStored(class, pending))
 
 \* @ref LLP 0333#b2
 PendingWork ==
   kind # "dispatch" \/ site \notin NonRender \/ pending = "none" \/
-    (~eager /\ entered /\
-     published = OraclePublished(site, class, pending) /\
+    (~eager /\ renders = 1 /\
+     frames = (IF OraclePublished(site, class, pending) THEN 1 ELSE 0) /\
      stored = OracleStored(class, pending))
 
 \* @ref LLP 0333#b3
 RenderPhase ==
   kind # "dispatch" \/ site # "render" \/
-    (~eager /\ entered /\ published /\ stored = OracleStored(class, pending))
+    (~eager /\ renders = 2 /\ frames = 1 /\ stored = OracleStored(class, pending))
 
 \* @ref LLP 0333#b4
 MountEdges ==
   kind # "mount" \/
-    (calls = (CASE class \in {"init", "initUpdate"} -> <<"four">>
+    (callbackCalls = 0 /\
+     warnings = (IF class = "secondDev" THEN 1 ELSE 0) /\
+     calls = (CASE class \in {"init", "initUpdate"} -> <<"four">>
        [] class = "callInit" -> <<"null">>
        [] class = "strictDev" -> <<"body", "four", "four", "body">>
        [] class = "strictProd" -> <<"body", "four">>
@@ -188,7 +196,7 @@ MountEdges ==
        [] class = "initUpdate" -> "ten"
        [] class = "storeFn" -> "fn"
        [] class = "callInit" -> "fortytwo"
-       [] class = "secondArg" -> "seven"
+       [] class \in {"secondDev", "secondProd"} -> "seven"
        [] class = "stable" -> "same"
        [] class = "nested" -> "zero") /\
      failed = (class = "nested"))
