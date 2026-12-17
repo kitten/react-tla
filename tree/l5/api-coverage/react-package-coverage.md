@@ -8,6 +8,11 @@ part earns checked credit. Package metadata and wildcard source paths carry
 the disposition of the implementation they expose. The source paths below
 refer to `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
+The follow-up checks in [LLP 0328](../../../llp/0328-devtools-hook.explainer.md)
+and [LLP 0400](../../../llp/0400-debug-values.explainer.md) use React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. Their bounded observations
+supplement the original package inventory.
+
 | Package | Pinned entry or implementation evidence | Checked scope and residual disposition |
 | --- | --- | --- |
 | `babel-plugin-react-compiler-rust` | `compiler/packages/babel-plugin-react-compiler-rust/src/index.ts` | Rust compiler plugin and its bindings uncovered, R-148. |

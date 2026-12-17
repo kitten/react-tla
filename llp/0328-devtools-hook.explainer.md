@@ -402,7 +402,7 @@ Package-specific histories in B7–B18 keep their own limits.
 - OBSERVED B7, `Source packages/react-devtools-core/src/backend.js:346@bd1b10d8245d`.
 - OBSERVED B7, `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientBrowser.js:295@bd1b10d8245d`.
 
-- OBSERVED B8, `Source packages/react-devtools-shared/src/backend/index.js:72@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-devtools-shared/src/backend/index.js:76@bd1b10d8245d`.
 - OBSERVED B8, `Source packages/react-devtools-shared/src/backend/agent.js:987@bd1b10d8245d`.
 - OBSERVED B9, `Source packages/react-devtools-shared/src/backend/agent.js:577@bd1b10d8245d`.
 - OBSERVED B9, `Source packages/react-devtools-shared/src/backend/agent.js:798@bd1b10d8245d`.
@@ -433,13 +433,13 @@ Package-specific histories in B7–B18 keep their own limits.
 - OBSERVED B15, `Source packages/react-devtools-fusebox/src/frontend.js:32@bd1b10d8245d`.
 - OBSERVED B15, `Source packages/react-devtools-fusebox/src/frontend.js:60@bd1b10d8245d`.
 
-- OBSERVED B16, `Source packages/react-devtools-shell/src/app/devtools.js:23@bd1b10d8245d`.
-- OBSERVED B16, `Source packages/react-devtools-shell/src/app/devtools.js:40@bd1b10d8245d`.
+- OBSERVED B16, `Source packages/react-devtools-shell/src/app/devtools.js:24@bd1b10d8245d`.
+- OBSERVED B16, `Source packages/react-devtools-shell/src/app/devtools.js:41@bd1b10d8245d`.
 - OBSERVED B16, `Source packages/react-devtools-shared/src/devtools/index.js:17@bd1b10d8245d`.
 
 - OBSERVED B17, `Source packages/react-devtools/bin.js:36@bd1b10d8245d`.
 - OBSERVED B17, `Source packages/react-devtools/app.js:21@bd1b10d8245d`.
-- OBSERVED B17, `Source packages/react-devtools/preload.js:20@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools/preload.js:21@bd1b10d8245d`.
 - OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:328@bd1b10d8245d`.
 - OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:366@bd1b10d8245d`.
 - OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:412@bd1b10d8245d`.
@@ -448,7 +448,7 @@ Package-specific histories in B7–B18 keep their own limits.
 - OBSERVED B18, `Source packages/react-devtools-core/src/standalone.js:231@bd1b10d8245d`.
 - OBSERVED B18, `Source packages/react-devtools-core/src/standalone.js:295@bd1b10d8245d`.
 - OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:88@bd1b10d8245d`.
-- OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:282@bd1b10d8245d`.
+- OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:281@bd1b10d8245d`.
 
 - OBSERVED B19, `Source packages/react-devtools-shared/src/hook.js:210@bd1b10d8245d`.
 - OBSERVED B19, `Source packages/react-devtools-shared/src/hook.js:285@bd1b10d8245d`.

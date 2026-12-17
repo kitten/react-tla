@@ -2,7 +2,7 @@ import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
-import { flightCases } from '../flight/command.mjs';
+import { flightCases, traceCommands } from '../flight/command.mjs';
 import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
 
@@ -110,6 +110,9 @@ function evidenceLocations(file, text, mentions) {
 function documentIndex(rulings) {
   const reviews = reviewMentions();
   const docs = loadLLPs(root, rulings);
+  const addonSuites = new Map([...docs.get('0004').text.matchAll(
+    /^\| (\w+) \| `(pnpm check devtools[\w-]*)`/gm,
+  )].map(([, name, command]) => [name, command]));
   const entries = lines(index);
   const start = entries.indexOf('## LLP index');
   const end = entries.indexOf('## Proof evidence', start + 1);
@@ -127,11 +130,18 @@ function documentIndex(rulings) {
       ? [line.slice(3) + ' ' + (i + 1)] : []);
     const guide = `${index}:${entry} · LLP lines: ${sections.join(', ')}`;
     const context = evidenceLocations(file, text, reviews.get(number));
-    const suites = [...new Set(body.match(/pnpm check (?:libraries|devtools)\b/g) ?? [])];
+    const libraries = body.includes('pnpm check libraries');
     for (const [anchor, { line, targets }] of doc.rules) {
       const key = number + '#' + anchor;
       const location = file + ':' + line;
-      rules.set(key, { props: [...targets], details: [`LLP ${key}  ${location}`, guide, ...suites.map(s => 'Suite  ' + s), ...context] });
+      const suites = new Set(libraries ? ['Suite  pnpm check libraries'] : []);
+      for (const target of targets) {
+        if (!target.startsWith('tree/addons/devtools/')) continue;
+        const name = basename(target.split('#')[0], '.tla');
+        const command = addonSuites.get(name) ?? (name.startsWith('Trace') ? null : 'pnpm check devtools');
+        if (command) suites.add('Suite  ' + command);
+      }
+      rules.set(key, { props: [...targets], details: [`LLP ${key}  ${location}`, guide, ...suites, ...context] });
     }
     function cite(id, kind, location) {
       if (!citations.has(id)) citations.set(id, new Map());
@@ -929,6 +939,14 @@ export async function proofLookup(options = {}) {
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
   const evidence = recordedRuns();
+  const flightTraces = new Map();
+  for (const entry of flightCases.values()) {
+    for (const name of entry.traceTemplates ?? []) {
+      const path = tlaByName.get(name);
+      if (!path || flightTraces.has(path)) throw new Error('Missing or ambiguous Flight trace: ' + name);
+      flightTraces.set(path, entry);
+    }
+  }
   const rows = new Map(), reverse = new Map(), related = new Map(), byRuling = new Map();
   for (const [i, line] of lines(table).entries()) {
     if (!i) continue;
@@ -969,6 +987,11 @@ export async function proofLookup(options = {}) {
         const label = paired && target && target !== property ? `Configuration association only for ${property} · ` : '';
         result.push('    ' + label + run);
         for (const owner of owners) append(related, owner.split('#')[0], `  ${cfg}  ${run}`);
+      }
+      if (trace && flightTraces.has(module)) {
+        for (const args of traceCommands(flightTraces.get(module))) {
+          result.push('    Launcher  pnpm flight ' + args.join(' '));
+        }
       }
       for (const loc of recipes.get(cfg) ?? []) result.push('    Recipe  ' + loc);
       for (const command of launchers.get(cfg) ?? []) result.push('    Launcher  ' + command);

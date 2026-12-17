@@ -591,6 +591,25 @@ test('suite help names the option groups and quick forwards overrides after its 
   ]);
 });
 
+test('focused replay suites run each selection once and stop on the first failed child', () => {
+  const calls = name => intercepted('check-suite.mjs', [name], { status: 0 }).calls.map(c => c.argv);
+  const flight = calls('flight-traces');
+  expect(new Set(flight.map(args => args.join(' '))).size).toBe(flight.length);
+  expect(flight.filter(([, id]) => id === 'action-result')).toHaveLength(4);
+  expect(flight.filter(([, id]) => id === 'mixed-callbacks')).toHaveLength(2);
+  expect(flight).toContainEqual(['scripts/flight/run.mjs', 'wire']);
+  expect(flight).toContainEqual(['scripts/flight/run.mjs', 'binary-current', '--mode', 'production']);
+  const addon = calls('devtools-all');
+  expect(new Set(addon.map(args => args.join(' '))).size).toBe(addon.length);
+  expect(addon).toContainEqual(['tree/addons/devtools/socket.mjs']);
+  expect(addon).toContainEqual(['tree/addons/devtools/debug-labels.mjs', 'production']);
+  for (const name of ['devtools-all', 'flight-traces']) {
+    const failed = intercepted('check-suite.mjs', [name], { status: 7 });
+    expect(failed.status).toBe(7);
+    expect(failed.calls).toHaveLength(1);
+  }
+});
+
 test('Flight flag values use the same positional grammar as the usage message', () => {
   const args = ['record-return', '--', 'report', 'text', '--jobs'];
   const [call] = intercepted('flight/run.mjs', [...args, '5'], { status: 0 }).calls;

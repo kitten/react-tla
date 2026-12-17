@@ -32,11 +32,11 @@ the commit in [react.sha](../react.sha) under `.react/source`, applies the
 and builds the targeted Node bundles for React, the reconciler and
 constants, and the scheduler and its mock. It also builds the pinned test
 renderer, DOM client, and Fizz with probes. A full React build clears
-the Flight and Fabric stamps because Rollup removes their old output.
+the Flight, DevTools and Fabric stamps because Rollup removes their old output.
 Corepack runs React's own Yarn 1 only inside that checkout.
 
 Use `pnpm build <target>` to rebuild `test-renderer`, `dom`, `fizz`,
-`flight`, or `fabric` against an existing pinned React build.
+`flight`, `devtools`, or `fabric` against an existing pinned React build.
 `pnpm flight build` selects the same Flight target.
 
 React's Closure plugin treats any Java stderr as a failure. On macOS the
@@ -96,6 +96,32 @@ own source, mode, and host selection. Unexpected failures, including
 failed required handshakes, mounts, and observations, return a nonzero
 exit status. Report regeneration also checks for unused allowances
 across the complete report set.
+
+## Replay DevTools and Flight traces
+
+After the [workspace checks](#verify), use these focused suites to
+reproduce the [trace profiles](0004-conformance-and-verification.explainer.md#trace-profiles).
+The gate checks API coverage and strict report drift. Run the focused
+suites separately to exercise the runtime fixtures and their controls.
+
+```sh
+pnpm build devtools
+pnpm check devtools-all
+pnpm check flight-traces
+```
+
+Build React first, then Flight and DevTools. Repeat both partial builds
+after rebuilding React. The DevTools build supplies the browser Flight
+renderer used by backend attachment. The socket and launcher fixtures
+use local loopback ports. The add-on sweep includes `pnpm check devtools`
+for the hook and debug labels, plus the individual integration suites.
+
+The Flight sweep runs each listed trace case in its declared modes,
+including the pin and release action results, plus `binary-current`.
+It leaves historical archives and other Flight cases to their named
+recipes. For a single check, use `pnpm check explain '0328#b18'` to
+locate the socket suite, or `pnpm check explain 'TraceRenderService#StableReads'`
+and `pnpm flight --describe render-service` for the renderer recipe.
 
 ## Check a local change
 

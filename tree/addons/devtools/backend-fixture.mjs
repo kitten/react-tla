@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +26,10 @@ export function verifyDevToolsSource(...packages) {
 
 export async function backendFixture() {
   verifyDevToolsSource();
-  assert.equal(readFileSync(resolve(root, '.react/devtools.sha'), 'utf8').trim(),
-    readFileSync(resolve(root, 'react.sha'), 'utf8').trim());
+  const stamp = resolve(root, '.react/devtools.sha');
+  if (!existsSync(stamp) || readFileSync(stamp, 'utf8').trim() !== readFileSync(resolve(root, 'react.sha'), 'utf8').trim()) {
+    throw new Error('Run pnpm build devtools after pnpm build react. A full React build clears the DevTools stamp.');
+  }
   const context = resolve(source, 'packages/react-devtools-core');
   const load = createRequire(resolve(context, 'package.json'));
   const webpack = load('webpack');

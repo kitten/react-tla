@@ -111,6 +111,23 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(lookup('FlightEntryTransportLive#NoPressureHandoffWithUnreadPrefix').join('\n'))
     .toMatch(/Unbound[\s\S]+Manual.*handoff.cfg[\s\S]+expected-violation NoPressureHandoffWithUnreadPrefix exit 12/);
   expect(lookup('DevToolsHookTrace#Replay').join('\n')).toContain('Trace template');
+  const suites = key => lookup(key).filter(line => line.startsWith('Suite  '));
+  expect(suites('0400#b1')).toEqual([]);
+  expect(suites('0400#b2')).toEqual(['Suite  pnpm check devtools']);
+  expect(suites('0328#b18')).toEqual(['Suite  pnpm check devtools-socket']);
+  expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  pnpm check devtools-backend']);
+  expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  pnpm flight render-service --mode production');
+  expect(lookup('0300#b6')).toContain('    Launcher  pnpm flight action-result --mode development -- release .');
+  for (const row of read('conformance/bound-table.tsv').split('\n')) {
+    const [id, , configs] = row.split('\t');
+    if (!configs?.includes('.trace.cfg')) continue;
+    if (id.startsWith('tree/l4/flight-')) {
+      expect(lookup(id), id).toContainEqual(expect.stringMatching(/^    Launcher  pnpm flight /));
+    }
+    if (id.startsWith('tree/addons/devtools/')) {
+      expect(suites(id), id).toHaveLength(1);
+    }
+  }
   expect(lookup('action-result').join('\n')).toContain('Historical script  llp/0300-');
   expect(lookup('warning-replay')).toContain('Unbound: no direct LLP recipe');
   for (const key of ['0329#b0', 'SelectorStore#Fresh', 'action-result-extra']) expect(lookup(key)).toBeUndefined();

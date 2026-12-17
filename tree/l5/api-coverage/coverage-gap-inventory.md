@@ -1,6 +1,12 @@
 # Coverage gap inventory
 
-Checkout matches main at `314c450eb92f2d9e36a3ac3e8e284759786b553c`. This file lists marked residuals and the unmarked value-class gaps of the same shape as the useState `Object.is` bailout. It does not close any gap.
+The original inventory used main at `314c450eb92f2d9e36a3ac3e8e284759786b553c`. This file lists marked residuals and the unmarked value-class gaps of the same shape as the useState `Object.is` bailout. It does not close any gap.
+
+The DevTools and Flight follow-up entries cite bounded checks at React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The original `ruled-out`
+disposition includes scope exclusions, optional integrations and claims
+beyond the checked bound. A successful replay covers only the named
+profile. The stated wider claims remain open.
 
 ## Cross-reference
 

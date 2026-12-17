@@ -226,6 +226,10 @@ and the React correspondence have their own finite dispositions.
 
 ### Trace profiles
 
+Use the [focused replay suites](0001-project-setup.guide.md#replay-devtools-and-flight-traces)
+for the DevTools and Flight trace launchers below. Each launcher
+loads its own fixtures. A trace template alone supplies no observations.
+
 The 25 baseline trace templates and later trace entries use these runner and fixture sources. The
 bound is the exact finite words the named runner builds from the
 listed fixtures or recorded runtime observations, including the

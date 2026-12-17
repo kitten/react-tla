@@ -2,6 +2,9 @@
   "cases": [
     {
       "id": "action-result",
+      "traceTemplates": [
+        "TraceActionResult"
+      ],
       "script": "flight/replies/action-result.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
       "modes": [
@@ -110,6 +113,9 @@
     },
     {
       "id": "binary-mixed",
+      "traceTemplates": [
+        "TraceMixedWindows"
+      ],
       "script": "flight/values/binary-mixed.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -298,6 +304,9 @@
     },
     {
       "id": "capture-overlap",
+      "traceTemplates": [
+        "TraceCaptureOverlap"
+      ],
       "script": "flight/capture/capture-overlap.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -367,6 +376,9 @@
     },
     {
       "id": "client",
+      "traceTemplates": [
+        "TraceFlightClient"
+      ],
       "script": "flight/sessions/client.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
       "modes": [
@@ -469,6 +481,9 @@
     },
     {
       "id": "date-keys",
+      "traceTemplates": [
+        "TraceDateKeys"
+      ],
       "script": "flight/values/date-keys.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -575,6 +590,9 @@
     },
     {
       "id": "development-source",
+      "traceTemplates": [
+        "TraceDevelopmentSource"
+      ],
       "script": "flight/split-stream/development-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -738,6 +756,10 @@
     },
     {
       "id": "flush-source",
+      "traceTemplates": [
+        "TraceFlushCut",
+        "TraceProducerWord"
+      ],
       "script": "flight/transport/flush-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -771,6 +793,9 @@
     },
     {
       "id": "hint-owners",
+      "traceTemplates": [
+        "TraceHintOwners"
+      ],
       "script": "flight/iterators/hint-owners.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -789,6 +814,9 @@
     },
     {
       "id": "host-targets",
+      "traceTemplates": [
+        "TraceHostTargets"
+      ],
       "script": "flight/host/host-targets.mjs",
       "build": "Pinned webpack Flight Node bundles and pinned React DOM client",
       "modes": [
@@ -987,6 +1015,9 @@
     },
     {
       "id": "joint-drains",
+      "traceTemplates": [
+        "TraceJointDrains"
+      ],
       "script": "flight/iterators/joint-drains.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1054,6 +1085,9 @@
     },
     {
       "id": "length-frame-source",
+      "traceTemplates": [
+        "TraceLengthFrame"
+      ],
       "script": "flight/values/length-frame-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1153,6 +1187,9 @@
     },
     {
       "id": "mixed-blobs",
+      "traceTemplates": [
+        "TraceMixedBlobs"
+      ],
       "script": "flight/iterators/mixed-blobs.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1171,6 +1208,9 @@
     },
     {
       "id": "mixed-callbacks",
+      "traceTemplates": [
+        "TraceMixedCallbacks"
+      ],
       "script": "flight/iterators/mixed-callbacks.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1462,6 +1502,9 @@
     },
     {
       "id": "native-cuts",
+      "traceTemplates": [
+        "TraceNativeCuts"
+      ],
       "script": "flight/values/native-cuts.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1685,6 +1728,9 @@
     },
     {
       "id": "ordinary-source",
+      "traceTemplates": [
+        "TraceOrdinarySource"
+      ],
       "script": "flight/values/ordinary-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1736,6 +1782,9 @@
     },
     {
       "id": "outline-orders",
+      "traceTemplates": [
+        "TraceOutlineOrders"
+      ],
       "script": "flight/values/outline-orders.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -1870,6 +1919,9 @@
     },
     {
       "id": "publication-source",
+      "traceTemplates": [
+        "TracePublicationSource"
+      ],
       "script": "flight/iterators/publication-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2041,6 +2093,9 @@
     },
     {
       "id": "rejection-cuts",
+      "traceTemplates": [
+        "TraceRejectionCuts"
+      ],
       "script": "flight/iterators/rejection-cuts.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2059,6 +2114,9 @@
     },
     {
       "id": "render-service",
+      "traceTemplates": [
+        "TraceRenderService"
+      ],
       "script": "flight/host/render-service.mjs",
       "build": "Pinned webpack Flight Node bundles and pinned React DOM client",
       "modes": [
@@ -2234,6 +2292,9 @@
     },
     {
       "id": "scalar-source",
+      "traceTemplates": [
+        "TraceScalarSource"
+      ],
       "script": "flight/transport/scalar-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2252,6 +2313,9 @@
     },
     {
       "id": "server",
+      "traceTemplates": [
+        "TraceFlightServer"
+      ],
       "script": "flight/sessions/server.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
       "modes": [
@@ -2284,6 +2348,9 @@
     },
     {
       "id": "shared-promises",
+      "traceTemplates": [
+        "TraceSharedPromise"
+      ],
       "script": "flight/iterators/shared-promises.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2421,6 +2488,9 @@
     },
     {
       "id": "split-source",
+      "traceTemplates": [
+        "TraceSplitSource"
+      ],
       "script": "flight/split-stream/split-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2428,7 +2498,7 @@
       ],
       "host": "Node streams",
       "checks": {
-        "positive": "Check debt, independent pressure, late value and halt across real Node endpoints",
+        "positive": "Compare 120 split reader histories and separately resolve a pending native Promise on live main EOF",
         "negative": "Reject changed producer, reader and terminal observations in the named controls"
       },
       "mode": "external",
@@ -2467,6 +2537,9 @@
     },
     {
       "id": "surplus-source",
+      "traceTemplates": [
+        "TraceSurplusSource"
+      ],
       "script": "flight/iterators/surplus-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2485,6 +2558,9 @@
     },
     {
       "id": "sync-drains",
+      "traceTemplates": [
+        "TraceSyncDrains"
+      ],
       "script": "flight/iterators/sync-drains.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2570,6 +2646,9 @@
     },
     {
       "id": "value-arrival",
+      "traceTemplates": [
+        "TraceValueArrival"
+      ],
       "script": "flight/values/value-arrival.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2588,6 +2667,9 @@
     },
     {
       "id": "waiting-head",
+      "traceTemplates": [
+        "TraceWaitingHead"
+      ],
       "script": "flight/iterators/waiting-head.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [
@@ -2621,6 +2703,9 @@
     },
     {
       "id": "wire",
+      "traceTemplates": [
+        "TraceFlightWire"
+      ],
       "script": "flight/values/wire.mjs",
       "build": "Pinned Flight and lockfile release",
       "modes": [
