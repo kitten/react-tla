@@ -54,7 +54,7 @@ export function coverageIndex(lines, workspace, ruleCommands) {
     )) {
       const key = number + '#' + anchor;
       keys.add(key);
-      for (const command of ruleCommands(key, file)) commands.add(command);
+      for (const command of ruleCommands(key, file, disposition === 'closed')) commands.add(command);
     }
     const checks = [...commands].map((command) => 'Replay  ' + command);
     if (checks.length && !workspace)

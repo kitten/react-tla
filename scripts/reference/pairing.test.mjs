@@ -152,18 +152,25 @@ test('inventory totals and linked closures agree with their proofs and replays',
     expect(Object.hasOwn(counts, disposition), gap).toBe(true);
     counts[disposition]++;
     if (disposition !== 'closed') continue;
-    const rule = /^\[LLP (\d+) B(\d+)\]/.exec(basis);
-    if (!rule) continue; // The original nine closures use plain-text citations.
+    const rule = /\[LLP (\d+) B(\d+)\]/.exec(basis);
+    expect(rule, gap).toBeTruthy();
     const lines = lookup(gap);
     expect(lines, gap).toContain(`Proof  pnpm check explain '${rule[1]}#b${rule[2]}'`);
     expect(lines.some(line => line.startsWith('Replay  pnpm check --only ')), gap).toBe(true);
+    const runtime = lines.filter(line => line.startsWith('Replay  pnpm exec vitest run '));
+    expect(runtime.length, gap).toBeGreaterThan(0);
+    for (const command of runtime) {
+      const file = command.split(' ')[6];
+      expect(file, gap).toMatch(/^(tree|scripts)\/.+\.test\.mjs$/);
+      expect(read(file), gap).not.toMatch(/\b(?:test|describe)\.(?:skip|skipIf|runIf)\b/);
+    }
     indexed.add(gap);
   }
   expect(inventory).toContain(`Total entries: ${rows.length}.`);
   for (const [name, count] of Object.entries(counts)) {
     expect(inventory.split('\n')).toContain(`- ${name}: ${count}`);
   }
-  const summary = inventory.split('### Additional checked profiles')[1].split('### Scope decisions')[0];
+  const summary = inventory.split('## IDs by disposition')[1].split('### Scope decisions')[0];
   expect(summary.match(/\bG\d+\b/g).sort()).toEqual([...indexed].sort());
 });
 
@@ -192,6 +199,10 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
   expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
   expect(replays('G5')).toEqual([]);
+  expect(replays('G43')).toContain('Replay  pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs');
+  expect(replays('G76')).toContain('Replay  pnpm exec vitest run tree/l3/hydration-entry/entry.test.mjs');
+  expect(replays('G168')).toContain('Replay  pnpm exec vitest run scripts/flight/residuals/check.test.mjs');
+  expect(replays('G170').filter(line => line.includes('vitest run'))).toHaveLength(4);
 });
 
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {

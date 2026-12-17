@@ -1044,10 +1044,18 @@ export async function proofLookup(options = {}) {
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
 
-  const { index: coverage, apiGaps } = coverageIndex(lines, options.workspace, (key, file) => {
+  const { index: coverage, apiGaps } = coverageIndex(lines, options.workspace, (key, file, closed) => {
     const rule = rules.get(key);
-    if (!rule || local(docs.get(key.slice(0, 4)).file) !== file) throw new Error('Unknown coverage rule: ' + key);
-    return [...rule.suites, ...rule.props.flatMap(id => rows.get(id)?.commands ?? [])];
+    const doc = docs.get(key.slice(0, 4));
+    if (!rule || local(doc.file) !== file) throw new Error('Unknown coverage rule: ' + key);
+    const commands = [...rule.suites, ...rule.props.flatMap(id => rows.get(id)?.commands ?? [])];
+    if (closed) {
+      const verification = doc.text.split(/^## Verification and completion$/m)[1]?.split(/^## /m, 1)[0] ?? '';
+      for (const [, command] of verification.matchAll(/`(pnpm exec vitest run [\w./-]+\.test\.mjs(?: -t [\w '.-]+)?)`/g)) {
+        commands.push(command);
+      }
+    }
+    return commands;
   });
 
   const apiEntries = apiIndex(rulings, rules, rows, catalogue, categories, apiGaps);
