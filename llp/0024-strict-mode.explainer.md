@@ -122,6 +122,7 @@ TLA public/contracts/StrictModeContract.tla#PublicWindow
 
 TLA public/contracts/StrictModeContract.tla#PublicFollow
 
+<a id="b6"></a>
 ### B6: Check the replay interleavings the field leaves out
 
 Five cases run on a mutation host in development Strict Mode and in

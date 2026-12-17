@@ -74,6 +74,7 @@ single word. For example, one pinned run recorded 1797019945043 and
 independent difference for literal completed equality of File metadata,
 even when no shared alias is present.
 
+<a id="b3"></a>
 ### B3: Record the receiver fields beside the authored metadata
 
 The wire model for a File is the Blob recipe: MIME type, then the byte

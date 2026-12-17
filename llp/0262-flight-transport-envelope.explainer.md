@@ -75,6 +75,7 @@ retain both observations and classify the pair as unpaid.
 TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ProgramCertificate
 TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ComparisonCertificate
 
+<a id="b5"></a>
 ### B5: Compare two deliveries of the same failed or incomplete word
 
 Capture a webpack Node root with ordinary value `ok` and a ReadableStream

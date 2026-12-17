@@ -318,6 +318,7 @@ argument after normalization. B5 checks distinct reservation orders and
 pending writes that B7 abstracts to grants. B6 covers whole values that
 the shared-shell family does not contain.
 
+<a id="b8"></a>
 ### B8: Revive a nonfinite Date by placement
 
 `toJSON` on a nonfinite Date returns null. In a record field or a dense
