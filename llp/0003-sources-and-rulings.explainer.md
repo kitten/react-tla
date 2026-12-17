@@ -477,8 +477,14 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-318](0433-id-dispatch.explainer.md#r-318),
 [R-331](0436-compiler-lint.explainer.md#r-331),
 [R-332](0436-compiler-lint.explainer.md#r-332),
-[R-333](0437-compiler-health.explainer.md#r-333), and
-[R-334](0437-compiler-health.explainer.md#r-334).
+[R-333](0437-compiler-health.explainer.md#r-333),
+[R-334](0437-compiler-health.explainer.md#r-334),
+[R-321](0434-memo-attempts.explainer.md#r-321),
+[R-322](0434-memo-attempts.explainer.md#r-322),
+[R-323](0434-memo-attempts.explainer.md#r-323),
+[R-325](0435-act-continuations.explainer.md#r-325),
+[R-326](0435-act-continuations.explainer.md#r-326), and
+[R-327](0435-act-continuations.explainer.md#r-327).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -566,9 +572,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 11 |
-| UNDOCUMENTED | 15 |
-| INTENDED | 35 |
-| Q69 checked bound | 83 |
+| UNDOCUMENTED | 17 |
+| INTENDED | 37 |
+| Q69 checked bound | 85 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -576,7 +582,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **216** |
+| **Total** | **222** |
 
 ### REACT-BUG
 
@@ -613,6 +619,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-230](0408-dom-forms.explainer.md#r-230) | A null idle host status fails on reading then after the pending layout. | Both builds reproduce the failure. The non-null idle control settles. |
 | [R-237](0410-element-inputs.explainer.md#r-237) | An optimistic slot in a pair retains state after a second replacement. | The single child saves the new key and remounts on the next change. |
 | [R-250](0414-hydration-entry.explainer.md#r-250) | The Fragment containment helper accepts an unrelated sibling as its second argument. | All four builds reproduce the result. The reverse helper excludes the sibling. |
+| [R-322](0434-memo-attempts.explainer.md#r-322) | Invalid length changes reuse equal prefixes. | Adding a list warns in development while removing it is silent. |
+| [R-327](0435-act-continuations.explainer.md#r-327) | A rejected development act can leave work for the next successful scope. | An empty scope drains the outstanding mount and effect on both builds. |
 
 ### INTENDED
 
@@ -652,6 +660,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-292](0426-test-output.explainer.md#r-292) | Development renderer deprecation, invalid lookups, dirty yields and unequal JSX. | Both targets distinguish thrown guards from a comparison failure. |
 | [R-295](0427-test-utils.explainer.md#r-295) | Stale yield and mismatch guards and ordinary errors in the retry helper. | Both sources clear the asserted log, retry settlements and propagate the ordinary throw. |
 | [R-317](0432-private-entries.explainer.md#r-317) | The experimental list and private WWW entries differ from the ordinary release. | The release alternate checks absent names and sibling publication. |
+| [R-323](0434-memo-attempts.explainer.md#r-323) | The development gates select strict invocation, refresh and diagnostics. | Both modes agree on retained committed values in the suspension profiles. |
+| [R-326](0435-act-continuations.explainer.md#r-326) | Overlap and delayed awaits produce development diagnostics. | Exiting the older pending scope first violates the depth check twice. |
 | [R-332](0436-compiler-lint.explainer.md#r-332) | The hooks package adds hand-written rules and distinct severities. | Conditional call and dependency reports differ while compiler purity agrees. |
 
 ### Q69 checked bound
@@ -739,6 +749,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and three mutants across five traces per build and mode. |
 | [R-316](0432-private-entries.explainer.md#r-316) | LegacyHidden, Scope, SuspenseList and transition tracing. | 47 primary and five alternate states, with nine mutants. |
 | [R-318](0433-id-dispatch.explainer.md#r-318) | ID allocation through render-phase retry, remount, Flight requests and inspection. | 19 states, five mutants and fourteen runtime traces. |
+| [R-321](0434-memo-attempts.explainer.md#r-321) | Dependency shape, strict replay, suspension, refresh and comparator outcomes. | 29 states in each configuration, ten mutants and 40 traces. |
+| [R-325](0435-act-continuations.explainer.md#r-325) | Overlapping scopes, error identity, missing await and suspension continuations. | 23 primary and two alternate states with seven mutants. |
 | [R-331](0436-compiler-lint.explainer.md#r-331) | Compiler diagnostic mapping and hook lint integration. | Three states and two mutants with runtime output controls. |
 | [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and one mutant across three scans per build. |
 

@@ -76,9 +76,9 @@ comparator calls is observed.
 
 ## Rulings
 
-R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. Unequal list lengths, changing
-list presence, cache lifetime across discarded work, StrictMode,
-hot reload, and comparator effects remain open. These checks can
+R-136 records the checked [Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) bounds. [LLP 0434](0434-memo-attempts.explainer.md#b1)
+adds invalid dependencies, discarded work, StrictMode, hot refresh
+and comparator effects. These checks can
 detect an inverted reuse or render decision at the fixture boundary.
 A library must establish functional equivalence independently of
 memoization and justify any identity or render-count dependency with

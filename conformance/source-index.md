@@ -1835,3 +1835,24 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:99@bd1b10d8245d` — [reactCompiler.ts, line 99](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts#L99)
 - `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:142@bd1b10d8245d` — [reactCompiler.ts, line 142](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts#L142)
 - `Source compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts:45@bd1b10d8245d` — [CompilerError.ts, line 45](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts#L45)
+
+## Memoization across attempts and changing inputs
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:455@bd1b10d8245d` — [ReactFiberHooks.js, line 455](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L455)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:2991@bd1b10d8245d` — [ReactFiberHooks.js, line 2991](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L2991)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:3005@bd1b10d8245d` — [ReactFiberHooks.js, line 3005](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L3005)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:3024@bd1b10d8245d` — [ReactFiberHooks.js, line 3024](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L3024)
+- `Source packages/react-reconciler/src/ReactFiberReconciler.js:892@bd1b10d8245d` — [ReactFiberReconciler.js, line 892](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberReconciler.js#L892)
+- `Source packages/react-reconciler/src/ReactFiberHotReloading.js:177@bd1b10d8245d` — [ReactFiberHotReloading.js, line 177](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHotReloading.js#L177)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:523@bd1b10d8245d` — [ReactFiberHooks.js, line 523](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L523)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:530@bd1b10d8245d` — [ReactFiberBeginWork.js, line 530](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L530)
+
+## Act scope exits and suspended continuations
+
+- `Source packages/react/src/ReactAct.js:217@bd1b10d8245d` — [ReactAct.js, line 217](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L217)
+- `Source packages/react/src/ReactAct.js:55@bd1b10d8245d` — [ReactAct.js, line 55](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L55)
+- `Source packages/react/src/ReactAct.js:124@bd1b10d8245d` — [ReactAct.js, line 124](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L124)
+- `Source packages/react/src/ReactAct.js:77@bd1b10d8245d` — [ReactAct.js, line 77](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L77)
+- `Source packages/react/index.development.js:76@bd1b10d8245d` — [index.development.js, line 76](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/index.development.js#L76)
+- `Source packages/react/src/ReactAct.js:151@bd1b10d8245d` — [ReactAct.js, line 151](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L151)
+- `Source packages/react/src/ReactAct.js:282@bd1b10d8245d` — [ReactAct.js, line 282](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L282)

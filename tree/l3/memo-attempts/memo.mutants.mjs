@@ -1,0 +1,23 @@
+const file = 'MemoAttempts.tla';
+export default [
+  {file, name: 'reject-longer-prefix', property: 'DependencyChanges',
+    find: 'equalPrefix == scenario \\in {"grow","shrink"}', replace: 'equalPrefix == scenario = "shrink"'},
+  {file, name: 'warn-on-removal', property: 'DependencyChanges',
+    find: '~Development \\/ scenario = "drop"', replace: '~Development'},
+  {file, name: 'retain-second-factory-result', property: 'StrictReplay',
+    find: 'copies + 1 ELSE 1', replace: 'copies + 1 ELSE copies'},
+  {file, name: 'production-double-render', property: 'StrictReplay', config: 'MemoAttempts.alt.cfg',
+    find: 'copies == IF Development THEN 2 ELSE 1', replace: 'copies == 2'},
+  {file, name: 'reuse-failed-mount', property: 'AttemptLifetime',
+    find: 'IF step = 1 THEN 2 ELSE 1', replace: 'IF step = 1 /\\ scenario = "restore" THEN 2 ELSE 1'},
+  {file, name: 'overwrite-committed-pair', property: 'AttemptLifetime',
+    find: 'selected == IF step = 1', replace: 'selected == IF step >= 1'},
+  {file, name: 'reuse-on-refresh', property: 'HotRefresh',
+    find: 'Pair(~Development, count, count)', replace: 'Pair(TRUE, count, count)'},
+  {file, name: 'remount-on-refresh', property: 'HotRefresh',
+    find: 'ELSE "before", "before"', replace: 'ELSE "before", "after"'},
+  {file, name: 'compare-after-ref', property: 'ComparatorEffects',
+    find: 'step = 2 -> <<"a>ref","ref0">>', replace: 'step = 2 -> <<"ref0">>'},
+  {file, name: 'advance-skipped-props', property: 'ComparatorEffects',
+    find: 'step = 2 -> <<"a>ref"', replace: 'step = 2 -> <<"skip>ref"'},
+];

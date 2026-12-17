@@ -73,8 +73,8 @@ requires an additional correspondence and progress premise.
 
 [R-141](0320-act-queue.explainer.md#r-141) records 54 primary states
 (three admissions at depth at most two), 45 alternate states (two
-admissions at depth at most three) and 13 caller states. Overlap,
-rejection, diagnostics and suspended continuations remain open.
+admissions at depth at most three) and 13 caller states. [LLP 0435](0435-act-continuations.explainer.md#b1)
+adds overlap, rejection, diagnostics and suspended continuations.
 
 ## Verification and completion
 

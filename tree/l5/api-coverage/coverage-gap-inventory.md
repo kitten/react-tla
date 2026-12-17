@@ -177,8 +177,8 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G145 | tree/l5/api-coverage/renderer-api-coverage.md, react-reconciler, `startHostTransition` row | marked | Custom host action invocation, status publication and reset with a null-action control. | host | no | closed | [LLP 0408 B3](../../../llp/0408-dom-forms.explainer.md#b3) and R-228. R-230 records the null idle host failure. |
 | G146 | tree/l5/api-coverage/renderer-api-coverage.md, react-reconciler, `updateContainer` row | marked | Lane selection, null parent and callback publication through three wrappers. | host | no | closed | [LLP 0409 B7](../../../llp/0409-reconciler-priority.explainer.md#b7) and R-233. The callback is bound to the mounted public class instance. |
 | G147 | tree/l5/api-coverage/renderer-api-coverage.md, react-reconciler, `updateContainerSync` row | marked | Sync lane under continuous priority, mounted parent, callback and null removal. | host | no | closed | [LLP 0409 B8](../../../llp/0409-reconciler-priority.explainer.md#b8) and R-233. The same class instance receives the update before teardown. |
-| G148 | llp/0317-memoization.explainer.md, Rulings | marked | Unequal list lengths, changing list presence, cache lifetime across discarded work, StrictMode, hot reload, and comparator effects remain open. | hooks | no | still-open | R-136 (llp/0317-memoization.explainer.md#r-136) already checks NaN and +0 versus -0 on equal-arity lists. This residual is the other profiles. Blocked on a new model. Not the useState equality shape. |
-| G149 | llp/0320-act-queue.explainer.md, Rulings | marked | Overlap, rejection, diagnostics and suspended continuations remain open. | other | no | still-open | R-141 (llp/0320-act-queue.explainer.md#r-141) checks nested awaited scopes. The coverage row does not repeat this sentence. Blocked on a new model. |
+| G148 | llp/0317-memoization.explainer.md, Rulings | marked | Invalid dependency lengths and presence, strict reuse, discarded work, hot refresh and comparator effects. | hooks | no | closed | [LLP 0434 B1](../../../llp/0434-memo-attempts.explainer.md#b1) and R-321. B1–B5 distinguish committed identity from attempt-local work. R-322 limits the invalid shapes to diagnosis. |
+| G149 | llp/0320-act-queue.explainer.md, Rulings | marked | Overlapping act scopes, rejection, delayed awaits and suspended queue resumption. | other | no | closed | [LLP 0435 B1](../../../llp/0435-act-continuations.explainer.md#b1) and R-325. B2–B4 and R-327 record later draining after rejection. |
 | G150 | llp/0325-children-map-replacement.explainer.md, Rulings | marked | Repeated source occurrences with mixed scalars, nested replacements, iterable, lazy and thenable containers. | other | no | closed | [LLP 0419 B2](../../../llp/0419-child-paths.explainer.md#b2) and R-266. B3 records resolution, suspension and retry. |
 | G151 | llp/0315-children-traversal.explainer.md, Rulings | marked | Array induction, empty and escaped key paths, and container resolution. | other | no | closed | [LLP 0419 B1](../../../llp/0419-child-paths.explainer.md#b1) and R-266. B3 and R-267 distinguish suspension from an empty visit list. |
 | G152 | llp/0326-element-record.explainer.md, Rulings | marked | Special keys, full single-field descriptor flags and client and server JSX. | other | no | closed | [LLP 0410 B2](../../../llp/0410-element-inputs.explainer.md#b2) and R-234. B3 and R-236 record the spread sentinel failure in production. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 125
-- still-open: 17
+- closed: 127
+- still-open: 15
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G43, G44, G46, G48, G49, G50, G51, G57, G71, G77, G87, G88, G89, G90, G91, G148, G149
+G43, G44, G46, G48, G49, G50, G51, G57, G71, G77, G87, G88, G89, G90, G91
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -419,6 +419,14 @@ G45, G53
 Closed by LLP 0437 at the R-333 bound:
 
 G47
+
+Closed by LLP 0434 at the R-321 bound:
+
+G148
+
+Closed by LLP 0435 at the R-325 bound:
+
+G149
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 
