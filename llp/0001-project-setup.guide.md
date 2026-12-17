@@ -103,7 +103,8 @@ across the complete report set.
 With Rust and Cargo on PATH run `pnpm build compiler` after
 `pnpm build react`. The compiler workspace has its own Yarn 1 lock.
 The build uses Corepack there, builds the JavaScript and Rust plugins,
-the compatibility runtime and the read-only utility, and loads the
+the compatibility runtime, the read-only utility, the MCP and language
+servers, and loads the
 native binding before writing the compiler stamp. On Linux and macOS
 with Nix, `nix shell nixpkgs#cargo nixpkgs#rustc -c pnpm build compiler`
 provides the toolchain. Repeat this step after rebuilding React.

@@ -5,9 +5,10 @@ build_bundles() (
   export COREPACK_HOME="$build_state/corepack"
   export CARGO_HOME="$build_state/cargo"
   corepack yarn install --production=false --frozen-lockfile --non-interactive --cache-folder "$build_state/yarn-cache"
-  for workspace in babel-plugin-react-compiler babel-plugin-react-compiler-rust make-read-only-util react-compiler-runtime; do
+  for workspace in babel-plugin-react-compiler babel-plugin-react-compiler-rust make-read-only-util react-compiler-runtime react-mcp-server; do
     corepack yarn workspace "$workspace" run build
   done
+  node packages/react-forgive/scripts/build.mjs -t server
   cargo build --locked -p react_compiler_napi
   case $(uname -s) in
     Darwin) ext=dylib ;;
