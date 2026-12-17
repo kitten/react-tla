@@ -68,6 +68,9 @@ function stem(area, fixture) {
     case 'core-api':
       if (fixture === 'children') return 'children-traversal';
       if (fixture === 'use-state-bailout') return 'usestate-bailout';
+      if (fixture === 'use-reducer-bailout') return 'usereducer-bailout';
+      if (fixture === 'deferred-objectis') return 'usedeferredvalue-objectis';
+      if (fixture === 'optimistic-passthrough') return 'useoptimistic-passthrough';
       return fixture === 'fragment-listeners' ? 'dom-fragment-listeners' : fixture;
     default: return area;
   }
