@@ -1585,3 +1585,16 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-server/src/ReactFlightActionServer.js:107@bd1b10d8245d` — [ReactFlightActionServer.js, line 107](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightActionServer.js#L107)
 - `Source packages/react-server/src/ReactFlightActionServer.js:163@bd1b10d8245d` — [ReactFlightActionServer.js, line 163](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightActionServer.js#L163)
 - `Source packages/react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpack.js:116@bd1b10d8245d` — [ReactFlightClientConfigBundlerWebpack.js, line 116](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpack.js#L116)
+
+## Element inputs, server JSX and optimistic slots
+
+- `Source packages/react/src/jsx/ReactJSXElement.js:610@bd1b10d8245d` — [ReactJSXElement.js, line 610](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/jsx/ReactJSXElement.js#L610)
+- `Source packages/react/src/jsx/ReactJSXElement.js:704@bd1b10d8245d` — [ReactJSXElement.js, line 704](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/jsx/ReactJSXElement.js#L704)
+- `Source packages/react/src/jsx/ReactJSXServer.js:17@bd1b10d8245d` — [ReactJSXServer.js, line 17](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/jsx/ReactJSXServer.js#L17)
+- `Source packages/react/src/jsx/ReactJSXElement.js:312@bd1b10d8245d` — [ReactJSXElement.js, line 312](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/jsx/ReactJSXElement.js#L312)
+- `Source packages/react/src/jsx/ReactJSXElement.js:559@bd1b10d8245d` — [ReactJSXElement.js, line 559](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/jsx/ReactJSXElement.js#L559)
+- `Source packages/react/src/ReactClient.js:132@bd1b10d8245d` — [ReactClient.js, line 132](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactClient.js#L132)
+- `Source packages/react/src/ReactServer.experimental.js:102@bd1b10d8245d` — [ReactServer.experimental.js, line 102](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactServer.experimental.js#L102)
+- `Source packages/react-reconciler/src/ReactChildFiber.js:601@bd1b10d8245d` — [ReactChildFiber.js, line 601](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L601)
+- `Source packages/react-reconciler/src/ReactChildFiber.js:999@bd1b10d8245d` — [ReactChildFiber.js, line 999](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L999)
+- `Source packages/react-reconciler/src/ReactChildFiber.js:1737@bd1b10d8245d` — [ReactChildFiber.js, line 1737](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L1737)

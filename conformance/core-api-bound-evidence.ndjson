@@ -77,3 +77,6 @@
 {"cfg":"tree/l3/dom-entry/DOMEntry.cfg","verdict":"pass","status":0,"generated":168,"distinct":168,"ruling":"R-226"}
 {"cfg":"tree/l3/dom-entry/DOMForms.cfg","verdict":"pass","status":0,"generated":54,"distinct":54,"ruling":"R-228"}
 {"cfg":"tree/l3/dom-entry/NodePostback.cfg","verdict":"pass","status":0,"generated":32,"distinct":32,"ruling":"R-231"}
+{"cfg":"tree/l0/element-inputs/ElementInputs.cfg","verdict":"pass","status":0,"generated":364,"distinct":364,"ruling":"R-234"}
+{"cfg":"tree/l0/element-inputs/PropDescriptor.cfg","verdict":"pass","status":0,"generated":260,"distinct":260,"ruling":"R-234"}
+{"cfg":"tree/l0/element-inputs/OptimisticSlots.cfg","verdict":"pass","status":0,"generated":32,"distinct":32,"ruling":"R-234"}

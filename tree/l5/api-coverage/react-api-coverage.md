@@ -43,7 +43,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b2 | Ordinary prop, key, children and ref overrides on a single element. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
 | `createBitLedger` | SD, SP | 0112#b15 0403#b3 | Fresh bit ledgers and accumulation across repeated and shared writes. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `createContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 0404#b1 | Provider identity and Consumer brand, default and three provider values. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
-| `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b1 | Key and child precedence in ordinary element records. Default props and other input shapes remain open. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
+| `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b1 0410#b1 | Default props and positional child overrides, with descriptor and key selection in B2. | [R-234](../../../llp/0410-element-inputs.explainer.md#r-234) |
 | `createMaskLedger` | SD, SP | 0403#b4 | Unsigned mask union including wraparound and the high bit. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `createMaxLedger` | SD, SP | 0403#b5 | Maximum across repeated, negative, positive and empty batches. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `createMinLedger` | SD, SP | 0403#b6 | Minimum across repeated, negative, positive and empty batches. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
@@ -55,12 +55,12 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `experimental_useOptimistic` | D, P | 0021#b3 0404#b6 | Experimental alias passthrough and per-call development warning. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0404#b3 | Wrapper identity, forwarded argument, prop exclusion and object ref attachment. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `isValidElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b3 | Constructor brand versus a plain lookalike. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
-| `jsx` | FB | 0326#b1 | Client runtime key precedence replay. FB alias inventory is source-only. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
-| `jsxDEV` | FB | 0326#b1 | Client development entry replay. FB alias inventory is source-only. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
-| `jsxs` | FB | 0326#b1 | Client static child is observed through the runtime. FB alias inventory is source-only. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
+| `jsx` | FB | 0326#b1 0410#b2 0410#b3 | Client runtime key precedence replay. Client and server descriptor and key cases. FB alias inventory is source-only. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
+| `jsxDEV` | FB | 0326#b1 0410#b2 0410#b3 | Client development entry replay. Client and server descriptor and key cases. FB alias inventory is source-only. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
+| `jsxs` | FB | 0326#b1 0410#b2 0410#b3 | Client static child is observed through the runtime. Client and server descriptor and key cases. FB alias inventory is source-only. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
 | `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 0404#b7 | One lazy load across pending attempts and cached success or rejection. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b2 | Shallow/custom comparator, ref and selected state work in ordinary render pairs. | [R-136](../../../llp/0317-memoization.explainer.md#r-136) |
-| `optimisticKey` | C, D, P, SD, SP | — | The experimental key sentinel and its reconciliation semantics remain uncovered. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `optimisticKey` | C, D, P, SD, SP | 0410#b3 | Sentinel construction, exact sibling precedence and state across two key replacements. | [R-234](../../../llp/0410-element-inputs.explainer.md#r-234) |
 | `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 0044#b7 0405#b5 | Client transitions and the experimental server transition entry. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) |
 | `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. Coordinated reveal is checked in the pair fixture. | — |
 | `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |

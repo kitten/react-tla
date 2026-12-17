@@ -43,7 +43,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G11 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `captureOwnerStack` row | marked | Development owner capture during forwarded render and outside render. | devtools | yes | closed | [LLP 0404 B5](../../../llp/0404-client-wrappers.explainer.md#b5) and R-213. Production omits the export in both clients. |
 | G12 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createBitLedger` row | marked | Fresh bit ledgers and accumulation across repeated and shared writes. | other | no | closed | [LLP 0403 B3](../../../llp/0403-ledger-aggregation.explainer.md#b3) and R-209. A capture with no included write stays false. |
 | G13 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createContext` row | marked | Provider identity and Consumer brand, default and three provider values. | hooks | no | closed | [LLP 0404 B1](../../../llp/0404-client-wrappers.explainer.md#b1) and R-213. The Consumer callback and hook see the same publications. |
-| G14 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createElement` row | marked | Key and child precedence in ordinary element records. Default props and other input shapes remain open. | other | no | still-open | R-147 (llp/0326-element-record.explainer.md#r-147) checks ordinary records. Default props and other input shapes remain open. Blocked on a new model. See also the LLP 0326 residual entry for special keys, descriptors, and server JSX. |
+| G14 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createElement` row | marked | Default props and positional child overrides, with descriptor and key selection in B2. | other | no | closed | [LLP 0410 B1](../../../llp/0410-element-inputs.explainer.md#b1) and R-234. Undefined fields receive defaults and explicit null survives. |
 | G15 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createMaskLedger` row | marked | Unsigned mask union including wraparound and the high bit. | other | yes | closed | [LLP 0403 B4](../../../llp/0403-ledger-aggregation.explainer.md#b4) and R-209. The trace checks the entire mask. |
 | G16 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createMaxLedger` row | marked | Maximum across repeated, negative, positive and empty batches. | other | yes | closed | [LLP 0403 B5](../../../llp/0403-ledger-aggregation.explainer.md#b5) and R-209. An empty capture gives undefined. |
 | G17 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `createMinLedger` row | marked | Minimum across repeated, negative, positive and empty batches. | other | yes | closed | [LLP 0403 B6](../../../llp/0403-ledger-aggregation.explainer.md#b6) and R-209. An empty capture gives undefined. |
@@ -54,7 +54,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G22 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `experimental_useOptimistic` row | marked | Experimental alias passthrough and per-call development warning. | hooks | no | closed | [LLP 0404 B6](../../../llp/0404-client-wrappers.explainer.md#b6) and R-213. R-214 records the missing release alias and ordinary export control. |
 | G23 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `forwardRef` row | marked | Wrapper identity, forwarded argument, prop exclusion and object ref attachment. | hooks | no | closed | [LLP 0404 B3](../../../llp/0404-client-wrappers.explainer.md#b3) and R-213. Three renders precede removal and ref clearing. |
 | G24 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `lazy` row | marked | One lazy load across pending attempts and cached success or rejection. | hooks | no | closed | [LLP 0404 B7](../../../llp/0404-client-wrappers.explainer.md#b7) and R-213. Two fresh boundaries after settlement check the component or identical error. |
-| G25 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `optimisticKey` row | marked | The experimental key sentinel and its reconciliation semantics remain uncovered. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
+| G25 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `optimisticKey` row | marked | Sentinel construction, exact sibling precedence and state across two key replacements. | hooks | yes | closed | [LLP 0410 B3](../../../llp/0410-element-inputs.explainer.md#b3) and R-234. R-235 through R-237 distinguish missing release exports, spread coercion and array reuse. |
 | G26 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `startTransition` row | marked | Client transitions and the experimental server transition entry. | hooks | no | closed | [LLP 0405 B5](../../../llp/0405-request-cache.explainer.md#b5) and R-215. R-217 records the server throw before callback entry. R-216 records release absence. |
 | G27 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_LegacyHidden` row | marked | LegacyHidden visibility and scheduling remain open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
 | G28 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_Scope` row | marked | Scope query behavior remains open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
@@ -181,7 +181,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G149 | llp/0320-act-queue.explainer.md, Rulings | marked | Overlap, rejection, diagnostics and suspended continuations remain open. | other | no | still-open | R-141 (llp/0320-act-queue.explainer.md#r-141) checks nested awaited scopes. The coverage row does not repeat this sentence. Blocked on a new model. |
 | G150 | llp/0325-children-map-replacement.explainer.md, Rulings | marked | Iterable, lazy, thenable, mixed scalar outputs and multiple source occurrences remain open. | other | no | still-open | R-146 records one occurrence. The Children coverage row does not say this. Blocked on a new model. Too large for an arbitrary children tree. |
 | G151 | llp/0315-children-traversal.explainer.md, Rulings | marked | An induction over arbitrary finite array trees, empty-string and escaped keys, and iterable, lazy and thenable children remain open. | other | no | still-open | R-134 records the finite profiles. Blocked on a new model, and a cutoff would be too large without a separate argument. |
-| G152 | llp/0326-element-record.explainer.md, Rulings | marked | Special keys, arbitrary descriptors, and server JSX remain open here, beyond the createElement row's default-props sentence. | other | no | still-open | R-147 checks the fixture constructors. Blocked on a new model. |
+| G152 | llp/0326-element-record.explainer.md, Rulings | marked | Special keys, full single-field descriptor flags and client and server JSX. | other | no | closed | [LLP 0410 B2](../../../llp/0410-element-inputs.explainer.md#b2) and R-234. B3 and R-236 record the spread sentinel failure in production. |
 | G153 | llp/0324-dom-fragment-listeners.explainer.md, Rulings | marked | Abort, focus, measurement, observer, portal and visibility operations remain open, and full unmount with live registrations remains open. | host | no | still-open | R-145 (llp/0324-dom-fragment-listeners.explainer.md#r-145) checks one stable ref and one listener. Blocked on a pin trace of live unmount and a new model. |
 | G154 | llp/0307-dom-event-plugins.explainer.md, Verification and completion | marked | Verification of arbitrary edit histories and the selection, composition, enter/leave and form action plugins remains open. | host | no | still-open | R-116 records the finite extraction profile. The DOM events coverage row does not repeat this sentence. Blocked on a new model. |
 | G155 | llp/0310-dom-event-hydration.explainer.md, Behaviour | marked | A direct runtime observation of the commitment-to-notification interval and a refinement proof for the actual replay scheduler remain open. | host | no | still-open | R-119 checks the finite hydration profiles. Blocked on a pin trace of the notification interval. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 77
-- still-open: 65
+- closed: 80
+- still-open: 62
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G6, G14, G20, G21, G25, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G58, G69, G71, G72, G73, G75, G76, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G94, G104, G105, G109, G110, G111, G112, G113, G114, G116, G117, G118, G148, G149, G150, G151, G152, G153, G154, G155, G157
+G6, G20, G21, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G58, G69, G71, G72, G73, G75, G76, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G94, G104, G105, G109, G110, G111, G112, G113, G114, G116, G117, G118, G148, G149, G150, G151, G153, G154, G155, G157
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -335,6 +335,10 @@ G92, G93, G95, G96, G107, G108
 Closed by LLP 0408 at the R-228 bound:
 
 G36, G103, G106, G145
+
+Closed by LLP 0410 at the R-234 bound:
+
+G14, G25, G152
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

@@ -432,8 +432,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-228](0408-dom-forms.explainer.md#r-228),
 [R-229](0408-dom-forms.explainer.md#r-229),
 [R-230](0408-dom-forms.explainer.md#r-230),
-[R-231](0408-dom-forms.explainer.md#r-231), and
-[R-232](0408-dom-forms.explainer.md#r-232).
+[R-231](0408-dom-forms.explainer.md#r-231),
+[R-232](0408-dom-forms.explainer.md#r-232),
+[R-234](0410-element-inputs.explainer.md#r-234),
+[R-235](0410-element-inputs.explainer.md#r-235),
+[R-236](0410-element-inputs.explainer.md#r-236), and
+[R-237](0410-element-inputs.explainer.md#r-237).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -502,6 +506,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 - [Experimental gesture scheduling draft for R-039](../conformance/react-bug-r039-draft.md)
 - [Experimental server transition draft for R-217](../conformance/react-bug-r217-draft.md)
+- [Production optimistic key draft for R-236](../conformance/react-bug-r236-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -516,10 +521,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 7 |
-| UNDOCUMENTED | 13 |
-| INTENDED | 23 |
-| Q69 checked bound | 60 |
+| REACT-BUG | 8 |
+| UNDOCUMENTED | 14 |
+| INTENDED | 24 |
+| Q69 checked bound | 61 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -527,7 +532,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **171** |
+| **Total** | **175** |
 
 ### REACT-BUG
 
@@ -540,6 +545,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-157](0327-flight-lone-surrogate.explainer.md#r-157) | React 19.3.1 replaces a lone surrogate in outlined text with the replacement character. | Fixed on the refreshed main pin. |
 | [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | Corrected for `useState` on refreshed main. See [R-166](0010-update-queue.explainer.md#r-166) for `useReducer`. Exact generated release difference stays enrolled. |
 | [R-217](0405-request-cache.explainer.md#r-217) | The experimental server startTransition throws before entering an empty callback. | Both pinned modes read types on an undefined transition. Release omits the server export. |
+| [R-236](0410-element-inputs.explainer.md#r-236) | Production JSX checks the separate argument while selecting a spread optimistic key. | The pinned client and server either throw or keep the wrong key. Development honors config precedence. |
 
 ### UNDOCUMENTED
 
@@ -558,6 +564,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-218](0405-request-cache.explainer.md#r-218) | Flight use on null reaches the client-reference brand check. | Both builds distinguish that TypeError from the unsupported-number diagnostic. |
 | [R-223](0406-reconciler-entry.explainer.md#r-223) | A missing form marker during hydration can produce two recoverable error reports. | Both sources give one development report and two production reports. |
 | [R-230](0408-dom-forms.explainer.md#r-230) | A null idle host status fails on reading then after the pending layout. | Both builds reproduce the failure. The non-null idle control settles. |
+| [R-237](0410-element-inputs.explainer.md#r-237) | An optimistic slot in a pair retains state after a second replacement. | The single child saves the new key and remounts on the next change. |
 
 ### INTENDED
 
@@ -586,6 +593,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-227](0407-dom-entry.explainer.md#r-227) | Mode diagnostics, strict render count, comment validator and FB error dialog defaults. | The WWW validator admits the mount marker. Both public clients reject it. |
 | [R-229](0408-dom-forms.explainer.md#r-229) | Reset request outside a transition and invalid form targets. | Development warns on the synchronous request. Invalid targets fail in both modes. |
 | [R-232](0408-dom-forms.explainer.md#r-232) | Empty-manifest action decoding with two unknown IDs. | Both reject. The application uses decoded fields and a local handler table under Q18. |
+| [R-235](0410-element-inputs.explainer.md#r-235) | JSX spread warning, symbol rejection and sentinel availability. | Development warns. Both release conditions omit the sentinel. |
 
 ### Q69 checked bound
 
@@ -651,6 +659,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-228](0408-dom-forms.explainer.md#r-228) | DOM reset timing, pending form status and custom host transitions. | 54 distinct states and four mutants. |
 | [R-231](0408-dom-forms.explainer.md#r-231) | Node form reference, arguments and destination state reuse. | Two submissions with four response variants, 32 distinct states and three mutants. |
 | [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. |
+| [R-234](0410-element-inputs.explainer.md#r-234) | Default props, descriptor choices, server JSX and optimistic sibling keys. | 364, 260 and 32 distinct states. Nine mutants and 72 rejected trace changes. |
 
 ### MODEL-ERROR
 

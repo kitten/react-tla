@@ -1660,3 +1660,12 @@ tree/l3/dom-entry/DOMForms.tla#FormReset	0408#b1	tree/l3/dom-entry/DOMForms.cfg	
 tree/l3/dom-entry/DOMForms.tla#FormStatus	0408#b2	tree/l3/dom-entry/DOMForms.cfg	tree/l3/dom-entry/DOMForms.cfg		R-228
 tree/l3/dom-entry/DOMForms.tla#HostTransition	0408#b3	tree/l3/dom-entry/DOMForms.cfg	tree/l3/dom-entry/DOMForms.cfg		R-228
 tree/l3/dom-entry/NodePostback.tla#ActionPostback	0408#b4	tree/l3/dom-entry/NodePostback.cfg	tree/l3/dom-entry/NodePostback.cfg		R-231
+tree/l0/element-inputs/ElementInputs.tla#DefaultChoice	0410#b1	tree/l0/element-inputs/ElementInputs.cfg	tree/l0/element-inputs/ElementInputs.cfg		R-234
+tree/l0/element-inputs/ElementInputs.tla#DescriptorCopy	0410#b2	tree/l0/element-inputs/ElementInputs.cfg	tree/l0/element-inputs/ElementInputs.cfg		R-234
+tree/l0/element-inputs/ElementInputs.tla#SpecialKeys	0410#b2	tree/l0/element-inputs/ElementInputs.cfg	tree/l0/element-inputs/ElementInputs.cfg		R-234
+tree/l0/element-inputs/PropDescriptor.tla#CopyShape	0410#b2	tree/l0/element-inputs/PropDescriptor.cfg	tree/l0/element-inputs/PropDescriptor.cfg		R-234
+tree/l0/element-inputs/PropDescriptor.tla#ReadOnce	0410#b2	tree/l0/element-inputs/PropDescriptor.cfg	tree/l0/element-inputs/PropDescriptor.cfg		R-234
+tree/l0/element-inputs/ElementInputs.tla#OptimisticInput	0410#b3	tree/l0/element-inputs/ElementInputs.cfg	tree/l0/element-inputs/ElementInputs.cfg		R-234
+tree/l0/element-inputs/OptimisticSlots.tla#SingleReplacement	0410#b3	tree/l0/element-inputs/OptimisticSlots.cfg	tree/l0/element-inputs/OptimisticSlots.cfg		R-234
+tree/l0/element-inputs/OptimisticSlots.tla#ArrayReplacement	0410#b3	tree/l0/element-inputs/OptimisticSlots.cfg	tree/l0/element-inputs/OptimisticSlots.cfg		R-234
+tree/l0/element-inputs/OptimisticSlots.tla#ExactMatch	0410#b3	tree/l0/element-inputs/OptimisticSlots.cfg	tree/l0/element-inputs/OptimisticSlots.cfg		R-234

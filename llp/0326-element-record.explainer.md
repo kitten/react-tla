@@ -90,8 +90,9 @@ compare the fixture constructors and clones. A general rewrite between
 `createElement`, JSX and cloning needs premises about argument and
 spread order, coercion, descriptors, children arity and dev warnings,
 plus an observation relation for identity and reconciliation.
-Default props, special keys, arbitrary descriptors, and server JSX
-remain open here.
+[LLP 0410](0410-element-inputs.explainer.md#b1) checks default props,
+special keys, descriptor flags and server JSX, including the separate
+production spread failure in [R-236](0410-element-inputs.explainer.md#r-236).
 
 ## Verification and completion
 

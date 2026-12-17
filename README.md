@@ -482,6 +482,7 @@ for the caller assumptions and library examples.
 - [0407 · Portals, synchronous flushing and DOM roots](llp/0407-dom-entry.explainer.md)
 - [0408 · Form resets, pending status and Node postback](llp/0408-dom-forms.explainer.md)
 - [0409 · Reconciler priority scopes and explicit flushes](llp/0409-reconciler-priority.explainer.md)
+- [0410 · Element inputs, server JSX and optimistic slots](llp/0410-element-inputs.explainer.md)
 
 ## Proof evidence
 
