@@ -175,6 +175,65 @@ zero listeners. This is a lifecycle check in JSDOM with inert resize
 and theme observers. It excludes CSS rendering, the default window
 message transport, hook-name parsing and simultaneous panels.
 
+### B12: Keep tree and profiler identities across facade attachment
+
+TLA tree/addons/devtools/TraceToolDiscovery.tla#Facade
+
+Check both exports of the facade entry point. After the discovery
+adapter installs the minimal hook, mount a mutation root. Attach a
+second facade to the same hook. Its backfilled root and renderer
+allow `createTools` to read the same four nodes and the App state
+hook. Record one update. Match the three changed component IDs and
+names to the tree, including the profiled App. Unmount removes the
+root from all three handles, including the subsequent registration.
+
+Separately, wrap a recording hook. Check receiver, arguments, extra
+arguments and the returned renderer ID through injection, commit and
+post-commit. A versionless injection on a new minimal hook records
+the renderer, warns and leaves the internals unavailable.
+
+### B13: Discover and unregister the local React tool group
+
+TLA tree/addons/devtools/TraceToolDiscovery.tla#Discovery
+
+Run the pinned Rollup inputs through in-memory CommonJS output in
+development. Check the side-effect entry in a local browser-like
+event target and the explicit failure without a window. Through the
+root entry point, discovery on a fresh target initially yields nothing.
+Two registrations return one handle. Two synchronous discoveries
+each return the same group of twelve named tools. A real tree request
+and UID lookup agree with B12. Invalid UID and missing DOM element
+requests have distinct errors.
+
+Unregister twice. Discovery is silent, yet a retained tool can still
+inspect a later update. A new registration gives a fresh group and
+the old disposer cannot remove it. Disposing the new registration
+leaves discovery silent again. The fixture uses direct event dispatch
+and selected calls. External MCP transport, schema validation and
+the other tool behaviours remain open.
+
+### B14: Route queued extension messages per tab
+
+TLA tree/addons/devtools/TraceExtensionPorts.tla#TabDelivery
+
+Use the pinned bridge, event emitter and connection constants. Load
+the proxy transport, background port registry and forwarding pipe,
+and the panel port, bridge and cleanup functions from the pin.
+The host supplies paired asynchronous ports with cloned messages,
+a page message listener and an inert selection callback. Operations
+and inspection payloads are scalar tokens. This checks routing only.
+
+Connect the page first for tab 11 and the panel first for tab 22.
+In each case, deliver the queued page operation before the inspection
+command. Close the first panel. A new operation for tab 11 waits
+while tab 22 still delivers. Reopening tab 11 sends its queued
+operation to the replacement panel before the new inspection command.
+After closing both panels require silence for two more page events.
+The host checks that each panel removes its selection listener and
+that sending through the shut down bridge fails. The full extension,
+browser port scheduling, navigation and service-worker restart are
+outside this fixture.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -223,6 +282,20 @@ message transport, hook-name parsing and simultaneous panels.
 - OBSERVED B11, `Source packages/react-devtools-inline/src/frontend.js:52@bd1b10d8245d`.
 - OBSERVED B11, `Source packages/react-devtools-shared/src/devtools/views/DevTools.js:278@bd1b10d8245d`.
 - OBSERVED B11, `Source packages/react-devtools-shared/src/bridge.js:404@bd1b10d8245d`.
+
+- OBSERVED B12, `Source packages/react-devtools-facade/src/DevToolsFacade.js:125@bd1b10d8245d`.
+- OBSERVED B12, `Source packages/react-devtools-facade/src/DevToolsFacade.js:216@bd1b10d8245d`.
+- OBSERVED B12, `Source packages/react-devtools-facade/src/DevToolsFacadeTools.js:96@bd1b10d8245d`.
+- OBSERVED B13, `Source packages/react-devtools-cdt-mcp/src/DevToolsCdtMcp.js:330@bd1b10d8245d`.
+- OBSERVED B13, `Source packages/react-devtools-cdt-mcp/src/DevToolsCdtMcp.js:365@bd1b10d8245d`.
+- OBSERVED B13, `Source packages/react-devtools-cdt-mcp/src/register.js:14@bd1b10d8245d`.
+
+- OBSERVED B14, `Source packages/react-devtools-extensions/src/contentScripts/proxy.js:98@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-devtools-extensions/src/background/index.js:80@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-devtools-extensions/src/background/index.js:145@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-devtools-extensions/src/main/index.js:140@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-devtools-extensions/src/main/index.js:619@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-devtools-extensions/src/main/index.js:648@bd1b10d8245d`.
 
 ## Invariants
 
@@ -356,6 +429,17 @@ The B11 trace checks two mounted sessions under R-129. Six controls
 lose the first preference reply, reuse the first owner or label,
 retain either wall listener after its shutdown or deliver a late
 event. Each fails its named invariant.
+
+Run `pnpm check devtools-discovery` after the React build.
+B12 and B13 check one local session under R-129. Eight controls drop
+a forwarded argument, drop a profiled component, reuse stale props,
+retain an unmounted root, duplicate a reply, reply after unregister,
+omit a tool or change the error.
+
+Run `pnpm check devtools-extension` after the React build.
+B14 checks seven deliveries under R-129. Five controls retarget a
+command, route to the retired panel, drop a live operation, reverse
+delivery or send to a closed panel.
 
 ## Open proof obligations
 

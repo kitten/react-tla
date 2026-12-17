@@ -241,6 +241,8 @@ limit the fixture space remain visible in the property table.
 | DOMHost, DOMResources, DOMSingletons, Noop, TestHost | The respective `tree/l3` conformance runners and their fixture definitions, selected by the host and build variant. |
 | FizzStream, FizzHydration | The respective `tree/l4` fixture and conformance modules. |
 | FlightServer, FlightClient, FlightWire | `pnpm flight server`, `pnpm flight client` and `pnpm flight wire`. All three focused runners passed again at the baseline pin and the release. Their generated observation modules and controls bound the credited trace checks. |
+| TraceToolDiscovery | `pnpm check devtools-discovery` checks [facade attachment and six discovery events](0328-devtools-hook.explainer.md#b12). |
+| TraceExtensionPorts | `pnpm check devtools-extension` checks [two tab targets and a replacement panel](0328-devtools-hook.explainer.md#b14). |
 | TraceInline | `pnpm check devtools-inline` checks [two embedded panel lifetimes](0328-devtools-hook.explainer.md#b11) with separate bridge pairs. |
 | TraceBackendSession | `pnpm check devtools-backend` compares [two connections, inspections and profiling](0328-devtools-hook.explainer.md#b8) on the development mutation host. |
 | TraceAttachment | `pnpm check devtools-backend` checks [one late connection](0328-devtools-hook.explainer.md#b7) and the initial and removal batches of three roots. |
