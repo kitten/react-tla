@@ -287,7 +287,10 @@ describe('Q84 react-tla CLI binary', () => {
     expect(help.stdout).toContain('react-tla conformance');
     expect(help.stdout).toContain('react-tla explain <key>');
     expect(help.stdout).toContain('bounded TLA+ models');
-    expect(help.stdout).toContain('pnpx or pnpm exec');
+    expect(help.stdout).toContain('With pnpx, replace only --help');
+    expect(help.stdout).toContain('--package file:/path/to/react-tla.tgz');
+    expect(help.stdout).toContain('replace "pnpm exec react-tla" with that same prefix');
+    expect(help.stdout).toContain('workspace form of "react-tla check"');
     expect(help.stdout).toContain('react-tla check');
 
     const checkHelp = spawnSync(binPath, ['check', '--help'], { encoding: 'utf8' });

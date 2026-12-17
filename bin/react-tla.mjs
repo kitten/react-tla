@@ -20,10 +20,14 @@ Examples that need no React source build
   react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
   react-tla conformance --source release --mode production --leaf strict-mode
 
-Keep your launcher (pnpx or pnpm exec) when running these examples.
-Use react-tla <command> --help for options and exact lookup keys.
-Full conformance needs a source build. For an installed package, start with
---source release --leaf strict-mode or supply your own --adapter.
+With pnpx, replace only --help with the arguments after react-tla above.
+Keep the full prefix, including --package file:/path/to/react-tla.tgz if used.
+In suggested commands, replace "pnpm exec react-tla" with that same prefix.
+Use pnpm exec react-tla only after installing the package in your project.
+
+Run react-tla <command> --help for options. Full conformance needs a source build.
+For model checks, "pnpm check" is the workspace form of "react-tla check".
+For "pnpm check explain <key>", use "react-tla explain <key>".
 
 Start with the agent skill for workflows, adapters and library contracts.
   Skill   ${fileURLToPath(new URL('../skills/react-tla/SKILL.md', import.meta.url))}
