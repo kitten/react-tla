@@ -35,7 +35,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G3 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useOptimistic` row; llp/0021-transitions.explainer.md, B3; tree/l0/transitions/Transitions.tla, OptimisticRebase | unmarked | Closed by LLP 0335 B1–B4 and R-171, corrected by R-175 and R-178. Checked visible values before and after a passthrough and at completion, including NaN and -0 versus 0, with no action, an identity action, and a replacement. With fixed props the trace checks both action and completion frames. OptimisticRebase still folds Values = {0, 1, 2}. The experimental_useOptimistic warning stays open. | hooks | yes | closed | LLP 0335. Primary 33 distinct states and alternate 10. Pin and React 19.3.1 agree in both modes. |
 | G4 | llp/0018-context.explainer.md, B2; tree/l0/context/Context.cfg (Values = {0, 1, 2}). `pnpm check explain useContext` maps to 0018#b1–b4 and 0336#b1–b2. | unmarked | Closed by LLP 0336 B1–B2 and R-172, corrected by R-176. A stable child checks the committed reading for NaN and both signs of zero. Context.cfg still uses 0, 1, and 2. The context-object and legacy Consumer sentence stays open. Q34 and Q35 are unchanged. | hooks | yes | closed | LLP 0336. Primary 9 distinct states and alternate 5. Pin and React 19.3.1 agree in both modes. |
 | G5 | llp/0016-effects.explainer.md, B2; `pnpm check explain useEffect` maps to 0016#b1–b5 and 0040#b4. The same rules cover `useLayoutEffect`. | unmarked | Dependency equality is identity on {0, 1, 2} (MaxDep = 2). The model does not contain NaN or -0 versus 0. | hooks | yes | ruled-out | Q43 (llp/0003-sources-and-rulings.explainer.md#q43) decides this leaf: one dependency in {0, 1, 2}, equality by identity, and a missing list is a different input shape. LLP 0016 B2 records that identity agrees with Object.is for those values. The decision bounds the alphabet. It does not defer NaN or signed zero. |
-| G6 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `ViewTransition` row | marked | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | host | no | still-open | R-144 (llp/0323-view-transition-commit.explainer.md#r-144) leaves CSS animation, nested capture, and animated gesture commits outside the checked bounds. Blocked on a new model. Too large for the current finite host profile. |
+| G6 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `ViewTransition` row | marked | Transition type ordering and callbacks with real nested CSS captures and midpoint samples. | host | no | closed | [LLP 0418 B1](../../../llp/0418-animated-host.explainer.md#b1) and R-260. Both builds retain inner-before-outer update ordering. |
 | G7 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `addToLedger` row | marked | Task-local writes, invalid entries and outside-request behavior. | other | no | closed | [LLP 0403 B1](../../../llp/0403-ledger-aggregation.explainer.md#b1) and R-209. Two tasks make zero or three writes per ledger type. |
 | G8 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `cache` row | marked | Flight caches results and thrown objects by argument tuple within a request. The client bypasses memoization. | hooks | yes | closed | [LLP 0405 B1](../../../llp/0405-request-cache.explainer.md#b1) and R-215. Two requests and retry distinguish identity, arity, NaN and signed zero. |
 | G9 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `cacheSignal` row | marked | Signal lifetime across request completion, suspension, rejection and abort. | hooks | yes | closed | [LLP 0405 B2](../../../llp/0405-request-cache.explainer.md#b2) and R-215. The caller abort reason is distinguished from completion. |
@@ -60,9 +60,9 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G28 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_Scope` row | marked | Scope query behavior remains open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
 | G29 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_SuspenseList` row | marked | SuspenseList reveal order and tail handling remain open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
 | G30 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_TracingMarker` row | marked | Transition tracing and markers remain open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
-| G31 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_ViewTransition` row | marked | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | host | no | still-open | R-144 (llp/0323-view-transition-commit.explainer.md#r-144) leaves CSS animation, nested capture, and animated gesture commits outside the checked bounds. Blocked on a new model. Too large for the current finite host profile. |
+| G31 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_ViewTransition` row | marked | FB client and server aliases in a nested browser capture. | host | no | closed | [LLP 0418 B2](../../../llp/0418-animated-host.explainer.md#b2) and R-260. R-261 compares ordinary public transition controls. |
 | G32 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_getCacheForType` row | marked | Factory identity, cache hits and undefined misses on the experimental entry. | hooks | yes | closed | [LLP 0405 B3](../../../llp/0405-request-cache.explainer.md#b3) and R-215. R-216 records the release export boundary. |
-| G33 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_startGestureTransition` row | marked | No-work admission, invalid timeline rejection and the separate gesture-lane scheduling profile. Animated gesture commits remain open. | host | no | still-open | R-144 (llp/0323-view-transition-commit.explainer.md#r-144) leaves CSS animation, nested capture, and animated gesture commits outside the checked bounds. Blocked on a new model. Too large for the current finite host profile. |
+| G33 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_startGestureTransition` row | marked | Gesture admission and animated preview, tie release, committing release and cleanup. | host | no | closed | [LLP 0418 B3](../../../llp/0418-animated-host.explainer.md#b3) and R-260. R-261 records release absence and the ordinary animation control. |
 | G34 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_useCacheRefresh` row | marked | Root refresh identity, invalidation and seed handling. | hooks | yes | closed | [LLP 0405 B4](../../../llp/0405-request-cache.explainer.md#b4) and R-215. R-216 distinguishes the unsupported release seed warning. |
 | G35 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `use` row | marked | Conditional client context and thenable reads and Flight use dispatch. | hooks | no | closed | [LLP 0405 B6](../../../llp/0405-request-cache.explainer.md#b6) and R-215. Both builds check suspension, retry, rejection and abort. R-218 records invalid inputs. |
 | G36 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useActionState` row | marked | Serial client Actions, progressive enhancement and Node postback with two isolated forms. | host | no | closed | [LLP 0408 B4](../../../llp/0408-dom-forms.explainer.md#b4) and R-231. R-232 distinguishes local dispatch from empty-manifest resolution. |
@@ -85,7 +85,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G53 | tree/l5/api-coverage/react-package-coverage.md, `eslint-plugin-react-hooks` row | marked | Static Rules of Hooks, dependency diagnostics and compiler integrations uncovered, R-148. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
 | G54 | tree/l5/api-coverage/react-package-coverage.md, `internal-test-utils` row | marked | Matchers, task-driving and test scaffolding uncovered, R-149. | other | yes | still-open | R-149 (llp/0000-boundaries.explainer.md#r-149) records test and inspection helpers as uncovered. Blocked on a new model of the helper behaviour named in the row. |
 | G55 | tree/l5/api-coverage/react-package-coverage.md, `jest-react` row | marked | Render matcher projection and comparison uncovered, R-149. | other | yes | still-open | R-149 (llp/0000-boundaries.explainer.md#r-149) records test and inspection helpers as uncovered. Blocked on a new model of the helper behaviour named in the row. |
-| G56 | tree/l5/api-coverage/react-package-coverage.md, `react-art` row | marked | Reconciler protocol has LLPs 0060 and 0070. Drawing, resources, events and host effects on an ART surface are uncovered, R-150. | host | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
+| G56 | tree/l5/api-coverage/react-package-coverage.md, `react-art` row | marked | ART SVG path resizing and ordering, gradient removal and listener replacement. | host | yes | closed | [LLP 0425 B1](../../../llp/0425-art-surface.explainer.md#b1) and R-289. B1–B3 compare the pinned renderer with published React ART 19.3.1. |
 | G57 | tree/l5/api-coverage/react-package-coverage.md, `react-cache` row | marked | Experimental resource read and preload, context gating, and global LRU uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
 | G58 | tree/l5/api-coverage/react-package-coverage.md, `react-client` row | marked | Node and browser Flight console formatting, delayed debug delivery and warning deduplication. | flight | yes | closed | [LLP 0411 B4](../../../llp/0411-flight-observations.explainer.md#b4) and R-243. B5 checks the debug adapter with and without string code generation. |
 | G59 | tree/l5/api-coverage/react-package-coverage.md, `react-debug-tools` row | marked | Other hook types and error paths remain open. | devtools | no | ruled-out | R-200 (llp/0400-debug-values.explainer.md#r-200) checks [direct](../../../llp/0400-debug-values.explainer.md#b2) and [mounted inspection](../../../llp/0400-debug-values.explainer.md#b3) of one tree. The remaining inspection behaviour is optional under Q57. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 96
-- still-open: 46
+- closed: 100
+- still-open: 42
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G6, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G71, G72, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151
+G27, G28, G29, G30, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G57, G71, G72, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -367,6 +367,14 @@ G154, G155
 Closed by LLP 0424 at the R-287 bound:
 
 G73
+
+Closed by LLP 0418 at the R-260 bound:
+
+G6, G31, G33
+
+Closed by LLP 0425 at the R-289 bound:
+
+G56
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

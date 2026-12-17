@@ -28,7 +28,7 @@ supplement the original package inventory.
 | `eslint-plugin-react-hooks` | `packages/eslint-plugin-react-hooks/src/index.ts` | Static Rules of Hooks, dependency diagnostics and compiler integrations uncovered, R-148. |
 | `internal-test-utils` | `packages/internal-test-utils/index.js` | Matchers, task-driving and test scaffolding uncovered, R-149. |
 | `jest-react` | `packages/jest-react/src/JestReact.js` | Render matcher projection and comparison uncovered, R-149. |
-| `react-art` | `packages/react-art/src/ReactART.js`, `ReactFiberConfigART.js`, and `ReactART-test.js` | Reconciler protocol has LLPs 0060 and 0070. Drawing, resources, events and host effects on an ART surface are uncovered, R-150. |
+| `react-art` | `packages/react-art/src/ReactART.js`, `ReactFiberConfigART.js`, and `ReactART-test.js` | ART SVG path resizing and ordering, gradient removal and listener replacement. [LLP 0425 B1](../../../llp/0425-art-surface.explainer.md#b1) and R-289. |
 | `react-cache` | `packages/react-cache/src/ReactCacheOld.js`, `LRU.js`, and `ReactCacheOld-test.internal.js` | Experimental resource read and preload, context gating, and global LRU uncovered, R-151. |
 | `react-client` | `packages/react-client/src/ReactFlightClient.js` | Node and browser Flight console formatting, delayed debug delivery and warning deduplication. [LLP 0411 B4](../../../llp/0411-flight-observations.explainer.md#b4) and R-243. |
 | `react-debug-tools` | `packages/react-debug-tools/src/ReactDebugHooks.js` | Optional under Q57. At the refreshed pin `bd1b10d8245d`, LLP 0400 B2–B3 checks nested labels and mounted versus direct inspection for one tree under R-200. Other hook types and error paths remain open. |

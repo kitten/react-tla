@@ -1698,3 +1698,9 @@ tree/l3/browser-host/DOMReplayBridge.tla#RefinesHandoff	0417#b2	tree/l3/browser-
 tree/l4/fabric-compat/FabricCompat.tla#PublicInstances	0424#b1	tree/l4/fabric-compat/FabricCompat.cfg	tree/l4/fabric-compat/FabricCompat.cfg		R-287
 tree/l4/fabric-compat/FabricCompat.tla#CommandTargets	0424#b2	tree/l4/fabric-compat/FabricCompat.cfg	tree/l4/fabric-compat/FabricCompat.cfg		R-287
 tree/l4/fabric-compat/FabricCompat.tla#SurfaceRestart	0424#b3	tree/l4/fabric-compat/FabricCompat.cfg	tree/l4/fabric-compat/FabricCompat.cfg		R-287
+tree/l3/animated-host/AnimatedHost.tla#NestedCapture	0418#b1	tree/l3/animated-host/AnimatedHost.alt.cfg, tree/l3/animated-host/AnimatedHost.cfg	tree/l3/animated-host/AnimatedHost.alt.cfg, tree/l3/animated-host/AnimatedHost.cfg		R-260
+tree/l3/animated-host/AnimatedHost.tla#AliasCapture	0418#b2	tree/l3/animated-host/AnimatedHost.alt.cfg, tree/l3/animated-host/AnimatedHost.cfg	tree/l3/animated-host/AnimatedHost.alt.cfg, tree/l3/animated-host/AnimatedHost.cfg		R-260
+tree/l3/animated-host/AnimatedHost.tla#GestureCommit	0418#b3	tree/l3/animated-host/AnimatedHost.alt.cfg, tree/l3/animated-host/AnimatedHost.cfg	tree/l3/animated-host/AnimatedHost.alt.cfg, tree/l3/animated-host/AnimatedHost.cfg		R-260
+tree/l3/art/ARTSurface.tla#SurfaceDrawing	0425#b1	tree/l3/art/ARTSurface.cfg	tree/l3/art/ARTSurface.cfg		R-289
+tree/l3/art/ARTSurface.tla#FillResource	0425#b2	tree/l3/art/ARTSurface.cfg	tree/l3/art/ARTSurface.cfg		R-289
+tree/l3/art/ARTSurface.tla#ListenerSwap	0425#b3	tree/l3/art/ARTSurface.cfg	tree/l3/art/ARTSurface.cfg		R-289

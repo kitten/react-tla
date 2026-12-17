@@ -489,7 +489,9 @@ for the caller assumptions and library examples.
 - [0415 · FB DOM lookup, event handles and priority scopes](llp/0415-fb-client.explainer.md)
 - [0416 · Fragment lifetime and browser layout](llp/0416-fragment-browser.explainer.md)
 - [0417 · Browser event extraction and replay scheduling](llp/0417-browser-events.explainer.md)
+- [0418 · Nested browser captures and animated gesture commits](llp/0418-animated-host.explainer.md)
 - [0424 · Fabric public instances and native commands](llp/0424-fabric-compat.explainer.md)
+- [0425 · ART drawing and event delivery on an SVG surface](llp/0425-art-surface.explainer.md)
 
 ## Proof evidence
 

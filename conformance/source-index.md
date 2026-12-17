@@ -1683,3 +1683,25 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-native-renderer/src/ReactNativePublicCompat.js:192@bd1b10d8245d` — [ReactNativePublicCompat.js, line 192](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-native-renderer/src/ReactNativePublicCompat.js#L192)
 - `Source packages/react-native-renderer/src/ReactFabric.js:116@bd1b10d8245d` — [ReactFabric.js, line 116](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-native-renderer/src/ReactFabric.js#L116)
 - `Source packages/react-native-renderer/src/ReactFabric.js:192@bd1b10d8245d` — [ReactFabric.js, line 192](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-native-renderer/src/ReactFabric.js#L192)
+
+## Nested browser captures and animated gesture commits
+
+- `Source packages/react-reconciler/src/ReactFiberCommitViewTransitions.js:714@bd1b10d8245d` — [ReactFiberCommitViewTransitions.js, line 714](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberCommitViewTransitions.js#L714)
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:2181@bd1b10d8245d` — [ReactFiberConfigDOM.js, line 2181](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L2181)
+- `Source packages/react/index.fb.js:43@bd1b10d8245d` — [index.fb.js, line 43](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/index.fb.js#L43)
+- `Source packages/react/src/ReactServer.fb.js:57@bd1b10d8245d` — [ReactServer.fb.js, line 57](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactServer.fb.js#L57)
+- `Source packages/react/src/ReactClient.js:127@bd1b10d8245d` — [ReactClient.js, line 127](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactClient.js#L127)
+- `Source packages/shared/ReactSymbols.js:45@bd1b10d8245d` — [ReactSymbols.js, line 45](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/shared/ReactSymbols.js#L45)
+- `Source packages/react/src/ReactStartTransition.js:120@bd1b10d8245d` — [ReactStartTransition.js, line 120](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactStartTransition.js#L120)
+- `Source packages/react-reconciler/src/ReactFiberGestureScheduler.js:134@bd1b10d8245d` — [ReactFiberGestureScheduler.js, line 134](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberGestureScheduler.js#L134)
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:2614@bd1b10d8245d` — [ReactFiberConfigDOM.js, line 2614](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L2614)
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:2815@bd1b10d8245d` — [ReactFiberConfigDOM.js, line 2815](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L2815)
+
+## ART drawing and event delivery on an SVG surface
+
+- `Source packages/react-art/src/ReactART.js:72@bd1b10d8245d` — [ReactART.js, line 72](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactART.js#L72)
+- `Source packages/react-art/src/ReactFiberConfigART.js:214@bd1b10d8245d` — [ReactFiberConfigART.js, line 214](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactFiberConfigART.js#L214)
+- `Source packages/react-art/src/ReactFiberConfigART.js:431@bd1b10d8245d` — [ReactFiberConfigART.js, line 431](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactFiberConfigART.js#L431)
+- `Source packages/react-art/src/ReactART.js:40@bd1b10d8245d` — [ReactART.js, line 40](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactART.js#L40)
+- `Source packages/react-art/src/ReactFiberConfigART.js:186@bd1b10d8245d` — [ReactFiberConfigART.js, line 186](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactFiberConfigART.js#L186)
+- `Source packages/react-art/src/ReactFiberConfigART.js:37@bd1b10d8245d` — [ReactFiberConfigART.js, line 37](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactFiberConfigART.js#L37)

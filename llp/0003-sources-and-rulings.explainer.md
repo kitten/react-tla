@@ -452,8 +452,11 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-257](0417-browser-events.explainer.md#r-257),
 [R-258](0417-browser-events.explainer.md#r-258),
 [R-259](0417-browser-events.explainer.md#r-259),
-[R-287](0424-fabric-compat.explainer.md#r-287), and
-[R-288](0424-fabric-compat.explainer.md#r-288).
+[R-287](0424-fabric-compat.explainer.md#r-287),
+[R-288](0424-fabric-compat.explainer.md#r-288),
+[R-260](0418-animated-host.explainer.md#r-260),
+[R-261](0418-animated-host.explainer.md#r-261), and
+[R-289](0425-art-surface.explainer.md#r-289).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -540,8 +543,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 9 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 26 |
-| Q69 checked bound | 70 |
+| INTENDED | 27 |
+| Q69 checked bound | 72 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -549,7 +552,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **191** |
+| **Total** | **194** |
 
 ### REACT-BUG
 
@@ -615,6 +618,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-235](0410-element-inputs.explainer.md#r-235) | JSX spread warning, symbol rejection and sentinel availability. | Development warns. Both release conditions omit the sentinel. |
 | [R-241](0411-flight-observations.explainer.md#r-241) | React 19.3.1 omits both experimental taint exports. | Ordinary values at the same locations serialize and finish. |
 | [R-259](0417-browser-events.explainer.md#r-259) | Eager commit service on the experimental pin and scheduled service on the release. | The surviving mouse clone precedes the layout microtask only at the pin. |
+| [R-261](0418-animated-host.explainer.md#r-261) | The release omits gesture and public packages omit the unstable aliases. | Ordinary nested captures agree. Alias and gesture behavior is pinned. |
 
 ### Q69 checked bound
 
@@ -689,7 +693,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-256](0416-fragment-browser.explainer.md#r-256) | Fragment ref lifetime, native events, focus, geometry and observation in Chromium. | Six states, four mutants and five samples through full unmount. |
 | [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and three mutants. |
 | [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Five mutants. |
+| [R-260](0418-animated-host.explainer.md#r-260) | Nested CSS transition captures, FB aliases and custom gesture timeline releases. | 18 primary states and eight alternate states. Six mutants and twelve Chromium traces. |
 | [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. |
+| [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. |
 
 ### MODEL-ERROR
 

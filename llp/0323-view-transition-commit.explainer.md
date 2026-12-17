@@ -105,7 +105,7 @@ and resolved promises give a replay fixture for one schedule.
 type `selected`, content `alt`, gesture support off) and ten caller
 states. LLP 0013 and R-127 cover scheduled gesture work separately.
 Native animation timing, nested capture and animation-driven gesture
-commits are outside these profiles.
+commits have a separate [Chromium profile](0418-animated-host.explainer.md#b1).
 
 ## Verification and completion
 
