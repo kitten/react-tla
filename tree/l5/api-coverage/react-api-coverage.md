@@ -79,12 +79,12 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `useContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 | Nearest owner, default, propagation and isolation. Context object shape and legacy Consumer remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Hook debug labels and deferred formatting remain uncovered. DevTools integration belongs to Plan 15. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `useDeferredValue` | I, C, F, D, P, TD, TP, FB | 0021#b4 | Urgent publication with a stale deferred value. | — |
-| `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
+| `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 0040#b4 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useEffectEvent` | I, C, F, D, P, TD, TP, FB | 0318#b1 0318#b2 0318#b3 | Mounted binding, render rejection and publication of the new body. | [R-137](../../../llp/0318-effect-event-publication.explainer.md#r-137) |
 | `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 | Fizz Node hydration agreement, retention and separate client IDs in two-position profiles. Other dispatchers remain open. | [R-140](../../../llp/0319-use-id-hydration.explainer.md#r-140) |
 | `useImperativeHandle` | I, C, F, D, P, TD, TP, FB | 0017#b5 | Handle replacement while attached. | — |
 | `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 | Optional insertion callback marker in mutation before layout setup. Hook dependencies, cleanup and ref timing remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 | Setup, replacement, unmount cleanup and phase placement. | — |
+| `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 0040#b4 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useMemo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b1 | Computed value reuse or replacement in selected dependency pairs. | [R-136](../../../llp/0317-memoization.explainer.md#r-136) |
 | `useOptimistic` | I, C, F, D, P, TD, TP, FB | 0021#b3 | Optimistic folding and rebase over updated base. | — |
 | `useReducer` | I, C, F, D, P, TD, TP, FB | 0010#b1 0010#b2 0010#b3 0010#b6 0010#b7 0010#b8 0010#b9 | Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |

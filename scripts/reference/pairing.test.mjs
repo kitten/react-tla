@@ -270,9 +270,13 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(externalStore).toContain('R-001 (UNDOCUMENTED)');
   expect(externalStore.indexOf('Public contract')).toBeLessThan(externalStore.indexOf('LLP 0019#b1'));
 
-  // API without a public contract keeps its existing output without a consumer contract header.
-  const useEffect = lookup('useEffect').join('\n');
-  expect(useEffect).not.toContain('Public contract');
+  for (const name of ['useEffect', 'useLayoutEffect']) {
+    const effects = lookup(name).join('\n');
+    expect(effects).toContain('0016#b5, 0040#b4');
+    expect(effects).toContain('Public contract  RenderCommitContract  public/contracts/RenderCommitContract.tla');
+  }
+  expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75 and Q90)');
+  expect(lookup('useDebugValue').join('\n')).toContain('Public contract  none (no paired LLP rule)');
 
   // Ruling ID: R-001
   const r001 = lookup('R-001');

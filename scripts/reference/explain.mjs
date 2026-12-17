@@ -449,6 +449,9 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
         if (item.ruleKeys.length) out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
         else out.push('  Unbound: no paired LLP rule');
       }
+      out.push(validRules.length
+        ? '  Public contract  none (no mapped contract is a public library interface under Q75 and Q90)'
+        : '  Public contract  none (no paired LLP rule)');
     }
 
     if (validRules.length) {
