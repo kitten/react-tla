@@ -199,7 +199,7 @@ Other event-loop histories and a detached zero-debt main remain open.
 
 ## Boundary contract
 
-Use only the pinned healthy nonthrowing, non-reentrant writable service
+B6 checks the outlined suffix separately. B1–B5 use the healthy nonthrowing, non-reentrant writable service
 described above. No byte-level reachability of a sampled cut for the
 small greeting, arbitrary scheduler realizability, bounded wall time,
 abnormal transport, failed or partial streams, abort races, tees,
@@ -244,11 +244,12 @@ outcome or establish general decoded convergence.
 Accepted occurrences remain in order and are not producer debt.
 Debug submission of P is unique and cannot resume main. Reader EOF
 follows full delivery and that producer's end. Shared close preserves
-explicit halt. No new TLA contract.
+explicit halt. The B6 trace checks only its named observations.
 
 ## Model
 
-See B5. No implementation simulation or runtime correspondence probe.
+B5 describes the abstract model. B6 checks observed event order with
+`TraceSplitSource` on the current pin.
 
 ## Rulings
 

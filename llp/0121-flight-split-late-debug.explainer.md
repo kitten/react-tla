@@ -12,8 +12,8 @@ remain open under Q67–Q69.
 
 Extend LLP 0120 to real debug producer debt at main exhaustion. One
 reserved but not yet queued scalar definition keeps the debug writer open
-while the small main writer ends. The explanation draws on the source correspondence and
-a finite occurrence model, not a captured transport run.
+while the small main writer ends. B1–B5 use source correspondence and
+a finite occurrence model. B6 checks a current transport run.
 
 ## Behaviour
 
@@ -165,7 +165,7 @@ cases in LLP 0123 B6 instead end after debug.
 
 ## Boundary contract
 
-This explains the unsampled, healthy split case for one successful
+B1–B5 explain the unsampled, healthy split case for one successful
 console-only native Promise with a short scalar. It does not cover
 sampled main detachment, late initial pipe, unconditional success of
 native Promises, actual halt output, rejection, abnormal transport,
@@ -200,7 +200,7 @@ bidirectional debug, or diagnostics that feed back into the render.
 
 Check reservation conservation, FIFO ownership, producer end order,
 second-EOF closure, independent authored readiness, dispatch-coupled
-attempts and finite service. No new TLA contract.
+attempts and finite service. The B6 trace checks only its named observations.
 
 ## Model
 

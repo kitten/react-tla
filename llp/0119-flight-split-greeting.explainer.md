@@ -209,13 +209,13 @@ The API does not independently schedule these two installations.
 
 ## Boundary contract
 
-Use the already sealed public scope only for the supplied scalar
+B6 checks a separate Promise greeting. For B1–B5 use the sealed public scope only for the supplied scalar
 greeting, not for placement of individual rows or the added empty
-argument. No new runtime or wire observations. This narrows the
+argument. The earlier scope narrows the
 LLP 0095 graph to one successful component and does not generalize
 LLP 0118's async I/O descriptor to split transport. In particular
 the neighboring producer branch that closes main with pending debug
-work is not used here. Late debug settlement or halt, bidirectional
+work is outside B1–B5. Late debug settlement or halt, bidirectional
 debug requests and retained objects, unwired or partial delivery,
 ledger completion, failures, error/abort races, and GC/lifetime
 without the retention premise require their own correspondence.

@@ -162,8 +162,9 @@ and exact debt separately in [LLP 0123 B6](0123-flight-split-halt-detachment.exp
 
 ## Boundary contract
 
-The result is for these prebuilt words and healthy buffered service.
-No wire or runtime probes. Late debug production, partial or failed
+B6 uses the separate pinned Promise greeting and live writable cuts.
+B1–B5 use prebuilt words and healthy buffered service. In those
+profiles late debug production, partial or failed
 transport, reentrancy, tees, ledgers, bidirectional debug, abort races
 and general split close are excluded.
 

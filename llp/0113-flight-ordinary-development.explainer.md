@@ -215,7 +215,7 @@ inputs to those obligations.
 
 ## Model
 
-No new model. Charge the producer events to disjoint ordinary and
+B5 checks the current warning trace. For B1–B4 charge producer events to disjoint ordinary and
 diagnostic owners at reservation, then contract the initialized
 ordinary graph to the authored destinations of LLP 0107.
 

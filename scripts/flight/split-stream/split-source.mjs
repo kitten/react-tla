@@ -4,6 +4,8 @@
 // @ref LLP 0121#b6
 // @ref LLP 0122#b6
 // @ref LLP 0123#b6
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { PassThrough, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
@@ -232,4 +234,13 @@ for (const [name, change] of [
   assert.equal(failure.status, 'invariant-violation', name);
   assert.equal(failure.violation.name, name);
 }
-process.stdout.write('PASS ten split captures, 120 reader histories and fifteen controls\n');
+// The unmodified server needs its own process because React allows one RSC renderer.
+execFileSync(
+  process.execPath,
+  ['--conditions=react-server', fileURLToPath(new URL('./main-eof-resolver.mjs', import.meta.url))],
+  { stdio: 'inherit' }
+);
+
+process.stdout.write(
+  'PASS ten split captures, 120 reader histories, fifteen controls and a live main EOF resolver\n'
+);

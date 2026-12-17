@@ -151,9 +151,20 @@ neither its prefix nor its late registration delivers a value or
 error through the turn after late registration. This is a finite
 silence check, with no claim about unbounded waiting.
 
+An additional stock Node run connects the two streams to a live
+client. It resolves the local Promise in the main reader's end
+handler while the replayed handle is pending. Verify that the
+producer log and client log carry distinct handles. The debug
+stream ends with the empty ID 3 row. After debug EOF the client
+handle is halted, the greeting is intact and neither registration
+answers through the following turn. These are direct assertions
+in `main-eof-resolver.mjs`, separate from the 120 trace histories.
+The successful late delivery in LLP 0121 B6 requires fulfillment
+before logging in that fixture.
+
 ## Boundary contract
 
-Normal development webpack Node split transport with LLP 0121's
+B1–B5 use normal development webpack Node split transport with LLP 0121's
 unsampled accepting main cut and one fresh console-only native Promise.
 No sampled detachment, abnormal transport, partial stream, deferred or
 bidirectional debug, arbitrary diagnostic graphs, GC claim, visible
@@ -196,7 +207,7 @@ console rendering or stopped investigations.
 One reservation becomes one debug marker and is paid on submission.
 FIFO dispatch precedes each reader's EOF. Only the second EOF closes
 the response. A mapped explicit halt preserves non-settlement. Authored
-readiness is independent of diagnostic demand. No new TLA contract.
+readiness is independent of diagnostic demand. The B6 trace checks only its named observations.
 
 ## Model
 
