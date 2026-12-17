@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { captureReleaseTrace, checkModule, tlaTraceValue } from '../public/api.mjs';
@@ -168,5 +169,87 @@ test.each(['identity', 'pop'])('interrupting a deferred %s after a render adjust
       expect(result.frames, source + ' ' + hook).toEqual(duplicate ? ['', 'a', '2a', '2a'] : ['', 'a', '2a']);
       expect(result.drained).toBe('2a');
     }
+  }
+});
+
+function transitionTrace(frames) {
+  return String.raw`---- MODULE Trace ----
+EXTENDS Naturals, Sequences
+VARIABLES cursor, visible
+Frames == INSTANCE SuspenseTransitionsContract
+Word == ${tlaTraceValue(frames)}
+Init == cursor = 1 /\ visible = Frames!Empty
+Next ==
+  /\ cursor <= Len(Word)
+  /\ LET row == Word[cursor]
+         after == Frames!Frame(row.view, row.identity, row.value, row.pending, 0, 10, 10, FALSE)
+         kind == IF cursor = 1 THEN "urgent" ELSE "transition"
+     IN /\ Frames!Allows(visible, after, kind, cursor # 2)
+        /\ visible' = after
+  /\ cursor' = cursor + 1
+Spec == Init /\ [][Next]_<<cursor, visible>>
+NeverAccepted == cursor <= Len(Word)
+====`;
+}
+
+test('the release can supersede a suspended target without hiding revealed content', async () => {
+  const { react, reconciler, root, host, scheduler, flush } =
+    classHost({ source: 'release', mode: 'development', hostMode: 'mutation' });
+  const resources = [null, Promise.withResolvers(), Promise.withResolvers()];
+  const suspended = [];
+  const frames = [];
+  let transition;
+  let serial = 0;
+  function App() {
+    const [identity] = react.useState(() => ++serial);
+    const [value, set] = react.useState(0);
+    const [pending, start] = react.useTransition();
+    transition = target => start(() => set(target));
+    if (resources[value]) {
+      suspended.push(value);
+      throw resources[value].promise;
+    }
+    return react.createElement('content', { identity, value, pending });
+  }
+  async function settle(target) {
+    scheduler.unstable_advanceTime(1000);
+    resources[target].resolve();
+    resources[target] = null;
+    await setImmediate();
+    flush();
+  }
+  host.setCommitObserver(stage => {
+    if (stage !== 'publish') return;
+    const visible = host.container.children.filter(node => !node.hidden);
+    expect(visible).toHaveLength(1);
+    frames.push({ view: visible[0].type, ...visible[0].props });
+  });
+  try {
+    const app = react.createElement(react.Suspense, {
+      fallback: react.createElement('fallback'),
+    }, react.createElement(App));
+    reconciler.flushSyncFromReconciler(() => reconciler.updateContainer(app, root, null, null));
+    flush();
+    const initial = { view: 'content', identity: 1, value: 0, pending: false };
+    expect(frames).toEqual([initial]);
+    transition(1);
+    flush();
+    expect(suspended).toContain(1);
+    expect(frames).toEqual([initial, { ...initial, pending: true }]);
+    transition(2);
+    flush();
+    expect(suspended).toContain(2);
+    expect(frames).toHaveLength(2);
+    await settle(2);
+    expect(frames).toEqual([initial, { ...initial, pending: true }, { ...initial, value: 2 }]);
+    await settle(1);
+    expect(frames).toHaveLength(3);
+    checkTrace(transitionTrace(frames), 'NeverAccepted', true);
+    const hidden = frames.with(1, { ...frames[1], view: 'fallback' });
+    checkTrace(transitionTrace(hidden), 'NeverAccepted', false);
+  } finally {
+    host.setCommitObserver(null);
+    reconciler.updateContainer(null, root, null, null);
+    flush();
   }
 });
