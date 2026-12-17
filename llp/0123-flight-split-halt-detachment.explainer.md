@@ -199,13 +199,17 @@ Other event-loop histories and a detached zero-debt main remain open.
 
 ## Boundary contract
 
-B6 checks the outlined suffix separately. B1–B5 use the healthy nonthrowing, non-reentrant writable service
-described above. No byte-level reachability of a sampled cut for the
-small greeting, arbitrary scheduler realizability, bounded wall time,
-abnormal transport, failed or partial streams, abort races, tees,
-ledgers, GC, deferred or bidirectional debug, other diagnostic graphs,
-runtime or wire probes. The source explanation does not vary the emitted producer
-outcome or establish general decoded convergence.
+B1–B5 assume healthy, nonthrowing, non-reentrant writable service.
+Those sections fix the emitted producer outcome and use no runtime
+or wire probes.
+
+B6 observes the pinned Node server under both Promise outcomes.
+Its sampled main stop requires the outlined suffix. Neither that
+replay nor B1–B5 establish a sampled stop for the small greeting.
+Arbitrary scheduling, wall-clock bounds, abnormal or partial
+transport, abort races, tees, ledgers, garbage collection, deferred
+or bidirectional debug, other diagnostic graphs and general decoded
+convergence remain outside the claim.
 
 ## Sources
 
@@ -255,9 +259,9 @@ B5 describes the abstract model. B6 checks observed event order with
 
 Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. This source explanation is not a Q60 cutoff or round-wide
-convergence claim. A byte-level witness reaching sampled pressure with the same
-diagnostic construction would need its own source-derived word and capacity
-argument.
+convergence claim. The B6 witness uses padding to reach sampled pressure.
+The small greeting in B1–B5 still needs its own byte-level witness
+and capacity argument.
 
 ## Verification and completion
 
