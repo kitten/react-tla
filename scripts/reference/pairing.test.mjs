@@ -296,11 +296,15 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     '  Scope  Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open.',
     '  Public contract  UpdateQueueContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
-    '  Evidence  7 rules · 7 rulings · 13 profiles checked at bounds',
+    '  Evidence  7 rules · 7 rulings · 17 profiles checked at bounds',
     '  Run  pnpm exec react-tla check --only l0/update-queue/UpdateQueue.cfg',
     '',
   ]);
   const useReducer = reducerLines.slice(7).join('\n');
+  for (const name of ['UpdateQueuePublishAnyCheck', 'UpdateQueueReserveAnyCheck']) {
+    expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.cfg`);
+    expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.alt.cfg`);
+  }
   expect(useReducer).toMatch(/^API  useReducer \(Runtime exports\)/);
   expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: react-tla/contracts/update-queue.tla)');
   expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla  (export: react-tla/environments/update-queue.tla)');
