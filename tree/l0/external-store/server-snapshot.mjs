@@ -131,7 +131,7 @@ try {
   }
   const bad = structuredClone(traces[1]);
   bad[2].state.commits = ['three'];
-  checkObservations('l0/external-store/ServerSnapshot', traces, {reject: bad});
+  checkObservations('l0/external-store/ServerSnapshot', traces, {rejects: [bad]});
   console.log(JSON.stringify({source, mode, traces}));
 } finally {
   window.close();

@@ -133,7 +133,7 @@ export function measure(source, mode) {
   ]);
   const bad = structuredClone(traces[0]);
   bad[1].state.observation.parentRenders = 1;
-  checkObservations('l0/strict-mode/StrictModeResiduals', traces, {reject: bad});
+  checkObservations('l0/strict-mode/StrictModeResiduals', traces, {rejects: [bad]});
   return measured;
 }
 

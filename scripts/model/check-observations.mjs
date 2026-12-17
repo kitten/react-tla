@@ -10,7 +10,7 @@ const binary = join(everystatePackage, 'native', process.platform + '-' + proces
 
 // Each cell is an independent run. Never join the last state of one
 // observation to the first state of another by an invented transition.
-export function checkObservations(model, traces, { hidden = 0, configure, reject } = {}) {
+export function checkObservations(model, traces, { hidden = 0, configure, rejects = [] } = {}) {
   const path = fileURLToPath(new URL('../../tree/' + model, import.meta.url));
   withScratch('residuals-', scratch => {
     const file = join(scratch, 'trace.jsonl');
@@ -25,6 +25,6 @@ export function checkObservations(model, traces, { hidden = 0, configure, reject
       checkConformance(binary, [...args, path + '.tla'], {timeout: 5000}, expected, {trace});
     }
     for (const trace of traces) check(trace, 0);
-    if (reject) check(reject, 20);
+    for (const trace of rejects) check(trace, 20);
   });
 }

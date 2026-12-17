@@ -34,14 +34,19 @@ Scheduled ==
     [] streamEffect = "none" -> ApplyTerminal
     [] OTHER -> ReadOne
 
-ConcreteNext ==
+ScheduledStep ==
   /\ UNCHANGED <<first, second>>
   /\ IF Finished THEN SaveAndRestart
      ELSE Scheduled /\ UNCHANGED <<program, left>> /\ Run
 
-Spec == ConcreteInit /\ [][ConcreteNext]_concreteVars
 Compared == left.transport # "open" /\ Finished
 Result == Verdict(left, Snapshot)
+
+\* The final trace entry must match both completed observations. Before
+\* ServeStream, the effect may already be visible with its answer still owed.
+ObservePair == Compared /\ UNCHANGED concreteVars
+ConcreteNext == ScheduledStep \/ ObservePair
+Spec == ConcreteInit /\ [][ConcreteNext]_concreteVars
 
 \* Receipt and the read limit determine the expected caller observations
 \* independently of the transition path. An error clears the unread queue.

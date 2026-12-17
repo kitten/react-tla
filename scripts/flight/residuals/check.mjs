@@ -112,7 +112,7 @@ async function transport(flight) {
         for (const [second, right] of Object.entries(runs)) {
           traces.push([
             {state: {terminal, program, first, second}},
-            {state: {left, received: right.receipt, ended: right.transport,
+            {action: 'ObservePair', state: {left, received: right.receipt, ended: right.transport,
               ordinaryAnswer: right.ordinary, items: right.units, consumed: right.consumedCut,
               streamAnswer: right.answer, streamEffect: second === 'full' ? terminal : 'interruption',
               streamDemand: false}},
@@ -121,9 +121,14 @@ async function transport(flight) {
       }
     }
   }
-  const bad = structuredClone(traces[0]);
-  bad[1].state.left.answer = 'done';
-  checkObservations('l4/flight-transport-envelope/FlightTransportConcrete', traces, {hidden: 40, reject: bad});
+  const loop = traces.find(([{state}]) => state.program === 0 && state.first === 'early' && state.second === 'late');
+  const wrongLeft = structuredClone(loop);
+  wrongLeft[1].state.left.answer = 'done';
+  const unfinishedRight = structuredClone(loop);
+  unfinishedRight[1].state.streamAnswer = 'none';
+  checkObservations('l4/flight-transport-envelope/FlightTransportConcrete', traces, {
+    hidden: 40, rejects: [wrongLeft, unfinishedRight],
+  });
   return {observations, pairs: traces.length};
 }
 
@@ -170,7 +175,7 @@ async function dates(flight) {
   const traces = cells.map(state => [{state: {seen: false}}, {state}]);
   const bad = structuredClone(traces[1]);
   bad[1].state.kind = 'date';
-  checkObservations('l4/flight-wire/FlightNonfiniteDate', traces, {reject: bad});
+  checkObservations('l4/flight-wire/FlightNonfiniteDate', traces, {rejects: [bad]});
   return {cells};
 }
 
@@ -211,7 +216,7 @@ async function files(flight) {
     checkObservations('l4/flight-wire/FlightFileMetadata', traces, {
       configure: cfg => cfg.replace(/EarlyClock = "[0-9]+"/, `EarlyClock = "${clocks.early}"`)
         .replace(/LateClock = "[0-9]+"/, `LateClock = "${clocks.late}"`),
-      reject: bad,
+      rejects: [bad],
     });
     observations.push({profile, sha256: createHash('sha256').update(wire).digest('hex'), authored, early, late});
   }

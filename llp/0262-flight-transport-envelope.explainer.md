@@ -110,7 +110,10 @@ The original `Verdict` compares the two snapshots. B5 also checks each
 snapshot against the receipt cut, read limit and delivery schedule.
 The abstraction maps `ok` to ordinary and the two units to first and
 second. The trace fixes both schedules and checks all observed results
-on both sides. Up to 40 unlogged model steps cover the pair, including
+on both sides. The final `ObservePair` action requires the second run to
+finish its read program or reach a terminal. Without this guard the
+observation can match a pending read after the terminal takes effect.
+Up to 40 unlogged model steps cover the pair, including
 the internal grant and effect steps. This establishes correspondence
 at the observed cuts without asserting internal callback timing.
 
@@ -244,13 +247,14 @@ Plan coverage residuals, Q4. CONCRETE PAIR. The earlier comparison
 mixed different producers and terminals. Its verdict table could not
 establish B4. The corrected bound uses two certificates, four programs
 and nine ordered schedule pairs per certificate and program. Everystate
-generated 2,208 states and found 2,160 distinct. The alternate fixes
-late against early for 236 generated and 228 distinct states.
+generated 2,310 states and found 2,160 distinct. The alternate fixes
+late against early for 248 generated and 228 distinct states.
 
 Seven mutants were caught. They moved delayed reads before EOF, counted
 an incomplete list as complete, delayed both first reads, omitted the
 prefix, omitted the terminal, left short programs unpaid or collapsed
-the loop difference. The checker also rejects a forged done answer.
+the loop difference. The checker rejects both a forged done answer on the left
+and an omitted terminal answer on the right.
 The pin and React 19.3.1 agree on all 72 pairs in both modes. A late
 interruption leaves two- and three-read programs unpaid. The late and
 early cuts give a completed disagreement for one read and for the loop.
