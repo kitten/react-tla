@@ -71,7 +71,14 @@ async function checkWords() {
       for (const to of [...split, word.length]) feed(to);
       await close();
       const events = trace.steps.flatMap(p => p.result.out);
-      assert.equal(events.length, word.toString().endsWith('A0,') ? 1 : 2);
+      if (word.toString().endsWith('A0,')) {
+        assert.equal(events.length, 1);
+        assert.deepEqual(trace.steps.at(-1).result.st, {
+          rs: 'blen', id: word.toString().endsWith(r2) ? 10 : 1, tag: 65, len: 0, buf: [],
+        });
+      } else {
+        assert.deepEqual(events.map(row => row.id), [10, word.toString().endsWith(r1) ? 1 : 31]);
+      }
     }
   }
 }

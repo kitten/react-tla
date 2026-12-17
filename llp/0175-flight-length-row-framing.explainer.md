@@ -208,12 +208,15 @@ replay the two [producer words](0180-flight-empty-placement.explainer.md#b9)
 at their selected cuts. These observations do not assert that the server
 emits the five decoder words.
 
-For a proposed B3 reduction, dropping the byte after `a:A0,` in the second
-word changes dispatch to a pending empty row. Dropping the first digit of
-`1f:V1,,` changes the saved ID from 31 to 15. Retaining the first differing
-payload byte alone therefore fails. A reduction still needs to preserve
-header accumulators, retained positions, successor availability and the
-owner of a pending row. The finite comparison gives no such general lift.
+The first two B4 words contain the same two rows in opposite order.
+When `a:A0,` is last, no byte follows the comma. The parser remains
+in `blen` with ID 10, tag 65 and length zero. With the same empty
+payload first, the next row supplies a byte and both rows dispatch.
+Retaining only the payload therefore loses an observable distinction.
+Deleting one successor byte need not remove all later input. A general
+reduction still has to preserve the header accumulators, retained
+positions, successor availability and pending owner, then compose
+the single-step result over a run.
 
 ## Boundary contract
 
