@@ -499,8 +499,16 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-306](0430-scheduler-hosts.explainer.md#r-306),
 [R-307](0430-scheduler-hosts.explainer.md#r-307),
 [R-308](0431-store-adapters.explainer.md#r-308),
-[R-309](0431-store-adapters.explainer.md#r-309), and
-[R-310](0431-store-adapters.explainer.md#r-310).
+[R-309](0431-store-adapters.explainer.md#r-309),
+[R-310](0431-store-adapters.explainer.md#r-310),
+[R-346](0440-plugin-entry.explainer.md#r-346),
+[R-347](0440-plugin-entry.explainer.md#r-347),
+[R-348](0440-plugin-entry.explainer.md#r-348),
+[R-349](0440-plugin-entry.explainer.md#r-349),
+[R-350](0441-compiler-helpers.explainer.md#r-350),
+[R-351](0441-compiler-helpers.explainer.md#r-351),
+[R-352](0441-compiler-helpers.explainer.md#r-352), and
+[R-353](0441-compiler-helpers.explainer.md#r-353).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -574,6 +582,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 - [Published matcher import draft for R-291](../conformance/react-bug-r291-draft.md)
 - [Compiler healthcheck count draft for R-334](../conformance/react-bug-r334-draft.md)
 - [Tool server validation draft for R-336](../conformance/react-bug-r336-draft.md)
+- [Compiler noEmit draft for R-348](../conformance/react-bug-r348-draft.md)
+- [Compiler guard draft for R-351](../conformance/react-bug-r351-draft.md)
+- [Render counter draft for R-352](../conformance/react-bug-r352-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -588,10 +599,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 12 |
-| UNDOCUMENTED | 17 |
-| INTENDED | 43 |
-| Q69 checked bound | 93 |
+| REACT-BUG | 15 |
+| UNDOCUMENTED | 18 |
+| INTENDED | 45 |
+| Q69 checked bound | 95 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -599,7 +610,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **238** |
+| **Total** | **246** |
 
 ### REACT-BUG
 
@@ -617,6 +628,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-291](0426-test-output.explainer.md#r-291) | Published jest-react 0.18.0 imports an unavailable internal console mock. | Both modes fail before the controlled run supplies just that dependency. |
 | [R-334](0437-compiler-health.explainer.md#r-334) | Compiler healthcheck omits a Hooks error from the component total. | The stale severity switch throws and the file catch suppresses that diagnostic. |
 | [R-336](0438-compiler-tools.explainer.md#r-336) | Locked MCP SDK rejects compile arguments before the handler runs. | The Zod 3 validator expects a method missing on the Zod 4 arguments. The aligned schema control reaches the handler. |
+| [R-348](0440-plugin-entry.explainer.md#r-348) | The JavaScript plugin emits a cache despite noEmit on the annotated array function. | Both backends suppress the import with explicit lint mode. Rust also suppresses it under noEmit. |
+| [R-351](0441-compiler-helpers.explainer.md#r-351) | The first compiler guard frame reads the former dispatcher shape. | Both tested React runtimes throw before frame installation. |
+| [R-352](0441-compiler-helpers.explainer.md#r-352) | An updated component drops out of the render counter registry. | The retained ref prevents registration after cleanup and clearing misses the live cell. |
 
 ### UNDOCUMENTED
 
@@ -639,6 +653,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-250](0414-hydration-entry.explainer.md#r-250) | The Fragment containment helper accepts an unrelated sibling as its second argument. | All four builds reproduce the result. The reverse helper excludes the sibling. |
 | [R-322](0434-memo-attempts.explainer.md#r-322) | Invalid length changes reuse equal prefixes. | Adding a list warns in development while removing it is silent. |
 | [R-327](0435-act-continuations.explainer.md#r-327) | A rejected development act can leave work for the next successful scope. | An empty scope drains the outstanding mount and effect on both builds. |
+| [R-349](0440-plugin-entry.explainer.md#r-349) | The unannotated input with target 30 throws only in the JavaScript plugin. | The Rust plugin passes this program through unchanged. |
 
 ### INTENDED
 
@@ -687,6 +702,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-332](0436-compiler-lint.explainer.md#r-332) | The hooks package adds hand-written rules and distinct severities. | Conditional call and dependency reports differ while compiler purity agrees. |
 | [R-338](0438-compiler-tools.explainer.md#r-338) | The compiler tool handles logged failures and parser exceptions separately. | The aligned control returns diagnostic text or an error result. |
 | [R-340](0439-compiler-snap.explainer.md#r-340) | The reporter requires matching content and the expected error status. | An error-prefixed success, missing snapshot and stale input fail their controls. |
+| [R-347](0440-plugin-entry.explainer.md#r-347) | Malformed AST JSON, conditional Hook validation and out-of-render compiler calls. | The native parser, plugin threshold and dispatcher checks give distinct failures. |
+| [R-353](0441-compiler-helpers.explainer.md#r-353) | Legacy guard rejection and unimplemented compatibility helper. | Direct unexpected Hooks, stack underflow and the read-only stub throw explicitly. |
 
 ### Q69 checked bound
 
@@ -785,6 +802,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and one mutant across three scans per build. |
 | [R-335](0438-compiler-tools.explainer.md#r-335) | Editor document exchange and compiler tool transport. | Four states and two mutants with generated modules executed against both React builds. |
 | [R-339](0439-compiler-snap.explainer.md#r-339) | Snapshot transformation, comparison and fixture reporting. | Three states and two mutants, with generated code run on both React builds. |
+| [R-346](0440-plugin-entry.explainer.md#r-346) | Two compiler plugins, generated cache reuse and React package selection. | 48 transform states and 12 package states, four mutants. |
+| [R-350](0441-compiler-helpers.explainer.md#r-350) | Compiler compatibility, guard control, diagnostics and read-only tracking. | Twelve states and four mutants across native and fallback storage. |
 
 ### MODEL-ERROR
 

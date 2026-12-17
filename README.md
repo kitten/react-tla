@@ -511,6 +511,8 @@ for the caller assumptions and library examples.
 - [0437 · Compiler healthcheck project reports](llp/0437-compiler-health.explainer.md)
 - [0438 · Editor code lenses and MCP compiler calls](llp/0438-compiler-tools.explainer.md)
 - [0439 · Compiler fixture snapshots and expected errors](llp/0439-compiler-snap.explainer.md)
+- [0440 · Compiler entry policy and generated cache calls](llp/0440-plugin-entry.explainer.md)
+- [0441 · Compiler compatibility, guards and mutation diagnostics](llp/0441-compiler-helpers.explainer.md)
 
 ## Proof evidence
 

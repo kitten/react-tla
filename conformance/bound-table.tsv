@@ -1763,3 +1763,11 @@ tree/l0/package-helpers/StoreAdapters.tla#SubscriptionBridge	0431#b2	tree/l0/pac
 tree/l0/package-helpers/SelectorMemo.tla#SelectionIdentity	0431#b3	tree/l0/package-helpers/SelectorMemo.cfg	tree/l0/package-helpers/SelectorMemo.cfg		R-308
 tree/l0/package-helpers/SharedHelpers.tla#OwnValues	0431#b4	tree/l0/package-helpers/SharedHelpers.cfg	tree/l0/package-helpers/SharedHelpers.cfg		R-309
 tree/l0/package-helpers/SharedHelpers.tla#EnvironmentFork	0431#b5	tree/l0/package-helpers/SharedHelpers.cfg	tree/l0/package-helpers/SharedHelpers.cfg		R-309
+tree/l0/compiler-tools/PluginEntry.tla#EntryPolicy	0440#b1	tree/l0/compiler-tools/PluginEntry.cfg	tree/l0/compiler-tools/PluginEntry.cfg		R-346
+tree/l0/compiler-tools/PluginEntry.tla#NativeBridge	0440#b2	tree/l0/compiler-tools/PluginEntry.cfg	tree/l0/compiler-tools/PluginEntry.cfg		R-346
+tree/l0/compiler-tools/PluginEntry.tla#EmittedCache	0440#b3	tree/l0/compiler-tools/PluginEntry.cfg	tree/l0/compiler-tools/PluginEntry.cfg		R-346
+tree/l0/compiler-tools/RuntimeEntry.tla#PackageCondition	0440#b3	tree/l0/compiler-tools/RuntimeEntry.cfg	tree/l0/compiler-tools/RuntimeEntry.cfg		R-346
+tree/l0/compiler-tools/CompilerHelpers.tla#CacheReuse	0441#b1	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350
+tree/l0/compiler-tools/CompilerHelpers.tla#GuardStack	0441#b2	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350
+tree/l0/compiler-tools/CompilerHelpers.tla#RegistryLifetime	0441#b3	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350
+tree/l0/compiler-tools/CompilerHelpers.tla#MutationLog	0441#b4	tree/l0/compiler-tools/CompilerHelpers.cfg	tree/l0/compiler-tools/CompilerHelpers.cfg		R-350

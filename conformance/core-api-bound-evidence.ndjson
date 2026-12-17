@@ -125,3 +125,6 @@
 {"cfg":"tree/l0/package-helpers/StoreAdapters.cfg","verdict":"pass","status":0,"generated":34,"distinct":34,"ruling":"R-308"}
 {"cfg":"tree/l0/package-helpers/SelectorMemo.cfg","verdict":"pass","status":0,"generated":24,"distinct":24,"ruling":"R-308"}
 {"cfg":"tree/l0/package-helpers/SharedHelpers.cfg","verdict":"pass","status":0,"generated":18,"distinct":18,"ruling":"R-309"}
+{"cfg":"tree/l0/compiler-tools/PluginEntry.cfg","verdict":"pass","status":0,"generated":48,"distinct":48,"ruling":"R-346"}
+{"cfg":"tree/l0/compiler-tools/RuntimeEntry.cfg","verdict":"pass","status":0,"generated":12,"distinct":12,"ruling":"R-346"}
+{"cfg":"tree/l0/compiler-tools/CompilerHelpers.cfg","verdict":"pass","status":0,"generated":12,"distinct":12,"ruling":"R-350"}

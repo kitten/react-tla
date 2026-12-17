@@ -1943,3 +1943,28 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/shared/forks/ReactFeatureFlags.native-oss.js:49@bd1b10d8245d` — [ReactFeatureFlags.native-oss.js, line 49](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/shared/forks/ReactFeatureFlags.native-oss.js#L49)
 - `Source packages/shared/forks/ReactFeatureFlags.native-oss.js:62@bd1b10d8245d` — [ReactFeatureFlags.native-oss.js, line 62](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/shared/forks/ReactFeatureFlags.native-oss.js#L62)
 - `Source packages/react/src/ReactClient.js:130@bd1b10d8245d` — [ReactClient.js, line 130](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactClient.js#L130)
+
+## Compiler entry policy and generated cache calls
+
+- `Source compiler/packages/babel-plugin-react-compiler/src/Entrypoint/Options.ts:103@bd1b10d8245d` — [Options.ts, line 103](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler/src/Entrypoint/Options.ts#L103)
+- `Source compiler/packages/babel-plugin-react-compiler/src/Entrypoint/Program.ts:471@bd1b10d8245d` — [Program.ts, line 471](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler/src/Entrypoint/Program.ts#L471)
+- `Source compiler/packages/babel-plugin-react-compiler/src/Entrypoint/Program.ts:705@bd1b10d8245d` — [Program.ts, line 705](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler/src/Entrypoint/Program.ts#L705)
+- `Source compiler/packages/babel-plugin-react-compiler-rust/src/BabelPlugin.ts:47@bd1b10d8245d` — [BabelPlugin.ts, line 47](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler-rust/src/BabelPlugin.ts#L47)
+- `Source compiler/packages/babel-plugin-react-compiler-rust/src/bridge.ts:124@bd1b10d8245d` — [bridge.ts, line 124](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler-rust/src/bridge.ts#L124)
+- `Source compiler/packages/babel-plugin-react-compiler-rust/native/src/lib.rs:58@bd1b10d8245d` — [lib.rs, line 58](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler-rust/native/src/lib.rs#L58)
+- `Source compiler/packages/babel-plugin-react-compiler/src/HIR/Environment.ts:175@bd1b10d8245d` — [Environment.ts, line 175](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler/src/HIR/Environment.ts#L175)
+- `Source packages/react/package.json:38@bd1b10d8245d` — [package.json, line 38](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/package.json#L38)
+- `Source packages/react/npm/compiler-runtime.js:10@bd1b10d8245d` — [compiler-runtime.js, line 10](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/npm/compiler-runtime.js#L10)
+- `Source packages/react/src/ReactCompilerRuntime.js:10@bd1b10d8245d` — [ReactCompilerRuntime.js, line 10](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactCompilerRuntime.js#L10)
+- `Source packages/react/src/ReactHooks.js:212@bd1b10d8245d` — [ReactHooks.js, line 212](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactHooks.js#L212)
+
+## Compiler compatibility, guards and mutation diagnostics
+
+- `Source compiler/packages/react-compiler-runtime/src/index.ts:23@bd1b10d8245d` — [index.ts, line 23](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L23)
+- `Source compiler/packages/react-compiler-runtime/src/index.ts:186@bd1b10d8245d` — [index.ts, line 186](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L186)
+- `Source compiler/packages/react-compiler-runtime/src/index.ts:136@bd1b10d8245d` — [index.ts, line 136](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L136)
+- `Source compiler/packages/react-compiler-runtime/src/index.ts:192@bd1b10d8245d` — [index.ts, line 192](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L192)
+- `Source compiler/packages/react-compiler-runtime/src/index.ts:228@bd1b10d8245d` — [index.ts, line 228](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L228)
+- `Source compiler/packages/react-compiler-runtime/src/index.ts:252@bd1b10d8245d` — [index.ts, line 252](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-runtime/src/index.ts#L252)
+- `Source compiler/packages/make-read-only-util/src/makeReadOnly.ts:69@bd1b10d8245d` — [makeReadOnly.ts, line 69](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/make-read-only-util/src/makeReadOnly.ts#L69)
+- `Source compiler/packages/make-read-only-util/src/makeReadOnly.ts:91@bd1b10d8245d` — [makeReadOnly.ts, line 91](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/make-read-only-util/src/makeReadOnly.ts#L91)

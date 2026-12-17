@@ -91,6 +91,9 @@ the identity of their results needs its own equivalence argument.
 alternate states (two attempts, three rows and input 1 under sharing)
 and eight caller states. Sharing is source and model evidence here.
 Dynamic row sizes and hot reload are outside the profiles.
+[LLP 0440](0440-plugin-entry.explainer.md#b3) adds generated calls
+and [LLP 0441](0441-compiler-helpers.explainer.md#b1) checks the
+compatibility package and its fallback.
 
 ## Verification and completion
 
