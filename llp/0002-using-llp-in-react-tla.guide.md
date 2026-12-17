@@ -1476,8 +1476,10 @@ contracts so finite checks do not produce false or overstated proofs:
    `UpdateQueueEnvironment` / `UpdateQueueClassSelection`), model both
    `Calculate` and `AcknowledgeNoops` transitions, or record and justify the
    explicit premise that replaces them (`noRenderAdjustments` for `Calculate`,
-   `noFinishedIdentityNoops` for `AcknowledgeNoops`; see
-   [LLP 0010 B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)).
+   `noFinishedIdentityNoops` for `AcknowledgeNoops`). See
+   [LLP 0010 B2](0010-update-queue.explainer.md#b2) for state-dependent
+   no-ops and [B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)
+   for calculations.
    Pass the pristine consumer modules as `modelFiles` (directory or array
    of paths, excluding staged contract and environment copies) to
    `consumerVerdict`. It runs [`auditPublicBoundary`](../public/public-contracts.mjs)

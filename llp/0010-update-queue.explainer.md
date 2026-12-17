@@ -65,6 +65,25 @@ disappear when that request is processed. See
 [R-002](0010-update-queue.explainer.md#r-002) and
 [R-003](0010-update-queue.explainer.md#r-003).
 
+For a reducer action that leaves only some states unchanged, keep the
+action's own kind on every submission. For example, use `"decrement"`
+and let `Apply` return zero at zero and subtract one above zero.
+[B3](#b3) replays the request in submission order, so the value at
+replay can differ from the value at submission. Reserve `"identity"`
+for an updater that returns its input for every state, as in the
+[B8 reducers](../tree/l0/update-queue/UpdateQueueApplyIndependence.tla).
+
+[`AcknowledgeNoops(ids)`](../public/contracts/UpdateQueueContract.tla)
+requires `call.kind = "identity"` for each ID. It cannot acknowledge
+the decrement even when the count stays at zero. If no identity can
+finish before publication (for example, the model submits only increments
+and clamped decrements), you can omit this step by declaring and
+justifying `noFinishedIdentityNoops` under
+[LLP 0002 Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+If identities can finish before publication as in [B1](#b1), include
+`AcknowledgeNoops`. The separate obligation to record calculations
+still follows [B6](#b6).
+
 TLA tree/l0/update-queue/UpdateQueue.tla#screenMatchesReference
 TLA tree/l0/update-queue/UpdateQueue.tla#requestsRemainAvailable
 TLA tree/l0/update-queue/UpdateQueue.tla#convergesToInsertionOrder
