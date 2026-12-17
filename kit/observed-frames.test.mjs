@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import Module from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
@@ -70,9 +71,24 @@ test.each(['useState', 'useReducer'])('%s can drain a remove-last without a host
   }
 });
 
-function observeQueue(source, hook, steps) {
-  const { react, reconciler, root, host, scheduler, sync, flush } =
-    classHost({ source, mode: 'development', hostMode: 'mutation' });
+// React and the release reconciler select their mode on first require.
+function queueHost(source, mode) {
+  const cache = Module._cache;
+  const previous = process.env.NODE_ENV;
+  try {
+    Module._cache = Object.create(null);
+    process.env.NODE_ENV = mode;
+    return classHost({ source, mode, hostMode: 'mutation' });
+  } finally {
+    Module._cache = cache;
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  }
+}
+
+function observeQueue(source, mode, hook, steps) {
+  const { react, reconciler, root, host, scheduler, sync, flush } = queueHost(source, mode);
+  expect(Object.isFrozen(react.createElement('box').props)).toBe(mode === 'development');
   const frames = [];
   let send;
   let renders = 0;
@@ -104,13 +120,15 @@ function observeQueue(source, hook, steps) {
 }
 
 test.each(['useState', 'useReducer'])('the pin drains %s remove-last with no new frame', hook => {
-  const idle = observeQueue('main', hook, ({ sync, send }) => sync(() => send('pop')));
-  expect(idle).toEqual({ frames: [''], renders: hook === 'useState' ? 1 : 2, drained: '' });
-  const pending = observeQueue('main', hook, ({ sync, transition, send }) => {
-    transition(() => send('1'));
-    sync(() => send('pop'));
-  });
-  expect(pending).toMatchObject({ frames: [''], drained: '' });
+  for (const mode of ['development', 'production']) {
+    const idle = observeQueue('main', mode, hook, ({ sync, send }) => sync(() => send('pop')));
+    expect(idle).toEqual({ frames: [''], renders: hook === 'useState' ? 1 : 2, drained: '' });
+    const pending = observeQueue('main', mode, hook, ({ sync, transition, send }) => {
+      transition(() => send('1'));
+      sync(() => send('pop'));
+    });
+    expect(pending).toMatchObject({ frames: [''], drained: '' });
+  }
 });
 
 function queueTrace(rows, silent) {
@@ -154,20 +172,22 @@ test('a deferred append and urgent remove-last need a silent publication to reac
 });
 
 test.each(['identity', 'pop'])('interrupting a deferred %s after a render adjustment (R-158, R-166)', action => {
-  for (const source of ['release', 'main']) {
-    for (const hook of ['useState', 'useReducer']) {
-      const result = observeQueue(source, hook, ({ sync, transition, render, host, scheduler, send }) => {
-        sync(() => render({ adjust: 'a' }));
-        transition(() => send(action));
-        host.drainMicrotasks();
-        scheduler.unstable_clearLog();
-        scheduler.unstable_flushNumberOfYields(1);
-        expect(scheduler.unstable_clearLog()).toEqual(['render']);
-        sync(() => send('2'));
-      });
-      const duplicate = source === 'release' || hook === 'useReducer';
-      expect(result.frames, source + ' ' + hook).toEqual(duplicate ? ['', 'a', '2a', '2a'] : ['', 'a', '2a']);
-      expect(result.drained).toBe('2a');
+  for (const mode of ['development', 'production']) {
+    for (const source of ['release', 'main']) {
+      for (const hook of ['useState', 'useReducer']) {
+        const result = observeQueue(source, mode, hook, ({ sync, transition, render, host, scheduler, send }) => {
+          sync(() => render({ adjust: 'a' }));
+          transition(() => send(action));
+          host.drainMicrotasks();
+          scheduler.unstable_clearLog();
+          scheduler.unstable_flushNumberOfYields(1);
+          expect(scheduler.unstable_clearLog()).toEqual(['render']);
+          sync(() => send('2'));
+        });
+        const duplicate = source === 'release' || hook === 'useReducer';
+        expect(result.frames, [source, mode, hook].join(' ')).toEqual(duplicate ? ['', 'a', '2a', '2a'] : ['', 'a', '2a']);
+        expect(result.drained).toBe('2a');
+      }
     }
   }
 });

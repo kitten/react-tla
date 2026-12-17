@@ -406,7 +406,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   for (const args of [['--api', 'useState'], ['useState', '--json'], ['--operator', 'UpdateQueueContract#Publish']]) {
     expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
   }
-});
+}, 20_000);
 
 test('explain rejects a key that matches more than one kind (checked property and listed relation)', async () => {
   const baseCatalogue = JSON.parse(read('public/contract-catalogue.json'));

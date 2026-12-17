@@ -765,8 +765,8 @@ main for the observed `useState` words (see [R-166](#r-166) for
 and changes no state now removes those updates from the current base
 queue before the render can be discarded. React 19.3.1 keeps the
 identity. After the interrupted render, the same final value is
-published once more. On the refreshed pin
-the extra publication is absent. The generated queue comparison records
+published once more. On the refreshed pin the extra publication is absent
+for the observed `useState` words. The generated queue comparison records
 382 such runs in each release mode and host configuration. Each release
 publication list is the pinned main list plus one trailing copy of its
 last value. The refreshed main traces match the updated queue model, with
