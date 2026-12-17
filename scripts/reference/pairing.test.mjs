@@ -330,11 +330,12 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   }
 
   const strictMode = lookup('StrictMode').join('\n');
-  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4');
+  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4, 0024#b5');
   expect(strictMode).toContain('LLP 0024#b4');
 
   const externalStore = lookup('useSyncExternalStore').join('\n');
   expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
+  expect(externalStore).toContain('LLP 0024#b5');
   expect(externalStore).toContain('Standard environment  none');
   expect(externalStore).not.toContain('public/environments/');
   expect(externalStore).toContain('Non-DOCUMENTED provenance');

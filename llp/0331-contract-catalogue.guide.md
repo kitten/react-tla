@@ -147,7 +147,7 @@ importer satisfies the scan for `PublishAny`. Neither `Env!PublishAny` nor
 
 **StrictModeContract first observation.** With the instance named `SM`,
 define the caller's own
-`Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>)`.
+`Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>, SM!NoWindow)`.
 The explorer's `SM!Init` is private. See [LLP 0024](0024-strict-mode.explainer.md#model)
 for the instance and the neutral unmount trace.
 

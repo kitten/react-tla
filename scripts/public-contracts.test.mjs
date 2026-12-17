@@ -296,7 +296,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       '---- MODULE StrictCaller ----',
       'EXTENDS Integers, Sequences',
       example,
-      'Sample == SM!Event(TRUE, TRUE, "mount", 7, <<<<"setup", <<"layout", 7>>>>>> , <<>>, <<>>)',
+      'Sample == SM!Event(TRUE, TRUE, "mount", 7, <<<<"setup", <<"layout", 7>>>>>>, <<>>, <<>>, SM!NoWindow)',
       'Valid == [Sample EXCEPT !.trace = SM!Ordered(Sample)]',
       'Next == SM!Offer(Valid)',
       'Allowed == SM!Allows(observation)',

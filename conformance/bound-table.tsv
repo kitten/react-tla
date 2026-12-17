@@ -238,6 +238,8 @@ tree/l0/strict-mode/StrictMode.tla#OrderRefines	0024#b3	tree/l0/strict-mode/Stri
 public/contracts/StrictModeContract.tla#PublicRender	0024#b1	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg		R-127
 public/contracts/StrictModeContract.tla#PublicEffects	0024#b2	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg		R-127
 public/contracts/StrictModeContract.tla#PublicOrder	0024#b3	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg		R-127
+public/contracts/StrictModeContract.tla#PublicWindow	0024#b5	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg		R-127
+public/contracts/StrictModeContract.tla#PublicFollow	0024#b5	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg	tree/l0/strict-mode/StrictModeContract.alt.cfg, tree/l0/strict-mode/StrictModeContract.cfg		R-127
 tree/l0/suspense/Suspense.tla#CaptureNotPublication	0020#b1	tree/l0/suspense/Suspense.cfg	tree/l0/suspense/Suspense.cfg		R-127
 tree/l0/suspense/Suspense.tla#FirstFallbackHasNoPrimary	0020#b2	tree/l0/suspense/Suspense.cfg	tree/l0/suspense/Suspense.cfg		R-127
 tree/l0/suspense/Suspense.tla#FallbackHides	0020#b2	tree/l0/suspense/Suspense.cfg	tree/l0/suspense/Suspense.cfg		R-127

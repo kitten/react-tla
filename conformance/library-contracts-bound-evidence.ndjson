@@ -36,3 +36,5 @@
 {"cfg":"tree/l0/update-queue/UpdateQueuePublishAnyCheck.cfg","verdict":"pass","status":0,"generated":335,"distinct":79}
 {"cfg":"tree/l0/update-queue/UpdateQueueReserveAnyCheck.alt.cfg","verdict":"pass","status":0,"generated":838,"distinct":398}
 {"cfg":"tree/l0/update-queue/UpdateQueueReserveAnyCheck.cfg","verdict":"pass","status":0,"generated":50,"distinct":30}
+{"cfg":"tree/l0/strict-mode/StrictModeContract.alt.cfg","verdict":"pass","status":0,"generated":204257,"distinct":481}
+{"cfg":"tree/l0/strict-mode/StrictModeContract.cfg","verdict":"pass","status":0,"generated":2353,"distinct":49}

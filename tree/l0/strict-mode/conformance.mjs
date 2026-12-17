@@ -10,9 +10,9 @@ export function checkOffers(events) {
     const source = [
       '---- MODULE Replay ----', 'EXTENDS StrictModeContract',
       'ReplayNext ==',
-      ...events.map(args => '  \\/ Offer(Event(' + args.map(tla).join(', ') + '))'),
+      ...events.map(args => '  \\/ Offer(Event(' + args.map(tla).join(', ') + ', NoWindow))'),
       'EachOffered ==',
-      ...events.map(args => '  /\\ ENABLED Offer(Event(' + args.map(tla).join(', ') + '))'),
+      ...events.map(args => '  /\\ ENABLED Offer(Event(' + args.map(tla).join(', ') + ', NoWindow))'),
       '====', '',
     ].join('\n');
     const config =

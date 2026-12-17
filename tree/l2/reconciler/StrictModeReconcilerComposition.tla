@@ -69,7 +69,7 @@ Init ==
   /\ trace = <<>>
   /\ ops = 0
   /\ tokenGen = 1
-  /\ smObs = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>)
+  /\ smObs = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>, SM!NoWindow)
   /\ C!Init
   /\ RC!Init
 
@@ -169,7 +169,7 @@ Complete ==
   /\ smObs' = SM!Event(dev, strict, op, val,
                        LayoutList(op, prevVal, val, hasLayout),
                        PassiveList(op, prevVal, val, hasPassive),
-                       trace)
+                       trace, SM!NoWindow)
   /\ ops' = ops + 1
   /\ pc' = "idle"
   /\ UNCHANGED <<dev, strict, hasLayout, hasPassive, mounted, op, val, prevVal, trace, tokenGen,
