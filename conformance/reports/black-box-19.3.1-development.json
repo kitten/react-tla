@@ -91990,6 +91990,138 @@
       ]
     },
     {
+      "id": "strict-mode/window-effect/release/development/mutation",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ],
+            [
+              "cleanup",
+              "sub"
+            ],
+            [
+              "cleanup",
+              "writer"
+            ],
+            [
+              "write",
+              [
+                8,
+                0
+              ]
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/window-store/release/development/mutation",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ],
+            [
+              "cleanup",
+              "sub"
+            ],
+            [
+              "cleanup",
+              "writer"
+            ],
+            [
+              "write",
+              [
+                8,
+                0
+              ]
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "error-boundaries/nearest-and-reset/release/development/mutation",
       "source": "release",
       "mode": "development",
@@ -230822,6 +230954,138 @@
                 "passive",
                 7
               ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/window-effect/release/development/persistence",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ],
+            [
+              "cleanup",
+              "sub"
+            ],
+            [
+              "cleanup",
+              "writer"
+            ],
+            [
+              "write",
+              [
+                8,
+                0
+              ]
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/window-store/release/development/persistence",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 8,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ],
+            [
+              "cleanup",
+              "sub"
+            ],
+            [
+              "cleanup",
+              "writer"
+            ],
+            [
+              "write",
+              [
+                8,
+                0
+              ]
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "render",
+              8
+            ],
+            [
+              "publish",
+              8
             ]
           ]
         }

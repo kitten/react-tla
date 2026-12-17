@@ -189,7 +189,6 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
       command, keyKinds, '',
     ].join('\n'),
   });
-  expect(lookup('strict-mode/window-store/main/development/mutation').join('\n')).toContain('LLP 0024#b5');
   const flight = 'flight-wire/late-pipe-owed-item/main/production/mutation';
   expect(lookup(flight)).toEqual([
     `Conformance  flight-wire · ${flight}`,
@@ -217,7 +216,17 @@ test('every committed conformance check ID resolves without a collision with ano
   for (const file of readdirSync('conformance/reports').filter(name => name.endsWith('.json'))) {
     for (const { id } of JSON.parse(read('conformance/reports/' + file)).checks) ids.add(id);
   }
-  expect(ids.size).toBeGreaterThan(0);
+  for (const reader of ['effect', 'store']) {
+    for (const source of ['main', 'release']) {
+      for (const mode of ['development', 'production']) {
+        for (const host of ['mutation', 'persistence']) {
+          const id = ['strict-mode', 'window-' + reader, source, mode, host].join('/');
+          expect(ids.has(id), id).toBe(true);
+          expect(lookup(id).join('\n')).toContain('LLP 0024#b5');
+        }
+      }
+    }
+  }
   for (const id of ids) expect(lookup(id)?.[0], id).toBe(`Conformance  ${id.split('/')[0]} · ${id}`);
 });
 
