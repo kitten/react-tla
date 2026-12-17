@@ -2586,6 +2586,14 @@ For source arguments, see the historical matrix at
 `60478f12:docs/support/flight-wire-coverage-matrix.md` lines 294–306.
 Source arguments alone confer no checked credit.
 
+The production pin bd1b10d8245d adds four finite comparisons.
+[Joint byte and iterator service](0129-flight-byte-iterator-product.explainer.md#b6)
+checks 180 deliveries and [waiting-head reads](0163-flight-stream-ready-successors.explainer.md#b9)
+check 60. [Synchronous drains](0131-flight-sync-self-iterator.explainer.md#b7)
+compare shared and distinct cursors. [Rejecting reads](0130-flight-repeatable-iterator.explainer.md#b18)
+retain Q64 and Q65 and distinguish [empty residue](0140-flight-rejecting-x-receipt.explainer.md#b8)
+from an item dispatched on a real successor. The general grades remain unchanged.
+
 | Family | Slicing | Terminal | Surplus | Callbacks | Completion | Composition |
 | --- | --- | --- | --- | --- | --- | --- |
 | [LLP 0126](0126-flight-iterator-producer.explainer.md) | bounded | bounded | bounded | bounded | bounded | bounded |

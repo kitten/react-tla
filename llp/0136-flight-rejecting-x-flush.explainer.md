@@ -305,6 +305,27 @@ Prose-only. These branches stay open:
 - Abort, halt, fatal, tee, a debug destination and writables that fail
   the host premises.
 
+### B8: Measure rejecting writer stops on ten production captures
+
+TLA tree/l4/flight-wire/TraceRejectionCuts.tla#Submission
+
+At bd1b10d8245d use a repeatable async iterable with fixed digest
+`fixed-digest`. Capture one prompt accepting single-item word
+yielding 1. Also capture 1360 euros followed by null or empty text,
+both prompt and late, at high water marks 1024 and 65536 with
+deferred write callbacks. The tenth word is the delayed Promise
+variant of LLP 0140 B8. Compare the order of pipe and the error
+callback, every write length, return, actual drain position and
+the complete wire against the author. Late pipe waits one immediate
+and must follow the error callback.
+
+For the two-item late pressured words, write one returns false.
+E overtakes the second item and one drain follows write two.
+The second item appears in write three. With prompt pressure write
+one accepts and two stops. Both items precede E. One drain follows
+write three. These are physical observations. They do not establish
+the reachability of every abstract queue cut.
+
 ## Boundary contract
 
 The producer side is LLP 0135 for this family's queues, with the write
@@ -314,6 +335,8 @@ accepting word. The interface is the word `P · E · S` and the count
 `w = n - r`. There is no client-to-producer edge.
 
 ## Sources
+
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:2072@f732f2ad70f3`
@@ -400,6 +423,8 @@ remains open with no qualified pass. B6 records
 conditional conclusions and one proof obligation, not a ruling.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight rejection-cuts` checks ten production schedules. Changing the first return, dropping a drain or replacing the extra-root write length violates `Submission`. These are R-129 observations.
 
 1. **Checked abstract rules.**
 

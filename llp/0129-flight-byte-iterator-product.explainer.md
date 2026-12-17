@@ -247,6 +247,20 @@ supply a writer or assign a slot. Neither end event substitutes
 for the byte done observation or the indexed return, and client
 end is unnecessary for either observation.
 
+### B6: Keep iterator service independent of the local byte drain
+
+TLA tree/l4/flight-wire/TraceJointDrains.tla#SiblingService
+
+Use [LLP 0126 B16](0126-flight-iterator-producer.explainer.md#b16)
+and [LLP 0094 B7](0094-flight-ordered-terminal.explainer.md#b7).
+For early calls sample settled iterator results after each batch.
+The byte batch alone settles none. The iterator batch settles all
+n+2 and the final count remains n+2. After successful EOF also
+cancel a default byte reader after one fragment. Check that the
+sibling still yields the entire sequence, return and surplus result.
+The error and discard variants are additional observations outside
+the original success premises. G157 remains separate.
+
 ## Boundary contract
 
 The proposed product compares the one successful main response in
@@ -257,6 +271,9 @@ does not import object-stream tail ordering into iterator results
 or treat an iterator's direct binary item as a b fragment.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:1872@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:3906@bd1b10d8245d`.
 
 - Root walk, start/progress, allocation and FIFO use LLPs 0104,
   0126 and 0128 and
@@ -300,6 +317,8 @@ Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explain
 the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight joint-drains` checks 180 schedules, including twenty local cancellations. Premature sibling advancement and missing iterator results on discard violate `SiblingService`. These are R-129 observations.
 
 Seal the exact committed archive, scoped pinned React source and static
 LLP reference and pairing logs with the verified predecessor manifest

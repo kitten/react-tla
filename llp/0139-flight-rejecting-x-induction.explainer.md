@@ -332,7 +332,22 @@ close, tee or writables that fail the LLP 0135 host premises
 (LLP 0136 B7). It does not prove service, concrete reachability of a
 cut, or any Q62 obligation.
 
+### B8: Track how the reserved suffix moves the next stored item
+
+TLA tree/l4/flight-wire/TraceRejectionCuts.tla#ReservedSuffix
+
+Use the [LLP 0130 B18](0130-flight-repeatable-iterator.explainer.md#b18)
+program. For late pressured null, E follows the euro item. With
+four A calls outstanding or already answered at E, positions two
+through four reject. The following null appears at position five.
+If A starts after EOF, position two rejects and three gives null.
+Compare each ordinal and the subsequent call. The analogous late
+empty item needs an actual successor byte as in LLP 0140 B8.
+Other reservation counts and arbitrary pipe times remain open.
+
 ## Sources
+
+- OBSERVED B8, `Source packages/react-client/src/ReactFlightClient.js:4183@bd1b10d8245d`.
 
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`
   creates the buffer, latch and write index.
@@ -385,6 +400,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight rejection-cuts` checks 30 schedules against the stock client and the probed client. Converting an early rejection to done or losing either late empty position violates `ReservedSuffix`. These are R-129 observations.
 
 1. **Open extension.** B3–B5 explain the proposed preservation cases. B6 describes the proposed source
    correspondence with the cited lines.

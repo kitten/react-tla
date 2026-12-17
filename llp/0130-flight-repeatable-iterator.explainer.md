@@ -1315,6 +1315,23 @@ bookkeeping of B13 are outside the observation, with no ruling.
 Dates is an input of `SXRT` with `r = 2`. B17 does not restate
 `SXD` and `SXD-P` separately.
 
+### B18: Read the reserved and surplus positions through two cursors
+
+TLA tree/l4/flight-wire/TraceRejectionCuts.tla#ReaderCells
+
+For [LLP 0136 B8](0136-flight-rejecting-x-flush.explainer.md#b8)
+subscribe to A's first three calls for the one-item word and four
+otherwise. Start after root, before E or after EOF. Wait for EOF
+and those answers. Then issue one more call than that count on B,
+followed by one additional call on A. Check the two cursors are
+distinct. Compare the returned cell identities by ordinal and
+subscribe again to every saved result. Stored cells remain shared
+across cursors. New fast-path done results are separate.
+
+For the one-item word, A3 is rejected when reserved before E and
+done on post-EOF demand. B3 observes the same outcome. This extended
+program leaves the original Q64 comparison unchanged.
+
 ## Boundary contract
 
 The correspondence maps one successful or ordinarily rejecting producer enumeration to
@@ -1331,6 +1348,9 @@ its development classes, and the server Date steps only for zero
 readers.
 
 ## Sources
+
+- OBSERVED B18, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
+- OBSERVED B18, `Source packages/react-client/src/ReactFlightClient.js:4201@bd1b10d8245d`.
 
 - Producer method selection and root walk use LLP 0126 B2 and
   `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`.
@@ -1391,6 +1411,8 @@ Q1–Q65, R-087 and R-088 unchanged. Q62 has no qualified pass. The [decision
 index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight rejection-cuts` checks thirty paired client histories. Splitting a reserved cell and rejecting a late surplus call violate `ReaderCells`. These are R-129 observations.
 
 The B6–B8 audit is at `611ff304f94876e3c34baeb3b531fc3b7190278b`.
 The [coverage record](0093-flight-wire.explainer.md#q63-rejecting-repeatable-iterable)

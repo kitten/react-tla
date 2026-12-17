@@ -300,6 +300,20 @@ show that the abstract rules admit both complete schedules with equal
 constants and give the B6 outcomes. They do not check the source
 correspondence and are not runtime results.
 
+### B9: Observe A2 on both sides of the first capacity stop
+
+TLA tree/l4/flight-wire/TraceRejectionCuts.tla#PipeOrder
+
+Use the [LLP 0136 B8](0136-flight-rejecting-x-flush.explainer.md#b8)
+null pair with the same authored items. Compare reader A at root,
+immediately before E or after EOF, changing one input at a time.
+A1 gives the full euro string. A2 gives null except under late
+pressure, when A2 rejects with the digest. At 65536 both pipe
+times give null. The empty-text pair changes only the second
+authored item, with the same position of the digest. The runner
+makes additional calls beyond the original Q65 program. Retain the
+original Q65 result and classify these calls separately.
+
 ## Boundary contract
 
 The producer side is LLP 0135 with the write results of LLP 0137, for
@@ -308,6 +322,9 @@ and `w`. The client side is LLP 0136 B4 and LLP 0130 B6–B9 with that
 word. There is no client-to-producer edge.
 
 ## Sources
+
+- OBSERVED B9, `Source packages/react-server/src/ReactFlightServer.js:1993@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:210@f732f2ad70f3`,
   `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:218@f732f2ad70f3`
@@ -373,6 +390,8 @@ case is allow-listed, as one counted FAIL. See the
 with no qualified pass.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight rejection-cuts` checks the second position at three demand cuts. Substituting null for rejection or rejection for null violates `PipeOrder`. The original two-call and one-call programs also replay with `pnpm flight pin-refresh --mode production -- main "$PWD/.react"`. These are R-129 observations.
 
 1. **Source correspondence.** B1–B7 with the cited React lines, LLPs
    0130, 0135, 0136 and 0137, and the sealed Node lines in the Node

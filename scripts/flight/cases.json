@@ -934,6 +934,24 @@
       "jar": true
     },
     {
+      "id": "joint-drains",
+      "script": "flight/iterators/joint-drains.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Exercise two independently gated native sources, byte pressure and iterator service",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "joint-production-source",
       "script": "flight/split-stream/joint-production-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
@@ -1915,6 +1933,24 @@
       ]
     },
     {
+      "id": "rejection-cuts",
+      "script": "flight/iterators/rejection-cuts.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare rejecting producers with a stock and an instrumented client at three demand cuts",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "repeatable-readers",
       "script": "flight/iterators/repeatable-readers.sh",
       "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
@@ -2271,6 +2307,24 @@
       "jar": true
     },
     {
+      "id": "sync-drains",
+      "script": "flight/iterators/sync-drains.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Exercise interleaved cursors and a third traversal through three aliases",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "sync-iterable",
       "script": "flight/iterators/sync-iterable.mjs",
       "build": "React-independent finite model with native everystate 0.4.7",
@@ -2348,6 +2402,24 @@
       "checks": {
         "positive": "Compare row dispatch, root status and early and late reads on five captures and two constructed orderings",
         "negative": "Detect unpaid dependencies, duplicate application, premature empty dispatch, a missed blocked read and swapped failure causes"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
+      "id": "waiting-head",
+      "script": "flight/iterators/waiting-head.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare waiting Blob heads across six successor counts and five input limits",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
       },
       "mode": "external",
       "nodeArgs": [

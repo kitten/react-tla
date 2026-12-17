@@ -98,6 +98,19 @@ needs returning callbacks, a finite program, successful
 initialization of each recipe and, for native promise assimilation,
 host job service. Writer and initialization service stay premises.
 
+### B7: Reserve a result through the final single-shot return
+
+TLA tree/l4/flight-wire/TraceJointDrains.tla#CellService
+
+For [LLP 0126 B16](0126-flight-iterator-producer.explainer.md#b16)
+make all n+2 calls before the first source write reaches the client
+after root, or after EOF. On early delivery stop before the first
+model newline in the iterator batch. No result has settled there.
+Check the index and ordinal of every yielded record and its view
+byte, the done result carrying the count and another done result
+with undefined. The local cancellation case has its own check in
+LLP 0129 B6. Other reservation counts remain open.
+
 ## Boundary contract
 
 **Producer eligibility.** Start with fixed stable inputs and fixed
@@ -176,6 +189,8 @@ projection. This condition applies to the Q18 pinned main-response
 bridge, not to every React build or mode.
 
 ## Sources
+
+- OBSERVED B7, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`
   selects and pumps the iterator.
@@ -326,6 +341,8 @@ cancellation composition, and Q61 renderer observations. No release parity or
 multi-shot correspondence follows.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight joint-drains` checks 160 default and BYOB schedules. Early service, wrong ordinal and missing surplus result violate `CellService`. These are R-129 observations.
 
 Run `pnpm check llp-refs`, `pnpm check pairing`, and the standalone model
 check with a new report directory.

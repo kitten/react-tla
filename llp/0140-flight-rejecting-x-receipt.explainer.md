@@ -226,7 +226,30 @@ LLP 0136 B7: no development debug rows, ledgers, non-scalar yields,
 single-shot handle, abort, halt, close, tee or writables that fail the
 LLP 0135 host premises.
 
+### B8: Separate an undispatched final empty item from a dispatched one
+
+TLA tree/l4/flight-wire/TraceRejectionCuts.tla#EmptyResidue
+
+For [LLP 0136 B8](0136-flight-rejecting-x-flush.explainer.md#b8)
+record the actual row IDs, tags, payload lengths and saved final
+parser state with the LLP 0175 probe. Check all answers on a stock
+client too. In the late pressured empty case the final `1:T0,` has
+no successor. EOF leaves state 4 with ID 1, tag 84 and length 0.
+No empty item event fires. Calling past the rejected suffix yields
+done.
+
+Add one pending tail Promise to a fresh root and wait for the same
+empty header to be written before fulfilling the tail with 42.
+The real successor `2:42` triggers the empty row before its own
+model. The final parser is idle. Empty text now appears at position
+five for early reservations or three for late demand. This is a
+second author with different root bytes. It supplies a reachable
+successor, without establishing a general receipt theorem.
+
 ## Sources
+
+- OBSERVED B8, `Source packages/react-client/src/ReactFlightClient.js:3763@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:8323@f732f2ad70f3`
   and `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
@@ -286,6 +309,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight rejection-cuts` checks 30 delivery histories. Inserting an EOF dispatch, clearing the saved state or losing the real empty dispatch violates `EmptyResidue`. These are R-129 observations.
 
 1. **Prose argument.** B3–B5 give the measure argument. B6 gives the
    correspondence with the cited lines.
