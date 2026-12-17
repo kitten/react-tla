@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { moduleCode } from '../public/module-code.mjs';
 import { isCapturedRows } from './release-capture.mjs';
-import { finalReplayCounts, recordReplay, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
+import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
 const builtReactStampMessage = 'Run pnpm build react for the current pin';
@@ -328,6 +328,21 @@ export function reactTlaRevision() {
 
 // A recorded word makes no claim about the scheduler's other choices.
 const traceCaveat = 'premises not applicable: trace replay';
+
+// Only the original accepted result carries the kit's record of its origin.
+// Ignore caller-supplied fields, including those on a copy of a genuine result.
+const replayOrigins = new WeakMap();
+
+function recordReplay(result) {
+  replayOrigins.set(result, result.traceOrigin);
+  result.claim.traceOrigin = result.traceOrigin;
+  if (result.traceOrigin === 'supplied by caller') result.claim.caveats.push('trace origin not verified');
+  return result;
+}
+
+export function recordedTraceOrigin(result) {
+  return replayOrigins.get(result) ?? 'supplied by caller';
+}
 
 export function replayLibraryTrace({
   model,

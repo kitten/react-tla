@@ -879,8 +879,8 @@ It does not wait for external promises, timers or I/O.
 Use plain records and arrays for nested fields. The returned `rows` are
 deeply frozen. Pass them directly to replay and keep the original replay
 result for `consumerVerdict`. The `captured in this process` mark identifies
-that unchanged array. Copies, file input and other recorders get `trace origin
-not verified`. The mark cannot identify the component you ship, and code
+that unchanged array. Copies, file input and other recorders get the caveat
+`trace origin not verified`. The mark cannot identify the component you ship, and code
 that alters the kit's modules can defeat it.
 
 The counter starts at zero. Its only passive effect dispatches one increment.
@@ -1572,8 +1572,8 @@ Verdict: checked at bounds
    `captured in this process` identifies the unchanged `captureReleaseTrace`
    rows replayed by this kit. It cannot establish that the captured component
    is the code you ship. Code that alters the kit's modules can defeat the mark.
-   Rows read from a file, copied or made by other tools and copied replay
-   results count as `supplied by caller` and carry `trace origin not verified`.
+   Copied rows, rows from files or other tools, and copied replay results
+   count as `supplied by caller` and carry `trace origin not verified`.
    Without accepted replay evidence the value is `none`. Verify the run and
    its correspondence to your model.
    Explain why your code corresponds to the modeled state, actions and domain

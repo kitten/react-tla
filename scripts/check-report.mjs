@@ -3,7 +3,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { finalReplayCounts, recordedTraceOrigin, rejectedTamperedWord, releaseReactVersion } from '../kit/replay-validation.mjs';
+import { reactTlaRevision as readRevision, recordedTraceOrigin } from '../kit/host-replay.mjs';
+import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../public/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -285,12 +286,11 @@ function parsePristineConfig(pristineConfig, reasons, label) {
   return loadSpecs().readConfig(text).properties;
 }
 
-// Load the replay helper only when grading, after both modules have initialized.
 // Share Git inspection across a synchronous batch without pinning later batches.
 let batchRevision;
 function claimRevision() {
   if (batchRevision === undefined) {
-    batchRevision = requireModule('../kit/host-replay.mjs').reactTlaRevision();
+    batchRevision = readRevision();
     queueMicrotask(() => { batchRevision = undefined; });
   }
   return batchRevision;

@@ -165,6 +165,10 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(result.accepted, result.reason).toBe(true);
     expect(result.traceOrigin).toBe('captured in this process');
     expect(result.claim.caveats).not.toContain('trace origin not verified');
+    // Only grading the evidence field here, without a separate consumer model.
+    const grade = replay => consumerVerdict({ skipBoundaryAudit: true, replay }).claim;
+    expect(grade(result).traceOrigin).toBe('captured in this process');
+    expect(grade({ ...result }).traceOrigin).toBe('supplied by caller');
     const copy = replaySelector({ rows: structuredClone(rows) });
     expect(copy.accepted, copy.reason).toBe(true);
     expect(copy.traceOrigin).toBe('supplied by caller');

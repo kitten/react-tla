@@ -210,5 +210,7 @@ export function runFixtureChecks(
   checkFixture: (steps: readonly Record<string, unknown>[]) => { accepted: boolean; output: string },
 ): void;
 export function reactTlaRevision(): string | null;
+/** @internal Read the recorded origin without trusting fields on the supplied result. */
+export function recordedTraceOrigin(result: unknown): TraceOrigin;
 export function replayLibraryTrace(options?: ReplayLibraryTraceOptions): ReplayLibraryTraceResult;
 export function replayWordTrace(options?: ReplayWordTraceOptions): ReplayWordTraceResult;

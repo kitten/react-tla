@@ -381,6 +381,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['Q75', 'Decision  Q75'],
     ['Q90', 'Decision  Q90'],
     ['pin-refresh', 'Flight  pin-refresh'],
+    ['update-queue/eager-after-yield/release/production/mutation', 'LLP 0010#b4'],
   ]) {
     const res = execBin(['explain', key]);
     expect(res.status, `explain ${key}: ${res.stderr}`).toBe(0);

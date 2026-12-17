@@ -1,20 +1,5 @@
 import { readFileSync } from 'node:fs';
 
-// Only the original accepted result carries the kit's record of its origin.
-// Ignore caller-supplied fields, including those on a copy of a genuine result.
-const replayOrigins = new WeakMap();
-
-export function recordReplay(result) {
-  replayOrigins.set(result, result.traceOrigin);
-  result.claim.traceOrigin = result.traceOrigin;
-  if (result.traceOrigin === 'supplied by caller') result.claim.caveats.push('trace origin not verified');
-  return result;
-}
-
-export function recordedTraceOrigin(result) {
-  return replayOrigins.get(result) ?? 'supplied by caller';
-}
-
 export const releaseReactVersion = JSON.parse(
   readFileSync(new URL('../harness/package.json', import.meta.url), 'utf8'),
 ).dependencies.react;
