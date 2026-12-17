@@ -69,17 +69,28 @@ For a reducer action that leaves only some states unchanged, keep the
 action's own kind on every submission. For example, use `"decrement"`
 and let `Apply` return zero at zero and subtract one above zero.
 [B3](#b3) replays the request in submission order, so the value at
-replay can differ from the value at submission. Reserve `"identity"`
-for an updater that returns its input for every state, as in the
+replay can differ from the value at submission. If the decrement leaves
+its input unchanged in B3's fold, omitting that step from the fold gives
+the same drained value.
+
+Reserve `"identity"` for an updater that returns its input for every
+state, as in the
 [B8 reducers](../tree/l0/update-queue/UpdateQueueApplyIndependence.tla).
+The records for finished no-ops cover only identity updaters. They do
+not record a reducer that returns the current state only in some states,
+and they do not record that result under a discarded render or an eager
+evaluation.
+The records do not show that this model matches every frame of real
+React for such a request, so back an every-frame claim with a real
+trace replay under
+[LLP 0002 Rule 8](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 
 [`AcknowledgeNoops(ids)`](../public/contracts/UpdateQueueContract.tla)
-requires `call.kind = "identity"` for each ID. It cannot acknowledge
-the decrement even when the count stays at zero. If no identity can
-finish before publication (for example, the model submits only increments
-and clamped decrements), you can omit this step by declaring and
-justifying `noFinishedIdentityNoops` under
-[LLP 0002 Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+requires `call.kind = "identity"` for each ID. It cannot take a decrement
+ID even when the count stays at zero. Under
+[LLP 0002 Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model),
+declare `noFinishedIdentityNoops` only to say that this model submits
+no identity updater. Do not justify that premise by a clamped decrement.
 If identities can finish before publication as in [B1](#b1), include
 `AcknowledgeNoops`. The separate obligation to record calculations
 still follows [B6](#b6).
