@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
-import { reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
+import { reachedTraceAcceptance, stageModelFiles, traceAccepted, withScratch } from '../../../kit/host-replay.mjs';
 
 export const fixtures = {
   first: 'first a b',
@@ -142,7 +142,43 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
     (key === 'blockers' ? '{' + v.map(tla).join(', ') + '}' : tla(v))).join(', ') + ']'
   : typeof value === 'boolean' ? String(value).toUpperCase() : JSON.stringify(value);
 
-export function replay(steps) {
+function replayEnvironment(steps) {
+  // Zero is reserved for the empty primary. React values and inputs start at zero.
+  const word = steps.map(({ kind, ...row }) => {
+    if (kind !== 'frame') return { kind, value: row.value + 1 };
+    const offset = row.identity === 0 ? 0 : 1;
+    return { kind, frame: { ...row, value: row.value + offset, input: row.input + offset } };
+  });
+  const id = steps.find(row => row.view === 'content').identity;
+  assert.ok(Number.isInteger(id) && id > 0);
+  return withScratch('rtla-suspense-environment-', scratch => {
+    stageModelFiles(scratch, import.meta.url, ['../../../public/contracts/SuspenseTransitionsContract.tla',
+      '../../../public/environments/SuspenseTransitionsEnvironment.tla']);
+    writeFileSync(join(scratch, 'Replay.tla'), String.raw`---- MODULE Replay ----
+EXTENDS Naturals, Sequences
+VARIABLES visible, workKind, target, ready, publishes, cursor
+Env == INSTANCE SuspenseTransitionsEnvironment WITH
+  Identities <- {${id}}, Values <- {1, 2, 3, 4}, MaxPublishes <- 6
+Word == ${tla(word)}
+Read(row) ==
+  CASE row.kind = "urgent" -> Env!StartUrgent(row.value)
+    [] row.kind = "transition" -> Env!StartTransition(row.value)
+    [] row.kind = "settle" -> target = row.value /\ Env!Settle
+    [] row.kind = "frame" -> /\ (Env!PublishPreview \/ Env!PublishFallback \/ Env!PublishResult(${id}))
+                             /\ visible' = row.frame
+Init == Env!Init /\ cursor = 1
+Next == cursor <= Len(Word) /\ Read(Word[cursor]) /\ cursor' = cursor + 1
+NeverAccepted == cursor <= Len(Word)
+====
+`);
+    writeFileSync(join(scratch, 'Replay.cfg'), 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT NeverAccepted\n');
+    assert.ok(traceAccepted(checkModule('Replay.tla', 'Replay.cfg', scratch)),
+      'SuspenseTransitionsEnvironment rejected the observed word');
+  });
+}
+
+export function replay(steps, { environment = false } = {}) {
+  if (environment) return replayEnvironment(steps);
   return withScratch('rtla-suspense-transitions-', scratch => {
     stageModelFiles(scratch, import.meta.url, ['SuspenseTransitions.tla', '../../../public/contracts/SuspenseTransitionsContract.tla',
       'SuspenseTransitionBoundary.tla', '../../../public/contracts/SuspenseContract.tla',

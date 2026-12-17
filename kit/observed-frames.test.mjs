@@ -6,6 +6,7 @@ import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { captureReleaseTrace, checkModule, tlaTraceValue } from '../public/api.mjs';
+import { replay } from '../tree/l1/suspense-transitions/conformance.mjs';
 import { classHost } from '../harness/adapter/class-host.mjs';
 
 function checkTrace(source, invariant, violated) {
@@ -275,25 +276,25 @@ test('the release can supersede a suspended target without hiding revealed conte
 });
 
 const request = (kind, value) => ({ kind, value });
-const result = value => ({ kind: 'frame', view: 'content', identity: 1, value, pending: false, input: value });
+const fixed = { base: 10, optimistic: 10, actionPending: false };
+const result = value => ({ kind: 'frame', view: 'content', identity: 1, value, pending: false, input: value, ...fixed });
 const preview = input => ({ ...result(0), pending: true, input });
-const firstPreview = [
-  request('urgent', 0), request('settle', 0), result(0),
-  request('transition', 1), preview(1),
-];
+const revealed = [request('urgent', 0), request('settle', 0), result(0)];
 
-async function observeTransitions(source, mode, steps) {
+async function observeTransitions(source, mode, steps, { mount = 'urgent', initial = 0 } = {}) {
   const { react, reconciler, root, host, scheduler, sync, flush } = mutationHost(source, mode);
   const resources = [null, Promise.withResolvers(), Promise.withResolvers(), Promise.withResolvers()];
-  const word = [request('urgent', 0), request('settle', 0)];
+  const word = [request(mount, initial)];
+  if (!resources[initial]) word.push(request('settle', initial));
   const suspended = new Set();
   let serial = 0;
-  let target;
+  let target = initial;
+  let shown;
   let update;
   function App() {
     const [identity] = react.useState(() => ++serial);
-    const [value, setValue] = react.useState(0);
-    const [input, setInput] = react.useState(0);
+    const [value, setValue] = react.useState(initial);
+    const [input, setInput] = react.useState(initial);
     const [pending, start] = react.useTransition();
     update = (kind, next) => {
       setInput(next);
@@ -304,7 +305,7 @@ async function observeTransitions(source, mode, steps) {
       suspended.add(value);
       throw resources[value].promise;
     }
-    return react.createElement('content', { identity, value, pending, input });
+    return react.createElement('content', { identity, value, pending, input, ...fixed });
   }
   function begin(value, kind = 'transition') {
     target = value;
@@ -326,22 +327,33 @@ async function observeTransitions(source, mode, steps) {
   }
   host.setCommitObserver(stage => {
     if (stage !== 'publish') return;
-    const [primary] = host.container.children;
-    expect(primary.type).toBe('content');
-    const visible = host.container.children.filter(node => !node.hidden);
-    expect(visible.map(node => node.type)).toEqual([primary.hidden ? 'fallback' : 'content']);
-    const frame = { kind: 'frame', view: primary.hidden ? 'fallback' : 'content', ...primary.props };
-    if (primary.hidden && word.at(-1).view === 'fallback') {
-      expect(frame).toEqual(word.at(-1)); // Identical fallback commits stutter (LLP 0044 B6).
+    const nodes = host.container.children;
+    const [primary] = nodes;
+    let frame;
+    if (primary.type === 'fallback') {
+      expect(nodes).toHaveLength(1);
+      expect(primary.hidden).toBeFalsy();
+      frame = { ...result(0), view: 'fallback', identity: 0 };
+    } else {
+      expect(primary.type).toBe('content');
+      const view = primary.hidden ? 'fallback' : 'content';
+      expect(nodes.filter(node => !node.hidden).map(node => node.type)).toEqual([view]);
+      frame = { kind: 'frame', view, ...primary.props };
+    }
+    if (frame.view === 'fallback' && shown?.view === 'fallback') {
+      expect(frame).toEqual(shown); // Identical commits stutter even across requests (LLP 0044 B6).
     } else word.push(frame);
+    shown = frame;
   });
   try {
     const app = react.createElement(react.Suspense, {
       fallback: react.createElement('fallback'),
     }, react.createElement(App));
-    reconciler.flushSyncFromReconciler(() => reconciler.updateContainer(app, root, null, null));
+    const render = () => reconciler.updateContainer(app, root, null, null);
+    if (mount === 'transition') react.startTransition(render);
+    else reconciler.flushSyncFromReconciler(render);
     flush();
-    begin(1);
+    if (resources[initial]) expect(suspended.has(initial)).toBe(true);
     await steps(begin, settle);
     return word;
   } finally {
@@ -351,43 +363,29 @@ async function observeTransitions(source, mode, steps) {
   }
 }
 
-async function transitionWord(steps, expected) {
+async function capturedWord(steps, expected, options) {
   let word;
   for (const source of ['release', 'main']) {
     for (const mode of ['development', 'production']) {
-      word = await observeTransitions(source, mode, steps);
-      expect(word, [source, mode].join(' ')).toEqual([...firstPreview, ...expected]);
+      const captured = await observeTransitions(source, mode, steps, options);
+      expect(captured, [source, mode].join(' ')).toEqual(word ?? expected);
+      word = captured;
     }
   }
   return word;
 }
 
-function replayTransitions(word, accepted, { projectFallback = false } = {}) {
-  // The environment reserves zero for the empty frame.
-  const trace = String.raw`---- MODULE Trace ----
-EXTENDS Naturals, Sequences
-VARIABLES visible, workKind, target, ready, publishes, cursor
-Env == INSTANCE SuspenseTransitionsEnvironment WITH
-  Identities <- {1}, Values <- {1, 2, 3, 4}, MaxPublishes <- 6
-Word == ${tlaTraceValue(word)}
-Matches(row) ==
-  /\ visible'.view = row.view
-  /\ visible'.identity = row.identity
-  /\ visible'.value = row.value + 1
-  /\ \/ ${projectFallback ? 'TRUE' : 'FALSE'} /\ row.view = "fallback" /\ workKind = "urgent"
-     \/ visible'.pending = row.pending /\ visible'.input = row.input + 1
-Read(row) ==
-  CASE row.kind = "urgent" -> Env!StartUrgent(row.value + 1)
-    [] row.kind = "transition" -> Env!StartTransition(row.value + 1)
-    [] row.kind = "settle" -> target = row.value + 1 /\ Env!Settle
-    [] row.kind = "frame" -> /\ (Env!PublishPreview \/ Env!PublishFallback \/ Env!PublishResult(1))
-                             /\ Matches(row)
-Init == Env!Init /\ cursor = 1
-Next == cursor <= Len(Word) /\ Read(Word[cursor]) /\ cursor' = cursor + 1
-Spec == Init /\ [][Next]_<<visible, workKind, target, ready, publishes, cursor>>
-NeverAccepted == cursor <= Len(Word)
-====`;
-  checkTrace(trace, 'NeverAccepted', accepted);
+function transitionWord(steps, expected) {
+  return capturedWord((begin, settle) => {
+    begin(1);
+    return steps(begin, settle);
+  }, [...revealed, request('transition', 1), preview(1), ...expected]);
+}
+
+function replayTransitions(word, accepted) {
+  const run = () => replay(word, { environment: true });
+  if (accepted) run();
+  else expect(run).toThrow('SuspenseTransitionsEnvironment rejected the observed word');
 }
 
 test.each([1, 2])('only the last target is published when %i settles first', async first => {
@@ -435,9 +433,44 @@ test.each([1, 2])('urgent fallback retains preview %i on the hidden primary (R-1
   ]);
   const fallback = word.findIndex(row => row.view === 'fallback');
   replayTransitions(word.slice(0, fallback), true);
-  replayTransitions(word.slice(0, fallback + 1), false);
-  replayTransitions(word, false);
-  replayTransitions(word.with(fallback, { ...word[fallback], pending: false, input: 3 }), true);
-  replayTransitions(word, true, { projectFallback: true });
-  replayTransitions(word.with(fallback, { ...word[fallback], value: 3 }), false, { projectFallback: true });
+  replayTransitions(word.slice(0, fallback + 1), true);
+  replayTransitions(word, true);
+  replayTransitions(word.with(fallback, { ...word[fallback], pending: false, input: 3 }), false);
+  replayTransitions(word.with(fallback, { ...word[fallback], value: 3 }), false);
+  replayTransitions(word.with(fallback, { ...word[fallback], identity: 2 }), false);
+});
+
+test.each([3, 2])('urgent fallback keeps the committed input until target %i reveals', async last => {
+  const fallback = { ...result(0), view: 'fallback' };
+  const word = await capturedWord(async (begin, settle) => {
+    begin(3, 'urgent');
+    if (last === 2) begin(2, 'urgent');
+    await settle(last);
+    if (last === 2) await settle(3);
+  }, [
+    ...revealed, request('urgent', 3), fallback,
+    ...(last === 2 ? [request('urgent', 2)] : []), request('settle', last), result(last),
+  ]);
+  replayTransitions(word, true);
+  replayTransitions(word.with(4, { ...fallback, input: 3 }), false);
+});
+
+test('urgent fallback for the pending target keeps the pending marker', async () => {
+  const fallback = { ...preview(1), view: 'fallback' };
+  const word = await transitionWord(async (begin, settle) => {
+    begin(1, 'urgent');
+    await settle(1);
+  }, [request('urgent', 1), fallback, request('settle', 1), result(1)]);
+  replayTransitions(word, true);
+  replayTransitions(word.with(-3, { ...fallback, pending: false }), false);
+});
+
+test.each(['urgent', 'transition'])('%s mount shows only fallback before first reveal', async mount => {
+  const fallback = { ...result(0), view: 'fallback', identity: 0 };
+  const word = await capturedWord((_, settle) => settle(1), [
+    request(mount, 1), fallback, request('settle', 1), { ...result(1), identity: expect.any(Number) },
+  ], { mount, initial: 1 });
+  replayTransitions(word, true);
+  // The old frame used the encoded target (React value 1 plus one) even without a primary.
+  replayTransitions(word.with(1, { ...fallback, input: 2, pending: mount === 'transition' }), false);
 });
