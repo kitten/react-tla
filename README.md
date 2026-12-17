@@ -493,6 +493,8 @@ for the caller assumptions and library examples.
 - [0419 · Child paths across nested inputs and mapped results](llp/0419-child-paths.explainer.md)
 - [0424 · Fabric public instances and native commands](llp/0424-fabric-compat.explainer.md)
 - [0425 · ART drawing and event delivery on an SVG surface](llp/0425-art-surface.explainer.md)
+- [0426 · Reading and comparing renderer output](llp/0426-test-output.explainer.md)
+- [0427 · Driving test events, tasks and Suspense retries](llp/0427-test-utils.explainer.md)
 
 ## Proof evidence
 

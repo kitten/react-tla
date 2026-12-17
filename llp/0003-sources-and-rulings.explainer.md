@@ -457,8 +457,14 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-260](0418-animated-host.explainer.md#r-260),
 [R-261](0418-animated-host.explainer.md#r-261),
 [R-289](0425-art-surface.explainer.md#r-289),
-[R-266](0419-child-paths.explainer.md#r-266), and
-[R-267](0419-child-paths.explainer.md#r-267).
+[R-266](0419-child-paths.explainer.md#r-266),
+[R-267](0419-child-paths.explainer.md#r-267),
+[R-290](0426-test-output.explainer.md#r-290),
+[R-291](0426-test-output.explainer.md#r-291),
+[R-292](0426-test-output.explainer.md#r-292),
+[R-293](0427-test-utils.explainer.md#r-293),
+[R-294](0427-test-utils.explainer.md#r-294), and
+[R-295](0427-test-utils.explainer.md#r-295).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -529,6 +535,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 - [Experimental server transition draft for R-217](../conformance/react-bug-r217-draft.md)
 - [Production optimistic key draft for R-236](../conformance/react-bug-r236-draft.md)
 - [Unfinished tainted binary stream draft for R-242](../conformance/react-bug-r242-draft.md)
+- [Published matcher import draft for R-291](../conformance/react-bug-r291-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -543,18 +550,18 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 9 |
+| REACT-BUG | 10 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 28 |
-| Q69 checked bound | 73 |
+| INTENDED | 30 |
+| Q69 checked bound | 75 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
-| Observation boundary | 7 |
+| Observation boundary | 8 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **196** |
+| **Total** | **202** |
 
 ### REACT-BUG
 
@@ -569,6 +576,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-217](0405-request-cache.explainer.md#r-217) | The experimental server startTransition throws before entering an empty callback. | Both pinned modes read types on an undefined transition. Release omits the server export. |
 | [R-236](0410-element-inputs.explainer.md#r-236) | Production JSX checks the separate argument while selecting a spread optimistic key. | The pinned client and server either throw or keep the wrong key. Development honors config precedence. |
 | [R-242](0411-flight-observations.explainer.md#r-242) | A tainted one-byte view rejects the client root but leaves an unpaid definition. | The pinned Writable remains open through eight immediate turns, abort and a further turn. |
+| [R-291](0426-test-output.explainer.md#r-291) | Published jest-react 0.18.0 imports an unavailable internal console mock. | Both modes fail before the controlled run supplies just that dependency. |
 
 ### UNDOCUMENTED
 
@@ -622,6 +630,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-259](0417-browser-events.explainer.md#r-259) | Eager commit service on the experimental pin and scheduled service on the release. | The surviving mouse clone precedes the layout microtask only at the pin. |
 | [R-261](0418-animated-host.explainer.md#r-261) | The release omits gesture and public packages omit the unstable aliases. | Ordinary nested captures agree. Alias and gesture behavior is pinned. |
 | [R-267](0419-child-paths.explainer.md#r-267) | Pending and rejected children interrupt traversal. | Both lazy and direct promise retries preserve the error or return the resolved items. |
+| [R-292](0426-test-output.explainer.md#r-292) | Development renderer deprecation, invalid lookups, dirty yields and unequal JSX. | Both targets distinguish thrown guards from a comparison failure. |
+| [R-295](0427-test-utils.explainer.md#r-295) | Stale yield and mismatch guards and ordinary errors in the retry helper. | Both sources clear the asserted log, retry settlements and propagate the ordinary throw. |
 
 ### Q69 checked bound
 
@@ -700,6 +710,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-266](0419-child-paths.explainer.md#r-266) | Child traversal, mapped key composition and deferred reads. | 56 distinct states and four mutants. B1 also gives the finite tree induction. |
 | [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. |
 | [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. |
+| [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Three mutants. |
+| [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and three mutants across five traces per build and mode. |
 
 ### MODEL-ERROR
 
@@ -770,6 +782,7 @@ No separately recorded ruling uses this category.
 | [R-249](0414-hydration-entry.explainer.md#r-249) | Release omits the Fragment root container accessor. | Both targets exercise common parent, portal and root lookups. |
 | [R-252](0415-fb-client.explainer.md#r-252) | Only classic exposes the host lookup. Both FB entries expose event handles and priority scopes. | The ordinary clients check absence and execute refs, keydown and flush controls. |
 | [R-288](0424-fabric-compat.explainer.md#r-288) | The private renderer runs with the pinned React build and with React 19.3.1. | The JavaScript native interface records command targets and surface effects. |
+| [R-294](0427-test-utils.explainer.md#r-294) | Private test helpers use either React runtime. | DOM listeners, element validation and dispatcher inspection have separate scopes. |
 
 ### Correspondence gap
 

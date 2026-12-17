@@ -98,3 +98,5 @@
 {"cfg":"tree/l3/animated-host/AnimatedHost.cfg","verdict":"pass","status":0,"generated":18,"distinct":18,"ruling":"R-260"}
 {"cfg":"tree/l3/art/ARTSurface.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-289"}
 {"cfg":"tree/l0/child-paths/ChildPaths.cfg","verdict":"pass","status":0,"generated":56,"distinct":56,"ruling":"R-266"}
+{"cfg":"tree/l3/test-output/TestOutput.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-290"}
+{"cfg":"tree/l3/test-utils/TestUtils.cfg","verdict":"pass","status":0,"generated":6,"distinct":6,"ruling":"R-293"}

@@ -1718,3 +1718,22 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react/src/ReactChildren.js:186@bd1b10d8245d` — [ReactChildren.js, line 186](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L186)
 - `Source packages/react/src/ReactChildren.js:289@bd1b10d8245d` — [ReactChildren.js, line 289](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L289)
 - `Source packages/react/src/ReactChildren.js:321@bd1b10d8245d` — [ReactChildren.js, line 321](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L321)
+
+## Reading and comparing renderer output
+
+- `Source packages/react-noop-renderer/src/createReactNoop.js:1143@bd1b10d8245d` — [createReactNoop.js, line 1143](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-noop-renderer/src/createReactNoop.js#L1143)
+- `Source packages/react-noop-renderer/src/createReactNoop.js:1444@bd1b10d8245d` — [createReactNoop.js, line 1444](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-noop-renderer/src/createReactNoop.js#L1444)
+- `Source packages/react-test-renderer/src/ReactTestRenderer.js:191@bd1b10d8245d` — [ReactTestRenderer.js, line 191](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-test-renderer/src/ReactTestRenderer.js#L191)
+- `Source packages/react-test-renderer/src/ReactTestRenderer.js:382@bd1b10d8245d` — [ReactTestRenderer.js, line 382](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-test-renderer/src/ReactTestRenderer.js#L382)
+- `Source packages/react-test-renderer/src/ReactTestRenderer.js:571@bd1b10d8245d` — [ReactTestRenderer.js, line 571](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-test-renderer/src/ReactTestRenderer.js#L571)
+- `Source packages/jest-react/src/JestReact.js:9@bd1b10d8245d` — [JestReact.js, line 9](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/jest-react/src/JestReact.js#L9)
+- `Source packages/jest-react/src/JestReact.js:69@bd1b10d8245d` — [JestReact.js, line 69](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/jest-react/src/JestReact.js#L69)
+
+## Driving test events, tasks and Suspense retries
+
+- `Source packages/dom-event-testing-library/domEventSequences.js:199@bd1b10d8245d` — [domEventSequences.js, line 199](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/dom-event-testing-library/domEventSequences.js#L199)
+- `Source packages/dom-event-testing-library/domEventSequences.js:316@bd1b10d8245d` — [domEventSequences.js, line 316](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/dom-event-testing-library/domEventSequences.js#L316)
+- `Source packages/dom-event-testing-library/domEvents.js:274@bd1b10d8245d` — [domEvents.js, line 274](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/dom-event-testing-library/domEvents.js#L274)
+- `Source packages/internal-test-utils/ReactInternalTestUtils.js:92@bd1b10d8245d` — [ReactInternalTestUtils.js, line 92](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/internal-test-utils/ReactInternalTestUtils.js#L92)
+- `Source packages/internal-test-utils/ReactInternalTestUtils.js:312@bd1b10d8245d` — [ReactInternalTestUtils.js, line 312](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/internal-test-utils/ReactInternalTestUtils.js#L312)
+- `Source packages/react-suspense-test-utils/src/ReactSuspenseTestUtils.js:13@bd1b10d8245d` — [ReactSuspenseTestUtils.js, line 13](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-suspense-test-utils/src/ReactSuspenseTestUtils.js#L13)

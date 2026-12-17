@@ -1708,3 +1708,9 @@ tree/l0/child-paths/ChildPaths.tla#OccurrenceOrder	0419#b1	tree/l0/child-paths/C
 tree/l0/child-paths/ChildPaths.tla#ArrayPaths	0419#b1	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266
 tree/l0/child-paths/ChildPaths.tla#ReplacementPaths	0419#b2	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266
 tree/l0/child-paths/ChildPaths.tla#Suspension	0419#b3	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266
+tree/l3/test-output/TestOutput.tla#NoopFlush	0426#b1	tree/l3/test-output/TestOutput.cfg	tree/l3/test-output/TestOutput.cfg		R-290
+tree/l3/test-output/TestOutput.tla#InstanceQueries	0426#b2	tree/l3/test-output/TestOutput.cfg	tree/l3/test-output/TestOutput.cfg		R-290
+tree/l3/test-output/TestOutput.tla#OutputMatcher	0426#b3	tree/l3/test-output/TestOutput.cfg	tree/l3/test-output/TestOutput.cfg		R-290
+tree/l3/test-utils/TestUtils.tla#EventSequence	0427#b1	tree/l3/test-utils/TestUtils.cfg	tree/l3/test-utils/TestUtils.cfg		R-293
+tree/l3/test-utils/TestUtils.tla#TaskAssertions	0427#b2	tree/l3/test-utils/TestUtils.cfg	tree/l3/test-utils/TestUtils.cfg		R-293
+tree/l3/test-utils/TestUtils.tla#SuspenseRetry	0427#b3	tree/l3/test-utils/TestUtils.cfg	tree/l3/test-utils/TestUtils.cfg		R-293
