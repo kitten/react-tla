@@ -537,6 +537,20 @@ check in [LLP 0126 B13](0126-flight-iterator-producer.explainer.md#b13-register-
 The model operates on dispatched regular rows. Native conformance
 checks the tested hint-first word, not other placements.
 
+### B12: Re-split around the hint and empty item
+
+TLA tree/l4/flight-wire/TraceHintOwners.tla#IteratorGrants
+
+Change the [LLP 0142 B11](0142-flight-ordinary-hints.explainer.md#b11)
+value to an async generator that yields empty text, yields a
+record and returns 42. Use the additional calls of LLP 0144 B8.
+Reserve four reads at root. Check the order of the two item
+listeners, terminal and surplus listener. The surplus result has
+no own value field. Split at each hint newline and at the empty
+row's comma. Only the root has answered at the comma. Offer just
+the ID digit of the next item. The empty item must answer there.
+The URL dispatch order is checked separately from iterator order.
+
 ## Boundary contract
 
 **Producer.** The LLP 0126 B1 profile and premises for `g`, the
@@ -558,6 +572,8 @@ this response.
 **Not covered.** B10.
 
 ## Sources
+
+- OBSERVED B12, `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4631@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:4742@f732f2ad70f3`,
@@ -682,6 +698,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight hint-owners` checks sixteen iterator deliveries. Early empty dispatch, a missed successor and callback reversal violate `IteratorGrants`. These are R-129 observations.
 
 This section owns the shared `iterator-hints` model recipe for the
 component and generator hint cases.

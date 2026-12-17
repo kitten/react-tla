@@ -2594,6 +2594,11 @@ compare shared and distinct cursors. [Rejecting reads](0130-flight-repeatable-it
 retain Q64 and Q65 and distinguish [empty residue](0140-flight-rejecting-x-receipt.explainer.md#b8)
 from an item dispatched on a real successor. The general grades remain unchanged.
 
+[Concurrent hint owners](0144-flight-generator-hints.explainer.md#b8)
+and [publication replays](0146-flight-publication-block.explainer.md#b10)
+add two-request observations and two fixed record yields with seven
+terminal shapes. They carry no general async-context or service claim.
+
 | Family | Slicing | Terminal | Surplus | Callbacks | Completion | Composition |
 | --- | --- | --- | --- | --- | --- | --- |
 | [LLP 0126](0126-flight-iterator-producer.explainer.md) | bounded | bounded | bounded | bounded | bounded | bounded |

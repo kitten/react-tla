@@ -545,6 +545,22 @@ row, and nothing is still staged.
 - The healthy writable premises of LLP 0135 hold: no `drain` inside a
   `write`, and no throw.
 
+### B11: Check ordinary alias grants with and without a DNS hint
+
+TLA tree/l4/flight-wire/TraceHintOwners.tla#OrdinaryGrants
+
+On production Node at bd1b10d8245d render two requests concurrently.
+Each has a head component, one record, an array alias to that record
+and a pending Promise settled with the same record. Call prefetchDNS
+twice in the head or omit both calls. Use distinct URLs by request.
+Settle in each order. Require one hint per hinted request at the
+front of the first write. Remove only the leading hint rows from
+each write and require identical ordinary bytes, including both
+`$0:value:a` references. The root read precedes the later grant.
+Require all three references to denote the same record. Check intact
+writes and a cut before and after every hint newline. Compare the
+dispatched URL list with the actual hint rows.
+
 ## Boundary contract
 
 **Producer.** LLP 0107 main-only production resource profile and
@@ -564,6 +580,8 @@ normally, does not throw and runs no code of this response.
 **Not covered.** B9.
 
 ## Sources
+
+- OBSERVED B11, `Source packages/react-server/src/ReactFlightServer.js:5889@bd1b10d8245d`.
 
 - `Source packages/react-dom/src/ReactDOMReactServer.js:17@f732f2ad70f3`
   and `Source packages/react-dom/src/shared/ReactDOMFloat.js:24@f732f2ad70f3`
@@ -689,6 +707,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight hint-owners` checks sixteen ordinary deliveries. A repeated hint and a skipped alias grant violate `OrdinaryGrants`. These are R-129 observations.
 
 1. **Prose derivation.** B2–B7 and B10 with the cited lines and LLPs 0107, 0135
    and 0137.

@@ -270,6 +270,16 @@ Use the shared word and byte landmark check of LLP 0145 B10. It checks
 this exact return profile, including the empty direct-text row and its
 successor. It extends no controller or composition claim. Prose-only.
 
+### B11: Keep a record with no definitions at its own writer
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#PlainRecord
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+The record with the sole field plain equal to 42 is inline in the
+writer model at ID 8. The iterator close still references that writer.
+Compare its allocation with the two yield allocations. Contrast the
+outlined fields in LLP 0149 B15.
+
 ## Boundary contract
 
 **Producer.** LLP 0145 for the generator and the hint site, B1 here
@@ -282,6 +292,8 @@ for `r`, and the realm premise of B1.
 **Not covered.** B8.
 
 ## Sources
+
+- OBSERVED B11, `Source packages/react-server/src/ReactFlightServer.js:6249@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:4004@f732f2ad70f3`
@@ -333,6 +345,8 @@ counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Losing the plain field value violates `PlainRecord`. These are R-129 observations.
 
 1. **Source explanation.** B2–B7 with the cited lines and LLPs 0107, 0126, 0141,
    0143, 0145 and 0146.

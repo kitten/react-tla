@@ -1429,6 +1429,9 @@ tree/l4/flight-wire/TraceDateKeys.tla#SymbolUses	0133#b8	tree/l4/flight-wire/Tra
 tree/l4/flight-wire/TraceFlightWire.tla#Replay	0093#b5	tree/l4/flight-wire/TraceFlightWire.trace.cfg	tree/l4/flight-wire/TraceFlightWire.trace.cfg		R-129
 tree/l4/flight-wire/TraceFlushCut.tla#ConcreteCut	0135#b8	tree/l4/flight-wire/TraceFlushCut.trace.cfg	tree/l4/flight-wire/TraceFlushCut.trace.cfg		R-129
 tree/l4/flight-wire/TraceFlushCut.tla#WriterState	0135#b8	tree/l4/flight-wire/TraceFlushCut.trace.cfg	tree/l4/flight-wire/TraceFlushCut.trace.cfg		R-129
+tree/l4/flight-wire/TraceHintOwners.tla#OrdinaryGrants	0142#b11	tree/l4/flight-wire/TraceHintOwners.trace.cfg	tree/l4/flight-wire/TraceHintOwners.trace.cfg		R-129
+tree/l4/flight-wire/TraceHintOwners.tla#IteratorGrants	0143#b12	tree/l4/flight-wire/TraceHintOwners.trace.cfg	tree/l4/flight-wire/TraceHintOwners.trace.cfg		R-129
+tree/l4/flight-wire/TraceHintOwners.tla#HintLifetime	0144#b8	tree/l4/flight-wire/TraceHintOwners.trace.cfg	tree/l4/flight-wire/TraceHintOwners.trace.cfg		R-129
 tree/l4/flight-wire/TraceJointDrains.tla#ChainWrites	0126#b16	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceJointDrains.tla#CellService	0110#b7	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceJointDrains.tla#SiblingService	0129#b6	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
@@ -1445,6 +1448,16 @@ tree/l4/flight-wire/TraceOutlineOrders.tla#TwoWriters	0125#b5	tree/l4/flight-wir
 tree/l4/flight-wire/TraceOutlineOrders.tla#NestedIdentity	0117#b5	tree/l4/flight-wire/TraceOutlineOrders.trace.cfg	tree/l4/flight-wire/TraceOutlineOrders.trace.cfg		R-129
 tree/l4/flight-wire/TraceOutlineOrders.tla#ConstructorHome	0096#b4	tree/l4/flight-wire/TraceOutlineOrders.trace.cfg	tree/l4/flight-wire/TraceOutlineOrders.trace.cfg		R-129
 tree/l4/flight-wire/TraceProducerWord.tla#ProducerWord	0134#b10	tree/l4/flight-wire/TraceProducerWord.trace.cfg	tree/l4/flight-wire/TraceProducerWord.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#Publication	0146#b10	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#ScalarOwner	0145#b11	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#PlainRecord	0147#b11	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#TextWriter	0148#b14	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#LongRecord	0149#b15	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#FirstYield	0150#b11	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#NextYield	0151#b15	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#ScalarService	0152#b15	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#RecordService	0153#b15	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
+tree/l4/flight-wire/TracePublicationSource.tla#TextService	0154#b12	tree/l4/flight-wire/TracePublicationSource.trace.cfg	tree/l4/flight-wire/TracePublicationSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceRejectionCuts.tla#Submission	0136#b8	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg		R-129
 tree/l4/flight-wire/TraceRejectionCuts.tla#PipeOrder	0138#b9	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg		R-129
 tree/l4/flight-wire/TraceRejectionCuts.tla#ReservedSuffix	0139#b8	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg		R-129

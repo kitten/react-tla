@@ -911,6 +911,15 @@ of LLP 0153 B14 is not run again.
 
 B14 gives no Q60 cutoff, no Q62 qualified pass and no Q66 claim.
 
+### B15: Check all reserved calls through scalar completion
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#ScalarService
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+For the scalar writer require two grants at the writer and five at
+completed C on early demand. All pre-demand samples stay empty on late
+demand. Both paths deliver exactly the five call positions in order.
+
 ## Boundary contract
 
 **Producer.** LLP 0151 B1 for the items and B1 here for `r`. LLP 0148
@@ -924,6 +933,8 @@ depend on host hint effects.
 **Not covered.** B10.
 
 ## Sources
+
+- OBSERVED B15, `Source packages/react-client/src/ReactFlightClient.js:4234@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:2061@f732f2ad70f3`,
@@ -991,6 +1002,8 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
 [decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Dropping the final surplus listener violates `ScalarService`. These are R-129 observations.
 
 1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0145, 0146, 0148 and 0151. B12 for the safety

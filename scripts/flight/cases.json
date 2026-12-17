@@ -752,6 +752,24 @@
       ]
     },
     {
+      "id": "hint-owners",
+      "script": "flight/iterators/hint-owners.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Match ordinary and iterator writes, hint owners, pending tasks, dispatch and early grants",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "inline-date-delivery",
       "script": "flight/text/inline-date-delivery.mjs",
       "build": "Pinned webpack Flight Node bundles",
@@ -1778,6 +1796,24 @@
       "args": [
         "report-dir"
       ]
+    },
+    {
+      "id": "publication-source",
+      "script": "flight/iterators/publication-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check definition ownership, physical writes, pressure, item and return readiness and surplus calls",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
     },
     {
       "id": "quiescent-render",

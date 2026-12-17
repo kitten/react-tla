@@ -565,6 +565,18 @@ Use the shared word and byte landmark check of LLP 0145 B10. It checks
 this exact return profile, including the empty direct-text row and its
 successor. It extends no controller or composition claim. Prose-only.
 
+### B14: Distinguish a long scalar return from a JSON string
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#TextWriter
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+Use 1,023 or 1,024 copies of s, 4,097 copies of x or 1,023 copies of s
+followed by a lone high surrogate. Only the second and third cases
+allocate a T row at 9. The last value uses inline JSON and preserves
+the last code unit. Split before the last payload byte of each T row.
+This is the current pin only. R-157 retains the separate release
+behaviour.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the yields, B1 here
@@ -580,6 +592,8 @@ depend on host hint effects.
 **Not covered.** B11.
 
 ## Sources
+
+- OBSERVED B14, `Source packages/react-server/src/ReactFlightServer.js:6617@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:834@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:3482@f732f2ad70f3`,
@@ -645,6 +659,8 @@ counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B14 cases. Inventing a definition for the lone-surrogate case violates `TextWriter`. These are R-129 observations.
 
 1. **Source explanation.** B2–B9 with the cited lines and LLPs 0112, 0126, 0135,
    0137, 0141, 0143, 0144, 0145 and 0146.
