@@ -1437,6 +1437,9 @@ tree/l4/flight-wire/TraceFlushCut.tla#WriterState	0135#b8	tree/l4/flight-wire/Tr
 tree/l4/flight-wire/TraceHintOwners.tla#OrdinaryGrants	0142#b11	tree/l4/flight-wire/TraceHintOwners.trace.cfg	tree/l4/flight-wire/TraceHintOwners.trace.cfg		R-129
 tree/l4/flight-wire/TraceHintOwners.tla#IteratorGrants	0143#b12	tree/l4/flight-wire/TraceHintOwners.trace.cfg	tree/l4/flight-wire/TraceHintOwners.trace.cfg		R-129
 tree/l4/flight-wire/TraceHintOwners.tla#HintLifetime	0144#b8	tree/l4/flight-wire/TraceHintOwners.trace.cfg	tree/l4/flight-wire/TraceHintOwners.trace.cfg		R-129
+tree/l4/flight-wire/TraceHostTargets.tla#TaskFrames	0248#b9	tree/l4/flight-wire/TraceHostTargets.trace.cfg	tree/l4/flight-wire/TraceHostTargets.trace.cfg		R-129
+tree/l4/flight-wire/TraceHostTargets.tla#LazyTargets	0248#b9	tree/l4/flight-wire/TraceHostTargets.trace.cfg	tree/l4/flight-wire/TraceHostTargets.trace.cfg		R-129
+tree/l4/flight-wire/TraceHostTargets.tla#CommittedHosts	0248#b9	tree/l4/flight-wire/TraceHostTargets.trace.cfg	tree/l4/flight-wire/TraceHostTargets.trace.cfg		R-129
 tree/l4/flight-wire/TraceJointDrains.tla#ChainWrites	0126#b16	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceJointDrains.tla#CellService	0110#b7	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceJointDrains.tla#SiblingService	0129#b6	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
@@ -1477,6 +1480,9 @@ tree/l4/flight-wire/TraceRejectionCuts.tla#PipeOrder	0138#b9	tree/l4/flight-wire
 tree/l4/flight-wire/TraceRejectionCuts.tla#ReservedSuffix	0139#b8	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg		R-129
 tree/l4/flight-wire/TraceRejectionCuts.tla#ReaderCells	0130#b18	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg		R-129
 tree/l4/flight-wire/TraceRejectionCuts.tla#EmptyResidue	0140#b8	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg	tree/l4/flight-wire/TraceRejectionCuts.trace.cfg		R-129
+tree/l4/flight-wire/TraceRenderService.tla#Registrations	0162#b50	tree/l4/flight-wire/TraceRenderService.trace.cfg	tree/l4/flight-wire/TraceRenderService.trace.cfg		R-129
+tree/l4/flight-wire/TraceRenderService.tla#StableReads	0162#b50	tree/l4/flight-wire/TraceRenderService.trace.cfg	tree/l4/flight-wire/TraceRenderService.trace.cfg		R-129
+tree/l4/flight-wire/TraceRenderService.tla#PrimaryCommit	0111#b6	tree/l4/flight-wire/TraceRenderService.trace.cfg	tree/l4/flight-wire/TraceRenderService.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Latched	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Listeners	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Release	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129

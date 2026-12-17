@@ -2393,6 +2393,12 @@ implementation refinement proof or a full-grammar round-trip proof.
 
 ## Wire coverage matrix
 
+The bd1b10d8245d production DOM replay checks [list submission](0162-flight-final-tree-lift.explainer.md#b50)
+and [two lazy targets](0248-flight-evaluated-host-row.explainer.md#b9).
+Row 82 remains bounded. Updates, hydration and general render service
+are outside the compared histories.
+
+
 Development at bd1b10d8245d adds [inline accounting](0109-flight-development-resources.explainer.md#b4)
 and [split endpoints](0095-flight-debug-sideband.explainer.md#b4).
 The timer update and controlled I/O replay do not establish

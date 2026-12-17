@@ -788,6 +788,22 @@
       "args": []
     },
     {
+      "id": "host-targets",
+      "script": "flight/host/host-targets.mjs",
+      "build": "Pinned webpack Flight Node bundles and pinned React DOM client",
+      "modes": [
+        "production"
+      ],
+      "host": "jsdom and Node streams",
+      "checks": {
+        "positive": "Exercise two suspended targets with nested key paths and exchanged picture scope",
+        "negative": "Reject incorrect task restoration, lazy resolution, nested keys or committed host children"
+      },
+      "mode": "external",
+      "nodeArgs": [],
+      "args": []
+    },
+    {
       "id": "inline-date-delivery",
       "script": "flight/text/inline-date-delivery.mjs",
       "build": "Pinned webpack Flight Node bundles",
@@ -2039,6 +2055,22 @@
       "nodeArgs": [
         "--conditions=react-server"
       ],
+      "args": []
+    },
+    {
+      "id": "render-service",
+      "script": "flight/host/render-service.mjs",
+      "build": "Pinned webpack Flight Node bundles and pinned React DOM client",
+      "modes": [
+        "production"
+      ],
+      "host": "jsdom and Node streams",
+      "checks": {
+        "positive": "Compare production React use, renderer callbacks and DOM commits with both sibling orders",
+        "negative": "Reject missing registrations, incorrect wake tickets, unstable reads and premature or reordered commits"
+      },
+      "mode": "external",
+      "nodeArgs": [],
       "args": []
     },
     {

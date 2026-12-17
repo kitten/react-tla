@@ -15,6 +15,7 @@ checks a fixed synchronous tree. This candidate adds a finite public
 correspondence for the successful suspended picture path. B5–B8 extend
 the correspondence to a bounded evaluated-host envelope with both
 inline and outlined child owners and both implicit-slot values.
+B9 checks two outstanding targets, each suspended twice.
 
 ## Behaviour
 
@@ -214,7 +215,48 @@ with early demand, fallback before release and primary commit before
 EOF, and bytewise late demand with its first mount after EOF.
 Model fairness is conditional on those service premises.
 
+### B9: Retry two targets twice in exchanged format scopes
+
+TLA tree/l4/flight-wire/TraceHostTargets.tla#TaskFrames
+TLA tree/l4/flight-wire/TraceHostTargets.tla#LazyTargets
+TLA tree/l4/flight-wire/TraceHostTargets.tla#CommittedHosts
+
+On the production Node and DOM pin bd1b10d8245d give main one
+picture and one section. Exchange these positions. Under each put
+a keyed function outer returning a keyed inner component, followed
+by a fixed sibling. Only position zero uses an unkeyed Fragment
+around outer. Each inner calls use on two independent gates in
+order. Both targets are pending before release. Open the first gates
+in either order and the second gates in reverse. Check the same
+task object on both retries and its saved key, slot, format and
+thenable count. The picture owner is outlined and has context 2.
+The inline owner has context 0. Check both owner restorations.
+Compare each physical write byte for byte with the expected rows.
+Only position zero wraps its leaf in a singleton array, including
+when the picture moves to position one. Require no extra rows or
+preload outside the two owner and two target publications.
+
+Compare stock bytes, component calls and final DOM with the
+instrumented run. Deliver one physical write per turn. On prefix
+mount the fallback remains through one target. Demand after EOF
+instead sees both lazy edges already resolved as models. Check
+the target IDs, early resolve order, the composed outer,inner,leaf
+key, the positional label, image source, sibling and ordered host
+types. Suppress no mismatch on a repeated read.
+
+The existing B5–B8 probe now finds the saved handler variable in
+initializeModelChunk and checks its matching restore instead of
+assuming a particular compiler suffix. The earlier bridge still
+covers 24 histories from twelve suspended authors. Other program
+shapes, dependencies, unbounded nesting, updates, hydration and
+other client observations remain open. Q66 and R-099 are unchanged.
+
 ## Sources
+
+- OBSERVED B9, `Source packages/react-server/src/ReactFlightServer.js:4714@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-server/src/ReactFlightServer.js:7791@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:511@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:1337@bd1b10d8245d`.
 
 - At the pinned React source, `ReactFlightServerConfigDOM.js`
   `getChildFormatContext` adds picture scope and `processImg` reads
@@ -285,7 +327,8 @@ bytewise receipt for each late run.
 the B1–B4 suspended picture evidence and the B5–B8 bounded bridge.
 The bridge covers 12 exact successful authors with one target and
 one fresh mount each, with the two specified receipt and demand
-regimes. The general row remains open. The missing correspondence
+regimes. B9 separately checks four two-target words, each with
+early and late demand. The general row remains open. The missing correspondence
 is a compositional rule for arbitrary nesting of evaluated elements
 and lazy nodes, multiple outstanding targets and successive
 suspensions, key paths and slot interactions beyond the direct and
@@ -298,6 +341,8 @@ with no general cutoff or optional Q61 lift under Q66. R-088 still
 excludes history-retaining renderers from final-tree equality.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight host-targets` checks four producer words and eight paired histories. Context, slot, retry length and ID controls violate `TaskFrames`. Wrong edge, resolution order and key violate `LazyTargets`. Changed child and reversed placement violate `CommittedHosts`. These are R-129 observations.
 
 This section owns the evaluated-host boundary replay recipes for the
 picture, public and bridge profiles. Each invocation keeps its own
