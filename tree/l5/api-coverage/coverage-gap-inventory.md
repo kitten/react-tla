@@ -2,11 +2,15 @@
 
 This inventory began at `314c450eb92f2d9e36a3ac3e8e284759786b553c` on main. It tracks marked residuals and unmarked value-class gaps of the same shape as the useState `Object.is` bailout. Rows marked `closed` cite the evidence for their checked scope.
 
-The DevTools and Flight follow-up entries cite bounded checks at React
+The checked profiles use React
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The original `ruled-out`
 disposition includes scope exclusions, optional integrations and claims
 beyond the checked bound. A successful replay covers only the named
-profile. The stated wider claims remain open.
+profile. Broader claims retain their original limits.
+
+The [disposition summary](#ids-by-disposition) lists the checked
+profiles. Use `pnpm check explain G87`, for example, to find the
+specific LLP and configured checks for the React package.
 
 ## Cross-reference
 
@@ -300,165 +304,61 @@ Closed by LLP 0333, LLP 0334, LLP 0335, and LLP 0336:
 
 G1, G2, G3, G4
 
-Closed by LLP 0404 at the R-213 bound:
-
-G11, G13, G18, G22, G23, G24, G37, G40, G41
-
-Closed by LLP 0403 at the R-209 bound:
-
-G7, G10, G12, G15, G16, G17, G19
-
-Closed by LLP 0402 at the R-205 bound:
-
-G119, G121, G124, G125, G126, G132, G133, G140, G141, G144
-
-Closed by LLP 0401 at the R-201 bound:
-
-G97, G98, G99, G100, G101, G102
-
-Closed by LLP 0409 at the R-233 bound:
-
-G130, G131, G137, G138, G139, G143, G146, G147
-
-Closed by LLP 0405 at the R-215 bound:
-
-G8, G9, G26, G32, G34, G35, G170
-
-Closed by LLP 0406 at the R-220 bound:
-
-G115, G120, G122, G123, G127, G128, G129, G134, G135, G136, G142
-
-Closed by LLP 0407 at the R-226 bound:
-
-G92, G93, G95, G96, G107, G108
-
-Closed by LLP 0408 at the R-228 bound:
-
-G36, G103, G106, G145
-
-Closed by LLP 0410 at the R-234 bound:
-
-G14, G25, G152
-
-Closed by LLP 0411 at the R-240 bound:
-
-G20, G21, G58
-
-Closed by LLP 0412 at the R-244 bound:
-
-G157
-
-Closed by LLP 0414 at the R-248 bound:
-
-G76, G116, G117, G118
-
-Closed by LLP 0415 at the R-251 bound:
-
-G94, G104, G105
-
-Closed by LLP 0416 at the R-256 bound:
-
-G69, G153
-
-Closed by LLP 0417 at the R-257 bound:
-
-G154, G155
-
-Closed by LLP 0424 at the R-287 bound:
-
-G73
-
-Closed by LLP 0418 at the R-260 bound:
-
-G6, G31, G33
-
-Closed by LLP 0425 at the R-289 bound:
-
-G56
-
-Closed by LLP 0419 at the R-266 bound:
-
-G150, G151
-
-Closed by LLP 0426 at the R-290 bound:
-
-G55, G75, G86
-
-Closed by LLP 0427 at the R-293 bound:
-
-G52, G54, G85
-
-Closed by LLP 0420 at the R-274 bound:
-
-G111, G112
-
-Closed by LLP 0421 at the R-275 bound:
-
-G109, G110, G113, G114
-
-Closed by LLP 0422 at the R-276 bound:
-
-G79, G84
-
-Closed by LLP 0423 at the R-279 bound:
-
-G72
-
-Closed by LLP 0432 at the R-316 bound:
-
-G27, G28, G29, G30
-
-Closed by LLP 0433 at the R-318 bound:
-
-G39
-
-Closed by LLP 0436 at the R-331 bound:
-
-G45, G53
-
-Closed by LLP 0437 at the R-333 bound:
-
-G47
-
-Closed by LLP 0434 at the R-321 bound:
-
-G148
-
-Closed by LLP 0435 at the R-325 bound:
-
-G149
-
-Closed by LLP 0438 at the R-335 bound:
-
-G49, G50
-
-Closed by LLP 0439 at the R-339 bound:
-
-G51
-
-Closed by LLP 0428 at the R-301 bound:
-
-G57, G71
-
-Closed by LLP 0429 at the R-304 bound:
-
-G77
-
-Closed by LLP 0430 at the R-306 bound:
-
-G88
-
-Closed by LLP 0431 at the R-308 bound:
-
-G89, G90, G91
-
-Closed by LLP 0440 at the R-346 bound:
-
-G43, G44, G87
-
-Closed by LLP 0441 at the R-350 bound:
-
-G46, G48
+### Additional checked profiles
+
+Use the row above for each entry's behaviour anchor. The linked rulings
+give the finite bounds. When an export is unavailable, the ruling
+identifies the absence check and any separate control.
+
+| LLP | Bound | IDs |
+| --- | --- | --- |
+| [0401](../../../llp/0401-dom-hints.explainer.md) | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) | G97, G98, G99, G100, G101, G102 |
+| [0402](../../../llp/0402-test-selectors.explainer.md) | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) | G119, G121, G124, G125, G126, G132, G133, G140, G141, G144 |
+| [0403](../../../llp/0403-ledger-aggregation.explainer.md) | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) | G7, G10, G12, G15, G16, G17, G19 |
+| [0404](../../../llp/0404-client-wrappers.explainer.md) | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) | G11, G13, G18, G22, G23, G24, G37, G40, G41 |
+| [0405](../../../llp/0405-request-cache.explainer.md) | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) | G8, G9, G26, G32, G34, G35, G170 |
+| [0406](../../../llp/0406-reconciler-entry.explainer.md) | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) | G115, G120, G122, G123, G127, G128, G129, G134, G135, G136, G142 |
+| [0407](../../../llp/0407-dom-entry.explainer.md) | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) | G92, G93, G95, G96, G107, G108 |
+| [0408](../../../llp/0408-dom-forms.explainer.md) | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) | G103, G106, G145 |
+| [0408](../../../llp/0408-dom-forms.explainer.md) | [R-231](../../../llp/0408-dom-forms.explainer.md#r-231) | G36 |
+| [0409](../../../llp/0409-reconciler-priority.explainer.md) | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) | G130, G131, G137, G138, G139, G143, G146, G147 |
+| [0410](../../../llp/0410-element-inputs.explainer.md) | [R-234](../../../llp/0410-element-inputs.explainer.md#r-234) | G14, G25, G152 |
+| [0411](../../../llp/0411-flight-observations.explainer.md) | [R-240](../../../llp/0411-flight-observations.explainer.md#r-240) | G20, G21 |
+| [0411](../../../llp/0411-flight-observations.explainer.md) | [R-243](../../../llp/0411-flight-observations.explainer.md#r-243) | G58 |
+| [0412](../../../llp/0412-native-sequence.explainer.md) | [R-244](../../../llp/0412-native-sequence.explainer.md#r-244) | G157 |
+| [0414](../../../llp/0414-hydration-entry.explainer.md) | [R-248](../../../llp/0414-hydration-entry.explainer.md#r-248) | G76, G116, G117, G118 |
+| [0415](../../../llp/0415-fb-client.explainer.md) | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) | G94, G104, G105 |
+| [0416](../../../llp/0416-fragment-browser.explainer.md) | [R-256](../../../llp/0416-fragment-browser.explainer.md#r-256) | G69, G153 |
+| [0417](../../../llp/0417-browser-events.explainer.md) | [R-257](../../../llp/0417-browser-events.explainer.md#r-257) | G154 |
+| [0417](../../../llp/0417-browser-events.explainer.md) | [R-258](../../../llp/0417-browser-events.explainer.md#r-258) | G155 |
+| [0418](../../../llp/0418-animated-host.explainer.md) | [R-260](../../../llp/0418-animated-host.explainer.md#r-260) | G6, G31, G33 |
+| [0419](../../../llp/0419-child-paths.explainer.md) | [R-266](../../../llp/0419-child-paths.explainer.md#r-266) | G150, G151 |
+| [0420](../../../llp/0420-legacy-html.explainer.md) | [R-274](../../../llp/0420-legacy-html.explainer.md#r-274) | G111, G112 |
+| [0421](../../../llp/0421-fizz-platforms.explainer.md) | [R-275](../../../llp/0421-fizz-platforms.explainer.md#r-275) | G109, G110, G113, G114 |
+| [0422](../../../llp/0422-request-storage.explainer.md) | [R-276](../../../llp/0422-request-storage.explainer.md#r-276) | G79, G84 |
+| [0423](../../../llp/0423-markup.explainer.md) | [R-279](../../../llp/0423-markup.explainer.md#r-279) | G72 |
+| [0424](../../../llp/0424-fabric-compat.explainer.md) | [R-287](../../../llp/0424-fabric-compat.explainer.md#r-287) | G73 |
+| [0425](../../../llp/0425-art-surface.explainer.md) | [R-289](../../../llp/0425-art-surface.explainer.md#r-289) | G56 |
+| [0426](../../../llp/0426-test-output.explainer.md) | [R-290](../../../llp/0426-test-output.explainer.md#r-290) | G55, G75, G86 |
+| [0427](../../../llp/0427-test-utils.explainer.md) | [R-293](../../../llp/0427-test-utils.explainer.md#r-293) | G52, G54, G85 |
+| [0428](../../../llp/0428-resources-and-types.explainer.md) | [R-301](../../../llp/0428-resources-and-types.explainer.md#r-301) | G57 |
+| [0428](../../../llp/0428-resources-and-types.explainer.md) | [R-303](../../../llp/0428-resources-and-types.explainer.md#r-303) | G71 |
+| [0429](../../../llp/0429-refresh-families.explainer.md) | [R-304](../../../llp/0429-refresh-families.explainer.md#r-304) | G77 |
+| [0430](../../../llp/0430-scheduler-hosts.explainer.md) | [R-306](../../../llp/0430-scheduler-hosts.explainer.md#r-306) | G88 |
+| [0431](../../../llp/0431-store-adapters.explainer.md) | [R-308](../../../llp/0431-store-adapters.explainer.md#r-308) | G90, G91 |
+| [0431](../../../llp/0431-store-adapters.explainer.md) | [R-309](../../../llp/0431-store-adapters.explainer.md#r-309) | G89 |
+| [0432](../../../llp/0432-private-entries.explainer.md) | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) | G27, G28, G29, G30 |
+| [0433](../../../llp/0433-id-dispatch.explainer.md) | [R-318](../../../llp/0433-id-dispatch.explainer.md#r-318) | G39 |
+| [0434](../../../llp/0434-memo-attempts.explainer.md) | [R-321](../../../llp/0434-memo-attempts.explainer.md#r-321) | G148 |
+| [0435](../../../llp/0435-act-continuations.explainer.md) | [R-325](../../../llp/0435-act-continuations.explainer.md#r-325) | G149 |
+| [0436](../../../llp/0436-compiler-lint.explainer.md) | [R-331](../../../llp/0436-compiler-lint.explainer.md#r-331) | G45, G53 |
+| [0437](../../../llp/0437-compiler-health.explainer.md) | [R-333](../../../llp/0437-compiler-health.explainer.md#r-333) | G47 |
+| [0438](../../../llp/0438-compiler-tools.explainer.md) | [R-335](../../../llp/0438-compiler-tools.explainer.md#r-335) | G49, G50 |
+| [0439](../../../llp/0439-compiler-snap.explainer.md) | [R-339](../../../llp/0439-compiler-snap.explainer.md#r-339) | G51 |
+| [0440](../../../llp/0440-plugin-entry.explainer.md) | [R-346](../../../llp/0440-plugin-entry.explainer.md#r-346) | G43, G44, G87 |
+| [0441](../../../llp/0441-compiler-helpers.explainer.md) | [R-350](../../../llp/0441-compiler-helpers.explainer.md#r-350) | G46, G48 |
+
+### Scope decisions
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

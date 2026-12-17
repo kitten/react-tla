@@ -141,6 +141,32 @@ test('coverage links every inventory row and package to a unique exact key', asy
   expect(lookup.unknownProof('g61')).toContain('Did you mean: G61');
 });
 
+test('inventory totals and linked closures agree with their proofs and replays', async () => {
+  const inventory = read('tree/l5/api-coverage/coverage-gap-inventory.md');
+  const rows = inventory.split('\n').filter(line => /^\| G\d+ /.test(line)).map(line => line.split(' | '));
+  const lookup = await proofLookup({ workspace: true });
+  const counts = {close: 0, closed: 0, 'still-open': 0, 'ruled-out': 0};
+  const indexed = new Set();
+  for (const [id, , , , , , disposition, basis] of rows) {
+    const gap = id.slice(2);
+    expect(Object.hasOwn(counts, disposition), gap).toBe(true);
+    counts[disposition]++;
+    if (disposition !== 'closed') continue;
+    const rule = /^\[LLP (\d+) B(\d+)\]/.exec(basis);
+    if (!rule) continue; // The original nine closures use plain-text citations.
+    const lines = lookup(gap);
+    expect(lines, gap).toContain(`Proof  pnpm check explain '${rule[1]}#b${rule[2]}'`);
+    expect(lines.some(line => line.startsWith('Replay  pnpm check --only ')), gap).toBe(true);
+    indexed.add(gap);
+  }
+  expect(inventory).toContain(`Total entries: ${rows.length}.`);
+  for (const [name, count] of Object.entries(counts)) {
+    expect(inventory.split('\n')).toContain(`- ${name}: ${count}`);
+  }
+  const summary = inventory.split('### Additional checked profiles')[1].split('### Scope decisions')[0];
+  expect(summary.match(/\bG\d+\b/g).sort()).toEqual([...indexed].sort());
+});
+
 test('coverage offers only the checks linked from the gap and keeps the scope visible', async () => {
   const lookup = await proofLookup();
   const replays = key => lookup(key).filter(line => line.startsWith('Replay  '));

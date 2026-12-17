@@ -1,6 +1,6 @@
 # Pinned React API coverage
 
-Each rule covers its checked profile only. Rulings record open behaviour.
+Each rule covers its checked profile only. Rulings record the bound, observed failures and availability limits.
 
 The pin, source files, mode definitions and machine-readable inventory
 are in the [source index](../../../conformance/react-api-source-index.md).
