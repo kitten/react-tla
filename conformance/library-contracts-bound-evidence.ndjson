@@ -28,8 +28,8 @@
 {"cfg":"tree/l4/flight-client/FlightSuspenseBridge.cfg","verdict":"pass","status":0,"generated":322,"distinct":195}
 {"cfg":"tree/l0/suspense/SuspenseEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":219,"distinct":89}
 {"cfg":"tree/l0/suspense/SuspenseEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":112,"distinct":50}
-{"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":3214,"distinct":817}
-{"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":1155,"distinct":363}
+{"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":4666,"distinct":913}
+{"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":1541,"distinct":391}
 {"cfg":"tree/l2/reconciler/RootEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":22738,"distinct":10432}
 {"cfg":"tree/l2/reconciler/RootEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":539,"distinct":319}
 {"cfg":"tree/l0/update-queue/UpdateQueuePublishAnyCheck.alt.cfg","verdict":"pass","status":0,"generated":2284,"distinct":276}
