@@ -34,7 +34,9 @@ pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
 ```
 
-For an API backed by a public contract, `explain` prints the API scope, rulings, public contract export (`react-tla/contracts/*.tla`), standard environment exports (`react-tla/environments/*.tla`), non-`DOCUMENTED` provenance tags, and mapped LLP rules. A key matching more than one kind exits 1. For programmatic lookup, call `proofLookup()` from `react-tla` or `react-tla/explain`.
+API summaries give scope, public contracts, standard environments, counts of rules, rulings and profiles checked at bounds and a runnable command. Exports and mapped rules follow. Operator annotations and catalogue tags appear separately. This project assigns tags and ruling categories independently of the React team ([LLP 0003 B1](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
+
+Ambiguous and unknown keys exit 1. Check stderr for nearby keys or an LLP rule and conformance command for a check or release fixture ID. For an unexpected `FAIL`, pass the report row's `proof.key` to `explain`. For programmatic lookup, call `proofLookup()` from `react-tla` or `react-tla/explain`.
 
 ## Run conformance
 

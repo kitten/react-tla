@@ -74,12 +74,24 @@ pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
 ```
 
-Accepted key kinds: React API name (prints scope, rulings, public contract and
-standard environment exports, and mapped rules), contract operator
-(`Module#Operator`, with signature and non-guarantees), LLP rule (`NNNN#bN`),
-model property (`Module#Property` or repo-relative path), ruling ID (`R-NNN`),
-decision ID (`QNN`), and Flight case ID. A key matching more than one kind is
-rejected.
+Use a React API name, contract operator (`Module#Operator`), LLP rule
+(`NNNN#bN`), model property (`Module#Property` or repo-relative path),
+ruling ID (`R-NNN`), decision ID (`QNN`) or Flight case ID. A key matching
+more than one kind is rejected.
+
+API results start with scope, public contracts, standard environments,
+counts of rules, rulings and profiles checked at bounds, and a command to
+run. Details include exports and mapped rules. Operator results distinguish
+the operator's own source tag from the contract catalogue tag and include
+the signature, linked rulings and non-guarantees. This project assigns
+source tags and ruling categories independently of the React team
+([LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
+
+Unknown keys exit 1 with suggestions on stderr. A conformance check ID or
+release adapter fixture ID such as `rebase` can give a hint there with an
+LLP rule and a command to run the area. Exact proof keys take precedence.
+Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
+`proof.key` to `explain`, for example `pnpm exec react-tla explain '0010#b4'`.
 
 ## Package exports
 
