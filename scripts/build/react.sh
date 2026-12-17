@@ -1,5 +1,5 @@
 stamp=$core_stamp
-bundles=react/index,react.react-server,react/jsx-runtime,react/jsx-dev-runtime,react/compiler-runtime,react-reconciler/index,react-reconciler/constants,scheduler/index,scheduler/unstable_mock
+bundles=react/index,react.react-server,react/jsx-runtime,react/jsx-dev-runtime,react-jsx-runtime.react-server,react-jsx-dev-runtime.react-server,react/compiler-runtime,react-reconciler/index,react-reconciler/constants,scheduler/index,scheduler/unstable_mock
 
 prepare_target() { :; }
 

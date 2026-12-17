@@ -29,8 +29,9 @@ temporary directories.
 Run `pnpm build react` with Corepack and Java available. The script fetches
 the commit in [react.sha](../react.sha) under `.react/source`, applies the
 [profiling flag patch](../patches/0001-enable-scheduling-profiler.patch),
-and builds the targeted Node bundles for React, the reconciler and
-constants, and the scheduler and its mock. It also builds the pinned test
+and builds the targeted Node bundles for React, client and server JSX,
+the reconciler and its constants, and the scheduler and its mock.
+It also builds the pinned test
 renderer, DOM client, and Fizz with probes. A full React build clears
 the Flight, DevTools and Fabric stamps because Rollup removes their old output.
 Corepack runs React's own Yarn 1 only inside that checkout.
