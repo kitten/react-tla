@@ -126,12 +126,12 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G94 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `findDOMNode` row | marked | FB host lookup and diagnostics remain open. | host | yes | still-open | R-138 (llp/0073-dom-mutation-host.explainer.md#r-138) says the FB findDOMNode lookup utility is still present, and the row leaves diagnostics open. The throwing render and unmount stubs are a different sentence and are not an open behaviour at this pin. Blocked on a pin trace of the FB lookup. |
 | G95 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `flushSync` row | marked | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | host | no | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
 | G96 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `hydrateRoot` row | marked | Reuse, recovery and selected hydration are checked. Public options remain open. | host | no | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
-| G97 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preconnect` row | marked | preconnect hint normalization and dispatcher behavior remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
-| G98 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `prefetchDNS` row | marked | prefetchDNS hint normalization and dispatcher behavior remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
-| G99 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preinit` row | marked | preinit hint normalization and dispatcher behavior remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
-| G100 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preinitModule` row | marked | preinitModule hint normalization and dispatcher behavior remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
-| G101 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preload` row | marked | preload hint normalization and dispatcher behavior remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
-| G102 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preloadModule` row | marked | preloadModule hint normalization and dispatcher behavior remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
+| G97 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preconnect` row | marked | Connection hints normalize cross-origin settings and deduplicate by URL and credentials. | host | yes | closed | [LLP 0401 B1](../../../llp/0401-dom-hints.explainer.md#b1) and R-201. The fixture compares absent, anonymous and credentialed requests. |
+| G98 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `prefetchDNS` row | marked | DNS hints validate options and suppress duplicate links. | host | yes | closed | [LLP 0401 B2](../../../llp/0401-dom-hints.explainer.md#b2) and R-201. R-202 records the null argument failure. |
+| G99 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preinit` row | marked | Script and style initialization with option filtering, precedence and preload reuse. | host | yes | closed | [LLP 0401 B3](../../../llp/0401-dom-hints.explainer.md#b3) and R-201. The DOM and dispatcher profiles distinguish invalid destinations. |
+| G100 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preinitModule` row | marked | Module initialization with default and explicit script destination and resource reuse. | host | yes | closed | [LLP 0401 B4](../../../llp/0401-dom-hints.explainer.md#b4) and R-201. The fixture includes a rejected worker destination. |
+| G101 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preload` row | marked | Preload filtering, image set and size keys, font credentials and duplicate suppression. | host | yes | closed | [LLP 0401 B5](../../../llp/0401-dom-hints.explainer.md#b5) and R-201. The fixture checks order relative to initialization. |
+| G102 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `preloadModule` row | marked | Module preload filtering and resource keys for scripts, workers and fonts. | host | yes | closed | [LLP 0401 B6](../../../llp/0401-dom-hints.explainer.md#b6) and R-201. The fixture checks collisions with ordinary resources. |
 | G103 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `requestFormReset` row | marked | Form validation and reset scheduling remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
 | G104 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `unstable_createEventHandle` row | marked | FB imperative event-handle registration and disposal remain open. | host | yes | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
 | G105 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `unstable_runWithPriority` row | marked | Event update admission is checked. Explicit FB priority scopes remain open. | host | no | still-open | R-139 (llp/0070-host-config-contracts.explainer.md#r-139) lists the gap and claims no cutoff for it. Blocked on a new model of the named wrapper behaviour. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 35
-- still-open: 107
+- closed: 41
+- still-open: 101
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G6, G8, G9, G14, G20, G21, G25, G26, G27, G28, G29, G30, G31, G32, G33, G34, G35, G36, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G58, G69, G71, G72, G73, G75, G76, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G92, G93, G94, G95, G96, G97, G98, G99, G100, G101, G102, G103, G104, G105, G106, G107, G108, G109, G110, G111, G112, G113, G114, G115, G116, G117, G118, G120, G122, G123, G127, G128, G129, G130, G131, G134, G135, G136, G137, G138, G139, G142, G143, G145, G146, G147, G148, G149, G150, G151, G152, G153, G154, G155, G157, G170
+G6, G8, G9, G14, G20, G21, G25, G26, G27, G28, G29, G30, G31, G32, G33, G34, G35, G36, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G58, G69, G71, G72, G73, G75, G76, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G92, G93, G94, G95, G96, G103, G104, G105, G106, G107, G108, G109, G110, G111, G112, G113, G114, G115, G116, G117, G118, G120, G122, G123, G127, G128, G129, G130, G131, G134, G135, G136, G137, G138, G139, G142, G143, G145, G146, G147, G148, G149, G150, G151, G152, G153, G154, G155, G157, G170
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -311,6 +311,10 @@ G7, G10, G12, G15, G16, G17, G19
 Closed by LLP 0402 at the R-205 bound:
 
 G119, G121, G124, G125, G126, G132, G133, G140, G141, G144
+
+Closed by LLP 0401 at the R-201 bound:
+
+G97, G98, G99, G100, G101, G102
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

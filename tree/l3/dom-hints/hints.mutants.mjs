@@ -1,0 +1,23 @@
+const file = 'DOMHints.tla';
+export default [
+  {file, name: 'merge-credentialed-preconnect', property: 'Preconnect',
+    find: '(n.cors = "-" \\/ p.cors = n.cors)', replace: 'TRUE'},
+  {file, name: 'forward-dns-options', property: 'PrefetchDNS',
+    find: 'IF m = "D" THEN "-" ELSE CrossOrigin(c)', replace: 'CrossOrigin(c)'},
+  {file, name: 'ignore-hint-url', property: 'PrefetchDNS',
+    find: '/\\ p.url = n.url', replace: '/\\ TRUE'},
+  {file, name: 'ignore-null-dns-failure', property: 'PrefetchDNS',
+    find: 'ELSE IF NullDNS(c) THEN "throw"', replace: 'ELSE IF NullDNS(c) THEN "warn"'},
+  {file, name: 'discard-style-precedence', property: 'Preinit',
+    find: 'IF rich THEN "theme" ELSE "default"', replace: '"default"'},
+  {file, name: 'initialize-worker', property: 'PreinitModule',
+    find: 'IF c.dest \\in {"-", "script"} THEN "M" ELSE "-"', replace: '"M"'},
+  {file, name: 'separate-module-script-cache', property: 'PreinitModule',
+    find: 'n.kind \\in Scripts -> p.kind \\in Scripts', replace: 'n.kind \\in Scripts -> p.kind = n.kind'},
+  {file, name: 'retain-font-credentials', property: 'Preload',
+    find: 'c.dest = "font" -> ""', replace: 'c.dest = "font" -> c.cors'},
+  {file, name: 'merge-image-sizes', property: 'Preload',
+    find: 'p.attrs[8] = n.attrs[8]', replace: 'TRUE'},
+  {file, name: 'retain-module-script-as', property: 'PreloadModule',
+    find: 'c.dest \\notin {"script", "number"}', replace: 'c.dest # "number"'},
+];

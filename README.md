@@ -473,6 +473,7 @@ for the caller assumptions and library examples.
 - [0335 · useOptimistic Object.is passthrough](llp/0335-useoptimistic-passthrough.explainer.md)
 - [0336 · Context Object.is value](llp/0336-context-objectis.explainer.md)
 - [0400 · Debug values and hook inspection](llp/0400-debug-values.explainer.md)
+- [0401 · React DOM resource hints](llp/0401-dom-hints.explainer.md)
 - [0402 · Reconciler test selectors on a supporting host](llp/0402-test-selectors.explainer.md)
 - [0403 · Ledger aggregation across Flight tasks](llp/0403-ledger-aggregation.explainer.md)
 - [0404 · Context consumers, refs and lazy client wrappers](llp/0404-client-wrappers.explainer.md)

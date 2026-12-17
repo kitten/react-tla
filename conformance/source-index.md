@@ -1494,3 +1494,11 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-reconciler/src/ReactTestSelectors.js:562@bd1b10d8245d` — [ReactTestSelectors.js, line 562](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactTestSelectors.js#L562)
 - `Source packages/react-reconciler/src/ReactTestSelectors.js:584@bd1b10d8245d` — [ReactTestSelectors.js, line 584](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactTestSelectors.js#L584)
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4268@bd1b10d8245d` — [ReactFiberWorkLoop.js, line 4268](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4268)
+
+## React DOM resource hints
+
+- `Source packages/react-dom/src/shared/ReactDOMFloat.js:24@bd1b10d8245d` — [ReactDOMFloat.js, line 24](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom/src/shared/ReactDOMFloat.js#L24)
+- `Source packages/react-dom/src/ReactDOMSharedInternals.js:34@bd1b10d8245d` — [ReactDOMSharedInternals.js, line 34](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom/src/ReactDOMSharedInternals.js#L34)
+- `Source packages/react-dom-bindings/src/shared/crossOriginStrings.js:12@bd1b10d8245d` — [crossOriginStrings.js, line 12](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/shared/crossOriginStrings.js#L12)
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5243@bd1b10d8245d` — [ReactFiberConfigDOM.js, line 5243](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L5243)
+- `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6130@bd1b10d8245d` — [ReactFiberConfigDOM.js, line 6130](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L6130)

@@ -19,12 +19,12 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `findDOMNode` | FB | — | FB host lookup and diagnostics remain open. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
 | `flushSync` | OSS, FB, FB-modern | 0013#b2 | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `hydrateRoot` | FB, FB-modern | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `preconnect` | OSS, FB, FB-modern, RSC | — | preconnect hint normalization and dispatcher behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `prefetchDNS` | OSS, FB, FB-modern, RSC | — | prefetchDNS hint normalization and dispatcher behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `preinit` | OSS, FB, FB-modern, RSC | — | preinit hint normalization and dispatcher behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `preinitModule` | OSS, FB, FB-modern, RSC | — | preinitModule hint normalization and dispatcher behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `preload` | OSS, FB, FB-modern, RSC | — | preload hint normalization and dispatcher behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `preloadModule` | OSS, FB, FB-modern, RSC | — | preloadModule hint normalization and dispatcher behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `preconnect` | OSS, FB, FB-modern, RSC | 0401#b1 | Connection hints normalize cross-origin settings and deduplicate by URL and credentials. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
+| `prefetchDNS` | OSS, FB, FB-modern, RSC | 0401#b2 | DNS hints validate options and suppress duplicate links. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
+| `preinit` | OSS, FB, FB-modern, RSC | 0401#b3 | Script and style initialization with option filtering, precedence and preload reuse. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
+| `preinitModule` | OSS, FB, FB-modern, RSC | 0401#b4 | Module initialization with default and explicit script destination and resource reuse. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
+| `preload` | OSS, FB, FB-modern, RSC | 0401#b5 | Preload filtering, image set and size keys, font credentials and duplicate suppression. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
+| `preloadModule` | OSS, FB, FB-modern, RSC | 0401#b6 | Module preload filtering and resource keys for scripts, workers and fonts. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
 | `render` | FB | — | FB source retains a throwing legacy API stub. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
 | `requestFormReset` | OSS, FB, FB-modern | — | Form validation and reset scheduling remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `unmountComponentAtNode` | FB | — | FB source retains a throwing legacy API stub. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
