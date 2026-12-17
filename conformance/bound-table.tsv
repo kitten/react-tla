@@ -1650,3 +1650,13 @@ tree/l3/reconciler-entry/ReconcilerEntry.tla#HostLookup	0406#b8	tree/l3/reconcil
 tree/l3/reconciler-entry/ReconcilerEntry.tla#SkipPortals	0406#b9	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
 tree/l3/reconciler-entry/ReconcilerEntry.tla#StrictWarning	0406#b10	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
 tree/l3/reconciler-entry/ReconcilerEntry.tla#PublicRoot	0406#b11	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/dom-entry/DOMEntry.tla#PortalRecord	0407#b1	tree/l3/dom-entry/DOMEntry.cfg	tree/l3/dom-entry/DOMEntry.cfg		R-226
+tree/l3/dom-entry/DOMEntry.tla#FlushCallback	0407#b2	tree/l3/dom-entry/DOMEntry.cfg	tree/l3/dom-entry/DOMEntry.cfg		R-226
+tree/l3/dom-entry/DOMEntry.tla#ClientCreateRoot	0407#b3	tree/l3/dom-entry/DOMEntry.cfg	tree/l3/dom-entry/DOMEntry.cfg		R-226
+tree/l3/dom-entry/DOMEntry.tla#ClientHydrateRoot	0407#b4	tree/l3/dom-entry/DOMEntry.cfg	tree/l3/dom-entry/DOMEntry.cfg		R-226
+tree/l3/dom-entry/DOMEntry.tla#FBCreateRoot	0407#b5	tree/l3/dom-entry/DOMEntry.cfg	tree/l3/dom-entry/DOMEntry.cfg		R-226
+tree/l3/dom-entry/DOMEntry.tla#FBHydrateRoot	0407#b6	tree/l3/dom-entry/DOMEntry.cfg	tree/l3/dom-entry/DOMEntry.cfg		R-226
+tree/l3/dom-entry/DOMForms.tla#FormReset	0408#b1	tree/l3/dom-entry/DOMForms.cfg	tree/l3/dom-entry/DOMForms.cfg		R-228
+tree/l3/dom-entry/DOMForms.tla#FormStatus	0408#b2	tree/l3/dom-entry/DOMForms.cfg	tree/l3/dom-entry/DOMForms.cfg		R-228
+tree/l3/dom-entry/DOMForms.tla#HostTransition	0408#b3	tree/l3/dom-entry/DOMForms.cfg	tree/l3/dom-entry/DOMForms.cfg		R-228
+tree/l3/dom-entry/NodePostback.tla#ActionPostback	0408#b4	tree/l3/dom-entry/NodePostback.cfg	tree/l3/dom-entry/NodePostback.cfg		R-231

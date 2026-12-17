@@ -151,11 +151,11 @@ INVOCATION AND FORM STATE. Credit the following finite scopes.
 **Public Node form correspondence.** The form-state check assumes
 resolution, and the reviewed React form fixtures use Browser or Edge
 bindings. The audited data-only Node check begins with an already
-selected callable. A concrete claim under Q18 still needs a valid
-React-produced pre-hydration form with the selected application action
-supplied through a Q18-compatible fixture, and observation of the
-invocation and destination render. The result replay alone does not
-supply that bridge. The listed checks establish finite bounds and give
+selected callable. [LLP 0408 B4](0408-dom-forms.explainer.md#b4)
+now supplies the Q18-compatible bridge for two Node forms. It follows
+the posted reference through application dispatch to the destination
+render. The result replay alone does not supply that bridge. The
+listed checks establish finite bounds and give
 no Q60 cutoff or Round 3 Q62 credit.
 
 ## R-108
@@ -633,7 +633,7 @@ The Q68 sweep starts at `f2e3c58a` and covers the four Flight rounds.
 | 1 · Server | Added slot-quantified reservation and abort frames, an append-only delivery check, and three named faults. Requiring the public `Offer` relation on visible work replay steps rejects an unregistered prepared value. [Round 1 evidence](0091-flight-server.explainer.md#server-replay-evidence) | General cutoffs, nested references, callback correspondence and drain liveness still need evidence. |
 | 2 · Client | Quantified offer availability and received-row retention over slots and rows. Replay now checks checkpoint labels against their events and confirms readable EOF. Named faults and replay controls exercise those boundaries. [Round 2 evidence](0092-flight-client.explainer.md#corrective-client-runs) | The checks use finite slot, fragment and event bounds. Development idle initialization remains outside the fixture schedules. |
 | 3 · Wire | Reviewed all 35 producer and observed-role rows and 78 iterator cells. Added a per-registration check that native notification consumes its own J2 job and a mutant that substitutes allocation identity for rendered labels. Corrected evidence grades and the failure tally. [Round 3 sweep](0093-flight-wire.explainer.md#flight-verification-runs) | The new properties cover bounded abstract schedules. Broader source and host correspondence still need evidence. Optional Q61 read-syntax lifts remain frozen. |
-| 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) | The result model abstracts bytes as offsets. Public Node form correspondence and a Q60 cutoff remain open. |
+| 4 · Actions and replies | Paired the result replay with finite receipt, EOF, ordered projection and service properties. Made reply permanence and multipart content explicit in the models. Corrected the distinction between form destination preservation and state matching. [Round 4 evidence](0294-flight-ordinary-reply.explainer.md#action-correspondence) | The result model abstracts bytes as offsets. See [R-231](0408-dom-forms.explainer.md#r-231) for public Node forms. There is no Q60 cutoff. |
 
 The refinement shares the artifact provenance checks between the Round 4
 reply-value and result runners. It retains both fixture sets, all checks,

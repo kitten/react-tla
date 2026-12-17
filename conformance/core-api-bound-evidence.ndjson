@@ -74,3 +74,6 @@
 {"cfg":"tree/l0/request-cache/RequestCache.cfg","verdict":"pass","status":0,"generated":392,"distinct":392,"ruling":"R-215"}
 {"cfg":"tree/l0/request-cache/ClientCache.cfg","verdict":"pass","status":0,"generated":56,"distinct":56,"ruling":"R-215"}
 {"cfg":"tree/l3/reconciler-entry/ReconcilerEntry.cfg","verdict":"pass","status":0,"generated":122,"distinct":122,"ruling":"R-220"}
+{"cfg":"tree/l3/dom-entry/DOMEntry.cfg","verdict":"pass","status":0,"generated":168,"distinct":168,"ruling":"R-226"}
+{"cfg":"tree/l3/dom-entry/DOMForms.cfg","verdict":"pass","status":0,"generated":54,"distinct":54,"ruling":"R-228"}
+{"cfg":"tree/l3/dom-entry/NodePostback.cfg","verdict":"pass","status":0,"generated":32,"distinct":32,"ruling":"R-231"}

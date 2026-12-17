@@ -425,8 +425,15 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-218](0405-request-cache.explainer.md#r-218),
 [R-220](0406-reconciler-entry.explainer.md#r-220),
 [R-221](0406-reconciler-entry.explainer.md#r-221),
-[R-222](0406-reconciler-entry.explainer.md#r-222), and
-[R-223](0406-reconciler-entry.explainer.md#r-223).
+[R-222](0406-reconciler-entry.explainer.md#r-222),
+[R-223](0406-reconciler-entry.explainer.md#r-223),
+[R-226](0407-dom-entry.explainer.md#r-226),
+[R-227](0407-dom-entry.explainer.md#r-227),
+[R-228](0408-dom-forms.explainer.md#r-228),
+[R-229](0408-dom-forms.explainer.md#r-229),
+[R-230](0408-dom-forms.explainer.md#r-230),
+[R-231](0408-dom-forms.explainer.md#r-231), and
+[R-232](0408-dom-forms.explainer.md#r-232).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -510,9 +517,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 7 |
-| UNDOCUMENTED | 12 |
-| INTENDED | 20 |
-| Q69 checked bound | 57 |
+| UNDOCUMENTED | 13 |
+| INTENDED | 23 |
+| Q69 checked bound | 60 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -520,7 +527,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **164** |
+| **Total** | **171** |
 
 ### REACT-BUG
 
@@ -550,6 +557,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-208](0402-test-selectors.explainer.md#r-208) | Observer updates compare against the setup targets on each development commit. | The production builds skip commit updates in the checked trace. |
 | [R-218](0405-request-cache.explainer.md#r-218) | Flight use on null reaches the client-reference brand check. | Both builds distinguish that TypeError from the unsupported-number diagnostic. |
 | [R-223](0406-reconciler-entry.explainer.md#r-223) | A missing form marker during hydration can produce two recoverable error reports. | Both sources give one development report and two production reports. |
+| [R-230](0408-dom-forms.explainer.md#r-230) | A null idle host status fails on reading then after the pending layout. | Both builds reproduce the failure. The non-null idle control settles. |
 
 ### INTENDED
 
@@ -575,6 +583,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-214](0404-client-wrappers.explainer.md#r-214) | The prefixed optimistic export warns on every development invocation at the pin. | React 19.3.1 omits the alias and exposes the ordinary hook. |
 | [R-216](0405-request-cache.explainer.md#r-216) | Experimental cache lookups and server transition exports differ by release channel. | Release omits those exports and diagnoses an unsupported refresh seed in development. |
 | [R-222](0406-reconciler-entry.explainer.md#r-222) | Key, error and strict lookup diagnostics depend on mode. | Production omits development advice and environment binding. |
+| [R-227](0407-dom-entry.explainer.md#r-227) | Mode diagnostics, strict render count, comment validator and FB error dialog defaults. | The WWW validator admits the mount marker. Both public clients reject it. |
+| [R-229](0408-dom-forms.explainer.md#r-229) | Reset request outside a transition and invalid form targets. | Development warns on the synchronous request. Invalid targets fail in both modes. |
+| [R-232](0408-dom-forms.explainer.md#r-232) | Empty-manifest action decoding with two unknown IDs. | Both reject. The application uses decoded fields and a local handler table under Q18. |
 
 ### Q69 checked bound
 
@@ -636,6 +647,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
 | [R-215](0405-request-cache.explainer.md#r-215) | Request caches, cancellation, resource factories, refresh and conditional use. | 392 request and 56 client states. Both builds and modes replayed. |
 | [R-220](0406-reconciler-entry.explainer.md#r-220) | Custom factory and container options, portal records, error handlers and instance lookup. | 122 distinct states. Both modes and both builds exercise fifteen traces. |
+| [R-226](0407-dom-entry.explainer.md#r-226) | Portal records, flush cuts, public client roots and FB option wrappers. | 168 distinct states and seven mutants across six entry properties. |
+| [R-228](0408-dom-forms.explainer.md#r-228) | DOM reset timing, pending form status and custom host transitions. | 54 distinct states and four mutants. |
+| [R-231](0408-dom-forms.explainer.md#r-231) | Node form reference, arguments and destination state reuse. | Two submissions with four response variants, 32 distinct states and three mutants. |
 | [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. |
 
 ### MODEL-ERROR

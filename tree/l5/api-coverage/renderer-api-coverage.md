@@ -14,11 +14,11 @@ legacy roots and R-139 the remaining renderer correspondence.
 | --- | --- | --- | --- | --- |
 | `__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | OSS, FB, FB-modern, RSC | — | Private renderer dispatcher and integration seams. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `browser` | OSS, FB, FB-modern | — | Build marker. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 | Portal event routing is checked. Portal construction and container validation remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createRoot` | FB, FB-modern | 0060#b1 0060#b6 0073#b6 | Root publication and DOM mutation are checked. Public construction, options and teardown remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 0407#b1 | Portal brand, retained fields, key coercion and container validation. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
+| `createRoot` | FB, FB-modern | 0060#b1 0060#b6 0073#b6 0407#b5 | Pinned FB root wrapper options, dialog defaults and container validator. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `findDOMNode` | FB | — | FB host lookup and diagnostics remain open. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
-| `flushSync` | OSS, FB, FB-modern | 0013#b2 | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `hydrateRoot` | FB, FB-modern | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `flushSync` | OSS, FB, FB-modern | 0013#b2 0407#b2 | Callback return, errors, nested flushes and layout reentry. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
+| `hydrateRoot` | FB, FB-modern | 0076#b1 0076#b2 0080#b3 0310#b1 0407#b6 | Pinned FB hydration wrapper, initial tree, caller overrides and recovery. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `preconnect` | OSS, FB, FB-modern, RSC | 0401#b1 | Connection hints normalize cross-origin settings and deduplicate by URL and credentials. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
 | `prefetchDNS` | OSS, FB, FB-modern, RSC | 0401#b2 | DNS hints validate options and suppress duplicate links. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
 | `preinit` | OSS, FB, FB-modern, RSC | 0401#b3 | Script and style initialization with option filtering, precedence and preload reuse. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
@@ -26,21 +26,21 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `preload` | OSS, FB, FB-modern, RSC | 0401#b5 | Preload filtering, image set and size keys, font credentials and duplicate suppression. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
 | `preloadModule` | OSS, FB, FB-modern, RSC | 0401#b6 | Module preload filtering and resource keys for scripts, workers and fonts. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
 | `render` | FB | — | FB source retains a throwing legacy API stub. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
-| `requestFormReset` | OSS, FB, FB-modern | — | Form validation and reset scheduling remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `requestFormReset` | OSS, FB, FB-modern | 0408#b1 | Managed form validation, reset scheduling and commit. | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) |
 | `unmountComponentAtNode` | FB | — | FB source retains a throwing legacy API stub. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
 | `unstable_batchedUpdates` | OSS, FB, FB-modern | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `unstable_createEventHandle` | FB, FB-modern | — | FB imperative event-handle registration and disposal remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `unstable_runWithPriority` | FB, FB-modern | 0309#b1 | Event update admission is checked. Explicit FB priority scopes remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `useFormState` | OSS, FB, FB-modern | 0021#b5 0021#b6 0297#b2 0297#b4 | Alias reaches Action state. The existing client and progressive enhancement profiles apply. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `useFormStatus` | OSS, FB, FB-modern | — | Host transition status lookup and pending data fields remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `useFormStatus` | OSS, FB, FB-modern | 0408#b2 | Pending action, method and submitted data identity through settlement. | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) |
 | `version` | OSS, FB, FB-modern, RSC | — | Version metadata. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 
 ## react-dom/client
 
 | Export | Entries | Checked rules | Scope | Ruling |
 | --- | --- | --- | --- | --- |
-| `createRoot` | OSS | 0060#b1 0060#b6 0073#b6 | Root publication and DOM mutation are checked. Public construction, options and teardown remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `hydrateRoot` | OSS | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createRoot` | OSS | 0060#b1 0060#b6 0073#b6 0407#b3 | Client root options, error recipients, teardown and target reuse. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
+| `hydrateRoot` | OSS | 0076#b1 0076#b2 0080#b3 0310#b1 0407#b4 | Client hydration options, node identity, mismatch recovery and teardown. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `version` | OSS | — | Version metadata. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 
 ## react-dom/server
@@ -95,6 +95,6 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `observeVisibleRects` | Interface | 0402#b10 | Observer setup, two commits, disconnect and a later update. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `shouldError` | Interface | — | DevTools error control is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `shouldSuspend` | Interface | — | DevTools suspend control is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `startHostTransition` | Interface | 0021#b1 0021#b5 | Existing action and transition state projections. Host initiation, status and reset remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `startHostTransition` | Interface | 0021#b1 0021#b5 0408#b3 | Custom host action invocation, status publication and reset with a null-action control. | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) |
 | `updateContainer` | Interface | 0060#b2 0060#b5 0060#b6 0409#b7 | Lane selection, null parent and callback publication through three wrappers. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `updateContainerSync` | Interface | 0013#b2 0060#b6 0409#b8 | Sync lane under continuous priority, mounted parent, callback and null removal. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
