@@ -43,14 +43,18 @@ so the result can be reused by callers within the same scope.
 
 Prose-only. Each model describes React behaviour for the inputs its LLP
 lists, at the bounds checked under @ref LLP 0003#q69-model-checking-evidence.
-The models make no security claim. No LLP states a security property as
-a checked claim, so do not infer one. Where an LLP includes malformed
-input, it lists the shapes checked. The functional result applies only
-to those shapes.
+The models make no security claim. [LLP 0295](0295-flight-server-actions.explainer.md#rulings)
+uses the `AuthorizedEffect` invariant to check the consistency of its
+abstract state machine. The issuance guard already requires the handler
+to be allowed for the caller. This invariant is not a security property.
+No LLP states a security property as a checked claim, so do not infer one.
+Where an LLP includes malformed input, it lists the shapes checked.
+The functional result applies only to those shapes.
 
-- **Bounded inputs.** [The scheduler model](0012-scheduler.explainer.md#b8-check-generated-mock-turns-against-the-queue) disables words
-  with cancellation before scheduling. Flight checks nested strings ending in a lone
-  surrogate at [1 and 1,025 UTF-16 code units](0327-flight-lone-surrogate.explainer.md#model).
+- **Bounded inputs.** [The scheduler model](0012-scheduler.explainer.md#b8-check-generated-mock-turns-against-the-queue) checks words
+  that cancel before any schedule and requires that none completes.
+  Flight checks nested strings ending in a lone surrogate at
+  [1 and 1,025 UTF-16 code units](0327-flight-lone-surrogate.explainer.md#model).
   See also [inline escaping](0099-flight-wire-value-eof.explainer.md#scalar-leaves), the [fixed token replays](0189-flight-inline-tokens.explainer.md#b1-preserve-the-inline-leaf-at-its-own-destination)
   and [symbol keys](0133-flight-date-symbol.explainer.md#shared-shell-measurements). The [adversarial case](0133-flight-date-symbol.explainer.md#date-and-symbol-traces)
   concerns delivery order.
