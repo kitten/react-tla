@@ -235,6 +235,78 @@ that sending through the shut down bridge fails. The full extension,
 browser port scheduling, navigation and service-worker restart are
 outside this fixture.
 
+### B15: Inspect through the Fusebox host adapter
+
+TLA tree/addons/devtools/TraceFusebox.tla#HostTab
+TLA tree/addons/devtools/TraceFusebox.tla#HostCleanup
+
+Call each of the three tab initializers once. Check the tab, supplied
+store and bridge at render and the absence of a tab bar. Use the
+Fusebox webpack flags, in-memory CommonJS output and built React
+externals. The fixture supplies local walls, saved preferences and
+the inline backend with a development mutation target. Match each
+batch to the store's renderer and the inspected ID to the tab's
+authored label. This checks host routing in JSDOM, outside a native
+debugger. B11's layout limitations apply.
+
+The entry points return no disposal handle. The harness captures
+the real React DOM root during creation and unmounts it. Check one
+frontend shutdown, no reply to a further inspection on the backend
+wall and no listeners after explicit backend shutdown. The host
+performs both cleanup steps.
+
+### B16: Inspect before and after the shell toggles the target
+
+TLA tree/addons/devtools/TraceShell.tla#ShellSelection
+
+Execute the shell's app DevTools entry and the shared shell connector
+in JSDOM. Verify hook installation, frontend initialization and
+activation order. The harness observes the requested app script
+path and signals its load, supplying the mutation target and the
+mount and unmount callbacks. Use the inline pair with local walls.
+Send the selection event through the backend bridge. Match the UI's
+inspection request to its full reply. Click the shell button to
+unmount, remount, select the replacement and unmount again. Check
+both labels, fresh element IDs and an empty store after each removal.
+
+A removed-element lookup can warn for a retired ID or zero. The
+fixture tolerates only those store warnings during this history.
+The host retains and unmounts the panel root and shuts down the
+backend bridge. The shared connector calls `connect` only. This
+fixture checks a target remount. It leaves page reload, script
+execution, the full test application and browser layout open.
+
+### B17: Observe the launcher handoff and an outstanding retry after close
+
+TLA tree/addons/devtools/TraceLauncher.tla#Launcher
+
+Exercise the executable with two project arguments and child statuses
+0 and 7. Replace update notification and process creation with local
+functions. Require notification before spawning, the app path and both
+arguments, ignored stdio and propagation of each status. Execute the
+app, preload and HTML script with a recording Electron window and
+JSDOM. Check the handoff of project roots, configured server port,
+client host and port, secure client setting and path. Emit the window
+closure events and require the quit request.
+
+Use the standalone setters, server, error and disconnect functions
+from the pin, the core package's ws 7.5.13 and Node HTTP. The host
+records the requested port 8999 and binds only to loopback on a
+system-assigned port. Verify the returned connection settings with
+a placeholder backend script. Close the successful listener. Then
+attempt to bind a port held by another local server.
+
+The conflict produces `EADDRINUSE`. The WebSocket server forwards
+the HTTP error. The WebSocket and HTTP handlers each request a
+one-second retry. Both store their handle in the same variable.
+The fixture retains the timer callbacks in a set. Calling close
+removes only the second handle. After releasing the occupied port,
+manually invoking the remaining callback opens another listener
+under the same loopback substitution. Close that listener as well.
+This contradicts complete retry cancellation in this history. It
+does not establish what survives Electron process exit. Real time,
+external update checks, desktop UI and connected sockets remain open.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -297,6 +369,21 @@ outside this fixture.
 - OBSERVED B14, `Source packages/react-devtools-extensions/src/main/index.js:140@bd1b10d8245d`.
 - OBSERVED B14, `Source packages/react-devtools-extensions/src/main/index.js:619@bd1b10d8245d`.
 - OBSERVED B14, `Source packages/react-devtools-extensions/src/main/index.js:648@bd1b10d8245d`.
+
+- OBSERVED B15, `Source packages/react-devtools-fusebox/src/frontend.js:32@bd1b10d8245d`.
+- OBSERVED B15, `Source packages/react-devtools-fusebox/src/frontend.js:60@bd1b10d8245d`.
+
+- OBSERVED B16, `Source packages/react-devtools-shell/src/app/devtools.js:23@bd1b10d8245d`.
+- OBSERVED B16, `Source packages/react-devtools-shell/src/app/devtools.js:40@bd1b10d8245d`.
+- OBSERVED B16, `Source packages/react-devtools-shared/src/devtools/index.js:17@bd1b10d8245d`.
+
+- OBSERVED B17, `Source packages/react-devtools/bin.js:36@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools/app.js:21@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools/preload.js:20@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:328@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:366@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:412@bd1b10d8245d`.
+- OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:440@bd1b10d8245d`.
 
 ## Invariants
 
@@ -442,6 +529,20 @@ Run `pnpm check devtools-extension` after the React build.
 B14 checks seven deliveries under R-129. Five controls retarget a
 command, route to the retired panel, drop a live operation, reverse
 delivery or send to a closed panel.
+
+Run `pnpm check devtools-fusebox` after building React.
+Three B15 observations under R-129 reject five controls changing
+the selected tab, renderer, label, shutdown count or late delivery.
+
+Run `pnpm check devtools-shell` after building React.
+The two B16 selections under R-129 reject reversed setup, stale
+selection, retained elements, duplicate shutdown and a leaked
+frontend listener.
+
+Run `pnpm check devtools-launcher` after building React.
+The B17 profile under R-129 rejects loss of the nonzero exit code,
+missing quit, ignoring the selected port, counting one scheduled
+retry, clearing both handles or omitting the observed restart.
 
 ## Open proof obligations
 

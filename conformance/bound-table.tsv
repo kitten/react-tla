@@ -12,8 +12,12 @@ tree/addons/devtools/TraceBackendSession.tla#Connection	0328#b8	tree/addons/devt
 tree/addons/devtools/TraceBackendSession.tla#Inspections	0328#b9	tree/addons/devtools/TraceBackendSession.trace.cfg	tree/addons/devtools/TraceBackendSession.trace.cfg		R-129
 tree/addons/devtools/TraceBackendSession.tla#Recording	0328#b10	tree/addons/devtools/TraceBackendSession.trace.cfg	tree/addons/devtools/TraceBackendSession.trace.cfg		R-129
 tree/addons/devtools/TraceExtensionPorts.tla#TabDelivery	0328#b14	tree/addons/devtools/TraceExtensionPorts.trace.cfg	tree/addons/devtools/TraceExtensionPorts.trace.cfg		R-129
+tree/addons/devtools/TraceFusebox.tla#HostTab	0328#b15	tree/addons/devtools/TraceFusebox.trace.cfg	tree/addons/devtools/TraceFusebox.trace.cfg		R-129
+tree/addons/devtools/TraceFusebox.tla#HostCleanup	0328#b15	tree/addons/devtools/TraceFusebox.trace.cfg	tree/addons/devtools/TraceFusebox.trace.cfg		R-129
 tree/addons/devtools/TraceInline.tla#InlineMount	0328#b11	tree/addons/devtools/TraceInline.trace.cfg	tree/addons/devtools/TraceInline.trace.cfg		R-129
 tree/addons/devtools/TraceInline.tla#InlineDisposal	0328#b11	tree/addons/devtools/TraceInline.trace.cfg	tree/addons/devtools/TraceInline.trace.cfg		R-129
+tree/addons/devtools/TraceLauncher.tla#Launcher	0328#b17	tree/addons/devtools/TraceLauncher.trace.cfg	tree/addons/devtools/TraceLauncher.trace.cfg		R-129
+tree/addons/devtools/TraceShell.tla#ShellSelection	0328#b16	tree/addons/devtools/TraceShell.trace.cfg	tree/addons/devtools/TraceShell.trace.cfg		R-129
 tree/addons/devtools/TraceToolDiscovery.tla#Facade	0328#b12	tree/addons/devtools/TraceToolDiscovery.trace.cfg	tree/addons/devtools/TraceToolDiscovery.trace.cfg		R-129
 tree/addons/devtools/TraceToolDiscovery.tla#Discovery	0328#b13	tree/addons/devtools/TraceToolDiscovery.trace.cfg	tree/addons/devtools/TraceToolDiscovery.trace.cfg		R-129
 tree/l0/activity/Activity.tla#HiddenDeferral	0022#b5	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127

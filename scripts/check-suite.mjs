@@ -25,6 +25,9 @@ const suites = new Map([
   )],
   ['devtools-discovery', suite(['tree/addons/devtools/discovery.mjs'])],
   ['devtools-extension', suite(['tree/addons/devtools/extension.mjs'])],
+  ['devtools-fusebox', suite(['tree/addons/devtools/fusebox.mjs'])],
+  ['devtools-shell', suite(['tree/addons/devtools/shell.mjs'])],
+  ['devtools-launcher', suite(['tree/addons/devtools/launcher.mjs'])],
   ['devtools-inline', suite(['tree/addons/devtools/inline.mjs'])],
   ['devtools-backend', suite(['tree/addons/devtools/attachments.mjs'], ['tree/addons/devtools/session.mjs'])],
   ['devtools', suite(

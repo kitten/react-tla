@@ -243,6 +243,9 @@ limit the fixture space remain visible in the property table.
 | FlightServer, FlightClient, FlightWire | `pnpm flight server`, `pnpm flight client` and `pnpm flight wire`. All three focused runners passed again at the baseline pin and the release. Their generated observation modules and controls bound the credited trace checks. |
 | TraceToolDiscovery | `pnpm check devtools-discovery` checks [facade attachment and six discovery events](0328-devtools-hook.explainer.md#b12). |
 | TraceExtensionPorts | `pnpm check devtools-extension` checks [two tab targets and a replacement panel](0328-devtools-hook.explainer.md#b14). |
+| TraceFusebox | `pnpm check devtools-fusebox` checks [three hosted Fusebox tabs](0328-devtools-hook.explainer.md#b15). |
+| TraceShell | `pnpm check devtools-shell` checks [two selections through the shell](0328-devtools-hook.explainer.md#b16). |
+| TraceLauncher | `pnpm check devtools-launcher` checks [launcher handoff and a surviving retry](0328-devtools-hook.explainer.md#b17). |
 | TraceInline | `pnpm check devtools-inline` checks [two embedded panel lifetimes](0328-devtools-hook.explainer.md#b11) with separate bridge pairs. |
 | TraceBackendSession | `pnpm check devtools-backend` compares [two connections, inspections and profiling](0328-devtools-hook.explainer.md#b8) on the development mutation host. |
 | TraceAttachment | `pnpm check devtools-backend` checks [one late connection](0328-devtools-hook.explainer.md#b7) and the initial and removal batches of three roots. |

@@ -31,11 +31,11 @@ refer to `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 | `react-devtools-core` | `packages/react-devtools-core/package.json` | LLP 0328 B7–B9 checks two custom-protocol connections, disposal and shutdown. Standalone and socket transport remain deferred under Q57. |
 | `react-devtools-extensions` | `packages/react-devtools-extensions/package.json` | LLP 0328 B14 checks two tabs and panel replacement with local ports. Browser integration remains deferred under Q57. |
 | `react-devtools-facade` | `packages/react-devtools-facade/package.json` | LLP 0328 B12 checks facade installation, attachment, tree reads and one profile. Other tool behaviours remain deferred under Q57. |
-| `react-devtools-fusebox` | `packages/react-devtools-fusebox/package.json` | DevTools Fusebox integration deferred under Q57. |
+| `react-devtools-fusebox` | `packages/react-devtools-fusebox/package.json` | LLP 0328 B15 checks three tab initializers with local walls and host unmount. Native integration remains deferred under Q57. |
 | `react-devtools-inline` | `packages/react-devtools-inline/package.json` | LLP 0328 B11 checks embedded remount and inspection on in-memory walls. Default window messaging and other UI behaviour remain deferred under Q57. |
 | `react-devtools-shared` | `packages/react-devtools-shared/package.json` | LLP 0328 B8–B10 checks nine reads, edits and two recordings. A prior ID still edits the surviving root after reconnect. UI behaviour and other histories remain deferred under Q57. |
-| `react-devtools-shell` | `packages/react-devtools-shell/package.json` | DevTools shell deferred under Q57. |
-| `react-devtools` | `packages/react-devtools/package.json` | DevTools executable and shell deferred under Q57. |
+| `react-devtools-shell` | `packages/react-devtools-shell/package.json` | LLP 0328 B16 checks selection and button-driven remount. Page reload and other shell applications remain deferred under Q57. |
+| `react-devtools` | `packages/react-devtools/package.json` | LLP 0328 B17 checks launcher handoff and observes a surviving retry after a port conflict. Electron and connected sockets remain deferred under Q57. |
 | `react-dom-bindings` | `packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js` and `src/events` | DOM host, resources, hydration and dispatch have LLPs 0073–0076 and 0306–0310. Browser layout, real-timing adapters and event plugins outside those alphabets are uncovered, R-150. |
 | `react-dom` | `packages/react-dom/package.json` and platform npm wrappers | Root, client, server, legacy, static, profiling, testing and other forks are dispositioned in the [renderer map](renderer-api-coverage.md) and R-138, R-139, R-144 and R-145. |
 | `react-flight-server-fb` | `packages/react-flight-server-fb/src/ReactFlightFBReferences.js` | Meta bundler references and package adapter excluded under Q18/Q73. The common Flight projection remains covered by LLPs 0091–0093. |
