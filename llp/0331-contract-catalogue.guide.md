@@ -118,9 +118,11 @@ omitted `Calculate` and `AcknowledgeNoops` references and for caller
 choices under [LLP 0002 Rules 3 and 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 It scans from the module header to `====` in the declaring module and its
 direct and indirect local importers, ignoring comments and strings and
-allowing whitespace around `!`. An `Env!Publish` reference in that scope counts,
-even if an importer reuses `Env` for another instance. A prime directly
-after the name means `Env!Publish'` does not count as `Publish` for this audit.
+allowing whitespace around `!`. For each instance alias, the audit counts
+exact operator names, even in unused references or when an importer reuses
+the alias for another instance. For example, `Env!PublishAny` in such an
+importer satisfies the scan for `PublishAny`. Neither `Env!PublishAny` nor
+`Env!Publish'` counts as `Publish`. Check guards and reachability separately.
 
 - In `UpdateQueueEnvironment`, `Env!PublishAny(boundary, adjustments)`
   offers all non-empty class sets. `Env!Publish` without `Env!PublishAny`
@@ -167,7 +169,7 @@ Four of the five are standard consumer environments layered directly over a publ
 
 The fifth module has a distinct role:
 
-- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`ReserveAny` or `Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and Q76). Sync preemption of an already-reserved deferred attempt belongs to the `RootSchedule` / work-loop boundary.
+- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`ReserveAny` or `Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and Q76). It is not a drop-in scheduling environment. The relation leaves sync preemption of an already-reserved deferred attempt open. That choice belongs to the `RootSchedule` / work-loop boundary.
 
 ## Verification
 
