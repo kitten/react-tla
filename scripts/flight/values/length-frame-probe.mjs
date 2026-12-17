@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { traceCheck } from '../shared/trace-check.mjs';
 import { compileFlightNodeProbe, flightProductionNodeBundlePath } from '../shared/node-artifacts.mjs';
 
 // Capture loop locals, including the two temporaries renamed by Closure.
@@ -86,4 +87,11 @@ export function collector(word) {
     }
   }
   return {observe, steps, owners, get slices() { return slices; }};
+}
+
+const compare = traceCheck(new URL('../../../tree/l4/flight-wire/', import.meta.url),
+  'TraceLengthFrame', ['FlightLengthFrame', 'FlightEmptyItemCore']);
+export function comparePasses(batch) {
+  const missing = { role: 'none', route: 'none', status: 'none', id: 0 };
+  return compare(batch.map(p => ({ delivery: missing, ...p })));
 }

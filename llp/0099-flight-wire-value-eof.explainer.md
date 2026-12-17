@@ -49,7 +49,33 @@ epoch milliseconds for valid Dates. A dense authored array of these leaves
 retains its own indices, including a present undefined index. This does not
 assert preservation of an own undefined record field or Date identity.
 
+<a id="b4"></a>
+### B4: Distinguish value delivery, authored error and transport failure
+
+TLA tree/l4/flight-wire/TraceValueArrival.tla#TerminalOutcome
+
+On the current production pin, capture roots with [1, 2] or an empty
+Uint8Array, 1,024 copies of `é`, a Map sharing its value with a second
+field, and a component throwing an error with a known digest. Check
+each exact wire word. Stop at each selected cut and demand either
+before writing or for the first time after EOF. The cuts include the
+last byte before each row ends, row end and the first successor byte
+when present, the binary comma, and a split inside the first `é`.
+The empty definition waits for a successor. Check the final bytes,
+text or Map alias, not just the root status.
+
+A complete error row rejects with the authored digest. Missing its
+newline leads to connection failure instead. An incomplete ordinary
+capture also fails on demand. A retained, uninitialized model can
+remain in `resolved_model` through EOF until late demand discovers
+a missing writer. For the two constructed orders, apply the separate
+[dependency conditions](0100-flight-row-completion.explainer.md#b4).
+No inference about normal producer termination follows from a truncation.
+
 ## Sources
+
+- OBSERVED B4, `Source packages/react-client/src/ReactFlightClient.js:6570@bd1b10d8245d`
+  and `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:1849@f732f2ad70f3`
   puts the fulfilled value on the Promise task. The root and that task both
@@ -197,6 +223,18 @@ array index presence. The existing source-documented own-undefined
 record loss remains R-087. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 ## Verification and completion
+
+Run `pnpm flight value-arrival` at `bd1b10d8245d`. Each of 82 combinations
+of word, stopping point and demand time runs on the stock and instrumented
+clients. Both must agree on root status, demand count and outcome.
+The [runner](../scripts/flight/values/value-arrival.mjs) checks 431 samples
+and compares 89 distinct loop passes to [Iter](0175-flight-length-row-framing.explainer.md#b6).
+Early publication, duplicate notification, dispatch at the empty comma
+and early fulfillment of the blocked read violate RowDependency. Mistaking
+either failure cause for the other violates TerminalOutcome. R-129 covers
+these observations only.
+
+### Earlier checks
 
 ```sh
 pnpm flight wire-value-eof -- "$report_dir"

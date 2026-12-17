@@ -2175,6 +2175,24 @@
       "jar": true
     },
     {
+      "id": "value-arrival",
+      "script": "flight/values/value-arrival.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare row dispatch, root status and early and late reads on five captures and two constructed orderings",
+        "negative": "Detect unpaid dependencies, duplicate application, premature empty dispatch, a missed blocked read and swapped failure causes"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "warning-replay",
       "script": "flight/termination/warning-replay.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",

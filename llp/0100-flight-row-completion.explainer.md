@@ -59,6 +59,30 @@ TLA tree/l4/flight-wire/FlightRowCompletion.tla#Progress
 TLA tree/l4/flight-wire/FlightRowCompletion.tla#Completes
 TLA tree/l4/flight-wire/FlightRowCompletion.tla#Retained
 
+<a id="b4"></a>
+### B4: Check root readiness against completed row dependencies
+
+TLA tree/l4/flight-wire/TraceValueArrival.tla#RowDependency
+
+Compare ordered row IDs from the production parser at each write with
+boundaries derived from the independently specified row bytes. Add one
+successor byte for the empty definition. Use `FlightRowReady!CanCommit`
+on the fixed graph. A direct root needs definition 1. The Map root
+needs outline 1, which needs binary 2. Two passes over non-root inputs
+suffice at this depth. A demand must publish the root exactly once when
+ready, and the Map entry and the second field must share one Uint8Array.
+
+For the captured Map, bytes precede outline and root. In a separate
+decoder-only word, move the root first. An early read blocks until
+the outline arrives, then resolves. In a second constructed word,
+place the direct root before its binary definition. A subscriber to
+the pending chunk remains blocked through the EOF observation. The
+binary resolver replaces the pending chunk without waking its listener.
+A first demand after EOF obtains the value from the installed entry.
+This is a negative result for extending graph readiness to arbitrary
+orders. It is not a producer counterexample or a nontermination proof.
+Keep the installation premise of [LLP 0177](0177-flight-definition-publication.explainer.md).
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -78,6 +102,9 @@ The graph is defined by local revival and destination writers, not by the
 observed delivery or by a particular callback order.
 
 ## Sources
+
+- OBSERVED B4, `Source packages/react-client/src/ReactFlightClient.js:1014@bd1b10d8245d`
+  and `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4332@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:4433@f732f2ad70f3`
@@ -285,6 +312,18 @@ nor R-087 licenses another identity or field loss. No new equivalence
 waiver is used for File name or lastModified. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 ## Verification and completion
+
+Run `pnpm flight value-arrival` at `bd1b10d8245d`. Each of 82 combinations
+of word, stopping point and demand time runs on the stock and instrumented
+clients. Both must agree on root status, demand count and outcome.
+The [runner](../scripts/flight/values/value-arrival.mjs) checks 431 samples
+and compares 89 distinct loop passes to [Iter](0175-flight-length-row-framing.explainer.md#b6).
+Early publication, duplicate notification, dispatch at the empty comma
+and early fulfillment of the blocked read violate RowDependency. Mistaking
+either failure cause for the other violates TerminalOutcome. R-129 covers
+these observations only.
+
+### Earlier checks
 
 Run the standalone checker and harness only:
 

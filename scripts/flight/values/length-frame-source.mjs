@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
 import { PassThrough } from 'node:stream';
-import { check } from '../../model/model-check.mjs';
 import { loadFlightNodeArtifacts, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
-import { instrument, collector } from './length-frame-probe.mjs';
+import { instrument, collector, comparePasses } from './length-frame-probe.mjs';
 
 const { server, client: stock, pin } = loadFlightNodeArtifacts('pin', '.');
 const { load } = openPinnedFlightNode('.react');
@@ -136,34 +134,13 @@ async function checkRoles() {
   }
 }
 
-function tla(value) {
-  if (Array.isArray(value)) return '<<' + value.map(tla).join(', ') + '>>';
-  if (typeof value === 'object') {
-    return '[' + Object.entries(value).map(([key, v]) => key + ' |-> ' + tla(v)).join(', ') + ']';
-  }
-  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  assert(typeof value === 'string' || Number.isSafeInteger(value));
-  return JSON.stringify(value);
-}
-
-const base = new URL('../../../tree/l4/flight-wire/', import.meta.url);
-const read = file => readFileSync(new URL(file, base), 'utf8');
-const modules = new Map(['FlightLengthFrame', 'FlightEmptyItemCore'].map(name => [name, read(name + '.tla')]));
-modules.set('TraceLengthFrame', read('TraceLengthFrame.tla'));
-const config = read('TraceLengthFrame.trace.cfg');
-function replay(batch) {
-  const data = batch.map(p => ({delivery: {role: 'none', route: 'none', status: 'none', id: 0}, ...p}));
-  const source = '---- MODULE Probe ----\nEXTENDS TraceLengthFrame\nWitness == ' + tla(data) + '\n====';
-  return check({source, config, loadModule: name => modules.get(name)});
-}
-
 await checkWords();
 assert.equal(partitions, 10240);
 await checkRoles();
 const distinct = [...distinctPasses.values()];
 for (let i = 0; i < distinct.length; i += 64) {
   const batch = distinct.slice(i, i + 64);
-  const result = await replay(batch);
+  const result = await comparePasses(batch);
   assert.equal(result.status, 'success', JSON.stringify(result).slice(0, 900));
   assert.equal(result.distinctStates, batch.length);
 }
@@ -177,14 +154,14 @@ for (const [match, edit] of [
   const bad = structuredClone(distinct.find(match));
   assert(bad);
   edit(bad);
-  const result = await replay([bad]);
+  const result = await comparePasses([bad]);
   assert.equal(result.status, 'invariant-violation');
   assert.equal(result.violation.name, 'PassAgreement');
 }
 for (const role of ['item', 'definition']) {
   const bad = structuredClone(distinct.find(p => p.delivery?.role === role));
   bad.delivery.route = role === 'item' ? 'definition' : 'item';
-  const result = await replay([bad]);
+  const result = await comparePasses([bad]);
   assert.equal(result.status, 'invariant-violation');
   assert.equal(result.violation.name, 'OwnerAgreement');
 }
