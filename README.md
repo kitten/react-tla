@@ -487,6 +487,8 @@ for the caller assumptions and library examples.
 - [0412 · Native Flight sequences and ordered certificates](llp/0412-native-sequence.explainer.md)
 - [0414 · Direct hydration calls and reconciler reflection](llp/0414-hydration-entry.explainer.md)
 - [0415 · FB DOM lookup, event handles and priority scopes](llp/0415-fb-client.explainer.md)
+- [0416 · Fragment lifetime and browser layout](llp/0416-fragment-browser.explainer.md)
+- [0417 · Browser event extraction and replay scheduling](llp/0417-browser-events.explainer.md)
 
 ## Proof evidence
 

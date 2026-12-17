@@ -446,8 +446,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-248](0414-hydration-entry.explainer.md#r-248),
 [R-249](0414-hydration-entry.explainer.md#r-249),
 [R-250](0414-hydration-entry.explainer.md#r-250),
-[R-251](0415-fb-client.explainer.md#r-251), and
-[R-252](0415-fb-client.explainer.md#r-252).
+[R-251](0415-fb-client.explainer.md#r-251),
+[R-252](0415-fb-client.explainer.md#r-252),
+[R-256](0416-fragment-browser.explainer.md#r-256),
+[R-257](0417-browser-events.explainer.md#r-257),
+[R-258](0417-browser-events.explainer.md#r-258), and
+[R-259](0417-browser-events.explainer.md#r-259).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -534,8 +538,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 9 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 25 |
-| Q69 checked bound | 66 |
+| INTENDED | 26 |
+| Q69 checked bound | 69 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -543,7 +547,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **185** |
+| **Total** | **189** |
 
 ### REACT-BUG
 
@@ -608,6 +612,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-232](0408-dom-forms.explainer.md#r-232) | Empty-manifest action decoding with two unknown IDs. | Both reject. The application uses decoded fields and a local handler table under Q18. |
 | [R-235](0410-element-inputs.explainer.md#r-235) | JSX spread warning, symbol rejection and sentinel availability. | Development warns. Both release conditions omit the sentinel. |
 | [R-241](0411-flight-observations.explainer.md#r-241) | React 19.3.1 omits both experimental taint exports. | Ordinary values at the same locations serialize and finish. |
+| [R-259](0417-browser-events.explainer.md#r-259) | Eager commit service on the experimental pin and scheduled service on the release. | The surviving mouse clone precedes the layout microtask only at the pin. |
 
 ### Q69 checked bound
 
@@ -679,6 +684,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-244](0412-native-sequence.explainer.md#r-244) | Two native Flight sequence shapes and their ordered certificates. | 240 distinct states per model and six mutants, including a temporal service failure. |
 | [R-248](0414-hydration-entry.explainer.md#r-248) | Direct hydration calls and reconciler constants and reflection. | 112 and 14 distinct states, seven mutants. |
 | [R-251](0415-fb-client.explainer.md#r-251) | Classic and modern FB host lookup, event handles and priority scopes. | 48 distinct states and three mutants. |
+| [R-256](0416-fragment-browser.explainer.md#r-256) | Fragment ref lifetime, native events, focus, geometry and observation in Chromium. | Six states, four mutants and five samples through full unmount. |
+| [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and three mutants. |
+| [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Five mutants. |
 
 ### MODEL-ERROR
 

@@ -98,7 +98,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G66 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools-shared` row | marked | LLP 0328 B8–B10 checks nine reads, edits and two recordings. A prior ID still edits the surviving root after reconnect. UI behaviour and other histories remain deferred under Q57. | devtools | no | ruled-out | Q57 (llp/0003-sources-and-rulings.explainer.md#q57) defers this package to optional Plan 15. LLP 0328 [B8](../../../llp/0328-devtools-hook.explainer.md#b8), [B9](../../../llp/0328-devtools-hook.explainer.md#b9) and [B10](../../../llp/0328-devtools-hook.explainer.md#b10) check one development history. |
 | G67 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools-shell` row | marked | LLP 0328 B16 checks selection and button-driven remount. Page reload and other shell applications remain deferred under Q57. | devtools | no | ruled-out | Q57 defers this integration to optional Plan 15. [LLP 0328 B16](../../../llp/0328-devtools-hook.explainer.md#b16) checks the pinned fixture under R-129. |
 | G68 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools` row | marked | LLP 0328 B17 checks launcher handoff and observes a surviving retry after a port conflict. Electron and connected sockets remain deferred under Q57. | devtools | no | ruled-out | Q57 defers this integration to optional Plan 15. [LLP 0328 B17](../../../llp/0328-devtools-hook.explainer.md#b17) checks the pinned fixture under R-129. |
-| G69 | tree/l5/api-coverage/react-package-coverage.md, `react-dom-bindings` row | marked | DOM host, resources, hydration and dispatch have LLPs 0073–0076 and 0306–0310. Browser layout, real-timing adapters and event plugins outside those alphabets are uncovered, R-150. | host | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
+| G69 | tree/l5/api-coverage/react-package-coverage.md, `react-dom-bindings` row | marked | Browser measurements, frame timing and observer delivery alongside the plugin and replay checks in LLP 0417. | host | yes | closed | [LLP 0416 B2](../../../llp/0416-fragment-browser.explainer.md#b2) and R-256. Chromium checks live DOM geometry and delivery. LLP 0417 B1–B2 cover plugin extraction and service timing. |
 | G70 | tree/l5/api-coverage/react-package-coverage.md, `react-flight-server-fb` row | marked | Meta bundler references and package adapter excluded under Q18/Q73. The common Flight projection remains covered by LLPs 0091–0093. | flight | no | ruled-out | Q18 (llp/0003-sources-and-rulings.explainer.md#q18) keeps bundler integration out of scope. Q73 (llp/0003-sources-and-rulings.explainer.md#q73) keeps that exclusion and puts only the common Flight surface in scope. The row says the shared surface is covered by LLPs 0091–0093. |
 | G71 | tree/l5/api-coverage/react-package-coverage.md, `react-is` row | marked | Core React element brand has LLP 0326 credit. Wrapper classification, category predicates and admissible element-type checks from this package uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
 | G72 | tree/l5/api-coverage/react-package-coverage.md, `react-markup` row | marked | Common Flight and Fizz pieces have LLPs 0077 and 0091–0093. HTML-only restrictions, error forwarding, and Flight-to-markup orchestration uncovered, R-150. | flight | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
@@ -182,9 +182,9 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G150 | llp/0325-children-map-replacement.explainer.md, Rulings | marked | Iterable, lazy, thenable, mixed scalar outputs and multiple source occurrences remain open. | other | no | still-open | R-146 records one occurrence. The Children coverage row does not say this. Blocked on a new model. Too large for an arbitrary children tree. |
 | G151 | llp/0315-children-traversal.explainer.md, Rulings | marked | An induction over arbitrary finite array trees, empty-string and escaped keys, and iterable, lazy and thenable children remain open. | other | no | still-open | R-134 records the finite profiles. Blocked on a new model, and a cutoff would be too large without a separate argument. |
 | G152 | llp/0326-element-record.explainer.md, Rulings | marked | Special keys, full single-field descriptor flags and client and server JSX. | other | no | closed | [LLP 0410 B2](../../../llp/0410-element-inputs.explainer.md#b2) and R-234. B3 and R-236 record the spread sentinel failure in production. |
-| G153 | llp/0324-dom-fragment-listeners.explainer.md, Rulings | marked | Abort, focus, measurement, observer, portal and visibility operations remain open, and full unmount with live registrations remains open. | host | no | still-open | R-145 (llp/0324-dom-fragment-listeners.explainer.md#r-145) checks one stable ref and one listener. Blocked on a pin trace of live unmount and a new model. |
-| G154 | llp/0307-dom-event-plugins.explainer.md, Verification and completion | marked | Verification of arbitrary edit histories and the selection, composition, enter/leave and form action plugins remains open. | host | no | still-open | R-116 records the finite extraction profile. The DOM events coverage row does not repeat this sentence. Blocked on a new model. |
-| G155 | llp/0310-dom-event-hydration.explainer.md, Behaviour | marked | A direct runtime observation of the commitment-to-notification interval and a refinement proof for the actual replay scheduler remain open. | host | no | still-open | R-119 checks the finite hydration profiles. Blocked on a pin trace of the notification interval. |
+| G153 | llp/0324-dom-fragment-listeners.explainer.md, Rulings | marked | Fragment abort, focus, portal, Activity visibility, measurements, observers and removal. | host | no | closed | [LLP 0416 B1](../../../llp/0416-fragment-browser.explainer.md#b1) and R-256. B2 checks real layout through reveal and full unmount with a live listener. |
+| G154 | llp/0307-dom-event-plugins.explainer.md, Verification and completion | marked | Cyclic tracked edits and selection, composition, crossing and form action extraction. | host | no | closed | [LLP 0417 B1](../../../llp/0417-browser-events.explainer.md#b1) and R-257. The browser checks all eight three-edit binary words and a separate plugin sequence. |
+| G155 | llp/0310-dom-event-hydration.explainer.md, Behaviour | marked | Direct event delivery during layout before completion notification and replay scheduler refinement. | host | no | closed | [LLP 0417 B2](../../../llp/0417-browser-events.explainer.md#b2) and R-258. R-259 records clone service on opposite sides of a microtask. |
 | G156 | llp/0300-flight-action-result.explainer.md, Rulings | marked | A Q60 cutoff for additional records or schedules remains open. | flight | no | ruled-out | [B5](../../../llp/0300-flight-action-result.explainer.md#b5) and [B6](../../../llp/0300-flight-action-result.explainer.md#b6) check actual offsets, completion and ordered fields for three authored records with whole writes, single bytes and interior UTF-8 splits. R-129 credits these traces. Q69 and Q70 leave the Q60 cutoff and public form correspondence open. |
 | G157 | llp/0103-flight-sequence-bridge.explainer.md, Intent and status | marked | Joint native stream effects and indexed iterator slots refine separate certified prefixes. | flight | no | closed | [LLP 0412 B3](../../../llp/0412-native-sequence.explainer.md#b3) and R-244. B1–B4 check readiness, prefix transfer and fair drain on the two shapes. |
 | G158 | llp/0135-flight-flush-cut.explainer.md, Intent and status | marked | General concrete transfer remains open beyond the listed finite profiles. | flight | no | ruled-out | Five production writer profiles now have concrete boundary checks. [LLP 0135 B8](../../../llp/0135-flight-flush-cut.explainer.md#b8) leaves the broader claim open under Q69, Q70 and R-153. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 91
-- still-open: 51
+- closed: 95
+- still-open: 47
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G6, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G69, G71, G72, G73, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151, G153, G154, G155
+G6, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G71, G72, G73, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -355,6 +355,14 @@ G76, G116, G117, G118
 Closed by LLP 0415 at the R-251 bound:
 
 G94, G104, G105
+
+Closed by LLP 0416 at the R-256 bound:
+
+G69, G153
+
+Closed by LLP 0417 at the R-257 bound:
+
+G154, G155
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

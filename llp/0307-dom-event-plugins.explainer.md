@@ -81,8 +81,9 @@ deliveries, compares ordered event types per delivery and rejects reversed
 input/change extraction. It uses the native value setter for a browser-like
 edit and repeats input without another edit. The synthetic change capture
 listener runs in the native bubble delivery. The finite check treats tracked
-change as supplied. Verification of arbitrary edit histories and the selection,
-composition, enter/leave and form action plugins remains open.
+change as supplied. [LLP 0417 B1](0417-browser-events.explainer.md#b1) adds
+a cyclic binary edit model and browser traces for selection,
+composition, enter/leave and form actions.
 
 <!-- Ruling records -->
 

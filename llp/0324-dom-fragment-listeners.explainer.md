@@ -84,14 +84,14 @@ R-145 records the finite profiles. A library can use the checked
 binding and count outcomes for a stable object ref and one native
 listener over these direct children. Multiple registrations, nested
 host topology, native propagation and reentrant delivery require
-separate source and trace correspondence. Abort, focus, measurement,
-observer, portal and visibility operations remain open. The caller
+separate source and trace correspondence. [LLP 0416](0416-fragment-browser.explainer.md#b1)
+adds abort, focus, measurement, observer, portal and visibility
+operations. The caller
 unmounts after once consumption. In a separate two-child JSDOM probe,
 a live listener fired before full unmount and neither retained child
 delivered a later click. The ref cleared in development and production
 on the pin and React 19.3.1. The configured caller and replay retain
-their existing word. A checked correspondence for full unmount with
-live registrations remains open.
+their existing word. R-256 checks full unmount with live registrations.
 
 ## Verification and completion
 

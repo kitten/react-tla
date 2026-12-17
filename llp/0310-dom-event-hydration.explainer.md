@@ -121,8 +121,9 @@ replay is expected. Native object identity distinguishes replay from the
 original delivery, and substituting the first mouseover ID in the
 replacement replay is rejected. The fixture uses layout and retained node
 identity as host evidence and supplies `Hydrate` and `Notify` in the replay
-word. A direct runtime observation of the commitment-to-notification
-interval and a refinement proof for the actual replay scheduler remain open.
+word. [LLP 0417 B2](0417-browser-events.explainer.md#b2) adds
+a runtime observation in that interval and checks both eager and
+queued service against this handoff.
 
 <!-- Ruling records -->
 
