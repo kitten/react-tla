@@ -13,6 +13,7 @@ Facade ==
   /\ Session.labels = <<"initial","updated","retained">>
   /\ Session.forwarded = << <<"inject","extra">>, <<"commit",7,3,TRUE,"tail">>,
                              <<"post",7,"postTail">> >>
+  /\ Session.mounted = <<TRUE,TRUE,TRUE>>
   /\ Session.unmounted = <<0,0,0>>
 
 \* @ref LLP 0328#b13

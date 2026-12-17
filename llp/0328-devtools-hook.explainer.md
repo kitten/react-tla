@@ -184,8 +184,9 @@ adapter installs the minimal hook, mount a mutation root. Attach a
 second facade to the same hook. Its backfilled root and renderer
 allow `createTools` to read the same four nodes and the App state
 hook. Record one update. Match the three changed component IDs and
-names to the tree, including the profiled App. Unmount removes the
-root from all three handles, including the subsequent registration.
+names to the tree, including the profiled App. Check the exact root as
+the sole member on all three handles immediately before unmount,
+including the subsequent registration. All three sets then empty.
 
 Separately, wrap a recording hook. Check receiver, arguments, extra
 arguments and the returned renderer ID through injection, commit and
@@ -431,9 +432,10 @@ retain either wall listener after its shutdown or deliver a late
 event. Each fails its named invariant.
 
 Run `pnpm check devtools-discovery` after the React build.
-B12 and B13 check one local session under R-129. Eight controls drop
+B12 and B13 check one local session under R-129. Nine controls drop
 a forwarded argument, drop a profiled component, reuse stale props,
-retain an unmounted root, duplicate a reply, reply after unregister,
+miss a mounted root, retain an unmounted root, duplicate a reply,
+reply after unregister,
 omit a tool or change the error.
 
 Run `pnpm check devtools-extension` after the React build.

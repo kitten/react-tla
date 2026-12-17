@@ -152,10 +152,15 @@ reg.unregister();
 assert.notEqual(discover(), group);
 next.unregister();
 assert.equal(discover(), undefined);
+const handles = [reg.facade, second, next.facade];
+const mounted = handles.map((handle) => {
+  const roots = handle.fiberRoots.get(0);
+  return roots?.size === 1 && roots.has(r);
+});
 render(r, null);
 assert.deepEqual(t.getComponentTree(), { error: 'No mounted React roots found' });
 assert.deepEqual(tools.react_get_component_tree({}), { error: 'No mounted React roots found' });
-for (const handle of [reg.facade, second, next.facade]) assert.equal(handle.fiberRoots.get(0).size, 0);
+for (const handle of handles) assert.equal(handle.fiberRoots.get(0).size, 0);
 // Check forwarding against a receiver that records all original arguments.
 const calls = [];
 const original = {
@@ -208,7 +213,8 @@ const session = {
   report: report.components.map((c) => c.name),
   labels: [...labels, retained.props.label],
   forwarded: calls.map((call) => call.filter((v) => v !== renderer && v !== r)),
-  unmounted: [reg.facade, second, next.facade].map((f) => f.fiberRoots.get(0).size),
+  mounted,
+  unmounted: handles.map((f) => f.fiberRoots.get(0).size),
 };
 const compare = traceCheck(new URL('./', import.meta.url), 'TraceToolDiscovery', []);
 const result = await compare(session);
@@ -218,6 +224,7 @@ for (const [property, change] of [
   ['Facade', (s) => s.forwarded[1].pop()],
   ['Facade', (s) => s.report.pop()],
   ['Facade', (s) => (s.labels[1] = s.labels[0])],
+  ['Facade', (s) => (s.mounted[2] = false)],
   ['Facade', (s) => s.unmounted[2]++],
   ['Discovery', (s) => s.responses[1]++],
   ['Discovery', (s) => s.responses[3]++],
@@ -230,4 +237,4 @@ for (const [property, change] of [
   assert.equal(rejected.status, 'invariant-violation');
   assert.equal(rejected.violation.name, property);
 }
-console.log('PASS facade forwarding, twelve registered tools, six discovery events and eight controls');
+console.log('PASS facade forwarding, twelve registered tools, six discovery events and nine controls');
