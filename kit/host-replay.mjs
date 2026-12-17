@@ -7,7 +7,8 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { moduleCode } from '../public/module-code.mjs';
-import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
+import { isCapturedRows } from './release-capture.mjs';
+import { finalReplayCounts, recordReplay, rejectedTamperedWord, releaseReactVersion } from './replay-validation.mjs';
 
 const exec = promisify(execFile);
 const builtReactStampMessage = 'Run pnpm build react for the current pin';
@@ -368,9 +369,11 @@ export function replayLibraryTrace({
     : null;
   const revision = suppliedRevision !== undefined ? explicitRevision : detectedRevision;
 
+  const traceOrigin = isCapturedRows(rows) ? 'captured in this process' : 'supplied by caller';
   const fail = (reason, extra = {}) => ({
     accepted: false,
-    claim: { caveats: [traceCaveat] },
+    traceOrigin,
+    claim: { traceOrigin: 'none', caveats: [traceCaveat] },
     reason,
     rows: Array.isArray(rows) ? rows.length : 0,
     lastKind: null,
@@ -454,8 +457,9 @@ export function replayLibraryTrace({
     if (states.distinct < rows.length + 1) {
       return fail(`Incomplete trace replay: ${states.distinct} distinct states for ${rows.length} rows`, { ...base, states });
     }
-    return {
+    return recordReplay({
       accepted: true,
+      traceOrigin,
       claim: { evidence: 'real trace replay', caveats: [traceCaveat] },
       rows: rows.length,
       lastKind,
@@ -466,7 +470,7 @@ export function replayLibraryTrace({
       states,
       status,
       output,
-    };
+    });
   });
 }
 
@@ -576,8 +580,10 @@ export function replayWordTrace({
     : null;
   const revision = suppliedRevision !== undefined ? explicitRevision : detectedRevision;
 
+  const traceOrigin = isCapturedRows(rows) ? 'captured in this process' : 'supplied by caller';
   const fail = (reason, extra = {}) => ({
     accepted: false,
+    traceOrigin,
     reason,
     rows: Array.isArray(rows) ? rows.length : 0,
     lastKind: null,
@@ -710,8 +716,9 @@ export function replayWordTrace({
 
     verdict.claim.evidence = 'real trace replay';
     verdict.claim.caveats = verdict.claim.caveats.filter(caveat => caveat !== 'model only');
-    return {
+    return recordReplay({
       accepted: true,
+      traceOrigin,
       rows: rows.length,
       lastKind,
       drainedCount,
@@ -726,6 +733,6 @@ export function replayWordTrace({
       notices,
       rejectedTampered: true,
       runs,
-    };
+    });
   });
 }

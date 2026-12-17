@@ -66,6 +66,7 @@ const unauditedClaim = {
   notices: [],
   projection: 'not stated',
   evidence: 'model only',
+  traceOrigin: 'none',
   profiles: 1,
   caveats: ['boundary not audited', ...modelCaveats],
 };
@@ -230,6 +231,11 @@ describe('consumerVerdict', () => {
     reject({ ...library, reactVersion: '0.0.0' });
     reject({ ...library, expectedReactVersion: '0.0.0' });
     for (const replay of [library, word]) {
+      const handmade = grade({ ...replay, traceOrigin: 'captured in this process' });
+      expect(handmade).toMatchObject({
+        pass: true, claim: { evidence: 'model + real trace replay', traceOrigin: 'supplied by caller' },
+      });
+      expect(handmade.claim.caveats).toContain('trace origin not verified');
       reject({ ...replay, states: { generated: 9, distinct: 3 } });
       reject({ ...replay, states: { generated: 4, distinct: 8 } });
     }
@@ -447,6 +453,7 @@ describe('consumerVerdict', () => {
       notices: [],
       projection: 'not stated',
       evidence: 'model only',
+      traceOrigin: 'none',
       profiles: 1,
       caveats: modelCaveats,
       reactPin: catalogue.reactPin,

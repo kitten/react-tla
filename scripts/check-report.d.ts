@@ -1,4 +1,4 @@
-import type { ReplayLibraryTraceResult, ReplayWordTraceResult } from '../kit/host-replay.js';
+import type { ReplayLibraryTraceResult, ReplayWordTraceResult, TraceOrigin } from '../kit/host-replay.js';
 import type { AuditPublicBoundaryOptions, BoundaryNotice } from '../public/public-contracts.js';
 import type { ParsedConfig, PropertySection } from './specs.js';
 
@@ -73,6 +73,7 @@ export interface ConsumerClaim {
   premises: string[];
   notices: BoundaryNotice[];
   evidence: 'model only' | 'model + real trace replay';
+  traceOrigin: TraceOrigin | 'none';
   profiles: number;
   nonGuarantees: Partial<Record<string, string[]>>;
   reactPin: string;

@@ -104,6 +104,14 @@ An explicit skip adds `boundary not audited` to `claim.caveats`. A non-boolean
 option or a skip combined with files fails the verdict.
 With `modelFiles`, the grader runs the audit and copies the exclusions below into
 `claim.nonGuarantees` for each contract in `claim.assumptions` with recorded exclusions.
+
+Both `replayWordTrace` and `replayLibraryTrace` report `traceOrigin`.
+For accepted evidence, `claim.traceOrigin` is `captured in this process`
+only for the original result replaying unchanged `captureReleaseTrace` rows.
+Otherwise it is `supplied by caller` with the caveat `trace origin not verified`.
+The caveat changes neither the evidence label nor the verdict.
+Without accepted replay evidence, `claim.traceOrigin` is `none`.
+
 The claim lists declared premise IDs and notices separately. A notice alone does
 not fail the verdict. An undeclared required premise does. The audit checks for
 omitted `Calculate` and `AcknowledgeNoops` references and, for an

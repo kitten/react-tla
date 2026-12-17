@@ -10,6 +10,7 @@ import { checkModule } from '../scripts/checker.mjs';
 import { consumerVerdict } from '../scripts/check-report.mjs';
 import { moduleIndex, moduleLibraries } from '../scripts/specs.mjs';
 import { library, tree } from '../public/public-contracts.mjs';
+import { captureReleaseTrace } from './release-capture.mjs';
 import { reactTlaRevision, replayLibraryTrace, replayWordTrace } from './host-replay.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -59,7 +60,9 @@ async function makeTempHostReplay(dir, manifest) {
   cpSync(join(repoRoot, 'public/module-code.mjs'), join(dir, 'public/module-code.mjs'));
   cpSync(join(repoRoot, 'kit/host-replay.mjs'), join(dir, 'kit/host-replay.mjs'));
   cpSync(join(repoRoot, 'kit/replay-validation.mjs'), join(dir, 'kit/replay-validation.mjs'));
-  cpSync(join(repoRoot, 'harness/package.json'), join(dir, 'harness/package.json'));
+  for (const path of ['kit/release-capture.mjs', 'harness/package.json', 'harness/adapter', 'harness/probes']) {
+    cpSync(join(repoRoot, path), join(dir, path), { recursive: true });
+  }
   if (manifest !== undefined) {
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest) + '\n');
   }
@@ -149,6 +152,25 @@ function replaySelector(overrides = {}, helper = replayLibraryTrace) {
 }
 
 describe('items 5.1 and 5.2: library replay helper', () => {
+  test('library replay recognizes only the unchanged frozen capture', () => {
+    const capture = captureReleaseTrace({
+      component: React => React.createElement('count', { value: 0 }),
+      read: ([node]) => ({ selected: [node.props.value, 0] }),
+    });
+    const { rows } = capture;
+    expect(() => rows.pop()).toThrow(TypeError);
+    expect(() => { rows[0].kind = 'write'; }).toThrow(TypeError);
+    expect(() => { rows[0].selected[0] = 1; }).toThrow(TypeError);
+    const result = replaySelector(capture);
+    expect(result.accepted, result.reason).toBe(true);
+    expect(result.traceOrigin).toBe('captured in this process');
+    expect(result.claim.caveats).not.toContain('trace origin not verified');
+    const copy = replaySelector({ rows: structuredClone(rows) });
+    expect(copy.accepted, copy.reason).toBe(true);
+    expect(copy.traceOrigin).toBe('supplied by caller');
+    expect(copy.claim.caveats).toContain('trace origin not verified');
+  });
+
   test('accepts the live release SelectorStore trace ending in a drained row and records React version and react-tla revision', async () => {
     const { reactVersion, rows } = await captureSelectorStoreRelease();
     expect(reactVersion).toBe(release.react);
@@ -157,7 +179,11 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     const result = replaySelector({ rows, reactVersion });
     expect(result).toMatchObject({
       accepted: true,
-      claim: { evidence: 'real trace replay', caveats: ['premises not applicable: trace replay'] },
+      traceOrigin: 'supplied by caller',
+      claim: {
+        evidence: 'real trace replay', traceOrigin: 'supplied by caller',
+        caveats: ['premises not applicable: trace replay', 'trace origin not verified'],
+      },
       rows: 17,
       lastKind: 'drained',
       drainedCount: 5,
@@ -169,7 +195,10 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     });
     expect(result.output).toContain('No error has been found');
     // This checks replay evidence alone, without a consumer model.
-    expect(consumerVerdict({ skipBoundaryAudit: true, replay: result }).claim.evidence).toBe('model + real trace replay');
+    const { claim } = consumerVerdict({ skipBoundaryAudit: true, replay: result });
+    expect(claim.evidence).toBe('model + real trace replay');
+    expect(claim.traceOrigin).toBe('supplied by caller');
+    expect(claim.caveats).toContain('trace origin not verified');
   });
 
   test('item 5.1 (finding 1): rejects undrained last rows even if drainedKind is passed, plus empty/sparse/inherited/non-enumerable rows', () => {
@@ -601,6 +630,8 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
     expect(supported.pass, supported.expected).toBe(true);
     expect(supported.claim.evidence).toBe('model + real trace replay');
     expect(supported.claim.caveats).not.toContain('model only');
+    expect(supported.claim.traceOrigin).toBe('supplied by caller');
+    expect(supported.claim.caveats).toContain('trace origin not verified');
 
     const rejected = runWord({ rows: goodRows.slice(0, 2) });
     const failed = consumerVerdict({ ...options, replay: rejected });

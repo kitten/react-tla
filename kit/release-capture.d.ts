@@ -26,7 +26,11 @@ export interface CaptureOptions<Fields extends Record<string, unknown>> {
   steps?(steps: CaptureSteps): void;
 }
 
+type Frozen<T> = { readonly [K in keyof T]: Frozen<T[K]> };
+
+export function isCapturedRows(rows: unknown): boolean;
+
 export function captureReleaseTrace<Fields extends Record<string, unknown>>(options: CaptureOptions<Fields>): {
-  rows: Array<Omit<Fields, 'kind'> & { kind: 'frame' | 'drained' }>;
+  rows: readonly Frozen<Omit<Fields, 'kind'> & { kind: 'frame' | 'drained' }>[];
   reactVersion: string;
 };

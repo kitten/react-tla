@@ -876,6 +876,13 @@ equal consecutive frames. A drain repeats host microtasks and mock scheduler
 flushes until idle, throwing after `maxRounds` (default 100) if work remains.
 It does not wait for external promises, timers or I/O.
 
+Use plain records and arrays for nested fields. The returned `rows` are
+deeply frozen. Pass them directly to replay and keep the original replay
+result for `consumerVerdict`. The `captured in this process` mark identifies
+that unchanged array. Copies, file input and other recorders get `trace origin
+not verified`. The mark cannot identify the component you ship, and code
+that alters the kit's modules can defeat it.
+
 The counter starts at zero. Its only passive effect dispatches one increment.
 The host's `value` prop is the reducer state. The trace model requires the
 mount, the increment and a drain at the committed value. The safety property
@@ -914,14 +921,16 @@ NeverAccepted == cursor <= Len(Word) \/ cursor # 4
 ====
 `
 const cfg = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT '
-const result = replayWordTrace({
+const options = {
   ...capture, model: 'CountTrace', renderModule: render, checkModule,
   safetyConfig: cfg + 'AtMostOne\n', acceptConfig: cfg + 'NeverAccepted\n',
   properties: ['AtMostOne'],
   faults: { AtMostOne: (_, tampered) => render(tampered, 2) },
   tamperedRows: capture.rows.with(1, { kind: 'frame', value: 2 }),
-})
+}
+const result = replayWordTrace(options)
 assert.ok(result.accepted, result.reason)
+assert.equal(result.traceOrigin, 'captured in this process')
 assert.ok(result.rejectedTampered)
 console.log(JSON.stringify({ ...capture, accepted: result.accepted, rejectedTampered: result.rejectedTampered }))
 JS
@@ -1559,8 +1568,14 @@ Verdict: checked at bounds
    [LLP 0329](0329-library-selector-store.explainer.md#verification-and-completion)
    and [LLP 0329 B3](0329-library-selector-store.explainer.md#b3-a-caller-can-write-and-drain-at-zero-exploration-budget).
 8. **Justify the code-to-model mapping and replay real traces to drain.**
-   The consistency check in Rule 6 cannot establish trace provenance. You
-   must verify that the rows came from the claimed React run and fit this model.
+   Check `claim.traceOrigin` alongside the evidence in Rule 6. A value of
+   `captured in this process` identifies the unchanged `captureReleaseTrace`
+   rows replayed by this kit. It cannot establish that the captured component
+   is the code you ship. Code that alters the kit's modules can defeat the mark.
+   Rows read from a file, copied or made by other tools and copied replay
+   results count as `supplied by caller` and carry `trace origin not verified`.
+   Without accepted replay evidence the value is `none`. Verify the run and
+   its correspondence to your model.
    Explain why your code corresponds to the modeled state, actions and domain
    encoding. Replay traces captured from real React runs rather than relying on
    synthetic sequences alone, and require each replayed trace to end in a

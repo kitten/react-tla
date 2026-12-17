@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { finalReplayCounts, recordedTraceOrigin, rejectedTamperedWord, releaseReactVersion } from '../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../public/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -341,7 +342,6 @@ function replayEvidence(replay, reasons) {
   }
   // Both helpers report a versioned, fully consumed word. Only the word
   // helper returns a nested verdict and a tampered-word control.
-  const { releaseReactVersion, finalReplayCounts, rejectedTamperedWord } = requireModule('../kit/replay-validation.mjs');
   const word = replay != null && Object.hasOwn(replay, 'verdict');
   const run = word ? replay.runs?.pristine : replay;
   const counts = consumerPristineClean(run) ? finalReplayCounts(run.output) : null;
@@ -519,8 +519,10 @@ export function consumerVerdict(options = {}) {
     .map(entry => [entry.module, [...entry.nonGuarantees]]));
   const reactTlaRevision = claimRevision();
   const evidence = replayEvidence(replay, reasons);
+  const traceOrigin = evidence === 'model only' ? 'none' : recordedTraceOrigin(replay);
   const profiles = 1 + (Array.isArray(alternates) ? alternates.length : 0);
   if (evidence === 'model only') boundary.caveats.push('model only');
+  if (traceOrigin === 'supplied by caller') boundary.caveats.push('trace origin not verified');
   if (profiles === 1) boundary.caveats.push('single profile');
   if (reactTlaRevision === null) boundary.caveats.push('react-tla revision unknown');
 
@@ -539,6 +541,7 @@ export function consumerVerdict(options = {}) {
     states: counts,
     ...boundary,
     evidence,
+    traceOrigin,
     profiles,
     nonGuarantees,
     reactPin,

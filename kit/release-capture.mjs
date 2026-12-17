@@ -2,6 +2,23 @@ import Module from 'node:module';
 import { classHost } from '../harness/adapter/class-host.mjs';
 import { withUpdatePriority } from '../harness/adapter/drive.mjs';
 
+const capturedRows = new WeakSet();
+
+export function isCapturedRows(rows) {
+  return capturedRows.has(rows);
+}
+
+// read() has already been cloned. Freeze records and arrays before descending
+// so shared or cyclic references cannot cause repeated traversal.
+function freezeTrace(value) {
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) {
+    throw new TypeError('Trace fields must use plain records and arrays for structured values');
+  }
+  Object.freeze(value);
+  for (const field of Object.values(value)) freezeTrace(field);
+}
+
 // The release entry points select a mode once at require time. Give each
 // capture its own mock scheduler, including after a failed drain. Restore
 // the caller's modules and environment before running any component code.
@@ -94,6 +111,8 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
     }
     settle();
     if (rows.at(-1)?.kind !== 'drained') record('drained');
+    freezeTrace(rows);
+    capturedRows.add(rows);
     return { rows, reactVersion: react.version };
   } finally {
     host.setCommitObserver(null);

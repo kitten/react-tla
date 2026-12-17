@@ -335,8 +335,9 @@ The next free question is Q90.
 | Q98 | <a id="q98"></a>Driver ruling subject to owner override. [LLP 0000 B4](0000-boundaries.explainer.md#b4-read-input-claims-at-the-checked-bounds) states the input and observation scope of R-092, R-093 and R-096. | No security assessment. Q79 and Q96 stand. |
 | Q99 | <a id="q99"></a>Driver ruling subject to owner override. Extend [Q85](#q85) with one key kind for `explain`, a full conformance check ID with an owning rule. Keep ambiguity rejection and add no flags. | Show the area, ID and run command before the owning rule’s proof. Bare fixture names remain hints under [Q94](#q94). |
 | Q100 | <a id="q100"></a>Driver ruling subject to owner override. Supersede only the implicit audit bypass in [Q92](#q92). Require `modelFiles` or an explicit `skipBoundaryAudit: true` for `consumerVerdict`. | A skip adds the `boundary not audited` caveat. Combining a skip with files or passing a non-boolean fails. `alternates` and `replay` stay optional. |
+| Q101 | <a id="q101"></a>Driver ruling subject to owner override. Record `traceOrigin` on replays and claims. Recognize only an original kit replay result for unchanged rows from `captureReleaseTrace` in the same process. | Other accepted replay evidence carries `trace origin not verified` without changing the evidence label or verdict. See [LLP 0002 Rule 8](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model). |
 
-The next free question is Q101.
+The next free question is Q102.
 
 <!-- Ruling records -->
 

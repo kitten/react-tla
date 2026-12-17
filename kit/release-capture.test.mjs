@@ -8,15 +8,39 @@ import { release } from '../harness/adapter/load-react.mjs';
 test('the guide captures a passive increment, replays it and rejects a doubled frame', () => {
   const guide = readFileSync(new URL('../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
   const input = guide.split('### Capture release commits\n')[1].split("<<'JS'\n")[1].split('\nJS\n')[0];
+  const verifyOrigin = `
+    import { consumerVerdict } from 'react-tla'
+    const { pristine, faults, accepted } = result.runs
+    function grade(replay) {
+      const verdict = consumerVerdict({
+        skipBoundaryAudit: true, // Only the replay runs remain after scratch cleanup.
+        pristine, faults, witnesses: [accepted], properties: options.properties, replay,
+      })
+      assert.ok(verdict.pass, verdict.expected)
+      assert.equal(verdict.claim.evidence, 'model + real trace replay')
+      return verdict.claim
+    }
+    const claim = grade(result)
+    assert.equal(claim.traceOrigin, 'captured in this process')
+    assert.ok(!claim.caveats.includes('trace origin not verified'))
+    const copied = replayWordTrace({ ...options, rows: structuredClone(capture.rows) })
+    assert.equal(copied.traceOrigin, 'supplied by caller')
+    copied.traceOrigin = 'captured in this process'
+    for (const replay of [copied, { ...result }]) {
+      const unverified = grade(replay)
+      assert.equal(unverified.traceOrigin, 'supplied by caller')
+      assert.ok(unverified.caveats.includes('trace origin not verified'))
+    }
+  `;
   const run = spawnSync(process.execPath, ['--input-type=module'], {
-    cwd: new URL('../', import.meta.url), input, encoding: 'utf8', timeout: 30_000,
+    cwd: new URL('../', import.meta.url), input: input + verifyOrigin, encoding: 'utf8', timeout: 30_000,
   });
   expect(run.status, run.stderr).toBe(0);
   expect(JSON.parse(run.stdout)).toEqual({
     reactVersion: release.react, accepted: true, rejectedTampered: true,
     rows: [{ kind: 'frame', value: 0 }, { kind: 'frame', value: 1 }, { kind: 'drained', value: 1 }],
   });
-});
+}, 30_000);
 
 test('bounds passive work and isolates the scheduler and mode across captures', () => {
   const require = createRequire(import.meta.url);

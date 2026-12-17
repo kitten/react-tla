@@ -1,6 +1,8 @@
 import type { CheckModuleResult } from '../scripts/checker.js';
 import type { ConsumerClaim, ConsumerPropertySpec, ConsumerVerdictResult, StateCounts } from '../scripts/check-report.js';
 
+export type TraceOrigin = 'captured in this process' | 'supplied by caller';
+
 export type ObservationRow = {
   kind: string;
   [key: string]: unknown;
@@ -28,8 +30,9 @@ export interface ReplayLibraryTraceOptions {
 }
 
 export interface ReplayLibraryTraceResult {
-  claim: { evidence?: 'real trace replay'; caveats: string[] };
+  claim: { evidence?: 'real trace replay'; traceOrigin: TraceOrigin | 'none'; caveats: string[] };
   accepted: boolean;
+  traceOrigin: TraceOrigin;
   reason?: string;
   rows: number;
   lastKind: string | null;
@@ -77,6 +80,7 @@ type WordTraceClaim = Omit<ConsumerClaim, 'evidence'> & {
 
 export interface ReplayWordTraceResult {
   accepted: boolean;
+  traceOrigin: TraceOrigin;
   reason?: string;
   rows: number;
   lastKind: string | null;

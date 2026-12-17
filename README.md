@@ -133,7 +133,8 @@ adds `boundary not audited` to the caveats. Justify any
 `declaredPremises` and state the `projection`. Keep the claim's caveats,
 cross-contract notices and non-guarantees with a `checked at bounds` verdict.
 Use `captureReleaseTrace` to [record release commits and replay them](llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits)
-with `replayWordTrace`. For queue traces use `UpdateQueueClassSelection`
+with `replayWordTrace`. Pass the frozen rows and the replay result directly.
+Copies get the `trace origin not verified` caveat. For queue traces use `UpdateQueueClassSelection`
 and review the [preemption limit](llp/0010-update-queue.explainer.md#b9).
 See also
 [selector store boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract),
