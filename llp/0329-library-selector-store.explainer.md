@@ -152,8 +152,11 @@ of drain checkpoints come from the fixture.
 
 You can check your own observations against four contracts from the
 [public allow-list](../public/public-contracts.mjs).
-Run this block from the installed source root. It copies the modules to a
-fresh directory and writes a caller and its own configuration there.
+Run this block from the [archive consumer directory](0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
+or the root of a react-tla checkout. The subshell enters the package
+directory so it can find both the contracts and the package's checker.
+It copies the modules to a fresh directory and writes a caller and its
+own configuration there.
 `Replay` is a scratch model. It needs neither a React build nor a trace.
 
 The caller writes one bit to a store, records whether it requested a
@@ -179,6 +182,8 @@ The invariants project them onto the public relations.
 ```sh
 (
 set -eu
+manifest=$(node -p 'require.resolve("react-tla/package.json")')
+cd "$(dirname "$manifest")"
 work=$(mktemp -d)
 cp public/contracts/ExternalStoreContract.tla \
    public/contracts/SuspenseContract.tla \

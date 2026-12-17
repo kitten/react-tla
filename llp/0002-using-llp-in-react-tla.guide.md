@@ -205,6 +205,12 @@ Keep the archive and consumer lockfile with that commit ID. Repeat the
 install with `pnpm install --frozen-lockfile`. Add `--offline` when the
 packages and metadata are cached. Try upgrades in a fresh directory.
 
+Save scripts that import `react-tla` inside the consumer project. Node
+resolves the package from the script's directory, so a script stored
+elsewhere can fail with `ERR_MODULE_NOT_FOUND` even when launched from
+the project. You can also pass the script on standard input to
+`pnpm exec node --input-type=module` from the consumer directory as below.
+
 For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
 `HEAD` in a clean Git checkout. Outside a checkout it checks `gitHead` in
 `package.json`, then [react-tla.sha](../react-tla.sha), which `git archive`
