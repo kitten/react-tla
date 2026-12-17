@@ -98,6 +98,10 @@ failed required handshakes, mounts, and observations, return a nonzero
 exit status. Report regeneration also checks for unused allowances
 across the complete report set.
 
+The compiler and companion builds include the platform build when
+its stamp is missing or stale. Their controls use the public Node
+server wrapper.
+
 ## Build compiler fixtures
 
 With Rust and Cargo on PATH run `pnpm build compiler` after

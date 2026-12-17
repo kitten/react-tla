@@ -61,6 +61,8 @@ The driver records [R-331](#r-331) through [R-332](#r-332) under
 
 ## Verification and completion
 
+Run `pnpm build compiler` after building React to enable the workspace replays.
+
 Run `pnpm check --only CompilerLint` and
 `pnpm exec vitest run tree/l3/compiler-lint/compiler-lint.test.mjs`.
 Mutants downgrade the compiler diagnostic and omit the dependency warning.

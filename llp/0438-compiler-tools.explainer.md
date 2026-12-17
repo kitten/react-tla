@@ -66,6 +66,8 @@ The driver records [R-335](#r-335) through [R-338](#r-338) under
 
 ## Verification and completion
 
+Run `pnpm build compiler` after building React to enable the workspace replays.
+
 Run `pnpm check --only CompilerTools` and
 `pnpm exec vitest run tree/l3/compiler-tools/compiler-tools.test.mjs`.
 Mutants retain a stale lens and lose the compiler bailout.

@@ -53,6 +53,8 @@ The driver records [R-333](#r-333) through [R-334](#r-334) under
 
 ## Verification and completion
 
+Run `pnpm build compiler` after building React to enable the workspace replays.
+
 Run `pnpm check --only CompilerHealth` and
 `pnpm exec vitest run tree/l3/compiler-health/compiler-health.test.mjs`.
 The mutant counts the duplicate under tests.

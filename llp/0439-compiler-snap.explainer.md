@@ -61,6 +61,8 @@ The driver records [R-339](#r-339) through [R-340](#r-340) under
 
 ## Verification and completion
 
+Run `pnpm build compiler` after building React to enable the workspace replays.
+
 Run `pnpm check --only CompilerSnap` and
 `pnpm exec vitest run tree/l3/compiler-snap/compiler-snap.test.mjs`.
 Mutants accept an edited snapshot and an unexpectedly successful fixture.

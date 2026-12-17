@@ -56,6 +56,7 @@ export function profile(model) {
   const [source, mode] = process.argv.slice(2);
   assert.equal(mode, process.env.NODE_ENV);
   const {require: load} = domHostRequires(source);
+  if (source === 'main') assert.equal(stamp('.react/fizz-platforms.sha'), stamp('react.sha'));
   if (source === 'release') {
     for (const name of ['react', 'react-dom']) assert.equal(load(name + '/package.json').version, '19.3.1');
   }

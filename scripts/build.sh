@@ -169,6 +169,13 @@ if [ "$target" = react ]; then
   prepare_checkout
 fi
 configure_java
+# The helper and compiler replays render their controls through the legacy Node wrapper.
+case $target in
+  helpers|compiler)
+    if [ ! -f "$build_state/fizz-platforms.sha" ] || [ "$(cat "$build_state/fizz-platforms.sha")" != "$pin" ]; then
+      build_target fizz-platforms
+    fi ;;
+esac
 build_target "$target" "$@"
 if [ "$target" = react ]; then
   build_target test-renderer
