@@ -1705,3 +1705,16 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-art/src/ReactART.js:40@bd1b10d8245d` — [ReactART.js, line 40](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactART.js#L40)
 - `Source packages/react-art/src/ReactFiberConfigART.js:186@bd1b10d8245d` — [ReactFiberConfigART.js, line 186](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactFiberConfigART.js#L186)
 - `Source packages/react-art/src/ReactFiberConfigART.js:37@bd1b10d8245d` — [ReactFiberConfigART.js, line 37](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-art/src/ReactFiberConfigART.js#L37)
+
+## Child paths across nested inputs and mapped results
+
+- `Source packages/react/src/ReactChildren.js:41@bd1b10d8245d` — [ReactChildren.js, line 41](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L41)
+- `Source packages/react/src/ReactChildren.js:74@bd1b10d8245d` — [ReactChildren.js, line 74](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L74)
+- `Source packages/react/src/ReactChildren.js:273@bd1b10d8245d` — [ReactChildren.js, line 273](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L273)
+- `Source packages/react/src/ReactChildren.js:366@bd1b10d8245d` — [ReactChildren.js, line 366](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L366)
+- `Source packages/react/src/ReactChildren.js:63@bd1b10d8245d` — [ReactChildren.js, line 63](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L63)
+- `Source packages/react/src/ReactChildren.js:207@bd1b10d8245d` — [ReactChildren.js, line 207](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L207)
+- `Source packages/react/src/ReactChildren.js:95@bd1b10d8245d` — [ReactChildren.js, line 95](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L95)
+- `Source packages/react/src/ReactChildren.js:186@bd1b10d8245d` — [ReactChildren.js, line 186](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L186)
+- `Source packages/react/src/ReactChildren.js:289@bd1b10d8245d` — [ReactChildren.js, line 289](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L289)
+- `Source packages/react/src/ReactChildren.js:321@bd1b10d8245d` — [ReactChildren.js, line 321](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactChildren.js#L321)

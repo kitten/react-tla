@@ -82,10 +82,9 @@ sentinel, so explicit empty-string keys need a different encoding.
 ## Rulings
 
 R-134 records the finite profiles for this slice. LLP 0325 supplies
-separate evidence for four callback replacement shapes. An induction
-over arbitrary finite array trees, a faithful key encoding including
-empty-string and escaped keys, and correspondence for iterable,
-lazy and thenable children remain open. The checked projection gives
+separate evidence for four callback replacement shapes. [LLP 0419 B1](0419-child-paths.explainer.md#b1)
+adds the finite array induction and empty and escaped key encoding.
+B3 checks iterable, lazy and thenable inputs. The checked projection gives
 a library caller visit order and selected element paths on these
 inputs. It leaves element reference identity, generated key strings
 outside the fixture alphabet, and reconciler lifetime under tree

@@ -1704,3 +1704,7 @@ tree/l3/animated-host/AnimatedHost.tla#GestureCommit	0418#b3	tree/l3/animated-ho
 tree/l3/art/ARTSurface.tla#SurfaceDrawing	0425#b1	tree/l3/art/ARTSurface.cfg	tree/l3/art/ARTSurface.cfg		R-289
 tree/l3/art/ARTSurface.tla#FillResource	0425#b2	tree/l3/art/ARTSurface.cfg	tree/l3/art/ARTSurface.cfg		R-289
 tree/l3/art/ARTSurface.tla#ListenerSwap	0425#b3	tree/l3/art/ARTSurface.cfg	tree/l3/art/ARTSurface.cfg		R-289
+tree/l0/child-paths/ChildPaths.tla#OccurrenceOrder	0419#b1	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266
+tree/l0/child-paths/ChildPaths.tla#ArrayPaths	0419#b1	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266
+tree/l0/child-paths/ChildPaths.tla#ReplacementPaths	0419#b2	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266
+tree/l0/child-paths/ChildPaths.tla#Suspension	0419#b3	tree/l0/child-paths/ChildPaths.cfg	tree/l0/child-paths/ChildPaths.cfg		R-266

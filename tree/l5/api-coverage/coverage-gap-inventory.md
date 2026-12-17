@@ -179,8 +179,8 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G147 | tree/l5/api-coverage/renderer-api-coverage.md, react-reconciler, `updateContainerSync` row | marked | Sync lane under continuous priority, mounted parent, callback and null removal. | host | no | closed | [LLP 0409 B8](../../../llp/0409-reconciler-priority.explainer.md#b8) and R-233. The same class instance receives the update before teardown. |
 | G148 | llp/0317-memoization.explainer.md, Rulings | marked | Unequal list lengths, changing list presence, cache lifetime across discarded work, StrictMode, hot reload, and comparator effects remain open. | hooks | no | still-open | R-136 (llp/0317-memoization.explainer.md#r-136) already checks NaN and +0 versus -0 on equal-arity lists. This residual is the other profiles. Blocked on a new model. Not the useState equality shape. |
 | G149 | llp/0320-act-queue.explainer.md, Rulings | marked | Overlap, rejection, diagnostics and suspended continuations remain open. | other | no | still-open | R-141 (llp/0320-act-queue.explainer.md#r-141) checks nested awaited scopes. The coverage row does not repeat this sentence. Blocked on a new model. |
-| G150 | llp/0325-children-map-replacement.explainer.md, Rulings | marked | Iterable, lazy, thenable, mixed scalar outputs and multiple source occurrences remain open. | other | no | still-open | R-146 records one occurrence. The Children coverage row does not say this. Blocked on a new model. Too large for an arbitrary children tree. |
-| G151 | llp/0315-children-traversal.explainer.md, Rulings | marked | An induction over arbitrary finite array trees, empty-string and escaped keys, and iterable, lazy and thenable children remain open. | other | no | still-open | R-134 records the finite profiles. Blocked on a new model, and a cutoff would be too large without a separate argument. |
+| G150 | llp/0325-children-map-replacement.explainer.md, Rulings | marked | Repeated source occurrences with mixed scalars, nested replacements, iterable, lazy and thenable containers. | other | no | closed | [LLP 0419 B2](../../../llp/0419-child-paths.explainer.md#b2) and R-266. B3 records resolution, suspension and retry. |
+| G151 | llp/0315-children-traversal.explainer.md, Rulings | marked | Array induction, empty and escaped key paths, and container resolution. | other | no | closed | [LLP 0419 B1](../../../llp/0419-child-paths.explainer.md#b1) and R-266. B3 and R-267 distinguish suspension from an empty visit list. |
 | G152 | llp/0326-element-record.explainer.md, Rulings | marked | Special keys, full single-field descriptor flags and client and server JSX. | other | no | closed | [LLP 0410 B2](../../../llp/0410-element-inputs.explainer.md#b2) and R-234. B3 and R-236 record the spread sentinel failure in production. |
 | G153 | llp/0324-dom-fragment-listeners.explainer.md, Rulings | marked | Fragment abort, focus, portal, Activity visibility, measurements, observers and removal. | host | no | closed | [LLP 0416 B1](../../../llp/0416-fragment-browser.explainer.md#b1) and R-256. B2 checks real layout through reveal and full unmount with a live listener. |
 | G154 | llp/0307-dom-event-plugins.explainer.md, Verification and completion | marked | Cyclic tracked edits and selection, composition, crossing and form action extraction. | host | no | closed | [LLP 0417 B1](../../../llp/0417-browser-events.explainer.md#b1) and R-257. The browser checks all eight three-edit binary words and a separate plugin sequence. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 100
-- still-open: 42
+- closed: 102
+- still-open: 40
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G27, G28, G29, G30, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G57, G71, G72, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151
+G27, G28, G29, G30, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G57, G71, G72, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -375,6 +375,10 @@ G6, G31, G33
 Closed by LLP 0425 at the R-289 bound:
 
 G56
+
+Closed by LLP 0419 at the R-266 bound:
+
+G150, G151
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

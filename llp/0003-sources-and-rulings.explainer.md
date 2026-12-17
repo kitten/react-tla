@@ -455,8 +455,10 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-287](0424-fabric-compat.explainer.md#r-287),
 [R-288](0424-fabric-compat.explainer.md#r-288),
 [R-260](0418-animated-host.explainer.md#r-260),
-[R-261](0418-animated-host.explainer.md#r-261), and
-[R-289](0425-art-surface.explainer.md#r-289).
+[R-261](0418-animated-host.explainer.md#r-261),
+[R-289](0425-art-surface.explainer.md#r-289),
+[R-266](0419-child-paths.explainer.md#r-266), and
+[R-267](0419-child-paths.explainer.md#r-267).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -543,8 +545,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 9 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 27 |
-| Q69 checked bound | 72 |
+| INTENDED | 28 |
+| Q69 checked bound | 73 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -552,7 +554,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **194** |
+| **Total** | **196** |
 
 ### REACT-BUG
 
@@ -619,6 +621,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-241](0411-flight-observations.explainer.md#r-241) | React 19.3.1 omits both experimental taint exports. | Ordinary values at the same locations serialize and finish. |
 | [R-259](0417-browser-events.explainer.md#r-259) | Eager commit service on the experimental pin and scheduled service on the release. | The surviving mouse clone precedes the layout microtask only at the pin. |
 | [R-261](0418-animated-host.explainer.md#r-261) | The release omits gesture and public packages omit the unstable aliases. | Ordinary nested captures agree. Alias and gesture behavior is pinned. |
+| [R-267](0419-child-paths.explainer.md#r-267) | Pending and rejected children interrupt traversal. | Both lazy and direct promise retries preserve the error or return the resolved items. |
 
 ### Q69 checked bound
 
@@ -694,6 +697,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and three mutants. |
 | [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Five mutants. |
 | [R-260](0418-animated-host.explainer.md#r-260) | Nested CSS transition captures, FB aliases and custom gesture timeline releases. | 18 primary states and eight alternate states. Six mutants and twelve Chromium traces. |
+| [R-266](0419-child-paths.explainer.md#r-266) | Child traversal, mapped key composition and deferred reads. | 56 distinct states and four mutants. B1 also gives the finite tree induction. |
 | [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. |
 | [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. |
 

@@ -59,11 +59,9 @@ segments `<<0, "k">>` to both output entries.
 ## Rulings
 
 R-146 records the finite profiles. The contract gives a library a
-key-provenance check on a single occurrence. A general model needs
-to iterate all source occurrences, relate each callback to its own
-original key, and derive the serialized escaping and concatenation
-rules. Iterable, lazy, thenable, mixed scalar outputs and multiple
-source occurrences remain open. Equal projected keys alone leave
+key-provenance check on a single occurrence. [LLP 0419 B2](0419-child-paths.explainer.md#b2)
+adds multiple occurrences, mixed scalar results, escaping and resolved
+containers. Equal projected keys alone leave
 map fusion, repeated mapping equivalence, element field preservation
 and state continuity of rewritten trees open.
 
