@@ -325,7 +325,21 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(publishText).toContain('Public allow-list  public/public-contracts.mjs');
   expect(publishText).toContain('Export  react-tla/contracts/update-queue.tla');
   expect(publishText).toContain('Kind  safety · checked at bounds');
-  expect(publishText).toContain('Source tag  DOCUMENTED');
+  expect(publishText).toContain('Operator source tag  COMMENTED  public/contracts/UpdateQueueContract.tla:52');
+  expect(publishText).toContain('Contract source tag  DOCUMENTED  public/contract-catalogue.json');
+  expect(publishText).toContain('Rule  0010#b3');
+  expect(publishText).toContain('Bound ruling  R-127 (Q69 checked bound)');
+  expect(publishText).not.toMatch(/R-002|R-003/);
+  const calculate = lookup('UpdateQueueContract#Calculate').join('\n');
+  expect(calculate).toContain('Operator source tag  DERIVED  public/contracts/UpdateQueueContract.tla:38');
+  expect(calculate).toContain('Ruling  R-003 (UNDOCUMENTED)');
+  const acknowledge = lookup('UpdateQueueContract#AcknowledgeNoops').join('\n');
+  expect(acknowledge).toContain('Ruling  R-002 (UNDOCUMENTED)');
+  expect(acknowledge).toContain('Ruling  R-003 (UNDOCUMENTED)');
+  for (const result of [publish, useState, r001, lookup('0010#b3'), lookup('UpdateQueue#screenMatchesReference')]) {
+    expect(result.filter(line => line.includes('This project assigns source tags and ruling categories')))
+      .toEqual([expect.stringContaining('independently of the React team (LLP 0003 B1, 0003#b1)')]);
+  }
   expect(publishText).toContain('Premises  llp/0010-update-queue.explainer.md#model');
   expect(publishText).toContain('Non-guarantees  Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops');
   expect(publishText).toContain('Owning LLP  0010  llp/0010-update-queue.explainer.md');
@@ -450,7 +464,8 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
   // Contract operator with configured profiles includes its bounds, tag, and premises
   const req = lookup('ExternalStoreContract#Request').join('\n');
   expect(req).toContain('Kind  safety · checked at bounds');
-  expect(req).toContain('Source tag  DOCUMENTED');
+  expect(req).toContain('Contract source tag  DOCUMENTED  public/contract-catalogue.json');
+  expect(req).not.toContain('Operator source tag');
   expect(req).toContain('Premises  llp/0019-external-store.explainer.md#model');
   expect(req).toContain('Bounds  tree/l0/external-store/ExternalStoreContract.cfg');
 

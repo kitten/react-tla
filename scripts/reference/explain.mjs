@@ -3,7 +3,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
 import { flightCases } from '../flight/command.mjs';
-import { ledgers, loadLLPs } from './llps.mjs';
+import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -13,6 +13,7 @@ const table = 'conformance/bound-table.tsv';
 const index = 'README.md';
 const ledger = 'llp/0002-using-llp-in-react-tla.guide.md';
 const decisions = 'llp/0003-sources-and-rulings.explainer.md';
+const provenanceNote = 'This project assigns source tags and ruling categories independently of the React team (LLP 0003 B1, 0003#b1).';
 const catalogueFile = 'public/contract-catalogue.json';
 const apiMaps = [
   'tree/l5/api-coverage/react-api-coverage.md',
@@ -484,8 +485,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
   return result;
 }
 
-function findOperatorLine(relPath, operator) {
-  const all = lines(relPath);
+function findOperatorLine(all, operator) {
   const escaped = operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`^\\s*${escaped}(?:\\([^)]*\\))?\\s*==`);
   let inBlock = false;
@@ -618,22 +618,24 @@ function propertySafetyOrProgress(relTla, property, profileList, cfgCache, tlaCa
   return 'safety';
 }
 
+function sourceTags(comment) {
+  const tags = new Set();
+  for (const [, list] of comment.matchAll(/@source\s+([A-Z]+(?:[\s,]+[A-Z]+)*)/g)) {
+    for (const token of list.trim().split(/[\s,]+/)) {
+      if (validSourceTags.has(token)) tags.add(token);
+    }
+  }
+  return [...tags].join(', ');
+}
+
 function inlineSourceTag(relTla, property, sourcesByTla, catByModule) {
   const candidates = [...(sourcesByTla.get(relTla) ?? [])];
   const tlaFull = join(root, relTla);
   if (!candidates.includes(tlaFull) && existsSync(tlaFull)) candidates.push(tlaFull);
-  const tags = [];
   for (const source of candidates) {
-    const ann = annotation(source, property);
-    if (!ann) continue;
-    for (const [, list] of ann.matchAll(/@source\s+([A-Z]+(?:[\s,]+[A-Z]+)*)/g)) {
-      for (const token of list.trim().split(/[\s,]+/)) {
-        if (validSourceTags.has(token) && !tags.includes(token)) tags.push(token);
-      }
-    }
-    if (tags.length) break;
+    const tags = sourceTags(annotation(source, property));
+    if (tags) return tags;
   }
-  if (tags.length) return tags.join(', ');
   const catEntry = catByModule?.get(basename(relTla, '.tla'));
   if (catEntry && catEntry.path === relTla && catEntry.sourceTag) {
     return `${catEntry.sourceTag} (contract catalogue)`;
@@ -722,7 +724,40 @@ function premisesForModule(relTla, catByModule, tlaByName, docs, tlaCache) {
   return anchors;
 }
 
-function operatorIndex(docs, catalogue, cfgCache) {
+function operatorProvenance(all, defLine, entry, docs, rows, categories) {
+  const before = all.slice(0, Math.max(0, defLine - 1)).join('\n').trimEnd();
+  const comment = before.match(/\(\*(?:(?!\(\*|\*\))[\s\S])*\*\)$/)?.[0]
+    ?? before.match(/(?:^|\n)(?:[ \t]*\\\*[^\n]*\n?)+$/)?.[0] ?? '';
+  const tags = sourceTags(comment);
+  const out = [];
+  if (tags) {
+    const line = before.slice(0, before.length - comment.length + comment.indexOf('@source')).split('\n').length;
+    out.push(`Operator source tag  ${tags}  ${entry.path}:${line}`);
+  }
+  out.push(`Contract source tag  ${entry.sourceTag ?? 'untagged'}  ${catalogueFile}`);
+  for (const { id, anchor } of propertyRefs(comment).rules) {
+    const doc = docs.get(id);
+    const rule = doc?.rules.get(anchor);
+    if (!rule) continue;
+    const key = id + '#' + anchor;
+    out.push(`Rule  ${key}  ${local(doc.file)}:${rule.line}`);
+    // Restrict citations to this behaviour and its own source bullets. Other
+    // rules in the same LLP can describe different operator guarantees.
+    const sources = doc.text.split(/^## Sources$/m)[1]?.split(/^## /m)[0] ?? '';
+    const bullets = sources.split(/^- /m).filter(item => item.startsWith(anchor.toUpperCase() + ','));
+    const cited = new Set([rule.prose, ...bullets].join('\n').match(/\bR-\d+\b/g));
+    const bounds = new Set(rule.targets.map(target => rows.get(target)?.ruling));
+    for (const ruling of new Set([...cited, ...bounds])) {
+      const meta = categories.get(ruling);
+      if (!meta) continue;
+      const label = cited.has(ruling) ? 'Ruling' : 'Bound ruling';
+      out.push(`  ${label}  ${ruling} (${meta.category})  ${decisions}:${meta.line}`);
+    }
+  }
+  return out;
+}
+
+function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
   const guidePath = catalogue.proseGuide ?? 'llp/0331-contract-catalogue.guide.md';
   const guideLines = lines(guidePath);
   const result = new Map();
@@ -736,8 +771,9 @@ function operatorIndex(docs, catalogue, cfgCache) {
     const configBounds = (entry.configs ?? [])
       .map(cfg => [cfg, readCfgMeta(cfg, cfgCache).constants])
       .filter(([, constants]) => constants.length);
+    const all = lines(entry.path);
     for (const op of entry.callableRelations) {
-      const defLine = findOperatorLine(entry.path, op);
+      const defLine = findOperatorLine(all, op);
       const signature = entry.operatorSignatures?.[op];
       const out = [
         `Operator  ${entry.module}#${op}  ${entry.path}${defLine ? ':' + defLine : ''}`,
@@ -750,7 +786,7 @@ function operatorIndex(docs, catalogue, cfgCache) {
       if (entry.shape) out.push(`Shape  ${entry.shape}`);
       if (entry.directionOfUse) out.push(`Direction  ${entry.directionOfUse}`);
       if (entry.safetyOrProgress) out.push(`Kind  ${entry.safetyOrProgress} · checked at bounds`);
-      out.push(`Source tag  ${entry.sourceTag ?? 'untagged'}`);
+      out.push(...operatorProvenance(all, defLine, entry, docs, rows, categories));
       if (premiseLinks.length) out.push(`Premises  ${premiseLinks.join(', ')}`);
       for (const item of entry.nonGuarantees ?? []) out.push(`Non-guarantees  ${item}`);
       for (const [cfg, constants] of configBounds) out.push(`Bounds  ${cfg}  ${constants.join('; ')}`);
@@ -961,7 +997,7 @@ export async function proofLookup(options = {}) {
   const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const apiEntries = apiIndex(rulings, rules, rows, catalogue, categories);
-  const operatorEntries = operatorIndex(docs, catalogue, cfgCache);
+  const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
 
   function flightResult(key) {
     const entry = flightCases.get(key);
@@ -1053,7 +1089,10 @@ export async function proofLookup(options = {}) {
     if (matches.length > 1) {
       throw new Error(`Ambiguous proof key: ${key} (matches ${matches.map(m => m.kind).join(', ')})`);
     }
-    return matches[0].lines;
+    const result = matches[0].lines;
+    const provenance = result.findIndex(line =>
+      /^(?:Category|Contract source tag|  Non-DOCUMENTED provenance|  Source tag)  /.test(line));
+    return provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
   }
 
   const checkProof = checkProofIndex(docs);
