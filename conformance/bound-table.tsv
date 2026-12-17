@@ -1418,6 +1418,9 @@ tree/l4/flight-wire/TraceFlushCut.tla#WriterState	0135#b8	tree/l4/flight-wire/Tr
 tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement	0175#b6	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#OwnerAgreement	0180#b9	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
 tree/l4/flight-wire/TraceProducerWord.tla#ProducerWord	0134#b10	tree/l4/flight-wire/TraceProducerWord.trace.cfg	tree/l4/flight-wire/TraceProducerWord.trace.cfg		R-129
+tree/l4/flight-wire/TraceScalarSource.tla#Latched	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceScalarSource.tla#Listeners	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceScalarSource.tla#Release	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceValueArrival.tla#RowDependency	0100#b4	tree/l4/flight-wire/TraceValueArrival.trace.cfg	tree/l4/flight-wire/TraceValueArrival.trace.cfg		R-129
 tree/l4/flight-wire/TraceValueArrival.tla#TerminalOutcome	0099#b4	tree/l4/flight-wire/TraceValueArrival.trace.cfg	tree/l4/flight-wire/TraceValueArrival.trace.cfg		R-129
 tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Invocation	0297#b1	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg		R-128

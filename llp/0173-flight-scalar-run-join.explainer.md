@@ -58,6 +58,7 @@ Keep these results apart:
   keys and three distinct keys, with a release-time value invariant.
   The proposed reduction from larger shapes remains open.
 
+B12 adds six concrete Node traces, including the distinct-key H wake.
 F, G and the two H configurations are fixed profiles. None closes a
 coverage unit, a producer row, an iterator cell or Q62. Status is
 Draft.
@@ -576,6 +577,41 @@ four properties above are safety, so B11 does not use service.
 size, the Writable result and the byte framing are not modelled (B9).
 The reduction keeps the order of whole rows only.
 
+### B12: Observe the H wake and project one repeated-key trace
+
+TLA tree/l4/flight-wire/TraceScalarSource.tla#Latched
+TLA tree/l4/flight-wire/TraceScalarSource.tla#Listeners
+TLA tree/l4/flight-wire/TraceScalarSource.tla#Release
+
+At bd1b10d8245d, take a root of registry symbols in field order.
+Use A for 1500 copies of `a`, B for `second`, C for `third` and D
+for `fourth`. The six words are AB, AA, ABBC, ABCBDC, ABBD and BCBD.
+Use the production webpack Node pair and a writable with a 1024-byte
+high water mark and deferred write callbacks. Offer each write to the
+client and subscribe once the root row is stored. Compare wire bytes
+to the authored keys, references and field order. The uninstrumented
+pair must match physical writes, status changes, drain and delivery.
+
+For AB the first import returns false. The root is staged with
+capacity still false. Its separate final write delivers the root
+before the second import. Parsing adds one listener and the root
+remains blocked until drain. The resumed import fills the second
+field and releases the root. AA reuses the first ID and releases
+before drain. For each word, derive missing slots from the author and
+predict each chunk ID, listener ordinal and outstanding count. Wakes
+follow import order and then slot order for a repeated key. Check
+the symbol installed at each wake, the remaining count, one complete
+authored value and the callback position relative to wakes and drain.
+
+In ABCBDC keep slots 1, 2, 4 and 5. They retain the stop, both B
+listeners and the final waking key D. After renumbering, the filtered
+wait and wake sequences match ABBD. Removing the second B wake
+violates the listener property in both runs. Keeping 2, 3, 4 and 5
+instead produces BCBD. Without A the entire word fits in one write
+and the wait disappears. These are observations of one projection
+and one lost premise. They establish no deletion or padding theorem,
+no extension of the live H ID domain and no source witness for G.
+
 ## Boundary contract
 
 For F and G, B4 explains a proposed transfer from pinned source runs
@@ -589,6 +625,11 @@ This is not a transfer of Q62 coverage. It does not hold for any input
 outside the checked profiles.
 
 ## Sources
+
+- OBSERVED B12, `Source packages/react-client/src/ReactFlightClient.js:2083@bd1b10d8245d`.
+- OBSERVED B12, `Source packages/react-client/src/ReactFlightClient.js:2328@bd1b10d8245d`.
+- OBSERVED B12, `Source packages/react-client/src/ReactFlightClient.js:2664@bd1b10d8245d`.
+- OBSERVED B12, `Source packages/react-server/src/ReactServerStreamConfigNode.js:203@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:8001@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:8050@f732f2ad70f3`
@@ -709,6 +750,13 @@ Mutants of `FlightScalarRunWake`, each caught by the property named:
 None. This LLP uses [Q60](0003-sources-and-rulings.explainer.md#q60), Q62 and Q67 as ruled.
 
 ## Verification and completion
+
+`pnpm flight scalar-source` checks six observations under R-129.
+Eight controls break the capacity latch, collapse distinct IDs, reuse
+the first listener ordinal, drop the second B wake in each of two
+words, reverse wake order, release one wake early or defer AA until
+drain. Each violates its named invariant. These trace checks supplement
+the F/G and both H configurations.
 
 Run:
 

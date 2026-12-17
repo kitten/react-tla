@@ -1948,6 +1948,24 @@
       ]
     },
     {
+      "id": "scalar-source",
+      "script": "flight/transport/scalar-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare six symbol roots with stock output, the capacity latch, waits, wake order and release",
+        "negative": "Reject a lost latch, collapsed keys, missing listeners, changed wake order or early and late release"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "server",
       "script": "flight/sessions/server.mjs",
       "build": "Pinned and released webpack Flight Node bundles",
