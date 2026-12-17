@@ -1427,10 +1427,10 @@ contracts so finite checks do not produce false or overstated proofs:
    [scripts/check-report.mjs](../scripts/check-report.mjs) (`react-tla/mutants`).
    Do not read a verdict through a shell pipe (for example `everystate ... | grep ...`
    or `| tail ...`), which masks non-zero exit codes unless `pipefail` is set and
-   can mistake error output for a pass. (The scratch shell block in
+   can mistake error output for a pass. The scratch shell block in
    [LLP 0329](0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace)
-   runs `pnpm exec everystate` directly under `set -eu` without a shell pipe; for
-   graded consumer claims, prefer `checkModule` and `consumerVerdict`.)
+   prints the `checkModule` output and preserves its exit status. Use
+   `consumerVerdict` to grade a consumer claim.
 2. **Pair every property with a planted fault and every model with a witness.**
    Supply at least one planted fault (mutant) for each named property so the
    fault run violates that exact property while the pristine run passes, and

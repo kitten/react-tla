@@ -153,10 +153,10 @@ of drain checkpoints come from the fixture.
 You can check your own observations against four contracts from the
 [public allow-list](../public/public-contracts.mjs).
 Run this block from the [archive consumer directory](0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
-or the root of a react-tla checkout. The subshell enters the package
-directory so it can find both the contracts and the package's checker.
-It copies the modules to a fresh directory and writes a caller and its
-own configuration there.
+or the root of a react-tla checkout. Leave `TLA_CHECKER` and
+`REACT_TLA_ENGINE` unset for the default checker. The block writes a
+caller and its configuration in a fresh directory and copies the four
+contracts there using the package exports.
 `Replay` is a scratch model. It needs neither a React build nor a trace.
 
 The caller writes one bit to a store, records whether it requested a
@@ -182,13 +182,7 @@ The invariants project them onto the public relations.
 ```sh
 (
 set -eu
-manifest=$(node -p 'require.resolve("react-tla/package.json")')
-cd "$(dirname "$manifest")"
 work=$(mktemp -d)
-cp public/contracts/ExternalStoreContract.tla \
-   public/contracts/SuspenseContract.tla \
-   public/contracts/TransitionsContract.tla \
-   public/contracts/SuspenseTransitionsContract.tla "$work/"
 
 cat > "$work/Replay.tla" <<'TLA'
 ---- MODULE Replay ----
@@ -273,7 +267,21 @@ SPECIFICATION Spec
 CHECK_DEADLOCK FALSE
 INVARIANTS Request Reads Pending Allows ShowContent
 CFG
-pnpm exec everystate -workers 1 -config "$work/Replay.cfg" "$work/Replay.tla"
+pnpm exec node --input-type=module - "$work" <<'JS'
+import { copyFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkModule } from 'react-tla/checker'
+
+const work = process.argv[2]
+for (const name of ['external-store', 'suspense', 'transitions', 'suspense-transitions']) {
+  const file = fileURLToPath(import.meta.resolve('react-tla/contracts/' + name + '.tla'))
+  copyFileSync(file, join(work, basename(file)))
+}
+const { status, output } = checkModule('Replay.tla', 'Replay.cfg', work)
+console.log(output)
+process.exitCode = status
+JS
 echo "Scratch model in $work"
 )
 ```
