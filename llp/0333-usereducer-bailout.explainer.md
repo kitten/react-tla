@@ -63,25 +63,23 @@ then the probe fold in submission order.
 TLA tree/l0/hook-dispatch/UseReducerBailout.tla#RenderPhase
 
 <a id="b4"></a>
-### B4: Run the initializer once and keep the dispatch identity
+### B4: Initialize from the supplied argument and retain dispatch identity
 
-`mountReducer` stores `initialArg` when no init function is passed. A
-function `initialArg` is stored and is not called. An init function is
-called with `initialArg`, and the result is stored. An update does not
-call that function again. The dispatch identity from mount is the same
-function after an update.
+Without an initializer, `useReducer` stores `initialArg`. A function passed
+in that position is stored without calling it. With an initializer, React
+passes `initialArg` to it and stores its result. Updating the state keeps
+the original dispatch function and does not reinitialize the hook.
 
-A second callback argument is not the action. Development warns;
-production stores the first argument and does not warn. The pin and
-React 19.3.1 agree in each mode.
+On an ordinary mount, the initializer runs once. In development Strict
+Mode, the first body invocation calls the initializer twice with the same
+argument. The second body invocation reuses the hook state. Production
+Strict Mode calls the body and initializer once each. LLP 0024 B1 covers
+the repeated body.
 
-A reducer that calls a hook fails the following render in development
-and production, on the pin and on React 19.3.1.
-
-Development Strict Mode calls the component body twice and the init
-function once per body call. Production Strict Mode does not add a
-call. That double body is LLP 0024 B1. This leaf does not remodel it.
-Outside Strict Mode the initializer runs once per mount.
+Dispatch uses the first argument as the action and never calls a second
+callback argument. Development warns about the callback. Production
+does not warn. In the invalid nested-hook fixture, calling `useState`
+from the reducer fails the update with a missing queue on both builds.
 
 TLA tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges
 
@@ -90,8 +88,9 @@ TLA tree/l0/hook-dispatch/UseReducerBailout.tla#MountEdges
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:3689@bd1b10d8245d`.
 - COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:3782@bd1b10d8245d`.
 - COMMENTED B1, `Source packages/shared/objectIs.js:14@bd1b10d8245d`.
-- COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:1578@bd1b10d8245d`.
+- COMMENTED B1, `Source packages/react-reconciler/src/ReactFiberHooks.js:1615@bd1b10d8245d`.
 - COMMENTED B4, `Source packages/react-reconciler/src/ReactFiberHooks.js:1299@bd1b10d8245d`.
+- COMMENTED B4, `Source packages/react-reconciler/src/ReactFiberHooks.js:569@bd1b10d8245d`.
 - DERIVED B4 Strict Mode body count from LLP 0024 B1.
 
 ## Invariants
@@ -104,22 +103,28 @@ Profiles are hand-written. Values are identity tokens: `NaN` is one
 token, and `pos0` and `neg0` are distinct. `EagerImpl` is false on every
 cell. `EnteredImpl` is true for every dispatch. `PublishedImpl` is the
 host-frame decision. `StoredImpl` folds a queued sentinel `"nine"` before
-the offer. The oracle for each property is the class set, not `ObjectIs`.
+the offer. The oracle uses an independent classification of the inputs.
 
 The primary `Focus = "all"` has every non-render site crossed with
 `none`, `queued`, and `lane`, and the render site crossed with `none`
-and `queued`, plus the eight mount names. The alternate `Focus = "edge"`
-keeps one cell for each decision.
+and `queued`, plus ten mount and dispatcher cases. The alternate has
+eight cases. `InitCalls` records initializer inputs and, for Strict Mode,
+body entry. The call order is specific to the checked builds.
+
+The trace detects reduction during dispatch, counts body entries and
+host publications, and reads the committed state from the host. Matched
+controls subtract the update that triggered each effect. The `lane` case
+starts with a change from `4` to the base. The `queued` case dispatches
+`9` immediately before the probe. Only that second case requires an
+unprocessed action. The release trace observes no private lane fields.
 
 One step from the initial state reaches each cell. Stutter remains
 allowed. `CHECK_DEADLOCK` is false because the budget is one step.
 
 ## Rulings
 
-R-169 records the checked bounds. The pin and React 19.3.1 agree on every
-cell in development and production. Development warnings and the Strict
-Mode initializer count differ from production on both builds; the stored
-value does not.
+R-169 records the original bounds. R-173 corrects the initializer check
+and the development Strict Mode order.
 
 ## Verification and completion
 
@@ -127,7 +132,7 @@ Run `pnpm check --only UseReducerBailout --only UseReducerBailout.alt`.
 The primary allows one probe over the full alphabet.
 The alternate allows one probe over the eight edge cells.
 
-`UseReducerBailout.cfg`: 119 generated, 119 distinct states.
+`UseReducerBailout.cfg`: 121 generated, 121 distinct states.
 `UseReducerBailout.alt.cfg`: 9 generated, 9 distinct states.
 
 `node tree/l0/hook-dispatch/equality-conformance.mjs reducer main development`
@@ -135,20 +140,28 @@ and the same command for `main production`, `release development`, and
 `release production` each check 110 dispatch cells. The mount edges agree
 on the pin and on React 19.3.1 in both modes.
 
+Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs`
+for both hosts and the pinned fault controls.
+
 <!-- Ruling records -->
 
 ## R-169
 
-Plan useReducer dispatch, Q69. OBJECT.IS DISPATCH. The primary checks one
-step over 110 dispatch cells and 8 mount cells. The alternate checks 8
-edge cells. Everystate exhausted 119 and 9 distinct states. Seven mutants
-were rejected: an eager return added, the same eager return on the edge,
-signed zero collapsed, NaN treated as unequal, the render-phase frame
-dropped, a pending lane skipping publication, and the initializer skipped.
-The 110 cells and the mount edges agree on the pin and on React 19.3.1
-in development and production. No release divergence was observed.
-Development warns on a second dispatch callback and calls a Strict Mode
-initializer once per body call. Production does not. The stored value is
-the same on both builds. A function `initialArg` is stored and is not
-called. A reducer that calls a hook fails the following render on both
-builds.
+Q69 checked bound. The original profiles covered 110 dispatch cases
+and eight mount cases, reaching 119 and 9 distinct states. R-173
+supersedes the mount evidence and the inferred Strict Mode ordering.
+
+## R-173
+
+MODEL-ERROR. Counting calls admitted an initializer receiving `undefined`
+and could not distinguish two calls in the first body from one in each.
+The corrected trace checks `init(4)` returning `8`, the unchanged input log
+after dispatching `10`, and the sequence `body, init(4), init(4), body`
+in development Strict Mode. Production yields `body, init(4)`. A pin
+control that drops the input now fails.
+
+The two additional Strict Mode cases bring the primary to 121 distinct
+states. The alternate reaches 9. All ten mutants fail their named
+properties, including the misplaced Strict Mode call, lost input and
+queued identity faults. The pin and React 19.3.1 agree in both modes
+on mutation and persistence hosts.

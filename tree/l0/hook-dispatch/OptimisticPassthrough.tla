@@ -30,67 +30,65 @@ Offer(class) ==
     [] class = "negPos" -> "pos0"
     [] class = "posNeg" -> "neg0"
 
-RanImpl(class) == ~ObjectIs(Offer(class), Base(class))
+Fold(pending, base) == IF pending = "replace" THEN "nine" ELSE base
 
-ShownImpl(pending, class) ==
-  IF pending = "replace" THEN "nine" ELSE IF RanImpl(class) THEN Offer(class) ELSE Base(class)
+\* The action is still pending at the offer. Completion removes it.
+Rebase(pending, class) == Fold(pending, Offer(class))
+Complete(class) == Offer(class)
 
-OracleRan(class) == ~Equal(class)
-
-OracleShown(pending, class) ==
-  IF pending = "replace" THEN "nine" ELSE Offer(class)
-
-Full == {[kind |-> "passthrough", pending |-> p, class |-> c] :
+Full == {[pending |-> p, class |-> c] :
   p \in Pendings, c \in Classes}
 Edge == {
-  [kind |-> "passthrough", pending |-> "none", class |-> "nanNan"],
-  [kind |-> "passthrough", pending |-> "none", class |-> "negPos"],
-  [kind |-> "passthrough", pending |-> "keep", class |-> "nanNan"],
-  [kind |-> "passthrough", pending |-> "keep", class |-> "posNeg"],
-  [kind |-> "passthrough", pending |-> "replace", class |-> "eqNum"],
-  [kind |-> "passthrough", pending |-> "replace", class |-> "negPos"]}
+  [pending |-> "none", class |-> "nanNan"],
+  [pending |-> "none", class |-> "negPos"],
+  [pending |-> "keep", class |-> "nanNan"],
+  [pending |-> "keep", class |-> "posNeg"],
+  [pending |-> "replace", class |-> "eqNum"],
+  [pending |-> "replace", class |-> "negPos"]}
 Cases == IF Focus = "all" THEN Full ELSE Edge
 
-VARIABLES remaining, kind, pending, class, ran, shown
-vars == <<remaining, kind, pending, class, ran, shown>>
+VARIABLES remaining, pending, class, before, shown, changed, final
+vars == <<remaining, pending, class, before, shown, changed, final>>
 
 Init ==
   /\ remaining = Budget
-  /\ kind = "none"
-  /\ pending = "none"
+  /\ pending = "unmounted"
   /\ class = "none"
-  /\ ran = FALSE
+  /\ before = "none"
   /\ shown = "none"
+  /\ changed = FALSE
+  /\ final = "none"
 
 Probe ==
   \E cell \in Cases :
-    /\ kind' = cell.kind
     /\ pending' = cell.pending
     /\ class' = cell.class
-    /\ ran' = RanImpl(cell.class)
-    /\ shown' = ShownImpl(cell.pending, cell.class)
+    /\ before' = Fold(cell.pending, Base(cell.class))
+    /\ shown' = Rebase(cell.pending, cell.class)
+    /\ changed' = ~ObjectIs(before', shown')
+    /\ final' = Complete(cell.class)
 
 Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0335#b1
 Passthrough ==
-  kind # "passthrough" \/ pending # "none" \/
-    (ran = OracleRan(class) /\ shown = OracleShown(pending, class))
+  pending # "none" \/
+    (before = Base(class) /\ shown = Offer(class) /\
+     changed = ~Equal(class) /\ final = Offer(class))
 
 \* @ref LLP 0335#b2
 IdentityRebase ==
-  kind # "passthrough" \/ pending # "keep" \/
-    (ran = OracleRan(class) /\ shown = OracleShown(pending, class))
+  pending # "keep" \/
+    (before = Base(class) /\ shown = Offer(class) /\
+     changed = ~Equal(class) /\ final = Offer(class))
 
 \* @ref LLP 0335#b3
 ReplacementRebase ==
-  kind # "passthrough" \/ pending # "replace" \/
-    (ran = OracleRan(class) /\ shown = "nine")
+  pending # "replace" \/
+    (before = "nine" /\ shown = "nine" /\ ~changed /\ final = Offer(class))
 
 \* @ref LLP 0335#b1 @invariant INV-OBJECTIS
 EqualPassthrough ==
-  kind # "passthrough" \/ ~Equal(class) \/
-    (~ran /\ (pending = "replace" => shown = "nine") /\
-     (pending # "replace" => shown = Base(class)))
+  ~Equal(class) \/ (~changed /\ shown = before /\ final = Base(class))
 ====

@@ -29,11 +29,9 @@ Offer(class) ==
     [] class = "negPos" -> "pos0"
     [] class = "posNeg" -> "neg0"
 
-RanImpl(class) == ~ObjectIs(Offer(class), Base(class))
+RevisedImpl(class) == ~ObjectIs(Offer(class), Base(class))
 
-ReadingImpl(class) == IF RanImpl(class) THEN Offer(class) ELSE Base(class)
-
-OracleRan(class) == ~Equal(class)
+ReadingImpl(class) == IF RevisedImpl(class) THEN Offer(class) ELSE Base(class)
 
 Full == {[kind |-> "offer", class |-> c] : c \in Classes}
 Edge == {
@@ -43,21 +41,21 @@ Edge == {
   [kind |-> "offer", class |-> "zeroZero"]}
 Cases == IF Focus = "all" THEN Full ELSE Edge
 
-VARIABLES remaining, kind, class, ran, reading
-vars == <<remaining, kind, class, ran, reading>>
+VARIABLES remaining, kind, class, revised, reading
+vars == <<remaining, kind, class, revised, reading>>
 
 Init ==
   /\ remaining = Budget
   /\ kind = "none"
   /\ class = "none"
-  /\ ran = FALSE
+  /\ revised = FALSE
   /\ reading = "none"
 
 Probe ==
   \E cell \in Cases :
     /\ kind' = cell.kind
     /\ class' = cell.class
-    /\ ran' = RanImpl(cell.class)
+    /\ revised' = RevisedImpl(cell.class)
     /\ reading' = ReadingImpl(cell.class)
 
 Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
@@ -65,11 +63,11 @@ Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0336#b1
 UnchangedConsumer ==
-  kind # "offer" \/ ~Equal(class) \/ (~ran /\ reading = Base(class))
+  kind # "offer" \/ ~Equal(class) \/ (~revised /\ reading = Base(class))
 
 \* @ref LLP 0336#b2
 ChangedConsumer ==
-  kind # "offer" \/ Equal(class) \/ (ran /\ reading = Offer(class))
+  kind # "offer" \/ Equal(class) \/ (revised /\ reading = Offer(class))
 
 \* @ref LLP 0336#b2 @invariant INV-OBJECTIS
 ValueRead ==

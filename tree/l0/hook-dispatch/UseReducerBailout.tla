@@ -10,7 +10,7 @@ NonRender == {"passive", "layout", "event"}
 Classes == {"eqNum", "neqNum", "nanNan", "nanNum", "zeroZero", "negNeg",
   "negPos", "posNeg", "upEq", "upNeq"}
 MountNames == {"plain", "init", "initUpdate", "storeFn", "callInit",
-  "secondArg", "stable", "nested"}
+  "secondArg", "stable", "nested", "strictDev", "strictProd"}
 
 Equal(class) == class \in {"eqNum", "nanNan", "zeroZero", "negNeg", "upEq"}
 Restores(class) == class \in {"eqNum", "nanNan", "zeroZero", "negNeg"}
@@ -79,18 +79,25 @@ OraclePublished(site, class, pending) ==
   ELSE IF pending = "queued" THEN ~Restores(class)
   ELSE ~Equal(class)
 
-MountInits(name) ==
-  IF name \in {"init", "initUpdate", "callInit"} THEN 1 ELSE 0
+InitialArg(name) ==
+  CASE name = "storeFn" -> "fn"
+    [] name = "callInit" -> "null"
+    [] name \in {"secondArg", "nested"} -> "zero"
+    [] OTHER -> "four"
 
-MountStored(name) ==
-  CASE name = "plain" -> "four"
-    [] name = "init" -> "eight"
+InitCalls(name, arg) ==
+  CASE name = "strictDev" -> <<"body", arg, arg, "body">>
+    [] name = "strictProd" -> <<"body", arg>>
+    [] name \in {"init", "initUpdate", "callInit"} -> <<arg>>
+    [] OTHER -> <<>>
+
+MountStored(name, arg) ==
+  CASE name = "init" -> IF arg = "four" THEN "eight" ELSE "wrong"
     [] name = "initUpdate" -> "ten"
-    [] name = "storeFn" -> "fn"
     [] name = "callInit" -> "fortytwo"
     [] name = "secondArg" -> "seven"
     [] name = "stable" -> "same"
-    [] name = "nested" -> "zero"
+    [] OTHER -> arg
 
 NonRenderCells == {[kind |-> "dispatch", site |-> s, class |-> c, pending |-> p] :
   s \in NonRender, c \in Classes, p \in {"none", "queued", "lane"}}
@@ -110,8 +117,8 @@ Edge == {
   [kind |-> "mount", site |-> "mount", class |-> "init", pending |-> "none"]}
 Cases == IF Focus = "all" THEN Full ELSE Edge
 
-VARIABLES remaining, kind, site, class, pending, eager, entered, published, stored, inits, failed
-vars == <<remaining, kind, site, class, pending, eager, entered, published, stored, inits, failed>>
+VARIABLES remaining, kind, site, class, pending, eager, entered, published, stored, calls, failed
+vars == <<remaining, kind, site, class, pending, eager, entered, published, stored, calls, failed>>
 
 Init ==
   /\ remaining = Budget
@@ -123,7 +130,7 @@ Init ==
   /\ entered = FALSE
   /\ published = FALSE
   /\ stored = "none"
-  /\ inits = 0
+  /\ calls = <<>>
   /\ failed = FALSE
 
 Probe ==
@@ -133,17 +140,17 @@ Probe ==
     /\ class' = cell.class
     /\ pending' = cell.pending
     /\ IF cell.kind = "dispatch"
-       THEN             /\ eager' = EagerImpl(cell.site, cell.class, cell.pending)
+       THEN /\ eager' = EagerImpl(cell.site, cell.class, cell.pending)
             /\ entered' = EnteredImpl(cell.site, cell.class, cell.pending)
             /\ published' = PublishedImpl(cell.site, cell.class, cell.pending)
             /\ stored' = StoredImpl(cell.class, cell.pending)
-            /\ inits' = 0
+            /\ calls' = <<>>
             /\ failed' = FALSE
        ELSE /\ eager' = FALSE
             /\ entered' = FALSE
             /\ published' = FALSE
-            /\ stored' = MountStored(cell.class)
-            /\ inits' = MountInits(cell.class)
+            /\ stored' = MountStored(cell.class, InitialArg(cell.class))
+            /\ calls' = InitCalls(cell.class, InitialArg(cell.class))
             /\ failed' = (cell.class = "nested")
 
 Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
@@ -171,8 +178,12 @@ RenderPhase ==
 \* @ref LLP 0333#b4
 MountEdges ==
   kind # "mount" \/
-    (inits = (IF class \in {"init", "initUpdate", "callInit"} THEN 1 ELSE 0) /\
-     stored = (CASE class = "plain" -> "four"
+    (calls = (CASE class \in {"init", "initUpdate"} -> <<"four">>
+       [] class = "callInit" -> <<"null">>
+       [] class = "strictDev" -> <<"body", "four", "four", "body">>
+       [] class = "strictProd" -> <<"body", "four">>
+       [] OTHER -> <<>>) /\
+     stored = (CASE class \in {"plain", "strictDev", "strictProd"} -> "four"
        [] class = "init" -> "eight"
        [] class = "initUpdate" -> "ten"
        [] class = "storeFn" -> "fn"
@@ -184,5 +195,7 @@ MountEdges ==
 
 \* @ref LLP 0333#b1 @invariant INV-OBJECTIS
 ValuePreserved ==
-  kind # "dispatch" \/ pending = "queued" \/ ~Equal(class) \/ stored = Base(class)
+  kind # "dispatch" \/
+    (IF pending = "queued" THEN class # "upEq" \/ stored = "nine"
+     ELSE ~Equal(class) \/ stored = Base(class))
 ====

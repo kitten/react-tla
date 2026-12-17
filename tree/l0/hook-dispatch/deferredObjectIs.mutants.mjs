@@ -1,18 +1,10 @@
 const file = 'DeferredObjectIs.tla';
-const follow = `FollowImpl(kind, class) ==
-  /\\ kind = "urgent"
-  /\\ ~ObjectIs(Offer(class), Base(class))`;
+const defer = 'kind = "urgent" /\\ ~ObjectIs(input, previous)';
 export default [
-  {name: 'urgent-follow-flipped', file, property: 'UrgentPublication',
-    find: follow,
-    replace: `FollowImpl(kind, class) ==
-  /\\ kind = "background"
-  /\\ ~ObjectIs(Offer(class), Base(class))`},
-  {name: 'urgent-follow-flipped-edge', file, config: 'DeferredObjectIs.alt.cfg', property: 'UrgentPublication',
-    find: follow,
-    replace: `FollowImpl(kind, class) ==
-  /\\ kind = "background"
-  /\\ ~ObjectIs(Offer(class), Base(class))`},
+  {name: 'urgent-drops-background-commit', file, property: 'UrgentPublication',
+    find: '<<previous, input>>', replace: '<<previous>>'},
+  {name: 'urgent-immediate-edge', file, config: 'DeferredObjectIs.alt.cfg', property: 'UrgentPublication',
+    find: defer, replace: 'FALSE'},
   {name: 'signed-zero-collapsed', file, property: 'UrgentPublication',
     find: 'ObjectIs(a, b) == a = b',
     replace: 'ObjectIs(a, b) == a = b \\/ {a, b} = {"pos0", "neg0"}'},
@@ -20,6 +12,7 @@ export default [
     find: 'ObjectIs(a, b) == a = b',
     replace: 'ObjectIs(a, b) == a = b /\\ a # "NaN"'},
   {name: 'background-keeps-previous', file, property: 'BackgroundPublication',
-    find: 'IF kind = "urgent" /\\ ~ObjectIs(Offer(class), Base(class)) THEN Base(class) ELSE Offer(class)',
-    replace: 'Base(class)'},
+    find: 'ELSE <<input>>', replace: 'ELSE <<previous>>'},
+  {name: 'equal-urgent-schedules-follow', file, property: 'EqualSkipsFollow',
+    find: defer, replace: 'kind = "urgent"'},
 ];

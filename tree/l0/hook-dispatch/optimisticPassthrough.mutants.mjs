@@ -1,12 +1,10 @@
 const file = 'OptimisticPassthrough.tla';
-const ran = 'RanImpl(class) == ~ObjectIs(Offer(class), Base(class))';
+const rebase = 'Rebase(pending, class) == Fold(pending, Offer(class))';
 export default [
-  {name: 'passthrough-always-runs', file, property: 'Passthrough',
-    find: ran,
-    replace: 'RanImpl(class) == TRUE'},
-  {name: 'passthrough-always-runs-edge', file, config: 'OptimisticPassthrough.alt.cfg', property: 'Passthrough',
-    find: ran,
-    replace: 'RanImpl(class) == TRUE'},
+  {name: 'passthrough-keeps-old-base', file, property: 'Passthrough',
+    find: rebase, replace: 'Rebase(pending, class) == Fold(pending, Base(class))'},
+  {name: 'passthrough-keeps-old-base-edge', file, config: 'OptimisticPassthrough.alt.cfg', property: 'Passthrough',
+    find: rebase, replace: 'Rebase(pending, class) == Fold(pending, Base(class))'},
   {name: 'signed-zero-collapsed', file, property: 'Passthrough',
     find: 'ObjectIs(a, b) == a = b',
     replace: 'ObjectIs(a, b) == a = b \\/ {a, b} = {"pos0", "neg0"}'},
@@ -14,9 +12,13 @@ export default [
     find: 'ObjectIs(a, b) == a = b',
     replace: 'ObjectIs(a, b) == a = b /\\ a # "NaN"'},
   {name: 'identity-ignores-passthrough', file, property: 'IdentityRebase',
-    find: 'IF pending = "replace" THEN "nine" ELSE IF RanImpl(class) THEN Offer(class) ELSE Base(class)',
-    replace: 'IF pending = "replace" THEN "nine" ELSE Base(class)'},
+    find: rebase,
+    replace: 'Rebase(pending, class) == IF pending = "keep" THEN Base(class) ELSE Fold(pending, Offer(class))'},
   {name: 'replacement-follows-passthrough', file, property: 'ReplacementRebase',
-    find: 'IF pending = "replace" THEN "nine" ELSE IF RanImpl(class) THEN Offer(class) ELSE Base(class)',
-    replace: 'IF pending = "replace" THEN Offer(class) ELSE IF RanImpl(class) THEN Offer(class) ELSE Base(class)'},
+    find: rebase, replace: 'Rebase(pending, class) == Offer(class)'},
+  {name: 'completion-restores-old-base', file, property: 'ReplacementRebase',
+    find: 'Complete(class) == Offer(class)', replace: 'Complete(class) == Base(class)'},
+  {name: 'equal-drops-replacement', file, property: 'EqualPassthrough',
+    find: rebase,
+    replace: 'Rebase(pending, class) == IF ObjectIs(Offer(class), Base(class)) THEN Base(class) ELSE Fold(pending, Offer(class))'},
 ];

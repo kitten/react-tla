@@ -53,14 +53,17 @@ TLA tree/l0/hook-dispatch/DeferredObjectIs.tla#BackgroundPublication
 
 ## Invariants
 
-INV-OBJECTIS An `Object.is`-equal input does not schedule a distinct background value. The shown value stays the input. TLA tree/l0/hook-dispatch/DeferredObjectIs.tla#EqualSkipsFollow
+INV-OBJECTIS For an equal input, the completed publication sequence contains only the original value once. TLA tree/l0/hook-dispatch/DeferredObjectIs.tla#EqualSkipsFollow
 
 ## Model
 
-Profiles are hand-written. Values are identity tokens. `ShownImpl` is
-the value of the publication under test. `FollowImpl` is whether a
-background publication is still owed. The oracle is the class set, not
-`ObjectIs`.
+Each probe records the ordered host values for one update through
+completion. `Publications` uses distinct tokens for the signs of zero
+and one token for NaN. The oracle classifies the input pair independently.
+The trace mounts a visible child without an initial override and offers new
+props directly at discrete priority or in a Transition. There is no
+intervening update or suspension. It samples the host at every publication
+and separately checks render attempts in this fixture.
 
 The primary crosses urgent and background with the eight value classes.
 The alternate keeps NaN and signed zero for each publication.
@@ -70,7 +73,7 @@ allowed. `CHECK_DEADLOCK` is false because the budget is one step.
 
 ## Rulings
 
-R-170 records the checked bounds. The pin and React 19.3.1 agree on every
+R-170 records the bounds. R-174 corrects the publication evidence. The pin and React 19.3.1 agree on every
 cell in development and production.
 
 ## Verification and completion
@@ -84,15 +87,25 @@ Run `pnpm check --only DeferredObjectIs --only DeferredObjectIs.alt`.
 and the same command for `main production`, `release development`, and
 `release production` each check 16 publication cells.
 
+Run `pnpm exec vitest run tree/l0/hook-dispatch/equality-conformance.test.mjs`
+for both hosts and the pinned fault controls.
+
 <!-- Ruling records -->
 
 ## R-170
 
-Plan useDeferredValue publication, Q69. OBJECT.IS INPUT. The primary
-checks one step over 16 urgent and background cells. The alternate checks
-4 edge cells. Everystate exhausted 17 and 5 distinct states. Five mutants
-were rejected: the urgent follow-up flipped, the same flip on the edge,
-signed zero collapsed, NaN treated as unequal, and a background
-publication kept on the previous value. The 16 cells agree on the pin
-and on React 19.3.1 in development and production. No release divergence
-was observed.
+Q69 checked bound. The original model reached 17 and 5 distinct states
+for the full and alternate profiles. R-174 supersedes the render-only
+observation of publications.
+
+## R-174
+
+MODEL-ERROR. The previous trace accepted a render that returned `0`
+while the host still displayed `-0`. Removing the background update mark
+in the pin reproduced that error. The corrected trace rejects the missing
+publication even when every rendered value agrees with the oracle.
+
+The model checks whole sequences at the same bounds, reaching 17 and 5
+distinct states. Six mutants fail their named properties, including the
+lost background frame and an extra frame on equality. Both React builds
+agree across 16 cases in each mode and host configuration.

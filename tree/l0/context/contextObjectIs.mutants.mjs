@@ -1,12 +1,12 @@
 const file = 'ContextObjectIs.tla';
-const ran = 'RanImpl(class) == ~ObjectIs(Offer(class), Base(class))';
+const revised = 'RevisedImpl(class) == ~ObjectIs(Offer(class), Base(class))';
 export default [
-  {name: 'equal-still-runs', file, property: 'UnchangedConsumer',
-    find: ran,
-    replace: 'RanImpl(class) == TRUE'},
-  {name: 'equal-still-runs-edge', file, config: 'ContextObjectIs.alt.cfg', property: 'UnchangedConsumer',
-    find: ran,
-    replace: 'RanImpl(class) == TRUE'},
+  {name: 'equal-revises-reading', file, property: 'UnchangedConsumer',
+    find: revised,
+    replace: 'RevisedImpl(class) == TRUE'},
+  {name: 'equal-revises-reading-edge', file, config: 'ContextObjectIs.alt.cfg', property: 'UnchangedConsumer',
+    find: revised,
+    replace: 'RevisedImpl(class) == TRUE'},
   {name: 'signed-zero-collapsed', file, property: 'ChangedConsumer',
     find: 'ObjectIs(a, b) == a = b',
     replace: 'ObjectIs(a, b) == a = b \\/ {a, b} = {"pos0", "neg0"}'},
@@ -14,6 +14,9 @@ export default [
     find: 'ObjectIs(a, b) == a = b',
     replace: 'ObjectIs(a, b) == a = b /\\ a # "NaN"'},
   {name: 'changed-keeps-base', file, property: 'ChangedConsumer',
-    find: 'IF RanImpl(class) THEN Offer(class) ELSE Base(class)',
+    find: 'IF RevisedImpl(class) THEN Offer(class) ELSE Base(class)',
     replace: 'Base(class)'},
+  {name: 'stale-signed-zero', file, property: 'ValueRead',
+    find: 'IF RevisedImpl(class) THEN Offer(class) ELSE Base(class)',
+    replace: 'IF class = "negPos" THEN Base(class) ELSE Offer(class)'},
 ];

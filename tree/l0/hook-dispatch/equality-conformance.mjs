@@ -24,30 +24,27 @@ export function expectReducer(site, name, pending) {
   const equal = equalClass.has(name);
   const published = site === 'render' ? true : pending === 'queued' ? !restores.has(name) : !equal;
   const value = pending === 'queued' ? queuedValue(name) : directValue(name);
-  return {eager: false, entered: true, published, value};
+  return {eager: false, renders: site === 'render' ? 2 : 1, published, value};
 }
 
 export function expectDeferred(kind, name) {
-  const equal = equalClass.has(name);
   const offer = directValue(name);
-  const base = baseValue(name);
-  const follow = kind === 'urgent' && !equal;
-  return {shown: follow ? base : offer, follow, final: offer};
+  return kind === 'urgent' && !equalClass.has(name) ? [baseValue(name), offer] : [offer];
 }
 
 export function expectOptimistic(pending, name) {
-  const equal = equalClass.has(name);
   const offer = directValue(name);
-  const base = baseValue(name);
+  const replace = pending === 'replace';
   return {
-    ran: !equal,
-    shown: pending === 'replace' ? 'nine' : (equal ? base : offer),
+    before: replace ? 'nine' : baseValue(name),
+    shown: replace ? 'nine' : offer,
+    changed: !replace && !equalClass.has(name),
+    final: offer,
   };
 }
 
 export function expectContext(name) {
-  const equal = equalClass.has(name);
-  return {ran: !equal, reading: directValue(name)};
+  return {revised: !equalClass.has(name), reading: directValue(name)};
 }
 
 function baseValue(name) {
@@ -87,63 +84,58 @@ function token(value) {
   throw new Error(`Unexpected state ${String(value)}`);
 }
 
-function open(variant) {
-  const errors = [];
-  const warnings = [];
-  const previous = console.error;
-  console.error = (...args) => { warnings.push(args.map(String).join(' ')); };
-  const built = classHost(variant, error => { errors.push(String(error).split('\n')[0]); });
-  let frames = 0;
-  built.host.setCommitObserver(stage => { if (stage === 'publish') frames++; });
+function hostValue(box) {
+  return box.host.container.children[0]?.props.value;
+}
+
+function open(variant, onError) {
+  const built = classHost(variant, onError);
+  const frames = [];
+  built.host.setCommitObserver(stage => {
+    if (stage === 'publish') frames.push(hostValue(built));
+  });
+  const render = element => built.reconciler.updateContainer(element, built.root, null, null);
   const settle = () => {
     for (let round = 0; round < 40; round++) {
       built.flush();
-      if (!built.scheduler.unstable_hasPendingWork() && built.root.pendingLanes === 0) return;
+      if (!built.scheduler.unstable_hasPendingWork()) return;
     }
     throw new Error('pending work remained');
   };
-  return {...built, errors, warnings, frames: () => frames, settle,
-    restore() { console.error = previous; }};
-}
-
-function offer(spec) {
-  return spec.action;
+  return {...built, frames, render, settle};
 }
 
 function measureReducer(variant, site, spec, pending) {
   const box = open(variant);
-  const {react, reconciler, root, sync} = box;
+  const {react, render, sync} = box;
   const h = react.createElement;
-  const reducer = (state, action) => (typeof action === 'function' ? action(state) : action);
-  const view = {dispatch: null, state: spec.base, renders: 0};
-  const arm = {on: false};
+  const view = {renders: 0};
+  let armed = false;
+  let dispatching = false;
+  let eager = false;
+  function reducer(state, action) {
+    if (dispatching) eager = true;
+    return typeof action === 'function' ? action(state) : action;
+  }
+  function probe() {
+    armed = false;
+    dispatching = true;
+    if (pending === 'queued') view.dispatch(9);
+    view.dispatch(spec.action);
+    dispatching = false;
+  }
   function Subject({wave}) {
     const laneLike = pending === 'lane' || pending === 'lane-control';
     const [state, dispatch] = react.useReducer(reducer, laneLike ? 4 : spec.base);
     view.dispatch = dispatch;
-    view.state = state;
-    view.renders += 1;
-    if (site === 'render' && wave === 1 && arm.on) {
-      arm.on = false;
-      if (pending === 'queued') dispatch(9);
-      dispatch(offer(spec));
+    view.renders++;
+    if (site === 'render' && wave === 1 && armed) probe();
+    function effect(at) {
+      if (site !== at || !armed) return;
+      if (pending === 'lane' ? Object.is(state, spec.base) : wave === 1) probe();
     }
-    react.useLayoutEffect(() => {
-      if (site !== 'layout' || !arm.on) return;
-      if (pending === 'lane' && !Object.is(state, spec.base)) return;
-      if (pending !== 'lane' && wave !== 1) return;
-      arm.on = false;
-      if (pending === 'queued') dispatch(9);
-      dispatch(offer(spec));
-    }, [wave, state]);
-    react.useEffect(() => {
-      if (site !== 'passive' || !arm.on) return;
-      if (pending === 'lane' && !Object.is(state, spec.base)) return;
-      if (pending !== 'lane' && wave !== 1) return;
-      arm.on = false;
-      if (pending === 'queued') dispatch(9);
-      dispatch(offer(spec));
-    }, [wave, state]);
+    react.useLayoutEffect(() => effect('layout'), [wave, state]);
+    react.useEffect(() => effect('passive'), [wave, state]);
     return h('text', {value: token(state)});
   }
   function Parent() {
@@ -151,138 +143,125 @@ function measureReducer(variant, site, spec, pending) {
     view.setWave = setWave;
     return h(Subject, {wave});
   }
-  reconciler.updateContainer(h(Parent), root, null, null);
+  render(h(Parent));
   box.settle();
   if (site === 'event' && pending === 'lane') {
     sync(() => view.dispatch(spec.base));
     box.settle();
   }
-  const before = {frames: box.frames(), renders: view.renders};
+  const before = {frames: box.frames.length, renders: view.renders};
   if (site === 'event') {
-    sync(() => {
-      if (pending === 'queued') view.dispatch(9);
-      view.dispatch(offer(spec));
-    });
+    sync(probe);
   } else if (pending === 'lane-control') {
     sync(() => view.dispatch(spec.base));
   } else if (pending === 'lane') {
-    arm.on = true;
+    armed = true;
     sync(() => view.dispatch(spec.base));
   } else if (pending === 'control') {
     sync(() => view.setWave(1));
   } else {
-    arm.on = true;
+    armed = true;
     sync(() => view.setWave(1));
   }
   box.settle();
-  const raw = {
-    renders: view.renders - before.renders,
-    frames: box.frames() - before.frames,
-    value: token(view.state),
-  };
-  box.restore();
-  return raw;
-}
-
-function interpret(site, pending, raw, control) {
-  if (site === 'render') {
-    return {entered: raw.renders === 2, published: raw.frames === 1, value: raw.value};
-  }
-  if (pending === 'lane') {
-    return {
-      entered: raw.renders - control.renders > 0,
-      published: raw.frames - control.frames > 0,
-      value: raw.value,
-    };
-  }
-  if (site === 'event') {
-    return {entered: raw.renders > 0, published: raw.frames > 0, value: raw.value};
-  }
   return {
-    entered: raw.renders - control.renders > 0,
-    published: raw.frames - control.frames > 0,
-    value: raw.value,
+    renders: view.renders - before.renders,
+    frames: box.frames.length - before.frames,
+    eager,
+    value: hostValue(box),
   };
 }
 
 function reducerEdges(variant) {
-  const box = open(variant);
-  const {react, reconciler, root, sync} = box;
+  const warnings = [];
+  const errors = [];
+  const previous = console.error;
+  console.error = (...args) => warnings.push(args.map(String).join(' '));
+  try {
+    return measureEdges(open(variant, error => errors.push(String(error))), warnings, errors);
+  } finally {
+    console.error = previous;
+  }
+}
+
+function measureEdges(box, warnings, errors) {
+  const {react, render, sync} = box;
   const h = react.createElement;
   const note = {};
   const replace = (state, action) => action;
-  let dispatchPlain;
   function Plain() {
     const [state, dispatch] = react.useReducer(replace, 4);
-    dispatchPlain = dispatch;
     note.dispatch = dispatch;
     if (note.initial === undefined) note.initial = state;
     note.plain = state;
     return null;
   }
-  reconciler.updateContainer(h(Plain), root, null, null);
+  render(h(Plain));
   box.settle();
   const first = note.dispatch;
-  sync(() => dispatchPlain(5));
+  sync(() => first(5));
   box.settle();
   note.stable = first === note.dispatch;
   note.afterValue = note.plain;
-  let inits = 0;
+  const inputs = [];
   function Lazy() {
-    const [state, dispatch] = react.useReducer(replace, 0, () => { inits += 1; return 8; });
+    const [state, dispatch] = react.useReducer(replace, 4, input => {
+      inputs.push(input);
+      return input * 2;
+    });
     if (note.lazyMount === undefined) note.lazyMount = token(state);
     note.lazy = token(state);
     note.lazyDispatch = dispatch;
     return null;
   }
-  reconciler.updateContainer(h(Lazy), root, null, null);
+  render(h(Lazy));
   box.settle();
-  note.initsAfterMount = inits;
+  note.inputsAfterMount = [...inputs];
   sync(() => note.lazyDispatch(10));
   box.settle();
-  note.initsAfterUpdate = inits;
+  note.inputsAfterUpdate = inputs;
   note.lazyAfter = note.lazy;
-  const fn = () => 42;
+  note.storedCalls = 0;
+  const fn = () => { note.storedCalls++; return 42; };
   function Store() {
     const [held] = react.useReducer(replace, fn);
     note.storedIsFn = held === fn;
     return null;
   }
-  let fnCalls = 0;
+  note.callInputs = [];
   function Call() {
-    const [called] = react.useReducer(replace, null, () => { fnCalls += 1; return 42; });
+    const [called] = react.useReducer(replace, null, input => { note.callInputs.push(input); return 42; });
     note.called = called;
     return null;
   }
-  reconciler.updateContainer(h(Store), root, null, null);
+  render(h(Store));
   box.settle();
-  reconciler.updateContainer(h(Call), root, null, null);
+  render(h(Call));
   box.settle();
-  note.fnCalls = fnCalls;
-  const warnFrom = box.warnings.length;
+  const warnFrom = warnings.length;
   function Second() {
     const [state, dispatch] = react.useReducer(replace, 0);
     note.second = state;
     note.secondDispatch = dispatch;
     return null;
   }
-  reconciler.updateContainer(h(Second), root, null, null);
+  render(h(Second));
   box.settle();
-  sync(() => note.secondDispatch(7, () => 99));
+  note.callbacks = 0;
+  sync(() => note.secondDispatch(7, () => { note.callbacks++; }));
   box.settle();
   note.secondState = note.second;
-  note.secondWarnings = box.warnings.slice(warnFrom).length;
-  let bodies = 0;
-  let strictInits = 0;
+  note.secondWarnings = warnings.slice(warnFrom);
+  note.strict = [];
   function StrictLazy() {
-    bodies += 1;
-    react.useReducer(replace, 0, () => { strictInits += 1; return 1; });
+    note.strict.push('body');
+    const [state] = react.useReducer(replace, 4, input => { note.strict.push(input); return input; });
+    note.strictState = state;
     return null;
   }
-  reconciler.updateContainer(h(react.StrictMode, null, h(StrictLazy)), root, null, null);
+  render(h(react.StrictMode, null, h(StrictLazy)));
   box.settle();
-  note.strictBodies = bodies;
-  note.strictInits = strictInits;
+  assert.deepEqual(errors, []);
   function Nested() {
     const [, dispatch] = react.useReducer((state, action) => {
       react.useState(1);
@@ -292,36 +271,35 @@ function reducerEdges(variant) {
     return null;
   }
   try {
-    reconciler.updateContainer(h(Nested), root, null, null);
+    render(h(Nested));
     box.settle();
   } catch (error) {
-    box.errors.push(String(error).split('\n')[0]);
+    errors.push(String(error).split('\n')[0]);
   }
-  note.nestedErrors = box.errors.splice(0);
-  box.restore();
+  note.nestedErrors = errors.splice(0);
   return note;
 }
 
 export async function observeUseReducerBailout(variant) {
   const controls = {};
-  for (const site of ['passive', 'layout', 'render']) {
+  for (const site of ['passive', 'layout']) {
     controls[site] = measureReducer(variant, site, classes.eqNum, 'control');
-    controls[`${site}:lane`] = measureReducer(variant, site, classes.eqNum, 'lane-control');
+    controls[site + ':lane'] = measureReducer(variant, site, classes.eqNum, 'lane-control');
   }
-  const cells = [];
+  let cells = 0;
   for (const site of ['event', 'passive', 'layout', 'render']) {
     for (const [name, spec] of Object.entries(classes)) {
       const pendings = site === 'render' ? ['none', 'queued'] : ['none', 'queued', 'lane'];
       for (const pending of pendings) {
         const raw = measureReducer(variant, site, spec, pending);
-        const control = pending === 'lane' ? controls[`${site}:lane`] : controls[site];
-        const seen = interpret(site, pending, raw, control ?? {renders: 0, frames: 0});
+        const control = controls[pending === 'lane' ? site + ':lane' : site];
         const expected = expectReducer(site, name, pending);
         const label = `${variant.source}/${variant.mode} reducer ${site} ${name} ${pending}`;
-        assert.equal(seen.entered, expected.entered, `${label} entered ${JSON.stringify(raw)}`);
-        assert.equal(seen.published, expected.published, `${label} published ${JSON.stringify(raw)}`);
-        assert.equal(seen.value, expected.value, `${label} value ${JSON.stringify(raw)}`);
-        cells.push({site, name, pending, ...expected});
+        assert.equal(raw.eager, expected.eager, label + ' eager reduction');
+        assert.equal(raw.renders - (control?.renders ?? 0), expected.renders, label + ' renders');
+        assert.equal(raw.frames - (control?.frames ?? 0), Number(expected.published), label + ' frames');
+        assert.equal(raw.value, expected.value, label + ' host');
+        cells++;
       }
     }
   }
@@ -329,168 +307,139 @@ export async function observeUseReducerBailout(variant) {
   assert.equal(edges.stable, true);
   assert.equal(edges.initial, 4);
   assert.equal(edges.afterValue, 5);
-  assert.equal(edges.initsAfterMount, 1);
-  assert.equal(edges.initsAfterUpdate, 1);
+  assert.deepEqual(edges.inputsAfterMount, [4], 'initializer input');
+  assert.deepEqual(edges.inputsAfterUpdate, [4]);
+  assert.equal(edges.storedCalls, 0);
   assert.equal(edges.lazyMount, 'eight');
   assert.equal(edges.lazyAfter, 'ten');
   assert.equal(edges.storedIsFn, true);
   assert.equal(edges.called, 42);
-  assert.equal(edges.fnCalls, 1);
+  assert.deepEqual(edges.callInputs, [null]);
   assert.equal(edges.secondState, 7);
-  assert.equal(edges.secondWarnings > 0, variant.mode === 'development');
-  assert.equal(edges.strictInits, edges.strictBodies);
-  assert.equal(edges.strictBodies, variant.mode === 'development' ? 2 : 1);
+  assert.equal(edges.callbacks, 0);
+  assert.equal(edges.secondWarnings.length, variant.mode === 'development' ? 1 : 0);
+  if (variant.mode === 'development') assert.match(edges.secondWarnings[0], /second callback argument/);
+  assert.equal(edges.strictState, 4);
+  assert.deepEqual(edges.strict, variant.mode === 'development' ? ['body', 4, 4, 'body'] : ['body', 4]);
   assert.ok(edges.nestedErrors.some(error => /311|Should have a queue/.test(error)), edges.nestedErrors.join('\n'));
-  return {cells: cells.length};
+  return {cells};
 }
 
 function measureDeferred(variant, kind, spec) {
   const box = open(variant);
-  const {react, reconciler, root, sync} = box;
-  const h = react.createElement;
-  const seen = [];
-  const view = {};
+  const {react, sync, render, settle, frames} = box;
+  const renders = [];
   function Child({value}) {
-    seen.push(token(react.useDeferredValue(value)));
-    return h('text', {value: seen.at(-1)});
+    const shown = token(react.useDeferredValue(value));
+    renders.push(shown);
+    return react.createElement('text', {value: shown});
   }
-  function Parent() {
-    const [value, set] = react.useState(spec.base);
-    const [, setWave] = react.useState(0);
-    view.set = set;
-    view.setWave = setWave;
-    return h(Child, {value});
-  }
-  reconciler.updateContainer(h(Parent), root, null, null);
-  box.settle();
-  const mark = seen.length;
-  const equal = Object.is(spec.base, spec.action);
-  const run = () => { if (equal) view.setWave(1); else view.set(spec.action); };
-  if (kind === 'background') sync(() => react.startTransition(run));
-  else sync(run);
-  box.settle();
-  const log = seen.slice(mark);
-  box.restore();
-  return {shown: log[0], follow: log.length > 1, final: log.at(-1)};
-}
-
-export async function observeDeferredObjectIs(variant) {
-  const cells = [];
-  for (const kind of ['urgent', 'background']) {
-    for (const name of valueClasses) {
-      const seen = measureDeferred(variant, kind, classes[name]);
-      const expected = expectDeferred(kind, name);
-      const label = `${variant.source}/${variant.mode} deferred ${kind} ${name}`;
-      assert.deepEqual(seen, expected, label);
-      cells.push({kind, name, ...expected});
-    }
-  }
-  return {cells: cells.length};
-}
-
-function hostValue(box) {
-  const node = box.host.container.children[0];
-  return node?.props?.value;
+  render(react.createElement(Child, {value: spec.base}));
+  settle();
+  assert.deepEqual(frames.splice(0), [token(spec.base)]);
+  renders.length = 0;
+  const update = () => render(react.createElement(Child, {value: spec.action}));
+  sync(() => kind === 'background' ? react.startTransition(update) : update());
+  settle();
+  return {frames, renders};
 }
 
 async function measureOptimistic(variant, pending, spec) {
   const box = open(variant);
-  const {react, reconciler, root, sync} = box;
-  const h = react.createElement;
-  const seen = [];
-  const view = {};
+  const {react, sync, render, settle, host} = box;
+  const inputs = [];
+  const folds = [];
+  let add;
   function Child({base}) {
-    const [value, add] = react.useOptimistic(base, (state, action) => (action === 'keep' ? state : action));
-    view.add = add;
-    seen.push(token(value));
-    return h('text', {value: seen.at(-1)});
+    const [value, dispatch] = react.useOptimistic(base, (state, action) => {
+      folds.push(token(state));
+      return action === 'keep' ? state : action;
+    });
+    add = dispatch;
+    inputs.push(token(base));
+    return react.createElement('text', {value: token(value)});
   }
-  function Parent() {
-    const [value, dispatch] = react.useReducer((_, next) => next, spec.base);
-    view.dispatch = dispatch;
-    return h(Child, {base: value});
-  }
-  reconciler.updateContainer(h(Parent), root, null, null);
-  box.settle();
-  if (pending === 'none') {
-    const mark = seen.length;
-    sync(() => view.dispatch(spec.action));
-    box.settle();
-    const log = seen.slice(mark);
-    const shown = log.at(-1) ?? hostValue(box);
-    box.restore();
-    return {ran: log.length > 0, shown};
-  }
+  render(react.createElement(Child, {base: spec.base}));
+  settle();
+  assert.equal(hostValue(box), token(spec.base));
   let release;
-  const gate = new Promise(resolve => { release = resolve; });
-  sync(() => react.startTransition(async () => {
-    view.add(pending === 'keep' ? 'keep' : 9);
-    await gate;
-  }));
-  box.flush();
-  const mark = seen.length;
-  sync(() => view.dispatch(spec.action));
-  box.flush();
-  const log = seen.slice(mark);
-  const shown = log.at(-1) ?? hostValue(box);
-  release();
-  await setImmediate();
-  box.flush();
-  box.restore();
-  return {ran: log.length > 0, shown};
-}
-
-export async function observeOptimisticPassthrough(variant) {
-  const cells = [];
-  for (const pending of ['none', 'keep', 'replace']) {
-    for (const name of valueClasses) {
-      const seen = await measureOptimistic(variant, pending, classes[name]);
-      const expected = expectOptimistic(pending, name);
-      const label = `${variant.source}/${variant.mode} optimistic ${pending} ${name}`;
-      assert.deepEqual(seen, expected, label);
-      cells.push({pending, name, ...expected});
-    }
+  if (pending !== 'none') {
+    const gate = new Promise(resolve => { release = resolve; });
+    sync(() => react.startTransition(async () => {
+      add(pending === 'keep' ? 'keep' : 9);
+      await gate;
+    }));
+    host.drainMicrotasks();
+    assert.deepEqual(folds, [token(spec.base)], 'initial optimistic action');
   }
-  return {cells: cells.length};
+  const before = hostValue(box);
+  inputs.length = folds.length = 0;
+  sync(() => render(react.createElement(Child, {base: spec.action})));
+  host.drainMicrotasks();
+  const shown = hostValue(box);
+  const offered = token(spec.action);
+  assert.deepEqual(inputs, [offered], 'passthrough did not reach the hook');
+  if (pending !== 'none') {
+    assert.deepEqual(folds, [offered], 'pending action did not rebase on the offer');
+    release();
+    await setImmediate();
+  }
+  settle();
+  return {before, shown, changed: before !== shown, final: hostValue(box)};
 }
 
 function measureContext(variant, spec) {
   const box = open(variant);
-  const {react, reconciler, root, sync} = box;
-  const h = react.createElement;
-  const Ctx = react.createContext(spec.base);
-  const seen = [];
-  const view = {};
+  const {react, render, sync, settle} = box;
+  const Ctx = react.createContext(null);
+  const reads = [];
   function Consumer() {
-    seen.push(token(react.useContext(Ctx)));
-    return h('text', {value: seen.at(-1)});
+    const reading = token(react.useContext(Ctx));
+    reads.push(reading);
+    return react.createElement('text', {value: reading});
   }
-  function Parent() {
-    const [value, dispatch] = react.useReducer((_, next) => next, spec.base);
-    view.dispatch = dispatch;
-    return h(Ctx.Provider, {value}, h(Consumer));
-  }
-  reconciler.updateContainer(h(Parent), root, null, null);
-  box.settle();
-  const mark = seen.length;
-  sync(() => view.dispatch(spec.action));
-  box.settle();
-  const log = seen.slice(mark);
-  const reading = log[0] ?? token(spec.base);
-  box.restore();
-  return {ran: log.length > 0, reading};
+  const child = react.createElement(Consumer);
+  const provide = value => render(react.createElement(Ctx.Provider, {value}, child));
+  provide(spec.base);
+  settle();
+  const before = hostValue(box);
+  assert.equal(before, token(spec.base));
+  reads.length = 0;
+  sync(() => provide(spec.action));
+  settle();
+  const reading = hostValue(box);
+  return {revised: reading !== before, reading, reads};
 }
 
-export async function observeContextObjectIs(variant) {
-  const cells = [];
-  for (const name of valueClasses) {
-    const seen = measureContext(variant, classes[name]);
-    const expected = expectContext(name);
-    const label = `${variant.source}/${variant.mode} context ${name}`;
-    assert.deepEqual(seen, expected, label);
-    cells.push({name, ...expected});
+async function checkValues(variant, cases, measure, oracle) {
+  let cells = 0;
+  for (const kind of cases) {
+    for (const name of valueClasses) {
+      const label = `${variant.source}/${variant.mode} ${kind} ${name}`;
+      const seen = await measure(variant, kind, classes[name]);
+      assert.deepEqual(seen, oracle(kind, name), label);
+      cells++;
+    }
   }
-  return {cells: cells.length};
+  return {cells};
+}
+
+export function observeDeferredObjectIs(variant) {
+  return checkValues(variant, ['urgent', 'background'], measureDeferred, (kind, name) => {
+    const frames = expectDeferred(kind, name);
+    return {frames, renders: frames};
+  });
+}
+
+export function observeOptimisticPassthrough(variant) {
+  return checkValues(variant, ['none', 'keep', 'replace'], measureOptimistic, expectOptimistic);
+}
+
+export function observeContextObjectIs(variant) {
+  return checkValues(variant, ['context'], (v, _, spec) => measureContext(v, spec), (_, name) => {
+    const expected = expectContext(name);
+    return {...expected, reads: expected.revised ? [expected.reading] : []};
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

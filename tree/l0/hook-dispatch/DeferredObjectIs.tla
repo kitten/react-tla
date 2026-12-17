@@ -31,67 +31,48 @@ Offer(class) ==
     [] class = "negPos" -> "pos0"
     [] class = "posNeg" -> "neg0"
 
-\* Urgent unequal keeps the previous value and schedules a background publication.
-\* Object.is, including NaN and each sign of zero, does not.
-\* A background publication shows the input directly.
-ShownImpl(kind, class) ==
-  IF kind = "urgent" /\ ~ObjectIs(Offer(class), Base(class)) THEN Base(class) ELSE Offer(class)
+Publications(kind, class) ==
+  LET input == Offer(class)
+      previous == Base(class)
+      defer == kind = "urgent" /\ ~ObjectIs(input, previous)
+  IN IF defer THEN <<previous, input>> ELSE <<input>>
 
-FollowImpl(kind, class) ==
-  /\ kind = "urgent"
-  /\ ~ObjectIs(Offer(class), Base(class))
-
-FinalImpl(class) == Offer(class)
-
-OracleShown(kind, class) ==
-  IF kind = "urgent" /\ ~Equal(class) THEN Base(class) ELSE Offer(class)
-
-OracleFollow(kind, class) == kind = "urgent" /\ ~Equal(class)
-
-Full == {[kind |-> "publish", mode |-> k, class |-> c] : k \in Kinds, c \in Classes}
+Full == {[mode |-> k, class |-> c] : k \in Kinds, c \in Classes}
 Edge == {
-  [kind |-> "publish", mode |-> "urgent", class |-> "nanNan"],
-  [kind |-> "publish", mode |-> "urgent", class |-> "negPos"],
-  [kind |-> "publish", mode |-> "background", class |-> "nanNan"],
-  [kind |-> "publish", mode |-> "background", class |-> "posNeg"]}
+  [mode |-> "urgent", class |-> "nanNan"],
+  [mode |-> "urgent", class |-> "negPos"],
+  [mode |-> "background", class |-> "nanNan"],
+  [mode |-> "background", class |-> "posNeg"]}
 Cases == IF Focus = "all" THEN Full ELSE Edge
 
-VARIABLES remaining, kind, mode, class, shown, follow, final
-vars == <<remaining, kind, mode, class, shown, follow, final>>
+VARIABLES remaining, mode, class, frames
+vars == <<remaining, mode, class, frames>>
 
 Init ==
   /\ remaining = Budget
-  /\ kind = "none"
   /\ mode = "none"
   /\ class = "none"
-  /\ shown = "none"
-  /\ follow = FALSE
-  /\ final = "none"
+  /\ frames = <<>>
 
 Probe ==
   \E cell \in Cases :
-    /\ kind' = cell.kind
     /\ mode' = cell.mode
     /\ class' = cell.class
-    /\ shown' = ShownImpl(cell.mode, cell.class)
-    /\ follow' = FollowImpl(cell.mode, cell.class)
-    /\ final' = FinalImpl(cell.class)
+    /\ frames' = Publications(cell.mode, cell.class)
 
 Next == remaining > 0 /\ remaining' = remaining - 1 /\ Probe
 Spec == Init /\ [][Next]_vars
 
 \* @ref LLP 0334#b1
 UrgentPublication ==
-  kind # "publish" \/ mode # "urgent" \/
-    (shown = OracleShown(mode, class) /\ follow = OracleFollow(mode, class) /\
-     final = Offer(class))
+  mode # "urgent" \/
+    frames = (IF Equal(class) THEN <<Base(class)>> ELSE <<Base(class), Offer(class)>>)
 
 \* @ref LLP 0334#b2
 BackgroundPublication ==
-  kind # "publish" \/ mode # "background" \/
-    (shown = Offer(class) /\ ~follow /\ final = Offer(class))
+  mode # "background" \/ frames = <<Offer(class)>>
 
 \* @ref LLP 0334#b1 @invariant INV-OBJECTIS
 EqualSkipsFollow ==
-  kind # "publish" \/ ~Equal(class) \/ (~follow /\ shown = Base(class) /\ final = Base(class))
+  ~Equal(class) \/ frames = <<Base(class)>>
 ====

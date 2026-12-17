@@ -21,4 +21,10 @@ export default [
   {name: 'initializer-skipped', file, property: 'MountEdges',
     find: 'name \\in {"init", "initUpdate", "callInit"}',
     replace: 'name \\in {"callInit"}'},
+  {name: 'initializer-loses-argument', file, property: 'MountEdges',
+    find: 'InitCalls(cell.class, InitialArg(cell.class))', replace: 'InitCalls(cell.class, "undefined")'},
+  {name: 'strict-initializer-once-per-body', file, property: 'MountEdges',
+    find: '<<"body", arg, arg, "body">>', replace: '<<"body", arg, "body", arg>>'},
+  {name: 'identity-loses-queued-input', file, property: 'ValuePreserved',
+    find: 'class = "upEq" -> current', replace: 'class = "upEq" -> Base(class)'},
 ];

@@ -321,7 +321,8 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla  (export: react-tla/environments/update-queue-class-selection.tla)');
   expect(useReducer).toContain('Entries legend  tree/l5/api-coverage/react-api-coverage.md:10-19');
   expect(useReducer).toContain('Non-DOCUMENTED provenance');
-  expect(useReducer.indexOf('Public contract')).toBeGreaterThan(useReducer.indexOf('Ruling  R-169'));
+  expect(useReducer).toContain('Ruling  R-173');
+  expect(useReducer.indexOf('Public contract')).toBeGreaterThan(useReducer.indexOf('Ruling  R-173'));
   expect(useReducer.indexOf('Public contract')).toBeLessThan(useReducer.indexOf('LLP 0010#b1'));
   expect(useReducer).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9, 0333#b1, 0333#b2, 0333#b3, 0333#b4');
 
