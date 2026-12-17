@@ -191,9 +191,10 @@ varies all four dimensions.
 This evidence supplies no Q62 qualified pass, Q60 cutoff or round-wide
 convergence claim. [Q70](0003-sources-and-rulings.explainer.md#q70-plan-9-landing) records the
 accepted Round 3 landing at the checked bounds with the counted Q64 and
-Q65 failures. The general arrival-order claim remains open. R-103–R-107
-remain temporary under Q70, and runtime verification of R-104 Row 70
-remains blocked.
+Q65 failures. The general arrival-order claim is outside the credited
+scope. [R-153](0090-flight.explainer.md#r-153) records the final Q69
+disposition of R-103–R-107, and R-104 Row 70 earns no positive runtime
+correspondence credit.
 [Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
 allows pushing completed work and fast-forwarding main on this private
 repository. LLP 0121 separately treats one late debug reservation at main

@@ -32,7 +32,7 @@ function extractSection(text) {
   return nextHeading === -1 ? rest : rest.slice(0, nextHeading);
 }
 
-describe('item 1.3: Check your own library model section in LLP 0002', () => {
+describe('Check your own library model section in LLP 0002', () => {
   test('contains all 11 rules, claim template, and valid LLP/file links with no docs/ links', () => {
     const llps = loadLLPs(root);
     const byName = new Map([...llps.values()].map((doc) => [basename(doc.file), doc]));

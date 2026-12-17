@@ -381,7 +381,7 @@ Neither actual producer words nor concrete callbacks are swapped.
 The source explanation needs no enumeration of settlement permutations, visits
 or transport partitions. This separates shape-size from framing range
 for the representable LLP 0107 family: the symbolic commit cases motivate an extension to arbitrary finite shapes, and the named profile supplies the framing premises for that proposal. The general concrete correspondence remains open. Outside
-that profile the concrete lifting still needs a per-word range proof.
+that profile the concrete lifting has no per-word range proof.
 For the two ordinary text placements in LLP 0106, the fixed roles already bound
 IDs (root, at most one Promise task and one outline). The range check
 there reduces to the one outlined UTF-8 byte length, if present,

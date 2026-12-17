@@ -169,17 +169,18 @@ and the separate exact-commit Q61 verification (SHA256 of SHA256SUMS
 `dc4022560ea60bd19bacce76db6eaf2ae65bd0b0836ba198986d86bfc8463138`).
 These are prior results, not new runtime or model runs for this bridge.
 
-**Round 3 closure blockers.** The contract still needs a full
-in-scope authored round-trip argument and completed decoded-model
-convergence across all legal schedules, under existing equivalences.
-Missing pieces include general producer roles and installation
+**Round-wide limits.** The contract does not establish a full
+in-scope authored round-trip argument or completed decoded-model
+convergence across all legal schedules under existing equivalences.
+The limits include general producer roles and installation
 (including ordinary direct results and final empty direct placements
 beyond the proved cases), multiple queued blocked model successors,
 and cyclic or lazy writer debt. The successful local terminal argument
 does not cover rejection, cancellation or other unsuccessful lifecycle
-interactions. A round-wide downstream result additionally needs the
-separate Q61 premises and renderer correspondence for the cases it
-claims. None of these gaps is discharged by either bounded model.
+interactions. A round-wide downstream result is outside this bridge
+unless it separately establishes the Q61 premises and renderer
+correspondence for the cases it claims. Neither bounded model discharges
+these limits.
 
 **Independent Plan 9 units.** Byte-prefix/BYOB controller composition
 and cross-channel close, client-module preload/require and bound-reference

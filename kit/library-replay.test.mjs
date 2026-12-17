@@ -171,7 +171,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(consumerVerdict({ replay: result }).claim.evidence).toBe('model + real trace replay');
   });
 
-  test('item 5.1 (finding 1): rejects undrained last rows even if drainedKind is passed, plus empty/sparse/inherited/non-enumerable rows', () => {
+  test('rejects undrained last rows even if drainedKind is passed, plus empty/sparse/inherited/non-enumerable rows', () => {
     let called = 0;
     const spyChecker = (...args) => {
       called += 1;
@@ -184,7 +184,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(empty.reactVersion).toBe(release.react);
     expect(empty.reactTlaRevision).toBe(headRevision);
 
-    // Legal prefix that SelectorStoreTrace.tla itself would accept without item 5.1.
+    // Legal prefix that SelectorStoreTrace.tla itself would accept without the drained-row check.
     const writePrefix = replaySelector({ rows: selectorStoreTrace.slice(0, 2), checkModule: spyChecker });
     expect(writePrefix.accepted).toBe(false);
     expect(writePrefix.lastKind).toBe('write');
@@ -223,7 +223,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(called).toBe(0);
   });
 
-  test('item 5.1: rejects SelectorStore invariant violations (stale drain and stale repeated frame)', () => {
+  test('rejects SelectorStore invariant violations (stale drain and stale repeated frame)', () => {
     const staleDrain = structuredClone(selectorStoreTrace);
     staleDrain.find(row => row.kind === 'drained').selected = [0, 0];
     const staleDrainResult = replaySelector({ rows: staleDrain });
@@ -248,7 +248,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(staleFrameResult.reason).toContain('Invariant ReplaySelectors is violated');
   });
 
-  test('item 5.2 & Q84 (finding 3): rejects missing, padded, or different React versions even if expectedReactVersion is passed', () => {
+  test('Q84: rejects missing, padded, or different React versions even if expectedReactVersion is passed', () => {
     let called = 0;
     const spyChecker = (...args) => {
       called += 1;
@@ -294,7 +294,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(called).toBe(0);
   });
 
-  test('item 5.2 (finding 4): reactTlaRevision requires clean 40-hex SHA, ignores semver/short gitHead/outer git/dirty checkouts/other roots', async () => {
+  test('reactTlaRevision requires clean 40-hex SHA, ignores semver/short gitHead/outer git/dirty checkouts/other roots', async () => {
     expect(reactTlaRevision()).toBe(headRevision);
 
     // Passing root to another git checkout must not stamp that repo's HEAD.
@@ -407,7 +407,7 @@ describe('items 5.1 and 5.2: library replay helper', () => {
     expect(archive.reactTlaRevision()).toBeNull();
   });
 
-  test('finding 2: rejects unanchored/malformed trailing counts, non-canonical tokens, leading-space Error:, and vacuous runs', () => {
+  test('rejects unanchored/malformed trailing counts, non-canonical tokens, leading-space Error:, and vacuous runs', () => {
     let seenScratch;
     const makeStub = output => (_file, _cfg, scratch) => {
       seenScratch = scratch;

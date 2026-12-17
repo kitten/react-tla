@@ -289,10 +289,10 @@ observes row receipt and reader settlement.
 
 Plan 9 round 3. ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
 CORRESPONDENCE. LLP 0163 supplies the conditional installation-before-
-owner argument. Checked coverage still needs each of the production
-ready prefix, B7 ready prefix, and production ready successor. At
-the header cut, subsequent nonempty input must install the distinct
-value at its own definition ID before its owner reads it, and the
-owner's single ordinal must remain ordered through enqueue and drain.
-[LLP 0263](0263-flight-object-stream-development-bound.explainer.md)
-records the remaining evidence. This obstruction is for end review.
+owner argument. Checked coverage does not include the production ready
+prefix, B7 ready prefix, or production ready successor. At the header
+cut, a correspondence claim requires subsequent nonempty input to install
+the distinct value at its own definition ID before its owner reads it,
+and the owner's single ordinal must remain ordered through enqueue and
+drain. [LLP 0263](0263-flight-object-stream-development-bound.explainer.md)
+records the remaining evidence and this obstruction.

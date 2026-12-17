@@ -384,8 +384,8 @@ On the repository's update-queue fixtures (`tree/l0/update-queue/fixtures.json`)
   class-selection premise discharged by `ConcurrentUpdates` alone rejects
   the `interrupt` tampered frame; in-flight sync preemption stays open here.
 
-Module-set comparison with Q87 (`RootSchedule` composition, not started):
-Item 4.2 spans `UpdateQueueContract`, `UpdateQueueEnvironment`,
+Module-set comparison with Q87:
+The Q76 class-selection composition spans `UpdateQueueContract`, `UpdateQueueEnvironment`,
 `UpdateQueueClassSelection`, `LaneSelection`, `ClassInclusion`, and L1
 `ConcurrentUpdates` (`RenderPhaseContract`, `FiberLanesBoundary`,
 `HookPendingBoundary`, `ConcurrentUpdatesContract`). Q87 connects
@@ -395,7 +395,7 @@ Item 4.2 spans `UpdateQueueContract`, `UpdateQueueEnvironment`,
 `RootWorkBoundary`, `RootTreeBoundary`). They share `LaneSelection` and
 `ConcurrentUpdatesContract`, while host turns, scheduler callbacks, and
 in-flight sync preemption belong to the `RootSchedule` / work-loop boundary
-in Q87 rather than to Item 4.2.
+in Q87 rather than to the Q76 class-selection composition.
 
 Checked profiles:
 

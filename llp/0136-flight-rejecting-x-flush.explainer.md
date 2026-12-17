@@ -396,7 +396,7 @@ claimed concretely reachable.
 Q64 remains one counted FAIL with its
 exact allowance. [Q65](0003-sources-and-rulings.explainer.md#q65) rules only the LLP 0138
 pair a React bug and allows only that case as one counted FAIL. Q62
-remains open with no qualified pass. Q66 is next. B6 records
+remains open with no qualified pass. B6 records
 conditional conclusions and one proof obligation, not a ruling.
 
 ## Verification and completion

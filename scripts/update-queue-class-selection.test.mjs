@@ -127,7 +127,7 @@ function runFixtureCheck(dir, name, steps, frames, opts) {
   return checkModule(tla, cfg, dir, 1, [queueDir, publicContractsDir, publicEnvsDir]);
 }
 
-describe('UpdateQueueClassSelection (Q76 item 4.2)', () => {
+describe('UpdateQueueClassSelection (Q76)', () => {
   it('UpdateQueueClassSelection passes the public-contract boundary check', () => {
     const result = checkPublicBoundary([join(publicEnvsDir, 'UpdateQueueClassSelection.tla')]);
     expect(result).toEqual({

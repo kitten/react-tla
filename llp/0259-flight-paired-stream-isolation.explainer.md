@@ -183,10 +183,9 @@ which records the original fixture, commands and bundle digests.
 Plan 9 round 3. ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
 The conditional isolation bound in
 [LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
-stands. Automatic safety review stopped the delegated runtime check.
-Closure still needs an admitted public delivery path that enforces
-the isolation premise and a completed trace of both actual default
-reader drains under the same designated consumer program. Row 70 is
-open with this obstruction for end review.
+stands. The recorded evidence does not include an admitted public
+delivery path that enforces the isolation premise or a completed trace
+of both actual default reader drains under the same designated consumer
+program. Row 70 therefore earns no positive runtime correspondence credit.
 
 Compare [Plan 12 Row 70](0090-flight.explainer.md#r-104-row-70) and [Plan 14b Row 70](0090-flight.explainer.md#r-104-row-70-plan-14b) with [R-153](0090-flight.explainer.md#r-153).

@@ -370,7 +370,7 @@ puts late and prompt `pipe()` in scope as INV-WIRE schedules and
 rules the B6 disagreement a React bug at the pin. Only this audited
 case is allow-listed, as one counted FAIL. See the
 [local draft](../conformance/react-bug-q65-draft.md). Q62 remains open
-with no qualified pass. Q66 is next.
+with no qualified pass.
 
 ## Verification and completion
 

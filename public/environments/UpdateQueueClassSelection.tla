@@ -1,6 +1,6 @@
 ---- MODULE UpdateQueueClassSelection ----
 \* Consumer class-selection relation over UpdateQueueContract with explicit
-\* attempt reservation and entanglement premises (Q76 item 4.2).
+\* attempt reservation and entanglement premises under Q76.
 \*
 \* A stateless publication-time relation cannot both refine ConcurrentUpdates
 \* and reject deferred-over-sync tampered frames because ConcurrentUpdates

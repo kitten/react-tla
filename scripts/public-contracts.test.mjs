@@ -688,7 +688,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
   });
 });
 
-describe('item 2.1: library-contracts built.sha stamp check', () => {
+describe('library-contracts built.sha stamp check', () => {
   const checkScript = join(library, 'check.mjs');
   const checkScriptHref = pathToFileURL(checkScript).href;
 

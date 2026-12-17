@@ -101,13 +101,10 @@ and any fairness premise:
   batching, yielding, or preemption order.
 
 Agreement at the drained value does not imply frame-by-frame equivalence or
-refinement across intermediate observations. For example, in the 1,330-word
-comparison against React, Preact matched React at the drained value in
-1,330 of 1,330 words, and frame by frame in 667 of 1,330 words (with 663
-words differing in intermediate frames while converging to the same drained
-value). An unqualified claim that a rewrite matches React is incomplete
-unless it states whether the evidence covers every frame or only the drained
-value, and limits credit to the tested words and configurations.
+refinement across intermediate observations. An unqualified claim that a
+rewrite matches React is incomplete unless it states whether the evidence
+covers every frame or only the drained value, and limits credit to the
+tested words and configurations.
 
 ## Sources
 

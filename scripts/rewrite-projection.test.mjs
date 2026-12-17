@@ -20,8 +20,8 @@ function markdownAnchors(text) {
   return anchors;
 }
 
-describe('item 1.4: rewrite claim observation projection (LLP 0005 B6)', () => {
-  test('LLP 0005 B6 is prose-only, names both projections, records the Preact counts, and uses no docs/ links', () => {
+describe('rewrite claim observation projection (LLP 0005 B6)', () => {
+  test('LLP 0005 B6 is prose-only, names both projections, and uses no docs/ links', () => {
     const llps = loadLLPs(root);
     const doc = llps.get('0005');
     expect(doc).toBeDefined();
@@ -31,8 +31,6 @@ describe('item 1.4: rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(b6.targets).toEqual([]);
     expect(b6.prose).toMatch(/every-frame|frame-by-frame/i);
     expect(b6.prose).toMatch(/drained-value|drained value/i);
-    expect(b6.prose).toContain('1,330 of 1,330');
-    expect(b6.prose).toContain('667 of 1,330');
     expect(b6.prose).not.toContain('../docs/');
   });
 

@@ -14,7 +14,7 @@ const cliPath = fileURLToPath(new URL('./cli.mjs', import.meta.url));
 const binPath = fileURLToPath(new URL('../../bin/react-tla.mjs', import.meta.url));
 const checkPath = fileURLToPath(new URL('../../scripts/check.mjs', import.meta.url));
 
-describe('item 1.2: exported result summaries and model-check markers', () => {
+describe('exported result summaries and model-check markers', () => {
   test('summarizeReport and formatReportSummary report allowed FAIL counts, ruling IDs, and checked at bounds', async () => {
     const pin = readFileSync(join(root, 'react.sha'), 'utf8').trim();
     const files = [

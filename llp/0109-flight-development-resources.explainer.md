@@ -159,14 +159,15 @@ next occurrence. Consecutive empty frames can discharge each other's
 predecessor via the next header, but the final empty in such a run
 still needs a later nonempty input slice. Endpoint close supplies none.
 
-### Concrete coverage still missing
+### Concrete coverage limits
 
 For the main-only development profile with profiling and ledgers off,
 LLP 0113 inventories the ordinary warning seeds, transitive diagnostic
 reservations and text bounds, and proves value isolation with default
 client console replay off. The source explanation uses a fixed host stack capture
 bound and excludes externally initiated diagnostic work. With console
-replay on, separate client noninterference and service are still needed.
+replay on, separate client noninterference and service are outside this
+coverage.
 [LLP 0114](0114-flight-ordinary-profiling.explainer.md) adds inline
 task timing with an independent host cut for async forwarding. General
 async profiling, ledger counts and split outlines (including invisible

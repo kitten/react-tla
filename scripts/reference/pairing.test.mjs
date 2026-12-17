@@ -438,7 +438,7 @@ test('explain rejects a key that matches more than one kind (checked property an
   expect(lookup('useState')).toBeDefined();
 });
 
-test('explain shows profile bounds, safety or progress, checked at bounds, source tag or untagged, and catalogue premises (item 3.4)', async () => {
+test('explain shows profile bounds, safety or progress, checked at bounds, source tag or untagged, and catalogue premises', async () => {
   const lookup = await proofLookup();
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
 

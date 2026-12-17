@@ -284,7 +284,7 @@ TLA tree/l0/root-schedule/RootScheduleContract.tla#RequeuedOrdinaryWorkKeepsTask
 `RootScheduleWorkLoopComposition.tla` composes `RootScheduleContract` upward
 with `LaneSelection`, `SchedulerContract`, `ConcurrentUpdatesContract`,
 `StarvationContract`, and `ReconcilerContract` on one root without modifying
-`LaneSelection.tla`, `ConcurrentUpdates.tla`, or the Item 4.2 class-selection
+`LaneSelection.tla`, `ConcurrentUpdates.tla`, or the Q76 class-selection
 modules ([LLP 0010 B9](0010-update-queue.explainer.md#b9)). Updates enter
 `RootScheduleContract`, `LaneSelection`, `ConcurrentUpdatesContract`,
 `StarvationContract`, and `ReconcilerContract` together; a pending microtask

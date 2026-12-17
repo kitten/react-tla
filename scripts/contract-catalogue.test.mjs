@@ -407,7 +407,7 @@ function validateContractCatalogue({
   return errors;
 }
 
-describe('item 3.1 contract catalogue and LLP 0331 prose guide', () => {
+describe('contract catalogue and LLP 0331 prose guide', () => {
   const llpDocs = loadLLPs(repoRoot);
   const catalogue = JSON.parse(read(cataloguePath));
   const proseMarkdown = read(guidePath);

@@ -222,6 +222,7 @@ multiple blocked model successors, cyclic/lazy debt, failures and
 cancellation, BYOB with a pending read at close, and separate module,
 argument, ledger and debug-channel service and identity. An independently
 served endpoint needs its own close and dependency argument. A
-round-wide result still needs to cover every allowed completed pair or
-justify a violation-preserving bound, and a rendered result still needs
-the separate Q61 boundary and renderer correspondence.
+round-wide result is outside this family unless it covers every allowed
+completed pair or a violation-preserving bound is justified. A rendered
+result likewise requires the separate Q61 boundary and renderer
+correspondence.
