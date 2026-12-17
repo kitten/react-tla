@@ -1461,3 +1461,15 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react/index.experimental.js:70@bd1b10d8245d` — [index.experimental.js, line 70](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/index.experimental.js#L70)
 - `Source packages/react/src/ReactLazy.js:68@bd1b10d8245d` — [ReactLazy.js, line 68](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLazy.js#L68)
 - `Source packages/react/src/ReactLazy.js:224@bd1b10d8245d` — [ReactLazy.js, line 224](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLazy.js#L224)
+
+## Ledger aggregation across Flight tasks
+
+- `Source packages/react/src/ReactLedgers.js:64@bd1b10d8245d` — [ReactLedgers.js, line 64](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLedgers.js#L64)
+- `Source packages/react-server/src/ReactFlightServer.js:1207@bd1b10d8245d` — [ReactFlightServer.js, line 1207](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightServer.js#L1207)
+- `Source packages/react/src/ReactLedgers.js:121@bd1b10d8245d` — [ReactLedgers.js, line 121](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLedgers.js#L121)
+- `Source packages/react-server/src/ReactFlightServer.js:1361@bd1b10d8245d` — [ReactFlightServer.js, line 1361](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightServer.js#L1361)
+- `Source packages/react-server/src/ReactFlightLedgers.js:271@bd1b10d8245d` — [ReactFlightLedgers.js, line 271](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightLedgers.js#L271)
+- `Source packages/react/src/ReactLedgers.js:31@bd1b10d8245d` — [ReactLedgers.js, line 31](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactLedgers.js#L31)
+- `Source packages/react-server/src/ReactFlightLedgers.js:228@bd1b10d8245d` — [ReactFlightLedgers.js, line 228](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightLedgers.js#L228)
+- `Source packages/react/src/ReactServer.experimental.js:85@bd1b10d8245d` — [ReactServer.experimental.js, line 85](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactServer.experimental.js#L85)
+- `Source packages/shared/ReactFeatureFlags.js:99@bd1b10d8245d` — [ReactFeatureFlags.js, line 99](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/shared/ReactFeatureFlags.js#L99)

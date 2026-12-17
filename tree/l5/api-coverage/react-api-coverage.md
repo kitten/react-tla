@@ -33,22 +33,22 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `__COMPILER_RUNTIME` | I, C, F, D, P, TD, TP, FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](../../../llp/0322-compiler-cache.explainer.md#r-143) |
 | `__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` | SD, SP, S, FS | — | Build metadata or private implementation seam. No application contract for internals. | [R-124](../../../llp/0000-boundaries.explainer.md#r-124) |
 | `act` | C, F, D, TD, FB | 0320#b1 0320#b2 | Nested, properly awaited queue draining in the checked dev fixture. | [R-141](../../../llp/0320-act-queue.explainer.md#r-141) |
-| `addToLedger` | SD, SP | 0112#b11 0112#b15 | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `addToLedger` | SD, SP | 0112#b11 0112#b15 0403#b1 | Task-local writes, invalid entries and outside-request behavior. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `addTransitionType` | I, C, F, D, P, TD, TP, FB | 0323#b1 | Duplicate type suppression in a checked transition with DOM publication. | [R-144](../../../llp/0323-view-transition-commit.explainer.md#r-144) |
 | `c` | FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](../../../llp/0322-compiler-cache.explainer.md#r-143) |
 | `cache` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Function result and error caching by argument identity in the request remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `cacheSignal` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | — | Cache lifetime and cancellation signal behavior remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 | Modeled Promise captures declare the owner edge and deliver the captured total. Other ledger kinds and inputs remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `captureLedgers` | SD, SP | 0112#b11 0112#b13 0112#b15 0403#b2 | Overlapping pair and singleton captures share a Promise. Totals resolve at client close. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `captureOwnerStack` | C, F, D, SD, TD, S, FB, FS | 0404#b5 | Development owner capture during forwarded render and outside render. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `cloneElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b2 | Ordinary prop, key, children and ref overrides on a single element. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
-| `createBitLedger` | SD, SP | 0112#b15 | One-bit-ledger capture across the modeled task reuse. General construction and aggregation remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `createBitLedger` | SD, SP | 0112#b15 0403#b3 | Fresh bit ledgers and accumulation across repeated and shared writes. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `createContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 0404#b1 | Provider identity and Consumer brand, default and three provider values. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `createElement` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0326#b1 | Key and child precedence in ordinary element records. Default props and other input shapes remain open. | [R-147](../../../llp/0326-element-record.explainer.md#r-147) |
-| `createMaskLedger` | SD, SP | — | Mask aggregation remains open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `createMaxLedger` | SD, SP | — | Maximum aggregation remains open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `createMinLedger` | SD, SP | — | Minimum aggregation remains open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `createMaskLedger` | SD, SP | 0403#b4 | Unsigned mask union including wraparound and the high bit. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
+| `createMaxLedger` | SD, SP | 0403#b5 | Maximum across repeated, negative, positive and empty batches. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
+| `createMinLedger` | SD, SP | 0403#b6 | Minimum across repeated, negative, positive and empty batches. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `createRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0017#b3 0404#b2 | Fresh object allocation, null initialization and development sealing. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
-| `createSetLedger` | SD, SP | — | Set aggregation remains open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `createSetLedger` | SD, SP | 0403#b7 | Primitive set membership, deduplication and cardinality across tasks. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `experimental_taintObjectReference` | SD, SP | — | Object-identity taint lifetime and serialization rejection remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `experimental_taintUniqueValue` | SD, SP | — | Value taint lifetime and serialization rejection remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
 | `experimental_useEffectEvent` | FB | 0318#b1 0318#b2 0318#b3 | FB alias of the checked client Effect Event entry. Runtime evidence is from the OSS build. | [R-137](../../../llp/0318-effect-event-publication.explainer.md#r-137) |
