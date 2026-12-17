@@ -1270,6 +1270,8 @@ Sources read on 2026-12-01, with paths relative to each repository.
 
 ## Debug values and hook inspection
 
+- `Source packages/react-reconciler/src/ReactFiberFlags.js:18@bd1b10d8245d` — [DidCapture mask](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberFlags.js#L18)
+- `Source packages/react-reconciler/src/ReactFiberDevToolsHook.js:111@bd1b10d8245d` — [Commit priority and error flag](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberDevToolsHook.js#L111)
 - `Source packages/react/src/ReactHooks.js:160@bd1b10d8245d` — [Development dispatch of debug values](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactHooks.js#L160)
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:2976@bd1b10d8245d` — [Ordinary debug value dispatchers](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L2976)
 - `Source packages/react-debug-tools/src/ReactDebugHooks.js:434@bd1b10d8245d` — [Inspection formatter](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L434)

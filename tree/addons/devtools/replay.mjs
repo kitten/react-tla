@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeHost } from '../../../harness/adapter/host.mjs';
 
+const priorityProfile = process.argv[4] === 'priorities';
 const mode = process.argv[2];
 const hostMode = process.argv[3];
 assert.ok(['development', 'production'].includes(mode));
@@ -48,7 +49,10 @@ function members(id) {
 
 function forward(kind, id, payload, priority) {
   assert.equal(payload, active.payload);
-  if (kind === 'commit') assert.equal(priority, active.priority);
+  if (kind === 'commit') {
+    assert.equal(priority, active.priority);
+    active.forwarded = priority ?? 0;
+  }
   forwarded.push({ kind, id, item: active.item, members: members(id) });
 }
 
@@ -57,7 +61,10 @@ function attach(_hook, id, renderer) {
   // Exercise the unsupported route as a backend result at this boundary.
   if (renderer.rendererPackageName === 'devtools-unsupported') return undefined;
   return {
-    handleCommitFiberRoot: (root, priority) => forward('commit', id, root, priority),
+    handleCommitFiberRoot(root, priority) {
+      assert.equal(arguments.length, 2);
+      forward('commit', id, root, priority);
+    },
     handleCommitFiberUnmount: fiber => forward('unmount', id, fiber),
     handlePostCommitFiberRoot: root => forward('post', id, root),
   };
@@ -110,12 +117,13 @@ hook.on('unsupported-renderer-version', () => {
   rendererEvents.push(['unsupported']);
 });
 
-function record(input) {
+function record(input, metadata = null) {
   assert.ok(forwarded.length <= 1, 'duplicate backend dispatch');
   const registered = Array.from(hook.renderers.keys());
   assert.deepEqual(registered, registered.map((_, index) => index + 1));
   rows.push({
     input,
+    metadata,
     state: {
       count: registered.length,
       attached: Array.from(hook.rendererInterfaces.keys()),
@@ -149,12 +157,20 @@ for (const [callback, kind] of Object.entries(names)) {
     assert.ok(item, `unrecognized ${kind} payload`);
     const flag = kind === 'commit' && payload.current.memoizedState?.element != null;
     if (kind === 'commit') {
-      assert.equal(didError, false);
-      assert.ok(priority === undefined || Number.isInteger(priority));
+      if (!priorityProfile) assert.equal(didError, false);
+      assert.equal(typeof didError, 'boolean');
+      assert.ok(priority === undefined || [1, 2, 3, 5].includes(priority));
     }
-    active = { payload, item, priority };
+    const captured = kind === 'commit' && (payload.current.flags & 128) !== 0;
+    active = { payload, item, priority, forwarded: 0 };
     original.apply(this, arguments);
-    record({ kind, id, item, flag });
+    // DidCapture in ReactFiberFlags.js is 128. The hook accepts the
+    // fourth argument but its backend callback gets only root and priority.
+    const metadata = kind === 'commit' ? {
+      priority: priority ?? 0, forwarded: active.forwarded,
+      didError, captured,
+    } : null;
+    record({ kind, id, item, flag }, metadata);
   };
 }
 
@@ -175,11 +191,13 @@ function renderer(name) {
   return { ...runtime, host };
 }
 
+const failure = new Error('expected render failure');
+const uncaught = [];
 function rootFor(runtime, name) {
   const raise = error => { throw error; };
   const root = runtime.reconciler.createContainer(
     { children: [] }, runtime.constants.ConcurrentRoot, null, name === 'b', null,
-    '', raise, raise, raise, () => {}, null,
+    '', name === 'd' ? e => uncaught.push(e) : raise, raise, raise, () => {}, null,
   );
   ids.set(root, name);
   return root;
@@ -199,25 +217,73 @@ function render(runtime, root, children, expected) {
 
 const unsupported = renderer('devtools-unsupported');
 const supported = renderer('devtools-supported');
-const a = rootFor(unsupported, 'a');
-const b = rootFor(supported, 'b');
-const c = rootFor(supported, 'c');
-function WithPassiveEffect() {
-  supported.react.useEffect(() => () => {}, []);
-  return supported.react.createElement('child');
-}
-
-render(unsupported, a, unsupported.react.createElement('first'), ['commit']);
-render(supported, b, supported.react.createElement(WithPassiveEffect), ['commit', 'post']);
-render(supported, c, supported.react.createElement('second'), ['commit']);
-render(supported, b, null, ['unmount', 'unmount', 'commit', 'post']);
-render(unsupported, a, null, ['unmount', 'commit', 'post']);
-render(supported, c, null, ['unmount', 'commit', 'post']);
-if (mode === 'development') {
-  assert.ok(strict.length > 0 && strict.length % 2 === 0);
-  assert.deepEqual(strict, Array.from({ length: strict.length }, (_, index) => [2, index % 2 === 0]));
+if (priorityProfile) {
+  prioritySchedule(supported);
 } else {
-  assert.deepEqual(strict, []);
+  originalSchedule(unsupported, supported);
+}
+console.log(JSON.stringify(rows));
+
+function originalSchedule(unsupported, supported) {
+  const a = rootFor(unsupported, 'a');
+  const b = rootFor(supported, 'b');
+  const c = rootFor(supported, 'c');
+  function WithPassiveEffect() {
+    supported.react.useEffect(() => () => {}, []);
+    return supported.react.createElement('child');
+  }
+
+  render(unsupported, a, unsupported.react.createElement('first'), ['commit']);
+  render(supported, b, supported.react.createElement(WithPassiveEffect), ['commit', 'post']);
+  render(supported, c, supported.react.createElement('second'), ['commit']);
+  render(supported, b, null, ['unmount', 'unmount', 'commit', 'post']);
+  render(unsupported, a, null, ['unmount', 'commit', 'post']);
+  render(supported, c, null, ['unmount', 'commit', 'post']);
+  if (mode === 'development') {
+    assert.ok(strict.length > 0 && strict.length % 2 === 0);
+    assert.deepEqual(strict, Array.from({ length: strict.length }, (_, index) => [2, index % 2 === 0]));
+  } else {
+    assert.deepEqual(strict, []);
+  }
 }
 
-console.log(JSON.stringify(rows));
+function prioritySchedule(runtime) {
+  const { react, reconciler, constants, host, scheduler } = runtime;
+  const c = rootFor(runtime, 'c');
+  const d = rootFor(runtime, 'd');
+  function Fail() { throw failure; }
+  function schedule(root, children, priority) {
+    host.config.setCurrentUpdatePriority(priority);
+    try {
+      reconciler.updateContainer(children, root, null, null);
+    } finally {
+      host.config.setCurrentUpdatePriority(constants.NoEventPriority);
+    }
+  }
+  function drain(expected) {
+    const start = rows.length;
+    host.drainMicrotasks();
+    reconciler.flushSyncWork();
+    scheduler.unstable_flushAllWithoutAsserting();
+    host.drainMicrotasks();
+    assert.deepEqual(rows.slice(start).map(({ input }) => [input.kind, input.item]), expected);
+  }
+  // Queue default work first. The discrete update on the other root wins.
+  schedule(d, react.createElement('two'), constants.DefaultEventPriority);
+  schedule(c, react.createElement('one'), constants.DiscreteEventPriority);
+  drain([['commit', 'c'], ['commit', 'd']]);
+  schedule(c, react.createElement('one'), constants.ContinuousEventPriority);
+  drain([['commit', 'c']]);
+  schedule(d, react.createElement(Fail), constants.DefaultEventPriority);
+  drain([['unmount', 'fiber1'], ['commit', 'd'], ['post', 'd']]);
+  assert.equal(uncaught.length, 1);
+  assert.equal(uncaught[0], failure);
+  schedule(d, react.createElement('ok'), constants.DiscreteEventPriority);
+  drain([['commit', 'd']]);
+  for (const [root, name, fiber] of [[d, 'd', 'fiber2'], [c, 'c', 'fiber3']]) {
+    schedule(root, null, constants.DefaultEventPriority);
+    drain([['unmount', fiber], ['commit', name], ['post', name]]);
+  }
+  assert.equal(uncaught.length, 1);
+  assert.equal(uncaught[0], failure);
+}

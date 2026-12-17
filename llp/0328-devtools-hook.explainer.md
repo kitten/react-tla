@@ -63,6 +63,28 @@ the row's observations. The final row still checks state and dispatch.
 
 TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
 
+<a id="b6"></a>
+### B6: Relate priority and error capture to the scheduled updates
+
+TLA tree/addons/devtools/DevToolsHookTrace.tla#CommitMetadata
+
+Queue a default update on root d before a discrete update on c.
+The discrete commit comes first. Next update c at continuous priority,
+fail d at default priority, recover it with a discrete update and remove
+both roots. Each deletion, including the failed replacement on d, must
+produce the expected unmount, commit and post-commit. Compare this
+15-notification plan to the actual hook inputs, including renderer IDs
+and root membership, independently of the captured callback list.
+
+In development the scheduler priorities are 1 for discrete, 2 for
+continuous and 3 for default. In production this build passes undefined,
+represented by zero after the fixture checks the raw argument. Check
+both the received error bit and the root's DidCapture flag against the
+one failed update. The backend receives only the root and priority.
+It must receive the same priority the hook got. The four original
+16-notification runs retain their independent callback checks. All
+their commits are default priority without error capture.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -76,7 +98,8 @@ TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
   the received root and priority. The unmount handler receives the fiber
   and the post-commit handler receives the root. The JavaScript fixture
   checks reference identity and forwarding of the received priority.
-  The model keeps payload tokens and omits priority and the capture bit.
+  The standalone membership model keeps payload tokens. B6 checks
+  priority and capture separately in the trace template.
 - DERIVED B4 from the reusable receive action.
 - OBSERVED B5 from the [pinned replay projection](0328-devtools-hook.explainer.md#hook-projection).
   The runner reads the hook with `git show` at the revision in
@@ -85,6 +108,9 @@ TLA tree/addons/devtools/DevToolsHookTrace.tla#Replay
   for `hook.js`, `attachRenderer.js` and `ReactFiberDevToolsHook.js`.
   This comparison concerns those files at the two endpoints. Replay
   evidence below concerns the current pin.
+
+- OBSERVED B6, `Source packages/react-reconciler/src/ReactFiberDevToolsHook.js:111@bd1b10d8245d`
+  and `Source packages/react-reconciler/src/ReactFiberFlags.js:18@bd1b10d8245d`.
 
 ## Invariants
 
@@ -150,7 +176,7 @@ post-commit callback (`ReactFiberWorkLoop.js:4874`). The attached root
 
 After the [workspace setup and pinned React build](0001-project-setup.guide.md),
 run `pnpm check devtools`, `pnpm check pairing` and `pnpm check llp-refs`.
-The add-on suite runs the three model profiles and four model controls
+For this hook the suite runs three model profiles and four model controls
 before replay. The [DevTools evidence archive](../conformance/devtools-bound-evidence.ndjson)
 records the three model passes with Everystate 0.4.7.
 
@@ -159,7 +185,7 @@ records the three model passes with Everystate 0.4.7.
 | `DevToolsHook.cfg` | Four receives, two renderer IDs, tokens `a` and `b`, 547 states | A failed injection followed by a successful injection tests stickiness. Two successful injections followed by a mount under each ID exercise recipient selection and independent indices. |
 | `DevToolsHook.alt.cfg` | Three receives, one renderer ID, tokens `a`, `b`, `c`, 123 states | Inject an attached ID, then mount and delete the same token to exercise addition, removal and both resulting dispatch snapshots. Replace the deletion with unmount or post-commit to exercise membership preservation. Both profiles also allow an unattached injection followed by any notification and a deletion of an absent token. |
 | `DevToolsHookCaller.cfg` | Zero exploration budget, one renderer ID, token `a`, three states | Initial, registered and mounted states witness both enabled checks and the final dispatch membership test. |
-| `DevToolsHookTrace.trace.cfg` | Zero exploration budget, two renderer IDs, one word per build/host pair | The runner supplies all 16 rows and seven distinct payload tokens in each word. The trace reaches both attached and unattached notification paths, including a post-commit after removal. |
+| `DevToolsHookTrace.trace.cfg` | Zero exploration budget, two renderer IDs, two words per build/host pair | The original word has 16 rows and seven distinct payload tokens. The priority word has 15 rows and five distinct payload tokens. The trace reaches both attached and unattached notification paths, including a post-commit after removal. |
 
 The expected model counterexamples are clearing the unsupported flag
 on successful attachment (primary, B1), retaining a removed root
@@ -176,13 +202,21 @@ Use `development` or `production` as the first argument and
 `pnpm exec node tree/addons/devtools/check-traces.mjs`, runs each pair
 in a fresh process and fills the template's `Word` and `Roots`
 from the capture. Each process installs the pinned hook with settings
-pending and a recording attachment function. Renderer 1 declines
+pending and a recording attachment function. In the original profile renderer 1 declines
 attachment and owns root `a`. Renderer 2 attaches and owns roots
 `b` and `c`. Root `b` uses Strict Mode and a passive effect.
 The fixture asserts the callback sequence per render, observes the
 commit bit and checks install-once, descriptor, advertised capabilities,
 registration events and mode-specific Strict Mode calls separately
 from the projected word.
+
+Append `priorities` to the raw observation command for the second
+profile. Each of the four mode and host pairs runs both profiles in
+fresh processes. The additional controls change priority at both ends,
+change forwarding only, remove the capture bit, retain a stale flag,
+skip a post-commit, change the renderer or add a stale root. The first
+five fail CommitMetadata. The last two fail Replay. R-129 covers these
+eight concrete words only.
 
 ## Open proof obligations
 
@@ -198,13 +232,11 @@ from the projected word.
   forwarding for a delivered callback. An unexpected result needs
   localization to the capture, hook, model or reconciler before a
   React bug claim. The profile supplies no general oracle for React's
-  callback schedule or priority computation. Interleaved root work,
-  non-default priorities, capture errors, late backend connection and
-  real Fiber, Flight and legacy attachment remain open.
+  callback schedule or priority computation. Other root schedules and errors, late backend connection and real Fiber, Flight and legacy attachment remain open.
 - A hook rewrite needs a refinement argument with an identity mapping
   and a matching observation at each externally visible point,
   including registration events and the root index during dispatch.
-  Equal final sets or acceptance of the four words alone would leave
+  Equal final sets or acceptance of the eight words alone would leave
   those observations and other reachable inputs open.
 - A formal verification of a consuming library needs its own
   specification, proof that all its calls meet these premises and

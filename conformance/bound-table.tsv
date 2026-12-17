@@ -6,6 +6,7 @@ tree/addons/devtools/DevToolsHook.tla#Membership	0328#b2	tree/addons/devtools/De
 tree/addons/devtools/DevToolsHook.tla#Routing	0328#b3	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
 tree/addons/devtools/DevToolsHookCaller.tla#CallerAvailability	0328#b4	tree/addons/devtools/DevToolsHookCaller.cfg	tree/addons/devtools/DevToolsHookCaller.cfg		R-159
 tree/addons/devtools/DevToolsHookTrace.tla#Replay	0328#b5	tree/addons/devtools/DevToolsHookTrace.trace.cfg	tree/addons/devtools/DevToolsHookTrace.trace.cfg		R-129
+tree/addons/devtools/DevToolsHookTrace.tla#CommitMetadata	0328#b6	tree/addons/devtools/DevToolsHookTrace.trace.cfg	tree/addons/devtools/DevToolsHookTrace.trace.cfg		R-129
 tree/l0/activity/Activity.tla#HiddenDeferral	0022#b5	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
 tree/l0/activity/Activity.tla#BackgroundResumes	0022#b5	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
 tree/l0/activity/Activity.tla#RootAdmission	0022#b6	tree/l0/activity/Activity.cfg	tree/l0/activity/Activity.cfg		R-127
