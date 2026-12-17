@@ -170,7 +170,7 @@ INV-ATOMIC.
 Strict double-invoking is the strict-mode leaf, not this one. The trace
 alphabet is arrange, mount, update, unmount, and passive. Fixtures:
 `happy-path`, `same-deps`, `changed-deps`, `unmount-cleanup`,
-`passive-not-in-layout`, and `layout-order`.
+`passive-not-in-layout`, `layout-order`, and `present-zero-dependency`.
 
 ## Rulings
 

@@ -65,7 +65,7 @@ export function selectLeaves(paths) {
     }
     if (Object.hasOwn(publicLeaves, path)) found.add(publicLeaves[path]);
     if (coreApiDirectories.some(prefix => path.startsWith(prefix)) ||
-        /^llp\/(?:031[5-9]|032[0-6]|0332)-/.test(path) || path === 'kit/replay/core-api.mjs') found.add('core-api');
+        /^llp\/(?:031[5-9]|032[0-6]|033[2-6])-/.test(path) || path === 'kit/replay/core-api.mjs') found.add('core-api');
     if (/^tree\/(?:l0\/class-queue|l1\/class-lifecycle|l2\/class-reconciler)\//.test(path) ||
         /^llp\/031[1-4]-/.test(path)) found.add('class-components');
     if (path.startsWith('tree/l3/dom/') || sharedBuild || path === 'scripts/build/dom.sh') {

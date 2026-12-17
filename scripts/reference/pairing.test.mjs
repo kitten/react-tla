@@ -324,10 +324,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   const reducerLines = lookup('useReducer');
   expect(reducerLines.slice(0, 7)).toEqual([
     'Summary  useReducer',
-    '  Scope  Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open.',
+    '  Scope  Ordered client update replay and rebase. Object.is dispatch without an eager return, including NaN and signed zero, render-phase restart, initializer and dispatcher edges.',
     '  Public contract  UpdateQueueContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
-    '  Evidence  7 rules · 7 rulings · 17 profiles checked at bounds',
+    '  Evidence  11 rules · 8 rulings · 19 profiles checked at bounds',
     '  Run  pnpm exec react-tla check --only l0/update-queue/UpdateQueue.cfg',
     '',
   ]);
@@ -342,9 +342,15 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(useReducer).toContain('Class-selection relation  UpdateQueueClassSelection  public/environments/UpdateQueueClassSelection.tla  (export: react-tla/environments/update-queue-class-selection.tla)');
   expect(useReducer).toContain('Entries legend  tree/l5/api-coverage/react-api-coverage.md:10-19');
   expect(useReducer).toContain('Non-DOCUMENTED provenance');
-  expect(useReducer.indexOf('Public contract')).toBeGreaterThan(useReducer.indexOf('Ruling  R-154'));
+  expect(useReducer).toContain('Ruling  R-177');
+  expect(useReducer.indexOf('Public contract')).toBeGreaterThan(useReducer.indexOf('Ruling  R-177'));
   expect(useReducer.indexOf('Public contract')).toBeLessThan(useReducer.indexOf('LLP 0010#b1'));
-  expect(useReducer).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9');
+  expect(useReducer).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9, 0333#b1, 0333#b2, 0333#b3, 0333#b4');
+
+  const optimistic = lookup('useOptimistic').join('\n');
+  expect(optimistic).toContain('Rules  0021#b3, 0335#b1, 0335#b2, 0335#b3, 0335#b4');
+  expect(optimistic).toContain('OptimisticPassthrough.tla#StableBaseFold');
+  expect(optimistic).toContain('Ruling  R-178');
 
   // C-2: Audited rules 0020#b6, 0044#b7, and 0024#b4 are linked on their owning APIs.
   const suspense = lookup('Suspense').join('\n');

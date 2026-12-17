@@ -463,6 +463,10 @@ for the caller assumptions and library examples.
 - [0330 · Client routing through a Suspense cache](llp/0330-library-cache-router.explainer.md)
 - [0331 · Contract catalogue](llp/0331-contract-catalogue.guide.md)
 - [0332 · useState Object.is bailout](llp/0332-usestate-bailout.explainer.md)
+- [0333 · useReducer Object.is dispatch](llp/0333-usereducer-bailout.explainer.md)
+- [0334 · useDeferredValue Object.is publication](llp/0334-usedeferredvalue-objectis.explainer.md)
+- [0335 · useOptimistic Object.is passthrough](llp/0335-useoptimistic-passthrough.explainer.md)
+- [0336 · Context Object.is value](llp/0336-context-objectis.explainer.md)
 
 ## Proof evidence
 

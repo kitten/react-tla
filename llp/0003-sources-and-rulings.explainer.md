@@ -391,6 +391,16 @@ the 125 baseline rulings. R-156 records their refresh evidence.
 The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-167](0044-suspense-transitions.explainer.md#r-167),
 [R-168](0332-usestate-bailout.explainer.md#r-168),
+[R-169](0333-usereducer-bailout.explainer.md#r-169),
+[R-170](0334-usedeferredvalue-objectis.explainer.md#r-170),
+[R-171](0335-useoptimistic-passthrough.explainer.md#r-171),
+[R-172](0336-context-objectis.explainer.md#r-172),
+[R-173](0333-usereducer-bailout.explainer.md#r-173),
+[R-174](0334-usedeferredvalue-objectis.explainer.md#r-174),
+[R-175](0335-useoptimistic-passthrough.explainer.md#r-175),
+[R-176](0336-context-objectis.explainer.md#r-176),
+[R-177](0333-usereducer-bailout.explainer.md#r-177),
+[R-178](0335-useoptimistic-passthrough.explainer.md#r-178),
 [R-181](0262-flight-transport-envelope.explainer.md#r-181),
 [R-182](0245-flight-native-constructor-row.explainer.md#r-182),
 [R-183](0133-flight-date-symbol.explainer.md#r-183),
@@ -480,15 +490,15 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 6 |
 | UNDOCUMENTED | 6 |
 | INTENDED | 15 |
-| Q69 checked bound | 45 |
-| MODEL-ERROR | 34 |
+| Q69 checked bound | 49 |
+| MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
 | Observation boundary | 3 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **133** |
+| **Total** | **143** |
 
 ### REACT-BUG
 
@@ -578,6 +588,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-159](0328-devtools-hook.explainer.md#r-159) | DevTools renderer registration and notifications check separate finite profiles. | Primary, alternate, caller and replay evidence are distinct. |
 | [R-163](0329-library-selector-store.explainer.md#r-163) | Selector store and router clients pass bounded public-contract checks and replays. | Exact primary, alternate and zero-budget caller evidence only. |
 | [R-168](0332-usestate-bailout.explainer.md#r-168) | useState Object.is bailout, pending lanes, render-phase restart, and the mount initializer. | Primary 119 distinct states and alternate 9. Pin and React 19.3.1 agree in both modes. |
+| [R-169](0333-usereducer-bailout.explainer.md#r-169) | useReducer Object.is dispatch, pending lanes, render-phase restart, and the mount initializer. | Original primary 119 distinct states and alternate 9. Corrected by R-173. |
+| [R-170](0334-usedeferredvalue-objectis.explainer.md#r-170) | useDeferredValue Object.is on urgent and background publications. | Original primary 17 distinct states and alternate 5. Corrected by R-174. |
+| [R-171](0335-useoptimistic-passthrough.explainer.md#r-171) | useOptimistic Object.is passthrough for no action, an identity action, and a replacement. | Original primary 25 distinct states and alternate 7. Corrected by R-175. |
+| [R-172](0336-context-objectis.explainer.md#r-172) | Context Object.is for NaN and signed zero on one provider and one consumer. | Original primary 9 distinct states and alternate 5. Corrected by R-176. |
 | [R-181](0262-flight-transport-envelope.explainer.md#r-181) | Same-word Flight comparisons for three delivery schedules and four read programs. | Primary 2,160 distinct states and alternate 228. Pin and React 19.3.1 agree in both modes. |
 | [R-182](0245-flight-native-constructor-row.explainer.md#r-182) | Full authored and received File fields in two fresh roots at both demand timings. | Primary 4 distinct states and alternate 2. Pin and React 19.3.1 agree in both modes. |
 | [R-184](0024-strict-mode.explainer.md#r-184) | Strict Mode layout, update re-subscription, replay writes with zero or one listener and render-phase update. | Primary 11 distinct states and alternate 6. Pin and React 19.3.1 agree in both modes. |
@@ -620,6 +634,12 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-164](0330-library-cache-router.explainer.md#r-164) | The initial router model admitted navigation before mount. | The guarded model rejects a premature reveal that its scratch mutant accepts. |
 | [R-165](0329-library-selector-store.explainer.md#r-165) | A stale repeated selector frame could stutter past the initial checker. | Each observed frame now checks the publication rule. |
 | [R-167](0044-suspense-transitions.explainer.md#r-167) | A fallback preserves the committed primary fields or the empty fields before first reveal. | Corrected `SuspenseTransitionsEnvironment!PublishFallback` to change only the view. The contract already admitted React's frame. |
+| [R-173](0333-usereducer-bailout.explainer.md#r-173) | The reducer trace lost initializer inputs and Strict Mode order. | Check the argument, stored result and interleaved calls. Primary 121 distinct states and alternate 9. |
+| [R-174](0334-usedeferredvalue-objectis.explainer.md#r-174) | A deferred render could be counted without its host publication. | Compare complete committed sequences and reject the dropped background frame. |
+| [R-175](0335-useoptimistic-passthrough.explainer.md#r-175) | A parent bailout hid equal passthroughs and draining could retire the identity action. | Offer props directly, check both reducer inputs and observe completion. |
+| [R-176](0336-context-objectis.explainer.md#r-176) | Parent and child renders masked the context comparison. | Update the provider around a stable child and check the committed reading under Q35. |
+| [R-177](0333-usereducer-bailout.explainer.md#r-177) | Boolean observations admitted a skipped restart or extra frame. Callback calls and warnings were unobserved. | Count body entries, frames, calls and warnings by mode. |
+| [R-178](0335-useoptimistic-passthrough.explainer.md#r-178) | Prop updates masked a faulty optimistic fold comparison. | Hold props fixed and check the action and completion frames independently. |
 
 ### CONTRACT-VIOLATION
 

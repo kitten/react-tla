@@ -1,10 +1,10 @@
 # Coverage gap inventory
 
-This inventory began at `314c450eb92f2d9e36a3ac3e8e284759786b553c` on main. It tracks marked residuals and unmarked value-class gaps of the same shape as the useState `Object.is` bailout. Rows marked `closed` cite the evidence for their checked scope. The `close` disposition on G1–G4 identifies modeling work that remains open.
+This inventory began at `314c450eb92f2d9e36a3ac3e8e284759786b553c` on main. It tracks marked residuals and unmarked value-class gaps of the same shape as the useState `Object.is` bailout. Rows marked `closed` cite the evidence for their checked scope.
 
 ## Cross-reference
 
-The `useState` row in `tree/l5/api-coverage/react-api-coverage.md` is closed by LLP 0332 B1–B4 and R-168. That covers `setState` with an `Object.is`-equal value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the row's initializer and dispatcher edges. `UpdateQueue` `renderPhase` still appends and does not apply `Object.is`. This inventory does not list that closed `useState` work. G1 is the `useReducer` twin, which stays open.
+The `useState` row in `tree/l5/api-coverage/react-api-coverage.md` is closed by LLP 0332 B1–B4 and R-168. That covers `setState` with an `Object.is`-equal value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the row's initializer and dispatcher edges. `UpdateQueue` `renderPhase` still appends and does not apply `Object.is`. This inventory does not list that closed `useState` work. G1 is closed by LLP 0333 and R-169, corrected by R-173 and R-177. G2 is closed by LLP 0334 and R-170, corrected by R-174. G3 is closed by LLP 0335 and R-171, corrected by R-175 and R-178. G4 is closed by LLP 0336 and R-172, corrected by R-176.
 
 ## Method
 
@@ -24,10 +24,10 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 
 | Id | Location | Kind | Gap | Group | Same shape | Disposition | Why |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| G1 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useReducer` row | marked | Initializer and dispatcher edge cases remain open. `pnpm check explain useReducer` maps the row to 0010#b1–b3 and b6–b9 and to UpdateQueue, which retires no-ops by kind `identity` and has no Object.is value, so NaN and -0 versus 0 are not distinguished. | hooks | yes | close | Model it the way batch 1 models useState: Object.is on the dispatched value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the initializer and the dispatcher edges. R-166 records only that useReducer renders where useState bails; it does not close these edges. |
-| G2 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useDeferredValue` row; llp/0021-transitions.explainer.md, B4; tree/l0/transitions/Transitions.tla, DeferredPublication | unmarked | `pnpm check explain useDeferredValue` maps only to 0021#b4. DeferredPublication uses Values = {0, 1, 2} and never applies Object.is, so a repeated NaN and -0 versus 0 are not distinguished from an ordinary change. | hooks | yes | close | The public hook bails on Object.is. The checked model should grow the same value class batch 1 uses for useState, on the urgent and background publications already in B4. |
-| G3 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useOptimistic` row; llp/0021-transitions.explainer.md, B3; tree/l0/transitions/Transitions.tla, OptimisticRebase | unmarked | `pnpm check explain useOptimistic` maps only to 0021#b3. OptimisticRebase folds Values = {0, 1, 2} and does not distinguish an Object.is-equal passthrough, including NaN and -0 versus 0. | hooks | yes | close | Model the passthrough with the same Object.is cases batch 1 uses for useState. The marked development-warning sentence on `experimental_useOptimistic` is a separate entry. |
-| G4 | llp/0018-context.explainer.md, B2; tree/l0/context/Context.cfg (Values = {0, 1, 2}). `pnpm check explain useContext` maps to 0018#b1–b4. | unmarked | B2 says equality is Object.is, and the checked values are 0, 1, and 2, where model equality agrees with Object.is. NaN (Object.is to itself) and -0 versus 0 are not in the value class. | hooks | yes | close | Add those two Object.is cases to the value class the way batch 1 does for useState. The marked context-object and legacy Consumer sentence is a separate entry. Q34 bounds fiber count, not this value class. Q35 sends the consumer-skip to render and does not decide NaN or signed zero. |
+| G1 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useReducer` row | marked | Closed by LLP 0333 B1–B4 and R-169, corrected by R-173 and R-177. Dispatch with an Object.is-equal value, including NaN and -0 versus 0, during render, in a passive effect, in a layout effect, and in a discrete event, with and without other pending work, plus the initializer and the dispatcher edges. Equal results outside render add no host frame. Render-phase dispatch restarts the component within the same publication. R-166 is unchanged. | hooks | yes | closed | LLP 0333. Primary 122 distinct states and alternate 9. Pin and React 19.3.1 agree in both modes. |
+| G2 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useDeferredValue` row; llp/0021-transitions.explainer.md, B4; tree/l0/transitions/Transitions.tla, DeferredPublication | unmarked | Closed by LLP 0334 B1–B2 and R-170, corrected by R-174. Committed urgent and background sequences distinguish Object.is, including a repeated NaN and -0 versus 0. Transitions.tla still uses Values = {0, 1, 2}. | hooks | yes | closed | LLP 0334. Primary 17 distinct states and alternate 5. Pin and React 19.3.1 agree in both modes. |
+| G3 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useOptimistic` row; llp/0021-transitions.explainer.md, B3; tree/l0/transitions/Transitions.tla, OptimisticRebase | unmarked | Closed by LLP 0335 B1–B4 and R-171, corrected by R-175 and R-178. Checked visible values before and after a passthrough and at completion, including NaN and -0 versus 0, with no action, an identity action, and a replacement. With fixed props the trace checks both action and completion frames. OptimisticRebase still folds Values = {0, 1, 2}. The experimental_useOptimistic warning stays open. | hooks | yes | closed | LLP 0335. Primary 33 distinct states and alternate 10. Pin and React 19.3.1 agree in both modes. |
+| G4 | llp/0018-context.explainer.md, B2; tree/l0/context/Context.cfg (Values = {0, 1, 2}). `pnpm check explain useContext` maps to 0018#b1–b4 and 0336#b1–b2. | unmarked | Closed by LLP 0336 B1–B2 and R-172, corrected by R-176. A stable child checks the committed reading for NaN and both signs of zero. Context.cfg still uses 0, 1, and 2. The context-object and legacy Consumer sentence stays open. Q34 and Q35 are unchanged. | hooks | yes | closed | LLP 0336. Primary 9 distinct states and alternate 5. Pin and React 19.3.1 agree in both modes. |
 | G5 | llp/0016-effects.explainer.md, B2; `pnpm check explain useEffect` maps to 0016#b1–b5 and 0040#b4. The same rules cover `useLayoutEffect`. | unmarked | Dependency equality is identity on {0, 1, 2} (MaxDep = 2). The model does not contain NaN or -0 versus 0. | hooks | yes | ruled-out | Q43 (llp/0003-sources-and-rulings.explainer.md#q43) decides this leaf: one dependency in {0, 1, 2}, equality by identity, and a missing list is a different input shape. LLP 0016 B2 records that identity agrees with Object.is for those values. The decision bounds the alphabet. It does not defer NaN or signed zero. |
 | G6 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `ViewTransition` row | marked | Type ordering, DOM host capture and enter/exit callbacks. CSS animation and nested capture remain open. | host | no | still-open | R-144 (llp/0323-view-transition-commit.explainer.md#r-144) leaves CSS animation, nested capture, and animated gesture commits outside the checked bounds. Blocked on a new model. Too large for the current finite host profile. |
 | G7 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `addToLedger` row | marked | Single-write capture and delivery in the modeled Promise-owner schedules. Other operations and inputs remain open. | other | no | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
@@ -265,8 +265,8 @@ Total entries: 234.
 
 By disposition:
 
-- close: 4
-- closed: 5
+- close: 0
+- closed: 9
 - still-open: 133
 - ruled-out: 92
 
@@ -290,7 +290,7 @@ Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
 G42, G166, G167, G168, G169
 
-Close, modeled the way batch 1 models useState:
+Closed by LLP 0333, LLP 0334, LLP 0335, and LLP 0336:
 
 G1, G2, G3, G4
 

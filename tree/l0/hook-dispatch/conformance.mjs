@@ -297,6 +297,8 @@ function measureEdges(variant) {
   return note;
 }
 
+export {observeUseReducerBailout, observeDeferredObjectIs, observeOptimisticPassthrough} from './equality-conformance.mjs';
+
 export async function observeUseStateBailout(variant) {
   assert.ok(variant.hostMode === 'mutation' || variant.hostMode === 'persistence');
   if (variant.source === 'main') installProbe(variant.mode);
