@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
@@ -73,6 +73,26 @@ test('the proof index names every LLP once, including guides and prose-only docu
   const links = [...index.matchAll(/^- \[(\d{4}) · .+?\]\((llp\/[^)]+)\)/gm)];
   expect(links.map(([, id, file]) => [id, file]).sort())
     .toEqual([...loadLLPs('.')].map(([id, doc]) => [id, doc.file]).sort());
+});
+
+test('LLP 0000 B4 links the input scope survey and Flight reply and action profiles', () => {
+  const docs = loadLLPs('.');
+  const { heading, prose } = docs.get('0000').rules.get('b4');
+  expect(prose.slice(heading.length).trimStart()).toMatch(/^Prose-only\./);
+
+  const linked = new Set();
+  for (const [, file, anchor] of prose.matchAll(/\[[^\]]+\]\(([^)#]+\.md)(?:#([\w-]+))?\)/g)) {
+    const doc = docs.get(file.slice(0, 4));
+    expect(basename(doc.file)).toBe(file);
+    if (anchor) expect(doc.anchors, file).toContain(anchor);
+    linked.add(file);
+  }
+  const flight = ['0294', '0295', '0296', '0297', '0298', '0300'];
+  for (const [id, doc] of docs) {
+    if (id !== '0000' && (flight.includes(id) || /malformed|adversarial/i.test(doc.text))) {
+      expect(linked, 'Missing link in LLP 0000 B4').toContain(basename(doc.file));
+    }
+  }
 });
 
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {
