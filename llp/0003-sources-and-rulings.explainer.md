@@ -336,8 +336,11 @@ The next free question is Q90.
 | Q99 | <a id="q99"></a>Driver ruling subject to owner override. Extend [Q85](#q85) with one key kind for `explain`, a full conformance check ID with an owning rule. Keep ambiguity rejection and add no flags. | Show the area, ID and run command before the owning rule’s proof. Bare fixture names remain hints under [Q94](#q94). |
 | Q100 | <a id="q100"></a>Driver ruling subject to owner override. Supersede only the implicit audit bypass in [Q92](#q92). Require `modelFiles` or an explicit `skipBoundaryAudit: true` for `consumerVerdict`. | A skip adds the `boundary not audited` caveat. Combining a skip with files or passing a non-boolean fails. `alternates` and `replay` stay optional. |
 | Q101 | <a id="q101"></a>Driver ruling subject to owner override. Record `traceOrigin` on replays and claims. Recognize only an original kit replay result for unchanged rows from `captureReleaseTrace` in the same process. | Other accepted replay evidence carries `trace origin not verified` without changing the evidence label or verdict. See [LLP 0002 Rule 8](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model). |
+| Q102 | <a id="q102"></a>“Proposal 1: A, add PublishAny and have the audit require it” Add `PublishAny` to `UpdateQueueEnvironment` and `ReserveAny` to `UpdateQueueClassSelection`. Fixing the choices can hide a counterexample to an every-frame claim. | Require the corresponding operator or a declared premise for caller-chosen publications or reservations in the boundary audit. See [LLP 0010 B7](0010-update-queue.explainer.md#b7) and [B9](0010-update-queue.explainer.md#b9). |
+| Q103 | <a id="q103"></a>“Proposal 2: A, let StartTransition start while a transition is pending” Relax the guard of `SuspenseTransitionsEnvironment!StartTransition`. | Allows a new transition to start while an earlier transition is pending. |
+| Q104 | <a id="q104"></a>“Proposal 4: leave the texts as they are” Preserve the existing licence texts and instructions. | Leave `AGENTS.md` line 10, `llp/0001-project-setup.guide.md` line 200, [Q80](#q80) and `LICENSE` unchanged. |
 
-The next free question is Q102.
+The next free question is Q105.
 
 <!-- Ruling records -->
 
