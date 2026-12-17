@@ -260,6 +260,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
         pristine,
         properties: ['RevealRequiresReadyAndStableIdentity', 'FallbackRetainsMountedIdentity'],
         faults: {
@@ -329,6 +330,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
         pristine,
         properties: ['ProtectedTransitionKeepsRevealed', 'CompleteClearsPendingAndKeepsIdentity'],
         faults: {
@@ -397,6 +399,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
         pristine,
         properties: ['CoherentAndRetiredNeverReused', 'LayoutBeforePaintAndSettledAttachments'],
         faults: {

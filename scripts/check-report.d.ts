@@ -82,7 +82,7 @@ export interface ConsumerClaim {
   projection: 'every frame' | 'drained' | 'not stated';
 }
 
-export interface ConsumerVerdictOptions extends AuditPublicBoundaryOptions {
+export type ConsumerVerdictOptions = AuditPublicBoundaryOptions & {
   pristine: CheckerRun;
   alternates?: readonly CheckerRun[];
   replay?: ReplayLibraryTraceResult | ReplayWordTraceResult;
@@ -91,9 +91,11 @@ export interface ConsumerVerdictOptions extends AuditPublicBoundaryOptions {
   witnesses?: readonly ConsumerWitnessSpec[];
   minStates?: number;
   pristineConfig?: string | ParsedConfig;
-  modelFiles?: string | readonly string[];
   projection?: 'every frame' | 'drained';
-}
+} & (
+  | { modelFiles: string | readonly string[]; skipBoundaryAudit?: false }
+  | { modelFiles?: never; skipBoundaryAudit: true }
+);
 
 export interface ConsumerVerdictResult {
   pass: boolean;
@@ -128,7 +130,7 @@ export function mutantVerdict(
   property: string,
   section?: PropertySection,
 ): VerdictResult;
-export function consumerVerdict(options?: ConsumerVerdictOptions): ConsumerVerdictResult;
+export function consumerVerdict(options: ConsumerVerdictOptions): ConsumerVerdictResult;
 export function pool<T, R>(
   items: readonly T[],
   width: number,

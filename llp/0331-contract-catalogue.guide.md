@@ -99,7 +99,10 @@ and separate from the internal shared-field boundary table in
 
 Each of the eight Q75 public contracts defines a bounded safety interface for one React concern. None provides a joint scheduling contract across multiple public contracts: composing more than one public contract leaves cross-contract coupling caller-owned, which `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs) flags with a `multiContractComposition` notice.
 
-With `modelFiles`, `consumerVerdict` runs that audit and copies the exclusions below into
+`consumerVerdict` requires `modelFiles` unless the caller sets `skipBoundaryAudit: true`.
+An explicit skip adds `boundary not audited` to `claim.caveats`. A non-boolean
+option or a skip combined with files fails the verdict.
+With `modelFiles`, the grader runs the audit and copies the exclusions below into
 `claim.nonGuarantees` for each contract in `claim.assumptions` with recorded exclusions.
 The claim lists declared premise IDs and notices separately. A notice alone does
 not fail the verdict. An undeclared required premise does. The audit checks for

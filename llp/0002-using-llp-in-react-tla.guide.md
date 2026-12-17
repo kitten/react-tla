@@ -1501,9 +1501,11 @@ contracts so finite checks do not produce false or overstated proofs:
    `declaredPremises` as an array or Set of IDs, or a plain object mapping IDs to
    `true` or non-empty justifications. Review the justifications yourself.
    `claim.premises` lists declared IDs and `claim.notices` includes any
-   cross-contract composition notice. Omitting `modelFiles` bypasses the audit
-   and can still give `checked at bounds` with `boundary not audited` in
-   `claim.caveats`. The replay helpers check one recorded run. Their accepted
+   cross-contract composition notice. Omitting `modelFiles` fails unless you
+   set `skipBoundaryAudit: true`. Use that option only without model files
+   and keep `boundary not audited` in `claim.caveats`. Combining the skip
+   with files or passing a non-boolean fails.
+   The replay helpers check one recorded run. Their accepted
    claims report `real trace replay` as evidence and include the caveat
    `premises not applicable: trace replay`.
 6. **Record commit, React version, profile, bounds and engine with every claim.**
@@ -1514,6 +1516,8 @@ contracts so finite checks do not produce false or overstated proofs:
    or unidentified package gives a null revision and the caveat
    `react-tla revision unknown`. Record the source commit separately in that case.
 
+   Record the boundary audit or the explicit skip under Rule 5. Neither
+   extra profiles nor replay evidence waives the `modelFiles` requirement.
    `claim.profiles` counts the pristine run plus optional `alternates` at
    other bounds. Each alternate must finish cleanly with at least two
    distinct states. Attach its config as `run.config` to check the same
@@ -1670,30 +1674,33 @@ const guard = 'Boundary!ShowContent(screen, [view |-> row.view, identity |-> row
 const safetyCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT RevealRequiresReady\n'
 const acceptCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT NeverAccepted\n'
 
-function runTrace(source, cfg) {
-  return withScratch('reveal-trace-', dir => {
-    const home = join(dir, 'model')
+withScratch('reveal-trace-', dir => {
+  function runTrace(name, source, cfg) {
+    const home = join(dir, name)
     stageProfile(home, 'RevealTrace', source, cfg, { [contractName]: contract })
     return checkModule('RevealTrace.tla', 'RevealTrace.cfg', home)
+  }
+
+  const pristine = runTrace('pristine', traceModule(goodWord, guard), safetyCfg)
+  const fault = runTrace('fault', traceModule(tamperedWord, 'TRUE'), safetyCfg)
+  const accepted = runTrace('accepted', traceModule(goodWord, guard), acceptCfg)
+  const rejected = runTrace('rejected', traceModule(tamperedWord, guard), acceptCfg)
+
+  const grade = consumerVerdict({
+    pristine,
+    pristineConfig: safetyCfg,
+    modelFiles: [join(dir, 'pristine/RevealTrace.tla')],
+    properties: ['RevealRequiresReady'],
+    faults: { RevealRequiresReady: fault },
+    witnesses: [{ name: 'NeverAccepted', run: accepted }],
+    minStates: 4,
   })
-}
-
-const pristine = runTrace(traceModule(goodWord, guard), safetyCfg)
-const fault = runTrace(traceModule(tamperedWord, 'TRUE'), safetyCfg)
-const accepted = runTrace(traceModule(goodWord, guard), acceptCfg)
-const rejected = runTrace(traceModule(tamperedWord, guard), acceptCfg)
-
-const grade = consumerVerdict({
-  pristine,
-  properties: ['RevealRequiresReady'],
-  faults: { RevealRequiresReady: fault },
-  witnesses: [{ name: 'NeverAccepted', run: accepted }],
-  minStates: 4,
+  assert.equal(grade.pass, true, grade.expected)
+  assert.equal(grade.verdict, 'checked at bounds')
+  assert.deepEqual(grade.claim.assumptions, ['SuspenseContract'])
+  assert.equal(modelVerdict(rejected).pass, true)
+  console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejectedTampered: true }))
 })
-assert.equal(grade.pass, true, grade.reason)
-assert.equal(grade.verdict, 'checked at bounds')
-assert.equal(modelVerdict(rejected).pass, true)
-console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejectedTampered: true }))
 JS
 ```
 

@@ -168,7 +168,8 @@ describe('items 5.1 and 5.2: library replay helper', () => {
       status: 0,
     });
     expect(result.output).toContain('No error has been found');
-    expect(consumerVerdict({ replay: result }).claim.evidence).toBe('model + real trace replay');
+    // This checks replay evidence alone, without a consumer model.
+    expect(consumerVerdict({ skipBoundaryAudit: true, replay: result }).claim.evidence).toBe('model + real trace replay');
   });
 
   test('item 5.1 (finding 1): rejects undrained last rows even if drainedKind is passed, plus empty/sparse/inherited/non-enumerable rows', () => {
@@ -592,6 +593,7 @@ describe('Plan B4: replayWordTrace consumer helper', () => {
     const replay = runWord();
     const { pristine, faults, accepted } = replay.runs;
     const options = {
+      skipBoundaryAudit: true, // The replay returned runs after removing its scratch modules.
       pristine, pristineConfig: safetyConfig, properties: ['RevealRequiresReady'],
       faults, witnesses: [accepted],
     };

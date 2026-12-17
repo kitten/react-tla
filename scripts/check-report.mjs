@@ -295,10 +295,20 @@ function claimRevision() {
   return batchRevision;
 }
 
-function consumerBoundary(modelFiles, declaredPremises, projection, reasons) {
+function consumerBoundary(options, reasons) {
+  const { modelFiles, declaredPremises, projection } = options;
+  const skipBoundaryAudit = Object.hasOwn(options, 'skipBoundaryAudit') ? options.skipBoundaryAudit : false;
   const claim = { premises: [], notices: [], caveats: [], projection: 'not stated' };
   if (projection === 'every frame' || projection === 'drained') claim.projection = projection;
   else if (projection !== undefined) reasons.push('projection must be "every frame" or "drained"');
+
+  if (typeof skipBoundaryAudit !== 'boolean') {
+    reasons.push('skipBoundaryAudit must be a boolean');
+  } else if (skipBoundaryAudit && modelFiles !== undefined) {
+    reasons.push('skipBoundaryAudit: true cannot be combined with modelFiles');
+  } else if (!skipBoundaryAudit && modelFiles === undefined) {
+    reasons.push('Supply modelFiles for the boundary audit or set skipBoundaryAudit: true');
+  }
 
   try {
     if (modelFiles === undefined) {
@@ -350,19 +360,17 @@ function replayEvidence(replay, reasons) {
   return 'model only';
 }
 
-export function consumerVerdict({
-  pristine,
-  properties,
-  faults,
-  witnesses = [],
-  minStates = 2,
-  pristineConfig,
-  modelFiles,
-  declaredPremises,
-  projection,
-  replay,
-  alternates = [],
-} = {}) {
+export function consumerVerdict(options = {}) {
+  const {
+    pristine,
+    properties,
+    faults,
+    witnesses = [],
+    minStates = 2,
+    pristineConfig,
+    replay,
+    alternates = [],
+  } = options;
   const reasons = [];
   const validMin = Number.isSafeInteger(minStates) && minStates >= 1;
   const requiredStates = validMin ? Math.max(2, minStates) : 2;
@@ -503,7 +511,7 @@ export function consumerVerdict({
     }
   }
 
-  const boundary = consumerBoundary(modelFiles, declaredPremises, projection, reasons);
+  const boundary = consumerBoundary(options, reasons);
 
   const { reactPin, contracts } = requireModule('../public/contract-catalogue.json');
   const nonGuarantees = Object.fromEntries(contracts

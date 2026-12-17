@@ -181,6 +181,9 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
+        // The check only submits appends, with no render adjustments or identity actions.
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
         pristine,
         properties: ['UrgentSharesSync', 'QuiescentMatchesSubmissionOrder'],
         faults: {
@@ -252,6 +255,9 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
+        // The check only submits appends, with no render adjustments or identity actions.
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
         pristine,
         properties: ['QuiescentMatchesSubmissionOrder'],
         faults: { QuiescentMatchesSubmissionOrder: faultOrder },
@@ -295,6 +301,8 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
         ].join('\n'));
         const consumerRun = checkModule(envTla, consumerCfg, dir, 1, [queueDir]);
         const verdict = consumerVerdict({
+          modelFiles: [envTla],
+          declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
           pristine: consumerRun,
           properties: ['SyncFirstStaysFirst'],
           faults: [],

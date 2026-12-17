@@ -303,6 +303,9 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
+        // The check only submits appends, with no render adjustments or identity actions.
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
         pristine,
         properties: [
           { name: 'ReservedRespectsEntanglementPremise', section: 'INVARIANT' },

@@ -127,7 +127,9 @@ Before verifying your own library, read the
 [eleven consumer verification rules](llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 Grade `checkModule` runs with `consumerVerdict`, a planted fault per property
 and a multi-state witness. Supply `modelFiles` so `auditPublicBoundary` checks
-for omitted queue transitions and drain-only publication. Justify any
+for omitted queue transitions and drain-only publication. Without those files
+the verdict fails unless you explicitly set `skipBoundaryAudit: true`, which
+adds `boundary not audited` to the caveats. Justify any
 `declaredPremises` and state the `projection`. Keep the claim's caveats,
 cross-contract notices and non-guarantees with a `checked at bounds` verdict.
 Use `captureReleaseTrace` to [record release commits and replay them](llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits)

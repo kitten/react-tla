@@ -670,6 +670,7 @@ export function replayWordTrace({
     const rejectedTampered = rejectedTamperedWord(rejected, modelVerdict);
 
     const verdict = consumerVerdict({
+      skipBoundaryAudit: true, // This grades one recorded word without a consumer model.
       pristine,
       properties,
       faults: faultRuns,

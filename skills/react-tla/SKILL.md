@@ -129,7 +129,7 @@ JS
 
 Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model):
 - Always grade via `checkModule` and `consumerVerdict` with `pristineConfig`, one planted fault per property, and a multi-state reachability witness.
-- Pass consumer `modelFiles` to enforce the audit. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
+- Supply pristine `modelFiles`. Omitting them fails unless you set `skipBoundaryAudit: true` and retain the `boundary not audited` caveat. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
 - This example passes with `model only` and `single profile` in `claim.caveats`. Add pristine runs at other bounds as `alternates` and an accepted real React `replayWordTrace` or `replayLibraryTrace` result as `replay`.
 - [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its `rows` and `reactVersion` to `replayWordTrace`. Replay queue traces through `UpdateQueueClassSelection` and review `permissiveReplayEnvironment` and the [interrupt limitation](../../llp/0010-update-queue.explainer.md#b9).
 - Set `REACT_TLA_ENGINE=legacy` to run `tla-ts 0.0.10` when no native `everystate` binary exists for the platform.
