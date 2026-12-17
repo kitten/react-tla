@@ -1277,6 +1277,12 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-debug-tools/src/ReactDebugHooks.js:1232@bd1b10d8245d` — [Inspection dispatcher restoration](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L1232)
 - `Source packages/react-debug-tools/src/ReactDebugHooks.js:1355@bd1b10d8245d` — [Mounted hook state](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L1355)
 
+## Flight parser and empty payload routing
+
+- `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d` — [Binary chunk loop](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L6189)
+- `Source packages/react-client/src/ReactFlightClient.js:5860@bd1b10d8245d` — [Full binary row dispatch](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L5860)
+- `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d` — [Empty definition and controller branches](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-client/src/ReactFlightClient.js#L3789)
+
 ## Node v24.12.0
 
 - [writable.js#L451-L509](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L451-L509) — sampled capacity

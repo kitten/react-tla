@@ -892,6 +892,24 @@
       ]
     },
     {
+      "id": "length-frame-source",
+      "script": "flight/values/length-frame-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare parser passes to Iter for every partition of five decoder words and two producer captures at selected cuts",
+        "negative": "Alter saved length, retained bytes, dispatch, successor offset and both empty buffer routes"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "lifecycle",
       "script": "flight/termination/lifecycle.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",

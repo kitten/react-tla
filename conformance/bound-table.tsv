@@ -1404,6 +1404,8 @@ tree/l4/flight-wire/FlightYieldDemand.tla#DCellIdentity	0151#b12	tree/l4/flight-
 tree/l4/flight-wire/FlightYieldDemand.tla#DDoneCell	0151#b13	tree/l4/flight-wire/FlightYieldDemand.cfg	tree/l4/flight-wire/FlightYieldDemand.cfg		R-128
 tree/l4/flight-wire/FlightYieldDemand.tla#DemandRefines	0151#b12	tree/l4/flight-wire/FlightYieldDemand.cfg	tree/l4/flight-wire/FlightYieldDemand.cfg		R-128
 tree/l4/flight-wire/TraceFlightWire.tla#Replay	0093#b5	tree/l4/flight-wire/TraceFlightWire.trace.cfg	tree/l4/flight-wire/TraceFlightWire.trace.cfg		R-129
+tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement	0175#b6	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
+tree/l4/flight-wire/TraceLengthFrame.tla#OwnerAgreement	0180#b9	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
 tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Invocation	0297#b1	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg		R-128
 tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#DestinationPreserved	0297#b2	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg		R-128
 tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#PostbackState	0297#b3	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg		R-128

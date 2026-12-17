@@ -34,6 +34,7 @@ does not use EOF. Keep these results apart:
   a later byte to complete the empty row before the owner row completes.
 - **Open (B6).** General source correspondence, other profiles, the
   success and transport premises, and the byte-stream role.
+- **Producer cuts (B9).** Two current-pin words distinguish definition installation from item delivery.
 - **Bounded delivery (B8).** A separate end-to-end observation for
   direct empty ArrayBuffer items and undefined terminal demand in
   one successful iterator, under explicit service premises.
@@ -396,6 +397,36 @@ one slice, each two-slice split and all single-byte slices, each with
 early, late and mixed demand. This is finite source correspondence,
 not a verified source-to-model refinement over all host schedules.
 
+<a id="b9"></a>
+### B9: Route a producer empty row at the first successor byte
+
+TLA tree/l4/flight-wire/TraceLengthFrame.tla#OwnerAgreement
+
+Capture a record with an empty ArrayBuffer and a record whose async
+generator yields one empty ArrayBuffer and returns. Require these exact
+production words, with `\n` denoting one newline.
+
+```text
+1:A0,0:{"empty":"$1"}\n
+1:x\n0:{"seq":"$1"}\n1:A0,1:C\n
+```
+
+Run stock and instrumented clients. Demand the root or the installed
+iterator's first item before the comma. At the cut immediately after
+the comma neither has settled. End there and the demand rejects with
+a connection error. In a fresh run offer just the next byte. The empty
+row dispatches without consuming that byte. For a definition the ID is
+absent and the client installs a value. The root waits for its referring
+row. For an item the ID is fulfilled and the controller takes the value
+immediately. Finish the suffix and require the empty ArrayBuffer in the
+correct place and a completed next read for the iterator.
+
+The expected role comes from the authored record and exact wire word.
+The probe records the branch taken inside `resolveBuffer` on the dispatch
+pass. The [parser comparison](0175-flight-length-row-framing.explainer.md#b6)
+checks the offsets and emitted row. B9 adds no claim about all placements,
+arbitrary pending entries or B8's other demand schedules.
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -406,6 +437,8 @@ not a verified source-to-model refinement over all host schedules.
 | Client chunk table | Completed rows | A definition fills a new entry. An item reaches the open stream controller (B2, B5) |
 
 ## Sources
+
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:6518@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:6566@f732f2ad70f3`
@@ -526,6 +559,14 @@ close row 52 or Q62 and does not modify the existing placement or
 length-framing evidence.
 
 ## Verification and completion
+
+Run `pnpm flight length-frame-source` on the current production pin
+`bd1b10d8245d`. The in-memory probe and [runner](../scripts/flight/values/length-frame-source.mjs)
+check 123,950 passes (1,747 distinct) across 10,240 decoder partitions
+and the two producer words at the specified cuts. Changing the saved
+length, dropping a retained window, suppressing dispatch and consuming
+the successor each fail PassAgreement. Swapping either owner fails
+OwnerAgreement. This trace check is separate from the archived runs below.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightEmptyPlacement.cfg

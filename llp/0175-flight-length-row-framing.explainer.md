@@ -31,7 +31,8 @@ Keep these results apart:
 - **Run composition (B4).** A hand induction over passes and slices.
   `RunFramed` and `RunComplete` check it at four fixed two-row words.
   That check is finite regression, with two mutants.
-- **Open (B5).** The source correspondence of the transcription,
+- **Replay (B6).** The current production parser agrees with the transcription on the selected words and cuts.
+- **Open (B5).** General source correspondence of the transcription,
   definition-before-use, transport and revival. No producer row and no
   iterator cell closes.
 
@@ -165,13 +166,13 @@ TLA tree/l4/flight-wire/FlightLengthFrame.tla#RunComplete
 
 ### B5: What stays open for the producer rows
 
-The checked framing results are the local step universe and the four
-two-row runs in B4. These parts of the native binary and outlined text rows still
+The original framing checks cover the local step universe and the four
+two-row runs in B4. B6 adds a finite production comparison. These parts of the native binary and outlined text rows still
 depend on source or transport:
 
-- **Source correspondence.** B1 is a hand transcription. The bit fold,
-  `Uint8Array` views and offsets, and the aligned or copied `b` slice
-  are not checked against the JavaScript.
+- **Source correspondence.** B1 is a hand transcription. B6 checks the bit fold and
+  retained views at the observed offsets. Other inputs and the aligned
+  or copied `b` slice still need JavaScript correspondence.
 - **Definition before use.** The row's first missing premise is an
   inventory of the routes that can name or reserve a definition before
   its install. Framing does not reach it. It depends on the server
@@ -186,6 +187,34 @@ depend on source or transport:
 
 This rule is prose-only. No producer row closes. Q62 is unchanged.
 
+<a id="b6"></a>
+### B6: Compare the saved parser state and each dispatch to Iter
+
+TLA tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement
+
+On the production Node pin, compare each pass from its input state,
+slice and zero-based index to the actual next state, index, break flag
+and row events. A payload byte carries its code and one-based position
+in the original word. Check each retained window separately, including
+earlier slices. At slice exit the saved ID, tag, remaining length, state
+and buffer must equal those at the next entry. Each write must reach the
+loop and save its state once. Adjacent passes must agree on the offset.
+The harness checks this continuity before sharing identical pass checks.
+
+Use all 2,048 nonempty-slice partitions per 12-byte decoder word. These
+are the four B4 words and `a:T2,é1:A0,` encoded as UTF-8. Count dispatches
+independently, excluding a final empty row with no successor. Separately
+replay the two [producer words](0180-flight-empty-placement.explainer.md#b9)
+at their selected cuts. These observations do not assert that the server
+emits the five decoder words.
+
+For a proposed B3 reduction, dropping the byte after `a:A0,` in the second
+word changes dispatch to a pending empty row. Dropping the first digit of
+`1f:V1,,` changes the saved ID from 31 to 15. Retaining the first differing
+payload byte alone therefore fails. A reduction still needs to preserve
+header accumulators, retained positions, successor availability and the
+owner of a pending row. The finite comparison gives no such general lift.
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -195,6 +224,9 @@ This rule is prose-only. No producer row closes. Q62 is unchanged.
 | Revival | Row ID, tag and concatenated payload | LLP 0097 and LLP 0100 consume the row. Not checked here |
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d`
+  and `Source packages/react-client/src/ReactFlightClient.js:5860@bd1b10d8245d`.
 
 - `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
   starts the parser. `Source packages/react-client/src/ReactFlightClient.js:6206@f732f2ad70f3`
@@ -266,6 +298,14 @@ Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs
 made. Q64 and Q65 stay the two counted failures.
 
 ## Verification and completion
+
+Run `pnpm flight length-frame-source` on the current production pin
+`bd1b10d8245d`. The in-memory probe and [runner](../scripts/flight/values/length-frame-source.mjs)
+check 123,950 passes (1,747 distinct) across 10,240 decoder partitions
+and the two producer words at the specified cuts. Changing the saved
+length, dropping a retained window, suppressing dispatch and consuming
+the successor each fail PassAgreement. Swapping either owner fails
+OwnerAgreement. This trace check is separate from the archived runs below.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightLengthFrame.cfg --only l4/flight-wire/FlightLengthFrameStep.cfg
