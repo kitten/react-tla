@@ -143217,6 +143217,15 @@
       "status": "PASS"
     },
     {
+      "id": "effects/present-zero-dependency/main/development/mutation",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS"
+    },
+    {
       "id": "effects/generated/main/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -167749,6 +167758,54 @@
           "secondWarnings": 1,
           "nested": 1
         }
+      }
+    },
+    {
+      "id": "core-api/use-reducer-bailout/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "cells": 110
+      }
+    },
+    {
+      "id": "core-api/deferred-objectis/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "cells": 16
+      }
+    },
+    {
+      "id": "core-api/optimistic-passthrough/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "cells": 32
+      }
+    },
+    {
+      "id": "core-api/context-objectis/main/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "cells": 8
       }
     },
     {
@@ -311266,6 +311323,15 @@
       "status": "PASS"
     },
     {
+      "id": "effects/present-zero-dependency/main/development/persistence",
+      "sourceTag": "COMMENTED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS"
+    },
+    {
       "id": "effects/generated/main/development/persistence",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -325459,6 +325525,54 @@
           "secondWarnings": 1,
           "nested": 1
         }
+      }
+    },
+    {
+      "id": "core-api/use-reducer-bailout/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "cells": 110
+      }
+    },
+    {
+      "id": "core-api/deferred-objectis/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "cells": 16
+      }
+    },
+    {
+      "id": "core-api/optimistic-passthrough/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "cells": 32
+      }
+    },
+    {
+      "id": "core-api/context-objectis/main/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "main",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "cells": 8
       }
     },
     {
