@@ -251,7 +251,7 @@ ordinary result in comparison.
 
 ## R-181
 
-Plan coverage residuals, Q4. CONCRETE PAIR. The earlier comparison
+Q69 checked bound for the concrete pair under Q4. The earlier comparison
 mixed different producers and terminals. Its verdict table could not
 establish B4. The corrected bound uses two certificates, four programs
 and nine ordered schedule pairs per certificate and program. Everystate

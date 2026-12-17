@@ -228,7 +228,7 @@ for the two audited pairs.
 
 ## R-182
 
-Plan coverage residuals, Q4 and Q54. RECEIVER FIELDS. A single generated
+Q69 checked bound for receiver fields under Q4 and Q54. A single generated
 clock label erased the same-word disagreement required by R-097. The
 corrected primary crosses both fresh authors with early and late demand
 using the two LLP 0285 clock samples. It has 10 generated and 4 distinct

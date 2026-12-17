@@ -1,6 +1,6 @@
 # Coverage gap inventory
 
-Checkout matches main at `314c450eb92f2d9e36a3ac3e8e284759786b553c`. This file lists marked residuals and the unmarked value-class gaps of the same shape as the useState `Object.is` bailout. It does not close any gap.
+This inventory began at `314c450eb92f2d9e36a3ac3e8e284759786b553c` on main. It tracks marked residuals and unmarked value-class gaps of the same shape as the useState `Object.is` bailout. Rows marked `closed` cite the evidence for their checked scope. The `close` disposition on G1–G4 identifies modeling work that remains open.
 
 ## Cross-reference
 

@@ -75,6 +75,27 @@ test('the proof index names every LLP once, including guides and prose-only docu
     .toEqual([...loadLLPs('.')].map(([id, doc]) => [id, doc.file]).sort());
 });
 
+test('LLP 0003 counts each ruling in the category reported by explain', async () => {
+  const rulings = new Map();
+  const ledger = loadLLPs('.', rulings).get('0003').text;
+  const summary = ledger.split('### Category counts\n')[1].split('\n### ')[0];
+  const lookup = await proofLookup();
+  const counts = new Map();
+  for (const id of rulings.keys()) {
+    const line = lookup(id).find(line => line.startsWith('Category  '));
+    expect(line, id).toBeDefined();
+    const category = line.split('  ')[1];
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  for (const [, category, count] of summary.matchAll(/^\| (.+?) \| (\d+) \|$/gm)) {
+    expect(counts.get(category) ?? 0, category).toBe(Number(count));
+    counts.delete(category);
+  }
+  expect([...counts.keys()]).toEqual([]);
+  expect(summary).toContain(`| **Total** | **${rulings.size}** |`);
+  expect(lookup('R-185').join('\n')).toContain('Category  Coverage ruling');
+});
+
 test('LLP 0000 B4 links the input scope survey and Flight reply and action profiles', () => {
   const docs = loadLLPs('.');
   const { heading, prose } = docs.get('0000').rules.get('b4');

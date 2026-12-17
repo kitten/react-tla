@@ -269,7 +269,7 @@ the same TLA+ model on both builds.
 
 ## R-184
 
-Plan coverage residuals, Q105. REPLAY RESIDUALS. The original update
+Q69 checked bound for the replay cases left open by Q105. The original update
 kept the store listener attached and had no effect subscription.
 The original production layout model also counted one render where
 React rendered twice. B6 now checks the full update subscription

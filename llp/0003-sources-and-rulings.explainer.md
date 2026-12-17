@@ -480,13 +480,13 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 6 |
 | UNDOCUMENTED | 6 |
 | INTENDED | 15 |
-| Q69 checked bound | 42 |
+| Q69 checked bound | 45 |
 | MODEL-ERROR | 34 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
 | Observation boundary | 3 |
 | Correspondence gap | 3 |
-| Coverage ruling | 19 |
+| Coverage ruling | 16 |
 | Refresh confirmation | 1 |
 | **Total** | **133** |
 
@@ -581,7 +581,6 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-181](0262-flight-transport-envelope.explainer.md#r-181) | Same-word Flight comparisons for three delivery schedules and four read programs. | Primary 2,160 distinct states and alternate 228. Pin and React 19.3.1 agree in both modes. |
 | [R-182](0245-flight-native-constructor-row.explainer.md#r-182) | Full authored and received File fields in two fresh roots at both demand timings. | Primary 4 distinct states and alternate 2. Pin and React 19.3.1 agree in both modes. |
 | [R-184](0024-strict-mode.explainer.md#r-184) | Strict Mode layout, update re-subscription, replay writes with zero or one listener and render-phase update. | Primary 11 distinct states and alternate 6. Pin and React 19.3.1 agree in both modes. |
-| [R-185](0019-external-store.explainer.md#r-185) | Server snapshot selection, DOM hydration recovery and live subscription. | Primary 50 distinct states and alternate 20. Pin and React 19.3.1 agree in both modes. |
 
 ### MODEL-ERROR
 
@@ -670,6 +669,7 @@ No separately recorded ruling uses this category.
 | [R-151](0000-boundaries.explainer.md#r-151) | Element inspection, Refresh and cache helpers have residual coverage gaps. | Use the package coverage map. |
 | [R-152](0000-boundaries.explainer.md#r-152) | The selector package and compatibility shim variants remain uncovered. | Plan 16 checks a library pattern at the core hook boundary. |
 | [R-154](0000-boundaries.explainer.md#r-154) | Core runtime packages have the residual facets listed in the current API map. | Review only the named uncovered facets. |
+| [R-185](0019-external-store.explainer.md#r-185) | Server snapshot selection, DOM hydration recovery and live subscription. | Primary 50 distinct states and alternate 20. Pin and React 19.3.1 agree in both modes. |
 
 ### Refresh confirmation
 
