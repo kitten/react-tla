@@ -56,8 +56,8 @@ separately, whether they were authored with one Date or two, and
 whether their epochs agree or differ. There is no path *through* a
 Date and no ordinary marker that targets a Date slot directly.
 
-A native Date with a nonfinite time value is not covered by the
-valid-Date theorem. Its native `toJSON` returns null, which becomes
+A native Date with a nonfinite time value is covered by B8, not by
+the valid-Date theorem. Its native `toJSON` returns null, which becomes
 plain null in a nested slot, but a bare result goes through string
 concatenation and emits `"$Dnull"`, parsed by the Date branch. This
 is an additional location-dependent round-trip issue, not a claim
@@ -318,6 +318,26 @@ argument after normalization. B5 checks distinct reservation orders and
 pending writes that B7 abstracts to grants. B6 covers whole values that
 the shared-shell family does not contain.
 
+### B8: Revive a nonfinite Date by placement
+
+`toJSON` on a nonfinite Date returns null. In a record field or a dense
+array slot that null stays JSON null, so the revived value is null and
+the Date kind is lost. A bare result calls `serializeDate`, which
+concatenates `"$D"` with that null and emits `"$Dnull"`. The client Date
+branch parses that marker with `Date.parse` and returns a Date whose
+time is nonfinite. NaN, Infinity and -Infinity take the same branch.
+A finite Date at epoch 0 revives as a Date at that epoch in all three
+placements, with marker `$D` plus the ISO string.
+
+The nested kind loss is the checked failure. The pin and React 19.3.1
+agree in development and production. R-183 records it. Valid-Date alias
+loss in R-092 is unchanged.
+
+TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#NestedNull
+TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#BareMarker
+TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#FiniteEpoch
+TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#LocationSplit
+
 ## Boundary contract
 
 Keep LLP 0107's finite, addressable plain-record and dense-array
@@ -348,6 +368,11 @@ the proved scope, not exceptions to Q62.
 
 ## Sources
 
+- COMMENTED B8, `Source packages/react-server/src/ReactFlightServer.js:3569@bd1b10d8245d`.
+- COMMENTED B8, `Source packages/react-server/src/ReactFlightServer.js:4085@bd1b10d8245d`.
+- COMMENTED B8, `Source packages/react-server/src/ReactFlightServer.js:5235@bd1b10d8245d`.
+- COMMENTED B8, `Source packages/react-server/src/ReactFlightServer.js:5294@bd1b10d8245d`.
+- COMMENTED B8, `Source packages/react-client/src/ReactFlightClient.js:3254@bd1b10d8245d`.
 - Date conversion, registration and terminal result handling use
   `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3`,
@@ -384,6 +409,7 @@ definition per ordinary key. Pending reference writes preserve
 own presence and discharge exactly once before publication.
 Completed observations preserve the decoded alias partition,
 including Date identities, across the admitted schedules.
+INV-NONFINITE A nonfinite Date is null in a record or array slot and a nonfinite Date when bare. A finite Date keeps its epoch in every placement. TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#NestedNull TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#BareMarker TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#FiniteEpoch TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#LocationSplit
 
 ## Model
 
@@ -678,6 +704,19 @@ B5 reran at 91,944 generated and 30,666 distinct states, with all
 distinct states and 24 successful reads. These are complementary
 slices of the same ordinary producer and observed-role contract,
 not a product construction or a cutoff for unbounded DAGs. Mixed
-constructors, streams, invalid Dates, other symbol kinds, abnormal
+constructors, streams, other symbol kinds, abnormal
 close, renderer demand and untested compositions remain outside
-the bounded ruling.
+the bounded ruling. B8 checks the nonfinite Date placement on its own.
+
+## R-183
+
+Plan coverage residuals, Q4. UNDOCUMENTED location-dependent loss for a
+nonfinite Date. Nested record and array slots revive as null. A bare
+result revives as a Date with a nonfinite time, from the `$Dnull` marker.
+NaN, Infinity and -Infinity agree. A finite Date at epoch 0 keeps that
+epoch in all three placements. The primary checks one step over 6 cells,
+7 generated and 7 distinct states. The alternate checks 3 edge cells,
+4 generated and 4 distinct states. Four mutants were rejected: the nested
+null kept as a Date, the bare marker dropped, the finite epoch dropped,
+and the location split collapsed. The pin and React 19.3.1 agree in
+development and production. No release divergence was observed.

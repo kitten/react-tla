@@ -113,13 +113,45 @@ including `updateStoreInstance` after subscription. It calls
 `checkIfSnapshotChanged` and, on a change, `forceStoreRerender` on
 `SyncLane`. This check works even when no listener received the write.
 
-The field covers one visible component and this mount gap only. It does
-not describe other interleavings during replay, an update that unsubscribes
-and subscribes again, or coordination between components.
+The field covers one visible component and this mount gap only. B6 checks
+a layout write before subscribe, an update that re-subscribes, two store
+readers, and a render-phase write. The field itself still does not
+describe those cells.
 
 TLA public/contracts/StrictModeContract.tla#PublicWindow
 
 TLA public/contracts/StrictModeContract.tla#PublicFollow
+
+### B6: Check the replay interleavings the field leaves out
+
+Four cells, in development Strict Mode and in production, on one store.
+
+A layout write during the first layout setup runs while no store listener
+is attached. Both a parent and a child `useSyncExternalStore` reader then
+publish 2. Development renders each component four times. Production
+renders each twice.
+
+An update that changes an effect dependency cleans up and subscribes
+again. The cleanup writes the next snapshot while the store listener is
+still attached and the hand-written state reader has already unsubscribed.
+The store reader publishes the new snapshot. The hand-written state stays
+at 1. Development mount replay has already moved the store from 1 to 4
+before that update, so the update publishes 5. Production has no mount
+replay, so the same update publishes 4.
+
+Two store readers and a write in the child's replay cleanup, with no
+listeners attached, publish 7 from both components in development.
+Production does not replay, so the write does not run and both stay at 1.
+
+A `setState` during the first render of the mounted value publishes 3.
+Development records the renders 1, 3, 3. Production records 1, 3.
+
+The pin and React 19.3.1 agree on all four cells in both modes.
+
+TLA tree/l0/strict-mode/StrictModeResiduals.tla#LayoutInterleave
+TLA tree/l0/strict-mode/StrictModeResiduals.tla#UpdateResubscribe
+TLA tree/l0/strict-mode/StrictModeResiduals.tla#TwoReaders
+TLA tree/l0/strict-mode/StrictModeResiduals.tla#RenderInterleave
 
 ## Sources
 
@@ -143,6 +175,7 @@ TLA public/contracts/StrictModeContract.tla#PublicFollow
 
 The paired properties check the completed render and callback observations.
 There is no progress assumption and no L1 invariant in this leaf.
+INV-REPLAY The layout write, the update re-subscribe, the two store readers, and the render-phase write match the dev and prod cells. TLA tree/l0/strict-mode/StrictModeResiduals.tla#LayoutInterleave TLA tree/l0/strict-mode/StrictModeResiduals.tla#UpdateResubscribe TLA tree/l0/strict-mode/StrictModeResiduals.tla#TwoReaders TLA tree/l0/strict-mode/StrictModeResiduals.tla#RenderInterleave
 
 ## Model
 
@@ -199,8 +232,10 @@ settled trace that ends with a pending `"seen"` obligation.
 
 ## Rulings
 
-No new ruling or gate allowance. [Q15](0003-sources-and-rulings.explainer.md#q15) limits Strict Mode validation to
+[Q15](0003-sources-and-rulings.explainer.md#q15) limits Strict Mode validation to
 development. Q48 keeps explorer bounds out of the caller relation.
+R-184 records the B6 cells. Production is the control where mount replay
+does not run.
 
 ## Verification and completion
 
@@ -218,3 +253,21 @@ for `window-effect` and `window-store` with their production controls.
 Run `pnpm check --only StrictModeContract.alt` to check B5. `PublicWindow`
 rejects a missed store snapshot, a production window and an update
 window. `PublicFollow` rejects an update that ignores the seen value.
+Run `pnpm check --only StrictModeResiduals --only StrictModeResiduals.alt`
+for B6.
+
+## R-184
+
+Plan coverage residuals, Q105. REPLAY RESIDUALS outside the one-component
+mount field. The primary checks one step over 8 cells, 9 generated and 9
+distinct states. The alternate checks 4 edge cells, 5 generated and 5
+distinct states. Four mutants were rejected: the development reader replay
+skipped, the held state copied from the store, the development render
+count collapsed, and a layout write treated as already observed by a
+listener. The pin and React 19.3.1 agree in development and production.
+Development publishes 2 from both layout readers, 5 from the store after
+the update while held stays 1, 7 from both replay readers, and render
+values 1, 3, 3. Production publishes 2 from both layout readers, 4 from
+the store after the update while held stays 1, 1 from both readers with
+no replay write, and render values 1, 3. No release divergence was
+observed. Q105's mount field is unchanged.

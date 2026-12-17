@@ -74,8 +74,38 @@ single word. For example, one pinned run recorded 1797019945043 and
 independent difference for literal completed equality of File metadata,
 even when no shared alias is present.
 
+### B3: Record the receiver fields beside the authored metadata
+
+The wire model for a File is the Blob recipe: MIME type, then the byte
+parts. The authored name and `lastModified` are not on the wire.
+`createBlob` builds a Blob from that recipe. `FormData.append` of that
+Blob makes the receiver supply the host file name `blob` and a
+`lastModified` inside the construction window. The entry key, the MIME
+type and the bytes are the authored payload.
+
+The checked result keeps the authored name and timestamp next to those
+receiver fields. Two authored pairs, `authored.txt` at 123 and
+`other.txt` at 456, share the bytes `[4, 10, 5]` and type `text/plain`.
+Both revive as name `blob` with a generated timestamp, not the authored
+one. The pin and React 19.3.1 agree in development and production.
+This is the R-097 loss, now with a checked correspondence. It does not
+waive authored equality under Q54, and it does not close the R-096 alias
+discrepancy.
+
+TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverName
+TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverClock
+TLA tree/l4/flight-wire/FlightFileMetadata.tla#PayloadKept
+TLA tree/l4/flight-wire/FlightFileMetadata.tla#AuthoredRetained
+
+## Invariants
+
+INV-FILEMETA The receiver name is `blob`, the receiver clock is generated, the bytes and MIME type match the author, and the authored name and timestamp stay in the result. TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverName TLA tree/l4/flight-wire/FlightFileMetadata.tla#ReceiverClock TLA tree/l4/flight-wire/FlightFileMetadata.tla#PayloadKept TLA tree/l4/flight-wire/FlightFileMetadata.tla#AuthoredRetained
+
 ## Sources
 
+- COMMENTED B3, `Source packages/react-server/src/ReactFlightServer.js:4496@bd1b10d8245d`.
+- COMMENTED B3, `Source packages/react-client/src/ReactFlightClient.js:2902@bd1b10d8245d`.
+- COMMENTED B3, `Source packages/react-client/src/ReactFlightClient.js:2906@bd1b10d8245d`.
 [LLP 0098's indexed source citations](0098-flight-wire-constructors.explainer.md#sources)
 locate the FormData outline as an ordered array of entries, File selection
 of Blob serialization, and decoding to a Blob before two-argument
@@ -114,10 +144,10 @@ the exact generated name while retaining all remaining entry contents.
 The authored name and lastModified fields remain part of the authored
 comparison under R-097.
 
-**[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** The ordinary constructor row stays open.
-The existing fresh, metadata-projected evidence remains the LLP 0098
-slice. Full closure requires checked source and model correspondence
-for the receiver fields and for the authored metadata observations.
+**[Q69](0003-sources-and-rulings.explainer.md#q69-model-checking-evidence) disposition.** The ordinary constructor row stays open
+for the R-096 alias discrepancy. B3 checks the receiver fields for the
+two authored metadata pairs. The existing fresh, metadata-projected
+evidence remains the LLP 0098 slice.
 
 ## Verification and completion
 
@@ -180,5 +210,21 @@ authored name and timestamp pairs. The receiver timestamps differ
 across completed runs of the same word. Retain the authored fields and
 the raw generated fields in the observations. Q54 gives no equivalence
 waiver. The [LLP 0245 evidence](0245-flight-native-constructor-row.explainer.md)
-records this separately from R-096. A checked receiver-field
-correspondence and a full authored metadata result remain open.
+records this separately from R-096. B3 and R-182 check the receiver
+name, the generated clock, the retained authored fields and the payload
+for the two audited pairs.
+
+## R-182
+
+Plan coverage residuals, Q4 and Q54. RECEIVER FIELDS for the two authored
+File pairs in B3. The primary checks one step over both profiles, 3
+generated and 3 distinct states. The alternate checks the authored pair,
+2 generated and 2 distinct states. Four mutants were rejected: the
+authored name copied onto the receiver, the authored timestamp copied
+onto the clock, the bytes dropped, and the authored fields dropped from
+the result. The pin and React 19.3.1 agree in development and production.
+The received name is `blob`. The received timestamp is generated inside
+the construction window and is not the authored 123 or 456. The bytes
+are `[4, 10, 5]` and the type is `text/plain`. The authored name and
+timestamp remain in the result. Q54 still gives no equivalence waiver.
+R-096 stays open.

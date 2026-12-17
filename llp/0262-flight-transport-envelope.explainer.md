@@ -75,8 +75,43 @@ retain both observations and classify the pair as unpaid.
 TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ProgramCertificate
 TLA tree/l4/flight-transport-envelope/FlightTransportPair.tla#ComparisonCertificate
 
+### B5: Refine five concrete failed and incomplete words
+
+Fix one ordinary value `ok` and two stream units `u1` then `u2`. The
+five words are the serviced observations of that author:
+
+- `fast` aborts after `u1`. The loop reads `u1` and then a producer error.
+- `slow` aborts after `u2`. The loop reads both units and then a producer error.
+- `cut` destroys the pipe after `u1`. The loop reads `u1` and then
+  `Connection closed.`
+- `done` closes after both units. The loop reads both units and then done.
+- `empty` delivers no row. The root rejects, so every program is unpaid.
+
+A one-read program stops after `u1` and does not service the terminal.
+On the four words that deliver `u1`, those runs agree. A three-read
+program on `fast` services only `u1` plus the error, so it is unpaid
+beside a completed `slow` run of the same program. A through-terminal
+loop completes both of those runs and reports them as different. The
+same loop reports `cut` against `done`, `fast` against `cut`, and
+`slow` against `done` as different. The classification is the abstract
+pair verdict on the serviced ordinary result, unit sequence and terminal.
+
+The pin and React 19.3.1 agree in development and production. Production
+redacts the producer-error text. The answer class stays `error`. Q54
+already covers that redaction. BYOB offsets and other authors stay
+outside this pair.
+
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#Refinement
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#UnpaidThree
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#LoopSplit
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#AnswerSplit
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#PrefixSplit
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#TerminalSplit
+TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#ShortAgrees
+
 ## Sources
 
+- COMMENTED B5, `Source packages/react-client/src/ReactFlightClient.js:6610@bd1b10d8245d`.
 [LLP 0108](0108-flight-lifecycle.explainer.md) gives the complete-transport
 receipt, effect, and service argument and the interruption boundary.
 [LLP 0090](0090-flight.explainer.md#b1-wire-composition-covers-the-successful-strong-reference-slice) defines INV-WIRE.
@@ -86,6 +121,7 @@ receipt, effect, and service argument and the interruption boundary.
 - INV-TRANSPORT-CUT tracks receipt and effect provenance. TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#ReceiptAndEffects
 - INV-TRANSPORT-STREAM validates the ordered item prefix and stream terminal. TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#StreamCertificate
 - INV-TRANSPORT-ORDINARY validates the ordinary answer against receipt and grant. TLA tree/l4/flight-transport-envelope/FlightTransportEnvelope.tla#OrdinaryCertificate
+- INV-CONCRETE classifies the five concrete words with the abstract pair verdict. TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#Refinement TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#UnpaidThree TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#LoopSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#AnswerSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#PrefixSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#TerminalSplit TLA tree/l4/flight-transport-envelope/FlightTransportConcrete.tla#ShortAgrees
 
 ## Model
 
@@ -136,9 +172,9 @@ result in its concrete observation.
   [LLP 0098 B3](0098-flight-wire-constructors.explainer.md#b3-a-byte-stream-row-is-not-a-successful-stream-terminal).
 
 The mixed ordinary/stream interruption witness has abstract scope.
-The archived controls establish individual local distinctions. A
-concrete paired refinement for the failed/incomplete transport row
-remains open.
+The archived controls establish individual local distinctions. B5 is
+the concrete paired refinement for these five words. BYOB offsets,
+other authors and arbitrary turns stay outside it.
 
 ## Verification and completion
 
@@ -178,3 +214,18 @@ The shared mutant runner registers controls for every configured property
 of both modules. The paired controls exercise premature completion,
 dropping the item prefix, and ignoring items, stream terminals, or the
 ordinary result in comparison.
+
+## R-181
+
+Plan coverage residuals, Q4. CONCRETE PAIR for the failed and incomplete
+transport row at five words. The primary checks one step over 75 pairs,
+76 generated and 76 distinct states. The alternate checks 5 edge pairs,
+6 generated and 6 distinct states. Five mutants were rejected: a
+three-read counted complete, error collapsed with interruption, the unit
+prefix dropped, the terminal ignored, and a one-read program forced to
+owe. The pin and React 19.3.1 agree in development and production.
+`fast` against `slow` on the three-read program is unpaid. The loop
+reports `cut` against `done`, `fast` against `cut`, `fast` against
+`slow`, and `slow` against `done` as different. The one-read program
+agrees on the four words that deliver `u1`. An empty word is unpaid
+beside `done`. No release divergence was observed.

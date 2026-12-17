@@ -233,7 +233,7 @@
         "Follows": "Follows(prev, e)"
       },
       "nonGuarantees": [
-        "Covers the final store value at the second setup of a development Strict Mode mount and its next publication if seen. Excludes other interleavings during replay, the same gap on an update that re-subscribes, and more than one component.",
+        "Covers the final store value at the second setup of a development Strict Mode mount and its next publication if seen. LLP 0024 B6 checks a layout write before subscribe, an update that re-subscribes, two store readers, and a render-phase write. Further component counts and phases stay outside both checks.",
         "Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes."
       ]
     },

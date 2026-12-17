@@ -1,0 +1,19 @@
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {expect, test} from 'vitest';
+
+const script = fileURLToPath(new URL('./residuals.mjs', import.meta.url));
+
+test.each([
+  ['main', 'development'],
+  ['main', 'production'],
+  ['release', 'development'],
+  ['release', 'production'],
+])('strict mode residual trace %s %s', (source, mode) => {
+  const result = spawnSync(process.execPath, [script, source, mode], {
+    env: {...process.env, NODE_ENV: mode},
+    encoding: 'utf8',
+  });
+  expect(result.status, result.stderr || result.stdout).toBe(0);
+  expect(result.stdout).toContain('"cells":4');
+});

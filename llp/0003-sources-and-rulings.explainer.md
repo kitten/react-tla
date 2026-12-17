@@ -389,8 +389,12 @@ coverage, observation and correspondence dispositions by purpose. Q64
 and Q65 are decision IDs and appear in the review notes below, outside
 the 125 baseline rulings. R-156 records their refresh evidence.
 The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
-[R-167](0044-suspense-transitions.explainer.md#r-167), and
-[R-168](0332-usestate-bailout.explainer.md#r-168).
+[R-167](0044-suspense-transitions.explainer.md#r-167),
+[R-168](0332-usestate-bailout.explainer.md#r-168),
+[R-181](0262-flight-transport-envelope.explainer.md#r-181),
+[R-182](0245-flight-native-constructor-row.explainer.md#r-182),
+[R-183](0133-flight-date-symbol.explainer.md#r-183), and
+[R-184](0024-strict-mode.explainer.md#r-184).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -473,7 +477,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 6 |
-| UNDOCUMENTED | 5 |
+| UNDOCUMENTED | 6 |
 | INTENDED | 15 |
 | Q69 checked bound | 42 |
 | MODEL-ERROR | 34 |
@@ -481,9 +485,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Contract qualification | 4 |
 | Observation boundary | 3 |
 | Correspondence gap | 3 |
-| Coverage ruling | 15 |
+| Coverage ruling | 18 |
 | Refresh confirmation | 1 |
-| **Total** | **128** |
+| **Total** | **132** |
 
 ### REACT-BUG
 
@@ -504,7 +508,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-002](0010-update-queue.explainer.md#r-002) | A render adjustment disappears when an earlier deferred request finally applies. | Exact unqualified retention failures stay enrolled. |
 | [R-003](0010-update-queue.explainer.md#r-003) | An eager setter can carry a render adjustment from an attempt that never published. | The updated contract includes inherited calculations. |
 | [R-031](0013-root-schedule.explainer.md#r-031) | The gesture's own scheduling microtask can leave a gesture callback pending. | Q47 and R-033 narrow follow-up scheduling. Stable 19.3.1 lacks the entry. |
-| [R-097](0245-flight-native-constructor-row.explainer.md#r-097) | FormData File decoding can lose authored names and regenerate timestamps. | Metadata correspondence remains open without a Q54 waiver. |
+| [R-097](0245-flight-native-constructor-row.explainer.md#r-097) | FormData File decoding can lose authored names and regenerate timestamps. | B3 and R-182 check the receiver fields for two authored pairs. Q54 still gives no equivalence waiver. |
+| [R-183](0133-flight-date-symbol.explainer.md#r-183) | A nonfinite Date is null in a nested slot and a nonfinite Date when bare. | Primary 7 distinct states and alternate 4. Pin and React 19.3.1 agree in both modes. |
 
 ### INTENDED
 
@@ -572,6 +577,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-159](0328-devtools-hook.explainer.md#r-159) | DevTools renderer registration and notifications check separate finite profiles. | Primary, alternate, caller and replay evidence are distinct. |
 | [R-163](0329-library-selector-store.explainer.md#r-163) | Selector store and router clients pass bounded public-contract checks and replays. | Exact primary, alternate and zero-budget caller evidence only. |
 | [R-168](0332-usestate-bailout.explainer.md#r-168) | useState Object.is bailout, pending lanes, render-phase restart, and the mount initializer. | Primary 119 distinct states and alternate 9. Pin and React 19.3.1 agree in both modes. |
+| [R-181](0262-flight-transport-envelope.explainer.md#r-181) | Five concrete failed and incomplete Flight words, classified as a paired refinement. | Primary 76 distinct states and alternate 6. Pin and React 19.3.1 agree in both modes. |
+| [R-182](0245-flight-native-constructor-row.explainer.md#r-182) | Receiver File name and clock beside the authored metadata for two pairs. | Primary 3 distinct states and alternate 2. Pin and React 19.3.1 agree in both modes. |
+| [R-184](0024-strict-mode.explainer.md#r-184) | Strict Mode layout write, update re-subscribe, two readers, and render-phase write. | Primary 9 distinct states and alternate 5. Pin and React 19.3.1 agree in both modes. |
 
 ### MODEL-ERROR
 

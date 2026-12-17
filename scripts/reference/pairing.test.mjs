@@ -340,7 +340,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   }
 
   const strictMode = lookup('StrictMode').join('\n');
-  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4, 0024#b5');
+  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4, 0024#b5, 0024#b6');
   expect(strictMode).toContain('LLP 0024#b4');
 
   const externalStore = lookup('useSyncExternalStore').join('\n');

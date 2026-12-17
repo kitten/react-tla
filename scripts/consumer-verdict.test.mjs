@@ -517,7 +517,7 @@ describe('consumerVerdict', () => {
         StrictModeContract: exclusions('StrictModeContract'),
         SuspenseContract: exclusions('SuspenseContract'),
       });
-      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('other interleavings during replay');
+      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('LLP 0024 B6 checks a layout write');
       expect(claim.notices).toEqual([expect.objectContaining({ id: 'multiContractComposition', declared: true })]);
       expect(claim.premises).toEqual(['multiContractComposition', 'noReplayWindowWrites']);
       expect(claim.projection).toBe('every frame');
