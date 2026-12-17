@@ -128,6 +128,20 @@ public explorer uses up to one callback identity per group with value
 explorer size and with an empty value alphabet. Every fixture observation
 belongs to one operation window.
 
+`StrictModeContract!Allows` checks one completed operation at a time.
+It gives no guarantee about writes between replayed cleanup and setup.
+OBSERVED on a development StrictMode mount, mutation host, pin
+`bd1b10d8245d` and React 19.3.1, one component with two passive effects
+A and B. The order was `render render publish setup(A) setup(B)
+cleanup(A) cleanup(B) setup(A) setup(B)`. B's cleanup wrote 1 after
+A unsubscribed and before A subscribed again. With no listener and no
+reread in A's setup, there was no further render and the host showed 0
+until the next write. Rereading in setup and using `useSyncExternalStore`
+each led to a render and publication of 1. Both the stale and fresh
+sequences passed `Allows` operation by operation. The repository has no
+fixture or model for this interleaving. Extending the contract remains
+undecided.
+
 ## Rulings
 
 No new ruling or gate allowance. [Q15](0003-sources-and-rulings.explainer.md#q15) limits Strict Mode validation to
