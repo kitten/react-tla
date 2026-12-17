@@ -9,6 +9,9 @@ function record(result, rejected = false, reported = false) {
 if (!pin) {
   assert.throws(() => load.resolve('react-markup'), {code: 'MODULE_NOT_FOUND'});
   for (const pkg of [React, load('react-dom')]) assert.equal('experimental_renderToHTML' in pkg, false);
+  const label = h('strong', null, 'x', '&', 'y');
+  assert(React.isValidElement(label));
+  if (!flight) assert.equal(load('react-dom/server').renderToStaticMarkup(label), '<strong>x&amp;y</strong>');
   record('missing');
 } else {
   const render = load('react-markup').experimental_renderToHTML;

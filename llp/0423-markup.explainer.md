@@ -79,4 +79,6 @@ altered pin traces and two altered release traces.
 INTENDED under Q4, driver ruling on B1 and B2. React 19.3.1
 has no matching React Markup package in the harness and exposes no
 `experimental_renderToHTML` on React or React DOM under either condition.
-The release branch tests absence. Only the pin exercises the renderer.
+The release branch checks absence and element construction. In the
+ordinary condition it also checks the escaped static text via
+renderToStaticMarkup. Only the pin exercises React Markup.
