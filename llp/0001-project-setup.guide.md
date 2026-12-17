@@ -98,6 +98,14 @@ failed required handshakes, mounts, and observations, return a nonzero
 exit status. Report regeneration also checks for unused allowances
 across the complete report set.
 
+## Build additional server platforms
+
+After building React, run `pnpm build fizz-platforms` to add the
+legacy Node and browser renderers, browser, Edge and Bun streaming
+entries, FB streaming renderer and both markup entries. This partial
+build leaves the instrumented Node renderer in place. A full React
+build invalidates the separate platform stamp.
+
 ## Replay DevTools and Flight traces
 
 After the [workspace checks](#verify), use these focused suites to
