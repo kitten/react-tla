@@ -78,6 +78,8 @@ The functional result applies only to those shapes.
   [test renderer](0072-test-renderer-host.explainer.md#verification-and-completion), [DOM mutations](0073-dom-mutation-host.explainer.md#verification-and-completion),
   [resources](0074-dom-resources.explainer.md#verification-and-completion), [singletons](0075-dom-singletons.explainer.md#verification-and-completion),
   [Fizz fixture decoder](0077-fizz-streaming.explainer.md#b7-conformance-requires-a-whole-stream-word) and [mapped-key decoder](0325-children-map-replacement.explainer.md#verification-and-completion).
+- **Compiler input.** The [native binding control](0440-plugin-entry.explainer.md#b2)
+  checks rejection of an incomplete JSON object before program compilation.
 - **Other limits.** The [inline Date controls](0166-flight-inline-date-composition.explainer.md#inline-date-controls)
   exclude malformed input and security cases. See also the limits on
   [diagnostic mutations](0167-flight-dev-production-noninterference.explainer.md#model), [ordinary iterable examples](0240-flight-sync-iterable-row-bound.explainer.md#rulings)
@@ -221,6 +223,12 @@ LLP 0322 and R-143 exercise cache calls issued against the React runtime.
 They provide no oracle for transformed program equivalence, diagnostic
 output, or the compatibility runtime's pre-native helper behavior.
 The package coverage rows record the exact affected entries.
+The additional bounds are [lint](0436-compiler-lint.explainer.md#b1),
+[healthcheck](0437-compiler-health.explainer.md#b1),
+[editor and tool servers](0438-compiler-tools.explainer.md#b1),
+[fixtures](0439-compiler-snap.explainer.md#b1),
+[transforms](0440-plugin-entry.explainer.md#b1) and
+[compatibility](0441-compiler-helpers.explainer.md#b1).
 
 ## R-149
 
@@ -232,6 +240,9 @@ also expose standalone inspection and driver operations. LLPs 0071 and
 0072 check host protocols and LLP 0320 checks its configured act scopes.
 These do not exercise the helper error, lookup, projection, serialization
 or mocked event behavior in the package coverage rows.
+See [LLP 0426](0426-test-output.explainer.md#b1) for inspection and
+matching and [LLP 0427](0427-test-utils.explainer.md#b1) for the
+input, task and suspension helpers.
 
 ## R-150
 
@@ -241,9 +252,9 @@ covered by its own tests. The markup server links Flight decode to Fizz
 and has explicit HTML-only rejection paths. The Facebook DOM server
 provides its own stream pull and finish interface. The native and
 postTask Scheduler entry points delegate to different host schedulers.
-The shared helpers and environment adapters have consumer-side evidence
-only. The package map records the admitted common projections and the
-uncovered platform-specific behavior. React Native Paper remains excluded
+LLPs 0411, 0416–0418, 0420–0425 and 0430–0431 now supply
+platform-specific observations for the
+[package map](../tree/l5/api-coverage/react-package-coverage.md). React Native Paper remains excluded
 under Q17 and bundler resolution remains excluded under Q18/Q73.
 
 ## R-151
@@ -256,9 +267,10 @@ public React brand projection over its fixture records. `ReactFreshRuntime.js`
 compares family and hook signatures before updating or remounting a type,
 with integration cases in `ReactFreshIntegration-test.js`.
 `ReactCacheOld.js` uses a package-wide LRU with resource read and preload,
-with eviction tests in `ReactCacheOld-test.internal.js`. These are uncovered
-runtime surfaces and receive no credit through the element, reconciliation,
-Suspense or server cache profiles.
+with eviction tests in `ReactCacheOld-test.internal.js`. The separate
+[resource and type checks](0428-resources-and-types.explainer.md#b1)
+and [refresh profiles](0429-refresh-families.explainer.md#b1) cover
+those entries at their own bounds.
 
 ## R-152
 
@@ -270,13 +282,14 @@ last input and selection inside the memoized getter closure. It may retain
 selection identity across a changed input and the first call after a
 selector change. The native, shared and server tests exercise distinct
 branches. LLPs 0019 and 0043 check the core hook and its render composition.
-The fallback and selector branches remain uncovered.
+[LLP 0431](0431-store-adapters.explainer.md#b1) adds the fallback,
+subscription and selector branches.
 
 ## R-154
 
 Plan 14b. Residual core runtime coverage at the pin under
 Q56. The [API table](../tree/l5/api-coverage/react-api-coverage.md) distinguishes the checked
-projections from the uncovered facets. `ReactCacheClient.js` and
+profiles by entry. `ReactCacheClient.js` and
 `ReactCacheServer.js` select different dispatch behavior. The request
 cache in `ReactCacheImpl.js` follows argument identities and stores
 returned values or exceptions. `ReactLedgers.js` implements the distinct
@@ -286,8 +299,9 @@ debug path uses `ReactOwnerStack.js` and the hook dispatcher. The ref and
 lazy wrapper files own allocation, invocation and loader status beyond
 the attachment and suspension contracts. The corresponding reconciler
 Scope, SuspenseList, LegacyHidden, cache and transition-tracing paths use
-forks and lifecycle state outside the configured tree. Their uncovered
-facets receive no additional model credit. Code using debug labels for
+forks and lifecycle state outside the configured tree. See LLPs
+0403–0405, 0410–0411 and 0432–0433 for the additional profiles
+and their release controls. Code using debug labels for
 inspection stays under Q57.
 
 ## R-155

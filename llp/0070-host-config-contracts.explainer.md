@@ -180,10 +180,14 @@ status APIs have additional unchecked inputs. See
 
 The returned reconciler interface is host-config dependent.
 LLPs 0013, 0040, 0060, 0073 and 0076 capture the stated
-schedule, publication and hydration projections. Explicitly
-open are host lookup and selector semantics, build/debug hooks,
+schedule, publication and hydration projections. The original audit
+identified host lookup and selector semantics, build/debug hooks,
 error logger callbacks, host transition admission beyond the action
 contract, and the root factory and scheduling wrapper details
 listed in the table. Inspect `ReactFiberReconciler.js`,
 `ReactTestSelectors.js` and `ReactFiberErrorLogger.js` at the pin.
-No new cutoff or positive correspondence is claimed for those gaps.
+The additional bounds are LLP 0401 for resource hints, 0402 for
+selectors, 0406–0409 for factories, DOM entries, forms and priority
+scopes, 0414–0415 for hydration, reflection and FB wrappers, and
+0420–0423 for server platforms. Each row in the export tables links
+the applicable rule. The original profiles retain their own bounds.
