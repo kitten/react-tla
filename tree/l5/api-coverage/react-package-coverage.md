@@ -17,15 +17,15 @@ supplement the original package inventory.
 | --- | --- | --- |
 | `babel-plugin-react-compiler-rust` | `compiler/packages/babel-plugin-react-compiler-rust/src/index.ts` | Rust compiler plugin and its bindings uncovered, R-148. |
 | `babel-plugin-react-compiler` | `compiler/packages/babel-plugin-react-compiler/src/index.ts` and its compiler fixtures | Transformation, validation, code generation and entry flags uncovered, R-148. Generated memo-cache calls have LLP 0322 runtime coverage. |
-| `eslint-plugin-react-compiler` | `compiler/packages/eslint-plugin-react-compiler/src/index.ts` | Compiler diagnostics adapter uncovered, R-148. |
+| `eslint-plugin-react-compiler` | `compiler/packages/eslint-plugin-react-compiler/src/index.ts` | Compiler diagnostic mapping and configured purity severity. [LLP 0436 B1](../../../llp/0436-compiler-lint.explainer.md#b1) and R-331. |
 | `make-read-only-util` | `compiler/packages/make-read-only-util/package.json` | Mutation-detection utility uncovered, R-148. |
-| `react-compiler-healthcheck` | `compiler/packages/react-compiler-healthcheck/src/index.ts` | Project eligibility scan and CLI uncovered, R-148. |
+| `react-compiler-healthcheck` | `compiler/packages/react-compiler-healthcheck/src/index.ts` | Healthcheck file selection, eligibility counts and CLI output. [LLP 0437 B1](../../../llp/0437-compiler-health.explainer.md#b1) and R-333. |
 | `react-compiler-runtime` | `compiler/packages/react-compiler-runtime/src/index.ts` | Native memo-cache delegation has LLP 0322 credit. Compatibility fallback, hook guards and other helper behavior are uncovered under R-148. |
 | `react-forgive` | `compiler/packages/react-forgive/server/src/index.ts` and its package manifest | Editor/server workflow uncovered, R-148. |
 | `react-mcp-server` | `compiler/packages/react-mcp-server/src/index.ts` | Tool transport and analysis responses uncovered, R-148. |
 | `snap` | `compiler/packages/snap/package.json` | Compiler fixture runner uncovered, R-148. |
 | `dom-event-testing-library` | `packages/dom-event-testing-library/index.js` | Mouse input order and virtual activation through managed DOM listeners. [LLP 0427 B1](../../../llp/0427-test-utils.explainer.md#b1) and R-293. |
-| `eslint-plugin-react-hooks` | `packages/eslint-plugin-react-hooks/src/index.ts` | Static Rules of Hooks, dependency diagnostics and compiler integrations uncovered, R-148. |
+| `eslint-plugin-react-hooks` | `packages/eslint-plugin-react-hooks/src/index.ts` | Static hook-order violations, missing dependencies and compiler rule integration. [LLP 0436 B2](../../../llp/0436-compiler-lint.explainer.md#b2) and R-331. |
 | `internal-test-utils` | `packages/internal-test-utils/index.js` | Task order, yield assertions and reset on failed assertions. [LLP 0427 B2](../../../llp/0427-test-utils.explainer.md#b2) and R-293. |
 | `jest-react` | `packages/jest-react/src/JestReact.js` | Render matcher JSX projection, unequal comparison and uncleared yield guard. [LLP 0426 B3](../../../llp/0426-test-output.explainer.md#b3) and R-290. |
 | `react-art` | `packages/react-art/src/ReactART.js`, `ReactFiberConfigART.js`, and `ReactART-test.js` | ART SVG path resizing and ordering, gradient removal and listener replacement. [LLP 0425 B1](../../../llp/0425-art-surface.explainer.md#b1) and R-289. |

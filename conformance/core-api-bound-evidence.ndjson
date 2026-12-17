@@ -108,3 +108,5 @@
 {"cfg":"tree/l3/private-entries/PrivateEntries.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-316"}
 {"cfg":"tree/l3/private-entries/PrivateEntries.cfg","verdict":"pass","status":0,"generated":47,"distinct":47,"ruling":"R-316"}
 {"cfg":"tree/l3/id-dispatch/IdDispatch.cfg","verdict":"pass","status":0,"generated":19,"distinct":19,"ruling":"R-318"}
+{"cfg":"tree/l3/compiler-lint/CompilerLint.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-331"}
+{"cfg":"tree/l3/compiler-health/CompilerHealth.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-333"}

@@ -1,0 +1,78 @@
+# Compiler healthcheck project reports
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** React Compiler healthcheck CLI
+
+## Intent and status
+
+Check the default project glob and two explicit file selections under
+the static-tool boundary in [R-148](0000-boundaries.explainer.md#r-148).
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Select files and count outcomes
+
+The project contains a valid App, an Other component calling a Hook
+conditionally, a duplicate App under tests, a Next strict-mode setting
+and a direct mobx-react dependency. The default scan reports one of one
+compiled, strict mode found and mobx-react incompatible. Selecting App.jsx
+alone reports one of one without either project flag. Selecting Other.jsx
+alone reports zero of zero even though the compiler reports an error.
+The denominator therefore cannot certify project eligibility.
+
+TLA tree/l3/compiler-health/CompilerHealth.tla#HealthScan
+
+## Sources
+
+- OBSERVED B1, `Source compiler/packages/react-compiler-healthcheck/src/index.ts:16@bd1b10d8245d`,
+  `Source compiler/packages/react-compiler-healthcheck/src/checks/libraryCompat.ts:15@bd1b10d8245d`,
+  `Source compiler/packages/react-compiler-healthcheck/src/checks/strictMode.ts:17@bd1b10d8245d`,
+  `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:56@bd1b10d8245d`,
+  `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:99@bd1b10d8245d`,
+  `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:142@bd1b10d8245d`,
+  `Source compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts:45@bd1b10d8245d`.
+
+## Invariants
+
+Compare success and total counts, strict-mode presence, incompatible
+dependency names and the App markup. Verify the Other component's
+diagnostic directly with the built compiler.
+
+## Model
+
+CompilerHealth chooses a CLI invocation. Each runs in a fresh process
+and reads the project from disk. The adapter server-renders both
+components once with x equal to 7.
+
+## Rulings
+
+The driver records [R-333](#r-333) through [R-334](#r-334) under
+[Q4](0003-sources-and-rulings.explainer.md#q4).
+
+## Verification and completion
+
+Run `pnpm check --only CompilerHealth` and
+`pnpm exec vitest run tree/l3/compiler-health/compiler-health.test.mjs`.
+The mutant counts the duplicate under tests.
+Each violates its named property. Each source and mode accepts three traces
+and rejects three altered traces.
+
+## R-333
+
+Q69 checked bound. CompilerHealth visits four states. The CLI from
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` produces the same report
+in both modes. React and React DOM on that build and 19.3.1 produce
+the same single-render markup. The conditional Hook violates the
+static rule regardless of its first render.
+
+## R-334
+
+REACT-BUG under Q4. Other alone raises a Hooks CompileError with
+severity Error. The healthcheck's switch still uses older severity
+members such as InvalidReact. Its default throws before recording
+the failure, and the outer catch ignores it. The CLI loses the
+denominator entry in both modes. Keep the discrepancy live alongside
+the independent compiler assertion. See the
+[unfiled draft](../conformance/react-bug-r334-draft.md).

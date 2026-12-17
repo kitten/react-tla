@@ -1,0 +1,16 @@
+import {existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {expect, test} from 'vitest';
+
+const script = fileURLToPath(new URL('./observe.mjs', import.meta.url));
+for (const source of ['main', 'release']) {
+  test.skipIf(!existsSync(new URL('../../../.react/compiler.sha', import.meta.url))).each(['development', 'production'])(`CompilerLint ${source} %s`, mode => {
+    const output = execFileSync(process.execPath, [script, source, mode], {
+      env: {...process.env, NODE_ENV: mode}, encoding: 'utf8',
+    });
+    const {traces, rejected} = JSON.parse(output);
+    expect(traces).toHaveLength(2);
+    expect(rejected).toBe(2);
+  }, 30000);
+}

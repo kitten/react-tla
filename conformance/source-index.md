@@ -1815,3 +1815,23 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-server/src/ReactFlightHooks.js:118@bd1b10d8245d` — [ReactFlightHooks.js, line 118](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightHooks.js#L118)
 - `Source packages/react-server/src/ReactFlightServer.js:885@bd1b10d8245d` — [ReactFlightServer.js, line 885](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightServer.js#L885)
 - `Source packages/react-debug-tools/src/ReactDebugHooks.js:553@bd1b10d8245d` — [ReactDebugHooks.js, line 553](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L553)
+
+## ESLint diagnostics on render and Hook code
+
+- `Source compiler/packages/eslint-plugin-react-compiler/src/index.ts:19@bd1b10d8245d` — [index.ts, line 19](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/eslint-plugin-react-compiler/src/index.ts#L19)
+- `Source compiler/packages/eslint-plugin-react-compiler/src/rules/ReactCompilerRule.ts:200@bd1b10d8245d` — [ReactCompilerRule.ts, line 200](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/eslint-plugin-react-compiler/src/rules/ReactCompilerRule.ts#L200)
+- `Source compiler/packages/eslint-plugin-react-compiler/src/rules/ReactCompilerRule.ts:236@bd1b10d8245d` — [ReactCompilerRule.ts, line 236](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/eslint-plugin-react-compiler/src/rules/ReactCompilerRule.ts#L236)
+- `Source packages/eslint-plugin-react-hooks/src/index.ts:43@bd1b10d8245d` — [index.ts, line 43](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/eslint-plugin-react-hooks/src/index.ts#L43)
+- `Source packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts:658@bd1b10d8245d` — [RulesOfHooks.ts, line 658](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts#L658)
+- `Source packages/eslint-plugin-react-hooks/src/rules/ExhaustiveDeps.ts:122@bd1b10d8245d` — [ExhaustiveDeps.ts, line 122](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/eslint-plugin-react-hooks/src/rules/ExhaustiveDeps.ts#L122)
+- `Source packages/eslint-plugin-react-hooks/src/shared/ReactCompiler.ts:199@bd1b10d8245d` — [ReactCompiler.ts, line 199](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/eslint-plugin-react-hooks/src/shared/ReactCompiler.ts#L199)
+
+## Compiler healthcheck project reports
+
+- `Source compiler/packages/react-compiler-healthcheck/src/index.ts:16@bd1b10d8245d` — [index.ts, line 16](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/index.ts#L16)
+- `Source compiler/packages/react-compiler-healthcheck/src/checks/libraryCompat.ts:15@bd1b10d8245d` — [libraryCompat.ts, line 15](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/libraryCompat.ts#L15)
+- `Source compiler/packages/react-compiler-healthcheck/src/checks/strictMode.ts:17@bd1b10d8245d` — [strictMode.ts, line 17](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/strictMode.ts#L17)
+- `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:56@bd1b10d8245d` — [reactCompiler.ts, line 56](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts#L56)
+- `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:99@bd1b10d8245d` — [reactCompiler.ts, line 99](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts#L99)
+- `Source compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts:142@bd1b10d8245d` — [reactCompiler.ts, line 142](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-compiler-healthcheck/src/checks/reactCompiler.ts#L142)
+- `Source compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts:45@bd1b10d8245d` — [CompilerError.ts, line 45](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/babel-plugin-react-compiler/src/CompilerError.ts#L45)

@@ -1732,3 +1732,6 @@ tree/l3/private-entries/PrivateEntries.tla#MarkerCallbacks	0432#b4	tree/l3/priva
 tree/l3/id-dispatch/IdDispatch.tla#FiberAllocation	0433#b1	tree/l3/id-dispatch/IdDispatch.cfg	tree/l3/id-dispatch/IdDispatch.cfg		R-318
 tree/l3/id-dispatch/IdDispatch.tla#FlightAllocation	0433#b2	tree/l3/id-dispatch/IdDispatch.cfg	tree/l3/id-dispatch/IdDispatch.cfg		R-318
 tree/l3/id-dispatch/IdDispatch.tla#InspectAllocation	0433#b3	tree/l3/id-dispatch/IdDispatch.cfg	tree/l3/id-dispatch/IdDispatch.cfg		R-318
+tree/l3/compiler-lint/CompilerLint.tla#CompilerDiagnostic	0436#b1	tree/l3/compiler-lint/CompilerLint.cfg	tree/l3/compiler-lint/CompilerLint.cfg		R-331
+tree/l3/compiler-lint/CompilerLint.tla#HookDiagnostics	0436#b2	tree/l3/compiler-lint/CompilerLint.cfg	tree/l3/compiler-lint/CompilerLint.cfg		R-331
+tree/l3/compiler-health/CompilerHealth.tla#HealthScan	0437#b1	tree/l3/compiler-health/CompilerHealth.cfg	tree/l3/compiler-health/CompilerHealth.cfg		R-333

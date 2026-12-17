@@ -473,8 +473,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-279](0423-markup.explainer.md#r-279),
 [R-280](0423-markup.explainer.md#r-280),
 [R-316](0432-private-entries.explainer.md#r-316),
-[R-317](0432-private-entries.explainer.md#r-317), and
-[R-318](0433-id-dispatch.explainer.md#r-318).
+[R-317](0432-private-entries.explainer.md#r-317),
+[R-318](0433-id-dispatch.explainer.md#r-318),
+[R-331](0436-compiler-lint.explainer.md#r-331),
+[R-332](0436-compiler-lint.explainer.md#r-332),
+[R-333](0437-compiler-health.explainer.md#r-333), and
+[R-334](0437-compiler-health.explainer.md#r-334).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -546,6 +550,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 - [Production optimistic key draft for R-236](../conformance/react-bug-r236-draft.md)
 - [Unfinished tainted binary stream draft for R-242](../conformance/react-bug-r242-draft.md)
 - [Published matcher import draft for R-291](../conformance/react-bug-r291-draft.md)
+- [Compiler healthcheck count draft for R-334](../conformance/react-bug-r334-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -560,10 +565,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 10 |
+| REACT-BUG | 11 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 34 |
-| Q69 checked bound | 81 |
+| INTENDED | 35 |
+| Q69 checked bound | 83 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -571,7 +576,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **212** |
+| **Total** | **216** |
 
 ### REACT-BUG
 
@@ -587,6 +592,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-236](0410-element-inputs.explainer.md#r-236) | Production JSX checks the separate argument while selecting a spread optimistic key. | The pinned client and server either throw or keep the wrong key. Development honors config precedence. |
 | [R-242](0411-flight-observations.explainer.md#r-242) | A tainted one-byte view rejects the client root but leaves an unpaid definition. | The pinned Writable remains open through eight immediate turns, abort and a further turn. |
 | [R-291](0426-test-output.explainer.md#r-291) | Published jest-react 0.18.0 imports an unavailable internal console mock. | Both modes fail before the controlled run supplies just that dependency. |
+| [R-334](0437-compiler-health.explainer.md#r-334) | Compiler healthcheck omits a Hooks error from the component total. | The stale severity switch throws and the file catch suppresses that diagnostic. |
 
 ### UNDOCUMENTED
 
@@ -646,6 +652,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-292](0426-test-output.explainer.md#r-292) | Development renderer deprecation, invalid lookups, dirty yields and unequal JSX. | Both targets distinguish thrown guards from a comparison failure. |
 | [R-295](0427-test-utils.explainer.md#r-295) | Stale yield and mismatch guards and ordinary errors in the retry helper. | Both sources clear the asserted log, retry settlements and propagate the ordinary throw. |
 | [R-317](0432-private-entries.explainer.md#r-317) | The experimental list and private WWW entries differ from the ordinary release. | The release alternate checks absent names and sibling publication. |
+| [R-332](0436-compiler-lint.explainer.md#r-332) | The hooks package adds hand-written rules and distinct severities. | Conditional call and dependency reports differ while compiler purity agrees. |
 
 ### Q69 checked bound
 
@@ -732,6 +739,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and three mutants across five traces per build and mode. |
 | [R-316](0432-private-entries.explainer.md#r-316) | LegacyHidden, Scope, SuspenseList and transition tracing. | 47 primary and five alternate states, with nine mutants. |
 | [R-318](0433-id-dispatch.explainer.md#r-318) | ID allocation through render-phase retry, remount, Flight requests and inspection. | 19 states, five mutants and fourteen runtime traces. |
+| [R-331](0436-compiler-lint.explainer.md#r-331) | Compiler diagnostic mapping and hook lint integration. | Three states and two mutants with runtime output controls. |
+| [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and one mutant across three scans per build. |
 
 ### MODEL-ERROR
 

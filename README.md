@@ -501,6 +501,8 @@ for the caller assumptions and library examples.
 - [0427 · Driving test events, tasks and Suspense retries](llp/0427-test-utils.explainer.md)
 - [0432 · Deferred visibility, scope, list reveal and tracing markers](llp/0432-private-entries.explainer.md)
 - [0433 · ID allocation across dispatchers](llp/0433-id-dispatch.explainer.md)
+- [0436 · ESLint diagnostics on render and Hook code](llp/0436-compiler-lint.explainer.md)
+- [0437 · Compiler healthcheck project reports](llp/0437-compiler-health.explainer.md)
 
 ## Proof evidence
 
