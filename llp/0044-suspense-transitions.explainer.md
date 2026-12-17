@@ -107,16 +107,11 @@ In this environment, `StartTransition` requires `workKind = "none"`.
 It cannot model a second transition superseding a pending transition.
 
 OBSERVED on pin `bd1b10d8245d` and React 19.3.1, development and
-production, mutation host, one revealed boundary. After `content(0)`,
-a transition to 1 suspended and published `content(0, pending)`.
-A second transition to 2 suspended without a frame. Settling 2
-published `content(2)` and settling 1 later published nothing.
-Neither target 1 nor fallback appeared. Superseding 1 with the visible
-value instead ended at `content(0)`. Using only the contract's `Frame`
-and `Allows` admitted both frame sequences without the environment.
-The [release replay](../kit/observed-frames.test.mjs) rejects a
-fallback in place of the pending preview. Extending
-the environment to express the second start remains undecided.
+production, mutation host, one revealed boundary. When a second
+transition superseded a suspended first transition, React published
+neither the first target nor a fallback. The contract's `Frame` and
+`Allows` admit the published frames, as the
+[release test](../kit/observed-frames.test.mjs) verifies by replay.
 
 `SuspenseTransitionsEnvironmentCheck.tla` checks that a transition
 cannot hide already-revealed content behind fallback, and that completed

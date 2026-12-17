@@ -95,9 +95,9 @@ a shared Map or Set in two. Field-first preserved the alias.
 demand on the same production word. Demand before the first byte left
 repeated Blob and FormData slots null after clean EOF. Demand after EOF
 preserved both aliases. These observations end at the client's decoded
-model. None of these models gives another party control of the bytes,
-and no LLP checks an application consequence of those results. This
-scope statement makes no security assessment.
+model. Third-party control of the bytes and application consequences of
+the decoded results fall outside the scope of these three rulings.
+This scope statement makes no security assessment.
 
 Under [R-107](0090-flight.explainer.md#r-107), the reply replays pass complete client encoder
 outputs to the server's `decodeReply` for [four string bodies](0294-flight-ordinary-reply.explainer.md#b1-encode-authored-arguments-and-replay-the-complete-body), [one multipart record](0296-flight-ordinary-multipart.explainer.md#b1-round-trip-the-encoders-formdata)

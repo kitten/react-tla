@@ -333,9 +333,8 @@ The next free question is Q90.
 | Q96 | <a id="q96"></a>Driver ruling subject to owner override. [LLP 0000 B4](0000-boundaries.explainer.md#b4-read-input-claims-at-the-checked-bounds) states the models' input scope from a survey of the LLPs. This statement of scope makes no security assessment. | Q23 and Q79 stand. No ruling, classification or guarantee changes. This does not authorize publishing or a visibility change. |
 | Q97 | <a id="q97"></a>Driver ruling subject to owner override. For the state-dependent no-ops observed in [LLP 0010 B2](0010-update-queue.explainer.md#b2), keep the action's own kind and allow a value-preserving publication without a trace row in every-frame replay. | `AcknowledgeNoops` stays identity-only. No contract change. [R-166](0010-update-queue.explainer.md#r-166) records the `useReducer` result as INTENDED at the pin. |
 | Q98 | <a id="q98"></a>Driver ruling subject to owner override. [LLP 0000 B4](0000-boundaries.explainer.md#b4-read-input-claims-at-the-checked-bounds) states the input and observation scope of R-092, R-093 and R-096. | No security assessment. Q79 and Q96 stand. |
-| Q99 | <a id="q99"></a>Driver ruling subject to owner override. The Preact fixture mismatches at drain come from the adapter's `yield` translation. No React or model ruling. Qualify the example in [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim). | Record superseding transitions in [LLP 0044 B7](0044-suspense-transitions.explainer.md#b7-standard-react-consumer-environment-for-suspensetransitionscontract) and the replay window in [LLP 0024](0024-strict-mode.explainer.md#model) as observations. Extending `SuspenseTransitionsEnvironment` or `StrictModeContract` remains undecided and needs owner approval. |
 
-The next free question is Q100.
+The next free question is Q99.
 
 <!-- Ruling records -->
 

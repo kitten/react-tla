@@ -101,26 +101,13 @@ and any fairness premise:
   batching, yielding, or preemption order.
 
 Agreement at the drained value does not imply frame-by-frame equivalence or
-refinement across intermediate observations. The earlier Preact comparison
-reported agreement on 1,330 of 1,330 drained values and 667 of 1,330 frame
-sequences. The repository does not record its adapter, alphabet or bound.
-
-OBSERVED separately at react-tla `1a9ff27f`, React 19.3.1 release,
-production, mutation, against Preact 10.29.8 with caller-written scheduling.
-Use the first transition counter position per word of length 0 through 3
-over the LLP 0010 B5 queue alphabet. The two columns count matches when both
-`yield` and `commit` skip work or both run pending work, respectively.
-
-| Alphabet and projection | Skip work | Run work |
-| --- | ---: | ---: |
-| 11 symbols without adjustments, drained | 1,464 of 1,464 | 1,464 of 1,464 |
-| Same 11 symbols, every frame | 960 of 1,464 | 1,001 of 1,464 |
-| All 15 symbols, drained | 3,520 of 3,616 | 3,564 of 3,616 |
-
-Only the alphabet without render adjustments gave complete drained
-agreement. Every drained mismatch contained `adjust`, `urgent-adjust`,
-`adjust-unless` or `repeat-adjust`. Limit credit to the tested words,
-configuration and projection.
+refinement across intermediate observations. For example, in the 1,330-word
+comparison against React, Preact matched React at the drained value in
+1,330 of 1,330 words, and frame by frame in 667 of 1,330 words (with 663
+words differing in intermediate frames while converging to the same drained
+value). An unqualified claim that a rewrite matches React is incomplete
+unless it states whether the evidence covers every frame or only the drained
+value, and limits credit to the tested words and configurations.
 
 ## Sources
 

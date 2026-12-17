@@ -675,20 +675,14 @@ pnpm exec react-tla conformance --adapter "$adapter" --adapter-version sequentia
   yield already published `"12"` and clearing the adjustment cannot restore
   `"1"`. This projection still requires model acceptance of the trace.
 
-OBSERVED with Preact 10.29.8 and a caller-written Protocol 1 adapter
-that this package does not ship (react-tla `1a9ff27f`, React 19.3.1
-release expectations, production, mutation). Preact applied the reducer
-at the setter call and rerendered until clean before committing. Neither
-translation of `yield` passed all 23 drained checks.
-
-- Running nothing missed the adjustment from an uncommitted attempt
-  ([R-003](0010-update-queue.explainer.md#r-003)). In React and Preact
-  order, `eager-after-yield` drained at `12` and `21`, `eager-after-discard`
-  at `12` and `2`, `eager-with-base-identity` at `23` and `32`, and
-  `separate-deferred-classes` at `123` and `231`.
-- Running pending work passed those four but committed the adjustment
-  React discarded in `discard-render-adjustment`. As in the sequential
-  example, only that check failed (`1` and `12`).
+The sequential queue cannot leave a render attempt uncommitted, so
+neither [tested translation of `yield`](../kit/adapter-protocol.test.mjs)
+passes all 23 drained checks. A `yield` that runs no work fails the four
+fixtures that inherit an adjustment from an uncommitted attempt
+([R-003](0010-update-queue.explainer.md#r-003)) — `eager-after-yield`,
+`eager-after-discard`, `eager-with-base-identity` and
+`separate-deferred-classes`. Running pending work on `yield`, as the
+sequential example does, fails only `discard-render-adjustment`.
 
 ## Recheck library observations offline
 
