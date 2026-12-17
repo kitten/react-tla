@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { release } from '../../../harness/adapter/load-react.mjs';
 import { run } from '../../../kit/replay/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
@@ -14,6 +15,7 @@ export const fixtures = {
   optimistic: 'mount optimistic rebase a b',
   async: 'mount async one two a b',
   action: 'mount action one two a b',
+  'urgent-over-preview': 'mount preview interrupt b',
 };
 
 const empty = { view: 'empty', identity: 0, value: 0, pending: false,
@@ -142,6 +144,50 @@ const tla = value => Array.isArray(value) ? '<<' + value.map(tla).join(', ') + '
     (key === 'blockers' ? '{' + v.map(tla).join(', ') + '}' : tla(v))).join(', ') + ']'
   : typeof value === 'boolean' ? String(value).toUpperCase() : JSON.stringify(value);
 
+function projectOverlap(ops, observations) {
+  const content = { ...empty, view: 'content', identity: 1 };
+  const preview = { ...content, pending: true, input: 1 };
+  const expected = {
+    mount: content, preview, interrupt: { ...preview, view: 'fallback' },
+    b: { ...content, value: 3, input: 3 },
+  };
+  const steps = [];
+  let shown = empty;
+  let index = 0;
+  for (const op of ops) {
+    if (op === 'mount') steps.push({ kind: 'urgent', value: 0 }, { kind: 'settle', value: 0 });
+    if (op === 'preview') steps.push({ kind: 'transition', value: 1 });
+    if (op === 'interrupt') steps.push({ kind: 'urgent', value: 3 });
+    const blocked = new Set();
+    for (;;) {
+      const event = observations[index++];
+      assert.equal(event?.step, op);
+      if (event.op === 'view') {
+        assert.deepEqual(frame(event.data), shown);
+        assert.deepEqual(shown, expected[op]);
+        break;
+      }
+      if (event.op === 'throw') blocked.add(event.data);
+      if (event.op === 'settle') {
+        assert.equal(op, 'b');
+        assert.equal(event.data, 'b');
+        steps.push({ kind: 'settle', value: 3 });
+      }
+      if (event.op === 'after-notify') assert.deepEqual(frame(event.data), shown);
+      if (event.op === 'publish') {
+        const next = frame(event.data);
+        if (isDeepStrictEqual(next, shown)) continue;
+        steps.push({ kind: 'frame', ...next });
+        shown = next;
+      }
+    }
+    if (op === 'preview') assert.ok(blocked.has('a'));
+    if (op === 'interrupt') assert.ok(blocked.has('b'));
+  }
+  assert.equal(index, observations.length);
+  return steps;
+}
+
 function replayEnvironment(steps) {
   // Zero is reserved for the empty primary. React values and inputs start at zero.
   const word = steps.map(({ kind, ...row }) => {
@@ -210,6 +256,11 @@ export async function gradeSuspenseTransitions(variant, target = {}) {
       }
       const observations = trace.filter(e => e.event === 'host:suspense')
         .map(({ seq, step, op, payload }) => ({ seq, step, op, data: JSON.parse(payload) }));
+      if (kind === 'urgent-over-preview') {
+        const steps = projectOverlap(ops, observations);
+        replay(steps, { environment: true });
+        return { ...row, status: 'PASS', observed: { steps } };
+      }
       const steps = project(kind, ops, observations);
       replay(steps);
       const observed = { steps, ...(source === 'main' ? { internal: greyEvidence(kind, trace, observations) } : {}) };

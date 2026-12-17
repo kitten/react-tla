@@ -37,6 +37,20 @@ export function makeSuspenseTransitionsFixture({ react, scheduler, reconciler },
       pending, input: kind === 'deferred' ? value : 0, base, optimistic, actionPending });
   }
 
+  function PreviewApp() {
+    const [identity] = react.useState(() => ++serial);
+    const [value, set] = react.useState(0);
+    const [input, setInput] = react.useState(0);
+    const [pending, start] = react.useTransition();
+    controls = { set, setInput, start };
+    const blocker = value === 1 ? 'a' : 'b';
+    if (value && !resources[blocker].ready) {
+      report('throw', blocker);
+      throw resources[blocker];
+    }
+    return h('primary', { identity, value, input, pending, base: 10, optimistic: 10, actionPending: false });
+  }
+
   function snapshot() {
     return host.container.children.map(({ type, props, hidden }) => {
       const { children, ...fields } = props;
@@ -52,7 +66,7 @@ export function makeSuspenseTransitionsFixture({ react, scheduler, reconciler },
   };
   function mount(kind, initial) {
     reconciler.updateContainer(h(react.Suspense, { fallback: h('fallback') },
-      h(App, { kind, initial })), root, null, null);
+      kind === 'urgent-over-preview' ? h(PreviewApp) : h(App, { kind, initial })), root, null, null);
   }
   function start(fn, hook = true) {
     const begin = hook ? controls.start : react.startTransition;
@@ -71,6 +85,12 @@ export function makeSuspenseTransitionsFixture({ react, scheduler, reconciler },
         case 'first': start(() => mount(kind, 1), false); break;
         case 'urgent': sync(() => controls.set(1)); break;
         case 'transition': start(() => controls.set(1)); break;
+        case 'preview':
+          sync(() => { controls.setInput(1); start(() => controls.set(1)); });
+          break;
+        case 'interrupt':
+          sync(() => { controls.setInput(3); controls.set(3); });
+          break;
         case 'deferred': sync(() => controls.set(1)); break;
         case 'optimistic':
           start(() => { controls.add(5); controls.set(1); }); break;
