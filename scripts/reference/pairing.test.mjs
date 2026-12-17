@@ -151,6 +151,10 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   expect(lookup('G61')).toContain("Proof  pnpm exec react-tla explain '0328#b18'");
   expect(lookup('G160')).toContain('Scope  The general partition claim remains open.');
   expect(replays('G160')).toContain('Replay  pnpm flight length-frame-source --mode production');
+  expect(lookup('G168')).toContain('Gap  G168 · flight · closed');
+  expect(replays('G168')).not.toContain('Replay  pnpm flight date-keys --mode production');
+  expect(lookup('G203')).toContain("Proof  pnpm exec react-tla explain '0133#b9'");
+  expect(replays('G203')).toEqual(['Replay  pnpm flight date-keys --mode production']);
   for (const id of ['G164', 'G175']) {
     expect(replays(id)).toEqual([
       'Replay  pnpm flight binary-mixed --mode production',

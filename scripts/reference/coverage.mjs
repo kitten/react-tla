@@ -82,7 +82,7 @@ export function coverageIndex(lines, workspace, ruleCommands) {
 
   const browse = [
     'Coverage  ' + gaps.size + ' gaps · ' + packages.size + ' packages',
-    'The inventory records the original disposition. A ruled-out entry can still have open work beyond its checked scope.',
+    'Closed entries cover the stated scope. A ruled-out entry can still have open work beyond its checked scope.',
     'Browse  ' + explain + ' coverage/packages',
   ];
   for (const [group, rows] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
