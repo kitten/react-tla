@@ -103,6 +103,9 @@ incomplete pending previews, fallback publication, and result completion
 through `SuspenseTransitionsContract`'s admitted public relations
 (`Allows` and `Frame`), passing `checkPublicBoundary`.
 
+In this environment, `StartTransition` requires `workKind = "none"`.
+It cannot model a second transition superseding a pending transition.
+
 `SuspenseTransitionsEnvironmentCheck.tla` checks that a transition
 cannot hide already-revealed content behind fallback, and that completed
 publications clear `pending` and `actionPending` while preserving

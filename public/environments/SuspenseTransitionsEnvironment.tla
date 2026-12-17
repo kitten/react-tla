@@ -34,6 +34,7 @@ StartUrgent(val) ==
   /\ ready' = FALSE
   /\ UNCHANGED <<visible, publishes>>
 
+\* This environment cannot start a second transition to supersede a pending one.
 StartTransition(val) ==
   /\ workKind = "none"
   /\ val \in Values
