@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { consumerVerdict } from './check-report.mjs';
+import { consumerVerdict, stateCounts } from './check-report.mjs';
 import { checkModule } from './checker.mjs';
 import { moduleIndex, moduleLibraries } from './specs.mjs';
 import { checkPublicBoundary } from '../public/public-contracts.mjs';
@@ -103,6 +103,18 @@ SyncFirstStaysFirst ==
   firstPublished # 0 => (Len(value) > 0 /\\ value[1] = firstPublished)
 ====
 `;
+
+it.each([
+  ['UpdateQueuePublishAnyCheck', 335, 79],
+  ['UpdateQueuePublishAnyCheck.alt', 2284, 276],
+  ['UpdateQueueReserveAnyCheck', 50, 30],
+  ['UpdateQueueReserveAnyCheck.alt', 838, 398],
+])('%s covers the explicit choices at the original bounds', (profile, generated, distinct) => {
+  const tla = join(queueDir, profile.split('.')[0] + '.tla');
+  const run = checkModule(tla, join(queueDir, profile + '.cfg'), queueDir, 1, moduleLibraries(tree, index, tla));
+  expect(run.status, run.output).toBe(0);
+  expect(stateCounts(run.output)).toEqual({ generated, distinct });
+});
 
 describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
   it('UpdateQueueEnvironment passes the public-contract boundary check', () => {

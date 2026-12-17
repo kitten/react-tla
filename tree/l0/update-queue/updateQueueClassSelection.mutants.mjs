@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'exclude entanglement from ReserveAny',
+    file: '../../../public/environments/UpdateQueueClassSelection.tla',
+    config: 'UpdateQueueReserveAnyCheck.alt.cfg',
+    find: 'entangled \\in SUBSET Classes',
+    replace: 'entangled \\in {{}}',
+    property: 'CoversEveryReservation',
+  },
+  {
     name: 'allow Sync reservation to entangle a pending deferred class',
     file: '../../../public/environments/UpdateQueueClassSelection.tla',
     module: 'UpdateQueueClassSelectionCheck.tla',

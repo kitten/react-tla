@@ -32,3 +32,7 @@
 {"cfg":"tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":1155,"distinct":363}
 {"cfg":"tree/l2/reconciler/RootEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":22738,"distinct":10432}
 {"cfg":"tree/l2/reconciler/RootEnvironmentCheck.cfg","verdict":"pass","status":0,"generated":539,"distinct":319}
+{"cfg":"tree/l0/update-queue/UpdateQueuePublishAnyCheck.alt.cfg","verdict":"pass","status":0,"generated":2284,"distinct":276}
+{"cfg":"tree/l0/update-queue/UpdateQueuePublishAnyCheck.cfg","verdict":"pass","status":0,"generated":335,"distinct":79}
+{"cfg":"tree/l0/update-queue/UpdateQueueReserveAnyCheck.alt.cfg","verdict":"pass","status":0,"generated":838,"distinct":398}
+{"cfg":"tree/l0/update-queue/UpdateQueueReserveAnyCheck.cfg","verdict":"pass","status":0,"generated":50,"distinct":30}

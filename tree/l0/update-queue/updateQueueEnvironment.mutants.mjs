@@ -1,5 +1,13 @@
 export default [
   {
+    name: 'limit PublishAny to all classes together',
+    file: '../../../public/environments/UpdateQueueEnvironment.tla',
+    config: 'UpdateQueuePublishAnyCheck.alt.cfg',
+    find: '(SUBSET Classes) \\ {{}}',
+    replace: '{Classes}',
+    property: 'CoversEveryPublication',
+  },
+  {
     name: 'urgent request uses a non-Sync class',
     file: '../../../public/environments/UpdateQueueEnvironment.tla',
     module: 'UpdateQueueEnvironmentCheck.tla',
