@@ -1,0 +1,21 @@
+const file = 'PrivateEntries.tla';
+export default [
+  {file, name: 'legacy-sync-mount', property: 'LegacyVisibility',
+    find: '0 -> <<"", "absent">>', replace: '0 -> <<"hidden", "">>'},
+  {file, name: 'legacy-hide-style', property: 'LegacyVisibility',
+    find: '1 -> <<"hidden", "">>', replace: '1 -> <<"hidden", "none">>'},
+  {file, name: 'descend-past-nearest', property: 'ScopeQueries',
+    find: 'TRUE, TRUE, "outer,sibling"', replace: 'TRUE, TRUE, "inner,sibling"'},
+  {file, name: 'stale-first-node', property: 'ScopeQueries',
+    find: 'IF step = 0 THEN "a" ELSE "b"', replace: '"a"'},
+  {file, name: 'reveal-after-suspension', property: 'RevealOrder',
+    find: '-> "aBC"', replace: '-> "aBc"'},
+  {file, name: 'ignore-collapsed', property: 'RevealOrder',
+    find: '-> "Ba"', replace: '-> "CBa"'},
+  {file, name: 'invent-stable-list', config: 'PrivateEntries.alt.cfg', property: 'RevealOrder',
+    find: 'FALSE, Experimental>>', replace: 'FALSE, TRUE>>'},
+  {file, name: 'lose-marker-name', property: 'MarkerCallbacks',
+    find: '"mark", TRUE>>', replace: '"", TRUE>>'},
+  {file, name: 'different-end-clock', property: 'MarkerCallbacks',
+    find: 'TRUE, 3, "trace"', replace: 'FALSE, 3, "trace"'},
+];

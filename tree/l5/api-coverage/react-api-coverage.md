@@ -63,10 +63,10 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `optimisticKey` | C, D, P, SD, SP | 0410#b3 | Sentinel construction, exact sibling precedence and state across two key replacements. | [R-234](../../../llp/0410-element-inputs.explainer.md#r-234) |
 | `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 0044#b7 0405#b5 | Client transitions and the experimental server transition entry. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) |
 | `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. Coordinated reveal is checked in the pair fixture. | — |
-| `unstable_LegacyHidden` | I, C, F, FB | — | LegacyHidden visibility and scheduling remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `unstable_Scope` | I, C, F, FB | — | Scope query behavior remains open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | — | SuspenseList reveal order and tail handling remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
-| `unstable_TracingMarker` | I, C, F, FB | — | Transition tracing and markers remain open. | [R-154](../../../llp/0000-boundaries.explainer.md#r-154) |
+| `unstable_LegacyHidden` | I, C, F, FB | 0432#b1 | Deferred LegacyHidden updates and retained host visibility. | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) |
+| `unstable_Scope` | I, C, F, FB | 0432#b2 | Current scope queries and nearest provider selection across updates. | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) |
+| `unstable_SuspenseList` | I, C, F, D, P, SD, SP, FB, FS | 0432#b3 | Three-row SuspenseList reveal order and tail handling. | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) |
+| `unstable_TracingMarker` | I, C, F, FB | 0432#b4 | Tracing marker callbacks and named transition completion. | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) |
 | `unstable_ViewTransition` | FB, FS | 0323#b1 0323#b2 0323#b3 0418#b2 | FB client and server aliases in a nested browser capture. | [R-260](../../../llp/0418-animated-host.explainer.md#r-260) |
 | `unstable_addTransitionType` | FB | 0323#b1 | Duplicate type suppression in a checked transition with DOM publication. | [R-144](../../../llp/0323-view-transition-commit.explainer.md#r-144) |
 | `unstable_getCacheForType` | I, C, F, D, P, SD, SP, FB | 0405#b3 | Factory identity, cache hits and undefined misses on the experimental entry. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) |
@@ -81,7 +81,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `useDeferredValue` | I, C, F, D, P, TD, TP, FB | 0021#b4 0334#b1 0334#b2 | Urgent publication with a stale deferred value. Object.is on committed urgent and background values, including NaN and signed zero. | [R-174](../../../llp/0334-usedeferredvalue-objectis.explainer.md#r-174) |
 | `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 0040#b4 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useEffectEvent` | I, C, F, D, P, TD, TP, FB | 0318#b1 0318#b2 0318#b3 | Mounted binding, render rejection and publication of the new body. | [R-137](../../../llp/0318-effect-event-publication.explainer.md#r-137) |
-| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 | Fizz Node hydration agreement, retention and separate client IDs in two-position profiles. Other dispatchers remain open. | [R-140](../../../llp/0319-use-id-hydration.explainer.md#r-140) |
+| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 0433#b1 | ID stability and remount allocation on custom roots, request-wide Flight allocation and hook inspection. | [R-318](../../../llp/0433-id-dispatch.explainer.md#r-318) |
 | `useImperativeHandle` | I, C, F, D, P, TD, TP, FB | 0017#b5 | Handle replacement while attached. | — |
 | `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 0404#b4 | Insertion setup, unchanged and changed dependencies, cleanup and child ref timing. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 0040#b4 | Setup, replacement, unmount cleanup and phase placement. | — |

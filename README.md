@@ -499,6 +499,8 @@ for the caller assumptions and library examples.
 - [0425 · ART drawing and event delivery on an SVG surface](llp/0425-art-surface.explainer.md)
 - [0426 · Reading and comparing renderer output](llp/0426-test-output.explainer.md)
 - [0427 · Driving test events, tasks and Suspense retries](llp/0427-test-utils.explainer.md)
+- [0432 · Deferred visibility, scope, list reveal and tracing markers](llp/0432-private-entries.explainer.md)
+- [0433 · ID allocation across dispatchers](llp/0433-id-dispatch.explainer.md)
 
 ## Proof evidence
 

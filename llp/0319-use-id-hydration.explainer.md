@@ -85,8 +85,9 @@ rewrite or uniqueness guarantee.
 observations, prefixes `a` and `b`, three available pairs) and five
 alternate states (one observation, prefix `another`, two available
 pairs), with one or two pairs per observation. The caller has two
-states. Different trees, large tree-path encodings and other dispatchers
-are outside the bound.
+states. Different trees and large tree-path encodings are outside
+the bound. [LLP 0433](0433-id-dispatch.explainer.md#b1) checks
+custom roots, Flight and inspection.
 
 ## Verification and completion
 

@@ -105,3 +105,6 @@
 {"cfg":"tree/l4/fizz-platforms/RequestStorage.cfg","verdict":"pass","status":0,"generated":96,"distinct":96,"ruling":"R-276"}
 {"cfg":"tree/l4/fizz-platforms/PrivateFizz.cfg","verdict":"pass","status":0,"generated":30,"distinct":30,"ruling":"R-276"}
 {"cfg":"tree/l4/fizz-platforms/Markup.cfg","verdict":"pass","status":0,"generated":18,"distinct":18,"ruling":"R-279"}
+{"cfg":"tree/l3/private-entries/PrivateEntries.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-316"}
+{"cfg":"tree/l3/private-entries/PrivateEntries.cfg","verdict":"pass","status":0,"generated":47,"distinct":47,"ruling":"R-316"}
+{"cfg":"tree/l3/id-dispatch/IdDispatch.cfg","verdict":"pass","status":0,"generated":19,"distinct":19,"ruling":"R-318"}

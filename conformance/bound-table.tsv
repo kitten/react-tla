@@ -1725,3 +1725,10 @@ tree/l4/fizz-platforms/PrivateFizz.tla#PullDrain	0422#b2	tree/l4/fizz-platforms/
 tree/l4/fizz-platforms/PrivateFizz.tla#AbortAfterShell	0422#b3	tree/l4/fizz-platforms/PrivateFizz.cfg	tree/l4/fizz-platforms/PrivateFizz.cfg		R-276
 tree/l4/fizz-platforms/Markup.tla#HTMLOnly	0423#b1	tree/l4/fizz-platforms/Markup.cfg	tree/l4/fizz-platforms/Markup.cfg		R-279
 tree/l4/fizz-platforms/Markup.tla#MarkupDelivery	0423#b2	tree/l4/fizz-platforms/Markup.cfg	tree/l4/fizz-platforms/Markup.cfg		R-279
+tree/l3/private-entries/PrivateEntries.tla#LegacyVisibility	0432#b1	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg		R-316
+tree/l3/private-entries/PrivateEntries.tla#ScopeQueries	0432#b2	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg		R-316
+tree/l3/private-entries/PrivateEntries.tla#RevealOrder	0432#b3	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg		R-316
+tree/l3/private-entries/PrivateEntries.tla#MarkerCallbacks	0432#b4	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg	tree/l3/private-entries/PrivateEntries.alt.cfg, tree/l3/private-entries/PrivateEntries.cfg		R-316
+tree/l3/id-dispatch/IdDispatch.tla#FiberAllocation	0433#b1	tree/l3/id-dispatch/IdDispatch.cfg	tree/l3/id-dispatch/IdDispatch.cfg		R-318
+tree/l3/id-dispatch/IdDispatch.tla#FlightAllocation	0433#b2	tree/l3/id-dispatch/IdDispatch.cfg	tree/l3/id-dispatch/IdDispatch.cfg		R-318
+tree/l3/id-dispatch/IdDispatch.tla#InspectAllocation	0433#b3	tree/l3/id-dispatch/IdDispatch.cfg	tree/l3/id-dispatch/IdDispatch.cfg		R-318

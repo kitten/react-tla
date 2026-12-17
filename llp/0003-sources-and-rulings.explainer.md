@@ -470,8 +470,11 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-276](0422-request-storage.explainer.md#r-276),
 [R-277](0422-request-storage.explainer.md#r-277),
 [R-278](0422-request-storage.explainer.md#r-278),
-[R-279](0423-markup.explainer.md#r-279), and
-[R-280](0423-markup.explainer.md#r-280).
+[R-279](0423-markup.explainer.md#r-279),
+[R-280](0423-markup.explainer.md#r-280),
+[R-316](0432-private-entries.explainer.md#r-316),
+[R-317](0432-private-entries.explainer.md#r-317), and
+[R-318](0433-id-dispatch.explainer.md#r-318).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -559,8 +562,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 10 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 33 |
-| Q69 checked bound | 79 |
+| INTENDED | 34 |
+| Q69 checked bound | 81 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -568,7 +571,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **209** |
+| **Total** | **212** |
 
 ### REACT-BUG
 
@@ -642,6 +645,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-280](0423-markup.explainer.md#r-280) | There is no matching react-markup package for React 19.3.1. | The release comparison uses the ordinary public renderer. |
 | [R-292](0426-test-output.explainer.md#r-292) | Development renderer deprecation, invalid lookups, dirty yields and unequal JSX. | Both targets distinguish thrown guards from a comparison failure. |
 | [R-295](0427-test-utils.explainer.md#r-295) | Stale yield and mismatch guards and ordinary errors in the retry helper. | Both sources clear the asserted log, retry settlements and propagate the ordinary throw. |
+| [R-317](0432-private-entries.explainer.md#r-317) | The experimental list and private WWW entries differ from the ordinary release. | The release alternate checks absent names and sibling publication. |
 
 ### Q69 checked bound
 
@@ -726,6 +730,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. |
 | [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Three mutants. |
 | [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and three mutants across five traces per build and mode. |
+| [R-316](0432-private-entries.explainer.md#r-316) | LegacyHidden, Scope, SuspenseList and transition tracing. | 47 primary and five alternate states, with nine mutants. |
+| [R-318](0433-id-dispatch.explainer.md#r-318) | ID allocation through render-phase retry, remount, Flight requests and inspection. | 19 states, five mutants and fourteen runtime traces. |
 
 ### MODEL-ERROR
 

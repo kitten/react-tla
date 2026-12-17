@@ -1795,3 +1795,23 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-markup/src/ReactMarkupServer.js:81@bd1b10d8245d` — [ReactMarkupServer.js, line 81](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-markup/src/ReactMarkupServer.js#L81)
 - `Source packages/react-markup/src/ReactMarkupServer.js:164@bd1b10d8245d` — [ReactMarkupServer.js, line 164](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-markup/src/ReactMarkupServer.js#L164)
 - `Source packages/react-markup/src/ReactMarkupServer.js:229@bd1b10d8245d` — [ReactMarkupServer.js, line 229](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-markup/src/ReactMarkupServer.js#L229)
+
+## Deferred visibility, scope, list reveal and tracing markers
+
+- `Source packages/react/index.fb.js:39@bd1b10d8245d` — [index.fb.js, line 39](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/index.fb.js#L39)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:697@bd1b10d8245d` — [ReactFiberBeginWork.js, line 697](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L697)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:993@bd1b10d8245d` — [ReactFiberBeginWork.js, line 993](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L993)
+- `Source packages/react-reconciler/src/ReactFiberScope.js:114@bd1b10d8245d` — [ReactFiberScope.js, line 114](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberScope.js#L114)
+- `Source packages/react-reconciler/src/ReactFiberScope.js:145@bd1b10d8245d` — [ReactFiberScope.js, line 145](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberScope.js#L145)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:3422@bd1b10d8245d` — [ReactFiberBeginWork.js, line 3422](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L3422)
+- `Source packages/react-reconciler/src/ReactFiberCompleteWork.js:695@bd1b10d8245d` — [ReactFiberCompleteWork.js, line 695](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberCompleteWork.js#L695)
+- `Source packages/shared/forks/ReactFeatureFlags.www-dynamic.js:22@bd1b10d8245d` — [ReactFeatureFlags.www-dynamic.js, line 22](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/shared/forks/ReactFeatureFlags.www-dynamic.js#L22)
+- `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1425@bd1b10d8245d` — [ReactFiberBeginWork.js, line 1425](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberBeginWork.js#L1425)
+- `Source packages/react-reconciler/src/ReactFiberTracingMarkerComponent.js:61@bd1b10d8245d` — [ReactFiberTracingMarkerComponent.js, line 61](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberTracingMarkerComponent.js#L61)
+
+## ID allocation across dispatchers
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:4029@bd1b10d8245d` — [ReactFiberHooks.js, line 4029](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L4029)
+- `Source packages/react-server/src/ReactFlightHooks.js:118@bd1b10d8245d` — [ReactFlightHooks.js, line 118](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightHooks.js#L118)
+- `Source packages/react-server/src/ReactFlightServer.js:885@bd1b10d8245d` — [ReactFlightServer.js, line 885](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server/src/ReactFlightServer.js#L885)
+- `Source packages/react-debug-tools/src/ReactDebugHooks.js:553@bd1b10d8245d` — [ReactDebugHooks.js, line 553](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L553)

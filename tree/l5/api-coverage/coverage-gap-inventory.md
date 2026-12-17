@@ -56,10 +56,10 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G24 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `lazy` row | marked | One lazy load across pending attempts and cached success or rejection. | hooks | no | closed | [LLP 0404 B7](../../../llp/0404-client-wrappers.explainer.md#b7) and R-213. Two fresh boundaries after settlement check the component or identical error. |
 | G25 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `optimisticKey` row | marked | Sentinel construction, exact sibling precedence and state across two key replacements. | hooks | yes | closed | [LLP 0410 B3](../../../llp/0410-element-inputs.explainer.md#b3) and R-234. R-235 through R-237 distinguish missing release exports, spread coercion and array reuse. |
 | G26 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `startTransition` row | marked | Client transitions and the experimental server transition entry. | hooks | no | closed | [LLP 0405 B5](../../../llp/0405-request-cache.explainer.md#b5) and R-215. R-217 records the server throw before callback entry. R-216 records release absence. |
-| G27 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_LegacyHidden` row | marked | LegacyHidden visibility and scheduling remain open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
-| G28 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_Scope` row | marked | Scope query behavior remains open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
-| G29 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_SuspenseList` row | marked | SuspenseList reveal order and tail handling remain open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
-| G30 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_TracingMarker` row | marked | Transition tracing and markers remain open. | hooks | yes | still-open | R-154 (llp/0000-boundaries.explainer.md#r-154) records the facet and gives it no model credit. It does not put the behaviour out of scope. Blocked on a new model, and on a pin trace where the row has no rules. |
+| G27 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_LegacyHidden` row | marked | Deferred LegacyHidden updates and retained host visibility. | hooks | yes | closed | [LLP 0432 B1](../../../llp/0432-private-entries.explainer.md#b1) and R-316. R-317 distinguishes WWW feature flags from public controls. |
+| G28 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_Scope` row | marked | Current scope queries and nearest provider selection across updates. | hooks | yes | closed | [LLP 0432 B2](../../../llp/0432-private-entries.explainer.md#b2) and R-316. Two sibling providers and one nested provider distinguish query scopes. |
+| G29 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_SuspenseList` row | marked | Three-row SuspenseList reveal order and tail handling. | hooks | yes | closed | [LLP 0432 B3](../../../llp/0432-private-entries.explainer.md#b3) and R-316. R-317 distinguishes backwards and legacy ordering. |
+| G30 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_TracingMarker` row | marked | Tracing marker callbacks and named transition completion. | hooks | yes | closed | [LLP 0432 B4](../../../llp/0432-private-entries.explainer.md#b4) and R-316. The source flag enables the pinned observation. |
 | G31 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_ViewTransition` row | marked | FB client and server aliases in a nested browser capture. | host | no | closed | [LLP 0418 B2](../../../llp/0418-animated-host.explainer.md#b2) and R-260. R-261 compares ordinary public transition controls. |
 | G32 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_getCacheForType` row | marked | Factory identity, cache hits and undefined misses on the experimental entry. | hooks | yes | closed | [LLP 0405 B3](../../../llp/0405-request-cache.explainer.md#b3) and R-215. R-216 records the release export boundary. |
 | G33 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `unstable_startGestureTransition` row | marked | Gesture admission and animated preview, tie release, committing release and cleanup. | host | no | closed | [LLP 0418 B3](../../../llp/0418-animated-host.explainer.md#b3) and R-260. R-261 records release absence and the ordinary animation control. |
@@ -68,7 +68,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G36 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useActionState` row | marked | Serial client Actions, progressive enhancement and Node postback with two isolated forms. | host | no | closed | [LLP 0408 B4](../../../llp/0408-dom-forms.explainer.md#b4) and R-231. R-232 distinguishes local dispatch from empty-manifest resolution. |
 | G37 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useContext` row | marked | Default and provider reads alongside a legacy Consumer, propagation, isolation and Object.is comparisons. | hooks | no | closed | [LLP 0404 B1](../../../llp/0404-client-wrappers.explainer.md#b1) and R-213. The hook agrees with the callback across three provider values. |
 | G38 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useDebugValue` row | marked | Other inspection shapes and formatter errors remain open. | devtools | no | ruled-out | R-200 (llp/0400-debug-values.explainer.md#r-200) covers [core export probes](../../../llp/0400-debug-values.explainer.md#b1) and ordinary client calls, plus one optional inspection tree. Q57 defers broader inspection to the optional add-on. |
-| G39 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useId` row | marked | Fizz Node hydration agreement, retention and separate client IDs in two-position profiles. Other dispatchers remain open. | hooks | no | still-open | R-140 (llp/0319-use-id-hydration.explainer.md#r-140) checks two-position Fizz Node profiles and leaves other dispatchers open. Blocked on a new model for those dispatchers. |
+| G39 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useId` row | marked | ID stability and remount allocation on custom roots, request-wide Flight allocation and hook inspection. | hooks | no | closed | [LLP 0433 B1](../../../llp/0433-id-dispatch.explainer.md#b1) and R-318. B2 and B3 check the server and inspection dispatchers. |
 | G40 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useInsertionEffect` row | marked | Insertion setup, unchanged and changed dependencies, cleanup and child ref timing. | hooks | no | closed | [LLP 0404 B4](../../../llp/0404-client-wrappers.explainer.md#b4) and R-213. The stable child stays attached during parent cleanup. |
 | G41 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useRef` row | marked | Retained hook cell, new initializers and render reads after layout writes. | hooks | no | closed | [LLP 0404 B2](../../../llp/0404-client-wrappers.explainer.md#b2) and R-213. Three renders distinguish initialization from retention. |
 | G42 | tree/l5/api-coverage/react-api-coverage.md, Runtime exports, `useSyncExternalStore` row | marked | Snapshot subscription, commit review and the Strict Mode mount replay window. Server snapshot semantics remain open. | hooks | no | closed | LLP 0019 B6 and R-185 check equal, changed, missing, throwing and mismatched server snapshots on Fizz Node and DOM hydration. Primary 50 distinct states and alternate 20. Both builds agree in both modes. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 117
-- still-open: 25
+- closed: 122
+- still-open: 20
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G27, G28, G29, G30, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G53, G57, G71, G77, G87, G88, G89, G90, G91, G148, G149
+G43, G44, G45, G46, G47, G48, G49, G50, G51, G53, G57, G71, G77, G87, G88, G89, G90, G91, G148, G149
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -403,6 +403,14 @@ G79, G84
 Closed by LLP 0423 at the R-279 bound:
 
 G72
+
+Closed by LLP 0432 at the R-316 bound:
+
+G27, G28, G29, G30
+
+Closed by LLP 0433 at the R-318 bound:
+
+G39
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 
