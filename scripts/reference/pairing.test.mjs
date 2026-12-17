@@ -130,6 +130,14 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
   expect(lookup('G61')).toContain("Proof  pnpm exec react-tla explain '0328#b18'");
   expect(lookup('G160')).toContain('Scope  The general partition claim remains open.');
   expect(replays('G160')).toContain('Replay  pnpm flight length-frame-source --mode production');
+  for (const id of ['G164', 'G175']) {
+    expect(replays(id)).toEqual([
+      'Replay  pnpm flight binary-mixed --mode production',
+      'Replay  pnpm flight binary-current --mode production',
+    ]);
+  }
+  expect(lookup('0293#b4')).toContain('Launcher  pnpm flight binary-current --mode production');
+  expect(lookup('0293#b4')).toContain('Prose-only: no configured property');
   expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
   expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
   expect(replays('G5')).toEqual([]);

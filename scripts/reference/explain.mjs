@@ -944,6 +944,20 @@ export async function proofLookup(options = {}) {
   const evidence = recordedRuns();
   const flightTraces = new Map();
   for (const entry of flightCases.values()) {
+    // A runtime replay can belong to a prose rule without a trace template.
+    if (entry.replayRule) {
+      const [number, anchor] = entry.replayRule.split('#');
+      const source = docs.get(number)?.rules.get(anchor);
+      const rule = rules.get(entry.replayRule);
+      if (!rule || !source?.proseOnly || !source.prose.includes('`pnpm flight ' + entry.id + '`')) {
+        throw new Error('Missing Flight replay recipe for ' + entry.replayRule + ': ' + entry.id);
+      }
+      for (const args of traceCommands(entry)) {
+        const command = 'pnpm flight ' + args.join(' ');
+        rule.suites.add(command);
+        rule.details.push('Launcher  ' + command);
+      }
+    }
     for (const name of entry.traceTemplates ?? []) {
       const path = tlaByName.get(name);
       if (!path || flightTraces.has(path)) throw new Error('Missing or ambiguous Flight trace: ' + name);

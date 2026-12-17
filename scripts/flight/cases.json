@@ -78,6 +78,7 @@
     },
     {
       "id": "binary-current",
+      "replayRule": "0293#b4",
       "script": "flight/blobs/binary-current.mjs",
       "build": "Pinned webpack Flight Node bundles",
       "modes": [

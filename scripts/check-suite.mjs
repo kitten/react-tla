@@ -45,7 +45,7 @@ suites.set('devtools-all', suite(...[...suites]
   .filter(([name]) => name === 'devtools' || name.startsWith('devtools-'))
   .flatMap(([, group]) => group.steps)));
 suites.set('flight-traces', suite(...[...flightCases.values()]
-  .filter(entry => entry.traceTemplates || entry.id === 'binary-current')
+  .filter(entry => entry.traceTemplates || entry.replayRule)
   .flatMap(entry => traceCommands(entry).map(args => ['scripts/flight/run.mjs', ...args]))));
 
 const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');
