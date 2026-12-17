@@ -7,15 +7,33 @@ import { runInherited } from '../kit/host-replay.mjs';
 export const explainKeySpec =
   '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>';
 
-export const usage = `Usage:
-  react-tla conformance [options]
-  react-tla explain ${explainKeySpec}
-  react-tla check [suite|model options]
+export const usage = `react-tla checks React behaviour against bounded TLA+ models. Requires Node 22+.
 
-Run any subcommand with --help for subcommand options.`;
+Usage
+  react-tla explain <key>          Look up an API, proof or coverage gap.
+  react-tla check [suite|options]   Run model checks. Use --list for profiles.
+  react-tla conformance [options]   Compare a React build or adapter with the models.
+
+Examples that need no React source build
+  react-tla explain useState
+  react-tla explain coverage
+  react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
+  react-tla conformance --source release --mode production --leaf strict-mode
+
+Keep your launcher (pnpx or pnpm exec) when running these examples.
+Use react-tla <command> --help for options and exact lookup keys.
+Full conformance needs a source build. For an installed package, start with
+--source release --leaf strict-mode or supply your own --adapter.
+
+Start with the agent skill for workflows, adapters and library contracts.
+  Skill   ${fileURLToPath(new URL('../skills/react-tla/SKILL.md', import.meta.url))}
+  README  ${fileURLToPath(new URL('../README.md', import.meta.url))}`;
 
 export const conformanceUsage = `Usage:
   react-tla conformance [options]
+
+With an installed package, try --source release --leaf strict-mode or
+--source release --leaf update-queue. The full suite needs a source build.
 
 Options:
   --source <main|release|both>       Target build (default: release with --adapter, both otherwise)
