@@ -1566,6 +1566,33 @@ are the B9–B10 source projection checked in the model, not additional
 private probes. The finite replay does not test fairness or enumerate
 partitions at the source level.
 
+### B16: Match both parent results and both reads of their child
+
+TLA tree/l4/flight-wire/TraceOrdinarySource.tla#OrdinaryService
+
+Use [LLP 0107 B4](0107-flight-ordinary-certificate.explainer.md#b4)
+with each settlement order, high water marks of 65536 and 1, and
+each physical write delivered intact or a byte at a time. Demand
+the root before pipe, each parent at root delivery and the child
+through both parents. The writable defers completion callbacks.
+Wait for each nonfinal pressured write to drain before settling
+the next Promise. Compare four write results and zero or three
+drains. A final false is followed by normal close.
+
+Check ordered own keys, handle identity, distinct parents, native
+view bytes, shared record and child identity, text and child values
+against the author. The undefined record field disappears. The
+array keeps its undefined index. Compare the common projection
+across runs as a second check. Record the callbacks at each write
+stage, including both child listeners in registration order on this
+fixture. Callback order is a fixture observation outside the general
+data comparison in B1.
+
+On a separate client withhold the final child model. Both listeners
+remain unanswered at the sampled prefix. Both receive `Connection
+closed.` on truncation. This is a delivery control. It confers no
+fairness or general progress guarantee.
+
 ## Boundary contract
 
 The concrete profile, authored admission, field-range test and stable
@@ -1598,6 +1625,9 @@ Nor does matching the overlap
 of two locally proved producer shapes establish their mixed composition.
 
 ## Sources
+
+- OBSERVED B16, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B16, `Source packages/react-client/src/ReactFlightClient.js:2664@bd1b10d8245d`.
 
 [LLP 0107](0107-flight-ordinary-certificate.explainer.md) supplies the
 authored roles and source-level publication correspondence.
@@ -1846,6 +1876,8 @@ records the counted failures. Proof priorities and possible observation
 decisions are tracked in the coverage ledger.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight ordinary-source` checks eight deliveries under R-129. The B16 controls split the shared record in every run, lose a drain, omit one child callback or record it early. Each violates `OrdinaryService`.
 
 For B8, use committed React blobs, the verified B7 seal, and
 LLP reference and pairing checks on the exact candidate tree. B8 adds

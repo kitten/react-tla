@@ -1487,6 +1487,24 @@
       "args": []
     },
     {
+      "id": "ordinary-source",
+      "script": "flight/values/ordinary-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check two Promise orders, a changing shared path and child ID, two water marks and two delivery schedules",
+        "negative": "Detect lost rows, stale paths, split aliases, missed service and early callbacks. Withhold the child on a separate consumer."
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "outcome-blob-slices-source",
       "script": "flight/blobs/outcome-blob-slices-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",

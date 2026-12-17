@@ -41,6 +41,27 @@ for a narrowly specified same-row patch as described below.
 Prose-only. The proposed correspondence compares ordered contents, field presence, result status and admitted aliases across legal schedules with full FIFO delivery, normal EOF and successful demand for the observed results. The framing argument below uses the input and fixed configuration to explain the applicability conditions for this extension. Completion does not observe the order of
 callbacks or debug notifications.
 
+### B4: Follow the shared address and nested handle across two orders
+
+TLA tree/l4/flight-wire/TraceOrdinarySource.tla#OrdinaryOwner
+
+At bd1b10d8245d, fix the production Node root `{a,b,again:a}` with
+distinct native Promises a and b. The fixed outcome for a contains a
+one-byte prefix view and `nested.shared`. The outcome for b contains
+`items`, a dense array of the same record and undefined. The shared
+record contains a three-byte view, 1200 copies of `v`, a third native
+Promise and an undefined field. The child resolves to `{value:42}`
+after both parents. Resolve one parent per completed writer stage.
+
+Decode each writable buffer independently as length-framed definitions
+followed by one model. Check complete definition bytes, root handle
+IDs, all seven row roles and the five referring strings. When a wins,
+the prefix, data, text and child have IDs 3, 4, 5 and 6. The other
+result reads `$1:nested:shared`. When b wins, data, text and child
+have IDs 3, 4 and 5. The prefix takes 6 and a reads `$2:items:0`.
+The observable wire roles are checked here. Internal task allocation
+steps, other shapes and arbitrary schedules remain open.
+
 ## Boundary contract
 
 The finite authored graph has a root and includes field/index edges
@@ -75,6 +96,10 @@ There is no separate cap on abstract graph size or FIFO partition count. These p
 legal schedules or its completed-pair quantifier.
 
 ## Sources
+
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:1699@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:4332@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:4433@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:1699@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:3505@f732f2ad70f3`,
@@ -401,6 +426,8 @@ ordinary reservation accounting. The prior exact text-result SHA256SUMS digest
 is `798283931ccc4cce3b0646b79ee80be7dd24c0ff49ce3951c25d1fdff417989c`.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight ordinary-source` checks eight deliveries under R-129. The B4 controls remove a definition, retain the obsolete child ID or read an obsolete result path. Each violates `OrdinaryOwner`.
 
 Run the focused public Node fixture for each combination of
 `NODE_ENV=development|production` and `pin|release`:
