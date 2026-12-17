@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { tlaTraceValue } from '../../../kit/host-replay.mjs';
-import { check } from '../../model/model-check.mjs';
+import { tlaTraceValue } from '../../kit/host-replay.mjs';
+import { check } from './model-check.mjs';
 
 // Bind the trace template's Witness to observations from this run.
 // The same template and configuration grade the positive and altered traces.

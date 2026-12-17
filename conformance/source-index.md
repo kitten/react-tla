@@ -1268,6 +1268,16 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - [2g](https://github.com/kitten/2g) at `14ab6bb` (`2g@1.0.1`). See `src/events.ts` for the Node event producer, `src/commands/typegen/index.ts` for the registry schema and `2g/api` for child capture.
 - react-tla at `99ba4edb24b21db27b7eb7ccc4a4962eeaf5e408`. See `spike/harness.cjs`, `spike/probes/manifest.json`, `spike/probes/transform.mjs` and `spike/run-prod-probed.cjs` for the DevTools hook and instrumented rebase experiments.
 
+## DevTools backend attachment
+
+- `Source packages/react-devtools-shared/src/attachRenderer.js:29@bd1b10d8245d` — [Renderer interface selection](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/attachRenderer.js#L29)
+- `Source packages/react-devtools-shared/src/backend/utils/index.js:22@bd1b10d8245d` — [Assigned backend threshold](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/backend/utils/index.js#L22)
+- `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:4965@bd1b10d8245d` — [Initial Fiber operations](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/backend/fiber/renderer.js#L4965)
+- `Source packages/react-devtools-shared/src/backend/flight/renderer.js:29@bd1b10d8245d` — [Flight interface](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/backend/flight/renderer.js#L29)
+- `Source packages/react-devtools-shared/src/backend/legacy/renderer.js:496@bd1b10d8245d` — [Initial legacy traversal](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-shared/src/backend/legacy/renderer.js#L496)
+- `Source packages/react-devtools-core/src/backend.js:346@bd1b10d8245d` — [Custom messaging protocol](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-devtools-core/src/backend.js#L346)
+- `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientBrowser.js:295@bd1b10d8245d` — [Browser Flight DevTools injection](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-server-dom-webpack/src/client/ReactFlightDOMClientBrowser.js#L295)
+
 ## Debug values and hook inspection
 
 - `Source packages/react-reconciler/src/ReactFiberFlags.js:18@bd1b10d8245d` — [DidCapture mask](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberFlags.js#L18)

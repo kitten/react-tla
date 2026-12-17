@@ -23,6 +23,7 @@ const suites = new Map([
     [model, ...libraryProfiles.flatMap(profile => ['--only', profile])],
     ['tree/l5/library-contracts/check.mjs'],
   )],
+  ['devtools-backend', suite(['tree/addons/devtools/attachments.mjs'])],
   ['devtools', suite(
     [model, '--addon', 'devtools'],
     ['tree/addons/devtools/check-traces.mjs'],

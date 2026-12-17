@@ -3,7 +3,7 @@ set -eu
 
 usage() {
   cat <<'USAGE'
-Usage: pnpm build <react|dom|fizz|test-renderer|fabric|flight>
+Usage: pnpm build <react|dom|fizz|test-renderer|fabric|flight|devtools>
        pnpm build <dom|test-renderer> <mutant> <absolute-output-directory>
        pnpm build fizz <mutant-output-directory>
 USAGE
@@ -12,7 +12,7 @@ USAGE
 target=${1:-}
 case $target in
   --help|-h) usage; exit 0 ;;
-  react|fabric|flight) test "$#" -eq 1 ;;
+  react|fabric|flight|devtools) test "$#" -eq 1 ;;
   dom|test-renderer)
     test "$#" -eq 1 || { test "$#" -eq 3 && test -n "$2" && test -n "$3"; } ;;
   fizz) test "$#" -eq 1 || { test "$#" -eq 2 && test -n "$2"; } ;;
@@ -147,7 +147,7 @@ build_target() (
     mv "$package" "$scratch/package"
   elif [ "$target" = react ]; then
     # A full Rollup build removes the old build directory.
-    rm -f "$build_state/fizz.sha" "$build_state/fabric.sha" "$build_state/flight.sha"
+    rm -f "$build_state/devtools.sha" "$build_state/fizz.sha" "$build_state/fabric.sha" "$build_state/flight.sha"
   else
     rm -f "$stamp"
   fi

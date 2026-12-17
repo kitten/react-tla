@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { loadFlightNodeArtifacts, openPinnedFlightNode } from '../shared/node-artifacts.mjs';
 import { instrument, collector, comparePasses } from './length-frame-probe.mjs';
-import { traceCheck } from '../shared/trace-check.mjs';
+import { traceCheck } from '../../model/trace-check.mjs';
 
 const { server, client: stock, pin } = loadFlightNodeArtifacts('pin', '.');
 const { load } = openPinnedFlightNode('.react');

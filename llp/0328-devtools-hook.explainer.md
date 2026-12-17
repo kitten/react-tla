@@ -85,6 +85,29 @@ It must receive the same priority the hook got. The four original
 16-notification runs retain their independent callback checks. All
 their commits are default priority without error capture.
 
+<a id="b7"></a>
+### B7: Attach the real interfaces and connect after mounting
+
+TLA tree/addons/devtools/TraceAttachment.tla#Attachment
+
+In one development process, install the shared hook via the core
+backend and mount two mutation roots. The Fiber interface queues
+operations for both. Load the webpack browser Flight client. It
+registers its own renderer and its inspection returns `not-found`.
+Mount React DOM 15.6.2 in a separate JSDOM window with that same hook.
+The legacy renderer emits an operation before the connection. A
+constructed Fiber-shaped renderer reporting version 999.9.9 must be
+declined at the assigned-backend threshold.
+
+Connect the custom messaging protocol after registration. Expect
+one initial batch for each mounted root in renderer and mount order.
+The legacy interface rebuilds its earlier mount for this new connection.
+The earlier hook emission and the bridge's initial batch are different
+observations. Require the two Fiber labels and the legacy prop on their
+respective IDs, and a matching removal for each root. Flight supplies
+no initial tree. Check interface identity during registration and the
+unsupported flag at its notification.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -111,6 +134,14 @@ their commits are default priority without error capture.
 
 - OBSERVED B6, `Source packages/react-reconciler/src/ReactFiberDevToolsHook.js:111@bd1b10d8245d`
   and `Source packages/react-reconciler/src/ReactFiberFlags.js:18@bd1b10d8245d`.
+
+- OBSERVED B7, `Source packages/react-devtools-shared/src/attachRenderer.js:29@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-devtools-shared/src/backend/utils/index.js:22@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:4965@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-devtools-shared/src/backend/flight/renderer.js:29@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-devtools-shared/src/backend/legacy/renderer.js:496@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-devtools-core/src/backend.js:346@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientBrowser.js:295@bd1b10d8245d`.
 
 ## Invariants
 
@@ -218,6 +249,18 @@ skip a post-commit, change the renderer or add a stale root. The first
 five fail CommitMetadata. The last two fail Replay. R-129 covers these
 eight concrete words only.
 
+For B7 run `pnpm build devtools` after `pnpm build react`, then
+`pnpm check devtools-backend`. The first command builds the browser
+Flight entry separately from the Node transport. The [fixture](../tree/addons/devtools/backend-fixture.mjs)
+uses the pinned core OSS webpack configuration in memory with CommonJS
+output and no source maps. It resolves React from the local build and
+the inspector and react-is from pinned Flow sources. Legacy uses the
+pin's Yarn-installed React 15 and React DOM 15 distributions. No Flight
+module reference is resolved. The modeled word contains 14 events.
+Duplicating one initial operation, routing the legacy operation to
+Flight, accepting the unsupported version and removing a different
+root all fail Attachment. R-129 credits this word only.
+
 ## Open proof obligations
 
 - Library consumers can use the checked routing and membership
@@ -232,7 +275,7 @@ eight concrete words only.
   forwarding for a delivered callback. An unexpected result needs
   localization to the capture, hook, model or reconciler before a
   React bug claim. The profile supplies no general oracle for React's
-  callback schedule or priority computation. Other root schedules and errors, late backend connection and real Fiber, Flight and legacy attachment remain open.
+  callback schedule or priority computation. Other root schedules, errors, backend versions and connection histories remain open.
 - A hook rewrite needs a refinement argument with an identity mapping
   and a matching observation at each externally visible point,
   including registration events and the root index during dispatch.
