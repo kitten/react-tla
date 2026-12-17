@@ -98,6 +98,15 @@ failed required handshakes, mounts, and observations, return a nonzero
 exit status. Report regeneration also checks for unused allowances
 across the complete report set.
 
+## Build companion packages
+
+Run `pnpm build helpers` after building React to add the cache,
+classification, refresh, subscription and external store bundles and
+the postTask scheduler. The harness resolves the published companions
+separately. The last published react-cache alpha requests React 16
+as a peer. Its compatibility check deliberately loads it against
+React 19.3.1.
+
 ## Build additional server platforms
 
 After building React, run `pnpm build fizz-platforms` to add the
