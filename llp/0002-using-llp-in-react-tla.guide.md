@@ -213,11 +213,14 @@ the project. You can also pass the script on standard input to
 
 For trace replay, `reactTlaRevision()` from `react-tla/host-replay` reads
 `HEAD` in a clean Git checkout. Outside a checkout it checks `gitHead` in
-`package.json`, then [react-tla.sha](../react-tla.sha), which `git archive`
-fills with the commit ID. The [staged pack route](../README.md#install-as-a-package-dependency)
-leaves the placeholder unexpanded. Record the source commit before staging
-and pass it to `replayWordTrace` as `reactTlaRevision: packedCommit`
-([rule 11](#check-your-own-library-model), [Q91](0003-sources-and-rulings.explainer.md#q91)).
+`package.json`, then [react-tla.sha](../react-tla.sha). `git archive`
+fills that file through `export-subst`. A staged `pnpm pack` writes the
+same 40-character commit with
+[`scripts/pack-stamp.mjs`](../scripts/pack-stamp.mjs) before packing
+([Q106](0003-sources-and-rulings.explainer.md#q106)). The repository
+manifest still has no `version`. Omit `reactTlaRevision` when the stamp
+is that commit. Pass it only when the install does not identify one
+([rule 6](#check-your-own-library-model)).
 
 Under [Q90](0003-sources-and-rulings.explainer.md#q90), the package exposes a
 root entry point (`react-tla`), focused subpath exports with TypeScript
@@ -1748,11 +1751,12 @@ checking (a different React version is never treated as a match, Q84),
 terminal `drained` row enforcement, `pristineConfig` verification, and
 `consumerVerdict` grading.
 
-Omit `reactTlaRevision` for a clean Git checkout (`HEAD`) or a
-`git archive` install (the commit in `react-tla.sha`). Outside a
-checkout a valid `gitHead` takes precedence over the stamp. For
-`pnpm pack` from a staged copy, uncomment the option below and set
-`packedCommit` to the original 40-character lowercase Git SHA.
+Omit `reactTlaRevision` for a clean Git checkout (`HEAD`), a
+`git archive` install, or a staged `pnpm pack` whose `react-tla.sha`
+is the 40-character commit ([Q106](0003-sources-and-rulings.explainer.md#q106)).
+Outside a checkout a valid `gitHead` takes precedence over the stamp.
+Uncomment the option below only when the install does not identify a
+commit, and set it to the original 40-character lowercase Git SHA.
 Replay rejects dirty checkouts and mismatched revisions.
 
 ```js

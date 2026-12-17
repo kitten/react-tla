@@ -11,7 +11,7 @@ description: "Use react-tla as a consumer package: look up bounded React proofs 
 
 Use Node 22+ and `pnpm` with its default isolated linker. Record the `react-tla` commit alongside `react.sha` from the installed package; both revisions move independently.
 
-Trace replay reads the commit from a clean checkout or `git archive` install. For a staged `pnpm pack` install, pass the source commit as `reactTlaRevision` to `replayWordTrace` or `replayLibraryTrace`.
+Trace replay reads the commit from a clean checkout, a `git archive` install, or a staged `pnpm pack` whose `react-tla.sha` is the 40-character source commit. The repository manifest has no `version`. Pass `reactTlaRevision` only when the install does not identify a commit.
 
 ```sh
 pnpm add file:./react-tla.tgz

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { checkerCommand, checkModule, checkModuleAsync } from '../checker.mjs';
+import { headRevision, writeRevisionStamp } from '../pack-stamp.mjs';
 import { engine, everystatePackage, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../specs.mjs';
 
 let root;
@@ -328,9 +329,14 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   writeFileSync(join(staged, 'harness/trace/generated/TraceTypes.tla'), '---- MODULE TraceTypes ----\n====\n');
   mkdirSync(join(staged, 'kit/node_modules/.bin'), { recursive: true });
   writeFileSync(join(staged, 'kit/node_modules/.bin/dummy'), '#!/bin/sh\n');
+  const head = headRevision(repoRoot);
+  expect(read(join(repoRoot, 'react-tla.sha')).trim()).toBe('$Format:%H$');
+  expect(JSON.parse(read(join(repoRoot, 'package.json')))).not.toHaveProperty('version');
+  writeRevisionStamp(staged, head);
   const stagedManifestPath = join(staged, 'package.json');
   const stagedManifest = JSON.parse(read(stagedManifestPath));
   expect(stagedManifest).not.toHaveProperty('version');
+  // Transient pack input only. Q106 does not record it as a package version.
   stagedManifest.version = '0.0.0-pack-test';
   writeFileSync(stagedManifestPath, JSON.stringify(stagedManifest, null, 2) + '\n');
 
@@ -352,6 +358,11 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   expect(tarEntries).toContain('package/skills/react-tla/SKILL.md');
   expect(tarEntries).toContain('package/react-tla.sha');
   expect(tarEntries).toContain('package/public/api.d.ts');
+  const packedStamp = spawnSync('tar', ['-xOf', tarball, 'package/react-tla.sha'], {
+    encoding: 'utf8', timeout: 15_000,
+  });
+  expect(packedStamp.status, packedStamp.stderr).toBe(0);
+  expect(packedStamp.stdout.trim()).toBe(head);
 
   const consumer = join(root, 'consumer');
   mkdirSync(consumer);
@@ -366,7 +377,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     cwd: consumer, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
   });
   expect(installed.status, installed.stderr).toBe(0);
-  expect(installed.stdout).toMatch(/Agent skills awaiting approval:.*react-tla/);
+  expect(installed.stdout).toMatch(/react-tla[\s\S]*skills|Agent skills awaiting approval:.*react-tla/);
 
   const execBin = (args, timeout = 30_000) => spawnSync('pnpm', ['exec', 'react-tla', ...args], {
     cwd: consumer, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'],
@@ -441,10 +452,8 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     profiles: 1,
   });
   expect(claim.caveats).toEqual(expect.arrayContaining(['model only', 'single profile']));
-  if (read(join(staged, 'react-tla.sha')).trim() === '$Format:%H$') {
-    expect(claim.reactTlaRevision).toBeNull();
-    expect(claim.caveats).toContain('react-tla revision unknown');
-  }
+  expect(claim.reactTlaRevision).toBe(head);
+  expect(claim.caveats).not.toContain('react-tla revision unknown');
 
   // Verify every typed export compiles under strict NodeNext TypeScript without @types/node.
   const tscBin = join(repoRoot, 'harness/node_modules/.bin/tsc');

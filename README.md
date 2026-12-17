@@ -22,18 +22,22 @@ both revisions move independently. Use Node 22+ and the `pnpm` version in
 
 ### Install as a package dependency
 
-Pack a local copy (assigning a local version in a staged copy because the
-repository manifest omits `version`) or archive a verified commit, then install
-it with `pnpm`:
+Archive a verified commit, or pack a staged copy. The repository manifest
+omits `version`, and [Q106](llp/0003-sources-and-rulings.explainer.md#q106)
+leaves that field absent: `pnpm pack` on the repository fails, and no
+version is chosen here. A staged pack can supply a transient version on
+the copy alone. Before packing, write the 40-character `HEAD` into that
+copy's `react-tla.sha` (`scripts/pack-stamp.mjs`). `git archive` expands
+the same file through `export-subst`. Install with `pnpm`:
 
 ```sh
 pnpm add file:./react-tla.tgz
 pnpm exec react-tla --help
 ```
 
-Trace replay reads the commit from a [Git archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive).
-For a staged `pnpm pack` install, pass the original commit as
-`reactTlaRevision` to `replayWordTrace` or `replayLibraryTrace`.
+Trace replay reads the commit from a [Git archive](llp/0002-using-llp-in-react-tla.guide.md#use-the-checker-from-a-local-archive)
+or from that staged stamp. Pass `reactTlaRevision` only when the install
+does not identify a commit.
 
 From an installed package, `react-tla explain`, `react-tla check`, release
 adapter `react-tla conformance`, and all JavaScript/TypeScript and TLA+ exports
