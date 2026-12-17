@@ -245,6 +245,8 @@ limit the fixture space remain visible in the property table.
 | TraceAttachment | `pnpm check devtools-backend` checks [one late connection](0328-devtools-hook.explainer.md#b7) and the initial and removal batches of three roots. |
 | DevToolsHookTrace | `pnpm check devtools` checks the [original and priority schedules](0328-devtools-hook.explainer.md#b6) for both host modes and builds. |
 | TraceValueArrival | `pnpm flight value-arrival` compares [observable EOF outcomes](0099-flight-wire-value-eof.explainer.md#b4) and [row dependencies](0100-flight-row-completion.explainer.md#b4) on five production captures and two constructed orders. |
+| TraceFlushCut | `pnpm flight flush-source` compares [seven Node flushes](0135-flight-flush-cut.explainer.md#b8) with the queue cut and staging properties. |
+| TraceProducerWord | `pnpm flight flush-source` checks [two orders of the one-byte author](0134-flight-producer-word-certificate.explainer.md#b10) against the producer actions. |
 | TraceActionResult | `pnpm flight action-result` with [the four build and mode selections](0300-flight-action-result.explainer.md#verification-and-completion) supplies the observed lengths, offset sequences, event order and ordered fields. |
 | TraceLengthFrame | `pnpm flight length-frame-source` checks [five partitioned decoder words](0175-flight-length-row-framing.explainer.md#b6) and [two producer captures](0180-flight-empty-placement.explainer.md#b9) against the parser and owner properties. |
 | SelectorStore and CacheRouter (Plan 16) | `pnpm check libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |

@@ -1411,8 +1411,11 @@ tree/l4/flight-wire/FlightYieldDemand.tla#DCellIdentity	0151#b12	tree/l4/flight-
 tree/l4/flight-wire/FlightYieldDemand.tla#DDoneCell	0151#b13	tree/l4/flight-wire/FlightYieldDemand.cfg	tree/l4/flight-wire/FlightYieldDemand.cfg		R-128
 tree/l4/flight-wire/FlightYieldDemand.tla#DemandRefines	0151#b12	tree/l4/flight-wire/FlightYieldDemand.cfg	tree/l4/flight-wire/FlightYieldDemand.cfg		R-128
 tree/l4/flight-wire/TraceFlightWire.tla#Replay	0093#b5	tree/l4/flight-wire/TraceFlightWire.trace.cfg	tree/l4/flight-wire/TraceFlightWire.trace.cfg		R-129
+tree/l4/flight-wire/TraceFlushCut.tla#ConcreteCut	0135#b8	tree/l4/flight-wire/TraceFlushCut.trace.cfg	tree/l4/flight-wire/TraceFlushCut.trace.cfg		R-129
+tree/l4/flight-wire/TraceFlushCut.tla#WriterState	0135#b8	tree/l4/flight-wire/TraceFlushCut.trace.cfg	tree/l4/flight-wire/TraceFlushCut.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement	0175#b6	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#OwnerAgreement	0180#b9	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
+tree/l4/flight-wire/TraceProducerWord.tla#ProducerWord	0134#b10	tree/l4/flight-wire/TraceProducerWord.trace.cfg	tree/l4/flight-wire/TraceProducerWord.trace.cfg		R-129
 tree/l4/flight-wire/TraceValueArrival.tla#RowDependency	0100#b4	tree/l4/flight-wire/TraceValueArrival.trace.cfg	tree/l4/flight-wire/TraceValueArrival.trace.cfg		R-129
 tree/l4/flight-wire/TraceValueArrival.tla#TerminalOutcome	0099#b4	tree/l4/flight-wire/TraceValueArrival.trace.cfg	tree/l4/flight-wire/TraceValueArrival.trace.cfg		R-129
 tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.tla#Invocation	0297#b1	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg	tree/l4/form-progressive-enhancement/FormProgressiveEnhancement.cfg		R-128

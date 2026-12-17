@@ -647,6 +647,24 @@
       ]
     },
     {
+      "id": "flush-source",
+      "script": "flight/transport/flush-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check five writer profiles, their queue cuts and two projected producer words against stock output and TLA+",
+        "negative": "Reject incorrect stops, staging, delivery, capacity, ownership, reservations and missing rows"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "hint-demand",
       "script": "flight/transport/hint-demand.sh",
       "build": "Model only, everystate 0.4.7",
