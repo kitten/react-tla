@@ -23,14 +23,21 @@ async function observe() {
   const observer = new ResizeObserver(entries => {
     for (const entry of entries) observed.add(entry.target.id);
   });
-  const frame = () => new Promise(resolve => requestAnimationFrame(first =>
-    requestAnimationFrame(next => resolve(next > first))));
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  async function advancedFrame() {
+    const first = await frame();
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const next = await frame();
+      if (next !== first) return next > first;
+    }
+    return false;
+  }
   handle.observeUsing(observer);
   const nodes = ['a', 'b', 'p'].map(id => document.getElementById(id));
   const dispatch = () => { for (const node of nodes) node.dispatchEvent(new Event('sample')); };
   const trace = [];
   async function take(phase) {
-    const advanced = await frame();
+    const advanced = await advancedFrame();
     dispatch();
     trace.push({phase, advanced, delivered: live.splice(0), aborted, observed: [...observed].sort(), same: handle === ref.current,
       widths: ref.current?.getClientRects().map(rect => rect.width) ?? [],
@@ -60,9 +67,10 @@ async function observe() {
   return [{state: {phase: 'start'}}, ...trace.map(state => ({state}))];
 }
 await runBrowser(observe, trace => {
-  const rejects = Array.from({length: 3}, () => structuredClone(trace));
+  const rejects = Array.from({length: 4}, () => structuredClone(trace));
   rejects[0].at(-1).state.delivered = ['a'];
   rejects[1][2].state.aborted++;
   rejects[2][4].state.observed = ['a'];
+  rejects[3][1].state.advanced = false;
   checkObservations('l3/browser-host/FragmentBrowser', [trace], {rejects});
 });

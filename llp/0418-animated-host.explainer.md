@@ -86,6 +86,8 @@ the export difference.
 
 ## Verification and completion
 
+The workspace replay is `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t animations`.
+
 Run `pnpm check --only AnimatedHost --only AnimatedHost.alt` and
 `pnpm exec node tree/l3/animated-host/animations.mjs` with the
 [browser setup](0416-fragment-browser.explainer.md#verification-and-completion).

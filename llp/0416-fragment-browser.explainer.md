@@ -38,8 +38,9 @@ its box and adding c supplies another width of 100. Reveal restores the
 90-pixel box. A ResizeObserver attached with `observeUsing` reports
 a, b and p initially, c on insertion and b on reveal. After
 `unobserveUsing`, widening a to 110 changes its measured width with
-no further observer report. The browser advances between two animation
-frame callbacks before each sample. Every retained button measures zero
+no further observer report. Each sample waits for a later animation frame
+timestamp. After the first callback, up to four further callbacks can
+supply it. A backwards timestamp or no advance fails the check. Every retained button measures zero
 height after unmount.
 
 TLA tree/l3/browser-host/FragmentBrowser.tla#BrowserLayout
@@ -72,6 +73,8 @@ hydration checks are separate from this direct native listener.
 
 ## Verification and completion
 
+The workspace replay is `pnpm exec vitest run tree/l3/browser-host/browser.test.mjs -t fragment`.
+
 Run `pnpm check --only FragmentBrowser` and
 `pnpm exec node tree/l3/browser-host/fragment.mjs` after building React.
 The browser scripts use esbuild and Playwright from the React checkout.
@@ -85,7 +88,9 @@ Q69 checked bound under Q4. Six distinct states cover the initial state
 and all five samples. Four mutants fail. Headless Chromium 147.0.7727.15
 accepted one trace per development and production build of
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1.
-Each rejected three changes covering a detached listener, a delivery
-after abort and an observer report after removal. The hide and reveal
+Each rejected four changes covering a detached listener, a delivery
+after abort, an observer report after removal and no frame advancement.
+Chromium can supply the same timestamp to consecutive callbacks during
+mount. A repeated timestamp alone gives no evidence of advancement. The hide and reveal
 pair separates temporary loss from full deletion. There is no cutoff
 for more children or later frames.
