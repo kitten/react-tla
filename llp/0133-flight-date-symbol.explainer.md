@@ -318,6 +318,26 @@ argument after normalization. B5 checks distinct reservation orders and
 pending writes that B7 abstracts to grants. B6 covers whole values that
 the shared-shell family does not contain.
 
+### B8: Compare valid Date slots and two registry imports across writes
+
+TLA tree/l4/flight-wire/TraceDateKeys.tla#SlotDates
+TLA tree/l4/flight-wire/TraceDateKeys.tla#SymbolUses
+
+On the production Node pin bd1b10d8245d send a record with a repeated
+epoch Date, the registry key å and two pending Promises. One result
+repeats the epoch and adds the Date `+010000-01-01T00:00:00.123Z`.
+The other repeats that second Date. Both reuse å and add registry key
+b. Wait for the root write, then for the first settled result's write
+before settling the other. Capture both settlement orders. Check all
+five row bodies. Import 1 precedes root 0. Import 4 precedes results
+2 and 3 in either order.
+
+Read before input or after normal EOF, with one write or one byte
+at a time. Check every revived ISO value, fresh allocation per slot,
+stable result identity on reread, and registry identity at each use.
+The five Date allocations retain the R-092 loss of authored sharing.
+Nonfinite Dates (G168), other schedules and general service stay open.
+
 ## Boundary contract
 
 Keep LLP 0107's finite, addressable plain-record and dense-array
@@ -347,6 +367,11 @@ nonregistry symbols are not admitted. These restrictions mark
 the proved scope, not exceptions to Q62.
 
 ## Sources
+
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:4089@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:5393@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-client/src/ReactFlightClient.js:3115@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-client/src/ReactFlightClient.js:3250@bd1b10d8245d`.
 
 - Date conversion, registration and terminal result handling use
   `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`,
@@ -416,6 +441,8 @@ ordinary DAGs, arbitrary key populations, other leaves composed with
 these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight date-keys` checks eight deliveries under R-129. Merging two Dates, replacing the future timestamp, moving import 4 after its first use, changing a key or dropping an import fails the corresponding property.
 
 Run the bounded model profiles together:
 

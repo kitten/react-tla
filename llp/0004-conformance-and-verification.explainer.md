@@ -255,6 +255,10 @@ limit the fixture space remain visible in the property table.
 | TraceScalarSource | `pnpm flight scalar-source` checks the [wait and release order](0173-flight-scalar-run-join.explainer.md#b12) for six symbol roots. |
 | TraceOrdinarySource | `pnpm flight ordinary-source` compares [two first visitors](0107-flight-ordinary-certificate.explainer.md#b4) and [eight deliveries](0112-flight-ordinary-end-to-end.explainer.md#b16). |
 | TraceCaptureOverlap | `pnpm flight capture-overlap` checks [64 capture histories](0192-flight-capture-family-bound.explainer.md#b2) against two discovery orders and four contribution patterns. |
+| TraceMixedWindows | `pnpm flight binary-mixed` checks [fresh definitions and iterator items](0242-flight-binary-window-bound.explainer.md#b5) and [visible windows](0097-flight-wire-binary.explainer.md#b3) across 78 deliveries. |
+| TraceOutlineOrders | `pnpm flight outline-orders` checks [two source words](0125-flight-collection-order-witness.explainer.md#b5), [nested identity](0117-flight-mixed-collections.explainer.md#b5) and [R-093](0096-flight-wire-collections.explainer.md#b4). |
+| TraceDateKeys | `pnpm flight date-keys` compares [Date slots and registry keys](0133-flight-date-symbol.explainer.md#b8). |
+| TraceNativeCuts | `pnpm flight native-cuts` checks [native constructor demand cuts](0098-flight-wire-constructors.explainer.md#b6). |
 | TraceFlushCut | `pnpm flight flush-source` compares [seven Node flushes](0135-flight-flush-cut.explainer.md#b8) with the queue cut and staging properties. |
 | TraceProducerWord | `pnpm flight flush-source` checks [two orders of the one-byte author](0134-flight-producer-word-certificate.explainer.md#b10) against the producer actions. |
 | TraceActionResult | `pnpm flight action-result` with [the four build and mode selections](0300-flight-action-result.explainer.md#verification-and-completion) supplies the observed lengths, offset sequences, event order and ordered fields. |

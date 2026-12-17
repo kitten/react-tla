@@ -98,7 +98,26 @@ nesting and sharing, additional address placements, binary leaves
 from LLP 0097, mixed outlines, cyclic/deferred writers, abnormal
 delivery, and other builds are not closed by B3.
 
+### B4: Retain the two R-093 differences on the current pin
+
+TLA tree/l4/flight-wire/TraceOutlineOrders.tla#ConstructorHome
+
+Use the [collection row boundary](0096-flight-wire-collections.explainer.md#collection-row-boundary)
+authors on production Node at bd1b10d8245d. Wait for root and
+then for the first result write before the second settlement.
+For each kind and order demand before rowwise or bytewise receipt,
+or after rowwise receipt and normal EOF. Check the two handles,
+ordered scalar contents and native brands. Compare the actual row
+IDs and constructor tokens. A registered field first supplies
+`$2:collection` to the bare result. Bare first gives the field a
+new constructor and the two objects are distinct. Both R-093
+discrepancies remain enrolled. The registered case gives no
+identity guarantee outside its premise.
+
 ## Sources
+
+- OBSERVED B4, `Source packages/react-client/src/ReactFlightClient.js:2891@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-client/src/ReactFlightClient.js:2898@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4346@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:4371@f732f2ad70f3`
@@ -268,6 +287,8 @@ No new Q53 identity exception or Q54 content projection arises in this
 fragment. Q1–Q54 are unchanged. [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication. B3 records a Q69 ruling for the four exact words. The full INV-WIRE obligation is not closed.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight outline-orders` checks twelve R-093 deliveries under R-129. Restoring either split identity, using a second marker for a registered Map or losing registered Set identity violates `ConstructorHome`.
 
 ```sh
 pnpm flight wire-collections -- "$report_dir"

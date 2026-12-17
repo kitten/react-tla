@@ -191,7 +191,26 @@ retains payloads, owners, own fields, order and the full visible alias
 partition. This explains correspondence to the author in each word,
 not just agreement of two decodes.
 
+### B5: Capture both B2 words from native settlements
+
+TLA tree/l4/flight-wire/TraceOutlineOrders.tla#TwoWriters
+
+Repeat B1 on the production Node pin bd1b10d8245d. Use a fresh
+render per order. Wait for the first write and one immediate, then
+settle both handles in the chosen order without yielding. Check
+the two writes and all six LF-terminated models against the exact
+B2 recipes. Compare the observed row order, Map and Set markers,
+Map keys, alias and reversed array paths. A permutation preserving
+the old row bodies cannot supply the second set of paths.
+
+This checks emitted words. The internal ping list and reservation
+steps in B1–B2 remain source reasoning.
+
 ## Sources
+
+- OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:4226@bd1b10d8245d`.
+- OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:4346@bd1b10d8245d`.
+- OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:4371@bd1b10d8245d`.
 
 - Pending Promise reaction and worker ordering:
   `Source packages/react-server/src/ReactFlightServer.js:1846@f732f2ad70f3`,
@@ -224,8 +243,8 @@ reflect alias equality.
 
 ## Model
 
-Prose-only source derivation for these two schedules. No new finite
-model, runtime probe or wire probe. No claim about open ancestor reads,
+B1–B4 derive the historical schedules in prose. B5 compares two
+current producer words through `TraceOutlineOrders`. No claim about open ancestor reads,
 cyclic or deferred cuts, failed service, release parity, arbitrary
 producer words, or history-sensitive rendering.
 
@@ -235,6 +254,8 @@ Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explain
 the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight outline-orders` checks both captures under R-129. Reusing the first paths with the second row order and reversing the first order each violate `TwoWriters`.
 
 Use the exact committed archive for LLP reference and pairing checks.
 Seal the archive, scoped React and Node source inputs, check logs and

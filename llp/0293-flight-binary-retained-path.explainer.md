@@ -71,6 +71,16 @@ producer bytes, the same public grants, the exact sequence of
 registration and relevant lookup events, and a previously absent
 definition entry at installation.
 
+### B4: Repeat the retained-path comparison at the refreshed pin
+
+Prose-only. Run `pnpm flight binary-current` in production. The current runner
+checks the source HEAD and build stamps and shares the B3 word,
+replay and probe assertions with the historical runner. At
+bd1b10d8245d the 93-byte word passed 285 stock deliveries and three
+instrumented schedules. The historical runner still checks the
+original manifest and digests before those assertions. This repeat
+provides no new role or general cutoff.
+
 ## Boundary contract
 
 The single writer schedule gates each release on the preceding complete

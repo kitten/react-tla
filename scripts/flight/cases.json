@@ -74,6 +74,24 @@
       "jar": true
     },
     {
+      "id": "binary-current",
+      "script": "flight/blobs/binary-current.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check the nested retained path at the current build stamps and source pin",
+        "negative": "Require exact bytes, alias identity and three instrumented read orders"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "binary-definition-source",
       "script": "flight/values/binary-definition-source.mjs",
       "build": "Pinned webpack Flight Node bundles",
@@ -89,6 +107,24 @@
         "artifacts",
         "native-everystate"
       ]
+    },
+    {
+      "id": "binary-mixed",
+      "script": "flight/values/binary-mixed.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check 13 mixed-kind authors under two water marks and three delivery cuts",
+        "negative": "Reject lost reservations, wrong owners, storage leakage, bad offsets and split or merged views"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
     },
     {
       "id": "binary-owners",
@@ -430,6 +466,24 @@
         "artifacts",
         "native-everystate"
       ]
+    },
+    {
+      "id": "date-keys",
+      "script": "flight/values/date-keys.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare root and Promise dates and symbols with two settlement orders, both delivery sizes and early and late demand",
+        "negative": "Reject a merged Date, changed timestamp, import after use, lost import or registry change"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
     },
     {
       "id": "debug-sideband",
@@ -1300,6 +1354,24 @@
       "mode": "external"
     },
     {
+      "id": "native-cuts",
+      "script": "flight/values/native-cuts.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Place demand after each byte prefix and after EOF in the three Blob and FormData profiles",
+        "negative": "Retain the R-096 null destinations and reject changed transition cuts, slot sharing, File fields, content or entry order"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "object-error",
       "script": "flight/termination/object-error.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
@@ -1554,6 +1626,24 @@
         "stamped-react-dir"
       ],
       "mode": "external"
+    },
+    {
+      "id": "outline-orders",
+      "script": "flight/values/outline-orders.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Capture two producer orders for nested outlines and for bare and registered Map and Set results",
+        "negative": "Reject stale constructor paths, merged arrays, swapped members and changes to either R-093 result"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
     },
     {
       "id": "owed-returns",
@@ -2405,6 +2495,8 @@
     }
   ],
   "supportFiles": [
+    "flight/values/native-fixture.mjs",
+    "flight/blobs/check-retained-path.mjs",
     "flight/text/fixtures/error-data-profiles.mjs",
     "flight/object-streams/fixtures/evaluated-host-probes.mjs",
     "flight/text/fixtures/inline-token-profiles.mjs",
