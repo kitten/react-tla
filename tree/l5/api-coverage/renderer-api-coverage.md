@@ -77,24 +77,24 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `defaultOnCaughtError` | Interface | — | Caught-error logging and integrations remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `defaultOnRecoverableError` | Interface | — | Recoverable-error logging and reporting remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `defaultOnUncaughtError` | Interface | — | Uncaught-error reporting and integrations remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `deferredUpdates` | Interface | 0013#b3 | Non-sync scheduling projection. Explicit deferred wrapper behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `discreteUpdates` | Interface | 0309#b1 | Discrete priority admission projection. Wrapper restoration behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `deferredUpdates` | Interface | 0013#b3 0409#b1 | Deferred priority and restoration across nested discrete work. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
+| `discreteUpdates` | Interface | 0309#b1 0409#b2 | Discrete arguments, nested default priority and restoration. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `findAllNodes` | Interface | 0402#b6 | Query roots, subtree visibility, order and same-node matches. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `findBoundingRects` | Interface | 0402#b7 | Bounding rectangles for contained, overlapping, touching and separate targets. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `findHostInstance` | Interface | — | Host lookup and unmounted-instance behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `findHostInstanceWithNoPortals` | Interface | — | Host lookup excluding portal descendants remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `findHostInstanceWithWarning` | Interface | — | Host lookup with lifecycle and diagnostic behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `flushPassiveEffects` | Interface | 0040#b2 0040#b4 | Passive window consumption and order are checked. Explicit flush calls remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `flushSyncFromReconciler` | Interface | 0013#b2 | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `flushSyncWork` | Interface | 0013#b2 | Sync work flush within the modeled scheduler window. Other entry contexts remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `flushPassiveEffects` | Interface | 0040#b2 0040#b4 0409#b6 | Explicit passive drain after a default layout yield and after a discrete commit. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
+| `flushSyncFromReconciler` | Interface | 0013#b2 0409#b3 | Discrete callback result, exceptional flush and nested layout call. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
+| `flushSyncWork` | Interface | 0013#b2 0409#b4 | Sync flush result inside and outside render, layout, root callbacks and passive effects. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `focusWithin` | Interface | 0402#b8 | Focus attempts across roots and descendants with a hidden subtree. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `getFindAllNodesFailureDescription` | Interface | 0402#b9 | Descriptions of full and partial matches and two diagnostic failures. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `getPublicRootInstance` | Interface | — | Root wrapper to public child instance lookup remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `injectIntoDevTools` | Interface | — | DevTools injection is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `isAlreadyRendering` | Interface | — | Imperative render/commit context query remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `isAlreadyRendering` | Interface | 0409#b5 | Execution context during render, layout, callbacks, passive setup and cleanup. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `observeVisibleRects` | Interface | 0402#b10 | Observer setup, two commits, disconnect and a later update. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `shouldError` | Interface | — | DevTools error control is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `shouldSuspend` | Interface | — | DevTools suspend control is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `startHostTransition` | Interface | 0021#b1 0021#b5 | Existing action and transition state projections. Host initiation, status and reset remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `updateContainer` | Interface | 0060#b2 0060#b5 0060#b6 | Request capture, acknowledgements and publication. Parameter and priority dispatch cases remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `updateContainerSync` | Interface | 0013#b2 0060#b6 | Sync work and publication projection. General wrapper arguments remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `updateContainer` | Interface | 0060#b2 0060#b5 0060#b6 0409#b7 | Lane selection, null parent and callback publication through three wrappers. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
+| `updateContainerSync` | Interface | 0013#b2 0060#b6 0409#b8 | Sync lane under continuous priority, mounted parent, callback and null removal. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |

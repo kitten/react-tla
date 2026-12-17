@@ -70,3 +70,4 @@
 {"cfg":"tree/l0/ledger-aggregation/LedgerAggregation.cfg","verdict":"pass","status":0,"generated":264,"distinct":264,"ruling":"R-209"}
 {"cfg":"tree/l3/test-selectors/TestSelectors.cfg","verdict":"pass","status":0,"generated":76,"distinct":46,"ruling":"R-205"}
 {"cfg":"tree/l3/dom-hints/DOMHints.cfg","verdict":"pass","status":0,"generated":5514,"distinct":2914,"ruling":"R-201"}
+{"cfg":"tree/l3/reconciler-priority/PriorityEntries.cfg","verdict":"pass","status":0,"generated":36,"distinct":36,"ruling":"R-233"}

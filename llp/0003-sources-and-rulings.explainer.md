@@ -416,8 +416,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-207](0402-test-selectors.explainer.md#r-207),
 [R-208](0402-test-selectors.explainer.md#r-208),
 [R-201](0401-dom-hints.explainer.md#r-201),
-[R-202](0401-dom-hints.explainer.md#r-202), and
-[R-203](0401-dom-hints.explainer.md#r-203).
+[R-202](0401-dom-hints.explainer.md#r-202),
+[R-203](0401-dom-hints.explainer.md#r-203), and
+[R-233](0409-reconciler-priority.explainer.md#r-233).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -502,7 +503,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 6 |
 | UNDOCUMENTED | 10 |
 | INTENDED | 18 |
-| Q69 checked bound | 54 |
+| Q69 checked bound | 55 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -510,7 +511,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **155** |
+| **Total** | **156** |
 
 ### REACT-BUG
 
@@ -619,6 +620,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-205](0402-test-selectors.explainer.md#r-205) | Selector construction, traversal, rectangle merging, focus, diagnostics and observers on a supporting host. | 46 distinct states. Both builds check 24 traces per mode. |
 | [R-209](0403-ledger-aggregation.explainer.md#r-209) | Five ledger types, two tasks, two overlapping captures and both settlement orders. | 264 distinct states and 72 in the alternate. The pin checks 32 traces per mode. |
 | [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
+| [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. |
 
 ### MODEL-ERROR
 
