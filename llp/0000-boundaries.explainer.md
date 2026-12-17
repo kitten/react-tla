@@ -83,6 +83,22 @@ The functional result applies only to those shapes.
   [diagnostic mutations](0167-flight-dev-production-noninterference.explainer.md#model), [ordinary iterable examples](0240-flight-sync-iterable-row-bound.explainer.md#rulings)
   and [unfiled drafts](0003-sources-and-rulings.explainer.md#q79).
 
+Three REACT-BUG rulings concern valid webpack Node producer bytes for
+the specified authored values. OBSERVED at the pins recorded in each
+ruling, [R-092](0093-flight-wire.explainer.md#r-092) varied legal
+logical-row delivery order for the same producer output in development
+and production. A Map entry's alias could remain null after drain.
+In production, [R-093](0096-flight-wire-collections.explainer.md#r-093)
+varied which Promise settled first. Bare-result-first row order split
+a shared Map or Set in two. Field-first preserved the alias.
+[R-096](0245-flight-native-constructor-row.explainer.md#r-096) varied
+demand on the same production word. Demand before the first byte left
+repeated Blob and FormData slots null after clean EOF. Demand after EOF
+preserved both aliases. These observations end at the client's decoded
+model. None of these models gives another party control of the bytes,
+and no LLP checks an application consequence of those results. This
+scope statement makes no security assessment.
+
 Under [R-107](0090-flight.explainer.md#r-107), the reply replays pass complete client encoder
 outputs to the server's `decodeReply` for [four string bodies](0294-flight-ordinary-reply.explainer.md#b1-encode-authored-arguments-and-replay-the-complete-body), [one multipart record](0296-flight-ordinary-multipart.explainer.md#b1-round-trip-the-encoders-formdata)
 and [five value profiles](0298-flight-reply-values.explainer.md#b1-observe-each-authored-data-profile-through-the-public-reply-apis). [Three invocation slots](0295-flight-server-actions.explainer.md#boundary-contract)
