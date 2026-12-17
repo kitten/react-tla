@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead, checkObservations} from '../../../scripts/model/check-observations.mjs';
 
 function session(source, mode) {
-  const box = classHost({source, mode, hostMode: 'mutation'});
+  const box = classHost({source, mode, hostMode: 'mutation', instrumentMain: false});
   const {react, host, root, reconciler} = box;
   const h = react.createElement;
   const events = [];
@@ -119,6 +119,10 @@ function render({react, h, mount}) {
 }
 
 export function measure(source, mode) {
+  assert(['main', 'release'].includes(source));
+  assert(['development', 'production'].includes(mode));
+  assert.equal(process.env.NODE_ENV, mode);
+  if (source === 'main') assertPinnedReactHead();
   const run = () => session(source, mode);
   const measured = {
     layout: layout(run()),

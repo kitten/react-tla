@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -7,6 +9,13 @@ import { everystatePackage } from '../specs.mjs';
 
 const binary = join(everystatePackage, 'native', process.platform + '-' + process.arch,
   process.platform === 'win32' ? 'everystate.exe' : 'everystate');
+
+export function assertPinnedReactHead() {
+  const cwd = new URL('../../.react/source/', import.meta.url);
+  const pin = readFileSync(new URL('../../react.sha', import.meta.url), 'utf8').trim();
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
+  assert.equal(head, pin, 'React source HEAD differs from react.sha');
+}
 
 // Each cell is an independent run. Never join the last state of one
 // observation to the first state of another by an invented transition.

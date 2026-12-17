@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {checkObservations} from '../../model/check-observations.mjs';
 import {author, observe, replay} from '../values/constructor-observations.mjs';
 import {loadPinnedFlight, until} from '../shared/production-replay.mjs';
+import {dateMarker, transportReceipt} from './wire.mjs';
 
 const manifest = {moduleMap: {}, serverModuleMap: null, moduleLoading: null};
 
@@ -44,7 +45,7 @@ async function certificate(flight, terminal) {
   controller.enqueue('u2');
   const failure = new Error('stream failed');
   const wire = await capture(flight, {ordinary: 'ok', stream}, async bytes => {
-    await until(() => bytes().includes('T2,u2'), 'waiting for both stream units');
+    await until(() => bytes().subarray(-5).equals(Buffer.from('T2,u2')), 'waiting for both stream units');
     prefix = bytes();
     if (terminal === 'done') controller.close();
     else controller.error(failure);
@@ -53,7 +54,8 @@ async function certificate(flight, terminal) {
     return 'stream-failed';
   });
   const suffix = wire.subarray(prefix.length);
-  assert.match(suffix.toString(), terminal === 'done' ? /^[0-9a-f]+:C/ : /^[0-9a-f]+:E/);
+  assert.equal(transportReceipt(prefix, process.env.NODE_ENV).transport, 'interrupted');
+  assert.equal(transportReceipt(wire, process.env.NODE_ENV).effect, terminal);
   return {prefix, suffix, sha256: createHash('sha256').update(wire).digest('hex')};
 }
 
@@ -86,15 +88,16 @@ async function consume(flight, {prefix, suffix}, schedule, program) {
       assert.equal(answer, 'none');
     }
   }
-  const full = schedule === 'full';
-  stream.end(full ? suffix : undefined);
+  const tail = schedule === 'full' ? suffix : Buffer.alloc(0);
+  const delivered = transportReceipt(Buffer.concat([prefix, tail]), process.env.NODE_ENV);
+  stream.end(tail);
   await closed;
   while (answer === 'none' && (program === 0 || units.length < program)) {
     await read();
     assert(units.length <= 2);
   }
   assert.deepEqual(units, ['u1', 'u2'].slice(0, units.length));
-  return {receipt: full ? 4 : 3, transport: full ? 'complete' : 'interrupted',
+  return {...delivered,
     ordinary: 'ordinary', consumedCut: units.length, units: units.map(u => u === 'u1' ? 'first' : 'second'), answer};
 }
 
@@ -108,13 +111,14 @@ async function transport(flight) {
         runs[schedule] = await consume(flight, word, schedule, program);
       }
       observations.push({terminal, sha256: word.sha256, program, runs});
-      for (const [first, left] of Object.entries(runs)) {
+      // Pair.Snapshot omits the internal terminal effect of the saved run.
+      for (const [first, {effect: _, ...left}] of Object.entries(runs)) {
         for (const [second, right] of Object.entries(runs)) {
           traces.push([
             {state: {terminal, program, first, second}},
             {action: 'ObservePair', state: {left, received: right.receipt, ended: right.transport,
               ordinaryAnswer: right.ordinary, items: right.units, consumed: right.consumedCut,
-              streamAnswer: right.answer, streamEffect: second === 'full' ? terminal : 'interruption',
+              streamAnswer: right.answer, streamEffect: right.effect,
               streamDemand: false}},
           ]);
         }
@@ -151,24 +155,20 @@ async function dates(flight) {
   for (const place of ['record', 'array', 'bare']) {
     for (const [timeClass, value] of samples) {
       const bytes = await capture(flight, dateInput(place, value));
-      const text = bytes.toString('utf8');
+      const marker = dateMarker(bytes, place, process.env.NODE_ENV);
       const root = await flight.create(Readable.from([bytes]), flight.manifest);
       const view = dateView(place, root);
       if (timeClass === 'finite') {
         assert.equal(view.kind, 'date');
         assert.equal(view.time, 'epoch');
         assert.equal(view.epoch, 0);
-        assert.ok(text.includes('$D1970-01-01T00:00:00.000Z'));
       } else if (place === 'bare') {
         assert.equal(view.kind, 'date');
         assert.equal(view.time, 'nonfinite');
-        assert.ok(text.includes('"$Dnull"'));
       } else {
         assert.equal(view.kind, 'null');
         assert.equal(view.time, 'none');
-        assert.ok(!text.includes('$Dnull'));
       }
-      const marker = text.includes('$Dnull') ? 'Dnull' : text.includes('$D1970-') ? 'Depoch' : 'null';
       cells.push({place, class: timeClass, kind: view.kind, time: view.time, marker});
     }
   }

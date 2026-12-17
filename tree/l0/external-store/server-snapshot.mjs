@@ -4,7 +4,7 @@ import {PassThrough} from 'node:stream';
 import {setImmediate} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
-import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {assertPinnedReactHead, checkObservations} from '../../../scripts/model/check-observations.mjs';
 
 const [source, mode] = process.argv.slice(2);
 assert(['main', 'release'].includes(source));
@@ -13,6 +13,7 @@ assert.equal(process.env.NODE_ENV, mode);
 const {published, require: load} = domHostRequires(source);
 const project = new URL('../../../', import.meta.url);
 if (source === 'main') {
+  assertPinnedReactHead();
   assertDOMStamps();
   const stamp = file => readFileSync(new URL(file, project), 'utf8').trim();
   assert.equal(stamp('.react/fizz.sha'), stamp('react.sha'));

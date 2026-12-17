@@ -11,7 +11,8 @@ test.each([
   ['release', 'production'],
 ])('strict mode residual trace %s %s', (source, mode) => {
   const result = spawnSync(process.execPath, [script, source, mode], {
-    env: {...process.env, NODE_ENV: mode},
+    // A standalone conformance run must ignore the mutation harness override.
+    env: {...process.env, NODE_ENV: mode, RTLA_MUTATED_BUNDLE: script + '.missing'},
     encoding: 'utf8',
   });
   expect(result.status, result.stderr || result.stdout).toBe(0);

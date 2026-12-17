@@ -83,6 +83,14 @@ or error it with digest `stream-failed`. Each pair replays one capture,
 including its certified terminal, under the same read program. The two
 certificates never form a pair with each other.
 
+Count receipts from the delivered bytes. The stream start binds the ID
+referenced by root row 0. The ordinary root counts once, each two-byte
+text frame on that stream counts once, and its complete C or E row
+counts once when present. Only the optional leading development time
+origin is stripped. An extra model row after `u2` leaves the observed
+reads unchanged but invalidates the certificate, as does a terminal
+on a different stream.
+
 All schedules obtain the root and ordinary result. The full schedule
 reads the requested units before delivering the captured terminal.
 The early and late schedules deliver exactly the same bytes through

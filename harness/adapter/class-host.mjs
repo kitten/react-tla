@@ -2,12 +2,12 @@ import { loadReact } from './load-react.mjs';
 import { flushWithMicrotasks, withUpdatePriority } from './drive.mjs';
 import { makeHost } from './host.mjs';
 
-export function classHost({source, mode, hostMode}, raise = error => { throw error; }) {
+export function classHost({source, mode, hostMode, instrumentMain}, raise = error => { throw error; }) {
   let host;
   const build = loadReact(source, mode, (react, constants) => {
     host = makeHost(react, constants, () => {}, hostMode);
     return host.config;
-  });
+  }, {instrumentMain});
   const {reconciler, constants, scheduler} = build;
   const root = reconciler.createContainer(host.container, constants.ConcurrentRoot,
     null, false, null, '', raise, raise, raise, () => {}, null);

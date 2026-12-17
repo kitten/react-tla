@@ -125,7 +125,10 @@ TLA public/contracts/StrictModeContract.tla#PublicFollow
 ### B6: Check the replay interleavings the field leaves out
 
 Five cases run on a mutation host in development Strict Mode and in
-production. Each case checks the settled host values.
+production. Each case checks the settled host values. The scheduler
+mock drives both uninstrumented reconcilers. The pinned run checks
+the source HEAD and build stamp against `react.sha` and loads the
+built package directly, ignoring the mutation harness bundle override.
 
 A layout write during the first layout setup runs before either store
 listener attaches. The parent and child publish 2. Each renders four

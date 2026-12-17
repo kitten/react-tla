@@ -329,6 +329,12 @@ time is nonfinite. NaN, Infinity and -Infinity take the same branch.
 A finite Date at epoch 0 revives as a Date at that epoch in all three
 placements, with marker `$D` plus the ISO string.
 
+Read the marker from the authored position in root row 0 before
+decoding. The fixture allows only that model row and an optional
+development time origin. A reference to an outlined null can revive
+to the same value as inline null. The wire check rejects that control
+even when the decoded value agrees.
+
 The nested kind loss is the checked failure. The pin and React 19.3.1
 agree in development and production. R-183 records it. Valid-Date alias
 loss in R-092 is unchanged.

@@ -38,7 +38,9 @@ export const release = Object.fromEntries(
   ['react', 'react-reconciler', 'scheduler'].map((name) => [name, dependencies[name]]),
 );
 
-export function loadReact(source, mode, hostConfig, { keyedChildren = false, bind = (factory, config) => factory(config) } = {}) {
+export function loadReact(source, mode, hostConfig, {
+  instrumentMain = true, keyedChildren = false, bind = (factory, config) => factory(config),
+} = {}) {
   const build = new URL('.react/source/build/node_modules/', root);
   const main = source === 'main';
   if (main && !hasBuiltReactStamp(root)) {
@@ -64,7 +66,7 @@ export function loadReact(source, mode, hostConfig, { keyedChildren = false, bin
   };
   try {
     let factory;
-    if (main) {
+    if (main && instrumentMain) {
       const filename = resolve(`react-reconciler/cjs/react-reconciler.${mode}.js`);
       const bundle = new Module(filename);
       bundle.filename = filename;
@@ -72,7 +74,7 @@ export function loadReact(source, mode, hostConfig, { keyedChildren = false, bin
       bundle._compile(instrument(readFileSync(process.env.RTLA_MUTATED_BUNDLE || filename, 'utf8'), { keyedChildren }), filename);
       factory = bundle.exports;
     } else {
-      factory = require('react-reconciler');
+      factory = require(main ? resolve('react-reconciler/index.js') : 'react-reconciler');
     }
     return { react, scheduler, constants, reconciler: bind(factory, hostConfig(react, constants)) };
   } finally {
