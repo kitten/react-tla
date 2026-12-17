@@ -2,14 +2,15 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** React reconciler, useSyncExternalStore
+**Systems:** React reconciler, Fizz Node, DOM hydration, useSyncExternalStore
 **Date:** 2026-12-03
 
 ## Intent and status
 
 Model a client reader of an external store, its subscription, and its local
-decision to reject a stale checked read. The work loop, hydration, Activity
-reconnects, render-time error handling, and impure getters are outside this leaf.
+decision to reject a stale checked read. B6 separately checks Fizz Node
+and initial DOM hydration. The general work loop, Activity reconnects,
+render-time errors outside B6 and impure getters remain outside this leaf.
 
 ## Behaviour
 
@@ -68,7 +69,39 @@ TLA tree/l0/external-store/ExternalStore.tla#ReviewRejectsStale
 TLA tree/l0/external-store/ExternalStore.tla#RejectedCandidateNotPublished
 TLA public/contracts/ExternalStoreContract.tla#PublicReview
 
+<a id="b6"></a>
+### B6: Read the server snapshot before switching to the live store
+
+Fizz Node uses only the supplied server getter. It installs no listener.
+A missing getter fails the shell. A throwing getter propagates the same
+exception. To check hydration after either failure the fixture uses an
+independent control span containing `one`. The failed render produced no
+HTML. Successful cases hydrate the original Fizz output.
+
+| Case | Fizz | Hydration getter | Live getter | Commits before notification | Original span |
+| --- | --- | --- | --- | --- | --- |
+| Equal | one | one | one | one | retained |
+| Changed | one | one | three | one, three | retained |
+| Missing | missing getter | absent | three | three | replaced |
+| Throw | exception | throws | three | three | replaced |
+| Mismatch | one | two | three | three | replaced |
+
+Hydration reads a successful server getter twice in development and
+once in production. Throwing stops after the first call. Missing and
+throwing getters cause recoverable hydration errors with the corresponding
+cause. A text mismatch reports a recoverable mismatch. Each recovery
+commits the live value. In all five cases one listener receives a later
+write to `four`, the host publishes `four` and unmount cleans up once.
+
+TLA tree/l0/external-store/ServerSnapshot.tla#ServerRead
+TLA tree/l0/external-store/ServerSnapshot.tla#HydrationRead
+TLA tree/l0/external-store/ServerSnapshot.tla#LiveSubscription
+
 ## Sources
+
+- COMMENTED B6, `Source packages/react-server/src/ReactFizzHooks.js:627@bd1b10d8245d`.
+- COMMENTED B6, `Source packages/react-reconciler/src/ReactFiberHooks.js:1720@bd1b10d8245d`.
+- COMMENTED B6, `Source packages/react-reconciler/src/ReactFiberHooks.js:1922@bd1b10d8245d`.
 
 - `Docs useSyncExternalStore#caveats`.
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:1636@f732f2ad70f3` and
@@ -83,7 +116,16 @@ the read, request and review decisions needed at that boundary. The
 two-reader replay checks publication on one notifying interleaving and
 separately records the silent outcome.
 
+INV-SNAPSHOT Fizz selects the server getter, hydration preserves matching host output and the live subscription follows commit. TLA tree/l0/external-store/ServerSnapshot.tla#ServerRead TLA tree/l0/external-store/ServerSnapshot.tla#HydrationRead TLA tree/l0/external-store/ServerSnapshot.tla#LiveSubscription
+
 ## Model
+
+`ServerSnapshot` fixes one reader outside Suspense. Its four steps are
+shell completion, settled hydration, notification and removal.
+`serverReads` counts Fizz calls at the first step and client calls to
+the server getter thereafter. The commit sequence is the host text
+observed in layout effects. The model tracks span identity and
+subscription lifetime. It leaves the public client contract unchanged.
 
 The leaf tracks one candidate, subscription, and last saved comparison
 per reader. The caller supplies each store read, allowing the value to
@@ -123,6 +165,11 @@ silent case changes the ruling.
 
 ## Verification and completion
 
+Run `pnpm check --only ServerSnapshot --only ServerSnapshot.alt`
+and `pnpm exec vitest run tree/l0/external-store/server-snapshot.test.mjs`.
+The latter checks twenty traces, each from initial state to removal.
+A control that drops the first commit in the changed case must fail.
+
 The [model mutants](../tree/l0/external-store/external-store.mutants.mjs)
 target each checked property. A planted reconciler build skips review,
 and the first-mount replay rejects its mixed publication. All five
@@ -146,3 +193,19 @@ records the pinned and release silent-store replay; this does not change
 the ruling.
 
 Documentation gap. The [Transition caveat](../conformance/docs-index.md) describes an extra read on every Transition update. The pin schedules consistency checks on non-blocking lanes when the snapshot or hook functions change.
+
+## R-185
+
+Coverage ruling under Q56 for the server snapshot facet of R-123 and
+R-154. The primary covers five cases in two modes for 50 generated
+and 50 distinct states. The alternate keeps changed and missing for
+20 generated and 20 distinct states. Six mutants select the live
+getter in Fizz, accept a missing getter, skip the first commit, retain
+mismatched markup, omit subscription or omit cleanup. All were rejected.
+
+The pin and React 19.3.1 agree in both modes. Missing and throwing getters
+fail Fizz and trigger client recovery on the control markup. A different
+hydration value causes text mismatch recovery. These are expected error
+paths. A changed live snapshot with matching server markup instead
+retains the span and publishes the server value before the live value.
+The bound covers one Fizz Node shell and one DOM hydration root.

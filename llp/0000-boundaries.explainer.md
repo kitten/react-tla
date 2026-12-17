@@ -173,7 +173,9 @@ Plan 11, coverage ruling under Q56. Preserve the bounded
 nodes listed for partly covered APIs and assign their missing behavior
 to Plan 14. The inventory states each missing facet. ReactHooks.js
 exposes more dispatcher paths than these nodes exercise, including
-server snapshots and request-scoped use. The ref node starts at
+server snapshots and request-scoped use. [R-185](0019-external-store.explainer.md#r-185)
+now checks the server snapshot facet for Fizz Node and DOM hydration.
+The ref node starts at
 attachment, after allocation and forwarding. The suspense node starts at suspension, after a lazy resource is
 selected. The render/commit node checks insertion callback phase, with
 the full insertion lifecycle open. The Flight capture modules check

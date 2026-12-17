@@ -41,3 +41,5 @@
 {"cfg":"tree/l4/flight-wire/FlightFileMetadata.cfg","verdict":"pass","status":0,"generated":10,"distinct":4,"ruling":"R-182"}
 {"cfg":"tree/l4/flight-transport-envelope/FlightTransportConcrete.alt.cfg","verdict":"pass","status":0,"generated":236,"distinct":228,"ruling":"R-181"}
 {"cfg":"tree/l4/flight-transport-envelope/FlightTransportConcrete.cfg","verdict":"pass","status":0,"generated":2208,"distinct":2160,"ruling":"R-181"}
+{"cfg":"tree/l0/external-store/ServerSnapshot.alt.cfg","verdict":"pass","status":0,"generated":20,"distinct":20,"ruling":"R-185"}
+{"cfg":"tree/l0/external-store/ServerSnapshot.cfg","verdict":"pass","status":0,"generated":50,"distinct":50,"ruling":"R-185"}

@@ -393,8 +393,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-168](0332-usestate-bailout.explainer.md#r-168),
 [R-181](0262-flight-transport-envelope.explainer.md#r-181),
 [R-182](0245-flight-native-constructor-row.explainer.md#r-182),
-[R-183](0133-flight-date-symbol.explainer.md#r-183), and
-[R-184](0024-strict-mode.explainer.md#r-184).
+[R-183](0133-flight-date-symbol.explainer.md#r-183),
+[R-184](0024-strict-mode.explainer.md#r-184), and
+[R-185](0019-external-store.explainer.md#r-185).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -485,9 +486,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Contract qualification | 4 |
 | Observation boundary | 3 |
 | Correspondence gap | 3 |
-| Coverage ruling | 18 |
+| Coverage ruling | 19 |
 | Refresh confirmation | 1 |
-| **Total** | **132** |
+| **Total** | **133** |
 
 ### REACT-BUG
 
@@ -580,6 +581,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-181](0262-flight-transport-envelope.explainer.md#r-181) | Same-word Flight comparisons for three delivery schedules and four read programs. | Primary 2,160 distinct states and alternate 228. Pin and React 19.3.1 agree in both modes. |
 | [R-182](0245-flight-native-constructor-row.explainer.md#r-182) | Full authored and received File fields in two fresh roots at both demand timings. | Primary 4 distinct states and alternate 2. Pin and React 19.3.1 agree in both modes. |
 | [R-184](0024-strict-mode.explainer.md#r-184) | Strict Mode layout, update re-subscription, replay writes with zero or one listener and render-phase update. | Primary 11 distinct states and alternate 6. Pin and React 19.3.1 agree in both modes. |
+| [R-185](0019-external-store.explainer.md#r-185) | Server snapshot selection, DOM hydration recovery and live subscription. | Primary 50 distinct states and alternate 20. Pin and React 19.3.1 agree in both modes. |
 
 ### MODEL-ERROR
 
