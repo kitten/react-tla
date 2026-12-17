@@ -146,6 +146,7 @@
     "check": "node scripts/check-suite.mjs",
     "test": "vitest run"
   },
+  "license": "MIT",
   "dependencies": {
     "2g": "1.0.1",
     "everystate": "0.4.7",
