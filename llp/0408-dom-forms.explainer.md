@@ -78,7 +78,8 @@ TLA tree/l3/dom-entry/NodePostback.tla#ActionPostback
 - OBSERVED B1, `Source packages/react-dom-bindings/src/shared/ReactDOMFormActions.js:81@bd1b10d8245d`, `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:5220@bd1b10d8245d` and `Source packages/react-reconciler/src/ReactFiberHooks.js:3484@bd1b10d8245d`.
 - OBSERVED B2, `Source packages/react-dom-bindings/src/shared/ReactDOMFormActions.js:67@bd1b10d8245d` and `Source packages/react-dom-bindings/src/events/plugins/FormActionEventPlugin.js:98@bd1b10d8245d`.
 - OBSERVED B3, `Source packages/react-reconciler/src/ReactFiberHooks.js:3373@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberHooks.js:868@bd1b10d8245d` and `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:6996@bd1b10d8245d`.
-- OBSERVED B4, `Source packages/react-server/src/ReactFizzHooks.js:689@bd1b10d8245d`, `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:675@bd1b10d8245d`, `Source packages/react-server/src/ReactFlightActionServer.js:107@bd1b10d8245d`, `Source packages/react-server/src/ReactFlightActionServer.js:163@bd1b10d8245d` and `Source packages/react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpack.js:116@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-server/src/ReactFizzHooks.js:689@bd1b10d8245d`, `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:675@bd1b10d8245d`, and `Source packages/react-server/src/ReactFlightActionServer.js:163@bd1b10d8245d` for decoding and state reconstruction.
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightActionServer.js:107@bd1b10d8245d` and `Source packages/react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpack.js:116@bd1b10d8245d` for the rejected empty-manifest control in R-232.
 
 ## Invariants
 

@@ -375,7 +375,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
       if (!row) continue;
       const [, name, targetEntries, rawRules, scope, rawRuling] = row;
       const ruleKeys = [...rawRules.matchAll(/\b(\d{4}#b\d+)\b/g)].map(match => match[1]);
-      const rulingId = /\b(R-\d+)\b/.exec(rawRuling)?.[1];
+      const rulingIds = rawRuling.match(/\bR-\d+\b/g) ?? [];
       append(entries, name, {
         mapFile,
         surface,
@@ -383,7 +383,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
         entries: targetEntries.trim(),
         ruleKeys,
         scope: scope.trim(),
-        rulingId,
+        rulingIds,
       });
     }
   }
@@ -409,7 +409,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
 
     const propIds = [...new Set(validRules.flatMap(rk => rules.get(rk).props))];
     const properties = propIds.map(id => rows.get(id));
-    const rulingIds = new Set(list.map(item => item.rulingId).filter(Boolean));
+    const rulingIds = new Set(list.flatMap(item => item.rulingIds));
     for (const rk of validRules) {
       for (const detail of rules.get(rk).details) {
         const cited = /^Cited  .+#(r-\d+)$/i.exec(detail);
@@ -425,11 +425,11 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
       for (const item of list) {
         out.push(`API  ${name} (${item.surface})  ${item.location}`);
         if (item.scope) out.push(`  Scope  ${item.scope}`);
-        if (item.rulingId) {
-          const ref = rulings.has(item.rulingId)
-            ? `${local(rulings.get(item.rulingId).file)}#${item.rulingId.toLowerCase()}`
+        for (const rulingId of item.rulingIds) {
+          const ref = rulings.has(rulingId)
+            ? `${local(rulings.get(rulingId).file)}#${rulingId.toLowerCase()}`
             : decisions;
-          out.push(`  Ruling  ${item.rulingId}  ${ref}`);
+          out.push(`  Ruling  ${rulingId}  ${ref}`);
         }
       }
       for (const entry of matchedPublic) {
@@ -477,11 +477,11 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
         out.push(`API  ${name} (${item.surface})  ${item.location}`);
         if (item.entries) out.push(`  Entries  ${item.entries}`);
         if (item.scope) out.push(`  Scope  ${item.scope}`);
-        if (item.rulingId) {
-          const ref = rulings.has(item.rulingId)
-            ? `${local(rulings.get(item.rulingId).file)}#${item.rulingId.toLowerCase()}`
+        for (const rulingId of item.rulingIds) {
+          const ref = rulings.has(rulingId)
+            ? `${local(rulings.get(rulingId).file)}#${rulingId.toLowerCase()}`
             : decisions;
-          out.push(`  Ruling  ${item.rulingId}  ${ref}`);
+          out.push(`  Ruling  ${rulingId}  ${ref}`);
         }
         if (item.ruleKeys.length) out.push(`  Rules  ${item.ruleKeys.join(', ')}`);
         else out.push('  Unbound: no paired LLP rule');

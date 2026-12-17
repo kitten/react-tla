@@ -16,7 +16,9 @@ does not imply an OSS package export. For shared names, behavioral
 rules apply only on the renderer or runtime named by the rule. For
 example a client transition rule does not apply to the server
 dispatcher, and the ref attachment rules require a mounted client
-instance. R-123 records remaining cross-dispatcher coverage.
+instance. R-123 links the checked dispatcher profiles for server snapshots
+(R-185), request-scoped use (R-215), client wrappers (R-213) and ledgers
+(R-209).
 
 | API | Entries | LLP rules (with paired TLA) | Checked behavior or gap | Ruling |
 | --- | --- | --- | --- | --- |
@@ -50,7 +52,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `createRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0017#b3 0404#b2 | Fresh object allocation, null initialization and development sealing. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `createSetLedger` | SD, SP | 0403#b7 | Primitive set membership, deduplication and cardinality across tasks. | [R-209](../../../llp/0403-ledger-aggregation.explainer.md#r-209) |
 | `experimental_taintObjectReference` | SD, SP | 0411#b1 | Object taint by identity across requests, message replacement and an unmarked clone. | [R-240](../../../llp/0411-flight-observations.explainer.md#r-240) |
-| `experimental_taintUniqueValue` | SD, SP | 0411#b2 | Shared value ownership, collection during pending work and serialization rejection. | [R-240](../../../llp/0411-flight-observations.explainer.md#r-240) |
+| `experimental_taintUniqueValue` | SD, SP | 0411#b2 0411#b3 | Shared value ownership, collection during pending work, serialization rejection and a Writable that stays open after equal-byte rejection on the pin. | [R-240](../../../llp/0411-flight-observations.explainer.md#r-240), [R-241](../../../llp/0411-flight-observations.explainer.md#r-241), [R-242](../../../llp/0411-flight-observations.explainer.md#r-242) |
 | `experimental_useEffectEvent` | FB | 0318#b1 0318#b2 0318#b3 | FB alias of the checked client Effect Event entry. Runtime evidence is from the OSS build. | [R-137](../../../llp/0318-effect-event-publication.explainer.md#r-137) |
 | `experimental_useOptimistic` | D, P | 0021#b3 0404#b6 | Experimental alias passthrough and per-call development warning. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `forwardRef` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0017#b1 0017#b2 0404#b3 | Wrapper identity, forwarded argument, prop exclusion and object ref attachment. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
@@ -61,7 +63,7 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `lazy` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0020#b1 0020#b5 0404#b7 | One lazy load across pending attempts and cached success or rejection. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `memo` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b2 0434#b5 | Shallow and custom comparator effects, ref changes and selected state work. | [R-136](../../../llp/0317-memoization.explainer.md#r-136) |
 | `optimisticKey` | C, D, P, SD, SP | 0410#b3 | Sentinel construction, exact sibling precedence and state across two key replacements. | [R-234](../../../llp/0410-element-inputs.explainer.md#r-234) |
-| `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 0044#b7 0405#b5 | Client transitions and the experimental server transition entry. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) |
+| `startTransition` | I, C, F, D, P, SD, SP, TD, TP, FB | 0021#b1 0021#b2 0044#b7 0405#b5 | Client transitions. The pinned server export throws a TypeError before the callback runs. React 19.3.1 omits the server export. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215), [R-216](../../../llp/0405-request-cache.explainer.md#r-216), [R-217](../../../llp/0405-request-cache.explainer.md#r-217) |
 | `unstable_Activity` | P, FB | 0022#b1 0022#b2 0022#b3 0022#b4 0022#b5 0022#b6 | Alias of Activity with the same checked visibility, effect, state, reveal and scheduling rules. Coordinated reveal is checked in the pair fixture. | — |
 | `unstable_LegacyHidden` | I, C, F, FB | 0432#b1 | Deferred LegacyHidden updates and retained host visibility. | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) |
 | `unstable_Scope` | I, C, F, FB | 0432#b2 | Current scope queries and nearest provider selection across updates. | [R-316](../../../llp/0432-private-entries.explainer.md#r-316) |
@@ -74,14 +76,14 @@ instance. R-123 records remaining cross-dispatcher coverage.
 | `unstable_useCacheRefresh` | I, C, F, D, P, TD, TP, FB | 0405#b4 | Root refresh identity, invalidation and seed handling. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) |
 | `unstable_useMemoCache` | FB | 0322#b1 0322#b2 0322#b3 | Constant-size cache rows and interrupted copy-on-write in the checked runtime. Shared cache is an alternate source profile. | [R-143](../../../llp/0322-compiler-cache.explainer.md#r-143) |
 | `use` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0018#b1 0018#b2 0020#b1 0020#b3 0020#b5 0405#b6 | Conditional client context and thenable reads and Flight use dispatch. | [R-215](../../../llp/0405-request-cache.explainer.md#r-215) |
-| `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 0408#b4 | Serial client Actions, progressive enhancement and Node postback with two isolated forms. | [R-231](../../../llp/0408-dom-forms.explainer.md#r-231) |
+| `useActionState` | I, C, F, D, P, TD, TP, FB | 0021#b5 0021#b6 0297#b1 0297#b2 0297#b3 0297#b4 0297#b5 0297#b6 0408#b4 | Serial client Actions, progressive enhancement and two isolated Node forms. The application selects a local handler from a two-entry table after decodeReply. With the empty manifest, decodeAction rejects both IDs. | [R-231](../../../llp/0408-dom-forms.explainer.md#r-231), [R-232](../../../llp/0408-dom-forms.explainer.md#r-232) |
 | `useCallback` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0317#b1 0434#b1 0434#b2 0434#b3 0434#b4 | Callback identity reuse or replacement on dependency changes, strict replay, suspended work and refresh. | [R-136](../../../llp/0317-memoization.explainer.md#r-136) |
 | `useContext` | I, C, F, D, P, TD, TP, FB | 0018#b1 0018#b2 0018#b3 0018#b4 0336#b1 0336#b2 0404#b1 | Default and provider reads alongside a legacy Consumer, propagation, isolation and Object.is comparisons. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `useDebugValue` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0400#b1 0400#b2 0400#b3 | Client and server export forwarding, client mount and update. Optional pinned inspection covers nested labels and repeated reads in one tree. Other inspection shapes and formatter errors remain open. | [R-200](../../../llp/0400-debug-values.explainer.md#r-200) |
 | `useDeferredValue` | I, C, F, D, P, TD, TP, FB | 0021#b4 0334#b1 0334#b2 | Urgent publication with a stale deferred value. Object.is on committed urgent and background values, including NaN and signed zero. | [R-174](../../../llp/0334-usedeferredvalue-objectis.explainer.md#r-174) |
 | `useEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 0040#b4 | Setup, replacement, unmount cleanup and phase placement. | — |
 | `useEffectEvent` | I, C, F, D, P, TD, TP, FB | 0318#b1 0318#b2 0318#b3 | Mounted binding, render rejection and publication of the new body. | [R-137](../../../llp/0318-effect-event-publication.explainer.md#r-137) |
-| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 0433#b1 | ID stability and remount allocation on custom roots, request-wide Flight allocation and hook inspection. | [R-318](../../../llp/0433-id-dispatch.explainer.md#r-318) |
+| `useId` | I, C, F, D, P, SD, SP, TD, TP, S, FB, FS | 0319#b1 0319#b2 0319#b3 0433#b1 0433#b2 0433#b3 | ID stability and remount allocation on custom roots, request-wide Flight allocation and hook inspection on the pinned debug dispatcher. | [R-318](../../../llp/0433-id-dispatch.explainer.md#r-318) |
 | `useImperativeHandle` | I, C, F, D, P, TD, TP, FB | 0017#b5 | Handle replacement while attached. | — |
 | `useInsertionEffect` | I, C, F, D, P, TD, TP, FB | 0040#b4 0404#b4 | Insertion setup, unchanged and changed dependencies, cleanup and child ref timing. | [R-213](../../../llp/0404-client-wrappers.explainer.md#r-213) |
 | `useLayoutEffect` | I, C, F, D, P, TD, TP, FB | 0016#b1 0016#b2 0016#b3 0016#b4 0016#b5 0040#b4 | Setup, replacement, unmount cleanup and phase placement. | — |

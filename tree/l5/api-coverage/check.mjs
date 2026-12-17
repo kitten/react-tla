@@ -32,11 +32,13 @@ function checkCoverageEvidence({name, refs, scope, ruling, llps, rulings}) {
   assert.ok(scope, `Missing scope for ${name}`);
   const rules = refs === '—' ? [] : refs.split(' ');
   if (ruling !== '—') {
-    const id = /^\[(R-\d+)\]/.exec(ruling)?.[1];
-    const owner = rulings.get(id);
-    assert.ok(owner, `Unknown ruling for ${name}`);
-    const path = relative(fileURLToPath(new URL('tree/l5/api-coverage/', root)), owner.file);
-    assert.equal(ruling, `[${id}](${path}#${id.toLowerCase()})`, `Unknown ruling for ${name}`);
+    for (const link of ruling.split(', ')) {
+      const id = /^\[(R-\d+)\]/.exec(link)?.[1];
+      const owner = rulings.get(id);
+      assert.ok(owner, `Unknown ruling for ${name}: ${link}`);
+      const path = relative(fileURLToPath(new URL('tree/l5/api-coverage/', root)), owner.file);
+      assert.equal(link, `[${id}](${path}#${id.toLowerCase()})`, `Unknown ruling for ${name}`);
+    }
   } else assert.ok(rules.length, `No checked rule or ruling for ${name}`);
   for (const rule of rules) {
     const [, id, anchor] = /^(\d{4})#(b[1-9]\d*)$/.exec(rule) ?? [];

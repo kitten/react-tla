@@ -715,3 +715,24 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
     for (const bad of forbidden) expect(out, `${key} should not include ${bad}`).not.toContain(bad);
   }
 });
+
+test('API and package summaries keep the boundaries of the checked profiles', async () => {
+  const lookup = await proofLookup();
+  const summary = key => lookup(key).join('\n');
+  expect(summary('react-native-renderer')).toMatch(/Paper.*Q17/);
+  expect(summary('react')).toMatch(/core API map.*R-154.*R-346/);
+  expect(summary('useId')).toContain('0433#b2, 0433#b3');
+  expect(summary('useId')).toContain('pinned debug dispatcher');
+  expect(summary('experimental_taintUniqueValue')).toContain('0411#b3');
+  for (const [key, ids] of [
+    ['startTransition', [215, 216, 217]],
+    ['useActionState', [231, 232]],
+    ['experimental_taintUniqueValue', [240, 241, 242]],
+  ]) {
+    for (const id of ids) expect(summary(key)).toContain('Ruling  R-' + id + '  llp/');
+  }
+  expect(summary('cache')).not.toContain('Ruling  R-217');
+  expect(summary('G26')).toContain('before the callback runs');
+  expect(summary('G36')).toContain('decodeAction rejects both IDs');
+  for (const id of ['G3', 'G4']) expect(summary(id)).not.toContain('stays open');
+});
