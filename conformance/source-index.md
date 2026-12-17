@@ -1268,6 +1268,15 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - [2g](https://github.com/kitten/2g) at `14ab6bb` (`2g@1.0.1`). See `src/events.ts` for the Node event producer, `src/commands/typegen/index.ts` for the registry schema and `2g/api` for child capture.
 - react-tla at `99ba4edb24b21db27b7eb7ccc4a4962eeaf5e408`. See `spike/harness.cjs`, `spike/probes/manifest.json`, `spike/probes/transform.mjs` and `spike/run-prod-probed.cjs` for the DevTools hook and instrumented rebase experiments.
 
+## Debug values and hook inspection
+
+- `Source packages/react/src/ReactHooks.js:160@bd1b10d8245d` — [Development dispatch of debug values](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactHooks.js#L160)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:2976@bd1b10d8245d` — [Ordinary debug value dispatchers](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L2976)
+- `Source packages/react-debug-tools/src/ReactDebugHooks.js:434@bd1b10d8245d` — [Inspection formatter](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L434)
+- `Source packages/react-debug-tools/src/ReactDebugHooks.js:1171@bd1b10d8245d` — [Label ownership](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L1171)
+- `Source packages/react-debug-tools/src/ReactDebugHooks.js:1232@bd1b10d8245d` — [Inspection dispatcher restoration](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L1232)
+- `Source packages/react-debug-tools/src/ReactDebugHooks.js:1355@bd1b10d8245d` — [Mounted hook state](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-debug-tools/src/ReactDebugHooks.js#L1355)
+
 ## Node v24.12.0
 
 - [writable.js#L451-L509](https://github.com/nodejs/node/blob/v24.12.0/lib/internal/streams/writable.js#L451-L509) — sampled capacity

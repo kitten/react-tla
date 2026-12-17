@@ -1,0 +1,55 @@
+---- MODULE DebugLabels ----
+EXTENDS Naturals, Sequences
+
+\* Owner 0 is the component. Owners 2 and 3 have the same hook name.
+Log(v) == << <<0, 0>>, <<1, v>>, <<2, v + 11>>, <<3, v + 12>>, <<1, v + 3>> >>
+Collect(log, owner) ==
+  LET labels == SelectSeq(log, LAMBDA e : e[1] = owner)
+  IN [k \in 1..Len(labels) |-> labels[k][2]]
+
+VARIABLES dev, value, route, calls, labels, states, count
+vars == <<dev, value, route, calls, labels, states, count>>
+
+Init ==
+  /\ dev \in BOOLEAN
+  /\ value = 1
+  /\ route = "render"
+  /\ count = 0
+  /\ calls = <<>>
+  /\ labels = <<>>
+  /\ states = <<>>
+
+Inspect(r) ==
+  LET log == IF dev THEN Log(value) ELSE <<>>
+      base == IF r = "fiber" THEN 1 ELSE value
+  IN /\ route' = r
+     /\ calls' = IF dev THEN <<value + 1, value + 2>> ELSE <<>>
+     /\ labels' = [owner \in 1..4 |-> Collect(log, owner)]
+     /\ states' = <<base + 1, base + 2>>
+     /\ count' = count + 1
+     /\ UNCHANGED <<dev, value>>
+
+Next ==
+  \/ /\ count < 3
+     /\ \E r \in {"fiber", "function"} : Inspect(r)
+  \/ /\ value = 1
+     /\ value' = 5
+     /\ route' = "render"
+     /\ count' = 0
+     /\ UNCHANGED dev
+     /\ calls' = <<>> /\ labels' = <<>> /\ states' = <<>>
+
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0400#b2
+Labels ==
+  IF route = "render" THEN labels = <<>> /\ calls = <<>>
+  ELSE IF dev
+       THEN /\ labels = << <<value, value + 3>>, <<value + 11>>, <<value + 12>>, <<>> >>
+            /\ calls = <<value + 1, value + 2>>
+       ELSE labels = << <<>>, <<>>, <<>>, <<>> >> /\ calls = <<>>
+
+\* @ref LLP 0400#b3
+InspectedState ==
+  route = "render" \/ states = (IF value = 5 /\ route = "function" THEN <<6, 7>> ELSE <<2, 3>>)
+====

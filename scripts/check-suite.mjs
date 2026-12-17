@@ -26,6 +26,8 @@ const suites = new Map([
   ['devtools', suite(
     [model, '--addon', 'devtools'],
     ['tree/addons/devtools/check-traces.mjs'],
+    ['tree/addons/devtools/debug-labels.mjs', 'development'],
+    ['tree/addons/devtools/debug-labels.mjs', 'production'],
   )],
 ]);
 const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');

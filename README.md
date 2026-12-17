@@ -463,6 +463,7 @@ for the caller assumptions and library examples.
 - [0330 · Client routing through a Suspense cache](llp/0330-library-cache-router.explainer.md)
 - [0331 · Contract catalogue](llp/0331-contract-catalogue.guide.md)
 - [0332 · useState Object.is bailout](llp/0332-usestate-bailout.explainer.md)
+- [0400 · Debug values and hook inspection](llp/0400-debug-values.explainer.md)
 
 ## Proof evidence
 

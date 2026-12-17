@@ -1,4 +1,6 @@
 Property	LLP rules	Configured profiles	Passing profiles or fixture evidence	Controls and counterexamples	Disposition
+tree/addons/devtools/DebugLabels.tla#Labels	0400#b2	tree/addons/devtools/DebugLabels.cfg	tree/addons/devtools/DebugLabels.cfg		R-200
+tree/addons/devtools/DebugLabels.tla#InspectedState	0400#b3	tree/addons/devtools/DebugLabels.cfg	tree/addons/devtools/DebugLabels.cfg		R-200
 tree/addons/devtools/DevToolsHook.tla#Registration	0328#b1	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
 tree/addons/devtools/DevToolsHook.tla#Membership	0328#b2	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
 tree/addons/devtools/DevToolsHook.tla#Routing	0328#b3	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg	tree/addons/devtools/DevToolsHook.alt.cfg, tree/addons/devtools/DevToolsHook.cfg		R-159
@@ -117,6 +119,8 @@ tree/l0/fragment/FragmentNormalization.tla#OuterShape	0316#b1	tree/l0/fragment/F
 tree/l0/fragment/FragmentNormalization.tla#Continuity	0316#b2	tree/l0/fragment/FragmentNormalization.alt.cfg, tree/l0/fragment/FragmentNormalization.cfg	tree/l0/fragment/FragmentNormalization.alt.cfg, tree/l0/fragment/FragmentNormalization.cfg		R-135
 tree/l0/fragment/FragmentNormalizationCaller.tla#CallerProgress	0316#b3	tree/l0/fragment/FragmentNormalizationCaller.cfg	tree/l0/fragment/FragmentNormalizationCaller.cfg		R-135
 tree/l0/fragment/FragmentNormalizationCaller.tla#CallerContinuity	0316#b3	tree/l0/fragment/FragmentNormalizationCaller.cfg	tree/l0/fragment/FragmentNormalizationCaller.cfg		R-135
+tree/l0/hook-dispatch/DebugValue.tla#Forwarding	0400#b1	tree/l0/hook-dispatch/DebugValue.cfg	tree/l0/hook-dispatch/DebugValue.cfg		R-200
+tree/l0/hook-dispatch/DebugValue.tla#NoEagerFormat	0400#b1	tree/l0/hook-dispatch/DebugValue.cfg	tree/l0/hook-dispatch/DebugValue.cfg		R-200
 tree/l0/hook-dispatch/UseStateBailout.tla#ClearLaneBailout	0332#b1	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg		R-168
 tree/l0/hook-dispatch/UseStateBailout.tla#PendingWork	0332#b2	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg		R-168
 tree/l0/hook-dispatch/UseStateBailout.tla#RenderPhase	0332#b3	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg	tree/l0/hook-dispatch/UseStateBailout.alt.cfg, tree/l0/hook-dispatch/UseStateBailout.cfg		R-168

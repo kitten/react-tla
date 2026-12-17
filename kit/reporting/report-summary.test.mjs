@@ -328,7 +328,7 @@ describe('exported result summaries and model-check markers', () => {
       cwd: root, encoding: 'utf8', timeout: 30000,
     });
     expect(exhaustive.status, exhaustive.stderr).toBe(0);
-    expect(exhaustive.stdout).toContain('Checked 3 modules and 4 mutants (checked at bounds)');
+    expect(exhaustive.stdout).toContain('Checked 4 modules and 8 mutants (checked at bounds)');
     expect(exhaustive.stdout).not.toContain('PARTIAL CHECK');
 
     const only = spawnSync(process.execPath, [checkPath, '--only', 'UpdateQueueEnvironmentCheck'], {

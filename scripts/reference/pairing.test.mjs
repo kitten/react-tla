@@ -358,8 +358,11 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     expect(effects).toContain('Public contract  RenderCommitContract  public/contracts/RenderCommitContract.tla');
   }
   expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75 and Q90)');
-  expect(lookup('useDebugValue').join('\n')).toContain('Public contract  none (no paired LLP rule)');
-  expect(lookup('useDebugValue')).toContain("  Run  pnpm exec react-tla explain 'R-154'");
+  const labels = lookup('useDebugValue').join('\n');
+  expect(labels).toContain('Rules  0400#b1, 0400#b2, 0400#b3');
+  expect(labels).toContain('Ruling  R-200');
+  expect(labels).toContain('DebugValue.tla#Forwarding');
+  expect(labels).toContain('DebugLabels.tla#Labels');
 
   // Ruling ID: R-001
   const r001 = lookup('R-001');
