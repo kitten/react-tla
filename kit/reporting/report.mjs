@@ -5,6 +5,8 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadLLPs } from '../../scripts/reference/llps.mjs';
+import { adjustmentCheck, checkProofIndex, proofPointer } from './proof.mjs';
 import { pool } from '../../scripts/check-report.mjs';
 import { evaluateGate, failAdjudicationFor } from './allowed.mjs';
 import { selectLeaves } from './changed.mjs';
@@ -19,7 +21,7 @@ import { reportDrift, writeCommittedReports } from './report-files.mjs';
 
 const root = new URL('../../', import.meta.url);
 const requireHarness = createRequire(new URL('../../harness/package.json', import.meta.url));
-export const adjustmentCheck = 'update-queue/retain-render-adjustments';
+export { adjustmentCheck };
 export const adapterAreas = Object.freeze(['empty-root', 'update-queue', ...adapterLeaves]);
 export const allAreas = Object.freeze(['empty-root', 'update-queue', ...allLeaves]);
 const adapterAreaSet = new Set(adapterAreas);
@@ -375,17 +377,20 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
   };
 }
 
-export function formatReportSummary(summary) {
+export function formatReportSummary(summary, checks = []) {
   const counts = summary.rulingCounts && typeof summary.rulingCounts === 'object' ? summary.rulingCounts : {};
   const rulingsText = summary.rulings.length
     ? summary.rulings.map((id) => `${id} (${Object.hasOwn(counts, id) ? counts[id] : 0})`).join(', ')
     : 'none';
-  return `${summary.verdict}: ${summary.checks} checks (${summary.passed} PASS, ${summary.failed} FAIL ` +
+  const countsLine = `${summary.verdict}: ${summary.checks} checks (${summary.passed} PASS, ${summary.failed} FAIL ` +
     `[${summary.allowedFails} allowed FAIL, ${summary.unexpectedFails} unexpected FAIL], ` +
     `${summary.skipped} SKIP, ${summary.info} INFO); allowed FAIL rulings: ${rulingsText}; ` +
     `unexpected: ${summary.unexpected}, unused: ${summary.unused}` +
     (summary.drift ? `, drift: ${summary.drift}` : '') +
     (summary.projection ? `; projection: ${summary.projection}` : '');
+  const failures = checks.filter(check => check.status === 'FAIL' && check.proof)
+    .map(check => `FAIL  ${check.id} · ${proofPointer(check.proof)}`);
+  return [countsLine, ...failures].join('\n');
 }
 
 export async function runReport(args, { gate = false, repoRoot = root } = {}) {
@@ -403,6 +408,15 @@ export async function runReport(args, { gate = false, repoRoot = root } = {}) {
   const clean = unexpected.length === 0 && unused.length === 0;
   const drift = gate && !scheduled && !writeReports ? await reportDrift(reports, variants, scope) : null;
   const summary = summarizeReport({ checks, unexpected, unused, drift, projection });
+  // Annotate only after grading and drift comparison. IDs can repeat across rows.
+  if (summary.unexpectedFails) {
+    const checkProof = checkProofIndex(loadLLPs(fileURLToPath(root)));
+    for (const index of failAdjudicationFor(unexpected, checks).unexpectedFailIndices) {
+      const check = checks[index];
+      const proof = checkProof(check.id);
+      if (proof) check.proof = { llp: proof.llp, key: proof.key };
+    }
+  }
   if (writeReports && clean) await writeCommittedReports(reports);
   if (reportPath) {
     mkdirSync(dirname(reportPath), { recursive: true });

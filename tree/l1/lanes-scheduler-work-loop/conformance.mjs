@@ -7,7 +7,7 @@ import { checkModule } from '../../../scripts/checker.mjs';
 import { reachedTraceAcceptance, withScratch } from '../../../kit/host-replay.mjs';
 
 const leaf = 'lanes-scheduler-work-loop';
-const cases = [
+export const cases = [
   { id: 'young-transition', kind: 'transition', ages: [1], commits: [1, 5, 7], slice: 6 },
   { id: 'expired-old-task', kind: 'transition', ages: [10000], commits: [1, 5, 6], slice: 6, expired: true },
   { id: 'expired-fresh-task', kind: 'transition', ages: [4000, 2000], commits: [1, 6, 8, 9], slice: 9, expired: true, fresh: true },

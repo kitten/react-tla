@@ -204,7 +204,7 @@ export async function gradeLeaves(variant, leaves = null, options) {
   return checks;
 }
 
-const renderFixtures = [
+export const renderFixtures = [
   { id: 'chain-begins-outer-first', steps: [{ op: 'begin' }] },
   { id: 'yield-leaves-work', steps: [{ op: 'yield' }, { op: 'complete' }] },
   { id: 'restart-after-yield', steps: [{ op: 'yield' }, { op: 'restart' }] },
@@ -212,7 +212,7 @@ const renderFixtures = [
   { id: 'unwind-drops-the-commit', steps: [{ op: 'unwind' }] },
 ];
 const renderAlphabet = ['begin', 'complete', 'yield', 'unwind', 'restart'];
-const commitFixtures = [
+export const commitFixtures = [
   { id: 'sync-layout-before-passive', steps: [{ op: 'begin', lane: 'sync' }] },
   { id: 'transition-then-passive', steps: [{ op: 'begin', lane: 'concurrent' }, { op: 'flush' }] },
   { id: 'next-commit-follows', steps: [{ op: 'again' }] },

@@ -10,7 +10,7 @@ const start = 'dispatch start';
 const mount = start + ' r0 r1 accept publish layout subscribe';
 const resume = 'start r0 r1 accept publish layout';
 const sync = 'sync publish layout';
-const fixtures = [
+export const fixtures = [
   { id: 'mounted-preemption', input: 'mount slice bump flush',
     script: mount + ' ' + start + ' r0 write n0 n1 ' + sync + ' ' + resume,
     syncCommits: [false, true, false], scheduled: 2, reviews: 1, samples: [] },

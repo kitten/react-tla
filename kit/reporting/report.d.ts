@@ -96,7 +96,7 @@ export function summarizeReport(options?: {
   drift?: readonly string[] | null;
   projection?: 'drained';
 }): ReportSummary;
-export function formatReportSummary(summary: ReportSummary): string;
+export function formatReportSummary(summary: ReportSummary, checks?: readonly CheckRow[]): string;
 export function runReport(args: readonly string[], options?: RunReportOptions): Promise<RunReportResult>;
 export function gradeFixture(
   variant: Variant,

@@ -6,7 +6,7 @@ import { run } from '../../../kit/replay/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 
-const fixtures = {
+export const fixtures = {
   first: 'first a b',
   urgent: 'mount urgent a b',
   transition: 'mount transition a b',

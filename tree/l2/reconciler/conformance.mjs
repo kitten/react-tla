@@ -10,7 +10,7 @@ const mount = { op: 'mount', id: 1, context: 0, children: [['a', 'item'], ['b', 
 const defer = { op: 'defer', id: 2, context: 1, children: [['b', 'item'], ['a', 'item']] };
 const urgent = { op: 'urgent', id: 3, context: 2, notify: true, children: [['b', 'item'], ['a', 'replacement']] };
 const slice = { op: 'slice' }, drain = { op: 'drain' };
-const cases = {
+export const cases = {
   'uninterrupted-move': [mount, defer, drain],
   'resume-keyed-move': [mount, defer, slice, drain],
   'preempt-notify-replace-and-rebase': [mount, defer, slice, urgent, drain],

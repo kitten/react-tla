@@ -1,0 +1,126 @@
+import { basename } from 'node:path';
+import { allLeaves, commitFixtures, renderFixtures } from '../replay/leaves.mjs';
+import { fixtures as queue } from '../../tree/l0/update-queue/drive.mjs';
+import { fixtures as schedule, claimedOrdinaryFixtures } from '../../tree/l0/root-schedule/drive.mjs';
+import { fixtures as context } from '../../tree/l0/context/drive.mjs';
+import { fixtures as effects } from '../../tree/l0/effects/drive.mjs';
+import { fixtures as refs } from '../../tree/l0/refs/drive.mjs';
+import { fixtures as suspense } from '../../tree/l0/suspense/drive.mjs';
+import { fixtures as transitions } from '../../tree/l0/transitions/drive.mjs';
+import { fixtures as activity } from '../../tree/l0/activity/drive.mjs';
+import { fixtures as children } from '../../tree/l0/child-reconcile/drive.mjs';
+import { fixtures as strict } from '../../tree/l0/strict-mode/drive.mjs';
+import { fixtures as errors } from '../../tree/l0/error-boundaries/drive.mjs';
+import { fixtures as store } from '../../tree/l0/external-store/drive.mjs';
+import { fixtures as concurrent } from '../../tree/l1/concurrent-updates/drive.mjs';
+import { fixtures as effectsRefs } from '../../tree/l1/effects-refs/drive.mjs';
+import { fixtures as cycle } from '../../tree/l1/render-commit/drive.mjs';
+import { fixtures as stores } from '../../tree/l1/external-stores/conformance.mjs';
+import { cases as propagation } from '../../tree/l1/context-propagation/conformance.mjs';
+import { cases as workLoop } from '../../tree/l1/lanes-scheduler-work-loop/conformance.mjs';
+import { fixtures as suspenseTransitions } from '../../tree/l1/suspense-transitions/conformance.mjs';
+import { cases as reconciler } from '../../tree/l2/reconciler/conformance.mjs';
+import { isCollectionAliasId, latePipeOwedItemId, nativeConstructorAliasId, rejectingRepeatableId } from './flight-wire-findings.mjs';
+
+export const adjustmentCheck = 'update-queue/retain-render-adjustments';
+
+// Use the grader's inputs. Saved reports aren't part of the consumer package.
+const fixtures = {
+  'empty-root': [{ id: 'empty' }],
+  'update-queue': [...queue, { id: adjustmentCheck.split('/')[1] }],
+  'root-schedule': [...schedule, ...claimedOrdinaryFixtures],
+  context, effects, refs, suspense, transitions, activity,
+  'render-phase': renderFixtures,
+  'commit-phase': commitFixtures,
+  'child-reconcile': children,
+  'strict-mode': strict,
+  'error-boundaries': errors,
+  'external-store': store,
+  'concurrent-updates': concurrent,
+  'effects-refs': effectsRefs,
+  'render-commit': cycle,
+  'external-stores': stores,
+  'context-propagation': propagation,
+  'lanes-scheduler-work-loop': workLoop,
+  'suspense-transitions': Object.keys(suspenseTransitions).map(id => ({ id })),
+  reconciler: Object.keys(reconciler).map(id => ({ id })),
+};
+
+// Most areas share an LLP filename stem. Resolve grouped leaves and exceptions here.
+function stem(area, fixture) {
+  switch (area) {
+    case 'empty-root': return 'conformance-and-verification';
+    case 'noop': return 'noop-host';
+    case 'test-renderer': return 'test-renderer-host';
+    case 'render-commit': return 'render-commit-cycle';
+    case 'fizz': return 'fizz-streaming';
+    case 'dom-host': return 'dom-mutation-host';
+    case 'dom-events': return 'dom-event-' + fixture;
+    case 'class-components':
+      return fixture === 'lifecycle' ? 'class-lifecycle' : fixture === 'pure-comparison' ? 'pure-component' : 'class-update-queue';
+    case 'core-api':
+      if (fixture === 'children') return 'children-traversal';
+      return fixture === 'fragment-listeners' ? 'dom-fragment-listeners' : fixture;
+    default: return area;
+  }
+}
+
+function ruleFor(id, area, fixture, owners) {
+  if (id === rejectingRepeatableId) return '0130#b8';
+  if (id === latePipeOwedItemId) return '0138#b6';
+  if (id === nativeConstructorAliasId) return '0245#b1';
+  if (isCollectionAliasId(id)) return '0096#b1';
+  const name = stem(area, fixture);
+  let owner = owners.get(name);
+  if (!owner && area === 'core-api') {
+    const candidates = [...owners].filter(([slug]) => slug.startsWith(name + '-'));
+    if (candidates.length === 1) owner = candidates[0][1];
+  }
+  if (!owner) return;
+  const [llp, rules] = owner;
+  if (id.startsWith(adjustmentCheck + '/')) return llp + '#b2';
+  if (area === 'update-queue' && fixture === 'generated') return llp + '#b5';
+  // Prefer a paired trace rule. Otherwise point to the start of the area's behaviour.
+  const replay = [...rules].find(([, rule]) => rule.targets.some(target => target.includes('/Trace')));
+  return llp + '#' + (replay?.[0] ?? rules.keys().next().value);
+}
+
+const areas = new Set(['empty-root', 'update-queue', ...allLeaves, 'dom-events', 'flight-wire']);
+const checkId = /^([\w-]+)(?:\/([^/]+))?\/(main|release)\/(development|production)\/(mutation|persistence)$/;
+
+export function checkProofIndex(docs) {
+  const owners = new Map();
+  for (const [llp, doc] of docs) {
+    if (!doc.rules.size) continue;
+    const name = basename(doc.file, '.explainer.md').slice(5);
+    owners.set(name, [llp, doc.rules]);
+  }
+  return id => {
+    const match = checkId.exec(id);
+    if (!match) return;
+    const [, area, fixture, source, mode, host] = match;
+    if (!areas.has(area)) return;
+    const key = ruleFor(id, area, fixture, owners);
+    if (!key) return;
+    const leaf = area === 'dom-events' ? 'dom-host' : area;
+    const select = leaf === 'flight-wire' ? '' : ' --leaf ' + leaf;
+    const strict = area === 'update-queue' && fixture === 'generated' ? ' --strict' : '';
+    const command = `pnpm exec react-tla conformance --source ${source} --mode ${mode} --host ${host}${select}${strict}`;
+    return { area, llp: key.split('#')[0], key, command };
+  };
+}
+
+export function proofPointer({ llp, key }) {
+  return `LLP ${llp} · pnpm exec react-tla explain '${key}'`;
+}
+
+export function conformanceHints(key, checkProof) {
+  const direct = checkProof(key);
+  const proofs = direct ? [direct] : Object.entries(fixtures)
+    .filter(([, list]) => list.some(({ id }) => id === key))
+    .map(([area]) => checkProof(`${area}/${key}/release/production/mutation`));
+  return proofs.flatMap(proof => [
+    `Conformance  ${proof.area} · ${proofPointer(proof)}`,
+    `Run  ${proof.command}`,
+  ]);
+}

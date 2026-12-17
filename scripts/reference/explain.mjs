@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
 import { flightCases } from '../flight/command.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
@@ -1033,9 +1034,10 @@ export async function proofLookup(options = {}) {
     return matches[0].lines;
   }
 
+  const checkProof = checkProofIndex(docs);
   lookup.unknownProof = key => {
     const near = nearKeys(key, [flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
-    const message = [`Unknown proof: ${key}`];
+    const message = [`Unknown proof: ${key}`, ...conformanceHints(key, checkProof)];
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);
     return [...message, keyKinds].join('\n');
   };

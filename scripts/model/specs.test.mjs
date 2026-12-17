@@ -387,6 +387,9 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     expect(res.stdout).toContain(expected);
   }
 
+  const fixture = execBin(['explain', 'rebase']);
+  expect(fixture).toMatchObject({ status: 1, stdout: '', stderr: expect.stringContaining("explain '0010#b4'") });
+
   for (const leaf of ['strict-mode', 'update-queue']) {
     const conf = execBin([
       'conformance', '--source', 'release', '--mode', 'production', '--host', 'mutation', '--leaf', leaf,

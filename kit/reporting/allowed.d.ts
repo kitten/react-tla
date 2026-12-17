@@ -13,6 +13,7 @@ export interface CheckRow {
   sourceTag?: string;
   status: 'PASS' | 'FAIL' | 'SKIP' | 'INFO';
   ruling?: string;
+  proof?: { llp: string; key: string };
   finding?: string;
   counterexamples?: readonly Record<string, unknown>[];
   [key: string]: unknown;

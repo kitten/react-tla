@@ -7,8 +7,8 @@ if (args.includes('--help') || args.includes('-h')) {
   console.log(conformanceUsage);
 } else {
   try {
-    const { reports, unexpected, unused, clean, reportPath, summary } = await runReport(args);
-    console.error(formatReportSummary(summary));
+    const { reports, checks, unexpected, unused, clean, reportPath, summary } = await runReport(args);
+    console.error(formatReportSummary(summary, checks));
     if (reportPath) {
       console.log(JSON.stringify({
         report: reportPath,

@@ -448,6 +448,9 @@ test.each([
     expect(result.status, result.stderr).toBe(1);
     expect(JSON.parse(result.stdout)).toMatchObject({ checks, passed, failed, unexpectedFails: failed });
     const [report] = JSON.parse(readFileSync(join(dir, 'report.json'))).reports;
+    expect(result.stderr).toContain("FAIL  update-queue/discard-render-adjustment/release/production/mutation · LLP 0010 · pnpm exec react-tla explain '0010#b4'");
+    expect(report.checks.find(c => c.id.startsWith('update-queue/discard-render-adjustment/')).proof)
+      .toEqual({ llp: '0010', key: '0010#b4' });
     expect(report.checks.find(c => c.id.startsWith('update-queue/rebase/'))).toMatchObject({
       version: 'sequential-1', publications: ['', '1234'], status: extra.length ? 'PASS' : 'FAIL',
     });

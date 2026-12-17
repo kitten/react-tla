@@ -6,7 +6,7 @@ import { run } from '../../../kit/replay/run.mjs';
 import { checkModule } from '../../../scripts/checker.mjs';
 import { reachedTraceAcceptance, stageModelFiles, withScratch } from '../../../kit/host-replay.mjs';
 
-const cases = [
+export const cases = [
   { id: 'resume-through-stable-provider', topology: 'foreign' },
   { id: 'preempt-and-rebase-same-provider', topology: 'foreign', urgent: 1 },
   { id: 'preempt-with-foreign-provider', topology: 'foreign', urgent: 2 },

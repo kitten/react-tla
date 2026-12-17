@@ -143,6 +143,28 @@ test('both explain commands suggest exact keys only on stderr', () => {
   }
 });
 
+test('check IDs and fixture IDs point to replay rules without becoming proof keys', async () => {
+  const id = 'update-queue/rebase/release/production/mutation';
+  const run = key => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', key], { encoding: 'utf8' });
+  for (const key of [id, 'rebase']) {
+    expect(run(key)).toMatchObject({
+      status: 1, stdout: '', stderr: [
+        `Unknown proof: ${key}`,
+        "Conformance  update-queue · LLP 0010 · pnpm exec react-tla explain '0010#b4'",
+        'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue',
+        keyKinds, '',
+      ].join('\n'),
+    });
+  }
+  const lookup = await proofLookup();
+  expect(lookup('retain-render-adjustments')).toBeUndefined();
+  expect(lookup.unknownProof('retain-render-adjustments')).toContain("explain '0010#b2'");
+  expect(lookup.unknownProof('happy-path')).toContain('Conformance  effects · LLP 0016');
+  expect(lookup.unknownProof('happy-path')).toContain('Conformance  context · LLP 0018');
+  expect(lookup.unknownProof('lifecycle')).toContain('Conformance  activity');
+  expect(run('lifecycle')).toMatchObject({ status: 0, stdout: expect.stringContaining('Flight  lifecycle'), stderr: '' });
+});
+
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
   expect(run('pin-refresh')).toMatchObject({ status: 0, stdout: expect.stringContaining('llp/0327-'), stderr: '' });

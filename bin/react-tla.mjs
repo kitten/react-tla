@@ -102,8 +102,8 @@ export async function runCli(
       }
       throw error;
     }
-    const { reports, unexpected, unused, clean, reportPath, summary } = result;
-    stderr(formatReportSummary(summary));
+    const { reports, checks, unexpected, unused, clean, reportPath, summary } = result;
+    stderr(formatReportSummary(summary, checks));
     if (reportPath) {
       stdout(JSON.stringify({
         report: reportPath,

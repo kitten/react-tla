@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { evaluateAllowList, evaluateGate } from './allowed.mjs';
-import { formatReportSummary, summarizeReport } from './report.mjs';
+import { loadLLPs } from '../../scripts/reference/llps.mjs';
+import { checkProofIndex, conformanceHints } from './proof.mjs';
+import { adapterAreas, formatReportSummary, summarizeReport } from './report.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cliPath = fileURLToPath(new URL('./cli.mjs', import.meta.url));
@@ -23,6 +25,20 @@ describe('item 1.2: exported result summaries and model-check markers', () => {
     ];
     const reports = files.map((file) => JSON.parse(readFileSync(join(root, 'conformance/reports', file), 'utf8')));
     const checks = reports.flatMap((entry) => entry.checks);
+    const docs = loadLLPs(root);
+    const checkProof = checkProofIndex(docs);
+    for (const { id } of checks) {
+      const proof = checkProof(id);
+      expect(proof, id).toBeDefined();
+      const { llp, key } = proof;
+      expect(docs.get(llp).rules.has(key.split('#')[1]), id).toBe(true);
+    }
+    const fixtures = new Set(checks.map(({ id }) => id.split('/').slice(0, -3).join('/')));
+    for (const pair of fixtures) {
+      const [area, fixture] = pair.split('/');
+      if (!adapterAreas.includes(area) || !fixture || fixture === 'generated') continue;
+      expect(conformanceHints(fixture, checkProof).join('\n'), pair).toContain(`Conformance  ${area} ·`);
+    }
     const variants = ['main', 'release'].flatMap((source) =>
       ['development', 'production'].flatMap((mode) =>
         ['mutation', 'persistence'].map((hostMode) => ({ source, mode, hostMode }))));
@@ -268,6 +284,7 @@ describe('item 1.2: exported result summaries and model-check markers', () => {
       });
 
       const saved = JSON.parse(readFileSync(reportFile, 'utf8'));
+      expect(saved.reports[0].checks.find(row => row.status === 'FAIL')).not.toHaveProperty('proof');
       expect(saved.summary).toMatchObject({
         verdict: 'checked at bounds',
         failed: 1,
