@@ -501,9 +501,15 @@ describe('consumerVerdict', () => {
         faults: [makeViolation('Safe')],
         witnesses: [makeViolation('Witness')],
         modelFiles: [file],
-        declaredPremises: { multiContractComposition: 'The caller couples these observations.' },
+        declaredPremises: {
+          multiContractComposition: 'The caller couples these observations.',
+          noReplayWindowWrites: 'No external store writes during the replay.',
+        },
         projection: 'every frame',
       };
+      const missing = consumerVerdict({ ...base, declaredPremises: { noReplayWindowWrites: false } });
+      expect(missing.pass).toBe(false);
+      expect(missing.reasons).toEqual([expect.stringContaining('noReplayWindowWrites')]);
       const { pass, claim } = consumerVerdict(base);
       expect(pass).toBe(true);
       expect(claim.assumptions).toEqual(['StrictModeContract', 'SuspenseContract']);
@@ -511,9 +517,9 @@ describe('consumerVerdict', () => {
         StrictModeContract: exclusions('StrictModeContract'),
         SuspenseContract: exclusions('SuspenseContract'),
       });
-      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('mid-replay external interleavings');
+      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('other interleavings during replay');
       expect(claim.notices).toEqual([expect.objectContaining({ id: 'multiContractComposition', declared: true })]);
-      expect(claim.premises).toEqual(['multiContractComposition']);
+      expect(claim.premises).toEqual(['multiContractComposition', 'noReplayWindowWrites']);
       expect(claim.projection).toBe('every frame');
       expect(claim.reactPin).toBe(catalogue.reactPin);
       expect(claim.reactTlaRevision).toBe(revision);

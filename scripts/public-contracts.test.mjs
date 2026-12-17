@@ -315,6 +315,36 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     expect(result.output).toContain('No error has been found');
   });
 
+  test('requires Window for each strict instance or a declared premise excluding replay writes', () => {
+    const dir = makeTempDir('rtla-window-');
+    const file = join(dir, 'Reader.tla');
+    writeFileSync(file, [
+      '---- MODULE Reader ----',
+      'VARIABLE observation',
+      'SM == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}',
+      'Other == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}',
+      'Absent == SM!NoWindow',
+      'Seen == Other!Window("store", "seen", 8)',
+      'Pair(e) == SM!Follows(observation, e)',
+      'Text == "SM!Window" \\* SM!Window',
+      '====',
+    ].join('\n'));
+    expect(auditPublicBoundary(dir).requiredPremises).toEqual([expect.objectContaining({
+      id: 'noReplayWindowWrites', operator: 'Window', modules: ['Reader'],
+      contracts: ['StrictModeContract'], ref: '0024#b5',
+    })]);
+    for (const declaredPremises of [['noReplayWindowWrites'], new Set(['noReplayWindowWrites'])]) {
+      expect(auditPublicBoundary(dir, { declaredPremises }).requiredPremises).toEqual([]);
+    }
+    writeFileSync(join(dir, 'Consumer.tla'), [
+      '---- MODULE Consumer ----',
+      'EXTENDS Reader',
+      'Missed == SM ! Window("effect", "missed", 8)',
+      '====',
+    ].join('\n'));
+    expect(auditPublicBoundary(dir).requiredPremises).toEqual([]);
+  });
+
   test('still rejects non-public contracts that Q75 did not make public', () => {
     for (const nonPublic of [
       'ActivityContract',
@@ -353,7 +383,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       writeFileSync(join(dir, 'BadOp.tla'), `---- MODULE BadOp ----\n${body}\n====\n`);
       const message = `Non-public relation: ${contract}!${op}`;
       expect(() => checkPublicBoundary(dir), `${contract}!${op}`).toThrow(
-        contract === 'StrictModeContract' ? message + '. Public relations: Event, Allows, Ordered, Offer' : message,
+        contract === 'StrictModeContract' ? message + '. Public relations: Event, Allows, Ordered, Offer, NoWindow, Window, Follows' : message,
       );
     }
   });

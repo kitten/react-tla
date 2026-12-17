@@ -1,6 +1,6 @@
 /**
  * @param {import('./public-contracts.d.ts').AuditPublicBoundaryOptions['declaredPremises']} declaredPremises
- * @returns {Set<string>} Normalized declared premise IDs.
+ * @returns {Set<string>} Normalized IDs for contract premises (including noReplayWindowWrites) and caller premises.
  */
 export function normalizeDeclaredPremises(declaredPremises) {
   if (declaredPremises === undefined) return new Set();

@@ -23,7 +23,7 @@ export interface BoundaryResult {
 }
 
 export interface RequiredPremise {
-  id: 'noRenderAdjustments' | 'noFinishedIdentityNoops' | 'drainedProjectionOnly'
+  id: 'noReplayWindowWrites' | 'noRenderAdjustments' | 'noFinishedIdentityNoops' | 'drainedProjectionOnly'
     | 'callerChosenClassSets' | 'callerChosenReservation';
   operator: string;
   modules: string[];

@@ -423,7 +423,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 
   const strictAllowsText = lookup('StrictModeContract#Allows').join('\n');
   expect(strictAllowsText).toContain('Signature  Allows(e)');
-  expect(strictAllowsText).toContain('Non-guarantees  Models one completed component operation as an atomic trace: does not model mid-replay external interleavings');
+  expect(strictAllowsText).toContain('Non-guarantees  Covers the final store value at the second setup of a development Strict Mode mount');
   expect(strictAllowsText).toContain('Non-guarantees  Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes.');
 
   // Unlisted operators, non-public contract operators, wrong case, and prototype names remain unknown.

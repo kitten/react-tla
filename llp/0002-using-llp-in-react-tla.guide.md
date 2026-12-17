@@ -1505,7 +1505,7 @@ contracts so finite checks do not produce false or overstated proofs:
    claims require an explicit environment or fairness premise. See
    [LLP 0005 B2](0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition)
    and [LLP 0010 B7](0010-update-queue.explainer.md#b7-standard-react-scheduling-environment-for-updatequeuecontract).
-5. **Include `Calculate` and `AcknowledgeNoops` steps, or state the replacing premise.**
+5. **Model queue steps and replay writes or state the replacing premises.**
    When composing with `UpdateQueueContract` (directly or through
    `UpdateQueueEnvironment` / `UpdateQueueClassSelection`), model both
    `Calculate` and `AcknowledgeNoops` transitions, or record and justify the
@@ -1514,6 +1514,13 @@ contracts so finite checks do not produce false or overstated proofs:
    [LLP 0010 B2](0010-update-queue.explainer.md#b2) for state-dependent
    no-ops and [B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)
    for calculations.
+   For each `StrictModeContract` instance, use `Alias!Window` to model
+   store writes between subscription cleanup and the second setup on a
+   development Strict Mode mount. Without that reference, declare and
+   justify `noReplayWindowWrites` (no store writes in that gap).
+   `Alias!NoWindow` alone requires the premise. The same alias and importer
+   scan as in Rule 3 applies. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5).
+
    Pass the pristine consumer modules as `modelFiles` (directory or array
    of paths, excluding staged contract and environment copies) to
    `consumerVerdict`. It runs [`auditPublicBoundary`](../public/public-contracts.mjs)

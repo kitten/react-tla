@@ -14,7 +14,7 @@ export const contracts = Object.freeze({
   TransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Pending'])]),
   SuspenseTransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Allows', 'Frame'])]),
   UpdateQueueContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Submit', 'Publish', 'Calculate', 'AcknowledgeNoops', 'Behavior'])]),
-  StrictModeContract: Object.freeze(['../public/contracts', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer'])]),
+  StrictModeContract: Object.freeze(['../public/contracts', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer', 'NoWindow', 'Window', 'Follows'])]),
   RenderCommitContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Event', 'Begin', 'Mutation', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
   ReconcilerContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
 });
@@ -153,6 +153,7 @@ export function auditPublicBoundary(target = library, options = {}) {
     return group;
   }
 
+  const missingWindowModules = new Set();
   const missingCalculateModules = new Set();
   const missingCalculateTargets = new Set();
   const missingAcknowledgeModules = new Set();
@@ -164,11 +165,12 @@ export function auditPublicBoundary(target = library, options = {}) {
   for (const [name, definitions] of localSources) {
     const scope = referencingLocalModules(name);
     for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
-      if (!updateQueueTargets.has(targetModule)) continue;
       const references = operator => {
         const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}(?![\\w'])`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));
       };
+      if (targetModule === 'StrictModeContract' && !references('Window')) missingWindowModules.add(name);
+      if (!updateQueueTargets.has(targetModule)) continue;
       if (targetModule === 'UpdateQueueEnvironment' && !references('PublishAny')) {
         if (references('Publish')) callerChosenClassSets.add(name);
         else if (references('Drain')) drainOnlyModules.add(name);
@@ -188,6 +190,17 @@ export function auditPublicBoundary(target = library, options = {}) {
   }
 
   const requiredPremises = [];
+  if (missingWindowModules.size > 0 && !declared.has('noReplayWindowWrites')) {
+    requiredPremises.push({
+      id: 'noReplayWindowWrites',
+      operator: 'Window',
+      modules: [...missingWindowModules].sort(),
+      contracts: ['StrictModeContract'],
+      rule: 'LLP 0002 Rule 5',
+      ref: '0024#b5',
+      reason: 'Model store writes during Strict Mode mount replay with Window or declare noReplayWindowWrites.',
+    });
+  }
   if (missingCalculateModules.size > 0 && !declared.has('noRenderAdjustments')) {
     requiredPremises.push({
       id: 'noRenderAdjustments',
