@@ -463,8 +463,15 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-291](0426-test-output.explainer.md#r-291),
 [R-292](0426-test-output.explainer.md#r-292),
 [R-293](0427-test-utils.explainer.md#r-293),
-[R-294](0427-test-utils.explainer.md#r-294), and
-[R-295](0427-test-utils.explainer.md#r-295).
+[R-294](0427-test-utils.explainer.md#r-294),
+[R-295](0427-test-utils.explainer.md#r-295),
+[R-274](0420-legacy-html.explainer.md#r-274),
+[R-275](0421-fizz-platforms.explainer.md#r-275),
+[R-276](0422-request-storage.explainer.md#r-276),
+[R-277](0422-request-storage.explainer.md#r-277),
+[R-278](0422-request-storage.explainer.md#r-278),
+[R-279](0423-markup.explainer.md#r-279), and
+[R-280](0423-markup.explainer.md#r-280).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -552,8 +559,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 10 |
 | UNDOCUMENTED | 15 |
-| INTENDED | 30 |
-| Q69 checked bound | 75 |
+| INTENDED | 33 |
+| Q69 checked bound | 79 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -561,7 +568,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **202** |
+| **Total** | **209** |
 
 ### REACT-BUG
 
@@ -630,6 +637,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-259](0417-browser-events.explainer.md#r-259) | Eager commit service on the experimental pin and scheduled service on the release. | The surviving mouse clone precedes the layout microtask only at the pin. |
 | [R-261](0418-animated-host.explainer.md#r-261) | The release omits gesture and public packages omit the unstable aliases. | Ordinary nested captures agree. Alias and gesture behavior is pinned. |
 | [R-267](0419-child-paths.explainer.md#r-267) | Pending and rejected children interrupt traversal. | Both lazy and direct promise retries preserve the error or return the resolved items. |
+| [R-277](0422-request-storage.explainer.md#r-277) | The FB server entry is private. | React 19.3.1 exercises a public streaming control. |
+| [R-278](0422-request-storage.explainer.md#r-278) | The pin restores the caller store on retry in Node Fizz and Flight and on edge with storage. | The release reads the resolver store in those cases. |
+| [R-280](0423-markup.explainer.md#r-280) | There is no matching react-markup package for React 19.3.1. | The release comparison uses the ordinary public renderer. |
 | [R-292](0426-test-output.explainer.md#r-292) | Development renderer deprecation, invalid lookups, dirty yields and unequal JSX. | Both targets distinguish thrown guards from a comparison failure. |
 | [R-295](0427-test-utils.explainer.md#r-295) | Stale yield and mismatch guards and ordinary errors in the retry helper. | Both sources clear the asserted log, retry settlements and propagate the ordinary throw. |
 
@@ -708,6 +718,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Five mutants. |
 | [R-260](0418-animated-host.explainer.md#r-260) | Nested CSS transition captures, FB aliases and custom gesture timeline releases. | 18 primary states and eight alternate states. Six mutants and twelve Chromium traces. |
 | [R-266](0419-child-paths.explainer.md#r-266) | Child traversal, mapped key composition and deferred reads. | 56 distinct states and four mutants. B1 also gives the finite tree induction. |
+| [R-274](0420-legacy-html.explainer.md#r-274) | Legacy string and static HTML output across four server wrappers. | 80 distinct states with completion and Suspense fallback controls. |
+| [R-275](0421-fizz-platforms.explainer.md#r-275) | Public streaming and resume options on Node, Bun, browser and edge. | 36 distinct states, twelve traces per source and mode. |
+| [R-276](0422-request-storage.explainer.md#r-276) | Request storage across asynchronous retry and the private FB streaming destination. | 96 and 30 distinct states with two callback contexts and buffered handoff. |
+| [R-279](0423-markup.explainer.md#r-279) | HTML-only host props and completion through the two markup entries. | 18 distinct states with rejection and successful output. |
 | [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. |
 | [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. |
 | [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Three mutants. |

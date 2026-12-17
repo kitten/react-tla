@@ -1714,3 +1714,14 @@ tree/l3/test-output/TestOutput.tla#OutputMatcher	0426#b3	tree/l3/test-output/Tes
 tree/l3/test-utils/TestUtils.tla#EventSequence	0427#b1	tree/l3/test-utils/TestUtils.cfg	tree/l3/test-utils/TestUtils.cfg		R-293
 tree/l3/test-utils/TestUtils.tla#TaskAssertions	0427#b2	tree/l3/test-utils/TestUtils.cfg	tree/l3/test-utils/TestUtils.cfg		R-293
 tree/l3/test-utils/TestUtils.tla#SuspenseRetry	0427#b3	tree/l3/test-utils/TestUtils.cfg	tree/l3/test-utils/TestUtils.cfg		R-293
+tree/l4/fizz-platforms/LegacyHTML.tla#StaticOnly	0420#b1	tree/l4/fizz-platforms/LegacyHTML.cfg	tree/l4/fizz-platforms/LegacyHTML.cfg		R-274
+tree/l4/fizz-platforms/LegacyHTML.tla#StringFallback	0420#b2	tree/l4/fizz-platforms/LegacyHTML.cfg	tree/l4/fizz-platforms/LegacyHTML.cfg		R-274
+tree/l4/fizz-platforms/FizzPlatforms.tla#PipeableOptions	0421#b1	tree/l4/fizz-platforms/FizzPlatforms.cfg	tree/l4/fizz-platforms/FizzPlatforms.cfg		R-275
+tree/l4/fizz-platforms/FizzPlatforms.tla#ReadableOptions	0421#b2	tree/l4/fizz-platforms/FizzPlatforms.cfg	tree/l4/fizz-platforms/FizzPlatforms.cfg		R-275
+tree/l4/fizz-platforms/FizzPlatforms.tla#WebResume	0421#b3	tree/l4/fizz-platforms/FizzPlatforms.cfg	tree/l4/fizz-platforms/FizzPlatforms.cfg		R-275
+tree/l4/fizz-platforms/FizzPlatforms.tla#PipeResume	0421#b4	tree/l4/fizz-platforms/FizzPlatforms.cfg	tree/l4/fizz-platforms/FizzPlatforms.cfg		R-275
+tree/l4/fizz-platforms/RequestStorage.tla#WakeContext	0422#b1	tree/l4/fizz-platforms/RequestStorage.cfg	tree/l4/fizz-platforms/RequestStorage.cfg		R-276
+tree/l4/fizz-platforms/PrivateFizz.tla#PullDrain	0422#b2	tree/l4/fizz-platforms/PrivateFizz.cfg	tree/l4/fizz-platforms/PrivateFizz.cfg		R-276
+tree/l4/fizz-platforms/PrivateFizz.tla#AbortAfterShell	0422#b3	tree/l4/fizz-platforms/PrivateFizz.cfg	tree/l4/fizz-platforms/PrivateFizz.cfg		R-276
+tree/l4/fizz-platforms/Markup.tla#HTMLOnly	0423#b1	tree/l4/fizz-platforms/Markup.cfg	tree/l4/fizz-platforms/Markup.cfg		R-279
+tree/l4/fizz-platforms/Markup.tla#MarkupDelivery	0423#b2	tree/l4/fizz-platforms/Markup.cfg	tree/l4/fizz-platforms/Markup.cfg		R-279

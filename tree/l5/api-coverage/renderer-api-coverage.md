@@ -48,12 +48,12 @@ legacy roots and R-139 the remaining renderer correspondence.
 
 | Export | Entries | Checked rules | Scope | Ruling |
 | --- | --- | --- | --- | --- |
-| `renderToPipeableStream` | Node, Bun | 0077#b1 0077#b2 0077#b4 0077#b5 0077#b7 | Node streaming profile. The Bun branch and broader options remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `renderToReadableStream` | Node, Browser, Edge, Bun | 0077#b1 0077#b2 0077#b5 | Shared streaming projection. Per-platform ReadableStream correspondence remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `renderToStaticMarkup` | Node, Browser, Edge, Bun | — | Legacy static HTML without hydration semantics remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `renderToString` | Node, Browser, Edge, Bun | — | Legacy synchronous HTML serialization and Suspense fallback output remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `resume` | Node, Browser, Edge, Bun | 0077#b3 | Prelude and continuation projection. Public continuation options and transport remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `resumeToPipeableStream` | Node, Bun | 0077#b3 | Continuation projection. Public Node and Bun pipeable boundaries remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `renderToPipeableStream` | Node, Bun | 0077#b1 0077#b2 0077#b4 0077#b5 0077#b7 0421#b1 | Node and Bun shell readiness, pipeable bootstrap and identifier options. | [R-275](../../../llp/0421-fizz-platforms.explainer.md#r-275) |
+| `renderToReadableStream` | Node, Browser, Edge, Bun | 0077#b1 0077#b2 0077#b5 0421#b2 | Readable stream output and bootstrap options for Node, Bun, browser and edge. | [R-275](../../../llp/0421-fizz-platforms.explainer.md#r-275) |
+| `renderToStaticMarkup` | Node, Browser, Edge, Bun | 0420#b1 | Legacy static text, escaping and Suspense output on Node, Bun, browser and edge. | [R-274](../../../llp/0420-legacy-html.explainer.md#r-274) |
+| `renderToString` | Node, Browser, Edge, Bun | 0420#b2 | Legacy string output with adjacent text, completed content and fallback markers. | [R-274](../../../llp/0420-legacy-html.explainer.md#r-274) |
+| `resume` | Node, Browser, Edge, Bun | 0077#b3 0421#b3 | Public web continuation and options after postponed prerender. | [R-275](../../../llp/0421-fizz-platforms.explainer.md#r-275) |
+| `resumeToPipeableStream` | Node, Bun | 0077#b3 0421#b4 | Pipeable continuation on Node and Bun. | [R-275](../../../llp/0421-fizz-platforms.explainer.md#r-275) |
 | `version` | Node, Browser, Edge, Bun | — | Version metadata. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 
 ## react-reconciler

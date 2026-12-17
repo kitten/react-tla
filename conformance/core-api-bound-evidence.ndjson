@@ -100,3 +100,8 @@
 {"cfg":"tree/l0/child-paths/ChildPaths.cfg","verdict":"pass","status":0,"generated":56,"distinct":56,"ruling":"R-266"}
 {"cfg":"tree/l3/test-output/TestOutput.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-290"}
 {"cfg":"tree/l3/test-utils/TestUtils.cfg","verdict":"pass","status":0,"generated":6,"distinct":6,"ruling":"R-293"}
+{"cfg":"tree/l4/fizz-platforms/LegacyHTML.cfg","verdict":"pass","status":0,"generated":80,"distinct":80,"ruling":"R-274"}
+{"cfg":"tree/l4/fizz-platforms/FizzPlatforms.cfg","verdict":"pass","status":0,"generated":36,"distinct":36,"ruling":"R-275"}
+{"cfg":"tree/l4/fizz-platforms/RequestStorage.cfg","verdict":"pass","status":0,"generated":96,"distinct":96,"ruling":"R-276"}
+{"cfg":"tree/l4/fizz-platforms/PrivateFizz.cfg","verdict":"pass","status":0,"generated":30,"distinct":30,"ruling":"R-276"}
+{"cfg":"tree/l4/fizz-platforms/Markup.cfg","verdict":"pass","status":0,"generated":18,"distinct":18,"ruling":"R-279"}
