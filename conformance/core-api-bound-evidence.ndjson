@@ -33,3 +33,11 @@
 {"cfg":"tree/l4/use-id/UseIdCaller.cfg","verdict":"pass","status":0,"generated":2,"distinct":2,"ruling":"R-140"}
 {"cfg":"tree/l0/hook-dispatch/UseStateBailout.alt.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-168"}
 {"cfg":"tree/l0/hook-dispatch/UseStateBailout.cfg","verdict":"pass","status":0,"generated":119,"distinct":119,"ruling":"R-168"}
+{"cfg":"tree/l0/hook-dispatch/UseReducerBailout.cfg","verdict":"pass","status":0,"generated":119,"distinct":119,"ruling":"R-169"}
+{"cfg":"tree/l0/hook-dispatch/UseReducerBailout.alt.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-169"}
+{"cfg":"tree/l0/hook-dispatch/DeferredObjectIs.cfg","verdict":"pass","status":0,"generated":17,"distinct":17,"ruling":"R-170"}
+{"cfg":"tree/l0/hook-dispatch/DeferredObjectIs.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-170"}
+{"cfg":"tree/l0/hook-dispatch/OptimisticPassthrough.cfg","verdict":"pass","status":0,"generated":25,"distinct":25,"ruling":"R-171"}
+{"cfg":"tree/l0/hook-dispatch/OptimisticPassthrough.alt.cfg","verdict":"pass","status":0,"generated":7,"distinct":7,"ruling":"R-171"}
+{"cfg":"tree/l0/context/ContextObjectIs.cfg","verdict":"pass","status":0,"generated":9,"distinct":9,"ruling":"R-172"}
+{"cfg":"tree/l0/context/ContextObjectIs.alt.cfg","verdict":"pass","status":0,"generated":5,"distinct":5,"ruling":"R-172"}

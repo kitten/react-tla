@@ -389,8 +389,12 @@ coverage, observation and correspondence dispositions by purpose. Q64
 and Q65 are decision IDs and appear in the review notes below, outside
 the 125 baseline rulings. R-156 records their refresh evidence.
 The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
-[R-167](0044-suspense-transitions.explainer.md#r-167), and
-[R-168](0332-usestate-bailout.explainer.md#r-168).
+[R-167](0044-suspense-transitions.explainer.md#r-167),
+[R-168](0332-usestate-bailout.explainer.md#r-168),
+[R-169](0333-usereducer-bailout.explainer.md#r-169),
+[R-170](0334-usedeferredvalue-objectis.explainer.md#r-170),
+[R-171](0335-useoptimistic-passthrough.explainer.md#r-171), and
+[R-172](0336-context-objectis.explainer.md#r-172).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -475,7 +479,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 6 |
 | UNDOCUMENTED | 5 |
 | INTENDED | 15 |
-| Q69 checked bound | 42 |
+| Q69 checked bound | 46 |
 | MODEL-ERROR | 34 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -483,7 +487,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 15 |
 | Refresh confirmation | 1 |
-| **Total** | **128** |
+| **Total** | **132** |
 
 ### REACT-BUG
 
@@ -572,6 +576,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-159](0328-devtools-hook.explainer.md#r-159) | DevTools renderer registration and notifications check separate finite profiles. | Primary, alternate, caller and replay evidence are distinct. |
 | [R-163](0329-library-selector-store.explainer.md#r-163) | Selector store and router clients pass bounded public-contract checks and replays. | Exact primary, alternate and zero-budget caller evidence only. |
 | [R-168](0332-usestate-bailout.explainer.md#r-168) | useState Object.is bailout, pending lanes, render-phase restart, and the mount initializer. | Primary 119 distinct states and alternate 9. Pin and React 19.3.1 agree in both modes. |
+| [R-169](0333-usereducer-bailout.explainer.md#r-169) | useReducer Object.is dispatch, pending lanes, render-phase restart, and the mount initializer. | Primary 119 distinct states and alternate 9. Pin and React 19.3.1 agree in both modes. |
+| [R-170](0334-usedeferredvalue-objectis.explainer.md#r-170) | useDeferredValue Object.is on urgent and background publications. | Primary 17 distinct states and alternate 5. Pin and React 19.3.1 agree in both modes. |
+| [R-171](0335-useoptimistic-passthrough.explainer.md#r-171) | useOptimistic Object.is passthrough for no action, an identity action, and a replacement. | Primary 25 distinct states and alternate 7. Pin and React 19.3.1 agree in both modes. |
+| [R-172](0336-context-objectis.explainer.md#r-172) | Context Object.is for NaN and signed zero on one provider and one consumer. | Primary 9 distinct states and alternate 5. Pin and React 19.3.1 agree in both modes. |
 
 ### MODEL-ERROR
 
