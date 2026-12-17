@@ -307,6 +307,29 @@ This contradicts complete retry cancellation in this history. It
 does not establish what survives Electron process exit. Real time,
 external update checks, desktop UI and connected sockets remain open.
 
+### B18: Reconnect the standalone socket after an offline root update
+
+TLA tree/addons/devtools/TraceSocket.tla#SocketHistory
+
+Use the development mutation renderer with two roots. Call the
+built core backend's `connectToDevTools` against ws 7.5.13 on a
+loopback port. Execute the standalone `connectToSocket` and
+`initialize` functions on each accepted socket. Use a recording
+frontend bridge over the real JSON wall and inert Store and UI.
+Capture only the selected retry delay and invoke the first retry
+manually. The second remains uninvoked at teardown.
+
+The first socket receives initialization and two root additions.
+Inspect components 2 and 5 on renderer 1. Close the socket, remove
+the first root and update the other while disconnected. The retry
+must use the same URL and receive just the surviving root at ID 7.
+A send through the first wall produces no reply. Inspect ID 8 and
+require the updated label. Check the full removal batch on unmount
+and the agent's absence and one retry request after each close.
+This checks one connection history under controlled scheduling.
+Desktop rendering, time-dependent races, remote hosts, concurrent
+clients and the B17 launcher remain separate.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -384,6 +407,11 @@ external update checks, desktop UI and connected sockets remain open.
 - OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:366@bd1b10d8245d`.
 - OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:412@bd1b10d8245d`.
 - OBSERVED B17, `Source packages/react-devtools-core/src/standalone.js:440@bd1b10d8245d`.
+
+- OBSERVED B18, `Source packages/react-devtools-core/src/standalone.js:231@bd1b10d8245d`.
+- OBSERVED B18, `Source packages/react-devtools-core/src/standalone.js:295@bd1b10d8245d`.
+- OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:88@bd1b10d8245d`.
+- OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:282@bd1b10d8245d`.
 
 ## Invariants
 
@@ -543,6 +571,11 @@ Run `pnpm check devtools-launcher` after building React.
 The B17 profile under R-129 rejects loss of the nonzero exit code,
 missing quit, ignoring the selected port, counting one scheduled
 retry, clearing both handles or omitting the observed restart.
+
+Run `pnpm check devtools-socket` after the React and DevTools builds.
+B18 checks two sessions under R-129. Seven controls lose or replay
+an initial batch, double a retry, keep the agent, reuse a stale
+label, deliver to a retired wall or lose the final operation.
 
 ## Open proof obligations
 

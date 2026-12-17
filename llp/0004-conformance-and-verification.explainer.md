@@ -246,6 +246,7 @@ limit the fixture space remain visible in the property table.
 | TraceFusebox | `pnpm check devtools-fusebox` checks [three hosted Fusebox tabs](0328-devtools-hook.explainer.md#b15). |
 | TraceShell | `pnpm check devtools-shell` checks [two selections through the shell](0328-devtools-hook.explainer.md#b16). |
 | TraceLauncher | `pnpm check devtools-launcher` checks [launcher handoff and a surviving retry](0328-devtools-hook.explainer.md#b17). |
+| TraceSocket | `pnpm check devtools-socket` checks [two loopback sessions and a retry](0328-devtools-hook.explainer.md#b18). |
 | TraceInline | `pnpm check devtools-inline` checks [two embedded panel lifetimes](0328-devtools-hook.explainer.md#b11) with separate bridge pairs. |
 | TraceBackendSession | `pnpm check devtools-backend` compares [two connections, inspections and profiling](0328-devtools-hook.explainer.md#b8) on the development mutation host. |
 | TraceAttachment | `pnpm check devtools-backend` checks [one late connection](0328-devtools-hook.explainer.md#b7) and the initial and removal batches of three roots. |
