@@ -2599,6 +2599,10 @@ and [publication replays](0146-flight-publication-block.explainer.md#b10)
 add two-request observations and two fixed record yields with seven
 terminal shapes. They carry no general async-context or service claim.
 
+[Layout and submission](0179-flight-surplus-item-layout.explainer.md#b7)
+and [surplus service](0155-flight-iterator-surplus-next.explainer.md#b20)
+compare 24 producer captures and 120 client programs at the pin.
+
 | Family | Slicing | Terminal | Surplus | Callbacks | Completion | Composition |
 | --- | --- | --- | --- | --- | --- | --- |
 | [LLP 0126](0126-flight-iterator-producer.explainer.md) | bounded | bounded | bounded | bounded | bounded | bounded |

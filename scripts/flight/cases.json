@@ -2343,6 +2343,24 @@
       "jar": true
     },
     {
+      "id": "surplus-source",
+      "script": "flight/iterators/surplus-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare queue layout, submission and client service for five surplus programs",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "sync-drains",
       "script": "flight/iterators/sync-drains.mjs",
       "build": "Pinned webpack Flight Node bundles",

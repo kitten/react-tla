@@ -192,7 +192,32 @@ R-109 covers the configured profiles. The general instance remains open.
 - No proof of the local `ELast` and `ItemOf` of `FlightPublicationBlocks`.
 - No Q60 cutoff and no Q62 qualified pass.
 
+### B7: Compare submitted entries with the live layout operators
+
+TLA tree/l4/flight-wire/TraceSurplusSource.tla#LayoutMatch
+
+In production Node at bd1b10d8245d capture a single-shot generator
+in root field sequence. The definition counts per yielded record
+are [1], [1,2] or [2,1]. The first string in each record has 4,101
+characters and a second string has 1,025. Return 42, a one-field
+scalar record, 4,100 copies of t or another two-string record.
+Use water marks 1024 and 65536 with asynchronous write callbacks.
+
+In an in-memory producer probe observe append on the regular queue.
+Count the atomic marker, header and text as one entry. Compare its
+framing length and the observed start and end offsets. Require
+positive contiguous spans, starting at zero. Instantiate
+`FlightSurplusEntryRows` with the item widths and return definition
+count. Its `FlightItemLayout` instance determines each entry's owner.
+Compare every row ID, role and reference set and reject duplicate
+references in this profile. This check uses the entry projection.
+The number of queue units and the general recurrence proof remain
+separate.
+
 ## Sources
+
+- OBSERVED B7, `Source packages/react-server/src/ReactFlightServer.js:6617@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-server/src/ReactFlightServer.js:6249@bd1b10d8245d`.
 
 The sources are those of LLPs 0151–0155 and 0178. This LLP cites no new
 upstream line.
@@ -215,6 +240,8 @@ No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) 
 qualified pass.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight surplus-source` compares 24 producer schedules. A displaced start or borrowed field ID violates `LayoutMatch`. These are R-129 observations.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only FlightPublicationBlocks --only FlightSurplusYield \

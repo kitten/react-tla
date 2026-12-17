@@ -1466,6 +1466,10 @@ tree/l4/flight-wire/TraceRejectionCuts.tla#EmptyResidue	0140#b8	tree/l4/flight-w
 tree/l4/flight-wire/TraceScalarSource.tla#Latched	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Listeners	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Release	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSurplusSource.tla#LayoutMatch	0179#b7	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSurplusSource.tla#SentPrefix	0178#b8	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSurplusSource.tla#Controller	0176#b13	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSurplusSource.tla#Surplus	0155#b20	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceSyncDrains.tla#SelfCursor	0131#b7	tree/l4/flight-wire/TraceSyncDrains.trace.cfg	tree/l4/flight-wire/TraceSyncDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceSyncDrains.tla#DistinctCursor	0132#b6	tree/l4/flight-wire/TraceSyncDrains.trace.cfg	tree/l4/flight-wire/TraceSyncDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceValueArrival.tla#RowDependency	0100#b4	tree/l4/flight-wire/TraceValueArrival.trace.cfg	tree/l4/flight-wire/TraceValueArrival.trace.cfg		R-129
