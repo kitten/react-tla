@@ -194,8 +194,9 @@ accepted Round 3 landing at the checked bounds with the counted Q64 and
 Q65 failures. The general arrival-order claim is outside the credited
 scope. [R-153](0090-flight.explainer.md#r-153) records the final Q69
 disposition of R-103–R-107. Automatic safety review stopped the
-R-104 Row 70 runtime check; the landed corpus has no executable Row 70
-checker, and Row 70 earns no positive runtime correspondence credit.
+R-104 Row 70 runtime check. Separately, the executable profile remains
+outside landed ancestry, so the landed corpus has no executable Row 70
+checker. Row 70 earns no positive runtime correspondence credit.
 [Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
 allows pushing completed work and fast-forwarding main on this private
 repository. LLP 0121 separately treats one late debug reservation at main

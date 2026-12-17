@@ -93,7 +93,7 @@ all four producer rows open.
 | 65 | [LLP 0252](0252-flight-object-stream-ready-model-bound.explainer.md), [LLP 0263](0263-flight-object-stream-development-bound.explainer.md), and [LLP 0291](0291-flight-object-stream-empty-text.explainer.md) cover their recorded nonempty production and B7 profiles and fixed direct empty text profiles. Unpatched timing D was audited in eight captures and 48 replays. Empty text was audited in 96 replays. [LLP 0292](0292-flight-object-stream-empty-uint8.explainer.md) adds the archived C-followed direct view drains and a 221-state conditional model for both placements. | **Direct-view readiness and owned-view header cuts.** The archived waiting head masks the empty view's dispatch boundary. A concrete nonfinal placement and further wake/tail cuts remain unverified. R-101 separately names the missing checked zero-length owned definition cases. |
 | 66 | [LLP 0281](0281-flight-object-error-cuts.explainer.md) checks two consumed offsets in a 35-state serial error model. [LLP 0286](0286-flight-object-local-cancel.explainer.md) checks the separate post-close discard program in 16 states. | **Concrete terminal program pair.** The archived queued-error branch omits the final post-EOF repeat read. Its answer is source-derived. The local cancel archive supplies one command timing, with the other timings abstract. Rejected item models and cancellation while effects remain owed are outside the checked scope. |
 | 69 | [LLP 0257](0257-flight-native-byte-row-bound.explainer.md) covers its four successful authors, 177,159 default and admitted minimum-one BYOB reader schedules and 457 controls, through local close and first demand after EOF. | **Fulfilled-byte offset at E.** R-102 describes the missing concrete comparison under a single default or admitted BYOB program, retaining every result and capability. Local error and interrupted EOF controls do not supply it. Cancel and a pending empty BYOB read at C remain open. |
-| 70 | [LLP 0259](0259-flight-paired-stream-isolation.explainer.md) records two captured words and a historical 105-order abstract default-reader bound under isolation and accepting service. The unintegrated abstract check at `fa03a8e2` has 243,750 states, ten faults and six witnesses. The landed corpus has no executable Row 70 checker. | **Public delivery isolation.** Row 70 earns no positive runtime credit under R-100. An admitted isolation path and a same-program completed trace through both actual default drains are outside the checked evidence. |
+| 70 | [LLP 0259](0259-flight-paired-stream-isolation.explainer.md) records two captured words and a historical 105-order abstract default-reader bound under isolation and accepting service. The unintegrated abstract check at `fa03a8e2` has 243,750 states, ten faults and six witnesses. Automatic safety review stopped the delegated runtime check; because that executable profile is outside landed ancestry, the landed corpus has no executable Row 70 checker. | **Public delivery isolation.** Row 70 earns no positive runtime credit under R-100. An admitted isolation path and a same-program completed trace through both actual default drains are outside the checked evidence. |
 
 ## R-105
 
@@ -291,10 +291,12 @@ grammar or a delivery path that can detach a retained backing store
 can change the verdict. The finite enumeration therefore supplies no
 Q60 cutoff. The archived module names six properties at
 `fa03a8e249271bb8256c00141fed70f5611c3215`, which is outside landed
-ancestry. The landed corpus retains the historical report and prose premises as
-archival evidence.
+ancestry. Because that executable profile is outside landed ancestry, the
+landed corpus has no executable Row 70 checker; it retains the historical
+report and prose premises as archival evidence.
 
 [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) records the runtime verification obstruction.
+Automatic safety review stopped the delegated runtime check.
 The older isolated positive replays support the two captured words only.
 An admitted public delivery path enforcing the isolation premise and a
 completed same-program native drain of both streams are outside the

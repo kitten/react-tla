@@ -31,6 +31,8 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(b6.targets).toEqual([]);
     expect(b6.prose).toMatch(/every-frame|frame-by-frame/i);
     expect(b6.prose).toMatch(/drained-value|drained value/i);
+    expect(b6.prose).toContain('11 PASS and 13 FAIL');
+    expect(b6.prose).toContain('22 PASS and 1 FAIL');
     expect(b6.prose).not.toContain('../docs/');
   });
 
@@ -48,6 +50,7 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(b6Links).toEqual([
       '0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences',
       '0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters',
+      '0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue',
     ]);
 
     for (const target of [...b2Links, ...b6Links]) {
@@ -70,6 +73,7 @@ describe('rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(result.stdout).toContain('llp/0005-composition-contracts.explainer.md');
     expect(result.stdout).toContain('llp/0010-update-queue.explainer.md#b5-exhaustively-replay-bounded-sequences');
     expect(result.stdout).toContain('llp/0002-using-llp-in-react-tla.guide.md#compare-two-queue-adapters');
+    expect(result.stdout).toContain('llp/0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue');
     expect(result.stdout).toContain('Prose-only: no configured property');
   });
 });

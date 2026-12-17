@@ -101,10 +101,13 @@ and any fairness premise:
   batching, yielding, or preemption order.
 
 Agreement at the drained value does not imply frame-by-frame equivalence or
-refinement across intermediate observations. An unqualified claim that a
-rewrite matches React is incomplete unless it states whether the evidence
-covers every frame or only the drained value, and limits credit to the
-tested words and configurations.
+refinement across intermediate observations. The bounded sequential-queue
+comparison in [LLP 0002](0002-using-llp-in-react-tla.guide.md#adapt-a-sequential-queue)
+records a concrete projection dependence: 11 PASS and 13 FAIL across 24
+every-frame checks, but 22 PASS and 1 FAIL across 23 drained checks. An
+unqualified claim that a rewrite matches React is incomplete unless it
+states whether the evidence covers every frame or only the drained value,
+and limits credit to the tested words and configurations.
 
 ## Sources
 
