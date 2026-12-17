@@ -467,6 +467,14 @@ for the caller assumptions and library examples.
 
 ## Proof evidence
 
+Start with the [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
+for a gap ID or the [package map](tree/l5/api-coverage/react-package-coverage.md)
+for a package name. Use the cited LLP number and rule as the lookup key.
+For example, G61 covers `react-devtools-core`. Look up its socket rule
+with `pnpm check explain '0328#b18'`, then run `pnpm check devtools-socket`.
+See the [focused replay guide](llp/0001-project-setup.guide.md#replay-devtools-and-flight-traces)
+for build prerequisites and both replay suites.
+
 [Look up a proof](#find-a-proof) or find its `NNNN#bN` in the
 [bound table](conformance/bound-table.tsv). Search for each full
 configured profile in the run records for

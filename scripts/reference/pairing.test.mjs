@@ -118,6 +118,12 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  pnpm check devtools-backend']);
   expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  pnpm flight render-service --mode production');
   expect(lookup('0300#b6')).toContain('    Launcher  pnpm flight action-result --mode development -- release .');
+  const help = spawnSync(process.execPath, ['scripts/check-suite.mjs', '--help'], { encoding: 'utf8' });
+  expect(help.status).toBe(0);
+  const registered = /^Suites: (.+)\.$/m.exec(help.stdout)[1].split(', ');
+  const addonCommands = registered.filter(name => name.startsWith('devtools') && name !== 'devtools-all')
+    .map(name => 'Suite  pnpm check ' + name);
+  const discovered = new Set();
   for (const row of read('conformance/bound-table.tsv').split('\n')) {
     const [id, , configs] = row.split('\t');
     if (!configs?.includes('.trace.cfg')) continue;
@@ -126,8 +132,10 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
     }
     if (id.startsWith('tree/addons/devtools/')) {
       expect(suites(id), id).toHaveLength(1);
+      discovered.add(suites(id)[0]);
     }
   }
+  expect(discovered).toEqual(new Set(addonCommands));
   expect(lookup('action-result').join('\n')).toContain('Historical script  llp/0300-');
   expect(lookup('warning-replay')).toContain('Unbound: no direct LLP recipe');
   for (const key of ['0329#b0', 'SelectorStore#Fresh', 'action-result-extra']) expect(lookup(key)).toBeUndefined();

@@ -167,6 +167,8 @@ describes an upstream tool. The [workspace limits](#workspace) apply here.
    `pnpm check gate --mode both --host both`. Stop on a failed command.
    Run one job at a time. A mutant build can temporarily replace a bundle.
    Give the gate exclusive use of the checkout and let it manage its workers.
+   For changes to the DevTools or Flight traces, run the corresponding
+   [focused replay suites](#replay-devtools-and-flight-traces) separately.
 4. Keep stdout, stderr and exit status separately in local scratch space.
    Check the [gate rows](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
    and compare ordered identities and outcomes with the same workload.
