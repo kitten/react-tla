@@ -71,6 +71,7 @@ producer bytes, the same public grants, the exact sequence of
 registration and relevant lookup events, and a previously absent
 definition entry at installation.
 
+<a id="b4"></a>
 ### B4: Repeat the retained-path comparison at the refreshed pin
 
 Prose-only. Run `pnpm flight binary-current` in production. The current runner

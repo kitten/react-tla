@@ -98,6 +98,7 @@ needs returning callbacks, a finite program, successful
 initialization of each recipe and, for native promise assimilation,
 host job service. Writer and initialization service stay premises.
 
+<a id="b7"></a>
 ### B7: Reserve a result through the final single-shot return
 
 TLA tree/l4/flight-wire/TraceJointDrains.tla#CellService

@@ -153,6 +153,7 @@ of logs, stacks, counters or timing. With replay enabled, reading
 diagnostic rows and calling the console needs its own noninterference
 and service argument.
 
+<a id="b5"></a>
 ### B5: Reach a warning without losing the ordinary alias
 
 TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#OrdinaryWarning

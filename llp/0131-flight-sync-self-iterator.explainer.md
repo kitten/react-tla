@@ -227,6 +227,7 @@ The distinct root-only rows are 40, 65 and 84 bytes.
 - TLA tree/l4/flight-wire/FlightSyncIterable.tla#Completes requires normal
   EOF and both designated observations under weakly fair service.
 
+<a id="b7"></a>
 ### B7: Consume one synchronous cursor through three paths
 
 TLA tree/l4/flight-wire/TraceSyncDrains.tla#SelfCursor

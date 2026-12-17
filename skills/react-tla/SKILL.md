@@ -25,6 +25,7 @@ No React source build is required for proof lookup, model checking, release adap
 `react-tla explain` takes one exact, case-sensitive key with no lookup flags:
 
 ```sh
+pnpm exec react-tla explain coverage
 pnpm exec react-tla explain useState
 pnpm exec react-tla explain 'UpdateQueueContract#Publish'
 pnpm exec react-tla explain '0329#b1'
@@ -34,6 +35,8 @@ pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
+
+Browse a group with `pnpm exec react-tla explain coverage/devtools` or enter a package name such as `react-devtools-core` or a gap ID such as `G61`. Follow the linked proofs locally. Replay commands require the source workspace.
 
 API summaries give scope, public contracts, standard environments, counts of rules, rulings and profiles checked at bounds and a runnable command. Exports and mapped rules follow. Operator annotations and catalogue tags appear separately. This project assigns tags and ruling categories independently of the React team ([LLP 0003 B1](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
 

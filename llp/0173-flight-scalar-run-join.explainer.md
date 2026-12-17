@@ -577,6 +577,7 @@ four properties above are safety, so B11 does not use service.
 size, the Writable result and the byte framing are not modelled (B9).
 The reduction keeps the order of whole rows only.
 
+<a id="b12"></a>
 ### B12: Observe the H wake and project one repeated-key trace
 
 TLA tree/l4/flight-wire/TraceScalarSource.tla#Latched

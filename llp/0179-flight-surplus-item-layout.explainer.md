@@ -192,6 +192,7 @@ R-109 covers the configured profiles. The general instance remains open.
 - No proof of the local `ELast` and `ItemOf` of `FlightPublicationBlocks`.
 - No Q60 cutoff and no Q62 qualified pass.
 
+<a id="b7"></a>
 ### B7: Compare submitted entries with the live layout operators
 
 TLA tree/l4/flight-wire/TraceSurplusSource.tla#LayoutMatch

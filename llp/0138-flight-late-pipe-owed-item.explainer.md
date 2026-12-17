@@ -300,6 +300,7 @@ show that the abstract rules admit both complete schedules with equal
 constants and give the B6 outcomes. They do not check the source
 correspondence and are not runtime results.
 
+<a id="b9"></a>
 ### B9: Observe A2 on both sides of the first capacity stop
 
 TLA tree/l4/flight-wire/TraceRejectionCuts.tla#PipeOrder

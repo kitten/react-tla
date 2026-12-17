@@ -558,6 +558,7 @@ retry completion changes the certificate, even if native Promise
 settlements would ultimately be the same. This source explanation supplies neither
 a schedule bound nor a comparison of those changed outcomes.
 
+<a id="b11"></a>
 ### B11: Distinguish local close from receipt of a missing head dependency
 
 TLA tree/l4/flight-wire/TraceWaitingHead.tla#TransportDebt

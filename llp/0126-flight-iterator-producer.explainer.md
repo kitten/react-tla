@@ -1204,6 +1204,7 @@ TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldWriterWitnes
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldDeferredWitness.
 See the [bounded evidence](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
 
+<a id="b16"></a>
 ### B16: Follow the single-shot producer through the return definition
 
 TLA tree/l4/flight-wire/TraceJointDrains.tla#ChainWrites

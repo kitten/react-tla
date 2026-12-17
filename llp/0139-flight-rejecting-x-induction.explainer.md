@@ -332,6 +332,7 @@ close, tee or writables that fail the LLP 0135 host premises
 (LLP 0136 B7). It does not prove service, concrete reachability of a
 cut, or any Q62 obligation.
 
+<a id="b8"></a>
 ### B8: Track how the reserved suffix moves the next stored item
 
 TLA tree/l4/flight-wire/TraceRejectionCuts.tla#ReservedSuffix

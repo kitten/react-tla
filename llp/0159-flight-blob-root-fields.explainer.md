@@ -6443,6 +6443,7 @@ representation. See the [finite profiles and replay evidence](0159-flight-blob-r
 Only this word/blocks/slicing cell is added. No Q60 cutoff, Q61,
 composition, callback timing or new gate claim follows.
 
+<a id="b40"></a>
 ### B40: Vary the first completion in a mixed Blob root
 
 TLA tree/l4/flight-wire/TraceMixedBlobs.tla#BlobHolders

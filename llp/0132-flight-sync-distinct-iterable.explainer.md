@@ -194,6 +194,7 @@ transfer across slicing and service remains open. This is
 a completed data observation, not an elapsed-time or renderer
 statement.
 
+<a id="b6"></a>
 ### B6: Drain independent synchronous cursors through the same aliases
 
 TLA tree/l4/flight-wire/TraceSyncDrains.tla#DistinctCursor

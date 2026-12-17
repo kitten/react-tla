@@ -86,6 +86,7 @@ The intermediate Blob for the file is not the File inserted by append.
 This explains the allocation distinction between separately authored
 direct Blobs, not a shared-constructor identity theorem.
 
+<a id="b6"></a>
 ### B6: Locate both alias transitions on a single demand axis
 
 TLA tree/l4/flight-wire/TraceNativeCuts.tla#DemandCut

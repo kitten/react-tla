@@ -1315,6 +1315,7 @@ bookkeeping of B13 are outside the observation, with no ruling.
 Dates is an input of `SXRT` with `r = 2`. B17 does not restate
 `SXD` and `SXD-P` separately.
 
+<a id="b18"></a>
 ### B18: Read the reserved and surplus positions through two cursors
 
 TLA tree/l4/flight-wire/TraceRejectionCuts.tla#ReaderCells

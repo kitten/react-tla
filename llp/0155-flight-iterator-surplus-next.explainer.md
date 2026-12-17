@@ -2341,6 +2341,7 @@ React pin recorded in B18.
 - TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#SlicePrefix
 - TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#ExcludeSliceWitness
 
+<a id="b20"></a>
 ### B20: Compare five ways to issue two extra calls
 
 TLA tree/l4/flight-wire/TraceSurplusSource.tla#Surplus

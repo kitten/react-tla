@@ -543,6 +543,7 @@ and the reachable `SInd` and `SIndListenerLaw` on the certificate profile
 with `RetText`, and the concrete relation `SRel` of LLP 0153 B13 on the
 alternate profile (`text-split-relation`).
 
+<a id="b12"></a>
 ### B12: Hold a partial text return through the final slice
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#TextService

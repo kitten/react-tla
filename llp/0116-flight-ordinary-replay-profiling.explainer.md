@@ -96,6 +96,7 @@ not wait for that callback or for an external logger. No latency,
 fairness, external output retention or service under host blocking
 is implied.
 
+<a id="b4"></a>
 ### B4: Record task timing with the performance track disabled
 
 TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#TaskClock

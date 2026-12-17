@@ -147,6 +147,7 @@ EOF, readiness and demand steps once. Faults stop debug early, keep
 a false-returning main entry after acceptance, close at first EOF, or
 grant readiness at main EOF.
 
+<a id="b6"></a>
 ### B6: Separate a false staging write from a sampled stop
 
 TLA tree/l4/flight-wire/TraceSplitSource.tla#WriterReturns

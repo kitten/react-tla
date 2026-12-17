@@ -390,6 +390,7 @@ bound.
 - TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#SlicePrefix
 - TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#ExcludeSliceWitness
 
+<a id="b11"></a>
 ### B11: Keep the scalar return distinct from its close
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#ScalarOwner

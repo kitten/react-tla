@@ -44,6 +44,7 @@ FIFO. A different endpoint, an empty input callback and EOF do not.
 Frame length zero does not mean its header provides zero input to the
 previous frame.
 
+<a id="b4"></a>
 ### B4: Count inline work with and without a ledger capture
 
 TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#PendingWork

@@ -273,12 +273,20 @@ describe('Q84 language-neutral NDJSON adapter execution and version match rule',
 });
 
 describe('Q84 react-tla CLI binary', () => {
+  test('explain gives installed users a follow-up lookup and identifies workspace replays', () => {
+    const result = spawnSync(binPath, ['explain', 'G61'], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Browse  pnpm exec react-tla explain coverage/devtools');
+    expect(result.stdout).toContain('Run replays in the react-tla workspace.');
+    expect(result.stdout).toContain('Replay  pnpm check devtools-socket');
+  });
+
   test('supports --help, explain, check --list, and rejects unknown commands', () => {
     const help = spawnSync(binPath, ['--help'], { encoding: 'utf8' });
     expect(help.status, help.stderr).toBe(0);
     expect(help.stdout).toContain('react-tla conformance');
     expect(help.stdout).toContain(
-      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>',
+      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>',
     );
     expect(help.stdout).toContain('react-tla check');
 

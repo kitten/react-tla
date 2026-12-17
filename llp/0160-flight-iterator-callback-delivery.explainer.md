@@ -531,6 +531,7 @@ B8 reads the models of LLPs 0151 and 0153, which have no `X` handle.
 This corollary does not use it. No model run checks `MX1`
 (LLP 0157 B12).
 
+<a id="b12"></a>
 ### B12: Compare every iterator callback on a mixed pair
 
 TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#CellWake

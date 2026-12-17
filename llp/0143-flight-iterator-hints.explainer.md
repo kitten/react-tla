@@ -537,6 +537,7 @@ check in [LLP 0126 B13](0126-flight-iterator-producer.explainer.md#b13-register-
 The model operates on dispatched regular rows. Native conformance
 checks the tested hint-first word, not other placements.
 
+<a id="b12"></a>
 ### B12: Re-split around the hint and empty item
 
 TLA tree/l4/flight-wire/TraceHintOwners.tla#IteratorGrants

@@ -219,6 +219,7 @@ that composition is proved. LLP 0136 does this for Ordinary Rejecting X
 with scalar yields and leaves its owed-item case conditional on a
 whole run that LLP 0137 does not compose.
 
+<a id="b8"></a>
 ### B8: Check real flush boundaries on the pinned Node writer
 
 TLA tree/l4/flight-wire/TraceFlushCut.tla#ConcreteCut

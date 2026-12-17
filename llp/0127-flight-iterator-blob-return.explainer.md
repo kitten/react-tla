@@ -196,6 +196,7 @@ LLP 0110 to characterize the full observed prefix.
 Without that demand, its indexed ready and observed prefixes
 remain distinct. EOF supplies neither a value nor a demand.
 
+<a id="b6"></a>
 ### B6: Distinguish a terminal marker from a complete Blob return
 
 TLA tree/l4/flight-wire/TraceMixedBlobs.tla#ReturnLeaves

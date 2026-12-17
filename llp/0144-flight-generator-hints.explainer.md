@@ -241,6 +241,7 @@ The joined two-call profiles of B4 use the same callback check as
 Moving either admitted call to the generator does not change the
 regular dispatch interface. The check excludes B6.
 
+<a id="b8"></a>
 ### B8: Track a generator through suspension and completion
 
 TLA tree/l4/flight-wire/TraceHintOwners.tla#HintLifetime

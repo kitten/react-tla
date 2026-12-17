@@ -908,6 +908,7 @@ live read appends a decoded row. The pinned read gate supplies
 symbolic reachability, source transfer, completion, liveness, a Q60
 cutoff or a Q62 qualified pass.
 
+<a id="b13"></a>
 ### B13: Compare controller observations at each dispatch and read
 
 TLA tree/l4/flight-wire/TraceSurplusSource.tla#Controller

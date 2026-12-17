@@ -98,6 +98,7 @@ nesting and sharing, additional address placements, binary leaves
 from LLP 0097, mixed outlines, cyclic/deferred writers, abnormal
 delivery, and other builds are not closed by B3.
 
+<a id="b4"></a>
 ### B4: Retain the two R-093 differences on the current pin
 
 TLA tree/l4/flight-wire/TraceOutlineOrders.tla#ConstructorHome

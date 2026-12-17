@@ -565,6 +565,7 @@ Use the shared word and byte landmark check of LLP 0145 B10. It checks
 this exact return profile, including the empty direct-text row and its
 successor. It extends no controller or composition claim. Prose-only.
 
+<a id="b14"></a>
 ### B14: Distinguish a long scalar return from a JSON string
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#TextWriter

@@ -270,6 +270,7 @@ Q69 credit follows for the general producer or that instantiation.
   configuration.
 - No Q60 cutoff and no Q62 qualified pass.
 
+<a id="b8"></a>
 ### B8: Link a captured queue to FIFO replay
 
 TLA tree/l4/flight-wire/TraceSurplusSource.tla#SentPrefix

@@ -101,6 +101,7 @@ close and drain returns an empty view with `done: true`. A byte-valued
 *object* stream instead keeps its item boundaries and does not accept a
 BYOB reader. This is the distinction in [R-089](0094-flight-ordered-terminal.explainer.md#r-089).
 
+<a id="b7"></a>
 ### B7: Compare byte prefixes, BYOB offsets and local discard
 
 TLA tree/l4/flight-wire/TraceJointDrains.tla#ByteReads

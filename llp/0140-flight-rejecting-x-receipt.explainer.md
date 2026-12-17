@@ -226,6 +226,7 @@ LLP 0136 B7: no development debug rows, ledgers, non-scalar yields,
 single-shot handle, abort, halt, close, tee or writables that fail the
 LLP 0135 host premises.
 
+<a id="b8"></a>
 ### B8: Separate an undispatched final empty item from a dispatched one
 
 TLA tree/l4/flight-wire/TraceRejectionCuts.tla#EmptyResidue

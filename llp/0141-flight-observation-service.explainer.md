@@ -498,6 +498,7 @@ on the consumer program. It gives no time bound, no concrete
 reachability of a schedule and no Q60 reduction. It does not discharge
 Q62.
 
+<a id="b14"></a>
 ### B14: Distinguish a direct call from native adoption
 
 TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#ServiceJobs

@@ -1018,6 +1018,7 @@ first direct wake and later attachments. The ordinary safety
 config leaves `Witness = "off"` through the module definition.
 TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordWitness.
 
+<a id="b15"></a>
 ### B15: Preserve field positions across the second record
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#NextYield

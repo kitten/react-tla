@@ -530,6 +530,7 @@ array. React uses those chunks directly.
    premises the checked system eventually commits the primary tree.
    Actual fallback history and registration multiplicity may vary.
 
+<a id="b15"></a>
 ### B15: Require separate definitions for the long return fields
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#LongRecord

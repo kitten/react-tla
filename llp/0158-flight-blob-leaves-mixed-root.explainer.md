@@ -9809,6 +9809,7 @@ bytes and MIME type. Binary dispatch at the exact row boundary is a
 model observation. The replay samples the framing seam, independently
 of callback delivery, jointly owed completion and renderer composition.
 
+<a id="b38"></a>
 ### B38: Retain the same-holder return failure
 
 TLA tree/l4/flight-wire/TraceMixedBlobs.tla#AliasSites

@@ -60,6 +60,7 @@ TLA tree/l4/flight-wire/FlightDebugSideband.tla#CanDrain
 At the configured profiles, `CanDrain` checks completion of retained required dependencies, the selected publications and close. The proposed source drain uses complete delivery and service of enabled work. This is not a fairness or promptness claim about Node, and does
 not cover missing required input at close.
 
+<a id="b4"></a>
 ### B4: Check separate pending counts on split endpoints
 
 TLA tree/l4/flight-wire/TraceSplitSource.tla#EndpointDebt

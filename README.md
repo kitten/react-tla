@@ -68,6 +68,10 @@ case-sensitive key with no lookup flags. It reads local records without
 building React or running model checks.
 
 ```sh
+pnpm exec react-tla explain coverage
+pnpm exec react-tla explain coverage/devtools
+pnpm exec react-tla explain react-devtools-core
+pnpm exec react-tla explain G160
 pnpm exec react-tla explain useState
 pnpm exec react-tla explain 'UpdateQueueContract#Publish'
 pnpm exec react-tla explain '0329#b1'
@@ -79,7 +83,8 @@ pnpm exec react-tla explain pin-refresh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
-Use a React API name, contract operator (`Module#Operator`), LLP rule
+Browse coverage by group or look up a package name or gap ID directly.
+Other keys include a React API name, contract operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
 ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
 check ID. A key matching more than one kind is rejected.
@@ -467,11 +472,13 @@ for the caller assumptions and library examples.
 
 ## Proof evidence
 
-Start with the [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
-for a gap ID or the [package map](tree/l5/api-coverage/react-package-coverage.md)
-for a package name. Use the cited LLP number and rule as the lookup key.
-For example, G61 covers `react-devtools-core`. Look up its socket rule
-with `pnpm check explain '0328#b18'`, then run `pnpm check devtools-socket`.
+Run `pnpm check explain coverage` to browse gaps by group or package.
+For example, `pnpm check explain coverage/devtools` lists the DevTools
+gaps. Go straight to `pnpm check explain react-devtools-core` or
+`pnpm check explain G61` for the checked scope, remaining work and
+replay commands. Follow a proof key for the underlying rule.
+The [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
+and [package map](tree/l5/api-coverage/react-package-coverage.md) supply these entries.
 See the [focused replay guide](llp/0001-project-setup.guide.md#replay-devtools-and-flight-traces)
 for build prerequisites and both replay suites.
 

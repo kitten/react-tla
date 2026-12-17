@@ -305,6 +305,7 @@ Prose-only. These branches stay open:
 - Abort, halt, fatal, tee, a debug destination and writables that fail
   the host premises.
 
+<a id="b8"></a>
 ### B8: Measure rejecting writer stops on ten production captures
 
 TLA tree/l4/flight-wire/TraceRejectionCuts.tla#Submission

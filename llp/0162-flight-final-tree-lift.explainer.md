@@ -13020,6 +13020,7 @@ hint effects. No model checks the lift.
   mutable Dates, shared invalid Dates and Date-valued iterator
   outcomes.
 
+<a id="b50"></a>
 ### B50: Observe registration and retry on a two-position program
 
 TLA tree/l4/flight-wire/TraceRenderService.tla#Registrations

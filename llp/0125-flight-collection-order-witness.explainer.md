@@ -191,6 +191,7 @@ retains payloads, owners, own fields, order and the full visible alias
 partition. This explains correspondence to the author in each word,
 not just agreement of two decodes.
 
+<a id="b5"></a>
 ### B5: Capture both B2 words from native settlements
 
 TLA tree/l4/flight-wire/TraceOutlineOrders.tla#TwoWriters

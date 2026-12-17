@@ -142,6 +142,7 @@ the input. Both controls must fail inline replay while preserving the
 ordinary safety and enabledness invariant. Neither is a React input
 test or a claim about recovery from blocked replay.
 
+<a id="b5"></a>
 ### B5: Replay the same warning bytes with the switch off and on
 
 TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#ReplayCalls

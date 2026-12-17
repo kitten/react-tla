@@ -285,6 +285,7 @@ Prose-only. The lemma does not cover:
 - every family whose block shape is not derived from source, and every
   block length as a model-checked claim.
 
+<a id="b10"></a>
 ### B10: Publish two record blocks under interior pressure
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#Publication

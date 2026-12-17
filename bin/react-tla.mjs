@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
 export const explainKeySpec =
-  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>';
+  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>';
 
 export const usage = `Usage:
   react-tla conformance [options]
@@ -33,6 +33,7 @@ export const explainUsage = `Usage:
   react-tla explain ${explainKeySpec}
 
 Read-only lookup for one exact, case-sensitive key (no lookup flags):
+  Coverage              coverage, coverage/devtools, coverage/packages, G61, react-devtools-core
   API name              useState, useReducer, Suspense, StrictMode, ...
   LLP rule              0329#b1, 0010#b7, ...
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop

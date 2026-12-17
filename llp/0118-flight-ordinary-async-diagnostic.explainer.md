@@ -197,6 +197,7 @@ dependency resolution to explain drain of the selected work. To claim diagnostic
 remaining eligible callback. No guarantee of timer promptness or
 output retention follows.
 
+<a id="b6"></a>
 ### B6: Supply a resolved fallback at the reaction lookup
 
 TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#ForwardedIO

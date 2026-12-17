@@ -247,6 +247,7 @@ supply a writer or assign a slot. Neither end event substitutes
 for the byte done observation or the indexed return, and client
 end is unnecessary for either observation.
 
+<a id="b6"></a>
 ### B6: Keep iterator service independent of the local byte drain
 
 TLA tree/l4/flight-wire/TraceJointDrains.tla#SiblingService

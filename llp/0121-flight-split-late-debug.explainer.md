@@ -150,6 +150,7 @@ CLOSED main, close on first EOF, and postpone the W attempt until P.
 The inverted job control rejects an invalid success schedule, not a
 claim that the source lacks a halt path.
 
+<a id="b6"></a>
 ### B6: Keep the console handle live through main end
 
 TLA tree/l4/flight-wire/TraceSplitSource.tla#LateValue

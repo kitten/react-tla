@@ -452,6 +452,7 @@ Prose-only. Each of these is outside the family and stays open:
 - whole-run reachability of a given staged count, hint queue or push
   order at a boundary (B6).
 
+<a id="b11"></a>
 ### B11: Wait for the first complete record owner
 
 TLA tree/l4/flight-wire/TracePublicationSource.tla#FirstYield

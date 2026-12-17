@@ -318,6 +318,7 @@ argument after normalization. B5 checks distinct reservation orders and
 pending writes that B7 abstracts to grants. B6 covers whole values that
 the shared-shell family does not contain.
 
+<a id="b8"></a>
 ### B8: Compare valid Date slots and two registry imports across writes
 
 TLA tree/l4/flight-wire/TraceDateKeys.tla#SlotDates

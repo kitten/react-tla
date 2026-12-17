@@ -41,6 +41,7 @@ for a narrowly specified same-row patch as described below.
 Prose-only. The proposed correspondence compares ordered contents, field presence, result status and admitted aliases across legal schedules with full FIFO delivery, normal EOF and successful demand for the observed results. The framing argument below uses the input and fixed configuration to explain the applicability conditions for this extension. Completion does not observe the order of
 callbacks or debug notifications.
 
+<a id="b4"></a>
 ### B4: Follow the shared address and nested handle across two orders
 
 TLA tree/l4/flight-wire/TraceOrdinarySource.tla#OrdinaryOwner

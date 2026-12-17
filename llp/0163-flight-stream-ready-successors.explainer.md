@@ -238,6 +238,7 @@ The final read yields done with undefined. Late demand drains retained
 values and done after transport EOF. Live demand also demonstrates
 that C closes before EOF when its predecessor obligations are met.
 
+<a id="b9"></a>
 ### B9: Keep zero through twenty selected successors behind a waiting head
 
 TLA tree/l4/flight-wire/TraceWaitingHead.tla#WaitOrder

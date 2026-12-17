@@ -139,6 +139,7 @@ remove the reservation or marker, skip debug-only flush, emit after
 cancellation, close at first EOF, block W on its argument, ignore the
 marker, retain listeners, reject at close or resolve on late demand.
 
+<a id="b6"></a>
 ### B6: Check the explicit halt on both reader orders
 
 TLA tree/l4/flight-wire/TraceSplitSource.tla#HaltRead

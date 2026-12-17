@@ -217,6 +217,7 @@ evidence for those runs only. Neither the archive nor this pinned
 certificate proves release-source correspondence, decoder convergence,
 or a general renderer theorem.
 
+<a id="b6"></a>
 ### B6: Check sibling order at the serviced primary commit
 
 TLA tree/l4/flight-wire/TraceRenderService.tla#PrimaryCommit

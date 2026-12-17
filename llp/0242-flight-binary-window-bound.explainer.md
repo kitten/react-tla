@@ -113,6 +113,7 @@ before receipt, after full receipt before EOF, or after EOF. Once the
 root is available the probe demands the Promise result or issues all
 three iterator calls.
 
+<a id="b5"></a>
 ### B5: Check mixed definition and installed iterator routes
 
 TLA tree/l4/flight-wire/TraceMixedWindows.tla#BinaryOwner

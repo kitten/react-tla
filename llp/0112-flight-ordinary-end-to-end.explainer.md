@@ -1566,6 +1566,7 @@ are the B9–B10 source projection checked in the model, not additional
 private probes. The finite replay does not test fairness or enumerate
 partitions at the source level.
 
+<a id="b16"></a>
 ### B16: Match both parent results and both reads of their child
 
 TLA tree/l4/flight-wire/TraceOrdinarySource.tla#OrdinaryService

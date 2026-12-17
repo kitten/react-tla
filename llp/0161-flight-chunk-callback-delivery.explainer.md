@@ -2202,6 +2202,7 @@ Blob, a shared Promise as a whole result, cycles, and hostile or
 malformed rows. The limits of B12 apply with the cases outside
 LLP 0159 B36.
 
+<a id="b30"></a>
 ### B30: Compare Map completion and a two-dependency wake
 
 TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#HolderWake

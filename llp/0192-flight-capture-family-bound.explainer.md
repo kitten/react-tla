@@ -63,6 +63,7 @@ child, a misdirected reuse edge and a write leaking between owners.
 - TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Service checks eventual
   clean EOF and service under the stated fair progress assumption.
 
+<a id="b2"></a>
 ### B2: Follow captures sharing the second Promise across discovery orders
 
 TLA tree/l4/flight-wire/TraceCaptureOverlap.tla#CaptureOwners

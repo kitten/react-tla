@@ -2878,6 +2878,7 @@ delivery per designation, and stable primary DOM in the same run.
 The model assumes weak fairness of the seven relay actions and its two
 attachment actions.
 
+<a id="b30"></a>
 ### B30: Retain cells across early and late repeatable readers
 
 TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#ReaderOwners

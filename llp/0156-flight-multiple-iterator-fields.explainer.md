@@ -6567,6 +6567,7 @@ call is an admitted cut. The `f0`-only capture of LLP 0162 B1 supplies
 zero iterator positions on that cut. A general lift through that
 capture would need additional submission and per-site grant evidence.
 
+<a id="b48"></a>
 ### B48: Settle two independent controllers in opposite orders
 
 TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#ControllerOrder

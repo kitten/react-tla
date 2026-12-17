@@ -75,6 +75,7 @@ before its result arrives. The fixed legal row delivery and demand
 programs preserve ordered observations and identity, including service
 after normal EOF.
 
+<a id="b5"></a>
 ### B5: Follow equal arrays across nested constructor destinations
 
 TLA tree/l4/flight-wire/TraceOutlineOrders.tla#NestedIdentity

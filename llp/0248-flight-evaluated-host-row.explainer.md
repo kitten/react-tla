@@ -215,6 +215,7 @@ with early demand, fallback before release and primary commit before
 EOF, and bytewise late demand with its first mount after EOF.
 Model fairness is conditional on those service premises.
 
+<a id="b9"></a>
 ### B9: Retry two targets twice in exchanged format scopes
 
 TLA tree/l4/flight-wire/TraceHostTargets.tla#TaskFrames

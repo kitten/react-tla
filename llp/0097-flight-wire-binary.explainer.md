@@ -38,6 +38,7 @@ The decoder retains incomplete length-prefixed payloads and publishes the
 whole row once. LF and comma bytes within that payload are not delimiters.
 Copying for fragmentation or alignment does not change the observed window.
 
+<a id="b3"></a>
 ### B3: Measure offsets independently of value identity
 
 TLA tree/l4/flight-wire/TraceMixedWindows.tla#WindowPlacement

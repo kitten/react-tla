@@ -181,6 +181,7 @@ missing-input semantics. Its settle-late-demand injection fires only
 after shared close. Neither predecessor checker covers the drain and
 callback ownership split by itself.
 
+<a id="b6"></a>
 ### B6: Change drain order with an outlined main suffix
 
 TLA tree/l4/flight-wire/TraceSplitSource.tla#DrainOrder

@@ -191,6 +191,7 @@ effect without opening the FIFO or removing any value dependency.
 LLP 0095's abstract value-first witness is therefore not a witness
 for this source family.
 
+<a id="b6"></a>
 ### B6: Deliver a greeting through two public input streams
 
 TLA tree/l4/flight-wire/TraceSplitSource.tla#GreetingRead

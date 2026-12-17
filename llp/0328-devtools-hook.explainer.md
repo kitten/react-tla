@@ -108,6 +108,7 @@ respective IDs, and a matching removal for each root. Flight supplies
 no initial tree. Check interface identity during registration and the
 unsupported flag at its notification.
 
+<a id="b8"></a>
 ### B8: Distinguish the connection disposer from agent shutdown
 
 TLA tree/addons/devtools/TraceBackendSession.tla#Connection
@@ -122,6 +123,7 @@ that receiver and check that the agent clears. A further inspection
 gets no reply there. Reconnect and expect only the surviving root
 (now 7). The first connection stays silent through the last unmount.
 
+<a id="b9"></a>
 ### B9: Inspect and edit across root removal and reconnection
 
 TLA tree/addons/devtools/TraceBackendSession.tla#Inspections
@@ -139,6 +141,7 @@ returns the changed label. This refutes isolation by ID across this
 reconnect. The harness deliberately sends the prior ID. Whether a UI
 would send that command is outside this observation.
 
+<a id="b10"></a>
 ### B10: Separate two profiling intervals
 
 TLA tree/addons/devtools/TraceBackendSession.tla#Recording
@@ -149,6 +152,7 @@ update to the other root in the second interval. Require alternating
 status messages and exactly one commit for the corresponding root in
 each response. Timings and UI presentation remain open.
 
+<a id="b11"></a>
 ### B11: Remount an embedded panel with fresh bridges
 
 TLA tree/addons/devtools/TraceInline.tla#InlineMount
@@ -175,6 +179,7 @@ zero listeners. This is a lifecycle check in JSDOM with inert resize
 and theme observers. It excludes CSS rendering, the default window
 message transport, hook-name parsing and simultaneous panels.
 
+<a id="b12"></a>
 ### B12: Keep tree and profiler identities across facade attachment
 
 TLA tree/addons/devtools/TraceToolDiscovery.tla#Facade
@@ -193,6 +198,7 @@ arguments and the returned renderer ID through injection, commit and
 post-commit. A versionless injection on a new minimal hook records
 the renderer, warns and leaves the internals unavailable.
 
+<a id="b13"></a>
 ### B13: Discover and unregister the local React tool group
 
 TLA tree/addons/devtools/TraceToolDiscovery.tla#Discovery
@@ -213,6 +219,7 @@ leaves discovery silent again. The fixture uses direct event dispatch
 and selected calls. External MCP transport, schema validation and
 the other tool behaviours remain open.
 
+<a id="b14"></a>
 ### B14: Route queued extension messages per tab
 
 TLA tree/addons/devtools/TraceExtensionPorts.tla#TabDelivery
@@ -235,6 +242,7 @@ that sending through the shut down bridge fails. The full extension,
 browser port scheduling, navigation and service-worker restart are
 outside this fixture.
 
+<a id="b15"></a>
 ### B15: Inspect through the Fusebox host adapter
 
 TLA tree/addons/devtools/TraceFusebox.tla#HostTab
@@ -255,6 +263,7 @@ frontend shutdown, no reply to a further inspection on the backend
 wall and no listeners after explicit backend shutdown. The host
 performs both cleanup steps.
 
+<a id="b16"></a>
 ### B16: Inspect before and after the shell toggles the target
 
 TLA tree/addons/devtools/TraceShell.tla#ShellSelection
@@ -276,6 +285,7 @@ backend bridge. The shared connector calls `connect` only. This
 fixture checks a target remount. It leaves page reload, script
 execution, the full test application and browser layout open.
 
+<a id="b17"></a>
 ### B17: Observe the launcher handoff and an outstanding retry after close
 
 TLA tree/addons/devtools/TraceLauncher.tla#Launcher
@@ -307,6 +317,7 @@ This contradicts complete retry cancellation in this history. It
 does not establish what survives Electron process exit. Real time,
 external update checks, desktop UI and connected sockets remain open.
 
+<a id="b18"></a>
 ### B18: Reconnect the standalone socket after an offline root update
 
 TLA tree/addons/devtools/TraceSocket.tla#SocketHistory
@@ -330,6 +341,7 @@ This checks one connection history under controlled scheduling.
 Desktop rendering, time-dependent races, remote hosts, concurrent
 clients and the B17 launcher remain separate.
 
+<a id="b19"></a>
 ### B19: Check every outgoing hook call from a representative of each projected state
 
 TLA tree/addons/devtools/TraceHookSteps.tla#HookInputs

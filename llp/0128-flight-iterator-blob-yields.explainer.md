@@ -239,6 +239,7 @@ complete authored sequence and return. Extra demand and EOF are not
 required for that conclusion. Neither producer order nor even full
 delivery supplies demand or observation.
 
+<a id="b6"></a>
 ### B6: Read a ready successor while a Blob item waits
 
 TLA tree/l4/flight-wire/TraceMixedBlobs.tla#YieldLeaves

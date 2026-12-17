@@ -119,8 +119,9 @@ for the hook and debug labels, plus the individual integration suites.
 The Flight sweep runs each listed trace case in its declared modes,
 including the pin and release action results, plus `binary-current`.
 It leaves historical archives and other Flight cases to their named
-recipes. For a single check, use `pnpm check explain '0328#b18'` to
-locate the socket suite, or `pnpm check explain 'TraceRenderService#StableReads'`
+recipes. Use `pnpm check explain coverage` to browse groups. Look up
+`pnpm check explain G61` or `pnpm check explain react-devtools-core`
+for the backend and socket suites. Use `pnpm check explain 'TraceRenderService#StableReads'`
 and `pnpm flight --describe render-service` for the renderer recipe.
 
 ## Check a local change

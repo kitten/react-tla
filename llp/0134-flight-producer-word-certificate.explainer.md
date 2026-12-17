@@ -333,6 +333,7 @@ Prose-only. B8 rests on three kinds of support.
   conditions of the covered domain. B7 decides them from the input
   and configuration, so they are not assumed here.
 
+<a id="b10"></a>
 ### B10: Replay two producer orders for one shared binary and two symbols
 
 TLA tree/l4/flight-wire/TraceProducerWord.tla#ProducerWord
