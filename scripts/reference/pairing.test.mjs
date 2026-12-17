@@ -325,6 +325,12 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(r001Text).toContain('Q6: UNDOCUMENTED React behaviour.');
   expect(run('R-001')).toMatchObject({ status: 0, stdout: r001Text + '\n', stderr: '' });
 
+  expect(lookup('R-158').join('\n')).toContain('Category  REACT-BUG');
+  const reducer = lookup('R-166').join('\n');
+  expect(reducer).toContain('Anchor  llp/0010-update-queue.explainer.md#r-166');
+  expect(reducer).toContain('Category  INTENDED');
+  expect(reducer).toContain('useReducer');
+
   // Decision ID: Q28 (table row) and Q69 (subheading)
   const q28 = lookup('Q28');
   expect(q28).toBeDefined();

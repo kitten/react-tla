@@ -22,9 +22,9 @@ captures the base state before the first skipped update, retains skipped
 updates with their priority, and retains subsequent applied updates as
 always eligible. The next render starts from that base state and visits
 the retained updates in submission order. An exception is a render whose
-every update is an included identity that does not change the state. At
-the refreshed pin those updates leave the current base queue during that
-render, so discarding the attempt does not restore them. They are
+every update is an included identity that does not change the state. For
+`useState` at the refreshed pin those updates leave the current base
+queue during that render, so discarding the attempt does not restore them. They are
 acknowledged before a later commit. A commit records a render-phase
 adjustment in the request history only when the base queue is empty and
 every earlier request is already acknowledged or included in that commit.
@@ -531,7 +531,8 @@ unpublished value.
 the generated comparison. In 382 word-position runs per release
 configuration, React 19.3.1 publishes one extra trailing copy of the
 final value after keeping a finished identity through interruption.
-The refreshed pin `bd1b10d8245d` retires that identity during render.
+The refreshed pin `bd1b10d8245d` retires that identity during a
+`useState` render. See [R-166](#r-166) for `useReducer`.
 The ruling's allowance enumerates the affected words and positions.
 [R-004 through R-006](0010-update-queue.explainer.md#r-004) record the model
 corrections for silent commits, setter invocation order and eligibility
@@ -757,7 +758,9 @@ corrected match. No exception was added.
 ## R-158
 
 Plan 14c. REACT-BUG in React 19.3.1, corrected on refreshed
-main. A render that applies only identity updates, and changes no state,
+main for the observed `useState` words (see [R-166](#r-166) for
+`useReducer`). A `useState` render that applies only identity updates
+and changes no state
 now removes those updates from the current base queue before the render
 can be discarded. React 19.3.1 keeps the identity. After the interrupted
 render, the same final value is published once more. On the refreshed pin
@@ -778,3 +781,23 @@ queue empty, the screen can still show a render-phase adjustment that
 is absent from the submission history. The history folds to the base,
 and folding those adjustments after the history produces the screen.
 The call bound remains four.
+
+## R-166
+
+INTENDED at the pin, ruled by the driver subject to owner override.
+OBSERVED with one hook on the mutation host, pin `bd1b10d8245d` and
+React 19.3.1, development and production. In the [R-158](#r-158)
+shape, request a sync render that appends `a` if absent, defer an
+identity, yield after rendering and interrupt with a sync append of
+`2`. Starting at `""`, both hooks published `a` then `2a`. On release
+both published `2a` once more. On the pin only `useReducer` did.
+Replacing the identity with remove-last (a no-op on the empty base)
+gave the same frames.
+
+COMMENTED in `Source packages/react-reconciler/src/ReactFiberHooks.js:1578@bd1b10d8245d`.
+A later render may apply the action with a different reducer, so React
+counts it as a change. For these requests the pin counts an equal result
+as a finished no-op only for `useState` (`basicStateReducer`).
+[B2](#b2) and [B4](#b4) need no new exception. `UpdateQueueContract`
+admits equal publications, no contract property failed and the queue
+conformance fixtures drive only `useState`.

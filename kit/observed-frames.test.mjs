@@ -24,6 +24,7 @@ function checkTrace(source, invariant, violated) {
 }
 
 function reduce(value, action) {
+  if (action === 'identity') return value;
   return action === 'pop' ? value.slice(0, -1) : value + action;
 }
 
@@ -74,12 +75,13 @@ function observeQueue(source, hook, steps) {
   const frames = [];
   let send;
   let renders = 0;
-  function Box() {
+  function Box({ adjust }) {
     const [value, dispatch] = useString(react, hook);
     send = dispatch;
     renders++;
-    scheduler.log('render');
-    return react.createElement('box', { value });
+    if (adjust && !value.includes(adjust)) send(adjust);
+    else scheduler.log('render');
+    return react.createElement('box', { value }, react.createElement('tail'));
   }
   const render = props => reconciler.updateContainer(react.createElement(Box, props), root, null, null);
   const read = () => host.container.children[0].props.value;
@@ -148,4 +150,23 @@ test('a deferred append and urgent remove-last need a silent publication to reac
   checkTrace(queueTrace(word, true), 'NeverAccepted', true);
   const tampered = word.with(-1, { kind: 'drained', value: [1] });
   checkTrace(queueTrace(tampered, true), 'NeverAccepted', false);
+});
+
+test.each(['identity', 'pop'])('interrupting a deferred %s after a render adjustment (R-158, R-166)', action => {
+  for (const source of ['release', 'main']) {
+    for (const hook of ['useState', 'useReducer']) {
+      const result = observeQueue(source, hook, ({ sync, transition, render, host, scheduler, send }) => {
+        sync(() => render({ adjust: 'a' }));
+        transition(() => send(action));
+        host.drainMicrotasks();
+        scheduler.unstable_clearLog();
+        scheduler.unstable_flushNumberOfYields(1);
+        expect(scheduler.unstable_clearLog()).toEqual(['render']);
+        sync(() => send('2'));
+      });
+      const duplicate = source === 'release' || hook === 'useReducer';
+      expect(result.frames, source + ' ' + hook).toEqual(duplicate ? ['', 'a', '2a', '2a'] : ['', 'a', '2a']);
+      expect(result.drained).toBe('2a');
+    }
+  }
 });

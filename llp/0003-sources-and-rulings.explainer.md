@@ -376,7 +376,8 @@ headings. Gaps in the numbering are unused in the audited corpus.
 The classifications below follow the ledger and group its informal
 coverage, observation and correspondence dispositions by purpose. Q64
 and Q65 are decision IDs and appear in the review notes below, outside
-the 125 numbered ruling count. R-156 records their refresh evidence.
+the 125 baseline rulings. R-156 records their refresh evidence.
+The current counts also include [R-166](0010-update-queue.explainer.md#r-166).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -431,7 +432,7 @@ coverage is claimed.
 | R-093 | The collection admission audit holds the authored iteration fixed and changes only the two admitted delivery orders. The partition splits or stays shared. R-156 records the refreshed pin replay and the strict report retains two exact FAILs. | The completed Map and Set partition remains observable under Q53. Refreshed-pin evidence is the recorded Plan 14c replay. |
 | R-096 | React 19.3.1 production replay reproduced positions 1 and 4 as null under early demand and shared under late demand. The 243-byte word digest, surviving bytes and FormData order match. R-156 records refreshed-pin corroboration. | A missing completed value exceeds the qualified identity and metadata observations. The exact combined pair remains enrolled. |
 | R-157 | React 19.3.1 replay in both modes replaces only the long lone surrogate in the configured cases. The archived refreshed pin retains U+D800 through the JSON route. | The release changes the actual code unit on round trip. Main already corrects this witness. |
-| R-158 | Each release/host/mode generated row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. The owner signed off the release behavior as a historical bug. |
+| R-158 | Each generated `useState` release/host/mode row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. The owner signed off the release behavior as a historical bug. |
 | Q64 and Q65, confirmed by R-156 | The existing pin-refresh runner in React 19.3.1 production reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in Plan 14c. | These affect serviced outcomes, so the Q63 comparison keeps each difference. The exact decisions and allowances stand. |
 
 The release checks can be rerun with
@@ -460,7 +461,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 6 |
 | UNDOCUMENTED | 5 |
-| INTENDED | 14 |
+| INTENDED | 15 |
 | Q69 checked bound | 41 |
 | MODEL-ERROR | 33 |
 | CONTRACT-VIOLATION | 0 |
@@ -469,7 +470,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 15 |
 | Refresh confirmation | 1 |
-| **Total** | **125** |
+| **Total** | **126** |
 
 ### REACT-BUG
 
@@ -480,7 +481,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-093](0096-flight-wire-collections.explainer.md#r-093) | Bare-result-first Map or Set delivery can split an alias that field-first delivery preserves. | Two exact pinned failures stay enrolled and were rechecked at refresh. |
 | [R-096](0245-flight-native-constructor-row.explainer.md#r-096) | Early demand can leave repeated Blob and FormData destinations null after clean EOF. | Exact combined pinned failure stays enrolled and was rechecked at refresh. |
 | [R-157](0327-flight-lone-surrogate.explainer.md#r-157) | React 19.3.1 replaces a lone surrogate in outlined text with the replacement character. | Fixed on the refreshed main pin. |
-| [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | Fixed on refreshed main. Exact generated release difference stays enrolled. |
+| [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | Corrected for `useState` on refreshed main. See [R-166](0010-update-queue.explainer.md#r-166) for `useReducer`. Exact generated release difference stays enrolled. |
 
 ### UNDOCUMENTED
 
@@ -510,6 +511,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-086](0093-flight-wire.explainer.md#r-086) | Development supplies a diagnostic for an empty Error message. | Q54 records the documented receiver projection. |
 | [R-087](0093-flight-wire.explainer.md#r-087) | Plain records lose enumerable own fields whose value is undefined. | Superseded bug draft. The qualified equivalence preserves array positions. |
 | [R-089](0094-flight-ordered-terminal.explainer.md#r-089) | Byte-stream writes may be split or merged into different reader chunks. | Ordered bytes and the serviced terminal are the observation. |
+| [R-166](0010-update-queue.explainer.md#r-166) | The interrupted `useReducer` words still publish a trailing duplicate on the pin and React 19.3.1. | A later render may use a different reducer. The R-158 correction is specific to `useState`. |
 
 ### Q69 checked bound
 
