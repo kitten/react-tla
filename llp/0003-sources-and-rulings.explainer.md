@@ -421,8 +421,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-233](0409-reconciler-priority.explainer.md#r-233),
 [R-215](0405-request-cache.explainer.md#r-215),
 [R-216](0405-request-cache.explainer.md#r-216),
-[R-217](0405-request-cache.explainer.md#r-217), and
-[R-218](0405-request-cache.explainer.md#r-218).
+[R-217](0405-request-cache.explainer.md#r-217),
+[R-218](0405-request-cache.explainer.md#r-218),
+[R-220](0406-reconciler-entry.explainer.md#r-220),
+[R-221](0406-reconciler-entry.explainer.md#r-221),
+[R-222](0406-reconciler-entry.explainer.md#r-222), and
+[R-223](0406-reconciler-entry.explainer.md#r-223).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -506,17 +510,17 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 7 |
-| UNDOCUMENTED | 11 |
-| INTENDED | 19 |
-| Q69 checked bound | 56 |
+| UNDOCUMENTED | 12 |
+| INTENDED | 20 |
+| Q69 checked bound | 57 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
-| Observation boundary | 3 |
+| Observation boundary | 4 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **160** |
+| **Total** | **164** |
 
 ### REACT-BUG
 
@@ -545,6 +549,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-207](0402-test-selectors.explainer.md#r-207) | Describing an unmatched descendant selector can exhaust the stack. | The named custom host query observes RangeError on both builds. |
 | [R-208](0402-test-selectors.explainer.md#r-208) | Observer updates compare against the setup targets on each development commit. | The production builds skip commit updates in the checked trace. |
 | [R-218](0405-request-cache.explainer.md#r-218) | Flight use on null reaches the client-reference brand check. | Both builds distinguish that TypeError from the unsupported-number diagnostic. |
+| [R-223](0406-reconciler-entry.explainer.md#r-223) | A missing form marker during hydration can produce two recoverable error reports. | Both sources give one development report and two production reports. |
 
 ### INTENDED
 
@@ -569,6 +574,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-210](0403-ledger-aggregation.explainer.md#r-210) | Ledger availability depends on the server entry. | The pin exposes all seven exports and React 19.3.1 omits them in both modes. |
 | [R-214](0404-client-wrappers.explainer.md#r-214) | The prefixed optimistic export warns on every development invocation at the pin. | React 19.3.1 omits the alias and exposes the ordinary hook. |
 | [R-216](0405-request-cache.explainer.md#r-216) | Experimental cache lookups and server transition exports differ by release channel. | Release omits those exports and diagnoses an unsupported refresh seed in development. |
+| [R-222](0406-reconciler-entry.explainer.md#r-222) | Key, error and strict lookup diagnostics depend on mode. | Production omits development advice and environment binding. |
 
 ### Q69 checked bound
 
@@ -629,6 +635,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-209](0403-ledger-aggregation.explainer.md#r-209) | Five ledger types, two tasks, two overlapping captures and both settlement orders. | 264 distinct states and 72 in the alternate. The pin checks 32 traces per mode. |
 | [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
 | [R-215](0405-request-cache.explainer.md#r-215) | Request caches, cancellation, resource factories, refresh and conditional use. | 392 request and 56 client states. Both builds and modes replayed. |
+| [R-220](0406-reconciler-entry.explainer.md#r-220) | Custom factory and container options, portal records, error handlers and instance lookup. | 122 distinct states. Both modes and both builds exercise fifteen traces. |
 | [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. |
 
 ### MODEL-ERROR
@@ -696,6 +703,7 @@ No separately recorded ruling uses this category.
 | [R-091](0093-flight-wire.explainer.md#r-091) | Root fulfillment alone can expose an incomplete reachable graph. | Compare completed drain separately from early observations. |
 | [R-094](0098-flight-wire-constructors.explainer.md#r-094) | A completed comparison keeps all outcomes serviced by the same designated program. | Partial cuts have credit only when they complete that program. |
 | [R-095](0093-flight-wire.explainer.md#r-095) | A fixed renderer program can submit its immutable return list after the root callback. | Requires the named serviced and retained runtime correspondence. |
+| [R-221](0406-reconciler-entry.explainer.md#r-221) | The factory and portal constructors accept an empty host object and a null target respectively. | The check stops before use of these invalid hosts. The no-portals lookup receives a host-supplied parent handle. |
 
 ### Correspondence gap
 

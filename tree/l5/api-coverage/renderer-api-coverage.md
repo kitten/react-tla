@@ -59,37 +59,37 @@ legacy roots and R-139 the remaining renderer correspondence.
 
 | Export | Entries | Checked rules | Scope | Ruling |
 | --- | --- | --- | --- | --- |
-| `CommonJS factory` | Factory | — | A host config is supplied to obtain the method interface. Factory initialization and validation remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `CommonJS factory` | Factory | 0406#b1 | Distinct factory calls, captured host configuration and invalid configuration behavior. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `__esModule` | Factory | — | Module interop marker. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `attemptContinuousHydration` | Interface | 0076#b4 0310#b2 | Selection and continuous mouse replay projections. Direct external calls remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `attemptHydrationAtCurrentPriority` | Interface | 0076#b4 | Selected hydration projection. Current-priority call and scheduling remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `attemptSynchronousHydration` | Interface | 0310#b1 | Selected discrete capture unblock. Other target categories remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `batchedUpdates` | Interface | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `createComponentSelector` | Interface | 0402#b1 | Component selector brand, retained argument and matches by function identity. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
-| `createContainer` | Interface | 0060#b1 0060#b6 0073#b6 | Root publication and DOM mutation are checked. Public construction, options and teardown remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createContainer` | Interface | 0060#b1 0060#b6 0073#b6 0406#b2 | Creation with identifier prefix, strict option, initial client state and callback, followed by teardown. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `createHasPseudoClassSelector` | Interface | 0402#b2 | Nested selector paths, including hidden descendants and reversed paths. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
-| `createHydrationContainer` | Interface | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createPortal` | Interface | 0308#b1 0308#b2 | Portal event routing is checked. Portal construction and container validation remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createHydrationContainer` | Interface | 0076#b1 0076#b2 0080#b3 0310#b1 0406#b3 | Hydration prefix, strict option, form state marker selection and callback order. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
+| `createPortal` | Interface | 0308#b1 0308#b2 0406#b4 | Portal key coercion and retention of children, container and implementation. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `createRoleSelector` | Interface | 0402#b3 | Role selection with visible, hidden and absent matches. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createTestNameSelector` | Interface | 0402#b4 | Test names match across case and reject a partial name. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createTextSelector` | Interface | 0402#b5 | Text selector matches a substring with case preserved. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `default` | Factory | — | CommonJS factory alias. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `defaultOnCaughtError` | Interface | — | Caught-error logging and integrations remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `defaultOnRecoverableError` | Interface | — | Recoverable-error logging and reporting remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `defaultOnUncaughtError` | Interface | — | Uncaught-error reporting and integrations remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `defaultOnCaughtError` | Interface | 0406#b5 | Caught object, component stack, class boundary and server-tagged console path. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
+| `defaultOnRecoverableError` | Interface | 0406#b6 | Recoverable callback and global reporting for matching and missing hydration markers. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
+| `defaultOnUncaughtError` | Interface | 0406#b7 | Global reporting and boundary advice on uncaught render errors. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `deferredUpdates` | Interface | 0013#b3 0409#b1 | Deferred priority and restoration across nested discrete work. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `discreteUpdates` | Interface | 0309#b1 0409#b2 | Discrete arguments, nested default priority and restoration. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `findAllNodes` | Interface | 0402#b6 | Query roots, subtree visibility, order and same-node matches. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `findBoundingRects` | Interface | 0402#b7 | Bounding rectangles for contained, overlapping, touching and separate targets. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
-| `findHostInstance` | Interface | — | Host lookup and unmounted-instance behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `findHostInstanceWithNoPortals` | Interface | — | Host lookup excluding portal descendants remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `findHostInstanceWithWarning` | Interface | — | Host lookup with lifecycle and diagnostic behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `findHostInstance` | Interface | 0406#b8 | First host resolution for local, portal, empty and unmounted classes. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
+| `findHostInstanceWithNoPortals` | Interface | 0406#b9 | Fiber lookup skips a portal before a local host. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
+| `findHostInstanceWithWarning` | Interface | 0406#b10 | Lifecycle lookup and repeated strict diagnostics. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `flushPassiveEffects` | Interface | 0040#b2 0040#b4 0409#b6 | Explicit passive drain after a default layout yield and after a discrete commit. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `flushSyncFromReconciler` | Interface | 0013#b2 0409#b3 | Discrete callback result, exceptional flush and nested layout call. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `flushSyncWork` | Interface | 0013#b2 0409#b4 | Sync flush result inside and outside render, layout, root callbacks and passive effects. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `focusWithin` | Interface | 0402#b8 | Focus attempts across roots and descendants with a hidden subtree. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `getFindAllNodesFailureDescription` | Interface | 0402#b9 | Descriptions of full and partial matches and two diagnostic failures. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
-| `getPublicRootInstance` | Interface | — | Root wrapper to public child instance lookup remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `getPublicRootInstance` | Interface | 0406#b11 | Public root instance selection for direct children and empty roots. | [R-220](../../../llp/0406-reconciler-entry.explainer.md#r-220) |
 | `injectIntoDevTools` | Interface | — | DevTools injection is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `isAlreadyRendering` | Interface | 0409#b5 | Execution context during render, layout, callbacks, passive setup and cleanup. | [R-233](../../../llp/0409-reconciler-priority.explainer.md#r-233) |
 | `observeVisibleRects` | Interface | 0402#b10 | Observer setup, two commits, disconnect and a later update. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |

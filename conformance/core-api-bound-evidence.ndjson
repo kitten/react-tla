@@ -73,3 +73,4 @@
 {"cfg":"tree/l3/reconciler-priority/PriorityEntries.cfg","verdict":"pass","status":0,"generated":36,"distinct":36,"ruling":"R-233"}
 {"cfg":"tree/l0/request-cache/RequestCache.cfg","verdict":"pass","status":0,"generated":392,"distinct":392,"ruling":"R-215"}
 {"cfg":"tree/l0/request-cache/ClientCache.cfg","verdict":"pass","status":0,"generated":56,"distinct":56,"ruling":"R-215"}
+{"cfg":"tree/l3/reconciler-entry/ReconcilerEntry.cfg","verdict":"pass","status":0,"generated":122,"distinct":122,"ruling":"R-220"}

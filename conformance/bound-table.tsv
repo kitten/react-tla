@@ -1639,3 +1639,14 @@ tree/l0/request-cache/ClientCache.tla#Refresh	0405#b4	tree/l0/request-cache/Clie
 tree/l0/request-cache/RequestCache.tla#ServerTransition	0405#b5	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
 tree/l0/request-cache/RequestCache.tla#FlightUse	0405#b6	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
 tree/l0/request-cache/ClientCache.tla#ConditionalUse	0405#b6	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215
+tree/l3/reconciler-entry/ReconcilerEntry.tla#FactoryBinding	0406#b1	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#RootOptions	0406#b2	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#HydrationOptions	0406#b3	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#PortalRecord	0406#b4	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#CaughtLogging	0406#b5	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#RecoverableReport	0406#b6	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#UncaughtReport	0406#b7	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#HostLookup	0406#b8	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#SkipPortals	0406#b9	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#StrictWarning	0406#b10	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
+tree/l3/reconciler-entry/ReconcilerEntry.tla#PublicRoot	0406#b11	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220

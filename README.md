@@ -478,6 +478,7 @@ for the caller assumptions and library examples.
 - [0403 · Ledger aggregation across Flight tasks](llp/0403-ledger-aggregation.explainer.md)
 - [0404 · Context consumers, refs and lazy client wrappers](llp/0404-client-wrappers.explainer.md)
 - [0405 · Request caches, refresh and conditional reads](llp/0405-request-cache.explainer.md)
+- [0406 · Reconciler factory, roots and host lookup](llp/0406-reconciler-entry.explainer.md)
 - [0409 · Reconciler priority scopes and explicit flushes](llp/0409-reconciler-priority.explainer.md)
 
 ## Proof evidence
