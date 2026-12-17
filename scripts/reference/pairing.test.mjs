@@ -134,11 +134,15 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
 
 const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID.';
 
-test('both explain commands suggest exact keys only on stderr', () => {
+test.each([
+  ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
+  ['', 'Unknown proof: '],
+  ['foo\nbar', 'Unknown proof: foo bar'],
+])('both explain commands report the unknown key %j only on stderr', (key, message) => {
   for (const command of ['scripts/check-suite.mjs', 'bin/react-tla.mjs']) {
-    const result = spawnSync(process.execPath, [command, 'explain', 'usereducer'], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [command, 'explain', key], { encoding: 'utf8' });
     expect(result).toMatchObject({
-      status: 1, stdout: '', stderr: `Unknown proof: usereducer\nDid you mean: useReducer?\n${keyKinds}\n`,
+      status: 1, stdout: '', stderr: `${message}\n${keyKinds}\n`,
     });
   }
 });

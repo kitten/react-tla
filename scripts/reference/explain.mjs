@@ -879,6 +879,7 @@ function editDistance(a, b, limit) {
 }
 
 function nearKeys(key, indexes) {
+  if (!key.length) return [];
   const input = key.toLowerCase();
   const limit = input.length < 5 ? 1 : 2;
   const matches = [];
@@ -1098,7 +1099,8 @@ export async function proofLookup(options = {}) {
   const checkProof = checkProofIndex(docs);
   lookup.unknownProof = key => {
     const near = nearKeys(key, [flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
-    const message = [`Unknown proof: ${key}`, ...conformanceHints(key, checkProof)];
+    const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
+    const message = [`Unknown proof: ${displayKey}`, ...conformanceHints(key, checkProof)];
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);
     return [...message, keyKinds].join('\n');
   };
