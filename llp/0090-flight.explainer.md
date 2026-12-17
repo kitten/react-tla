@@ -65,11 +65,10 @@ slice and the remaining general obligation. This overview rule is prose-only.
 ## R-103
 
 Q70 disposition: R-103–R-107 are accepted for
-landing at their recorded scopes and will be revisited in Plans 12
-and 14. This includes the blocked runtime verification for Row 70
-under R-104. R-108–R-110 are accepted as final Q69 bounds.
-[R-153](#r-153) records the Plan 14b disposition and remaining
-correspondence items.
+landing at their recorded scopes. [R-153](#r-153) records their final
+Plan 14b checked-scope disposition and remaining correspondence items;
+under it, R-104 Row 70 earns no positive runtime credit. R-108–R-110
+are accepted as final Q69 bounds.
 
 Plan 9 round 3, Q69. RESERVATION AND LIFECYCLE BOUNDS.
 Credit the exact checks below. The named obstructions leave all
@@ -94,7 +93,7 @@ all four producer rows open.
 | 65 | [LLP 0252](0252-flight-object-stream-ready-model-bound.explainer.md), [LLP 0263](0263-flight-object-stream-development-bound.explainer.md), and [LLP 0291](0291-flight-object-stream-empty-text.explainer.md) cover their recorded nonempty production and B7 profiles and fixed direct empty text profiles. Unpatched timing D was audited in eight captures and 48 replays. Empty text was audited in 96 replays. [LLP 0292](0292-flight-object-stream-empty-uint8.explainer.md) adds the archived C-followed direct view drains and a 221-state conditional model for both placements. | **Direct-view readiness and owned-view header cuts.** The archived waiting head masks the empty view's dispatch boundary. A concrete nonfinal placement and further wake/tail cuts remain unverified. R-101 separately names the missing checked zero-length owned definition cases. |
 | 66 | [LLP 0281](0281-flight-object-error-cuts.explainer.md) checks two consumed offsets in a 35-state serial error model. [LLP 0286](0286-flight-object-local-cancel.explainer.md) checks the separate post-close discard program in 16 states. | **Concrete terminal program pair.** The archived queued-error branch omits the final post-EOF repeat read. Its answer is source-derived. The local cancel archive supplies one command timing, with the other timings abstract. Rejected item models and cancellation while effects remain owed are outside the checked scope. |
 | 69 | [LLP 0257](0257-flight-native-byte-row-bound.explainer.md) covers its four successful authors, 177,159 default and admitted minimum-one BYOB reader schedules and 457 controls, through local close and first demand after EOF. | **Fulfilled-byte offset at E.** R-102 describes the missing concrete comparison under a single default or admitted BYOB program, retaining every result and capability. Local error and interrupted EOF controls do not supply it. Cancel and a pending empty BYOB read at C remain open. |
-| 70 | [LLP 0259](0259-flight-paired-stream-isolation.explainer.md) records two captured words and a historical 105-order abstract default-reader bound under isolation and accepting service. The unintegrated abstract check at `fa03a8e2` has 243,750 states, ten faults and six witnesses. | **Public delivery isolation.** Row 70 earns no positive runtime credit under R-100. An admitted isolation path and a same-program completed trace through both actual default drains are outside the checked evidence. |
+| 70 | [LLP 0259](0259-flight-paired-stream-isolation.explainer.md) records two captured words and a historical 105-order abstract default-reader bound under isolation and accepting service. The unintegrated abstract check at `fa03a8e2` has 243,750 states, ten faults and six witnesses. The landed corpus has no executable Row 70 checker. | **Public delivery isolation.** Row 70 earns no positive runtime credit under R-100. An admitted isolation path and a same-program completed trace through both actual default drains are outside the checked evidence. |
 
 ## R-105
 
@@ -273,7 +272,7 @@ the designated author, delivery path and complete observation.
 
 | Ruling | Revisited evidence | Disposition |
 | --- | --- | --- |
-| R-103 | Reviewed rows 59, 61, 64, 73 and 74 against LLPs 0283, 0282, 0273, 0290 and 0262 and the [deferred-writer profile](0093-flight-wire.explainer.md#deferred-successor-measurements). The existing reservation model begins with a same-array certificate and does not establish the cyclic writer route. The outcome and partial-slot models start at abstract lifecycle inputs. The transport envelope supplies abstract observations independently of the pinned ordinary program. | Retain finite profile credit for conditional reservation, acyclic transfer, slot outcomes and the transport projections. The public-author certificate, cyclic writer route, chunk admission, retained Node prelude and joint mixed-program comparisons are outside the finite credit. |
+| R-103 | Reviewed rows 59, 61, 64, 73 and 74 against LLPs 0283, 0282, 0273, 0290 and 0262 and the [deferred-writer profile](0093-flight-wire.explainer.md#deferred-successor-measurements). The existing reservation model begins with a same-array certificate. The deferred-writer profile does not establish the cyclic writer route. The outcome and partial-slot models start at abstract lifecycle inputs. The transport envelope supplies abstract observations independently of the pinned ordinary program. | Retain finite profile credit for conditional reservation, acyclic transfer, slot outcomes and the transport projections. The public-author certificate, cyclic writer route, chunk admission, retained Node prelude and joint mixed-program comparisons are outside the finite credit. |
 | R-104 | Reviewed rows 65, 66, 69 and 70. The object-stream checks cover fixed empty-text/view, queued error and post-close cancel programs. The native byte schedules cover the designated default and admitted BYOB reads, with narrower terminal evidence. Row 70 has two captured words and a 105-order abstract paired drain with an exclusive-storage premise. | Retain each narrow bound. Direct-view header cuts, full terminal repetitions, fulfilled-byte error offsets and the paired public delivery correspondence remain open. |
 | R-105 | Reviewed rows 67 and 68 plus framing, callback, completion and renderer cells. The positive relay and error runs are separate. A finite FIFO partition or callback model cannot certify the producer that creates the word or the timing of native jobs. The Q64 and Q65 paired React traces retain their differing completed outcomes. | Keep the bounded successful, archived rejecting and separate abstract service profiles. LLP 0250 indexes those fixtures and provides no independent bound. Retain both enrolled failures, and keep final-empty dispatch, wider writer/service correspondence and the original rejecting renderer bridge open. |
 | R-106 | Reviewed rows 52, 54, 55 and 81 against the [four producer dispositions](0098-flight-wire-constructors.explainer.md#q69-dispositions-for-producer-rows-52-54-55-and-81). The checked registered-home runs fix the admitted constructor or owner roles. R-093 and R-096 retain their exact enrolled failures. | Keep the stated finite profiles. Fresh owner registration, unregistered constructor admission, shared slot agreement, authored metadata and joint rejecting publication remain separate obligations. |
@@ -647,7 +646,7 @@ their seven negative controls. LLP reference and pairing checks passed
 across 190 LLPs. Verification was scoped to the pass.
 
 R-103 through R-107 and the five enrolled Flight failures retain their
-scope. Q62 remains unmet and the Row 70 runtime check stays blocked.
+scope. Q62 remains unmet, and Row 70 earns no positive runtime credit under R-100.
 
 The registration inventory found 84 module/property pairs without a
 named mutant. Everystate caught all 84 additions on the intended checks.

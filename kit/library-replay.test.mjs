@@ -148,7 +148,7 @@ function replaySelector(overrides = {}, helper = replayLibraryTrace) {
   });
 }
 
-describe('items 5.1 and 5.2: library replay helper', () => {
+describe('library replay helper', () => {
   test('accepts the live release SelectorStore trace ending in a drained row and records React version and react-tla revision', async () => {
     const { reactVersion, rows } = await captureSelectorStoreRelease();
     expect(reactVersion).toBe(release.react);
