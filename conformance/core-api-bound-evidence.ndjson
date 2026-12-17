@@ -93,3 +93,4 @@
 {"cfg":"tree/l3/browser-host/ReplaySchedule.cfg","verdict":"pass","status":0,"generated":36,"distinct":36,"ruling":"R-258"}
 {"cfg":"tree/l3/browser-host/DOMReplayBridge.alt.cfg","verdict":"pass","status":0,"generated":19,"distinct":18,"ruling":"R-258"}
 {"cfg":"tree/l3/browser-host/DOMReplayBridge.cfg","verdict":"pass","status":0,"generated":36,"distinct":36,"ruling":"R-258"}
+{"cfg":"tree/l4/fabric-compat/FabricCompat.cfg","verdict":"pass","status":0,"generated":12,"distinct":12,"ruling":"R-287"}

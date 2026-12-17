@@ -450,8 +450,10 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-252](0415-fb-client.explainer.md#r-252),
 [R-256](0416-fragment-browser.explainer.md#r-256),
 [R-257](0417-browser-events.explainer.md#r-257),
-[R-258](0417-browser-events.explainer.md#r-258), and
-[R-259](0417-browser-events.explainer.md#r-259).
+[R-258](0417-browser-events.explainer.md#r-258),
+[R-259](0417-browser-events.explainer.md#r-259),
+[R-287](0424-fabric-compat.explainer.md#r-287), and
+[R-288](0424-fabric-compat.explainer.md#r-288).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -539,15 +541,15 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | REACT-BUG | 9 |
 | UNDOCUMENTED | 15 |
 | INTENDED | 26 |
-| Q69 checked bound | 69 |
+| Q69 checked bound | 70 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
-| Observation boundary | 6 |
+| Observation boundary | 7 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **189** |
+| **Total** | **191** |
 
 ### REACT-BUG
 
@@ -687,6 +689,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-256](0416-fragment-browser.explainer.md#r-256) | Fragment ref lifetime, native events, focus, geometry and observation in Chromium. | Six states, four mutants and five samples through full unmount. |
 | [R-257](0417-browser-events.explainer.md#r-257) | Tracked browser edits, drag suppression, composition, sibling crossing and submit. | 16 distinct states and three mutants. |
 | [R-258](0417-browser-events.explainer.md#r-258) | Retained hydration event commitment and replay service through the abstract handoff. | 36 primary and 18 alternate states per model. Five mutants. |
+| [R-287](0424-fabric-compat.explainer.md#r-287) | Fabric public identity over a clone, command dispatch and surface restart. | 12 distinct states, three mutants and four runtime profiles. |
 
 ### MODEL-ERROR
 
@@ -756,6 +759,7 @@ No separately recorded ruling uses this category.
 | [R-221](0406-reconciler-entry.explainer.md#r-221) | The factory and portal constructors accept an empty host object and a null target respectively. | The check stops before use of these invalid hosts. The no-portals lookup receives a host-supplied parent handle. |
 | [R-249](0414-hydration-entry.explainer.md#r-249) | Release omits the Fragment root container accessor. | Both targets exercise common parent, portal and root lookups. |
 | [R-252](0415-fb-client.explainer.md#r-252) | Only classic exposes the host lookup. Both FB entries expose event handles and priority scopes. | The ordinary clients check absence and execute refs, keydown and flush controls. |
+| [R-288](0424-fabric-compat.explainer.md#r-288) | The private renderer runs with the pinned React build and with React 19.3.1. | The JavaScript native interface records command targets and surface effects. |
 
 ### Correspondence gap
 

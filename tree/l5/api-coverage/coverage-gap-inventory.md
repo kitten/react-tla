@@ -102,7 +102,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G70 | tree/l5/api-coverage/react-package-coverage.md, `react-flight-server-fb` row | marked | Meta bundler references and package adapter excluded under Q18/Q73. The common Flight projection remains covered by LLPs 0091–0093. | flight | no | ruled-out | Q18 (llp/0003-sources-and-rulings.explainer.md#q18) keeps bundler integration out of scope. Q73 (llp/0003-sources-and-rulings.explainer.md#q73) keeps that exclusion and puts only the common Flight surface in scope. The row says the shared surface is covered by LLPs 0091–0093. |
 | G71 | tree/l5/api-coverage/react-package-coverage.md, `react-is` row | marked | Core React element brand has LLP 0326 credit. Wrapper classification, category predicates and admissible element-type checks from this package uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
 | G72 | tree/l5/api-coverage/react-package-coverage.md, `react-markup` row | marked | Common Flight and Fizz pieces have LLPs 0077 and 0091–0093. HTML-only restrictions, error forwarding, and Flight-to-markup orchestration uncovered, R-150. | flight | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
-| G73 | tree/l5/api-coverage/react-package-coverage.md, `react-native-renderer` row | marked | Other host-specific behavior is uncovered under R-150. | host | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) withholds credit outside LLPs 0300–0305. Blocked on a new model. Fabric event priorities stay in scope under Q17; this residual is the host behaviour those profiles do not cover. |
+| G73 | tree/l5/api-coverage/react-package-coverage.md, `react-native-renderer` row | marked | Fabric public instance retention, command routing and surface restart. | host | yes | closed | [LLP 0424 B1](../../../llp/0424-fabric-compat.explainer.md#b1) and R-287. B2–B3 and R-288 apply the pinned renderer to both React builds with a recording native interface. |
 | G74 | tree/l5/api-coverage/react-package-coverage.md, `react-native-renderer` row | marked | Paper excluded under Q17. | host | no | ruled-out | Q17 (llp/0003-sources-and-rulings.explainer.md#q17) keeps React Native Paper out of scope. R-150 repeats the exclusion. Do not reopen the question. |
 | G75 | tree/l5/api-coverage/react-package-coverage.md, `react-noop-renderer` row | marked | Mutation and persistence covered by LLP 0071. Server and Flight wrappers map to LLPs 0077 and 0091–0093. Inspection, flush helpers, and adapter-specific behavior uncovered, R-149. | other | yes | still-open | R-149 (llp/0000-boundaries.explainer.md#r-149) records test and inspection helpers as uncovered. Blocked on a new model of the helper behaviour named in the row. |
 | G76 | tree/l5/api-coverage/react-package-coverage.md, `react-reconciler` row | marked | Reconciler constants, current branch, host and text traversal, Fragment ordering and containment. | packaging | yes | closed | [LLP 0414 B4](../../../llp/0414-hydration-entry.explainer.md#b4) and R-248. B5–B7 and R-249 through R-250 cover the lookup controls and unexpected sibling result. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 95
-- still-open: 47
+- closed: 96
+- still-open: 46
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G6, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G71, G72, G73, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151
+G6, G27, G28, G29, G30, G31, G33, G39, G43, G44, G45, G46, G47, G48, G49, G50, G51, G52, G53, G54, G55, G56, G57, G71, G72, G75, G77, G79, G84, G85, G86, G87, G88, G89, G90, G91, G109, G110, G111, G112, G113, G114, G148, G149, G150, G151
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -363,6 +363,10 @@ G69, G153
 Closed by LLP 0417 at the R-257 bound:
 
 G154, G155
+
+Closed by LLP 0424 at the R-287 bound:
+
+G73
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

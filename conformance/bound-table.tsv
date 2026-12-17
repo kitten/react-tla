@@ -1695,3 +1695,6 @@ tree/l3/browser-host/BrowserPlugins.tla#PluginOrder	0417#b1	tree/l3/browser-host
 tree/l3/browser-host/ReplaySchedule.tla#ReplayRefinement	0417#b2	tree/l3/browser-host/ReplaySchedule.alt.cfg, tree/l3/browser-host/ReplaySchedule.cfg	tree/l3/browser-host/ReplaySchedule.alt.cfg, tree/l3/browser-host/ReplaySchedule.cfg		R-258
 tree/l3/browser-host/ReplaySchedule.tla#ServiceOrder	0417#b2	tree/l3/browser-host/ReplaySchedule.alt.cfg, tree/l3/browser-host/ReplaySchedule.cfg	tree/l3/browser-host/ReplaySchedule.alt.cfg, tree/l3/browser-host/ReplaySchedule.cfg		R-258
 tree/l3/browser-host/DOMReplayBridge.tla#RefinesHandoff	0417#b2	tree/l3/browser-host/DOMReplayBridge.alt.cfg, tree/l3/browser-host/DOMReplayBridge.cfg	tree/l3/browser-host/DOMReplayBridge.alt.cfg, tree/l3/browser-host/DOMReplayBridge.cfg		R-258
+tree/l4/fabric-compat/FabricCompat.tla#PublicInstances	0424#b1	tree/l4/fabric-compat/FabricCompat.cfg	tree/l4/fabric-compat/FabricCompat.cfg		R-287
+tree/l4/fabric-compat/FabricCompat.tla#CommandTargets	0424#b2	tree/l4/fabric-compat/FabricCompat.cfg	tree/l4/fabric-compat/FabricCompat.cfg		R-287
+tree/l4/fabric-compat/FabricCompat.tla#SurfaceRestart	0424#b3	tree/l4/fabric-compat/FabricCompat.cfg	tree/l4/fabric-compat/FabricCompat.cfg		R-287
