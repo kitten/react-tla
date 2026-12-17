@@ -208,8 +208,11 @@ build the six pinned Flight tests are skipped. The six release tests
 still run. A present but stale Flight stamp fails the pin checks.
 
 The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
-record the capture hashes and each schedule's serviced results. Reproduce
-the transport entry with
+record the capture hashes, the terminal effect of the delivered bytes
+and each schedule's serviced results. A short program can stop before
+reading the terminal, so its answer can be `none` even when the effect
+is `done`. The pinned production test compares the full transport entry
+with a fresh replay. Reproduce the entry with
 `NODE_ENV=production node --conditions=react-server scripts/flight/residuals/check.mjs transport main`.
 
 Run `pnpm flight transport-envelope -- <new-report-directory>`
