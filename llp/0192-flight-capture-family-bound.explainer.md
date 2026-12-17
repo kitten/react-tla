@@ -13,7 +13,7 @@ remain open under Q67–Q69.
 
 Give Q69 model and pinned-source evidence for a finite slice of the
 multi-capture producer and observed-role row of LLP 0112 B12. This is
-separate from the exact one-capture B15/B16 cases and from B13 pressure.
+separate from the exact one-capture B9 and B10 cases checked in B15 and from B13 pressure.
 
 ## Behaviour
 
@@ -63,7 +63,45 @@ child, a misdirected reuse edge and a write leaking between owners.
 - TLA tree/l4/flight-wire/FlightCaptureFamily.tla#Service checks eventual
   clean EOF and service under the stated fair progress assumption.
 
+### B2: Follow captures sharing the second Promise across discovery orders
+
+TLA tree/l4/flight-wire/TraceCaptureOverlap.tla#CaptureOwners
+TLA tree/l4/flight-wire/TraceCaptureOverlap.tla#RetryOrder
+
+At bd1b10d8245d, assign d1, d2 and d3 to p2, p1 and p2 in that
+capture order, using one bit ledger. The two native Promises return
+`v0` and `v1`. Each independently resolves directly or via a component
+writing the same bit twice. Use these two dense layouts.
+
+- `d1 d2 p1 p2 d3 t1 t2 t3` creates both Promise units under fresh
+  captures. The third capture reuses p2. The two tasks have IDs
+  7 and 4. The totals in capture order have IDs 2, 5 and 8.
+- `p2 t3 d3 d2 d1 p1 t1 t2 t3` discovers p2 directly. Both captures
+  of it use reference edges. The two tasks have IDs 7 and 1.
+  Totals have IDs 8, 5 and 3. The first and last t3 share a handle.
+
+For each layout, writing choice and retry order, run with and without
+800 more p2 slots and with writable high water marks of 65536 and 1.
+Wait for root delivery, then the first result, and for the required
+drain at each of those stages. Observe each unit, its creator, total
+and each retry batch. Compare the full ledger rows, model order,
+handle tokens, write returns and drain counts. The stock pair must
+agree on bytes, physical writes, drains and decoded answers. Require
+each promised value before EOF, each total at close and exactly one
+answer per slot. The totals must equal the p2, p1 and p2 write bits.
+
+Removing padding preserves units, original handle tokens, retry
+owners and totals on these traces. It changes physical writes. In the
+second layout the extra p2 visits also change the root reference list
+from `["7"]` to `["7","1"]`. The reduction applies to the reported
+projection only. Other pressures, counts, orders and general progress
+remain open.
+
 ## Sources
+
+- OBSERVED B2, `Source packages/react-server/src/ReactFlightServer.js:1261@bd1b10d8245d`.
+- OBSERVED B2, `Source packages/react-server/src/ReactFlightServer.js:7967@bd1b10d8245d`.
+- OBSERVED B2, `Source packages/react-client/src/ReactFlightClient.js:4467@bd1b10d8245d`.
 
 LLP 0112 B9–B12 give the pinned staging, task discovery, creator,
 declaration, ledger service and client reduction source correspondence.
@@ -178,6 +216,12 @@ close and B13 backpressure are not certified by this ruling. The B12
 family argument outside the explicit bound stays source-only.
 
 ## Verification and completion
+
+`pnpm flight capture-overlap` checks 64 B2 observations under R-129.
+Eight controls change a creator, split a handle, lose the third
+capture's contribution on both compact and padded roots, change a
+retry owner, duplicate a delta, erase the extra root edge or lose a
+drain. Each fails the named invariant.
 
 This section owns the current `capture-family-source` recipe for the
 ordinary capture family.

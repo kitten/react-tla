@@ -261,6 +261,24 @@
       ]
     },
     {
+      "id": "capture-overlap",
+      "script": "flight/capture/capture-overlap.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check 64 capture histories including changed overlap, discovery, pressure, retries and totals",
+        "negative": "Reject misdirected ownership, split handles, wrong totals, changed retries, duplicate contributions, lost reuse and missing drains"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "capture-pressure",
       "script": "flight/capture/capture-pressure.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",

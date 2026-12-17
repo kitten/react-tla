@@ -253,6 +253,7 @@ limit the fixture space remain visible in the property table.
 | TraceValueArrival | `pnpm flight value-arrival` compares [observable EOF outcomes](0099-flight-wire-value-eof.explainer.md#b4) and [row dependencies](0100-flight-row-completion.explainer.md#b4) on five production captures and two constructed orders. |
 | TraceScalarSource | `pnpm flight scalar-source` checks the [wait and release order](0173-flight-scalar-run-join.explainer.md#b12) for six symbol roots. |
 | TraceOrdinarySource | `pnpm flight ordinary-source` compares [two first visitors](0107-flight-ordinary-certificate.explainer.md#b4) and [eight deliveries](0112-flight-ordinary-end-to-end.explainer.md#b16). |
+| TraceCaptureOverlap | `pnpm flight capture-overlap` checks [64 capture histories](0192-flight-capture-family-bound.explainer.md#b2) against two discovery orders and four contribution patterns. |
 | TraceFlushCut | `pnpm flight flush-source` compares [seven Node flushes](0135-flight-flush-cut.explainer.md#b8) with the queue cut and staging properties. |
 | TraceProducerWord | `pnpm flight flush-source` checks [two orders of the one-byte author](0134-flight-producer-word-certificate.explainer.md#b10) against the producer actions. |
 | TraceActionResult | `pnpm flight action-result` with [the four build and mode selections](0300-flight-action-result.explainer.md#verification-and-completion) supplies the observed lengths, offset sequences, event order and ordered fields. |
