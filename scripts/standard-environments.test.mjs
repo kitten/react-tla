@@ -488,6 +488,21 @@ CHECK_DEADLOCK FALSE
     expect(lookup('Q89')?.join('\n')).toContain('SuspenseContract, SuspenseTransitionsContract and ReconcilerContract');
     expect(lookup('0020#b6')?.join('\n')).toContain('SuspenseEnvironmentCheck.tla#RevealRequiresReadyAndStableIdentity');
     expect(lookup('0044#b7')?.join('\n')).toContain('SuspenseTransitionsEnvironmentCheck.tla#ProtectedTransitionKeepsRevealed');
+    expect(lookup('0044#b7')?.join('\n')).toContain('SuspenseTransitionsEnvironmentCheck.tla#FallbackKeepsPrimaryFields');
     expect(lookup('0060#b12')?.join('\n')).toContain('RootEnvironmentCheck.tla#CoherentAndRetiredNeverReused');
+  });
+
+  it('links the eight urgent-over-preview checks to the environment rule', async () => {
+    const lookup = await proofLookup();
+    const reports = join(root, 'conformance/reports');
+    const ids = new Set();
+    for (const file of readdirSync(reports).filter(name => name.endsWith('.json'))) {
+      const { checks } = JSON.parse(readFileSync(join(reports, file), 'utf8'));
+      for (const { id } of checks) {
+        if (id.startsWith('suspense-transitions/urgent-over-preview/')) ids.add(id);
+      }
+    }
+    expect(ids.size).toBe(8);
+    for (const id of ids) expect(lookup(id)?.slice(2), id).toEqual(lookup('0044#b7'));
   });
 });

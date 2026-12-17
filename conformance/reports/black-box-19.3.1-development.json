@@ -83808,6 +83808,83 @@
       }
     },
     {
+      "id": "suspense-transitions/urgent-over-preview/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "urgent",
+            "value": 0
+          },
+          {
+            "kind": "settle",
+            "value": 0
+          },
+          {
+            "kind": "frame",
+            "view": "content",
+            "identity": 1,
+            "value": 0,
+            "input": 0,
+            "pending": false,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          },
+          {
+            "kind": "transition",
+            "value": 1
+          },
+          {
+            "kind": "frame",
+            "view": "content",
+            "identity": 1,
+            "value": 0,
+            "input": 1,
+            "pending": true,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          },
+          {
+            "kind": "urgent",
+            "value": 3
+          },
+          {
+            "kind": "frame",
+            "view": "fallback",
+            "identity": 1,
+            "value": 0,
+            "input": 1,
+            "pending": true,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          },
+          {
+            "kind": "settle",
+            "value": 3
+          },
+          {
+            "kind": "frame",
+            "view": "content",
+            "identity": 1,
+            "value": 3,
+            "input": 3,
+            "pending": false,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          }
+        ]
+      }
+    },
+    {
       "id": "lanes-scheduler-work-loop/young-transition/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -225603,6 +225680,83 @@
               "optimistic": 10,
               "actionPending": false
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "suspense-transitions/urgent-over-preview/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "steps": [
+          {
+            "kind": "urgent",
+            "value": 0
+          },
+          {
+            "kind": "settle",
+            "value": 0
+          },
+          {
+            "kind": "frame",
+            "view": "content",
+            "identity": 1,
+            "value": 0,
+            "input": 0,
+            "pending": false,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          },
+          {
+            "kind": "transition",
+            "value": 1
+          },
+          {
+            "kind": "frame",
+            "view": "content",
+            "identity": 1,
+            "value": 0,
+            "input": 1,
+            "pending": true,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          },
+          {
+            "kind": "urgent",
+            "value": 3
+          },
+          {
+            "kind": "frame",
+            "view": "fallback",
+            "identity": 1,
+            "value": 0,
+            "input": 1,
+            "pending": true,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
+          },
+          {
+            "kind": "settle",
+            "value": 3
+          },
+          {
+            "kind": "frame",
+            "view": "content",
+            "identity": 1,
+            "value": 3,
+            "input": 3,
+            "pending": false,
+            "base": 10,
+            "optimistic": 10,
+            "actionPending": false
           }
         ]
       }
