@@ -26,7 +26,7 @@ Render ==
      /\ fresh' = <<TRUE, TRUE, dev>>
      /\ cell' = <<current # 0, IF current = 0 THEN n ELSE current>>
      /\ forward' = <<TRUE, FALSE, attached>>
-     /\ owner' = IF dev THEN "owner" ELSE "absent"
+     /\ owner' = IF dev THEN <<"child", "WrapOwner">> ELSE "absent"
      /\ alias' = <<prefixed, IF prefixed /\ dev THEN 1 ELSE 0, n>>
      /\ attached' = TRUE /\ current' = n + 10 /\ dep' = nextDep
      /\ events' = setup \o << <<"layout", nextDep, attached'>> >>
@@ -61,7 +61,7 @@ InsertionOrder ==
 \* @ref LLP 0404#b5
 OwnerCapture ==
   /\ outside = (IF dev THEN "null" ELSE "absent")
-  /\ (Mounted => owner = (IF dev THEN "owner" ELSE "absent"))
+  /\ (Mounted => owner = (IF dev THEN <<"child", "WrapOwner">> ELSE "absent"))
 \* @ref LLP 0404#b6
 AliasWarning ==
   Mounted => alias = (IF source = "release" THEN <<FALSE,0,phase>>

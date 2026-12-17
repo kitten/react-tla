@@ -40,7 +40,8 @@ function client() {
       fresh: [created !== previousCreated, created.current === null, Object.isSealed(created)],
       cell: [cell === previous, cell.current],
       forward: [forwarded === ref, Object.hasOwn(props, 'ref'), ref.current !== null],
-      owner: stack === undefined ? 'absent' : stack?.includes('WrapOwner') ? 'owner' : 'unknown',
+      owner: stack === undefined ? 'absent' : stack?.trim().split('\n').slice(0, 2)
+        .map(frame => /^\s*at (\S+) /.exec(frame)?.[1] ?? 'unknown') ?? [],
       alias: [typeof alias === 'function', warnings.length - before, optimistic],
       hook,
     };
@@ -137,6 +138,12 @@ const missedCleanup = structuredClone(renders);
 missedCleanup[3].state.events.shift();
 const repeatedLoad = structuredClone(loads[1]);
 repeatedLoad[4].state.calls++;
-checkObservations('l0/client-wrappers/ClientWrappers', [renders], {rejects: [missedCleanup]});
+const rejects = [missedCleanup];
+if (mode === 'development') {
+  const ancestorOnly = structuredClone(renders);
+  ancestorOnly[1].state.owner.shift();
+  rejects.push(ancestorOnly);
+}
+checkObservations('l0/client-wrappers/ClientWrappers', [renders], {rejects});
 checkObservations('l0/client-wrappers/LazyLoader', loads, {rejects: [repeatedLoad]});
 console.log(JSON.stringify({renders, loads}));

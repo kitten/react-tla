@@ -63,9 +63,10 @@ TLA tree/l0/client-wrappers/ClientWrappers.tla#InsertionOrder
 ### B5: Capture the owner during a forwarded render
 
 Outside render the development export returns null. During the forwarded
-render the stack contains the component that creates the element inside
-the Consumer callback. Production omits the export. The stack comparison
-checks the owner name, independent of source paths and line numbers.
+render the first frame names the Consumer callback `child` that creates
+the forwarded element. The next frame names `WrapOwner`, which created
+the Consumer. The check ignores paths and line numbers. Production
+omits the export.
 
 TLA tree/l0/client-wrappers/ClientWrappers.tla#OwnerCapture
 
@@ -123,7 +124,8 @@ R-213 gives the finite profiles. R-214 distinguishes the release surface.
 
 Run `pnpm check --only ClientWrappers --only LazyLoader` and
 `pnpm exec vitest run tree/l0/client-wrappers`. The trace controls drop
-an insertion cleanup and change the last rejected load count to two.
+an insertion cleanup, remove the immediate development frame while
+keeping its ancestor and change the last rejected load count to two.
 
 ## R-213
 
