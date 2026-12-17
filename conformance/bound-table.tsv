@@ -14,6 +14,8 @@ tree/addons/devtools/TraceBackendSession.tla#Recording	0328#b10	tree/addons/devt
 tree/addons/devtools/TraceExtensionPorts.tla#TabDelivery	0328#b14	tree/addons/devtools/TraceExtensionPorts.trace.cfg	tree/addons/devtools/TraceExtensionPorts.trace.cfg		R-129
 tree/addons/devtools/TraceFusebox.tla#HostTab	0328#b15	tree/addons/devtools/TraceFusebox.trace.cfg	tree/addons/devtools/TraceFusebox.trace.cfg		R-129
 tree/addons/devtools/TraceFusebox.tla#HostCleanup	0328#b15	tree/addons/devtools/TraceFusebox.trace.cfg	tree/addons/devtools/TraceFusebox.trace.cfg		R-129
+tree/addons/devtools/TraceHookSteps.tla#HookInputs	0328#b19	tree/addons/devtools/TraceHookSteps.trace.cfg	tree/addons/devtools/TraceHookSteps.trace.cfg		R-129
+tree/addons/devtools/TraceHookSteps.tla#HookStep	0328#b19	tree/addons/devtools/TraceHookSteps.trace.cfg	tree/addons/devtools/TraceHookSteps.trace.cfg		R-129
 tree/addons/devtools/TraceInline.tla#InlineMount	0328#b11	tree/addons/devtools/TraceInline.trace.cfg	tree/addons/devtools/TraceInline.trace.cfg		R-129
 tree/addons/devtools/TraceInline.tla#InlineDisposal	0328#b11	tree/addons/devtools/TraceInline.trace.cfg	tree/addons/devtools/TraceInline.trace.cfg		R-129
 tree/addons/devtools/TraceLauncher.tla#Launcher	0328#b17	tree/addons/devtools/TraceLauncher.trace.cfg	tree/addons/devtools/TraceLauncher.trace.cfg		R-129

@@ -330,6 +330,43 @@ This checks one connection history under controlled scheduling.
 Desktop rendering, time-dependent races, remote hosts, concurrent
 clients and the B17 launcher remain separate.
 
+### B19: Check every outgoing hook call from a representative of each projected state
+
+TLA tree/addons/devtools/TraceHookSteps.tla#HookInputs
+TLA tree/addons/devtools/TraceHookSteps.tla#HookStep
+
+With two renderer IDs and two root tokens, start from an empty
+installation. Use the pinned hook with a recording attachment or
+an unsupported result as in B1. In breadth-first order, keep the
+first input word for each observed count, attached set, unsupported
+flag and pair of root membership sets. Rebuild the hook from that
+word for each possible call. The longest retained word has six calls.
+The renderer attachment decision is fixed at injection. Only commit
+changes a root's mounted flag. Post and unmount tokens are passed
+directly. These are synthetic hook inputs. They include calls a
+reconciler might never generate.
+
+The first installation has one empty projection. One renderer
+gives two attachment choices times four subsets of roots. Two
+renderers give four choices times sixteen pairs of subsets. Require
+the 73 distinct projections and all 1,106 outgoing calls. For each
+projection check the input set and cardinality against
+`DevToolsHook!Inputs`. Check observed target and in-handler dispatch
+including the membership visible to the receiver against `Apply`
+and `Forward`. Compare sets without iteration order. Budget is
+unused by these three operators. B19 does not use the budgeted Next
+relation to prune the input words.
+
+For each of these transitions append every legal second call.
+Compare the reached state and second dispatch with the result of
+that call from the retained representative of the intermediate
+state. These 17,300 two-call continuations per build test whether
+this change of prior history matters. Equal projections alone do
+not establish that every longer history is interchangeable. B19
+excludes renderer internals, priorities, real backend responses,
+settings, exceptions, reentry and external mutation of hook state.
+Package-specific histories in B7–B18 keep their own limits.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -412,6 +449,11 @@ clients and the B17 launcher remain separate.
 - OBSERVED B18, `Source packages/react-devtools-core/src/standalone.js:295@bd1b10d8245d`.
 - OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:88@bd1b10d8245d`.
 - OBSERVED B18, `Source packages/react-devtools-core/src/backend.js:282@bd1b10d8245d`.
+
+- OBSERVED B19, `Source packages/react-devtools-shared/src/hook.js:210@bd1b10d8245d`.
+- OBSERVED B19, `Source packages/react-devtools-shared/src/hook.js:285@bd1b10d8245d`.
+- OBSERVED B19, `Source packages/react-devtools-shared/src/hook.js:292@bd1b10d8245d`.
+- OBSERVED B19, `Source packages/react-devtools-shared/src/hook.js:315@bd1b10d8245d`.
 
 ## Invariants
 
@@ -576,6 +618,14 @@ Run `pnpm check devtools-socket` after the React and DevTools builds.
 B18 checks two sessions under R-129. Seven controls lose or replay
 an initial batch, double a retry, keep the agent, reuse a stale
 label, deliver to a retired wall or lose the final operation.
+
+Run `pnpm check devtools-steps` with the pinned source installed.
+In development and production separately, B19 checks 73 states,
+1,106 transitions and 17,300 continuations. Seven controls drop or
+duplicate an input, change an attachment, lose a membership update,
+hide a member during dispatch, lose an attached unmount or forward
+an unsupported one. Each violates `HookInputs` or `HookStep`. This
+is a finite R-129 comparison.
 
 ## Open proof obligations
 

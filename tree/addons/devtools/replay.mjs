@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { runInNewContext } from 'node:vm';
+import { loadHook } from './load-hook.mjs';
 import { loadReact } from '../../../harness/adapter/load-react.mjs';
 import { makeHost } from '../../../harness/adapter/host.mjs';
 
@@ -12,20 +9,6 @@ const hostMode = process.argv[3];
 assert.ok(['development', 'production'].includes(mode));
 assert.ok(['mutation', 'persistence'].includes(hostMode));
 process.env.NODE_ENV = mode;
-
-const checkout = new URL('../../../.react/source/', import.meta.url);
-const requireReact = createRequire(new URL('package.json', checkout));
-const { transformFromAstSync } = requireReact('@babel/core');
-const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const source = execFileSync('git', ['show', `${pin}:packages/react-devtools-shared/src/hook.js`],
-  { cwd: checkout, encoding: 'utf8' });
-const { parse } = requireReact('hermes-parser');
-const ast = parse(source, { babel: true });
-const { code } = transformFromAstSync(ast, source, {
-  babelrc: false,
-  configFile: false,
-  plugins: [requireReact('@babel/plugin-transform-flow-strip-types'), requireReact('@babel/plugin-transform-modules-commonjs')],
-});
 
 const rows = [];
 const ids = new Map();
@@ -70,22 +53,7 @@ function attach(_hook, id, renderer) {
   };
 }
 
-const exports = {};
-runInNewContext(code, {
-  __DEV__: mode === 'development',
-  exports,
-  console,
-  require(name) {
-    if (name === './attachRenderer') return attach;
-    // Formatting imports are present but settings are pending in this profile.
-    if (name === 'react-devtools-shared/src/constants') return {};
-    if (name.startsWith('react-devtools-shared/src/backend/utils/format')) {
-      return () => assert.fail('console formatting is outside this replay');
-    }
-    throw new Error(`Unexpected hook import: ${name}`);
-  },
-});
-const { installHook } = exports;
+const installHook = loadHook(mode, attach);
 const globalKey = '__REACT_DEVTOOLS_GLOBAL_HOOK__';
 const pendingSettings = new Promise(() => {});
 const occupied = { [globalKey]: {} };
