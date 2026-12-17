@@ -85,9 +85,8 @@ SubmitDeferred ==
 
 PublishStep ==
   /\\ Len(requests) > 0
-  /\\ \\E included \\in ((SUBSET Env!Classes) \\ {{}}) :
-       /\\ Env!Publish(included, nextId, <<>>)
-       /\\ firstPublished' = IF firstPublished = 0 /\\ Len(value') > 0 THEN value'[1] ELSE firstPublished
+  /\\ Env!PublishAny(nextId, <<>>)
+  /\\ firstPublished' = IF firstPublished = 0 /\\ Len(value') > 0 THEN value'[1] ELSE firstPublished
   /\\ UNCHANGED nextId
 
 DrainStep ==
@@ -194,8 +193,8 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
 
       const verdict = consumerVerdict({
         modelFiles: [checkTla],
-        // The check only submits appends, with no render adjustments or identity actions.
-        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
+        // Append-only. PublishStep enumerates the non-empty subsets to track Sync overtakes.
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenClassSets'],
         pristine,
         properties: ['UrgentSharesSync', 'QuiescentMatchesSubmissionOrder'],
         faults: {
@@ -268,8 +267,8 @@ describe('UpdateQueueEnvironment and UpdateQueueApplyIndependence', () => {
 
       const verdict = consumerVerdict({
         modelFiles: [checkTla],
-        // The check only submits appends, with no render adjustments or identity actions.
-        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
+        // Append-only. PublishStep enumerates the non-empty subsets to track Sync overtakes.
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenClassSets'],
         pristine,
         properties: ['QuiescentMatchesSubmissionOrder'],
         faults: { QuiescentMatchesSubmissionOrder: faultOrder },

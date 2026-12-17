@@ -1,3 +1,7 @@
+/**
+ * @param {import('./public-contracts.d.ts').AuditPublicBoundaryOptions['declaredPremises']} declaredPremises
+ * @returns {Set<string>} Required premise IDs and caller-defined premises.
+ */
 export function normalizeDeclaredPremises(declaredPremises) {
   if (declaredPremises === undefined) return new Set();
   if (Array.isArray(declaredPremises) || declaredPremises instanceof Set) {

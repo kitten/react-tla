@@ -405,7 +405,9 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     // UpdateQueueEnvironmentCheck omits both in consumer-local code even though UpdateQueueEnvironment.tla calls them internally.
     const envAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueEnvironmentCheck.tla')]);
     expect(envAudit.assumptions).toEqual(['UpdateQueueContract']);
-    expect(envAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(envAudit.requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenClassSets',
+    ]);
     expect(envAudit.requiredPremises[0]).toMatchObject({
       id: 'noRenderAdjustments',
       operator: 'Calculate',
@@ -416,7 +418,9 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
 
     // UpdateQueueClassSelectionCheck also omits both in consumer-local code.
     const selAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueClassSelectionCheck.tla')]);
-    expect(selAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(selAudit.requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenReservation',
+    ]);
     expect(selAudit.requiredPremises[0].contracts).toEqual(['UpdateQueueClassSelection']);
 
     // Commented calls and unprefixed local operators must not clear the obligations.
@@ -612,8 +616,10 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
         declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
       }).requiredPremises.map(p => p.id);
     };
-    expect(check('Other!Publish(Other!Classes, 3, <<>>)')).toEqual(['drainedProjectionOnly']);
-    expect(check('Env!Publish(Env!Classes, 3, <<>>)')).toEqual([]);
+    expect(check('Other!Publish(Other!Classes, 3, <<>>)')).toEqual(['drainedProjectionOnly', 'callerChosenClassSets']);
+    expect(check('Env!Publish(Env!Classes, 3, <<>>)')).toEqual(['callerChosenClassSets']);
+    expect(check('Env!PublishAny(3, <<>>)')).toEqual([]);
+    expect(check('Other!PublishAny(3, <<>>)')).toEqual(['drainedProjectionOnly']);
 
     // The name scan cannot distinguish an alias reused in an importer.
     writeFileSync(join(dir, 'Base.tla'), [
@@ -625,8 +631,36 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       'Step == Env!Publish(Env!Classes, 3, <<>>)', '====',
     ].join('\n'));
     expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toEqual([
-      'noRenderAdjustments', 'noFinishedIdentityNoops',
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenClassSets',
     ]);
+  });
+
+  test.each([
+    ['UpdateQueueEnvironment', 'Publish', 'callerChosenClassSets', '0010#b7'],
+    ['UpdateQueueClassSelection', 'Reserve', 'callerChosenReservation', '0010#b9'],
+  ])('scans exact %s operator names for each alias', (target, operator, id, ref) => {
+    const dir = makeTempDir('rtla-audit-choice-');
+    const check = body => {
+      writeFileSync(join(dir, 'Base.tla'), [
+        '---- MODULE Base ----', `Env == INSTANCE ${target}`, `Other == INSTANCE ${target}`, '====',
+      ].join('\n'));
+      writeFileSync(join(dir, 'App.tla'), [
+        '---- MODULE App ----', 'EXTENDS Base', body, '====',
+      ].join('\n'));
+      return auditPublicBoundary(dir, {
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
+      }).requiredPremises;
+    };
+    const direct = `Step == Env ! ${operator}`;
+    const any = `Env ! ${operator}Any`;
+    expect(check(`Step == ${any}`)).toEqual([]);
+    expect(check(`Step == ${any}'`)).toEqual([]);
+    expect(check(`${direct}\nAll == ${any}`)).toEqual([]);
+    for (const decoy of [`"${any}"`, `(* ${any} *) TRUE`, `${any}'`, `Other!${operator}Any`]) {
+      expect(check(`${direct}\nOtherStep == ${decoy}`)).toEqual([expect.objectContaining({
+        id, operator: operator + 'Any', modules: ['Base'], contracts: [target], rule: 'LLP 0002 Rule 3', ref,
+      })]);
+    }
   });
 
   test('auditPublicBoundary emits multiContractComposition notice when composing more than one public contract', () => {

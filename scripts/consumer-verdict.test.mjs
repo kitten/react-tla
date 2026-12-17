@@ -557,7 +557,7 @@ describe('consumerVerdict', () => {
         reasons: [expect.stringContaining('noRenderAdjustments'), expect.stringContaining('noFinishedIdentityNoops')],
       });
       expect(grade([
-        drain, 'Show == Env ! Publish({}, 3, <<>>)', 'Adjust == Env ! Calculate(<<>>)',
+        drain, 'Show == Env ! PublishAny(3, <<>>)', 'Adjust == Env ! Calculate(<<>>)',
         'Finish == Env ! AcknowledgeNoops({})',
       ].join('\n'), []).pass).toBe(true);
     });
@@ -627,11 +627,76 @@ NeverDrained == value # <<1, 2>>
         claim: { premises: [...declaredPremises].sort(), projection: 'drained' },
       });
 
-      const allChoices = source.replace('Env!Drain(3, <<>>)',
-        String.raw`\E included \in ((SUBSET Env!Classes) \ {{}}) : Env!Publish(included, 3, <<>>)`);
-      const overtaking = run('all', allChoices);
+      const overtaking = run('all', source.replace('Env!Drain(3, <<>>)', 'Env!PublishAny(3, <<>>)'));
       expect(overtaking.status, overtaking.output).toBe(12);
       expect(overtaking.output).toContain('Invariant Prefix is violated');
+    });
+  });
+
+  test.each([
+    ['UpdateQueueEnvironment', 'callerChosenClassSets',
+      'Env!Publish(Env!Classes, 3, <<>>)', 'Env!PublishAny(3, <<>>)'],
+    ['UpdateQueueClassSelection', 'callerChosenReservation',
+      'Env!Reserve(IF 1 \\in acknowledged THEN {"second"} ELSE {"first"}, {})', 'Env!ReserveAny'],
+  ])('%s exposes a non-prefix frame hidden by %s', (target, id, fixed, any) => {
+    withScratch('queue-choices-', dir => {
+      const selection = target === 'UpdateQueueClassSelection';
+      const model = choice => String.raw`---- MODULE AppendQueue ----
+EXTENDS Naturals, Sequences, FiniteSets
+VARIABLES requests, acknowledged, value, calculations${selection ? ', reserved' : ''}
+Reduce(items, call) == Append(items, call.id)
+Env == INSTANCE ${target} WITH
+  InitialValue <- <<>>, Apply <- Reduce, DeferredClasses <- {"first", "second"}
+Next ==
+  \/ /\ Len(requests) = 0
+     /\ Env!SubmitDeferred([id |-> 1], "first")
+  \/ /\ Len(requests) = 1
+     /\ Env!SubmitDeferred([id |-> 2], "second")
+  \/ Env!Calculate(<<>>)
+  \/ Env!AcknowledgeNoops({})
+  \/ ${choice}
+${selection ? '  \\/ Env!Publish(3, <<>>)' : ''}
+Spec == Env!Behavior(Next)
+Prefix == value = [i \in DOMAIN value |-> i]
+SubmittedOnly == \A i \in DOMAIN value : value[i] \in DOMAIN requests
+NeverDrained == value # <<1, 2>>
+====
+`;
+      const config = property => 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT ' + property + '\n';
+      function run(sub, source, property) {
+        const home = join(dir, sub);
+        const file = stageProfile(home, 'AppendQueue', source, config(property));
+        return checkModule(file, join(home, 'AppendQueue.cfg'), home, 1,
+          [join(repoRoot, 'public/contracts'), join(repoRoot, 'public/environments')]);
+      }
+      function claim(label, choice, property) {
+        const source = model(choice);
+        return {
+          pristine: run(label, source, property),
+          pristineConfig: config(property),
+          properties: [property],
+          faults: { [property]: run(label + '-fault', source.replace('Append(items, call.id)', 'Append(items, 0)'), property) },
+          witnesses: [run(label + '-witness', source, 'NeverDrained')],
+          modelFiles: [join(dir, label, 'AppendQueue.tla')],
+          projection: 'every frame',
+        };
+      }
+
+      const restricted = claim('fixed', fixed, 'Prefix');
+      expect(restricted.pristine.status, restricted.pristine.output).toBe(0);
+      expect(consumerVerdict(restricted)).toMatchObject({
+        pass: false, reasons: [expect.stringContaining(id)],
+      });
+      expect(consumerVerdict({ ...restricted, declaredPremises: { [id]: fixed } })).toMatchObject({
+        pass: true, claim: { premises: [id] },
+      });
+
+      const overtaking = run('overtaking', model(any), 'Prefix');
+      expect(overtaking.status, overtaking.output).toBe(12);
+      expect(overtaking.output).toContain('Invariant Prefix is violated');
+      expect(consumerVerdict(claim('all', any, 'SubmittedOnly'))).toMatchObject({
+        pass: true, claim: { premises: [] },
+      });
     });
   });
 

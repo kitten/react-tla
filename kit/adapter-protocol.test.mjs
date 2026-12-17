@@ -311,6 +311,10 @@ describe('Q84 react-tla CLI binary', () => {
     const list = spawnSync(binPath, ['check', '--list'], { encoding: 'utf8' });
     expect(list.status, list.stderr).toBe(0);
     expect(list.stdout).toContain('UpdateQueueClassSelectionCheck');
+    for (const name of ['UpdateQueuePublishAnyCheck', 'UpdateQueueReserveAnyCheck']) {
+      expect(list.stdout).toContain(name + '.cfg');
+      expect(list.stdout).toContain(name + '.alt.cfg');
+    }
 
     const bad = spawnSync(binPath, ['bogus'], { encoding: 'utf8' });
     expect(bad.status).toBe(1);
