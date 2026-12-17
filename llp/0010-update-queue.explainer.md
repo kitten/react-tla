@@ -286,6 +286,15 @@ over-approximates React (Q76). For example, it admits a deferred-only
 publication ahead of pending Sync work even when lane order would
 select Sync first.
 
+For each `UpdateQueueEnvironment` alias, the boundary audit requires
+`callerChosenClassSets` when it finds `Publish` without `PublishAny`
+([Q102](0003-sources-and-rulings.explainer.md#q102)). The claim then covers
+only the publication class sets the caller offers. Publishing all classes
+together can make every frame look like a prefix of the submissions even
+though publishing the second request's class alone breaks that property.
+`Drain` without either operator requires `drainedProjectionOnly` and the
+drained projection.
+
 `UpdateQueueEnvironmentCheck.tla` checks that urgent requests share
 `Sync`, deferred requests stay within `DeferredClasses`, and quiescent
 values fold every request in submission order. Checked profiles:
@@ -366,6 +375,13 @@ unchanged):
 `entangled` that `Reserve` admits. With no active reservation,
 `AdmissibleSelection` picks Sync when pending, otherwise one pending
 deferred class with any additional classes allowed by P1 and P2.
+
+For each `UpdateQueueClassSelection` alias, the boundary audit requires
+`callerChosenReservation` when it finds `Reserve` without `ReserveAny`
+([Q102](0003-sources-and-rulings.explainer.md#q102)). The claim then covers
+only the caller's root and entanglement choices. For two pending requests
+in different deferred classes, reserving in submission order hides the
+frame that publishes the second request alone.
 
 `LaneSelection.tla` and `ConcurrentUpdates.tla` disagree on entanglement:
 `LaneSelection!Select` admits any `entangled \subseteq Deferred` even when

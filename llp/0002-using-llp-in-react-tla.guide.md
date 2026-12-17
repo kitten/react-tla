@@ -1474,19 +1474,30 @@ contracts so finite checks do not produce false or overstated proofs:
    [R-008](0010-update-queue.explainer.md#r-008).
    Set `projection` to `'every frame'` or `'drained'` per
    [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim).
-   Omitting it gives `claim.projection` of `not stated`. In
-   `UpdateQueueEnvironment`, `Drain` publishes all classes. For an alias
-   `Env`, the audit looks for names in the declaring module and its direct
-   and indirect local importers. It scans from the module header to `====`,
-   skips comments and strings, and allows whitespace around `!`.
-   `Env!Drain` without `Env!Publish` requires `drainedProjectionOnly` and
-   `projection: 'drained'`. Such a claim says nothing about intermediate frames.
-   An `Env!Publish` reference in that scope clears this requirement, even if
-   an importer reuses `Env` for another instance. A prime directly after the
-   name makes `Env!Publish'` a different reference for this audit.
-   The scan misses a fixed class
-   set passed to `Publish`, a fixed `Reserve` choice in `UpdateQueueClassSelection`, and a
-   consumer of `UpdateQueueContract` that never publishes.
+   Omitting it gives `claim.projection` of `not stated`.
+
+   In `UpdateQueueEnvironment`, use `Env!PublishAny(boundary, adjustments)`
+   to offer every non-empty class set. This over-approximates React's
+   lane order ([LLP 0010 B7](0010-update-queue.explainer.md#b7)).
+   `Env!Publish` without `Env!PublishAny` requires `callerChosenClassSets`.
+   The claim covers only the publication choices you model.
+   `Env!Drain` publishes all classes. Without either publication operator,
+   it requires `drainedProjectionOnly` and `projection: 'drained'`. Such a
+   claim says nothing about intermediate frames.
+
+   In `UpdateQueueClassSelection`, use `Env!ReserveAny` to offer every
+   admissible root and entanglement choice before `Env!Publish`
+   ([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
+   `Env!Reserve` without `Env!ReserveAny` requires `callerChosenReservation`.
+   The claim covers only the reservations you model.
+
+   The audit scans exact names for each alias in the declaring module
+   and its direct and indirect local importers. It scans from the module
+   header to `====`, skips comments and strings, and allows whitespace
+   around `!`. A prime directly after the name makes `Env!Publish'` a
+   different reference. An importer that reuses the alias can satisfy the
+   scan. Check reachability and guards yourself. Even an unused reference
+   counts, and a hand-written enumeration needs the premise.
 4. **Use the contract as the library's environment, not as a promise of React's schedule.**
    Direction of use: the React contract is the environment of your library model.
    A contract relation states what React *can* do, not what React *will* do. Your
@@ -1508,7 +1519,9 @@ contracts so finite checks do not produce false or overstated proofs:
    `consumerVerdict`. It runs [`auditPublicBoundary`](../public/public-contracts.mjs)
    and fails for every remaining `requiredPremises` entry. Supply
    `declaredPremises` as an array or Set of IDs, or a plain object mapping IDs to
-   `true` or non-empty justifications. Review the justifications yourself.
+   `true` or non-empty justifications. For `callerChosenClassSets` or
+   `callerChosenReservation`, describe the choices included in the claim
+   under Rule 3. Review the justifications yourself.
    `claim.premises` lists declared IDs and `claim.notices` includes any
    cross-contract composition notice. Omitting `modelFiles` fails unless you
    set `skipBoundaryAudit: true`. Use that option only without model files
@@ -1598,7 +1611,7 @@ Verdict: checked at bounds
     Replay update-queue traces through `UpdateQueueClassSelection`.
     `replayWordTrace` adds a non-failing `permissiveReplayEnvironment` notice
     to `result.notices` and `result.claim.notices` when the rendered pristine
-    module instantiates `UpdateQueueEnvironment`. Its `Publish` permits any
+    module instantiates `UpdateQueueEnvironment`. Its `PublishAny` permits any
     non-empty class subset. Class selection is stronger but incomplete.
     Under [Q76](0003-sources-and-rulings.explainer.md#q76), it rejects the
     deferred-first `rebase` frame but still admits the tampered `interrupt`
@@ -1608,8 +1621,8 @@ Verdict: checked at bounds
     For every-frame replay, let a publication with `value' = value`
     consume requests without advancing the trace cursor
     ([LLP 0010 B2](0010-update-queue.explainer.md#b2)).
-    Use `Publish` after reservation in `UpdateQueueClassSelection`, or
-    `Publish` or `Drain` in `UpdateQueueEnvironment`.
+    Use `ReserveAny` followed by `Publish` in `UpdateQueueClassSelection`,
+    or `PublishAny` in `UpdateQueueEnvironment`.
 
     The runnable example below checks a three-step Suspense content-reveal trace
     (`RevealTrace`) against `SuspenseContract!ShowContent` through
