@@ -58,7 +58,8 @@ TLA tree/l0/strict-mode/StrictMode.tla#OrderRefines
 ### B4: Upward Strict Mode composition with RenderCommitContract and ReconcilerContract
 
 `StrictModeReconcilerComposition.tla` composes `StrictModeContract` upward with
-`RenderCommitContract` (L1) and `ReconcilerContract` (L2) with `SM!NoWindow` on every operation. Ordinary mount, retained update, and unmount publications drive
+`RenderCommitContract` (L1) and `ReconcilerContract` (L2) with `SM!NoWindow`
+on every operation. Ordinary mount, retained update, and unmount publications drive
 `RenderCommitContract` and `ReconcilerContract`, while development Strict Mode's
 second body call and post-passive mount effect replay (`layout-clean ->
 passive-clean -> layout-setup -> passive-setup`) stutter on both contracts. This
@@ -80,8 +81,9 @@ TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#RefinesRenderCommitAn
 On a development Strict Mode mount, a subscription can be absent between
 its replayed cleanup and its second setup. The `replayWindow` field of
 `Event` records the reader, outcome and store value at that second setup.
-Use `NoWindow` when there is no such change. A `Window(reader, outcome, value)`
-claim requires a value different from the mounted value.
+Use `NoWindow` (reader and outcome `"none"`, value zero) when there is
+no such change. A `Window(reader, outcome, value)` claim requires a
+value different from the mounted value.
 
 - `"effect"` is a hand-written layout or passive effect subscription.
   Without a fresh read on subscribe it can miss the write (`"missed"`).
@@ -153,8 +155,9 @@ the underlying effect state.
 A caller constructs an observation with `Event`, tests it with `Allows`,
 or records it with `Offer`. Supply development and strict flags, the
 operation, the expected visible value, the ordinary layout and passive
-lists, the observed event sequence and the replay window. Derive the ordinary lists from
-the effect contract or the fixture's independently specified dependencies.
+lists, the observed event sequence and the replay window. Derive the
+ordinary lists from the effect contract or the fixture's independently
+specified dependencies.
 Each callback entry pairs a setup or cleanup tag with an identity that
 can include the captured value. Mount lists contain setups, unmount lists
 contain cleanups, and retained updates can supply both groups or no work.
@@ -203,8 +206,9 @@ development. Q48 keeps explorer bounds out of the caller relation.
 
 The host fixtures cover combined, layout-only, passive-only, and ordinary
 effects across mount, state change, equal dependencies, removal, and fresh
-mount. For these fixtures the pin additionally checks that component calls occur inside one
-synchronous render with one commit. The release uses host observations only.
+mount. For these fixtures the pin also checks that component calls occur
+inside one synchronous render with one commit. The release uses host
+observations only.
 Named model mutants challenge render multiplicity, effect replay, and ordering.
 Separate pinned bundle mutants skip the second body call and drop passive
 cleanup from the validation cycle.

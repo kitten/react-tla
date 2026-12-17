@@ -1519,7 +1519,7 @@ contracts so finite checks do not produce false or overstated proofs:
    development Strict Mode mount. Without that reference, declare and
    justify `noReplayWindowWrites` (no store writes in that gap).
    `Alias!NoWindow` alone requires the premise. The same alias and importer
-   scan as in Rule 3 applies. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5).
+   scan as in Rule 3 applies. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
 
    Pass the pristine consumer modules as `modelFiles` (directory or array
    of paths, excluding staged contract and environment copies) to
