@@ -60,12 +60,14 @@ PublishPreview ==
         /\ publishes' = publishes + 1
         /\ UNCHANGED <<workKind, target, ready>>
 
+\* A fallback changes only the view. A hidden primary keeps its committed
+\* fields. Before the first reveal the frame keeps the empty fields.
 PublishFallback ==
   /\ publishes < MaxPublishes
   /\ workKind # "none"
   /\ ~ready
   /\ LET next == Frames!Frame("fallback", visible.identity, visible.value,
-                              workKind = "transition", target,
+                              visible.pending, visible.input,
                               visible.base, visible.optimistic, FALSE)
      IN /\ Frames!Allows(visible, next, workKind, FALSE)
         /\ visible' = next
