@@ -2,6 +2,7 @@ const plugin = 'PluginEntry.tla', helpers = 'CompilerHelpers.tla';
 export default [
   ['RuntimeEntry.tla','expose-runtime-on-server','PackageCondition',"root' = ~server","root' = TRUE"],
   [plugin,'suppress-hook-report','EntryPolicy','IF error THEN "CompileError"','IF error THEN "none"'],
+  [plugin,'call-hook-on-false','EntryPolicy','THEN <<1,1,0>> ELSE','THEN <<1,1,1>> ELSE'],
   [plugin,'accept-bad-ast','NativeBridge','IF rust THEN "parse-error"','IF rust THEN "ok"'],
   [plugin,'drop-compat-import','EmittedCache','THEN "compat" ELSE','THEN "native" ELSE'],
   [helpers,'retain-on-reset','CacheReuse','step = 2 \\/ step = 3','step = 3'],

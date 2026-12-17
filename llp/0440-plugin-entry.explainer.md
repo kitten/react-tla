@@ -26,7 +26,9 @@ without inserting the cache.
 Add a conditional useState before the return. Both plugins log
 CompileError. The ordinary threshold leaves the function callable,
 while `all_errors` raises the Hooks error and produces no program.
-The callable control renders only with a truthy condition.
+For the ordinary bailout, both `x = 0` and `x = false` return `[1]`
+without calling `useState`. A fresh root runs the truthy inputs so the
+number of Hooks stays constant across updates on each root.
 
 TLA tree/l0/compiler-tools/PluginEntry.tla#EntryPolicy
 
@@ -102,9 +104,9 @@ entry checks still run.
 ## R-346
 
 Q69 checked bound under Q4. PluginEntry visits 48 distinct states
-and RuntimeEntry visits 12. Four mutants fail. Each source and mode
+and RuntimeEntry visits 12. Five mutants fail. Each source and mode
 replays two transforms and two package traces, rejecting one alteration
-per trace. The two equal inputs followed by a change distinguish
+per trace and an extra conditional Hook call on the falsy control. The two equal inputs followed by a change distinguish
 reuse from unconditional retention.
 
 ## R-347

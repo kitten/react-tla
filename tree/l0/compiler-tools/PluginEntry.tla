@@ -1,11 +1,11 @@
 ---- MODULE PluginEntry ----
 EXTENDS Naturals, Sequences
-VARIABLES rust, dev, size, step, event, emitted, outcome, values, reused, binding
-vars == <<rust, dev, size, step, event, emitted, outcome, values, reused, binding>>
+VARIABLES rust, dev, size, step, event, emitted, outcome, values, reused, falsy, binding
+vars == <<rust, dev, size, step, event, emitted, outcome, values, reused, falsy, binding>>
 Samples == <<"infer","optIn","optOut","annotation","all","invalid","panic","target18","noEmit","badTarget","lint">>
 Init ==
   /\ rust \in BOOLEAN /\ dev \in BOOLEAN /\ size = 0 /\ step = 0 /\ event = "none" /\ emitted = "none"
-  /\ outcome = "start" /\ values = <<>> /\ reused = <<>>
+  /\ outcome = "start" /\ values = <<>> /\ reused = <<>> /\ falsy = <<>>
   /\ binding = IF rust THEN "parse-error" ELSE "js"
 Compile ==
   /\ step < Len(Samples) /\ step' = step + 1 /\ UNCHANGED <<rust, dev, binding>>
@@ -19,6 +19,7 @@ Compile ==
         /\ emitted' = IF ~ok \/ item = "lint" \/ (rust /\ item = "noEmit") THEN "none"
                        ELSE IF item = "target18" THEN "compat" ELSE "native"
         /\ size' = IF emitted' = "none" THEN 0 ELSE IF dev /\ ~rust THEN 3 ELSE 2
+        /\ falsy' = IF item = "invalid" THEN <<1,1,0>> ELSE <<>>
         /\ values' = IF outcome' = "rendered" THEN <<2,2,3>> ELSE <<>>
         /\ reused' = IF outcome' = "rendered" THEN <<emitted' # "none", FALSE>> ELSE <<>>
 Spec == Init /\ [][Compile]_vars
@@ -28,6 +29,7 @@ EntryPolicy ==
   /\ (step \in {2,5,8,9} => event = "CompileSuccess")
   /\ (step \in {6,7} => event = "CompileError" /\ emitted = "none")
   /\ (step = 11 => event = "CompileSuccess" /\ emitted = "none")
+  /\ (step = 6 => outcome = "rendered" /\ falsy = <<1,1,0>>)
   /\ (step = 7 => outcome = "hooks")
   /\ (step = 10 => outcome = IF rust THEN "rendered" ELSE "target")
 \* @ref LLP 0440#b2

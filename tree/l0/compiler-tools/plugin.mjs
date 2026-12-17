@@ -7,14 +7,14 @@ const config = {filename:'fixture.js', configFile:false, babelrc:false};
 const options = [{}, {}, {}, {compilationMode:'annotation'}, {compilationMode:'all'},
   {}, {panicThreshold:'all_errors'}, {target:'18'}, {noEmit:true}, {target:'30'}, {outputMode:'lint'}];
 
-function run(render) {
+function run(render, inputs = [1,1,2]) {
   const publish = session();
   const values = [], reused = [];
   let last;
   function View({x}) {
     return R.createElement('row', {result: render({x})});
   }
-  for (const x of [1,1,2]) {
+  for (const x of inputs) {
     const {result} = publish(R.createElement(View, {x}));
     values.push(result[0]);
     if (last) reused.push(result === last);
@@ -43,15 +43,26 @@ function sample(plugin, opts, step) {
   assert(events.length <= 1);
   const event = events[0] ?? 'none';
   let emitted = 'none', size = 0;
-  if (!code) return {step, event, emitted, size, outcome, values:[], reused:[]};
+  if (!code) return {step, event, emitted, size, outcome, values:[], reused:[], falsy:[]};
   const cjs = babel.transformSync(code, {...config, plugins:[tools('@babel/plugin-transform-modules-commonjs')]}).code;
+  let calls = 0;
+  function useState(initial) {
+    calls++;
+    return R.useState(initial);
+  }
   const render = compileFunction(cjs + '\nreturn Card;', ['require','useState'])(name => {
     assert(['react/compiler-runtime','react-compiler-runtime'].includes(name));
     emitted = name === 'react/compiler-runtime' ? 'native' : 'compat';
     size = Number(/_c\((\d+)\)/.exec(code)[1]);
     return emitted === 'native' ? load(name) : compatibility();
-  }, R.useState);
-  return {step, event, emitted, size, outcome, ...run(render)};
+  }, useState);
+  // Use a fresh root so the truthy sequence keeps its original Hook order.
+  const falsy = [];
+  if (step === 6) {
+    const {values} = run(render, [0, false]);
+    falsy.push(...values, calls);
+  }
+  return {step, event, emitted, size, outcome, falsy, ...run(render)};
 }
 
 function checkPlugin(rust) {
@@ -69,5 +80,7 @@ const traces = [checkPlugin(false),checkPlugin(true)];
 const rejects = structuredClone(traces);
 rejects[0][6].state.event = 'none';
 rejects[1][9].state.reused[0] = true;
-checkObservations('l0/compiler-tools/PluginEntry', traces, {rejects});
+const calledOnFalse = structuredClone(traces[0]);
+calledOnFalse[6].state.falsy[2] = 1;
+checkObservations('l0/compiler-tools/PluginEntry', traces, {rejects: [...rejects, calledOnFalse]});
 console.log(JSON.stringify(traces));

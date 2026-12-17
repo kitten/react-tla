@@ -802,7 +802,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and one mutant across three scans per build. |
 | [R-335](0438-compiler-tools.explainer.md#r-335) | Editor document exchange and compiler tool transport. | Four states and two mutants with generated modules executed against both React builds. |
 | [R-339](0439-compiler-snap.explainer.md#r-339) | Snapshot transformation, comparison and fixture reporting. | Three states and two mutants, with generated code run on both React builds. |
-| [R-346](0440-plugin-entry.explainer.md#r-346) | Two compiler plugins, generated cache reuse and React package selection. | 48 transform states and 12 package states, four mutants. |
+| [R-346](0440-plugin-entry.explainer.md#r-346) | Two compiler plugins, generated cache reuse and React package selection. | 48 transform states and 12 package states, five mutants. |
 | [R-350](0441-compiler-helpers.explainer.md#r-350) | Compiler compatibility, guard control, diagnostics and read-only tracking. | Twelve states and four mutants across native and fallback storage. |
 
 ### MODEL-ERROR
