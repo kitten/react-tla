@@ -409,8 +409,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-200](0400-debug-values.explainer.md#r-200),
 [R-213](0404-client-wrappers.explainer.md#r-213),
 [R-214](0404-client-wrappers.explainer.md#r-214),
-[R-209](0403-ledger-aggregation.explainer.md#r-209), and
-[R-210](0403-ledger-aggregation.explainer.md#r-210).
+[R-209](0403-ledger-aggregation.explainer.md#r-209),
+[R-210](0403-ledger-aggregation.explainer.md#r-210),
+[R-205](0402-test-selectors.explainer.md#r-205),
+[R-206](0402-test-selectors.explainer.md#r-206),
+[R-207](0402-test-selectors.explainer.md#r-207), and
+[R-208](0402-test-selectors.explainer.md#r-208).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -493,9 +497,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 6 |
-| UNDOCUMENTED | 6 |
+| UNDOCUMENTED | 9 |
 | INTENDED | 17 |
-| Q69 checked bound | 52 |
+| Q69 checked bound | 53 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -503,7 +507,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **148** |
+| **Total** | **152** |
 
 ### REACT-BUG
 
@@ -526,6 +530,9 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-031](0013-root-schedule.explainer.md#r-031) | The gesture's own scheduling microtask can leave a gesture callback pending. | Q47 and R-033 narrow follow-up scheduling. Stable 19.3.1 lacks the entry. |
 | [R-097](0245-flight-native-constructor-row.explainer.md#r-097) | FormData File decoding can lose authored names and regenerate timestamps. | B3 and R-182 check the receiver fields for two authored pairs. Q54 still gives no equivalence waiver. |
 | [R-183](0133-flight-date-symbol.explainer.md#r-183) | A nonfinite Date is null in a nested slot and a nonfinite Date when bare. | Primary 7 distinct states and alternate 4. Pin and React 19.3.1 agree in both modes. |
+| [R-206](0402-test-selectors.explainer.md#r-206) | A test name and substring can match on one node while the diagnostic reports a missing substring. | Both builds distinguish the diagnostic from the query. |
+| [R-207](0402-test-selectors.explainer.md#r-207) | Describing an unmatched descendant selector can exhaust the stack. | The named custom host query observes RangeError on both builds. |
+| [R-208](0402-test-selectors.explainer.md#r-208) | Observer updates compare against the setup targets on each development commit. | The production builds skip commit updates in the checked trace. |
 
 ### INTENDED
 
@@ -603,6 +610,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-182](0245-flight-native-constructor-row.explainer.md#r-182) | Full authored and received File fields in two fresh roots at both demand timings. | Primary 4 distinct states and alternate 2. Pin and React 19.3.1 agree in both modes. |
 | [R-184](0024-strict-mode.explainer.md#r-184) | Strict Mode layout, update re-subscription, replay writes with zero or one listener and render-phase update. | Primary 11 distinct states and alternate 6. Pin and React 19.3.1 agree in both modes. |
 | [R-200](0400-debug-values.explainer.md#r-200) | Debug value forwarding and optional hook inspection. | Core dispatch has 26 distinct states. The 28-state add-on checks one owner tree. |
+| [R-205](0402-test-selectors.explainer.md#r-205) | Selector construction, traversal, rectangle merging, focus, diagnostics and observers on a supporting host. | 46 distinct states. Both builds check 24 traces per mode. |
 | [R-209](0403-ledger-aggregation.explainer.md#r-209) | Five ledger types, two tasks, two overlapping captures and both settlement orders. | 264 distinct states and 72 in the alternate. The pin checks 32 traces per mode. |
 | [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
 

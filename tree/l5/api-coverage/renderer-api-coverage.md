@@ -65,34 +65,34 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `attemptHydrationAtCurrentPriority` | Interface | 0076#b4 | Selected hydration projection. Current-priority call and scheduling remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `attemptSynchronousHydration` | Interface | 0310#b1 | Selected discrete capture unblock. Other target categories remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `batchedUpdates` | Interface | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createComponentSelector` | Interface | — | Test-selector operation createComponentSelector remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createComponentSelector` | Interface | 0402#b1 | Component selector brand, retained argument and matches by function identity. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createContainer` | Interface | 0060#b1 0060#b6 0073#b6 | Root publication and DOM mutation are checked. Public construction, options and teardown remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createHasPseudoClassSelector` | Interface | — | Test-selector operation createHasPseudoClassSelector remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createHasPseudoClassSelector` | Interface | 0402#b2 | Nested selector paths, including hidden descendants and reversed paths. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `createHydrationContainer` | Interface | 0076#b1 0076#b2 0080#b3 0310#b1 | Reuse, recovery and selected hydration are checked. Public options remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `createPortal` | Interface | 0308#b1 0308#b2 | Portal event routing is checked. Portal construction and container validation remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createRoleSelector` | Interface | — | Test-selector operation createRoleSelector remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createTestNameSelector` | Interface | — | Test-selector operation createTestNameSelector remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `createTextSelector` | Interface | — | Test-selector operation createTextSelector remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `createRoleSelector` | Interface | 0402#b3 | Role selection with visible, hidden and absent matches. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
+| `createTestNameSelector` | Interface | 0402#b4 | Test names match across case and reject a partial name. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
+| `createTextSelector` | Interface | 0402#b5 | Text selector matches a substring with case preserved. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `default` | Factory | — | CommonJS factory alias. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `defaultOnCaughtError` | Interface | — | Caught-error logging and integrations remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `defaultOnRecoverableError` | Interface | — | Recoverable-error logging and reporting remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `defaultOnUncaughtError` | Interface | — | Uncaught-error reporting and integrations remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `deferredUpdates` | Interface | 0013#b3 | Non-sync scheduling projection. Explicit deferred wrapper behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `discreteUpdates` | Interface | 0309#b1 | Discrete priority admission projection. Wrapper restoration behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `findAllNodes` | Interface | — | Test-selector operation findAllNodes remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `findBoundingRects` | Interface | — | Test-selector operation findBoundingRects remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `findAllNodes` | Interface | 0402#b6 | Query roots, subtree visibility, order and same-node matches. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
+| `findBoundingRects` | Interface | 0402#b7 | Bounding rectangles for contained, overlapping, touching and separate targets. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `findHostInstance` | Interface | — | Host lookup and unmounted-instance behavior remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `findHostInstanceWithNoPortals` | Interface | — | Host lookup excluding portal descendants remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `findHostInstanceWithWarning` | Interface | — | Host lookup with lifecycle and diagnostic behavior remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `flushPassiveEffects` | Interface | 0040#b2 0040#b4 | Passive window consumption and order are checked. Explicit flush calls remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `flushSyncFromReconciler` | Interface | 0013#b2 | Sync flush scheduling is checked. Callback return, errors and reentrancy at the wrapper remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `flushSyncWork` | Interface | 0013#b2 | Sync work flush within the modeled scheduler window. Other entry contexts remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `focusWithin` | Interface | — | Test-selector operation focusWithin remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `getFindAllNodesFailureDescription` | Interface | — | Test-selector operation getFindAllNodesFailureDescription remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `focusWithin` | Interface | 0402#b8 | Focus attempts across roots and descendants with a hidden subtree. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
+| `getFindAllNodesFailureDescription` | Interface | 0402#b9 | Descriptions of full and partial matches and two diagnostic failures. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `getPublicRootInstance` | Interface | — | Root wrapper to public child instance lookup remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `injectIntoDevTools` | Interface | — | DevTools injection is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `isAlreadyRendering` | Interface | — | Imperative render/commit context query remains open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
-| `observeVisibleRects` | Interface | — | Test-selector operation observeVisibleRects remains open for host configs that support selectors. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
+| `observeVisibleRects` | Interface | 0402#b10 | Observer setup, two commits, disconnect and a later update. | [R-205](../../../llp/0402-test-selectors.explainer.md#r-205) |
 | `shouldError` | Interface | — | DevTools error control is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `shouldSuspend` | Interface | — | DevTools suspend control is optional Plan 15 under Q57. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `startHostTransition` | Interface | 0021#b1 0021#b5 | Existing action and transition state projections. Host initiation, status and reset remain open. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |

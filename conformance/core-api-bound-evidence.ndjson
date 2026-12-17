@@ -68,3 +68,4 @@
 {"cfg":"tree/l0/client-wrappers/LazyLoader.cfg","verdict":"pass","status":0,"generated":10,"distinct":10,"ruling":"R-213"}
 {"cfg":"tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg","verdict":"pass","status":0,"generated":72,"distinct":72,"ruling":"R-209"}
 {"cfg":"tree/l0/ledger-aggregation/LedgerAggregation.cfg","verdict":"pass","status":0,"generated":264,"distinct":264,"ruling":"R-209"}
+{"cfg":"tree/l3/test-selectors/TestSelectors.cfg","verdict":"pass","status":0,"generated":76,"distinct":46,"ruling":"R-205"}

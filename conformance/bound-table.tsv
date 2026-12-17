@@ -1606,3 +1606,13 @@ tree/l0/ledger-aggregation/LedgerAggregation.tla#MaskTotal	0403#b4	tree/l0/ledge
 tree/l0/ledger-aggregation/LedgerAggregation.tla#MaximumTotal	0403#b5	tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg, tree/l0/ledger-aggregation/LedgerAggregation.cfg	tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg, tree/l0/ledger-aggregation/LedgerAggregation.cfg		R-209
 tree/l0/ledger-aggregation/LedgerAggregation.tla#MinimumTotal	0403#b6	tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg, tree/l0/ledger-aggregation/LedgerAggregation.cfg	tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg, tree/l0/ledger-aggregation/LedgerAggregation.cfg		R-209
 tree/l0/ledger-aggregation/LedgerAggregation.tla#SetTotal	0403#b7	tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg, tree/l0/ledger-aggregation/LedgerAggregation.cfg	tree/l0/ledger-aggregation/LedgerAggregation.alt.cfg, tree/l0/ledger-aggregation/LedgerAggregation.cfg		R-209
+tree/l3/test-selectors/TestSelectors.tla#ComponentIdentity	0402#b1	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#HasPath	0402#b2	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#RoleMatch	0402#b3	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#TestNameMatch	0402#b4	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#TextMatch	0402#b5	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#InstanceRoots	0402#b6	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#RectGeometry	0402#b7	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#FocusOrder	0402#b8	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#FailureDescription	0402#b9	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
+tree/l3/test-selectors/TestSelectors.tla#ObserverLifecycle	0402#b10	tree/l3/test-selectors/TestSelectors.cfg	tree/l3/test-selectors/TestSelectors.cfg		R-205
