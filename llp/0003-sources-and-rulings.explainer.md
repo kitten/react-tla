@@ -417,8 +417,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-208](0402-test-selectors.explainer.md#r-208),
 [R-201](0401-dom-hints.explainer.md#r-201),
 [R-202](0401-dom-hints.explainer.md#r-202),
-[R-203](0401-dom-hints.explainer.md#r-203), and
-[R-233](0409-reconciler-priority.explainer.md#r-233).
+[R-203](0401-dom-hints.explainer.md#r-203),
+[R-233](0409-reconciler-priority.explainer.md#r-233),
+[R-215](0405-request-cache.explainer.md#r-215),
+[R-216](0405-request-cache.explainer.md#r-216),
+[R-217](0405-request-cache.explainer.md#r-217), and
+[R-218](0405-request-cache.explainer.md#r-218).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -486,6 +490,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 ### Existing drafts and notes
 
 - [Experimental gesture scheduling draft for R-039](../conformance/react-bug-r039-draft.md)
+- [Experimental server transition draft for R-217](../conformance/react-bug-r217-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -500,10 +505,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 6 |
-| UNDOCUMENTED | 10 |
-| INTENDED | 18 |
-| Q69 checked bound | 55 |
+| REACT-BUG | 7 |
+| UNDOCUMENTED | 11 |
+| INTENDED | 19 |
+| Q69 checked bound | 56 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -511,7 +516,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **156** |
+| **Total** | **160** |
 
 ### REACT-BUG
 
@@ -523,6 +528,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-096](0245-flight-native-constructor-row.explainer.md#r-096) | Early demand can leave repeated Blob and FormData destinations null after clean EOF. | Exact combined pinned failure stays enrolled and was rechecked at refresh. |
 | [R-157](0327-flight-lone-surrogate.explainer.md#r-157) | React 19.3.1 replaces a lone surrogate in outlined text with the replacement character. | Fixed on the refreshed main pin. |
 | [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | Corrected for `useState` on refreshed main. See [R-166](0010-update-queue.explainer.md#r-166) for `useReducer`. Exact generated release difference stays enrolled. |
+| [R-217](0405-request-cache.explainer.md#r-217) | The experimental server startTransition throws before entering an empty callback. | Both pinned modes read types on an undefined transition. Release omits the server export. |
 
 ### UNDOCUMENTED
 
@@ -538,6 +544,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-206](0402-test-selectors.explainer.md#r-206) | A test name and substring can match on one node while the diagnostic reports a missing substring. | Both builds distinguish the diagnostic from the query. |
 | [R-207](0402-test-selectors.explainer.md#r-207) | Describing an unmatched descendant selector can exhaust the stack. | The named custom host query observes RangeError on both builds. |
 | [R-208](0402-test-selectors.explainer.md#r-208) | Observer updates compare against the setup targets on each development commit. | The production builds skip commit updates in the checked trace. |
+| [R-218](0405-request-cache.explainer.md#r-218) | Flight use on null reaches the client-reference brand check. | Both builds distinguish that TypeError from the unsupported-number diagnostic. |
 
 ### INTENDED
 
@@ -561,6 +568,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-203](0401-dom-hints.explainer.md#r-203) | Development diagnoses invalid hint inputs. | The production calls omit diagnostics. The DOM checks distinguish ignored and forwarded inputs. |
 | [R-210](0403-ledger-aggregation.explainer.md#r-210) | Ledger availability depends on the server entry. | The pin exposes all seven exports and React 19.3.1 omits them in both modes. |
 | [R-214](0404-client-wrappers.explainer.md#r-214) | The prefixed optimistic export warns on every development invocation at the pin. | React 19.3.1 omits the alias and exposes the ordinary hook. |
+| [R-216](0405-request-cache.explainer.md#r-216) | Experimental cache lookups and server transition exports differ by release channel. | Release omits those exports and diagnoses an unsupported refresh seed in development. |
 
 ### Q69 checked bound
 
@@ -620,6 +628,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-205](0402-test-selectors.explainer.md#r-205) | Selector construction, traversal, rectangle merging, focus, diagnostics and observers on a supporting host. | 46 distinct states. Both builds check 24 traces per mode. |
 | [R-209](0403-ledger-aggregation.explainer.md#r-209) | Five ledger types, two tasks, two overlapping captures and both settlement orders. | 264 distinct states and 72 in the alternate. The pin checks 32 traces per mode. |
 | [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
+| [R-215](0405-request-cache.explainer.md#r-215) | Request caches, cancellation, resource factories, refresh and conditional use. | 392 request and 56 client states. Both builds and modes replayed. |
 | [R-233](0409-reconciler-priority.explainer.md#r-233) | Three priority scopes, return or throw, and explicit flushes through removal. | 36 distinct states and eight caught mutants. Both builds agree in both modes. |
 
 ### MODEL-ERROR

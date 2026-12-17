@@ -1630,3 +1630,12 @@ tree/l3/reconciler-priority/PriorityEntries.tla#RenderContext	0409#b5	tree/l3/re
 tree/l3/reconciler-priority/PriorityEntries.tla#PassiveDrain	0409#b6	tree/l3/reconciler-priority/PriorityEntries.cfg	tree/l3/reconciler-priority/PriorityEntries.cfg		R-233
 tree/l3/reconciler-priority/PriorityEntries.tla#QueuedRequest	0409#b7	tree/l3/reconciler-priority/PriorityEntries.cfg	tree/l3/reconciler-priority/PriorityEntries.cfg		R-233
 tree/l3/reconciler-priority/PriorityEntries.tla#SyncRequest	0409#b8	tree/l3/reconciler-priority/PriorityEntries.cfg	tree/l3/reconciler-priority/PriorityEntries.cfg		R-233
+tree/l0/request-cache/RequestCache.tla#RequestMemo	0405#b1	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
+tree/l0/request-cache/ClientCache.tla#ClientBypass	0405#b1, 0405#b2	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215
+tree/l0/request-cache/RequestCache.tla#SignalLifetime	0405#b2	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
+tree/l0/request-cache/RequestCache.tla#RequestFactories	0405#b3	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
+tree/l0/request-cache/ClientCache.tla#ClientFactory	0405#b3	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215
+tree/l0/request-cache/ClientCache.tla#Refresh	0405#b4	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215
+tree/l0/request-cache/RequestCache.tla#ServerTransition	0405#b5	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
+tree/l0/request-cache/RequestCache.tla#FlightUse	0405#b6	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
+tree/l0/request-cache/ClientCache.tla#ConditionalUse	0405#b6	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215

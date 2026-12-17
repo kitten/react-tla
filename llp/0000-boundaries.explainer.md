@@ -175,11 +175,12 @@ to Plan 14. The inventory states each missing facet. ReactHooks.js
 exposes more dispatcher paths than these nodes exercise, including
 server snapshots and request-scoped use. [R-185](0019-external-store.explainer.md#r-185)
 now checks the server snapshot facet for Fizz Node and DOM hydration.
-The ref node starts at
-attachment, after allocation and forwarding. The suspense node starts at suspension, after a lazy resource is
-selected. The render/commit node checks insertion callback phase, with
-the full insertion lifecycle open. The Flight capture modules check
-selected one-bit-ledger cases and leave general aggregation open. These are correspondence boundaries, not observed failures.
+[R-215](0405-request-cache.explainer.md#r-215) checks conditional and
+request-scoped use. [R-213](0404-client-wrappers.explainer.md#r-213)
+covers allocation and forwarding, insertion setup and cleanup, and lazy
+selection through settlement. [R-209](0403-ledger-aggregation.explainer.md#r-209)
+checks overlapping captures for five ledger types. Each correspondence
+is limited to the cited profiles.
 
 ## R-124
 

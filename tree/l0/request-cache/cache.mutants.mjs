@@ -1,0 +1,33 @@
+const server = 'RequestCache.tla';
+const client = 'ClientCache.tla';
+
+export default [
+  {file: server, name: 'split-signed-zero', property: 'RequestMemo',
+    find: 'THEN "a.plus" ELSE x', replace: 'THEN "a.minus" ELSE x'},
+  {file: server, name: 'recompute-error', property: 'RequestMemo',
+    find: 'miss == memo[key] = 0', replace: 'miss == memo[key] <= 0'},
+  {file: server, name: 'retain-prior-request', property: 'RequestMemo',
+    find: "memo' = Empty", replace: "memo' = memo"},
+  {file: server, name: 'wrong-abort-reason', property: 'SignalLifetime',
+    find: 'Append(events, IF outcome = "abort"', replace: 'Append(events, IF outcome = "reject"'},
+  {file: server, name: 'share-request-signal', property: 'SignalLifetime',
+    find: "signal' = request + 1", replace: "signal' = 1"},
+  {file: server, name: 'alias-factories', property: 'RequestFactories',
+    find: '2 * request + 2', replace: '2 * request + 1'},
+  {file: server, name: 'initialize-transition', property: 'ServerTransition',
+    find: 'InitialTransition == "undefined"', replace: 'InitialTransition == "null"'},
+  {file: server, name: 'retry-abort', property: 'FlightUse',
+    find: 'Retries == outcome \\in {"fulfill","reject"}', replace: 'Retries == outcome # "skip"'},
+  {file: server, name: 'accept-client-context', property: 'FlightUse',
+    find: '"clientContext" -> "context"', replace: '"clientContext" -> "ready"'},
+  {file: client, name: 'client-cache-hit', property: 'ClientBypass',
+    find: 'uncached[1] + 2', replace: 'uncached[1] + 1'},
+  {file: client, name: 'discard-seed', property: 'ClientFactory',
+    find: 'seeded THEN 17 ELSE resource', replace: 'seeded THEN resource ELSE resource'},
+  {file: client, name: 'skip-invalidation', property: 'ClientFactory',
+    find: 'next = 1 \\/ (refresh /\\ ~seeded)', replace: 'next = 1'},
+  {file: client, name: 'skip-refresh', property: 'Refresh',
+    find: 'render == ~refresh \\/ pin', replace: 'render == ~refresh'},
+  {file: client, name: 'drop-conditional-read', property: 'ConditionalUse',
+    find: 'ELSE next \\in {2,6}', replace: 'ELSE next = 2'},
+];
