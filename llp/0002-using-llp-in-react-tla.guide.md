@@ -675,6 +675,21 @@ pnpm exec react-tla conformance --adapter "$adapter" --adapter-version sequentia
   yield already published `"12"` and clearing the adjustment cannot restore
   `"1"`. This projection still requires model acceptance of the trace.
 
+OBSERVED with Preact 10.29.8 and a caller-written Protocol 1 adapter
+that this package does not ship (react-tla `1a9ff27f`, React 19.3.1
+release expectations, production, mutation). Preact applied the reducer
+at the setter call and rerendered until clean before committing. Neither
+translation of `yield` passed all 23 drained checks.
+
+- Running nothing missed the adjustment from an uncommitted attempt
+  ([R-003](0010-update-queue.explainer.md#r-003)). In React and Preact
+  order, `eager-after-yield` drained at `12` and `21`, `eager-after-discard`
+  at `12` and `2`, `eager-with-base-identity` at `23` and `32`, and
+  `separate-deferred-classes` at `123` and `231`.
+- Running pending work passed those four but committed the adjustment
+  React discarded in `discard-render-adjustment`. As in the sequential
+  example, only that check failed (`1` and `12`).
+
 ## Recheck library observations offline
 
 A [selector write](0329-library-selector-store.explainer.md#b4-apply-every-captured-input-and-frame-in-order) can be

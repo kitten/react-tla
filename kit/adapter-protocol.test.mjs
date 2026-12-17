@@ -458,3 +458,26 @@ test.each([
       .toMatchObject({ status: 'FAIL', expectedDrained: '1', observedDrained: '12' });
   });
 }, 30_000);
+
+test('a sequential yield without work misses the four inherited adjustments', async () => {
+  await withTempDir(dir => {
+    const adapter = join(dir, 'no-work.mjs');
+    const source = readFileSync(sequentialQueueAdapterPath, 'utf8');
+    writeFileSync(adapter, source.replace("case 'yield':", "case 'yield': emit('run'); emit('yield'); break;"));
+    const result = spawnSync(binPath, [
+      'conformance', '--adapter', adapter, '--adapter-version', 'sequential-1',
+      '--leaf', 'update-queue', '--strict', '--mode', 'production', '--host', 'mutation',
+      '--projection', 'drained', '--report', 'report.json',
+    ], { cwd: dir, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(1);
+    expect(JSON.parse(result.stdout)).toMatchObject({ checks: 23, passed: 19, failed: 4 });
+    const [report] = JSON.parse(readFileSync(join(dir, 'report.json'))).reports;
+    const failures = report.checks.filter(c => c.status === 'FAIL');
+    expect(failures.map(c => [c.id.split('/')[1], c.expectedDrained, c.observedDrained])).toEqual([
+      ['eager-after-yield', '12', '21'],
+      ['eager-after-discard', '12', '2'],
+      ['eager-with-base-identity', '23', '32'],
+      ['separate-deferred-classes', '123', '231'],
+    ]);
+  });
+}, 30_000);

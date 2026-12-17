@@ -33,6 +33,12 @@ describe('item 1.4: rewrite claim observation projection (LLP 0005 B6)', () => {
     expect(b6.prose).toMatch(/drained-value|drained value/i);
     expect(b6.prose).toContain('1,330 of 1,330');
     expect(b6.prose).toContain('667 of 1,330');
+    expect(b6.prose).toContain('does not record its adapter, alphabet or bound');
+    expect(b6.prose).toContain('Preact 10.29.8');
+    expect(b6.prose).toContain('first transition counter position per word of length 0 through 3');
+    expect(b6.prose).toContain('1,464 of 1,464 | 1,464 of 1,464');
+    expect(b6.prose).toContain('960 of 1,464 | 1,001 of 1,464');
+    expect(b6.prose).toContain('3,520 of 3,616 | 3,564 of 3,616');
     expect(b6.prose).not.toContain('../docs/');
   });
 
