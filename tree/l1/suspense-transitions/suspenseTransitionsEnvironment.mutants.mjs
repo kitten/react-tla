@@ -23,4 +23,12 @@ export default [
     replace: '     IN /\\ TRUE',
     property: 'CompleteClearsPendingAndKeepsIdentity',
   },
+  {
+    name: 'fallback publishes the work kind and target instead of committed primary fields',
+    file: '../../../public/environments/SuspenseTransitionsEnvironment.tla',
+    module: 'SuspenseTransitionsEnvironmentCheck.tla',
+    find: '                              visible.pending, visible.input,',
+    replace: '                              workKind = "transition", target,',
+    property: 'FallbackKeepsPrimaryFields',
+  },
 ];

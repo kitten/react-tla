@@ -117,18 +117,22 @@ start published no frame. In either settlement order React showed only
 the last result, with no fallback or frame for the superseded target.
 The [replay tests](../kit/observed-frames.test.mjs) also cover replacing
 a ready but unpublished target and returning to the visible value.
-For an overlapping urgent fallback see [R-167](#r-167).
+
+A fallback changes only the view, preserving the committed primary
+fields or, before the first reveal, the empty fields. See [R-167](#r-167)
+for the observed frames and the correction to `PublishFallback`.
 
 `SuspenseTransitionsEnvironmentCheck.tla` checks that a transition
 cannot hide already-revealed content behind fallback, and that completed
 publications clear `pending` and `actionPending` while preserving
-mounted primary identity. Checked profiles:
+mounted primary identity. `FallbackKeepsPrimaryFields` checks the whole
+frame on a fallback. Checked profiles:
 
 - `SuspenseTransitionsEnvironmentCheck.cfg` (`Identities = {1}`,
-  `Values = {1, 2}`, `MaxPublishes = 3`): 1,541 generated states, 391
+  `Values = {1, 2}`, `MaxPublishes = 3`): 1,375 generated states, 347
   distinct states.
 - `SuspenseTransitionsEnvironmentCheck.alt.cfg` (`Identities = {1, 2}`,
-  `Values = {1, 2, 3}`, `MaxPublishes = 2`): 4,666 generated states, 913
+  `Values = {1, 2, 3}`, `MaxPublishes = 2`): 4,036 generated states, 769
   distinct states.
 
 At the primary bounds the [`NoReplacementResult` witness](../scripts/standard-environments.test.mjs)
@@ -143,6 +147,7 @@ already-revealed content behind fallback.
 
 TLA tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.tla#ProtectedTransitionKeepsRevealed
 TLA tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.tla#CompleteClearsPendingAndKeepsIdentity
+TLA tree/l1/suspense-transitions/SuspenseTransitionsEnvironmentCheck.tla#FallbackKeepsPrimaryFields
 
 ## Sources
 

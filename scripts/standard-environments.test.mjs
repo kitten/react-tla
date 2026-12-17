@@ -309,8 +309,10 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
 
       const mProt = suspenseTransitionsMutants.find(m => m.property === 'ProtectedTransitionKeepsRevealed');
       const mComp = suspenseTransitionsMutants.find(m => m.property === 'CompleteClearsPendingAndKeepsIdentity' && !m.config);
+      const mFallback = suspenseTransitionsMutants.find(m => m.property === 'FallbackKeepsPrimaryFields');
       const faultProt = stageMutantRun(dir, 'st-prot-', 'SuspenseTransitionsEnvironment.tla', 'SuspenseTransitionsEnvironmentCheck.tla', 'SuspenseTransitionsEnvironmentCheck.cfg', stDir, mProt);
       const faultComp = stageMutantRun(dir, 'st-comp-', 'SuspenseTransitionsEnvironment.tla', 'SuspenseTransitionsEnvironmentCheck.tla', 'SuspenseTransitionsEnvironmentCheck.cfg', stDir, mComp);
+      const faultFallback = stageMutantRun(dir, 'st-fallback-', 'SuspenseTransitionsEnvironment.tla', 'SuspenseTransitionsEnvironmentCheck.tla', 'SuspenseTransitionsEnvironmentCheck.cfg', stDir, mFallback);
 
       const witnessStage = mkdtempSync(join(dir, 'st-wit-'));
       writeFileSync(
@@ -370,10 +372,11 @@ CHECK_DEADLOCK FALSE
       const verdict = consumerVerdict({
         modelFiles: [checkTla],
         pristine,
-        properties: ['ProtectedTransitionKeepsRevealed', 'CompleteClearsPendingAndKeepsIdentity'],
+        properties: ['ProtectedTransitionKeepsRevealed', 'CompleteClearsPendingAndKeepsIdentity', 'FallbackKeepsPrimaryFields'],
         faults: {
           ProtectedTransitionKeepsRevealed: faultProt,
           CompleteClearsPendingAndKeepsIdentity: faultComp,
+          FallbackKeepsPrimaryFields: faultFallback,
         },
         witnesses: [
           { property: 'NoUrgentFallbackAfterReveal', run: witnessRun },
@@ -383,7 +386,7 @@ CHECK_DEADLOCK FALSE
       });
       expect(verdict.pass).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
-      expect(verdict.states).toEqual({ generated: 1541, distinct: 391 });
+      expect(verdict.states).toEqual({ generated: 1375, distinct: 347 });
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);
       expect(verdict.witnesses[1]).toEqual({ property: 'NoReplacementResult', status: 12, states: 9 });
 

@@ -71,4 +71,8 @@ ProtectedTransitionKeepsRevealed ==
 CompleteClearsPendingAndKeepsIdentity ==
   /\ (lastComplete => visible.view = "content" /\ ~visible.pending /\ ~visible.actionPending /\ visible.value \in Values)
   /\ (mountedId # 0 => visible.identity = mountedId)
+
+\* @ref LLP 0044#b7 @source DERIVED
+FallbackKeepsPrimaryFields ==
+  [][visible'.view = "fallback" => visible' = [visible EXCEPT !.view = "fallback"]]_visible
 ====
