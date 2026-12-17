@@ -100,14 +100,15 @@ for (const mode of ['development', 'production']) {
         pairs++;
       }
     }
+  const unmount = (node) => node.steps.find(({ event }) => event.kind === 'unmount' && event.item === 'a');
   for (const [name, change] of [
     ['HookInputs', (r) => r[1].steps.pop()],
     ['HookInputs', (r) => (r[2].steps[0] = r[2].steps[1])],
     ['HookStep', (r) => (r[0].steps[1].target = r[0].steps[0].target)],
     ['HookStep', (r) => (r[1].steps[3].target = 2)],
     ['HookStep', (r) => (r[1].steps[3].outputs[0].members = [])],
-    ['HookStep', (r) => (r[1].steps[4].outputs = [])],
-    ['HookStep', (r) => (r[2].steps[4].outputs = r[1].steps[4].outputs)],
+    ['HookStep', (r) => (unmount(r[1]).outputs = [])],
+    ['HookStep', (r) => (unmount(r[2]).outputs = unmount(r[1]).outputs)],
   ]) {
     const bad = structuredClone(states);
     change(bad);
