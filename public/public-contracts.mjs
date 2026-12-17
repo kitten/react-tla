@@ -98,7 +98,8 @@ export function checkPublicBoundary(target = library) {
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}`);
       for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
-        assert.ok(allowed[1].includes(operator), `Non-public relation: ${targetModule}!${operator}`);
+        assert.ok(allowed[1].includes(operator),
+          `Non-public relation: ${targetModule}!${operator}. Public relations: ${allowed[1].join(', ')}`);
       }
     }
     const withoutNamedInstances = definitions.replace(namedInstance, '');

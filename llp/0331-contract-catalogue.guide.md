@@ -125,6 +125,12 @@ Drain alone requires
 | `TransitionsContract` | `Pending(started, unfinished, shown)` | Safety observation predicate only: does not guarantee when or whether a started transition completes.; Does not couple pending flags with Suspense fallback visibility or update-queue lane selection. |
 | `UpdateQueueContract` | `Init`; `Submit(request, requestClass, prepared)`; `Publish(includedClasses, boundary, adjustments)`; `Calculate(adjustments)`; `AcknowledgeNoops(ids)`; `Behavior(step)` | Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops transitions: callers must model both or state the replacing premise.; Does not guarantee publication progress or lane-selection policy on its own, and does not couple with SuspenseTransitionsContract or StrictModeContract. |
 
+**StrictModeContract first observation.** With the instance named `SM`,
+define the caller's own
+`Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>)`.
+The explorer's `SM!Init` is private. See [LLP 0024](0024-strict-mode.explainer.md#model)
+for the instance and the neutral unmount trace.
+
 ## Standard consumer environments and class-selection module
 
 Alongside the eight Q75 public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list; under [Q90](0003-sources-and-rulings.explainer.md#q90) they are exported under `react-tla/environments/*.tla`.

@@ -289,16 +289,17 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     const dir = makeTempDir('rtla-q75-strict-mode-');
     const file = join(dir, 'StrictCaller.tla');
     const cfg = join(dir, 'StrictCaller.cfg');
+    const example = read(join(repoRoot, 'llp/0024-strict-mode.explainer.md')).split('```tla\n')[1].split('\n```')[0];
+    const init = example.split('\n').find(line => line.startsWith('Init =='));
+    expect(read(join(repoRoot, 'llp/0331-contract-catalogue.guide.md'))).toContain(init);
     writeFileSync(file, [
       '---- MODULE StrictCaller ----',
       'EXTENDS Integers, Sequences',
-      'VARIABLE obs',
-      'M == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}, observation <- obs',
-      'Sample == M!Event(TRUE, TRUE, "mount", 7, <<<<"setup", <<"layout", 7>>>>>> , <<>>, <<>>)',
-      'Valid == [Sample EXCEPT !.trace = M!Ordered(Sample)]',
-      'Init == obs = Valid',
-      'Next == M!Offer(Valid)',
-      'Allowed == M!Allows(obs)',
+      example,
+      'Sample == SM!Event(TRUE, TRUE, "mount", 7, <<<<"setup", <<"layout", 7>>>>>> , <<>>, <<>>)',
+      'Valid == [Sample EXCEPT !.trace = SM!Ordered(Sample)]',
+      'Next == SM!Offer(Valid)',
+      'Allowed == SM!Allows(observation)',
       '====',
       '',
     ].join('\n'));
@@ -350,7 +351,10 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     for (const [contract, op, body] of cases) {
       const dir = makeTempDir('rtla-q75-op-');
       writeFileSync(join(dir, 'BadOp.tla'), `---- MODULE BadOp ----\n${body}\n====\n`);
-      expect(() => checkPublicBoundary(dir), `${contract}!${op}`).toThrow(`Non-public relation: ${contract}!${op}`);
+      const message = `Non-public relation: ${contract}!${op}`;
+      expect(() => checkPublicBoundary(dir), `${contract}!${op}`).toThrow(
+        contract === 'StrictModeContract' ? message + '. Public relations: Event, Allows, Ordered, Offer' : message,
+      );
     }
   });
 
@@ -563,7 +567,9 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     expect(checkPublicBoundary([file]).assumptions).toEqual(['UpdateQueueContract']);
 
     writeFileSync(file, source.replace('Quiescent', 'Queue'));
-    expect(() => checkPublicBoundary([file])).toThrow(/^Non-public relation: UpdateQueueEnvironment!Queue$/);
+    expect(() => checkPublicBoundary([file])).toThrow(
+      `Non-public relation: UpdateQueueEnvironment!Queue. Public relations: ${environments.UpdateQueueEnvironment[1].join(', ')}`,
+    );
   });
 
   test('does not count a prime before Publish arguments as a publication locally or in an importer', () => {

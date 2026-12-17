@@ -105,6 +105,20 @@ Each callback entry pairs a setup or cleanup tag with an identity that
 can include the captured value. Mount lists contain setups, unmount lists
 contain cleanups, and retained updates can supply both groups or no work.
 
+Write the caller's own `Init` with `Event`. The contract's `Init` is
+private to its explorer. For a neutral first observation, the
+[composition in B4](../tree/l2/reconciler/StrictModeReconcilerComposition.tla)
+uses an unmount with no callbacks and just one publication.
+
+```tla
+VARIABLE observation
+SM == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}, observation <- observation
+Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>)
+```
+
+This initial value records no render or effect work. Check it with
+`SM!Allows(observation)` and use `SM!Offer(e)` for subsequent observations.
+
 The work profile uses two effect slots and dependency values zero and one.
 It prepares retained cases with dependency zero and compares the completed
 observation using callback lists from the imported effect actions. The
