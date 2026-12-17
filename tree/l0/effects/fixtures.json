@@ -62,5 +62,22 @@
       {"op": "update", "d0": 2, "d1": 2, "e0": 1, "e1": 2, "e2": 4, "e3": 5},
       {"op": "passive", "e0": 0}
     ]
+  },
+  {
+    "id": "present-zero-dependency",
+    "sourceTag": "COMMENTED",
+    "steps": [
+      {"op": "arrange", "k0": "layout", "k1": "passive", "k2": "none"},
+      {"op": "mount", "d0": 0, "d1": 0, "e0": 4},
+      {"op": "passive", "e0": 5},
+      {"op": "update", "d0": 0, "d1": 0, "e0": 0},
+      {"op": "passive", "e0": 0},
+      {"op": "update", "d0": 1, "d1": 1, "e0": 1, "e1": 4},
+      {"op": "passive", "e0": 2, "e1": 5},
+      {"op": "update", "d0": 0, "d1": 0, "e0": 1, "e1": 4},
+      {"op": "passive", "e0": 2, "e1": 5},
+      {"op": "unmount", "e0": 1},
+      {"op": "passive", "e0": 2}
+    ]
   }
 ]
