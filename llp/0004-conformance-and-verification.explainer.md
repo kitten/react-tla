@@ -278,6 +278,7 @@ limit the fixture space remain visible in the property table.
 | TraceSplitSource | `pnpm flight split-source` checks [debt](0095-flight-debug-sideband.explainer.md#b4), [greeting](0119-flight-split-greeting.explainer.md#b6), [writes](0120-flight-split-writable.explainer.md#b6), [late value](0121-flight-split-late-debug.explainer.md#b6), [halt](0122-flight-split-debug-halt.explainer.md#b6) and [drain order](0123-flight-split-halt-detachment.explainer.md#b6). |
 | TraceRenderService | `pnpm flight render-service` checks [quiescent commits](0111-flight-quiescent-render.explainer.md#b6) and [read stability](0162-flight-final-tree-lift.explainer.md#b50). |
 | TraceHostTargets | `pnpm flight host-targets` checks [two-target histories](0248-flight-evaluated-host-row.explainer.md#b9). |
+| TraceLengthProjection | `pnpm flight length-projection` checks [paired steps](0175-flight-length-row-framing.explainer.md#b7) and [live owners](0180-flight-empty-placement.explainer.md#b10). |
 | TraceFlushCut | `pnpm flight flush-source` compares [seven Node flushes](0135-flight-flush-cut.explainer.md#b8) with the queue cut and staging properties. |
 | TraceProducerWord | `pnpm flight flush-source` checks [two orders of the one-byte author](0134-flight-producer-word-certificate.explainer.md#b10) against the producer actions. |
 | TraceActionResult | `pnpm flight action-result` with [the four build and mode selections](0300-flight-action-result.explainer.md#verification-and-completion) supplies the observed lengths, offset sequences, event order and ordered fields. |

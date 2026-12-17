@@ -1106,6 +1106,27 @@
       "args": []
     },
     {
+      "id": "length-projection",
+      "traceTemplates": [
+        "TraceLengthProjection"
+      ],
+      "script": "flight/values/length-projection.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Delete a complete preceding row and rebase every retained byte witness",
+        "negative": "Reject changed index, dispatch, saved length, deleted width, controller base and both owner routes"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "lifecycle",
       "script": "flight/termination/lifecycle.sh",
       "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",

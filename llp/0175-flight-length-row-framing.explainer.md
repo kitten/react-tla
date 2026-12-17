@@ -32,6 +32,7 @@ Keep these results apart:
   `RunFramed` and `RunComplete` check it at four fixed two-row words.
   That check is finite regression, with two mutants.
 - **Replay (B6).** The current production parser agrees with the transcription on the selected words and cuts.
+- **Deletion (B7).** Compare the suffix before and after removing one completed row on 30 pairs of constructed decoder inputs.
 - **Open (B5).** General source correspondence of the transcription,
   definition-before-use, transport and revival. No producer row and no
   iterator cell closes.
@@ -57,7 +58,7 @@ for a representable ID or length by the prefix argument in LLP 0100
 check, debug accounting and view offsets. The decode and revival of
 a dispatched row are outside this step (B5).
 
-This rule is prose-only. No run relates the JavaScript text to `Iter`.
+B1 is a prose-only transcription. B6 and B7 compare actual passes with `Iter` on the named inputs.
 
 ### B2: One pass agrees with the row grammar
 
@@ -218,6 +219,38 @@ reduction still has to preserve the header accumulators, retained
 positions, successor availability and pending owner, then compose
 the single-step result over a run.
 
+<a id="b7"></a>
+### B7: Remove one complete row at a reset boundary
+
+TLA tree/l4/flight-wire/TraceLengthProjection.tla#AdjacentSteps
+TLA tree/l4/flight-wire/TraceLengthProjection.tla#RebasedPass
+
+At bd1b10d8245d on the production Node decoder compare the same
+suffix after deleting the complete six-byte prefix `9:T1,y`.
+Use `1:A0,` alone and followed by `2:T1,z`, with or without
+a preceding `1:x` line that is never deleted. Also use
+`1:T4,éab` and `1f:T4,éab2:A0,` without the controller.
+These are constructed decoder words. In each pair use one write,
+a separate prefix write, single suffix bytes with the first joined
+to the prefix, cuts at 1, 4 and 5 when internal, or a cut before
+the last byte. A separate controller line always has its own write.
+
+Find the prefix dispatch by ID and pair all following passes by
+index. Check Iter independently on both sides. Remove the prefix
+from the first slice only if it shares that slice with the suffix.
+Subtract its width from the two slice indices in that case and
+from all suffix byte positions in every slice, retained window and
+dispatch. Check the parser fields, break and output at every pass.
+This detects a first mismatching pass even if later states agree.
+A retained controller occupies positions 1 through 4. In that case
+the deleted row starts at position 5. Assuming position 1 fails.
+
+In separate one-write inputs, deleting the initial digit of
+`1f:T4,éab` changes the dispatched ID from 31 to 15. Removing
+the final 2 from `1:A0,2` leaves no successor and no dispatch.
+The check is local to these reset boundaries. It does not preserve arbitrary producer histories,
+admit deletion inside a header, prove the B3 lift or change B4.
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -227,6 +260,8 @@ the single-step result over a run.
 | Revival | Row ID, tag and concatenated payload | LLP 0097 and LLP 0100 consume the row. Not checked here |
 
 ## Sources
+
+- OBSERVED B7, `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d`.
 
 - OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d`
   and `Source packages/react-client/src/ReactFlightClient.js:5860@bd1b10d8245d`.
@@ -301,6 +336,8 @@ Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs
 made. Q64 and Q65 stay the two counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight length-projection` compares 30 pairs and 267 pass pairs. Changed index, dispatch and length violate `AdjacentSteps`. Incorrect deleted width and base violate `RebasedPass`. These are R-129 observations.
 
 Run `pnpm flight length-frame-source` on the current production pin
 `bd1b10d8245d`. The in-memory probe and [runner](../scripts/flight/values/length-frame-source.mjs)

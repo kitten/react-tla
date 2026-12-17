@@ -427,6 +427,21 @@ pass. The [parser comparison](0175-flight-length-row-framing.explainer.md#b6)
 checks the offsets and emitted row. B9 adds no claim about all placements,
 arbitrary pending entries or B8's other demand schedules.
 
+<a id="b10"></a>
+### B10: Keep the live controller when shrinking a word
+
+TLA tree/l4/flight-wire/TraceLengthProjection.tla#LiveRoute
+
+Use the [LLP 0175 B7 pairs](0175-flight-length-row-framing.explainer.md#b7).
+Record the actual resolveBuffer branch at each empty dispatch on
+both sides. Require item after a retained x line, definition without
+that line and no such branch on other passes. For the first unpadded
+empty pair with a successor, removing the controller line preserves
+the local state, offset and parser result at dispatch but exchanges
+the item route for a definition. A parser-only projection cannot
+preserve owner observations. No stock producer or public value is
+claimed for these constructed inputs. B9 remains the producer check.
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -437,6 +452,8 @@ arbitrary pending entries or B8's other demand schedules.
 | Client chunk table | Completed rows | A definition fills a new entry. An item reaches the open stream controller (B2, B5) |
 
 ## Sources
+
+- OBSERVED B10, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d`.
 
@@ -559,6 +576,8 @@ close row 52 or Q62 and does not modify the existing placement or
 length-framing evidence.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight length-projection` checks ten routed pairs. Swapping either route violates `LiveRoute`. These are R-129 observations.
 
 Run `pnpm flight length-frame-source` on the current production pin
 `bd1b10d8245d`. The in-memory probe and [runner](../scripts/flight/values/length-frame-source.mjs)

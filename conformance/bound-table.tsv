@@ -1446,6 +1446,9 @@ tree/l4/flight-wire/TraceJointDrains.tla#SiblingService	0129#b6	tree/l4/flight-w
 tree/l4/flight-wire/TraceJointDrains.tla#ByteReads	0094#b7	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement	0175#b6	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#OwnerAgreement	0180#b9	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
+tree/l4/flight-wire/TraceLengthProjection.tla#AdjacentSteps	0175#b7	tree/l4/flight-wire/TraceLengthProjection.trace.cfg	tree/l4/flight-wire/TraceLengthProjection.trace.cfg		R-129
+tree/l4/flight-wire/TraceLengthProjection.tla#RebasedPass	0175#b7	tree/l4/flight-wire/TraceLengthProjection.trace.cfg	tree/l4/flight-wire/TraceLengthProjection.trace.cfg		R-129
+tree/l4/flight-wire/TraceLengthProjection.tla#LiveRoute	0180#b10	tree/l4/flight-wire/TraceLengthProjection.trace.cfg	tree/l4/flight-wire/TraceLengthProjection.trace.cfg		R-129
 tree/l4/flight-wire/TraceMixedBlobs.tla#BlobHolders	0159#b40	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129
 tree/l4/flight-wire/TraceMixedBlobs.tla#YieldLeaves	0128#b6	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129
 tree/l4/flight-wire/TraceMixedBlobs.tla#ReturnLeaves	0127#b6	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129

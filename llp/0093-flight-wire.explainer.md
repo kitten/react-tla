@@ -2393,6 +2393,12 @@ implementation refinement proof or a full-grammar round-trip proof.
 
 ## Wire coverage matrix
 
+[Deleting a complete row](0175-flight-length-row-framing.explainer.md#b7)
+preserves the compared passes after rebasing. [Removing a controller](0180-flight-empty-placement.explainer.md#b10)
+can preserve a local dispatch step while changing its owner.
+These checks leave the row 52 generalization open.
+
+
 The bd1b10d8245d production DOM replay checks [list submission](0162-flight-final-tree-lift.explainer.md#b50)
 and [two lazy targets](0248-flight-evaluated-host-row.explainer.md#b9).
 Row 82 remains bounded. Updates, hydration and general render service
