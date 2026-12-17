@@ -1102,7 +1102,7 @@ export async function proofLookup(options = {}) {
     return provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
   }
 
-  const checkProof = checkProofIndex(docs);
+  const checkProof = checkProofIndex(docs, { validateFixtures: true });
   lookup.unknownProof = key => {
     const near = nearKeys(key, [flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
     const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');

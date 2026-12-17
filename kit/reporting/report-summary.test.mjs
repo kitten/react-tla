@@ -27,6 +27,8 @@ describe('item 1.2: exported result summaries and model-check markers', () => {
     const checks = reports.flatMap((entry) => entry.checks);
     const docs = loadLLPs(root);
     const checkProof = checkProofIndex(docs);
+    expect(checkProof('update-queue/custom-fixture/release/production/mutation'))
+      .toMatchObject({ llp: '0010', key: '0010#b4' });
     for (const { id } of checks) {
       const proof = checkProof(id);
       expect(proof, id).toBeDefined();

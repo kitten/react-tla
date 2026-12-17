@@ -156,6 +156,7 @@ const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Pro
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
+  ['update-queue/no-such-fixture/release/production/mutation', 'Unknown proof: update-queue/no-such-fixture/release/production/mutation'],
   ['', 'Unknown proof: '],
   ['foo\nbar', 'Unknown proof: foo bar'],
 ])('both explain commands report the unknown key %j only on stderr', (key, message) => {
@@ -168,13 +169,19 @@ test.each([
 });
 
 test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
-  const id = 'update-queue/eager-after-yield/release/production/mutation';
   const run = key => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', key], { encoding: 'utf8' });
   const lookup = await proofLookup();
   const command = 'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue';
-  expect(run(id)).toMatchObject({
-    status: 0, stderr: '', stdout: [`Conformance  update-queue · ${id}`, command, ...lookup('0010#b4'), ''].join('\n'),
-  });
+  for (const [token, rule, flags] of [
+    ['eager-after-yield', '0010#b4', ''],
+    ['generated', '0010#b5', ' --strict'],
+    ['retain-render-adjustments', '0010#b2', ''],
+  ]) {
+    const check = `update-queue/${token}/release/production/mutation`;
+    expect(run(check)).toMatchObject({
+      status: 0, stderr: '', stdout: [`Conformance  update-queue · ${check}`, command + flags, ...lookup(rule), ''].join('\n'),
+    });
+  }
   expect(run('eager-after-yield')).toMatchObject({
     status: 1, stdout: '', stderr: [
       'Unknown proof: eager-after-yield',
@@ -190,6 +197,11 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
   ]);
   expect(lookup('unknown/release/production/mutation')).toBeUndefined();
   expect(lookup('dom-events/unowned/release/production/mutation')).toBeUndefined();
+  expect(lookup('update-queue/release/production/mutation')).toBeUndefined();
+  expect(lookup('context/generated/release/production/mutation')).toBeUndefined();
+  expect(lookup('effects/eager-after-yield/release/production/mutation')).toBeUndefined();
+  expect(lookup('empty-root/empty/release/production/mutation')).toBeUndefined();
+  expect(lookup.unknownProof('empty')).toContain('Conformance  empty-root · LLP 0004');
   expect(lookup('retain-render-adjustments')).toBeUndefined();
   expect(lookup.unknownProof('retain-render-adjustments')).toContain("explain '0010#b2'");
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  effects · LLP 0016');

@@ -26,7 +26,6 @@ export const adjustmentCheck = 'update-queue/retain-render-adjustments';
 
 // Use the grader's inputs. Saved reports aren't part of the consumer package.
 const fixtures = {
-  'empty-root': [{ id: 'empty' }],
   'update-queue': [...queue, { id: adjustmentCheck.split('/')[1] }],
   'root-schedule': [...schedule, ...claimedOrdinaryFixtures],
   context, effects, refs, suspense, transitions, activity,
@@ -45,6 +44,14 @@ const fixtures = {
   'suspense-transitions': Object.keys(suspenseTransitions).map(id => ({ id })),
   reconciler: Object.keys(reconciler).map(id => ({ id })),
 };
+
+const fixtureIds = new Map(Object.entries(fixtures).map(([area, list]) =>
+  [area, new Set(list.map(({ id }) => id))]));
+// The empty-root check has no fixture segment. "empty" is only a bare hint.
+fixtureIds.set('empty-root', new Set([undefined]));
+for (const area of ['update-queue', 'root-schedule', 'render-phase', 'commit-phase', 'effects', 'refs']) {
+  fixtureIds.get(area).add('generated');
+}
 
 // Most areas share an LLP filename stem. Resolve grouped leaves and exceptions here.
 function stem(area, fixture) {
@@ -88,7 +95,7 @@ function ruleFor(id, area, fixture, owners) {
 const areas = new Set(['empty-root', 'update-queue', ...allLeaves, 'dom-events', 'flight-wire']);
 const checkId = /^([\w-]+)(?:\/([^/]+))?\/(main|release)\/(development|production)\/(mutation|persistence)$/;
 
-export function checkProofIndex(docs) {
+export function checkProofIndex(docs, { validateFixtures = false } = {}) {
   const owners = new Map();
   for (const [llp, doc] of docs) {
     if (!doc.rules.size) continue;
@@ -100,6 +107,8 @@ export function checkProofIndex(docs) {
     if (!match) return;
     const [, area, fixture, source, mode, host] = match;
     if (!areas.has(area)) return;
+    // Reports can still point to the owning rule for a new or custom fixture.
+    if (validateFixtures && fixtureIds.has(area) && !fixtureIds.get(area).has(fixture)) return;
     const key = ruleFor(id, area, fixture, owners);
     if (!key) return;
     const leaf = area === 'dom-events' ? 'dom-host' : area;
@@ -119,6 +128,7 @@ export function conformanceHints(key, checkProof) {
   const proofs = direct ? [direct] : Object.entries(fixtures)
     .filter(([, list]) => list.some(({ id }) => id === key))
     .map(([area]) => checkProof(`${area}/${key}/release/production/mutation`));
+  if (key === 'empty') proofs.unshift(checkProof('empty-root/release/production/mutation'));
   return proofs.flatMap(proof => [
     `Conformance  ${proof.area} · ${proofPointer(proof)}`,
     `Run  ${proof.command}`,
