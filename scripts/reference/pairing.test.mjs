@@ -268,6 +268,12 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
     'Run  pnpm exec react-tla conformance --source main --mode production --host mutation',
     ...lookup('0138#b6'),
   ]);
+  const bailout = 'core-api/use-state-bailout/release/development/persistence';
+  expect(lookup(bailout)).toEqual([
+    `Conformance  core-api · ${bailout}`,
+    'Run  pnpm exec react-tla conformance --source release --mode development --host persistence --leaf core-api',
+    ...lookup('0332#b1'),
+  ]);
   expect(lookup('unknown/release/production/mutation')).toBeUndefined();
   expect(lookup('dom-events/unowned/release/production/mutation')).toBeUndefined();
   expect(lookup('update-queue/release/production/mutation')).toBeUndefined();
