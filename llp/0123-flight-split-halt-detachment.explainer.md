@@ -181,6 +181,22 @@ missing-input semantics. Its settle-late-demand injection fires only
 after shared close. Neither predecessor checker covers the drain and
 callback ownership split by itself.
 
+### B6: Change drain order with an outlined main suffix
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#DrainOrder
+
+Compare the complete event suffix after the greeting flush in
+[LLP 0120 B6](0120-flight-split-writable.explainer.md#b6).
+Complete writes by microtask except in the delayed main case,
+where each main callback waits two immediates. With an outlined
+main stop, one main and one debug unit remain and main is detached.
+In the fast case drain resumes both. In the delayed case a flush
+first submits the debug unit with main still detached. Drain then
+resumes only the last main unit. Debug end precedes main end in
+both. With small main or debug-only pressure, main ends first.
+Check the extra halt event only in the scheduled resolver case.
+Other event-loop histories and a detached zero-debt main remain open.
+
 ## Boundary contract
 
 Use only the pinned healthy nonthrowing, non-reentrant writable service
@@ -192,6 +208,9 @@ runtime or wire probes. The source explanation does not vary the emitted produce
 outcome or establish general decoded convergence.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:8407@bd1b10d8245d`.
 
 - [LLP 0119](0119-flight-split-greeting.explainer.md) gives the authored
   dependency and W explanation. LLPs 0120 and 0122 give the capacity and marker
@@ -240,6 +259,8 @@ diagnostic construction would need its own source-derived word and capacity
 argument.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks both Promise outcomes. Lost drain, stale debug debt and invented drain violate `DrainOrder`. These are R-129 observations.
 
 In the current tree, with its locked dependencies:
 

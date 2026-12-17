@@ -142,6 +142,19 @@ the input. Both controls must fail inline replay while preserving the
 ordinary safety and enabledness invariant. Neither is a React input
 test or a claim about recovery from blocked replay.
 
+### B5: Replay the same warning bytes with the switch off and on
+
+TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#ReplayCalls
+
+Use each [B5 word](0113-flight-ordinary-development.explainer.md#b5)
+with both replay settings. Record the producer console arguments
+and compare the wire error method, stack, owner, environment and
+arguments. On replay require the formatted prefix to end with the
+format string, the Server badge and both trailing arguments in
+order. Count calls after the warning row and again after EOF and
+demand. Replay on makes one call for the warning regardless of
+root demand. Replay off and the silent author make none.
+
 ## Boundary contract
 
 This is a static source profile at the pin, not a default development
@@ -154,6 +167,8 @@ Over-budget stack shape, general blocked replay, external logging
 service, ledgers, split routing and broader lifecycle behavior stay open.
 
 ## Sources
+
+- OBSERVED B5, `Source packages/react-client/src/ReactFlightClient.js:5328@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:6755@f732f2ad70f3`
   `Source packages/react-server/src/ReactFlightServer.js:7130@f732f2ad70f3`,
@@ -203,6 +218,8 @@ Q62 has no qualified pass. The
 counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight development-source` checks both switches. Missing and duplicated calls violate `ReplayCalls`. These are R-129 observations.
 
 Check references, pairing, ordinary abstract resource accounting,
 the development resource and sideband models, and the replay controls on an isolated

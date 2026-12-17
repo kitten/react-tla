@@ -153,6 +153,20 @@ of logs, stacks, counters or timing. With replay enabled, reading
 diagnostic rows and calling the console needs its own noninterference
 and service argument.
 
+### B5: Reach a warning without losing the ordinary alias
+
+TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#OrdinaryWarning
+
+On [LLP 0109 B4](0109-flight-development-resources.explainer.md#b4)
+add a non-enumerable symbol named hidden to reach the warning
+outside the plain string-key premise. Filter all stack frames.
+The warning row names a synthetic owner and stack. Those two IDs
+shift the Promise ID from 1 to 3 or, inside the capture, 4 to 6.
+Require the echo path to point to shared on row 0 or 3 respectively,
+including in the silent runs. Compare decoded identity and value
+and require one child result on its row or at post-EOF demand.
+This is the current timer-enabled build.
+
 ## Boundary contract
 
 Use LLP 0107's authored admission and stable storage, and its
@@ -165,6 +179,8 @@ They do not condition on successful framing. The task and warning
 proofs do not redefine which schedules Q62 quantifies over.
 
 ## Sources
+
+- OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:5275@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2656@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:5200@f732f2ad70f3`,
@@ -211,6 +227,8 @@ replay-enabled service, profiling, ledgers or split routing. The inline timing
 extension in LLP 0114 does not cover general async-sequence forwarding.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight development-source` checks early and late demand. Splitting the alias, changing an ID and moving a delivery early violate `OrdinaryWarning`. These are R-129 observations.
 
 Use a committed snapshot for reference, pairing and ordinary abstract
 resource checks. These checks do not run the producer or decoder and

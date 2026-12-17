@@ -2393,6 +2393,13 @@ implementation refinement proof or a full-grammar round-trip proof.
 
 ## Wire coverage matrix
 
+Development at bd1b10d8245d adds [inline accounting](0109-flight-development-resources.explainer.md#b4)
+and [split endpoints](0095-flight-debug-sideband.explainer.md#b4).
+The timer update and controlled I/O replay do not establish
+track-enabled timing or natural lookup. The split captures cover
+one diagnostic Promise with both outcomes and two drain orders.
+
+
 Baseline `fdbd0a648b43ee0a43c691be86dee8b811b4c149`. Use the
 [schedule relation and quantifier](0090-flight.explainer.md#wire-schedule-obligations), the
 [Q18 inventory](0093-flight-wire.explainer.md) and

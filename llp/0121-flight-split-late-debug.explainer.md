@@ -150,6 +150,19 @@ CLOSED main, close on first EOF, and postpone the W attempt until P.
 The inverted job control rejects an invalid success schedule, not a
 claim that the source lacks a halt path.
 
+### B6: Keep the console handle live through main end
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#LateValue
+
+Resolve the [LLP 0095 B4](0095-flight-debug-sideband.explainer.md#b4)
+native Promise with answer before logging it. Its reaction wins.
+Require the strong reference to ID 3 on the debug prefix and the
+answer definition at the end of debug. Register on the replayed
+handle at the prefix and again after both ends. Require one answer
+at the suffix and one at late registration, with fulfilled status.
+The small main ends with one pending debug unit. The detached main
+cases in LLP 0123 B6 instead end after debug.
+
 ## Boundary contract
 
 This explains the unsampled, healthy split case for one successful
@@ -159,6 +172,8 @@ native Promises, actual halt output, rejection, abnormal transport,
 bidirectional debug, or diagnostics that feed back into the render.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:1533@bd1b10d8245d`.
 
 - LLPs 0119 and 0120 give the paired greeting words, staging and
   ordinary readiness. `Source packages/react-server/src/ReactServerStreamConfigNode.js:32@f732f2ad70f3`
@@ -201,6 +216,8 @@ the halt job wins, including how a halted handle relates to normal second EOF.
 Sampled detachment remains a separate obligation.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks 60 reader histories. Missing or premature answers violate `LateValue`. These are R-129 observations.
 
 This section owns the shared `split-late-debug` model recipe. Keep each
 split-debug evidence run tied to the archive recorded for that run.

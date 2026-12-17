@@ -15,7 +15,7 @@ Extend [LLP 0121](0121-flight-split-late-debug.explainer.md) to a
 console-only Promise whose halt job wins. The debug endpoint transmits an
 explicit empty-payload row for its reserved ID. Closing both readers
 does not turn that halt into a rejection. This is a source explanation and an
-abstract occurrence check, with no runtime or wire probe.
+abstract occurrence check in B1–B5. B6 adds a current Node replay.
 
 ## Behaviour
 
@@ -139,6 +139,18 @@ remove the reservation or marker, skip debug-only flush, emit after
 cancellation, close at first EOF, block W on its argument, ignore the
 marker, retain listeners, reject at close or resolve on late demand.
 
+### B6: Check the explicit halt on both reader orders
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#HaltRead
+
+Change [LLP 0121 B6](0121-flight-split-late-debug.explainer.md#b6)
+to enqueue the resolver as a microtask after logging. Require the
+same eventual local answer but an empty ID 3 row on debug. Observe
+the server halt entry. The replayed handle remains halted and
+neither its prefix nor its late registration delivers a value or
+error through the turn after late registration. This is a finite
+silence check, with no claim about unbounded waiting.
+
 ## Boundary contract
 
 Normal development webpack Node split transport with LLP 0121's
@@ -148,6 +160,9 @@ bidirectional debug, arbitrary diagnostic graphs, GC claim, visible
 console rendering or stopped investigations.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:6261@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:3721@bd1b10d8245d`.
 
 - [LLP 0119](0119-flight-split-greeting.explainer.md) gives the ordinary
   recipe and W attempt. [LLP 0121](0121-flight-split-late-debug.explainer.md)
@@ -196,6 +211,8 @@ Sampled main detachment with outstanding debug producer debt remains an
 independent obligation.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks 60 reader histories. A settlement or rejection violates `HaltRead`. These are R-129 observations.
 
 This section owns the shared `split-debug-halt` model recipe. The runs at
 `a81c36da` below and at `2b953bfb` in

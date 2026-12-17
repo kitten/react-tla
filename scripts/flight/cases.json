@@ -574,6 +574,24 @@
       "jar": true
     },
     {
+      "id": "development-source",
+      "script": "flight/split-stream/development-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "development"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare inline warning replay, controlled task times, I/O and pending counts",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "empty-demand",
       "script": "flight/iterators/empty-demand.sh",
       "build": "Model only, everystate 0.4.7",
@@ -2367,6 +2385,24 @@
         "witness": "The checked queue, late attachment and drain situations are reached.",
         "negative": "The named fault controls reject with their targeted diagnostic."
       },
+      "args": []
+    },
+    {
+      "id": "split-source",
+      "script": "flight/split-stream/split-source.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "development"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check debt, independent pressure, late value and halt across real Node endpoints",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
       "args": []
     },
     {

@@ -1426,6 +1426,11 @@ tree/l4/flight-wire/TraceCaptureOverlap.tla#CaptureOwners	0192#b2	tree/l4/flight
 tree/l4/flight-wire/TraceCaptureOverlap.tla#RetryOrder	0192#b2	tree/l4/flight-wire/TraceCaptureOverlap.trace.cfg	tree/l4/flight-wire/TraceCaptureOverlap.trace.cfg		R-129
 tree/l4/flight-wire/TraceDateKeys.tla#SlotDates	0133#b8	tree/l4/flight-wire/TraceDateKeys.trace.cfg	tree/l4/flight-wire/TraceDateKeys.trace.cfg		R-129
 tree/l4/flight-wire/TraceDateKeys.tla#SymbolUses	0133#b8	tree/l4/flight-wire/TraceDateKeys.trace.cfg	tree/l4/flight-wire/TraceDateKeys.trace.cfg		R-129
+tree/l4/flight-wire/TraceDevelopmentSource.tla#PendingWork	0109#b4	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceDevelopmentSource.tla#OrdinaryWarning	0113#b5	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceDevelopmentSource.tla#ReplayCalls	0115#b5	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceDevelopmentSource.tla#TaskClock	0116#b4	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceDevelopmentSource.tla#ForwardedIO	0118#b6	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg	tree/l4/flight-wire/TraceDevelopmentSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceFlightWire.tla#Replay	0093#b5	tree/l4/flight-wire/TraceFlightWire.trace.cfg	tree/l4/flight-wire/TraceFlightWire.trace.cfg		R-129
 tree/l4/flight-wire/TraceFlushCut.tla#ConcreteCut	0135#b8	tree/l4/flight-wire/TraceFlushCut.trace.cfg	tree/l4/flight-wire/TraceFlushCut.trace.cfg		R-129
 tree/l4/flight-wire/TraceFlushCut.tla#WriterState	0135#b8	tree/l4/flight-wire/TraceFlushCut.trace.cfg	tree/l4/flight-wire/TraceFlushCut.trace.cfg		R-129
@@ -1478,6 +1483,12 @@ tree/l4/flight-wire/TraceScalarSource.tla#Release	0173#b12	tree/l4/flight-wire/T
 tree/l4/flight-wire/TraceSharedPromise.tla#FirstVisit	0164#b14	tree/l4/flight-wire/TraceSharedPromise.trace.cfg	tree/l4/flight-wire/TraceSharedPromise.trace.cfg		R-129
 tree/l4/flight-wire/TraceSharedPromise.tla#LedgerReferences	0164#b14	tree/l4/flight-wire/TraceSharedPromise.trace.cfg	tree/l4/flight-wire/TraceSharedPromise.trace.cfg		R-129
 tree/l4/flight-wire/TraceSharedPromise.tla#SharedReads	0164#b14	tree/l4/flight-wire/TraceSharedPromise.trace.cfg	tree/l4/flight-wire/TraceSharedPromise.trace.cfg		R-129
+tree/l4/flight-wire/TraceSplitSource.tla#EndpointDebt	0095#b4	tree/l4/flight-wire/TraceSplitSource.trace.cfg	tree/l4/flight-wire/TraceSplitSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSplitSource.tla#GreetingRead	0119#b6	tree/l4/flight-wire/TraceSplitSource.trace.cfg	tree/l4/flight-wire/TraceSplitSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSplitSource.tla#WriterReturns	0120#b6	tree/l4/flight-wire/TraceSplitSource.trace.cfg	tree/l4/flight-wire/TraceSplitSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSplitSource.tla#LateValue	0121#b6	tree/l4/flight-wire/TraceSplitSource.trace.cfg	tree/l4/flight-wire/TraceSplitSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSplitSource.tla#HaltRead	0122#b6	tree/l4/flight-wire/TraceSplitSource.trace.cfg	tree/l4/flight-wire/TraceSplitSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSplitSource.tla#DrainOrder	0123#b6	tree/l4/flight-wire/TraceSplitSource.trace.cfg	tree/l4/flight-wire/TraceSplitSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceSurplusSource.tla#LayoutMatch	0179#b7	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceSurplusSource.tla#SentPrefix	0178#b8	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceSurplusSource.tla#Controller	0176#b13	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
