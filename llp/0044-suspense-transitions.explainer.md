@@ -223,33 +223,39 @@ witness concerns the selected host frames and quiet checkpoints in B6.
 
 MODEL-ERROR in `SuspenseTransitionsEnvironment`, ruled by the driver
 subject to owner override. OBSERVED on pin `bd1b10d8245d` and React
-19.3.1, development and production, mutation host, one revealed boundary.
+19.3.1, development and production, mutation and persistence hosts,
+one stable boundary. Every fallback frame reached at the [B7 bounds](#b7)
+changes only the view. Before the first reveal, the lone fallback node
+projects to the empty fields. After reveal, an urgent suspension hides
+the primary with its committed identity, value, `pending` and `input`,
+both at idle and over a pending preview. Another request while fallback
+shows can repeat the identical frame.
+
 From value 0, preview a suspended transition to 1, then request 3
-urgently while it too is blocked. React shows fallback. The hidden
-primary keeps its identity, value 0, `pending = TRUE` and `input = 1`.
-Replacing 1 with a suspended transition to 2 before the urgent request
+urgently while it too is blocked. The hidden primary keeps value 0,
+`pending = TRUE` and `input = 1`. In the [mutation host tests](../kit/observed-frames.test.mjs),
+replacing 1 with a suspended transition to 2 before the urgent request
 gives the same fallback with `input = 2`.
 
-In the [B7 environment](#b7), `PublishFallback` sets `pending = FALSE`
-and `input` to the urgent target. The [replay](../kit/observed-frames.test.mjs)
-encodes each value and input as one plus its React value to reserve
-zero for the empty frame. Comparing all five observed fields
-rejects the fallback even with a single transition, independent of
-replacement. `SuspenseTransitionsContract!Allows` admits React's frame.
-It preserves identity and value on fallback and leaves `pending` and
-`input` unconstrained on incomplete frames.
+`PublishFallback` used to derive `pending` from the work kind and
+`input` from the target. For the urgent request it published
+`pending = FALSE` and `input = 3`. Since react-tla commit `545a6fd7`
+it keeps the visible frame's fields and changes only the view.
+`SuspenseTransitionsContract!Allows` already admitted React's frame
+and the contract is unchanged.
 
-For an urgent fallback overlapping a pending transition, compare only
-`view`, `identity` and `value` on that frame, or model `pending` and
-`input` in the consumer. With that projection both words replay through
-the completed result for 3.
+The [`urgent-over-preview` fixture](../tree/l1/suspense-transitions/drive.mjs)
+replays every changed frame through the environment, comparing all
+eight fields up to and including the result for 3. The replay adds
+one to each React value and input to reserve zero for the empty primary.
+The mutant restoring the old behaviour violates `FallbackKeepsPrimaryFields`.
 
 ## Verification and completion
 
 Check the existing child refinements, the two composition configurations,
 and the named plants for premature reveal, an unprotected hide, premature
 pending clear, reordered Action completion, publication before mutation
-and a completed but still-pending frame. The strict reports cover seven
+and a completed but still-pending frame. The strict reports cover eight
 fixtures under both development and production and both host modes.
 Grey-box React is `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`.
 Black-box is React `19.3.1`, react-reconciler `0.34.0` and scheduler `0.28.0`.

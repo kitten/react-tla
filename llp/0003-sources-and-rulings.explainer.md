@@ -607,7 +607,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-162](0330-library-cache-router.explainer.md#r-162) | The router invariant demanded pending immediately at navigation rather than at publication. | The replay distinguishes the old view from the next publication. |
 | [R-164](0330-library-cache-router.explainer.md#r-164) | The initial router model admitted navigation before mount. | The guarded model rejects a premature reveal that its scratch mutant accepts. |
 | [R-165](0329-library-selector-store.explainer.md#r-165) | A stale repeated selector frame could stutter past the initial checker. | Each observed frame now checks the publication rule. |
-| [R-167](0044-suspense-transitions.explainer.md#r-167) | An urgent fallback during a pending transition retains the hidden primary's preview fields in React. | Compare `view`, `identity` and `value` on that frame or model `pending` and `input` in the consumer. |
+| [R-167](0044-suspense-transitions.explainer.md#r-167) | A fallback preserves the committed primary fields or the empty fields before first reveal. | Corrected `SuspenseTransitionsEnvironment!PublishFallback` to change only the view. The contract already admitted React's frame. |
 
 ### CONTRACT-VIOLATION
 
