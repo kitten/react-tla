@@ -57,7 +57,7 @@ reads B27 and B28 with the shared Promises of LLP 0164 B12 for
 `MRAMQXD` of LLP 0159 B36, with a proposed root-first lemma for arbitrary
 numbers of `$@` references.
 
-This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
+B1–B29 add no model, probe or ruling. B30 checks one mixed pair. It gives no Q60 cutoff and no
 Q62 qualified pass.
 
 ## Behaviour
@@ -2202,6 +2202,23 @@ Blob, a shared Promise as a whole result, cycles, and hostile or
 malformed rows. The limits of B12 apply with the cases outside
 LLP 0159 B36.
 
+### B30: Compare Map completion and a two-dependency wake
+
+TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#HolderWake
+
+On [LLP 0156 B48](0156-flight-multiple-iterator-fields.explainer.md#b48)
+register two root listeners and reenter from the first. The Map
+list holds a Blob whose completion at row 6 permits root delivery.
+Check its text and the shared child handle. Register the same
+function twice through that handle with a listener between them
+that registers again. Both Blob texts must be p and q. The second
+definition at row 17 permits delivery. Add a final listener after
+EOF. Require the exact sequence in each build. In development both
+reentries follow the original listeners. In production they occur
+inside the first root and middle child callbacks respectively.
+The private list is observed through its Map and the root callback.
+The trace does not enumerate internal initialization references.
+
 ## Boundary contract
 
 **Premises.** B1: an input of `MRF` of LLP 0159 B19 with A1–A7, in the
@@ -2240,6 +2257,9 @@ Promise ID, initialized chunk 0 at each Promise parse and one call per
 registration. These proposed checks use the order cases of B9.
 
 ## Sources
+
+- OBSERVED B30, `Source packages/react-client/src/ReactFlightClient.js:2664@bd1b10d8245d`.
+- OBSERVED B30, `Source packages/react-client/src/ReactFlightClient.js:723@bd1b10d8245d`.
 
 - `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:94@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:546@f732f2ad70f3`
@@ -2339,7 +2359,7 @@ correspondence remains open.
 
 ## Model
 
-No model. The abstract model of LLP 0141 checks the list rules for one
+B30 uses TraceMixedCallbacks. The abstract model of LLP 0141 checks the list rules for one
 cell with no `BLOCKED` state and no reference entry. No model run checks
 the chunks of this LLP.
 
@@ -2351,8 +2371,9 @@ requirement is not met. No Q60 cutoff and no Q66.
 
 ## Verification and completion
 
+At bd1b10d8245d, `pnpm flight mixed-callbacks` checks both builds. Early root, early child and lost registration violate `HolderWake`. These are R-129 observations.
+
 1. **Source explanation.** B2–B11 and B13–B29 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. No model, runtime, wire or boundary
-   probe is part of this LLP.
+   the exact committed archive. The mixed replay above covers B30 only.
 3. **Gate grading.** Unchanged.

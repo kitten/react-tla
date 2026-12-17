@@ -40,7 +40,7 @@ to delivery. B9 separates schedule-dependent order from observation
 equality. B10 gives the limits. B11 carries B2–B7 and B9 to `MX1` of
 LLP 0157 B12, one `X` field as the only root field.
 
-This LLP adds no model, probe or ruling. It gives no Q60 cutoff and no
+B1–B11 add no model, probe or ruling. B12 checks one mixed pair. It gives no Q60 cutoff and no
 Q62 qualified pass.
 
 ## Behaviour
@@ -531,6 +531,23 @@ B8 reads the models of LLPs 0151 and 0153, which have no `X` handle.
 This corollary does not use it. No model run checks `MX1`
 (LLP 0157 B12).
 
+### B12: Compare every iterator callback on a mixed pair
+
+TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#CellWake
+
+On [LLP 0157 B30](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b30)
+register twice on the first cell. Within the first callback register
+again on that cell and, except for the delayed reader, ask for the
+return. Ask for a surplus result inside each terminal callback.
+Check the entire sequence of reader, registration, row and ordinal.
+Each item waits through its Blob part to row 9 or 12. Terminals
+arrive at row 19 or 21, or at the post-EOF demand at 22.
+The repeat registration runs before the second registration on a
+pending cell in production and after it in development. On the late
+reader the production terminal and surplus calls even precede the
+second registration. The expected sequence includes the delayed
+reader's callbacks. Other returning programs remain open.
+
 ## Boundary contract
 
 **Premises.** B1: P1–P5 of LLP 0155 per handle, normal service (NS),
@@ -540,6 +557,9 @@ for path N.
 **Proposed delivery and order.** The source correspondence would give each path-D registration with a resolve function one call with its site’s result object and no receiver. It would give no reject call and no call to a registration without a resolve function. Its path-N counterpart requires one resolve call and one J2, with the ordering obligations of B7. R-108 and R-105 delimit the checked profiles.
 
 ## Sources
+
+- OBSERVED B12, `Source packages/react-client/src/ReactFlightClient.js:723@bd1b10d8245d`.
+- OBSERVED B12, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - `Source packages/react-client/src/ReactFlightClient.js:325@f732f2ad70f3`
   and `Source packages/react-client/src/ReactFlightClient.js:365@f732f2ad70f3`
@@ -575,7 +595,7 @@ Prose-only. The proposed B1 correspondence requires one detachment and at most o
 
 ## Model
 
-No model. The abstract model of LLP 0141 checks the list rules for one
+B12 uses TraceMixedCallbacks. The abstract model of LLP 0141 checks the list rules for one
 cell with no `BLOCKED` state. The models of LLP 0151 B12–B13 and
 LLP 0153 B11–B14 are read through B8 and are not changed.
 
@@ -589,8 +609,9 @@ and no Q66.
 
 ## Verification and completion
 
+At bd1b10d8245d, `pnpm flight mixed-callbacks` checks six sequences per build. Dropped, duplicate and retargeted callbacks violate `CellWake`. These are R-129 observations.
+
 1. **Source explanation.** B2–B9 and B11 with the cited lines and LLPs.
 2. **Checks.** Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. No model, runtime, wire or boundary
-   probe is part of this LLP.
+   the exact committed archive. The mixed replay above covers B12 only.
 3. **Gate grading.** Unchanged.

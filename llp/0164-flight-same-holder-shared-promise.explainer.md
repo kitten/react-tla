@@ -1614,6 +1614,32 @@ obligation remains open for these profiles.
 
 No model run checks `MRQXDE`.
 
+### B14: Check concrete shared Promise owners and references
+
+TLA tree/l4/flight-wire/TraceSharedPromise.tla#FirstVisit
+TLA tree/l4/flight-wire/TraceSharedPromise.tla#LedgerReferences
+TLA tree/l4/flight-wire/TraceSharedPromise.tla#SharedReads
+
+In the production Node build at bd1b10d8245d use one pending
+Promise twice in a record, twice in a Map list, twice in another
+Promise result, or first in the root then twice in each of the
+latter two holders. Use left and right with a one-element array on
+the right. In the combined layout settle the two Promises in both
+orders. Render each with and without an enclosing bit ledger capture.
+The build flag stays fixed. The capture makes no ledger write.
+
+During task creation check the creator ID and one-unit increase of
+pendingChunks for this exact Promise. Record the holder and row ID
+at each recordUnitReference call. Check the emitted references and
+one delivered definition against stock bytes in a separate process.
+The Map list can appear before the root on the wire even though
+the root owns creation. Compare repeated holder edges with the
+deduplicated F rows. The capture total is false. Demand before input
+and after EOF. Require the same handle and answer object at every
+site. The state walk accumulates the expected set of holder IDs as
+it visits references. It does not model internal scheduling or other
+holders, ledger writes, cycles or arbitrary sharing.
+
 ## Boundary contract
 
 **Premises.** An input of `MRQ` (B1), of `MRQX` (B11), of `MRQXD`
@@ -1659,6 +1685,10 @@ in a list row decodes to the one chunk for `q`, and the proposed completed-pair 
 alias partition.
 
 ## Sources
+
+- OBSERVED B14, `Source packages/react-server/src/ReactFlightServer.js:1699@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-server/src/ReactFlightServer.js:3490@bd1b10d8245d`.
+- OBSERVED B14, `Source packages/react-server/src/ReactFlightServer.js:1275@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4998@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:5000@f732f2ad70f3`,
@@ -1720,11 +1750,11 @@ alias partition.
 
 ## Invariants
 
-Prose-only. The proposed invariants require one task, ID and pending unit per shared Promise, and a dedupe entry with its Promise reference from the end of its first visit. Subsequent holder walks would return that reference. With the flag on, the ledger obligations are to record the shared-Promise IDs of each holder on its unit, list the unit once and keep declarations `null`. The decoding obligation maps every position of a shared Promise to the chunk for its ID. For `MRQX` the proposed first visit is in the root job, with later visits recording the ID on their own row units. For `MRQXD` the proposed dirty references contain the recorded IDs of both kinds. For `MRQXDE` the proposed kind XE first visit is at the root first home, with a later list visit recording the ID on the list unit. General source correspondence remains open.
+For B1–B13 the proposed invariants require one task, ID and pending unit per shared Promise, and a dedupe entry with its Promise reference from the end of its first visit. Subsequent holder walks would return that reference. With the flag on, the ledger obligations are to record the shared-Promise IDs of each holder on its unit, list the unit once and keep declarations `null`. The decoding obligation maps every position of a shared Promise to the chunk for its ID. For `MRQX` the proposed first visit is in the root job, with later visits recording the ID on their own row units. For `MRQXD` the proposed dirty references contain the recorded IDs of both kinds. For `MRQXDE` the proposed kind XE first visit is at the root first home, with a later list visit recording the ID on the list unit. General source correspondence remains open.
 
 ## Model
 
-No model. No model run checks the class of this LLP.
+TraceSharedPromise checks B14. No model checks the general class.
 
 ## Rulings
 
@@ -1743,11 +1773,12 @@ for `MRQ`, `MRQD`, `MRQX`, `MRQXD` and `MRQXDE` is deferred.
 
 ## Verification and completion
 
+At bd1b10d8245d, `pnpm flight shared-promises` checks ten captures, twenty demand programs and 64 states. Duplicate task, extra pending unit, wrong creator and missing use violate `FirstVisit`. Repeated edge and changed total violate `LedgerReferences`. Split handle and lost result violate `SharedReads`. These are R-129 observations.
+
 Keep three results apart.
 
-1. **Checked abstract rules.** None. This LLP has no model.
+1. **Checked abstract rules.** B14 checks the four fixed layouts only.
 2. **Source correspondence.** B2–B8 and B10–B13 with the cited source lines and
    family LLPs. Run `pnpm check llp-refs` and `pnpm check pairing` on
-   the exact committed archive. No build, model, runtime, wire or
-   boundary probe is part of this LLP.
+   the exact committed archive. B14 adds a current replay for the named layouts.
 3. **Gate grading.** Unchanged. This LLP adds no gate row and no pass.

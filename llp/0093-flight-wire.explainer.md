@@ -2603,6 +2603,13 @@ terminal shapes. They carry no general async-context or service claim.
 and [surplus service](0155-flight-iterator-surplus-next.explainer.md#b20)
 compare 24 producer captures and 120 client programs at the pin.
 
+At bd1b10d8245d a [mixed pair](0156-flight-multiple-iterator-fields.explainer.md#b48)
+compares [callback order](0160-flight-iterator-callback-delivery.explainer.md#b12)
+in both builds. Production [shared Promise holders](0164-flight-same-holder-shared-promise.explainer.md#b14)
+keep one handle. [Repeated Blob leaves](0158-flight-blob-leaves-mixed-root.explainer.md#b38)
+give distinct yield objects and an early null return alias on the named
+words. No arbitrary mixed-root credit follows.
+
 | Family | Slicing | Terminal | Surplus | Callbacks | Completion | Composition |
 | --- | --- | --- | --- | --- | --- | --- |
 | [LLP 0126](0126-flight-iterator-producer.explainer.md) | bounded | bounded | bounded | bounded | bounded | bounded |

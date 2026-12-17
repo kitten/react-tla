@@ -1118,6 +1118,43 @@
       "mode": "external"
     },
     {
+      "id": "mixed-blobs",
+      "script": "flight/iterators/mixed-blobs.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare fresh and repeated Blob leaves in mixed roots and a minimal iterator return",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
+      "id": "mixed-callbacks",
+      "script": "flight/iterators/mixed-callbacks.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production",
+        "development"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Compare direct and adopted callbacks across Map, Promise and two iterator sites",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
+    },
+    {
       "id": "mixed-callbacks-source",
       "script": "flight/iterators/mixed-callbacks-source.mjs",
       "build": "Pinned Flight from stamped React artifacts",
@@ -2194,6 +2231,24 @@
         "new-report-dir",
         "offline-worktree"
       ]
+    },
+    {
+      "id": "shared-promises",
+      "script": "flight/iterators/shared-promises.mjs",
+      "build": "Pinned webpack Flight Node bundles",
+      "modes": [
+        "production"
+      ],
+      "host": "Node streams",
+      "checks": {
+        "positive": "Check first creation, ledger references and read identity for repeated Promise handles",
+        "negative": "Reject changed producer, reader and terminal observations in the named controls"
+      },
+      "mode": "external",
+      "nodeArgs": [
+        "--conditions=react-server"
+      ],
+      "args": []
     },
     {
       "id": "single-shot",

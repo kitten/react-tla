@@ -1438,6 +1438,15 @@ tree/l4/flight-wire/TraceJointDrains.tla#SiblingService	0129#b6	tree/l4/flight-w
 tree/l4/flight-wire/TraceJointDrains.tla#ByteReads	0094#b7	tree/l4/flight-wire/TraceJointDrains.trace.cfg	tree/l4/flight-wire/TraceJointDrains.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement	0175#b6	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
 tree/l4/flight-wire/TraceLengthFrame.tla#OwnerAgreement	0180#b9	tree/l4/flight-wire/TraceLengthFrame.trace.cfg	tree/l4/flight-wire/TraceLengthFrame.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedBlobs.tla#BlobHolders	0159#b40	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedBlobs.tla#YieldLeaves	0128#b6	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedBlobs.tla#ReturnLeaves	0127#b6	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedBlobs.tla#AliasSites	0158#b38	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg	tree/l4/flight-wire/TraceMixedBlobs.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedCallbacks.tla#ServiceJobs	0141#b14	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedCallbacks.tla#HolderWake	0161#b30	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedCallbacks.tla#CellWake	0160#b12	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedCallbacks.tla#ControllerOrder	0156#b48	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg		R-129
+tree/l4/flight-wire/TraceMixedCallbacks.tla#ReaderOwners	0157#b30	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg	tree/l4/flight-wire/TraceMixedCallbacks.trace.cfg		R-129
 tree/l4/flight-wire/TraceMixedWindows.tla#BinaryOwner	0242#b5	tree/l4/flight-wire/TraceMixedWindows.trace.cfg	tree/l4/flight-wire/TraceMixedWindows.trace.cfg		R-129
 tree/l4/flight-wire/TraceMixedWindows.tla#WindowPlacement	0097#b3	tree/l4/flight-wire/TraceMixedWindows.trace.cfg	tree/l4/flight-wire/TraceMixedWindows.trace.cfg		R-129
 tree/l4/flight-wire/TraceNativeCuts.tla#DemandCut	0098#b6	tree/l4/flight-wire/TraceNativeCuts.trace.cfg	tree/l4/flight-wire/TraceNativeCuts.trace.cfg		R-129
@@ -1466,6 +1475,9 @@ tree/l4/flight-wire/TraceRejectionCuts.tla#EmptyResidue	0140#b8	tree/l4/flight-w
 tree/l4/flight-wire/TraceScalarSource.tla#Latched	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Listeners	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceScalarSource.tla#Release	0173#b12	tree/l4/flight-wire/TraceScalarSource.trace.cfg	tree/l4/flight-wire/TraceScalarSource.trace.cfg		R-129
+tree/l4/flight-wire/TraceSharedPromise.tla#FirstVisit	0164#b14	tree/l4/flight-wire/TraceSharedPromise.trace.cfg	tree/l4/flight-wire/TraceSharedPromise.trace.cfg		R-129
+tree/l4/flight-wire/TraceSharedPromise.tla#LedgerReferences	0164#b14	tree/l4/flight-wire/TraceSharedPromise.trace.cfg	tree/l4/flight-wire/TraceSharedPromise.trace.cfg		R-129
+tree/l4/flight-wire/TraceSharedPromise.tla#SharedReads	0164#b14	tree/l4/flight-wire/TraceSharedPromise.trace.cfg	tree/l4/flight-wire/TraceSharedPromise.trace.cfg		R-129
 tree/l4/flight-wire/TraceSurplusSource.tla#LayoutMatch	0179#b7	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceSurplusSource.tla#SentPrefix	0178#b8	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
 tree/l4/flight-wire/TraceSurplusSource.tla#Controller	0176#b13	tree/l4/flight-wire/TraceSurplusSource.trace.cfg	tree/l4/flight-wire/TraceSurplusSource.trace.cfg		R-129
