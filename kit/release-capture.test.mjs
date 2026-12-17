@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import Module, { createRequire } from 'node:module';
 import { expect, test } from 'vitest';
 import { captureReleaseTrace } from '../public/api.mjs';
 import { release } from '../harness/adapter/load-react.mjs';
@@ -52,6 +52,23 @@ test('bounds passive work and isolates the scheduler and mode across captures', 
     expect(process.env.NODE_ENV).toBe(previous);
     expect(require('react')).toBe(original);
   }
+});
+
+test('successful and failed captures leave no isolated modules on the release loader', () => {
+  const require = createRequire(import.meta.url);
+  // load-react.mjs uses the same require for the harness manifest and release modules.
+  const loader = Module._cache[require.resolve('../harness/package.json')].parent;
+  const keys = Object.keys(Module._cache);
+  const read = () => ({});
+  for (const mode of ['development', 'production']) {
+    captureReleaseTrace({ mode, component: () => null, read });
+    expect(() => captureReleaseTrace({
+      mode, read,
+      component() { throw new Error('Failed render'); },
+    })).toThrow('Failed render');
+  }
+  expect(loader.children.filter(child => Module._cache[child.filename] !== child)).toHaveLength(0);
+  expect(Object.keys(Module._cache)).toEqual(keys);
 });
 
 test('preserves a render error when the failed mount has no host child to read', () => {

@@ -7,15 +7,25 @@ import { withUpdatePriority } from '../harness/adapter/drive.mjs';
 // the caller's modules and environment before running any component code.
 function releaseHost(mode, onError) {
   const cache = Module._cache;
+  const isolated = Object.create(null);
   const previous = process.env.NODE_ENV;
   try {
-    Module._cache = Object.create(null);
+    Module._cache = isolated;
     process.env.NODE_ENV = mode;
     return classHost({ source: 'release', mode, hostMode: 'mutation' }, onError);
   } finally {
     Module._cache = cache;
     if (previous === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous;
+
+    // The loader's long-lived createRequire parent also retains its children.
+    for (const child of Object.values(isolated)) {
+      const parent = child.parent;
+      if (!parent) continue;
+      const index = parent.children.indexOf(child);
+      if (index !== -1) parent.children.splice(index, 1);
+      Reflect.set(child, 'parent', null);
+    }
   }
 }
 
