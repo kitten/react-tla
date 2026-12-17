@@ -72,7 +72,7 @@ test.each(['useState', 'useReducer'])('%s can drain a remove-last without a host
 });
 
 // React and the release reconciler select their mode on first require.
-function queueHost(source, mode) {
+function mutationHost(source, mode) {
   const cache = Module._cache;
   const previous = process.env.NODE_ENV;
   try {
@@ -87,7 +87,7 @@ function queueHost(source, mode) {
 }
 
 function observeQueue(source, mode, hook, steps) {
-  const { react, reconciler, root, host, scheduler, sync, flush } = queueHost(source, mode);
+  const { react, reconciler, root, host, scheduler, sync, flush } = mutationHost(source, mode);
   expect(Object.isFrozen(react.createElement('box').props)).toBe(mode === 'development');
   const frames = [];
   let send;
@@ -272,4 +272,172 @@ test('the release can supersede a suspended target without hiding revealed conte
     reconciler.updateContainer(null, root, null, null);
     flush();
   }
+});
+
+const request = (kind, value) => ({ kind, value });
+const result = value => ({ kind: 'frame', view: 'content', identity: 1, value, pending: false, input: value });
+const preview = input => ({ ...result(0), pending: true, input });
+const firstPreview = [
+  request('urgent', 0), request('settle', 0), result(0),
+  request('transition', 1), preview(1),
+];
+
+async function observeTransitions(source, mode, steps) {
+  const { react, reconciler, root, host, scheduler, sync, flush } = mutationHost(source, mode);
+  const resources = [null, Promise.withResolvers(), Promise.withResolvers(), Promise.withResolvers()];
+  const word = [request('urgent', 0), request('settle', 0)];
+  const suspended = new Set();
+  let serial = 0;
+  let target;
+  let update;
+  function App() {
+    const [identity] = react.useState(() => ++serial);
+    const [value, setValue] = react.useState(0);
+    const [input, setInput] = react.useState(0);
+    const [pending, start] = react.useTransition();
+    update = (kind, next) => {
+      setInput(next);
+      if (kind === 'urgent') setValue(next);
+      else start(() => setValue(next));
+    };
+    if (resources[value]) {
+      suspended.add(value);
+      throw resources[value].promise;
+    }
+    return react.createElement('content', { identity, value, pending, input });
+  }
+  function begin(value, kind = 'transition') {
+    target = value;
+    word.push(request(kind, value));
+    if (!resources[value]) word.push(request('settle', value));
+    sync(() => update(kind, value));
+    flush();
+    if (resources[value]) expect(suspended.has(value)).toBe(true);
+  }
+  async function settle(value, { deferFlush = false } = {}) {
+    const before = word.length;
+    if (value === target) word.push(request('settle', value));
+    scheduler.unstable_advanceTime(1000);
+    resources[value].resolve();
+    resources[value] = null;
+    await setImmediate();
+    if (!deferFlush) flush();
+    if (value !== target) expect(word).toHaveLength(before);
+  }
+  host.setCommitObserver(stage => {
+    if (stage !== 'publish') return;
+    const [primary] = host.container.children;
+    expect(primary.type).toBe('content');
+    const visible = host.container.children.filter(node => !node.hidden);
+    expect(visible.map(node => node.type)).toEqual([primary.hidden ? 'fallback' : 'content']);
+    const frame = { kind: 'frame', view: primary.hidden ? 'fallback' : 'content', ...primary.props };
+    if (primary.hidden && word.at(-1).view === 'fallback') {
+      expect(frame).toEqual(word.at(-1)); // Identical fallback commits stutter (LLP 0044 B6).
+    } else word.push(frame);
+  });
+  try {
+    const app = react.createElement(react.Suspense, {
+      fallback: react.createElement('fallback'),
+    }, react.createElement(App));
+    reconciler.flushSyncFromReconciler(() => reconciler.updateContainer(app, root, null, null));
+    flush();
+    begin(1);
+    await steps(begin, settle);
+    return word;
+  } finally {
+    host.setCommitObserver(null);
+    reconciler.updateContainer(null, root, null, null);
+    flush();
+  }
+}
+
+async function transitionWord(steps, expected) {
+  let word;
+  for (const source of ['release', 'main']) {
+    for (const mode of ['development', 'production']) {
+      word = await observeTransitions(source, mode, steps);
+      expect(word, [source, mode].join(' ')).toEqual([...firstPreview, ...expected]);
+    }
+  }
+  return word;
+}
+
+function replayTransitions(word, accepted, { projectFallback = false } = {}) {
+  // The environment reserves zero for the empty frame.
+  const trace = String.raw`---- MODULE Trace ----
+EXTENDS Naturals, Sequences
+VARIABLES visible, workKind, target, ready, publishes, cursor
+Env == INSTANCE SuspenseTransitionsEnvironment WITH
+  Identities <- {1}, Values <- {1, 2, 3, 4}, MaxPublishes <- 6
+Word == ${tlaTraceValue(word)}
+Matches(row) ==
+  /\ visible'.view = row.view
+  /\ visible'.identity = row.identity
+  /\ visible'.value = row.value + 1
+  /\ \/ ${projectFallback ? 'TRUE' : 'FALSE'} /\ row.view = "fallback" /\ workKind = "urgent"
+     \/ visible'.pending = row.pending /\ visible'.input = row.input + 1
+Read(row) ==
+  CASE row.kind = "urgent" -> Env!StartUrgent(row.value + 1)
+    [] row.kind = "transition" -> Env!StartTransition(row.value + 1)
+    [] row.kind = "settle" -> target = row.value + 1 /\ Env!Settle
+    [] row.kind = "frame" -> /\ (Env!PublishPreview \/ Env!PublishFallback \/ Env!PublishResult(1))
+                             /\ Matches(row)
+Init == Env!Init /\ cursor = 1
+Next == cursor <= Len(Word) /\ Read(Word[cursor]) /\ cursor' = cursor + 1
+Spec == Init /\ [][Next]_<<visible, workKind, target, ready, publishes, cursor>>
+NeverAccepted == cursor <= Len(Word)
+====`;
+  checkTrace(trace, 'NeverAccepted', accepted);
+}
+
+test.each([1, 2])('only the last target is published when %i settles first', async first => {
+  const word = await transitionWord(async (begin, settle) => {
+    begin(2);
+    await settle(first);
+    await settle(first === 1 ? 2 : 1);
+  }, [request('transition', 2), preview(2), request('settle', 2), result(2)]);
+  replayTransitions(word, true);
+  replayTransitions(word.toSpliced(-2, 0, result(1)), false);
+  replayTransitions(word.with(-1, result(1)), false);
+  replayTransitions(word.with(-3, preview(1)), false);
+  replayTransitions(word.with(-3, { ...preview(2), view: 'fallback' }), false);
+  replayTransitions(word.with(-1, { ...result(2), pending: true }), false);
+});
+
+test('replacing ready but unpublished work resets readiness', async () => {
+  const word = await transitionWord(async (begin, settle) => {
+    await settle(1, { deferFlush: true });
+    begin(2);
+    await settle(2);
+  }, [request('settle', 1), request('transition', 2), preview(2), request('settle', 2), result(2)]);
+  replayTransitions(word, true);
+  replayTransitions(word.toSpliced(-2, 1), false);
+});
+
+test('returning to the visible value previews that input before clearing pending', async () => {
+  const word = await transitionWord(async (begin, settle) => {
+    begin(0);
+    await settle(1);
+  }, [request('transition', 0), request('settle', 0), preview(0), result(0)]);
+  replayTransitions(word, true);
+});
+
+test.each([1, 2])('urgent fallback retains preview %i on the hidden primary (R-167)', async input => {
+  const word = await transitionWord(async (begin, settle) => {
+    if (input === 2) begin(2);
+    begin(3, 'urgent');
+    await settle(3);
+    if (input === 2) await settle(2);
+    await settle(1);
+  }, [
+    ...(input === 2 ? [request('transition', 2), preview(2)] : []),
+    request('urgent', 3), { ...preview(input), view: 'fallback' }, request('settle', 3), result(3),
+  ]);
+  const fallback = word.findIndex(row => row.view === 'fallback');
+  replayTransitions(word.slice(0, fallback), true);
+  replayTransitions(word.slice(0, fallback + 1), false);
+  replayTransitions(word, false);
+  replayTransitions(word.with(fallback, { ...word[fallback], pending: false, input: 3 }), true);
+  replayTransitions(word, true, { projectFallback: true });
+  replayTransitions(word.with(fallback, { ...word[fallback], value: 3 }), false, { projectFallback: true });
 });
