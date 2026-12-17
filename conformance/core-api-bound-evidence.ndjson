@@ -114,3 +114,5 @@
 {"cfg":"tree/l3/memo-attempts/MemoAttempts.alt.cfg","verdict":"pass","status":0,"generated":29,"distinct":29,"ruling":"R-321"}
 {"cfg":"tree/l3/act-continuations/ActContinuations.alt.cfg","verdict":"pass","status":0,"generated":2,"distinct":2,"ruling":"R-325"}
 {"cfg":"tree/l3/act-continuations/ActContinuations.cfg","verdict":"pass","status":0,"generated":23,"distinct":23,"ruling":"R-325"}
+{"cfg":"tree/l3/compiler-tools/CompilerTools.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-335"}
+{"cfg":"tree/l3/compiler-snap/CompilerSnap.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-339"}

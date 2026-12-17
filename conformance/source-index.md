@@ -1856,3 +1856,25 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react/index.development.js:76@bd1b10d8245d` — [index.development.js, line 76](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/index.development.js#L76)
 - `Source packages/react/src/ReactAct.js:151@bd1b10d8245d` — [ReactAct.js, line 151](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L151)
 - `Source packages/react/src/ReactAct.js:282@bd1b10d8245d` — [ReactAct.js, line 282](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react/src/ReactAct.js#L282)
+
+## Editor code lenses and MCP compiler calls
+
+- `Source compiler/packages/react-forgive/server/src/index.ts:40@bd1b10d8245d` — [index.ts, line 40](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-forgive/server/src/index.ts#L40)
+- `Source compiler/packages/react-forgive/server/src/index.ts:68@bd1b10d8245d` — [index.ts, line 68](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-forgive/server/src/index.ts#L68)
+- `Source compiler/packages/react-forgive/server/src/index.ts:90@bd1b10d8245d` — [index.ts, line 90](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-forgive/server/src/index.ts#L90)
+- `Source compiler/packages/react-forgive/server/src/index.ts:98@bd1b10d8245d` — [index.ts, line 98](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-forgive/server/src/index.ts#L98)
+- `Source compiler/packages/react-forgive/server/src/compiler/compat.ts:25@bd1b10d8245d` — [compat.ts, line 25](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-forgive/server/src/compiler/compat.ts#L25)
+- `Source compiler/packages/react-mcp-server/src/index.ts:10@bd1b10d8245d` — [index.ts, line 10](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-mcp-server/src/index.ts#L10)
+- `Source compiler/packages/react-mcp-server/src/index.ts:80@bd1b10d8245d` — [index.ts, line 80](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-mcp-server/src/index.ts#L80)
+- `Source compiler/packages/react-mcp-server/src/index.ts:264@bd1b10d8245d` — [index.ts, line 264](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-mcp-server/src/index.ts#L264)
+- `Source compiler/packages/react-mcp-server/src/index.ts:488@bd1b10d8245d` — [index.ts, line 488](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/react-mcp-server/src/index.ts#L488)
+
+## Compiler fixture snapshots and expected errors
+
+- `Source compiler/packages/snap/src/runner-worker.ts:177@bd1b10d8245d` — [runner-worker.ts, line 177](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/runner-worker.ts#L177)
+- `Source compiler/packages/snap/src/reporter.ts:63@bd1b10d8245d` — [reporter.ts, line 63](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/reporter.ts#L63)
+- `Source compiler/packages/snap/src/reporter.ts:199@bd1b10d8245d` — [reporter.ts, line 199](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/reporter.ts#L199)
+- `Source compiler/packages/snap/src/fixture-utils.ts:39@bd1b10d8245d` — [fixture-utils.ts, line 39](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/fixture-utils.ts#L39)
+- `Source compiler/packages/snap/src/runner-worker.ts:190@bd1b10d8245d` — [runner-worker.ts, line 190](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/runner-worker.ts#L190)
+- `Source compiler/packages/snap/src/runner-worker.ts:207@bd1b10d8245d` — [runner-worker.ts, line 207](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/runner-worker.ts#L207)
+- `Source compiler/packages/snap/src/reporter.ts:248@bd1b10d8245d` — [reporter.ts, line 248](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/compiler/packages/snap/src/reporter.ts#L248)

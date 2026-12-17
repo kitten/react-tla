@@ -505,6 +505,8 @@ for the caller assumptions and library examples.
 - [0435 · Act scope exits and suspended continuations](llp/0435-act-continuations.explainer.md)
 - [0436 · ESLint diagnostics on render and Hook code](llp/0436-compiler-lint.explainer.md)
 - [0437 · Compiler healthcheck project reports](llp/0437-compiler-health.explainer.md)
+- [0438 · Editor code lenses and MCP compiler calls](llp/0438-compiler-tools.explainer.md)
+- [0439 · Compiler fixture snapshots and expected errors](llp/0439-compiler-snap.explainer.md)
 
 ## Proof evidence
 

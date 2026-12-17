@@ -78,9 +78,9 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G46 | tree/l5/api-coverage/react-package-coverage.md, `make-read-only-util` row | marked | Mutation-detection utility uncovered, R-148. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
 | G47 | tree/l5/api-coverage/react-package-coverage.md, `react-compiler-healthcheck` row | marked | Healthcheck file selection, eligibility counts and CLI output. | compiler | yes | closed | [LLP 0437 B1](../../../llp/0437-compiler-health.explainer.md#b1) and R-333. R-334 records the omitted Hooks error. |
 | G48 | tree/l5/api-coverage/react-package-coverage.md, `react-compiler-runtime` row | marked | Native memo-cache delegation has LLP 0322 credit. Compatibility fallback, hook guards and other helper behavior are uncovered under R-148. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
-| G49 | tree/l5/api-coverage/react-package-coverage.md, `react-forgive` row | marked | Editor/server workflow uncovered, R-148. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
-| G50 | tree/l5/api-coverage/react-package-coverage.md, `react-mcp-server` row | marked | Tool transport and analysis responses uncovered, R-148. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
-| G51 | tree/l5/api-coverage/react-package-coverage.md, `snap` row | marked | Compiler fixture runner uncovered, R-148. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
+| G49 | tree/l5/api-coverage/react-package-coverage.md, `react-forgive` row | marked | Language server document lifecycle and code lens resolution. | compiler | yes | closed | [LLP 0438 B1](../../../llp/0438-compiler-tools.explainer.md#b1) and R-335. R-337 bounds the editor observation to the protocol response. |
+| G50 | tree/l5/api-coverage/react-package-coverage.md, `react-mcp-server` row | marked | Tool listing, compile transport and handler responses under the locked SDK and a schema compatibility control. | compiler | yes | closed | [LLP 0438 B2](../../../llp/0438-compiler-tools.explainer.md#b2) and R-335. R-336 records the pre-handler failure and R-338 distinguishes diagnostics from parse errors. |
+| G51 | tree/l5/api-coverage/react-package-coverage.md, `snap` row | marked | Snapshot worker Markdown, expected failure classification and stale fixture reporting. | compiler | yes | closed | [LLP 0439 B1](../../../llp/0439-compiler-snap.explainer.md#b1) and R-339. B2 and R-340 record missing and changed snapshots and unexpected success. |
 | G52 | tree/l5/api-coverage/react-package-coverage.md, `dom-event-testing-library` row | marked | Mouse input order and virtual activation through managed DOM listeners. | other | yes | closed | [LLP 0427 B1](../../../llp/0427-test-utils.explainer.md#b1) and R-293. R-294 bounds the jsdom helper. |
 | G53 | tree/l5/api-coverage/react-package-coverage.md, `eslint-plugin-react-hooks` row | marked | Static hook-order violations, missing dependencies and compiler rule integration. | compiler | yes | closed | [LLP 0436 B2](../../../llp/0436-compiler-lint.explainer.md#b2) and R-331. Both plugins run on the same four source samples. |
 | G54 | tree/l5/api-coverage/react-package-coverage.md, `internal-test-utils` row | marked | Task order, yield assertions and reset on failed assertions. | other | yes | closed | [LLP 0427 B2](../../../llp/0427-test-utils.explainer.md#b2) and R-293. R-295 covers stale and mismatched logs. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 127
-- still-open: 15
+- closed: 130
+- still-open: 12
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G43, G44, G46, G48, G49, G50, G51, G57, G71, G77, G87, G88, G89, G90, G91
+G43, G44, G46, G48, G57, G71, G77, G87, G88, G89, G90, G91
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -427,6 +427,14 @@ G148
 Closed by LLP 0435 at the R-325 bound:
 
 G149
+
+Closed by LLP 0438 at the R-335 bound:
+
+G49, G50
+
+Closed by LLP 0439 at the R-339 bound:
+
+G51
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 

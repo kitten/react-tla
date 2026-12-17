@@ -483,8 +483,14 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-322](0434-memo-attempts.explainer.md#r-322),
 [R-323](0434-memo-attempts.explainer.md#r-323),
 [R-325](0435-act-continuations.explainer.md#r-325),
-[R-326](0435-act-continuations.explainer.md#r-326), and
-[R-327](0435-act-continuations.explainer.md#r-327).
+[R-326](0435-act-continuations.explainer.md#r-326),
+[R-327](0435-act-continuations.explainer.md#r-327),
+[R-335](0438-compiler-tools.explainer.md#r-335),
+[R-336](0438-compiler-tools.explainer.md#r-336),
+[R-337](0438-compiler-tools.explainer.md#r-337),
+[R-338](0438-compiler-tools.explainer.md#r-338),
+[R-339](0439-compiler-snap.explainer.md#r-339), and
+[R-340](0439-compiler-snap.explainer.md#r-340).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -557,6 +563,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 - [Unfinished tainted binary stream draft for R-242](../conformance/react-bug-r242-draft.md)
 - [Published matcher import draft for R-291](../conformance/react-bug-r291-draft.md)
 - [Compiler healthcheck count draft for R-334](../conformance/react-bug-r334-draft.md)
+- [Tool server validation draft for R-336](../conformance/react-bug-r336-draft.md)
 - [Flight surplus read draft for Q64](../conformance/react-bug-q64-draft.md)
 - [Flight pipe-time draft for Q65](../conformance/react-bug-q65-draft.md)
 - [Superseded undefined-field draft for R-087](0093-flight-wire.explainer.md#undefined-record-fields)
@@ -571,18 +578,18 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 11 |
+| REACT-BUG | 12 |
 | UNDOCUMENTED | 17 |
-| INTENDED | 37 |
-| Q69 checked bound | 85 |
+| INTENDED | 39 |
+| Q69 checked bound | 87 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
-| Observation boundary | 8 |
+| Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **222** |
+| **Total** | **228** |
 
 ### REACT-BUG
 
@@ -599,6 +606,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-242](0411-flight-observations.explainer.md#r-242) | A tainted one-byte view rejects the client root but leaves an unpaid definition. | The pinned Writable remains open through eight immediate turns, abort and a further turn. |
 | [R-291](0426-test-output.explainer.md#r-291) | Published jest-react 0.18.0 imports an unavailable internal console mock. | Both modes fail before the controlled run supplies just that dependency. |
 | [R-334](0437-compiler-health.explainer.md#r-334) | Compiler healthcheck omits a Hooks error from the component total. | The stale severity switch throws and the file catch suppresses that diagnostic. |
+| [R-336](0438-compiler-tools.explainer.md#r-336) | Locked MCP SDK rejects compile arguments before the handler runs. | The Zod 3 validator expects a method missing on the Zod 4 arguments. The aligned schema control reaches the handler. |
 
 ### UNDOCUMENTED
 
@@ -663,6 +671,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-323](0434-memo-attempts.explainer.md#r-323) | The development gates select strict invocation, refresh and diagnostics. | Both modes agree on retained committed values in the suspension profiles. |
 | [R-326](0435-act-continuations.explainer.md#r-326) | Overlap and delayed awaits produce development diagnostics. | Exiting the older pending scope first violates the depth check twice. |
 | [R-332](0436-compiler-lint.explainer.md#r-332) | The hooks package adds hand-written rules and distinct severities. | Conditional call and dependency reports differ while compiler purity agrees. |
+| [R-338](0438-compiler-tools.explainer.md#r-338) | The compiler tool handles logged failures and parser exceptions separately. | The aligned control returns diagnostic text or an error result. |
+| [R-340](0439-compiler-snap.explainer.md#r-340) | The reporter requires matching content and the expected error status. | An error-prefixed success, missing snapshot and stale input fail their controls. |
 
 ### Q69 checked bound
 
@@ -753,6 +763,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-325](0435-act-continuations.explainer.md#r-325) | Overlapping scopes, error identity, missing await and suspension continuations. | 23 primary and two alternate states with seven mutants. |
 | [R-331](0436-compiler-lint.explainer.md#r-331) | Compiler diagnostic mapping and hook lint integration. | Three states and two mutants with runtime output controls. |
 | [R-333](0437-compiler-health.explainer.md#r-333) | Project scan with a filtered test and a component with an invalid hook. | Four states and one mutant across three scans per build. |
+| [R-335](0438-compiler-tools.explainer.md#r-335) | Editor document exchange and compiler tool transport. | Four states and two mutants with generated modules executed against both React builds. |
+| [R-339](0439-compiler-snap.explainer.md#r-339) | Snapshot transformation, comparison and fixture reporting. | Three states and two mutants, with generated code run on both React builds. |
 
 ### MODEL-ERROR
 
@@ -824,6 +836,7 @@ No separately recorded ruling uses this category.
 | [R-252](0415-fb-client.explainer.md#r-252) | Only classic exposes the host lookup. Both FB entries expose event handles and priority scopes. | The ordinary clients check absence and execute refs, keydown and flush controls. |
 | [R-288](0424-fabric-compat.explainer.md#r-288) | The private renderer runs with the pinned React build and with React 19.3.1. | The JavaScript native interface records command targets and surface effects. |
 | [R-294](0427-test-utils.explainer.md#r-294) | Private test helpers use either React runtime. | DOM listeners, element validation and dispatcher inspection have separate scopes. |
+| [R-337](0438-compiler-tools.explainer.md#r-337) | The editor package build supplies the Prettier plugin. | The check stops after resolving the server lens and command payload. |
 
 ### Correspondence gap
 

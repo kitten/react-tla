@@ -21,9 +21,9 @@ supplement the original package inventory.
 | `make-read-only-util` | `compiler/packages/make-read-only-util/package.json` | Mutation-detection utility uncovered, R-148. |
 | `react-compiler-healthcheck` | `compiler/packages/react-compiler-healthcheck/src/index.ts` | Healthcheck file selection, eligibility counts and CLI output. [LLP 0437 B1](../../../llp/0437-compiler-health.explainer.md#b1) and R-333. |
 | `react-compiler-runtime` | `compiler/packages/react-compiler-runtime/src/index.ts` | Native memo-cache delegation has LLP 0322 credit. Compatibility fallback, hook guards and other helper behavior are uncovered under R-148. |
-| `react-forgive` | `compiler/packages/react-forgive/server/src/index.ts` and its package manifest | Editor/server workflow uncovered, R-148. |
-| `react-mcp-server` | `compiler/packages/react-mcp-server/src/index.ts` | Tool transport and analysis responses uncovered, R-148. |
-| `snap` | `compiler/packages/snap/package.json` | Compiler fixture runner uncovered, R-148. |
+| `react-forgive` | `compiler/packages/react-forgive/server/src/index.ts` and its package manifest | Language server document lifecycle and code lens resolution. [LLP 0438 B1](../../../llp/0438-compiler-tools.explainer.md#b1) and R-335. |
+| `react-mcp-server` | `compiler/packages/react-mcp-server/src/index.ts` | Tool listing, compile transport and handler responses under the locked SDK and a schema compatibility control. [LLP 0438 B2](../../../llp/0438-compiler-tools.explainer.md#b2) and R-335. |
+| `snap` | `compiler/packages/snap/package.json` | Snapshot worker Markdown, expected failure classification and stale fixture reporting. [LLP 0439 B1](../../../llp/0439-compiler-snap.explainer.md#b1) and R-339. |
 | `dom-event-testing-library` | `packages/dom-event-testing-library/index.js` | Mouse input order and virtual activation through managed DOM listeners. [LLP 0427 B1](../../../llp/0427-test-utils.explainer.md#b1) and R-293. |
 | `eslint-plugin-react-hooks` | `packages/eslint-plugin-react-hooks/src/index.ts` | Static hook-order violations, missing dependencies and compiler rule integration. [LLP 0436 B2](../../../llp/0436-compiler-lint.explainer.md#b2) and R-331. |
 | `internal-test-utils` | `packages/internal-test-utils/index.js` | Task order, yield assertions and reset on failed assertions. [LLP 0427 B2](../../../llp/0427-test-utils.explainer.md#b2) and R-293. |

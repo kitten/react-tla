@@ -25,6 +25,8 @@ export async function tool(name, entry = 'src/index.ts') {
   const git = (...args) => execFileSync('git', args, {cwd: root, encoding: 'utf8'});
   git('diff', '--quiet', 'HEAD', '--', cwd, join(packages, 'babel-plugin-react-compiler/src'));
   const {outputFiles} = await compiler('esbuild').build({
+    // Snap imports Sprout, but the snapshot worker never enables evaluation.
+    logOverride: name === 'snap' ? {'direct-eval': 'silent'} : {},
     entryPoints: [file], bundle: true, write: false, platform: 'node', format: 'cjs',
     define: {__PROFILE__: 'false', __DEV__: String(process.env.NODE_ENV === 'development'),
       __EXPERIMENTAL__: 'true', __VARIANT__: 'false'},

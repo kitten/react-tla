@@ -1744,3 +1744,7 @@ tree/l3/act-continuations/ActContinuations.tla#ScopeOrder	0435#b1	tree/l3/act-co
 tree/l3/act-continuations/ActContinuations.tla#RejectionDrain	0435#b2	tree/l3/act-continuations/ActContinuations.alt.cfg, tree/l3/act-continuations/ActContinuations.cfg	tree/l3/act-continuations/ActContinuations.alt.cfg, tree/l3/act-continuations/ActContinuations.cfg		R-325
 tree/l3/act-continuations/ActContinuations.tla#AwaitDiagnostic	0435#b3	tree/l3/act-continuations/ActContinuations.alt.cfg, tree/l3/act-continuations/ActContinuations.cfg	tree/l3/act-continuations/ActContinuations.alt.cfg, tree/l3/act-continuations/ActContinuations.cfg		R-325
 tree/l3/act-continuations/ActContinuations.tla#SuspendedQueue	0435#b4	tree/l3/act-continuations/ActContinuations.alt.cfg, tree/l3/act-continuations/ActContinuations.cfg	tree/l3/act-continuations/ActContinuations.alt.cfg, tree/l3/act-continuations/ActContinuations.cfg		R-325
+tree/l3/compiler-tools/CompilerTools.tla#EditorLens	0438#b1	tree/l3/compiler-tools/CompilerTools.cfg	tree/l3/compiler-tools/CompilerTools.cfg		R-335
+tree/l3/compiler-tools/CompilerTools.tla#CompileTransport	0438#b2	tree/l3/compiler-tools/CompilerTools.cfg	tree/l3/compiler-tools/CompilerTools.cfg		R-335
+tree/l3/compiler-snap/CompilerSnap.tla#SnapshotMatch	0439#b1	tree/l3/compiler-snap/CompilerSnap.cfg	tree/l3/compiler-snap/CompilerSnap.cfg		R-339
+tree/l3/compiler-snap/CompilerSnap.tla#FixtureStatus	0439#b2	tree/l3/compiler-snap/CompilerSnap.cfg	tree/l3/compiler-snap/CompilerSnap.cfg		R-339
