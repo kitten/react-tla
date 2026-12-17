@@ -33,7 +33,7 @@ const args = process.argv.slice(2);
 const usage = `Usage:
   pnpm check [model options]
   pnpm check <suite> [suite options]
-  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>
+  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>
 
 Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.

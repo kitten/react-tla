@@ -941,6 +941,11 @@ repeat in development.
 
 ## Grade saved conformance reports
 
+Pass the full check ID to `pnpm exec react-tla explain` to see the area,
+run command and owning rule's proof. For example, use
+`update-queue/eager-after-yield/release/production/mutation`. A fixture
+name alone can refer to several areas and gives hints on the unknown-key path.
+
 From a prepared checkout, capture the exit status with the report.
 Keep the path and status together when moving the result to another
 project. A signal or missing status cannot pass.

@@ -72,12 +72,13 @@ pnpm exec react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSe
 pnpm exec react-tla explain R-001
 pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
+pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
 Use a React API name, contract operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
-ruling ID (`R-NNN`), decision ID (`QNN`) or Flight case ID. A key matching
-more than one kind is rejected.
+ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
+check ID. A key matching more than one kind is rejected.
 
 API results start with scope, public contracts, standard environments,
 counts of rules, rulings and profiles checked at bounds, and a command to
@@ -87,9 +88,10 @@ the signature, linked rulings and non-guarantees. This project assigns
 source tags and ruling categories independently of the React team
 ([LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
 
-Unknown keys exit 1 with suggestions on stderr. A conformance check ID or
-release adapter fixture ID such as `rebase` can give a hint there with an
-LLP rule and a command to run the area. Exact proof keys take precedence.
+A full conformance check ID shows the area, ID and run command followed by
+the owning rule's proof. Unknown keys exit 1 with suggestions on stderr.
+A bare fixture ID such as `rebase` can suggest rules in multiple areas.
+Exact proof keys take precedence.
 Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 `proof.key` to `explain`, for example `pnpm exec react-tla explain '0010#b4'`.
 

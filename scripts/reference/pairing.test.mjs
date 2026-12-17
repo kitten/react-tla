@@ -152,7 +152,7 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
-const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID.';
+const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
@@ -167,26 +167,45 @@ test.each([
   }
 });
 
-test('check IDs and fixture IDs point to replay rules without becoming proof keys', async () => {
-  const id = 'update-queue/rebase/release/production/mutation';
+test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
+  const id = 'update-queue/eager-after-yield/release/production/mutation';
   const run = key => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', key], { encoding: 'utf8' });
-  for (const key of [id, 'rebase']) {
-    expect(run(key)).toMatchObject({
-      status: 1, stdout: '', stderr: [
-        `Unknown proof: ${key}`,
-        "Conformance  update-queue · LLP 0010 · pnpm exec react-tla explain '0010#b4'",
-        'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue',
-        keyKinds, '',
-      ].join('\n'),
-    });
-  }
   const lookup = await proofLookup();
+  const command = 'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue';
+  expect(run(id)).toMatchObject({
+    status: 0, stderr: '', stdout: [`Conformance  update-queue · ${id}`, command, ...lookup('0010#b4'), ''].join('\n'),
+  });
+  expect(run('eager-after-yield')).toMatchObject({
+    status: 1, stdout: '', stderr: [
+      'Unknown proof: eager-after-yield',
+      "Conformance  update-queue · LLP 0010 · pnpm exec react-tla explain '0010#b4'",
+      command, keyKinds, '',
+    ].join('\n'),
+  });
+  const flight = 'flight-wire/late-pipe-owed-item/main/production/mutation';
+  expect(lookup(flight)).toEqual([
+    `Conformance  flight-wire · ${flight}`,
+    'Run  pnpm exec react-tla conformance --source main --mode production --host mutation',
+    ...lookup('0138#b6'),
+  ]);
+  expect(lookup('unknown/release/production/mutation')).toBeUndefined();
+  expect(lookup('dom-events/unowned/release/production/mutation')).toBeUndefined();
   expect(lookup('retain-render-adjustments')).toBeUndefined();
   expect(lookup.unknownProof('retain-render-adjustments')).toContain("explain '0010#b2'");
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  effects · LLP 0016');
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  context · LLP 0018');
   expect(lookup.unknownProof('lifecycle')).toContain('Conformance  activity');
   expect(run('lifecycle')).toMatchObject({ status: 0, stdout: expect.stringContaining('Flight  lifecycle'), stderr: '' });
+});
+
+test('every committed conformance check ID resolves without a collision with another proof kind', async () => {
+  const lookup = await proofLookup();
+  const ids = new Set();
+  for (const file of readdirSync('conformance/reports').filter(name => name.endsWith('.json'))) {
+    for (const { id } of JSON.parse(read('conformance/reports/' + file)).checks) ids.add(id);
+  }
+  expect(ids.size).toBeGreaterThan(0);
+  for (const id of ids) expect(lookup(id)?.[0], id).toBe(`Conformance  ${id.split('/')[0]} · ${id}`);
 });
 
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {

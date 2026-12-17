@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
 export const explainKeySpec =
-  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>';
+  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>';
 
 export const usage = `Usage:
   react-tla conformance [options]
@@ -38,7 +38,8 @@ Read-only lookup for one exact, case-sensitive key (no lookup flags):
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop
   Contract operator     UpdateQueueContract#Publish, SuspenseContract#ShowContent
   Ruling or decision    R-001, R-158, Q75, Q90
-  Flight case ID        pin-refresh, ...`;
+  Flight case ID        pin-refresh, ...
+  Conformance check ID  update-queue/eager-after-yield/release/production/mutation`;
 
 function isHelpArg(arg) {
   return arg === '--help' || arg === '-h';

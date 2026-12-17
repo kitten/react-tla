@@ -32,11 +32,12 @@ pnpm exec react-tla explain 'SelectorStore#FreshSelection'
 pnpm exec react-tla explain R-001
 pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
+pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
 API summaries give scope, public contracts, standard environments, counts of rules, rulings and profiles checked at bounds and a runnable command. Exports and mapped rules follow. Operator annotations and catalogue tags appear separately. This project assigns tags and ruling categories independently of the React team ([LLP 0003 B1](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
 
-Ambiguous and unknown keys exit 1. Check stderr for nearby keys or an LLP rule and conformance command for a check or release fixture ID. For an unexpected `FAIL`, pass the report row's `proof.key` to `explain`. For programmatic lookup, call `proofLookup()` from `react-tla` or `react-tla/explain`.
+A full conformance check ID shows the run command and owning rule’s proof. Ambiguous and unknown keys exit 1. Check stderr for nearby keys or rule hints for a bare fixture ID. For an unexpected `FAIL`, pass the report row's `proof.key` to `explain`. For programmatic lookup, call `proofLookup()` from `react-tla` or `react-tla/explain`.
 
 ## Run conformance
 

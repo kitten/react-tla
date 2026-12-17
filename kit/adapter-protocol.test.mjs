@@ -278,7 +278,7 @@ describe('Q84 react-tla CLI binary', () => {
     expect(help.status, help.stderr).toBe(0);
     expect(help.stdout).toContain('react-tla conformance');
     expect(help.stdout).toContain(
-      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>',
+      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>',
     );
     expect(help.stdout).toContain('react-tla check');
 
