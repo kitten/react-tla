@@ -72,12 +72,13 @@ pnpm exec react-tla explain 'tree/l5/library-contracts/SelectorStore.tla#FreshSe
 pnpm exec react-tla explain R-001
 pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
+pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
 Use a React API name, contract operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
-ruling ID (`R-NNN`), decision ID (`QNN`) or Flight case ID. A key matching
-more than one kind is rejected.
+ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
+check ID. A key matching more than one kind is rejected.
 
 API results start with scope, public contracts, standard environments,
 counts of rules, rulings and profiles checked at bounds, and a command to
@@ -87,9 +88,10 @@ the signature, linked rulings and non-guarantees. This project assigns
 source tags and ruling categories independently of the React team
 ([LLP 0003 B1](llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
 
-Unknown keys exit 1 with suggestions on stderr. A conformance check ID or
-release adapter fixture ID such as `rebase` can give a hint there with an
-LLP rule and a command to run the area. Exact proof keys take precedence.
+A full conformance check ID shows the area, ID and run command followed by
+the owning rule's proof. Unknown keys exit 1 with suggestions on stderr.
+A bare fixture ID such as `rebase` can suggest rules in multiple areas.
+Exact proof keys take precedence.
 Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 `proof.key` to `explain`, for example `pnpm exec react-tla explain '0010#b4'`.
 
@@ -125,11 +127,16 @@ Before verifying your own library, read the
 [eleven consumer verification rules](llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 Grade `checkModule` runs with `consumerVerdict`, a planted fault per property
 and a multi-state witness. Supply `modelFiles` so `auditPublicBoundary` checks
-for omitted queue transitions and drain-only publication. Justify any
+for omitted queue transitions, caller-chosen schedules and drain-only publication.
+Without those files the verdict fails unless you explicitly set
+`skipBoundaryAudit: true`, which adds `boundary not audited` to the caveats.
+Use `PublishAny` in `UpdateQueueEnvironment` or `ReserveAny` in
+`UpdateQueueClassSelection` to cover the available choices. Justify any
 `declaredPremises` and state the `projection`. Keep the claim's caveats,
 cross-contract notices and non-guarantees with a `checked at bounds` verdict.
 Use `captureReleaseTrace` to [record release commits and replay them](llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits)
-with `replayWordTrace`. For queue traces use `UpdateQueueClassSelection`
+with `replayWordTrace`. Pass the frozen rows and the replay result directly.
+Copies get the `trace origin not verified` caveat. For queue traces use `UpdateQueueClassSelection`
 and review the [preemption limit](llp/0010-update-queue.explainer.md#b9).
 See also
 [selector store boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract),

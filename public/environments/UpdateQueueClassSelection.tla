@@ -64,6 +64,11 @@ Reserve(rootChoice, entangled) ==
   /\ reserved' = rootChoice \cup entangled
   /\ UNCHANGED <<requests, acknowledged, value, calculations>>
 
+\* @ref LLP 0010#b9
+ReserveAny ==
+  \E rootChoice \in SUBSET Classes, entangled \in SUBSET Classes :
+    Reserve(rootChoice, entangled)
+
 Abort ==
   /\ reserved # {}
   /\ reserved' = {}

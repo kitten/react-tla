@@ -296,7 +296,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       '---- MODULE StrictCaller ----',
       'EXTENDS Integers, Sequences',
       example,
-      'Sample == SM!Event(TRUE, TRUE, "mount", 7, <<<<"setup", <<"layout", 7>>>>>> , <<>>, <<>>)',
+      'Sample == SM!Event(TRUE, TRUE, "mount", 7, <<<<"setup", <<"layout", 7>>>>>>, <<>>, <<>>, SM!NoWindow)',
       'Valid == [Sample EXCEPT !.trace = SM!Ordered(Sample)]',
       'Next == SM!Offer(Valid)',
       'Allowed == SM!Allows(observation)',
@@ -313,6 +313,36 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     const result = checkModule(file, cfg, dir, 1, moduleLibraries(tree, moduleIndex(tree), file));
     expect(result.status, result.output).toBe(0);
     expect(result.output).toContain('No error has been found');
+  });
+
+  test('requires Window for each strict instance or a declared premise excluding replay writes', () => {
+    const dir = makeTempDir('rtla-window-');
+    const file = join(dir, 'Reader.tla');
+    writeFileSync(file, [
+      '---- MODULE Reader ----',
+      'VARIABLE observation',
+      'SM == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}',
+      'Other == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}',
+      'Absent == SM!NoWindow',
+      'Seen == Other!Window("store", "seen", 8)',
+      'Pair(e) == SM!Follows(observation, e)',
+      'Text == "SM!Window" \\* SM!Window',
+      '====',
+    ].join('\n'));
+    expect(auditPublicBoundary(dir).requiredPremises).toEqual([expect.objectContaining({
+      id: 'noReplayWindowWrites', operator: 'Window', modules: ['Reader'],
+      contracts: ['StrictModeContract'], ref: '0024#b5',
+    })]);
+    for (const declaredPremises of [['noReplayWindowWrites'], new Set(['noReplayWindowWrites'])]) {
+      expect(auditPublicBoundary(dir, { declaredPremises }).requiredPremises).toEqual([]);
+    }
+    writeFileSync(join(dir, 'Consumer.tla'), [
+      '---- MODULE Consumer ----',
+      'EXTENDS Reader',
+      'Missed == SM ! Window("effect", "missed", 8)',
+      '====',
+    ].join('\n'));
+    expect(auditPublicBoundary(dir).requiredPremises).toEqual([]);
   });
 
   test('still rejects non-public contracts that Q75 did not make public', () => {
@@ -353,7 +383,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       writeFileSync(join(dir, 'BadOp.tla'), `---- MODULE BadOp ----\n${body}\n====\n`);
       const message = `Non-public relation: ${contract}!${op}`;
       expect(() => checkPublicBoundary(dir), `${contract}!${op}`).toThrow(
-        contract === 'StrictModeContract' ? message + '. Public relations: Event, Allows, Ordered, Offer' : message,
+        contract === 'StrictModeContract' ? message + '. Public relations: Event, Allows, Ordered, Offer, NoWindow, Window, Follows' : message,
       );
     }
   });
@@ -405,7 +435,9 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
     // UpdateQueueEnvironmentCheck omits both in consumer-local code even though UpdateQueueEnvironment.tla calls them internally.
     const envAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueEnvironmentCheck.tla')]);
     expect(envAudit.assumptions).toEqual(['UpdateQueueContract']);
-    expect(envAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(envAudit.requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenClassSets',
+    ]);
     expect(envAudit.requiredPremises[0]).toMatchObject({
       id: 'noRenderAdjustments',
       operator: 'Calculate',
@@ -416,7 +448,9 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
 
     // UpdateQueueClassSelectionCheck also omits both in consumer-local code.
     const selAudit = auditPublicBoundary([join(tree, 'l0/update-queue/UpdateQueueClassSelectionCheck.tla')]);
-    expect(selAudit.requiredPremises.map(p => p.id)).toEqual(['noRenderAdjustments', 'noFinishedIdentityNoops']);
+    expect(selAudit.requiredPremises.map(p => p.id)).toEqual([
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenReservation',
+    ]);
     expect(selAudit.requiredPremises[0].contracts).toEqual(['UpdateQueueClassSelection']);
 
     // Commented calls and unprefixed local operators must not clear the obligations.
@@ -612,8 +646,10 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
         declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
       }).requiredPremises.map(p => p.id);
     };
-    expect(check('Other!Publish(Other!Classes, 3, <<>>)')).toEqual(['drainedProjectionOnly']);
-    expect(check('Env!Publish(Env!Classes, 3, <<>>)')).toEqual([]);
+    expect(check('Other!Publish(Other!Classes, 3, <<>>)')).toEqual(['drainedProjectionOnly', 'callerChosenClassSets']);
+    expect(check('Env!Publish(Env!Classes, 3, <<>>)')).toEqual(['callerChosenClassSets']);
+    expect(check('Env!PublishAny(3, <<>>)')).toEqual([]);
+    expect(check('Other!PublishAny(3, <<>>)')).toEqual(['drainedProjectionOnly']);
 
     // The name scan cannot distinguish an alias reused in an importer.
     writeFileSync(join(dir, 'Base.tla'), [
@@ -625,8 +661,36 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       'Step == Env!Publish(Env!Classes, 3, <<>>)', '====',
     ].join('\n'));
     expect(auditPublicBoundary(dir).requiredPremises.map(p => p.id)).toEqual([
-      'noRenderAdjustments', 'noFinishedIdentityNoops',
+      'noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenClassSets',
     ]);
+  });
+
+  test.each([
+    ['UpdateQueueEnvironment', 'Publish', 'callerChosenClassSets', '0010#b7'],
+    ['UpdateQueueClassSelection', 'Reserve', 'callerChosenReservation', '0010#b9'],
+  ])('scans exact %s operator names for each alias', (target, operator, id, ref) => {
+    const dir = makeTempDir('rtla-audit-choice-');
+    const check = body => {
+      writeFileSync(join(dir, 'Base.tla'), [
+        '---- MODULE Base ----', `Env == INSTANCE ${target}`, `Other == INSTANCE ${target}`, '====',
+      ].join('\n'));
+      writeFileSync(join(dir, 'App.tla'), [
+        '---- MODULE App ----', 'EXTENDS Base', body, '====',
+      ].join('\n'));
+      return auditPublicBoundary(dir, {
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops'],
+      }).requiredPremises;
+    };
+    const direct = `Step == Env ! ${operator}`;
+    const any = `Env ! ${operator}Any`;
+    expect(check(`Step == ${any}`)).toEqual([]);
+    expect(check(`Step == ${any}'`)).toEqual([]);
+    expect(check(`${direct}\nAll == ${any}`)).toEqual([]);
+    for (const decoy of [`"${any}"`, `(* ${any} *) TRUE`, `${any}'`, `Other!${operator}Any`]) {
+      expect(check(`${direct}\nOtherStep == ${decoy}`)).toEqual([expect.objectContaining({
+        id, operator: operator + 'Any', modules: ['Base'], contracts: [target], rule: 'LLP 0002 Rule 3', ref,
+      })]);
+    }
   });
 
   test('auditPublicBoundary emits multiContractComposition notice when composing more than one public contract', () => {

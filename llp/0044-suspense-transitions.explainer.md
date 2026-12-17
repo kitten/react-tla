@@ -103,15 +103,21 @@ incomplete pending previews, fallback publication, and result completion
 through `SuspenseTransitionsContract`'s admitted public relations
 (`Allows` and `Frame`), passing `checkPublicBoundary`.
 
-In this environment, `StartTransition` requires `workKind = "none"`.
-It cannot model a second transition superseding a pending transition.
+`StartTransition` can start at idle or replace a pending transition
+([Q103](0003-sources-and-rulings.explainer.md#q103)). It resets readiness
+even if the previous target has settled. Only the current target can
+settle through `Settle` and publish through `PublishResult`.
 
 OBSERVED on pin `bd1b10d8245d` and React 19.3.1, development and
-production, mutation host, one revealed boundary. When a second
-transition superseded a suspended first transition, React published
-neither the first target nor a fallback. The contract's `Frame` and
-`Allows` admit the published frames, as the
-[release test](../kit/observed-frames.test.mjs) verifies by replay.
+production, mutation host, one revealed boundary. With an urgent input
+update alongside `startTransition` in the same event, or with
+`useOptimistic`, the second preview kept value 0 and `pending` true
+while `input` changed from 1 to 2. With `useTransition` alone the second
+start published no frame. In either settlement order React showed only
+the last result, with no fallback or frame for the superseded target.
+The [replay tests](../kit/observed-frames.test.mjs) also cover replacing
+a ready but unpublished target and returning to the visible value.
+For an overlapping urgent fallback see [R-167](#r-167).
 
 `SuspenseTransitionsEnvironmentCheck.tla` checks that a transition
 cannot hide already-revealed content behind fallback, and that completed
@@ -119,11 +125,15 @@ publications clear `pending` and `actionPending` while preserving
 mounted primary identity. Checked profiles:
 
 - `SuspenseTransitionsEnvironmentCheck.cfg` (`Identities = {1}`,
-  `Values = {1, 2}`, `MaxPublishes = 3`): 1,155 generated states, 363
+  `Values = {1, 2}`, `MaxPublishes = 3`): 1,541 generated states, 391
   distinct states.
 - `SuspenseTransitionsEnvironmentCheck.alt.cfg` (`Identities = {1, 2}`,
-  `Values = {1, 2, 3}`, `MaxPublishes = 2`): 3,214 generated states, 817
+  `Values = {1, 2, 3}`, `MaxPublishes = 2`): 4,666 generated states, 913
   distinct states.
+
+At the primary bounds the [`NoReplacementResult` witness](../scripts/standard-environments.test.mjs)
+reveals 1, previews 2, starts a transition back to 1 while 2 is pending,
+then settles and publishes 1.
 
 As a negative control, a consumer invariant claiming that once content
 reveals it never falls back (`AlwaysKeepsContent`) passes under a
@@ -204,7 +214,30 @@ witness concerns the selected host frames and quiet checkpoints in B6.
 
 ## Rulings
 
-None added.
+## R-167
+
+MODEL-ERROR in `SuspenseTransitionsEnvironment`, ruled by the driver
+subject to owner override. OBSERVED on pin `bd1b10d8245d` and React
+19.3.1, development and production, mutation host, one revealed boundary.
+From value 0, preview a suspended transition to 1, then request 3
+urgently while it too is blocked. React shows fallback. The hidden
+primary keeps its identity, value 0, `pending = TRUE` and `input = 1`.
+Replacing 1 with a suspended transition to 2 before the urgent request
+gives the same fallback with `input = 2`.
+
+In the [B7 environment](#b7), `PublishFallback` sets `pending = FALSE`
+and `input` to the urgent target. The [replay](../kit/observed-frames.test.mjs)
+encodes each value and input as one plus its React value to reserve
+zero for the empty frame. Comparing all five observed fields
+rejects the fallback even with a single transition, independent of
+replacement. `SuspenseTransitionsContract!Allows` admits React's frame.
+It preserves identity and value on fallback and leaves `pending` and
+`input` unconstrained on incomplete frames.
+
+For an urgent fallback overlapping a pending transition, compare only
+`view`, `identity` and `value` on that frame, or model `pending` and
+`input` in the consumer. With that projection both words replay through
+the completed result for 3.
 
 ## Verification and completion
 

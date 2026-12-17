@@ -1,5 +1,5 @@
 import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
-export const fixtures = [
+const ordinary = [
   ['strict-both', true, true, true],
   ['strict-layout', true, true, false],
   ['strict-passive', true, false, true],
@@ -9,6 +9,14 @@ export const fixtures = [
   steps: ['mount', 'update', 'same-deps', 'unmount', 'remount']
     .map(op => ({ op, strict, layout, passive })),
 }));
+
+export const fixtures = [
+  ...ordinary,
+  ...['effect', 'store'].map(reader => ({
+    id: 'window-' + reader, reader, strict: true,
+    steps: [{ op: 'mount', strict: true, reader }],
+  })),
+];
 
 export function makeStrictModeFixture({ react, scheduler, reconciler }, host, root, emit) {
   let step, dispatch;
@@ -50,18 +58,58 @@ export function makeStrictModeFixture({ react, scheduler, reconciler }, host, ro
     return view(n, tick);
   }
 
+  let snapshot = initial;
+  const listeners = new Set();
+  const getSnapshot = () => snapshot;
+  function subscribe(listener) {
+    log('setup', 'sub');
+    listeners.add(listener);
+    return () => {
+      log('cleanup', 'sub');
+      listeners.delete(listener);
+    };
+  }
+
+  function useWriter() {
+    react.useEffect(() => {
+      log('setup', 'writer');
+      return () => {
+        log('cleanup', 'writer');
+        snapshot = 8;
+        log('write', [snapshot, listeners.size]);
+        for (const listener of listeners) listener();
+      };
+    }, []);
+  }
+
+  function EffectReader() {
+    const [n, set] = react.useState(getSnapshot);
+    react.useEffect(() => subscribe(() => set(getSnapshot())), []);
+    useWriter();
+    log('render', n);
+    return view(n, 0);
+  }
+
+  function StoreReader() {
+    const n = react.useSyncExternalStore(subscribe, getSnapshot);
+    useWriter();
+    log('render', n);
+    return view(n, 0);
+  }
+
   host.setCommitObserver(phase => {
     if (phase === 'publish') log('publish', value());
   });
 
   return {
-    step({ op, strict, layout, passive }) {
+    step({ op, strict, layout, passive, reader }) {
       step = op;
       log('begin', value());
       reconciler.flushSyncFromReconciler(() => {
         if (op === 'update') dispatch(8);
         else {
-          const Component = layout ? (passive ? Both : Layout) : Passive;
+          const Component = reader === 'store' ? StoreReader : reader === 'effect' ? EffectReader :
+            layout ? (passive ? Both : Layout) : Passive;
           const child = react.createElement(Component, { tick: op === 'same-deps' ? 1 : 0 });
           const element = strict ? react.createElement(react.StrictMode, null, child) : child;
           reconciler.updateContainer(op === 'unmount' ? null : element, root, null, null);

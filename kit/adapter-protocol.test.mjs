@@ -278,7 +278,7 @@ describe('Q84 react-tla CLI binary', () => {
     expect(help.status, help.stderr).toBe(0);
     expect(help.stdout).toContain('react-tla conformance');
     expect(help.stdout).toContain(
-      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|API|R-NNN|QNN>',
+      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>',
     );
     expect(help.stdout).toContain('react-tla check');
 
@@ -311,6 +311,10 @@ describe('Q84 react-tla CLI binary', () => {
     const list = spawnSync(binPath, ['check', '--list'], { encoding: 'utf8' });
     expect(list.status, list.stderr).toBe(0);
     expect(list.stdout).toContain('UpdateQueueClassSelectionCheck');
+    for (const name of ['UpdateQueuePublishAnyCheck', 'UpdateQueueReserveAnyCheck']) {
+      expect(list.stdout).toContain(name + '.cfg');
+      expect(list.stdout).toContain(name + '.alt.cfg');
+    }
 
     const bad = spawnSync(binPath, ['bogus'], { encoding: 'utf8' });
     expect(bad.status).toBe(1);

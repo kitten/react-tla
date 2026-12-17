@@ -66,13 +66,43 @@ const unauditedClaim = {
   notices: [],
   projection: 'not stated',
   evidence: 'model only',
+  traceOrigin: 'none',
   profiles: 1,
   caveats: ['boundary not audited', ...modelCaveats],
 };
 
+// Synthetic checker output has no corresponding model files.
+const gradeSynthetic = options => consumerVerdict({ ...options, skipBoundaryAudit: true });
+
 describe('consumerVerdict', () => {
+  test('requires model files or an explicit boolean skip, never both', () => {
+    const base = {
+      pristine: makePristine(3), properties: ['Safe'],
+      faults: [makeViolation('Safe')], witnesses: [makeViolation('Witness')],
+    };
+    for (const options of [base, { ...base, skipBoundaryAudit: false }]) {
+      expect(consumerVerdict(options)).toMatchObject({
+        pass: false, verdict: 'failed', reasons: [expect.stringMatching(/modelFiles.*skipBoundaryAudit: true/)],
+      });
+    }
+    expect(consumerVerdict(Object.assign(Object.create({ skipBoundaryAudit: true }), base)).pass).toBe(false);
+    const skipped = consumerVerdict({ ...base, skipBoundaryAudit: true });
+    expect(skipped.pass).toBe(true);
+    expect(skipped.claim.caveats).toContain('boundary not audited');
+    const modelFiles = [join(repoRoot, 'tree/l0/suspense/SuspenseEnvironmentCheck.tla')];
+    expect(consumerVerdict({ ...base, modelFiles, skipBoundaryAudit: false }).pass).toBe(true);
+    expect(consumerVerdict({ ...base, modelFiles, skipBoundaryAudit: true })).toMatchObject({
+      pass: false, reasons: [expect.stringMatching(/skipBoundaryAudit.*modelFiles/)],
+    });
+    for (const skipBoundaryAudit of [undefined, null, 0, 'true']) {
+      expect(consumerVerdict({ ...base, modelFiles, skipBoundaryAudit })).toMatchObject({
+        pass: false, reasons: ['skipBoundaryAudit must be a boolean'],
+      });
+    }
+  });
+
   test('passes with "checked at bounds" when pristine, property faults and multi-state witnesses all hold', () => {
-    const result = consumerVerdict({
+    const result = gradeSynthetic({
       pristine: makePristine(5),
       properties: ['SafeRead', { name: 'EventuallyDone', section: 'PROPERTY' }],
       faults: [
@@ -107,7 +137,7 @@ describe('consumerVerdict', () => {
       },
     });
 
-    const mapped = consumerVerdict({
+    const mapped = gradeSynthetic({
       pristine: makePristine(3),
       properties: ['SafeRead'],
       faults: { SafeRead: makeViolation('SafeRead', { states: 2 }) },
@@ -130,23 +160,23 @@ describe('consumerVerdict', () => {
       faults: [makeViolation('Safe')],
       witnesses: [makeViolation('Witness')],
     };
-    const single = consumerVerdict(base);
+    const single = gradeSynthetic(base);
     expect(single.pass).toBe(true);
     expect(single.claim.profiles).toBe(1);
     expect(single.claim.caveats).toContain('single profile');
 
     const clean = { ...makePristine(4), config: readConfig('INVARIANT Safe') };
-    const pair = consumerVerdict({ ...base, alternates: [clean] });
+    const pair = gradeSynthetic({ ...base, alternates: [clean] });
     expect(pair.pass).toBe(true);
     expect(pair.claim.profiles).toBe(2);
     expect(pair.claim.caveats).not.toContain('single profile');
     for (const run of [makeViolation('Safe'), makePristine(4, { left: 1 }), null,
       { ...clean, config: 'INVARIANT Other' }, { ...clean, config: 'PROPERTY Safe' }]) {
-      const failed = consumerVerdict({ ...base, alternates: [clean, run] });
+      const failed = gradeSynthetic({ ...base, alternates: [clean, run] });
       expect(failed.verdict).toBe('failed');
       expect(failed.expected).toContain('alternates[1]');
     }
-    expect(consumerVerdict({ ...base, alternates: clean }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, alternates: clean }).pass).toBe(false);
   });
 
   test('reports model-only evidence and rejects malformed replays and unsupported projections', () => {
@@ -156,22 +186,22 @@ describe('consumerVerdict', () => {
       faults: [makeViolation('Safe')],
       witnesses: [makeViolation('Witness')],
     };
-    const model = consumerVerdict(base);
+    const model = gradeSynthetic(base);
     expect(model.claim.evidence).toBe('model only');
     expect(model.claim.caveats).toContain('model only');
     for (const replay of [null, true, {}, { accepted: true }, { accepted: 'true' }]) {
-      const failed = consumerVerdict({ ...base, replay });
+      const failed = gradeSynthetic({ ...base, replay });
       expect(failed.verdict).toBe('failed');
       expect(failed.expected).toContain('replay');
       expect(failed.claim.evidence).toBe('model only');
     }
-    expect(consumerVerdict({ ...base, projection: 'all' }).pass).toBe(false);
-    expect(consumerVerdict({ ...base, declaredPremises: { drainedProjectionOnly: true } }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, projection: 'all' }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, declaredPremises: { drainedProjectionOnly: true } }).pass).toBe(false);
   });
 
   test('checks replay versions, final state counts and the tampered-word run', () => {
     const version = JSON.parse(readFileSync(join(repoRoot, 'harness/package.json'), 'utf8')).dependencies.react;
-    const grade = replay => consumerVerdict({
+    const grade = replay => gradeSynthetic({
       pristine: makePristine(5),
       properties: ['Safe'],
       faults: [makeViolation('Safe')],
@@ -201,6 +231,11 @@ describe('consumerVerdict', () => {
     reject({ ...library, reactVersion: '0.0.0' });
     reject({ ...library, expectedReactVersion: '0.0.0' });
     for (const replay of [library, word]) {
+      const handmade = grade({ ...replay, traceOrigin: 'captured in this process' });
+      expect(handmade).toMatchObject({
+        pass: true, claim: { evidence: 'model + real trace replay', traceOrigin: 'supplied by caller' },
+      });
+      expect(handmade.claim.caveats).toContain('trace origin not verified');
       reject({ ...replay, states: { generated: 9, distinct: 3 } });
       reject({ ...replay, states: { generated: 4, distinct: 8 } });
     }
@@ -223,17 +258,17 @@ describe('consumerVerdict', () => {
       witnesses: [makeViolation('Witness', { states: 2 })],
     };
 
-    const oneState = consumerVerdict({ ...base, pristine: makePristine(1), minStates: 1 });
+    const oneState = gradeSynthetic({ ...base, pristine: makePristine(1), minStates: 1 });
     expect(oneState.pass).toBe(false);
     expect(oneState.verdict).toBe('failed');
     expect(oneState.expected).toContain('need at least 2');
 
-    const belowCallerMin = consumerVerdict({ ...base, pristine: makePristine(4), minStates: 5 });
+    const belowCallerMin = gradeSynthetic({ ...base, pristine: makePristine(4), minStates: 5 });
     expect(belowCallerMin.pass).toBe(false);
     expect(belowCallerMin.expected).toContain('need at least 5');
 
     for (const badMin of [0, -2, 1.5, Number.NaN, '2']) {
-      expect(consumerVerdict({ ...base, pristine: makePristine(4), minStates: badMin }).pass).toBe(false);
+      expect(gradeSynthetic({ ...base, pristine: makePristine(4), minStates: badMin }).pass).toBe(false);
     }
 
     for (const badPristine of [
@@ -244,7 +279,7 @@ describe('consumerVerdict', () => {
       makePristine(4, { extra: 'Error: stray' }),
       { status: 0, output: 'Model checking completed. No error has been found.' },
     ]) {
-      const verdict = consumerVerdict({ ...base, pristine: badPristine });
+      const verdict = gradeSynthetic({ ...base, pristine: badPristine });
       expect(verdict.pass).toBe(false);
       expect(verdict.verdict).toBe('failed');
     }
@@ -254,11 +289,11 @@ describe('consumerVerdict', () => {
     const pristine = makePristine(4);
     const witnesses = [makeViolation('Witness', { states: 2 })];
 
-    expect(consumerVerdict({ pristine, properties: [], faults: [], witnesses }).pass).toBe(false);
-    expect(consumerVerdict({ pristine, properties: ['Safe', 'Safe'], faults: [makeViolation('Safe')], witnesses }).pass).toBe(false);
-    expect(consumerVerdict({ pristine, properties: ['Bad Name'], faults: [], witnesses }).pass).toBe(false);
+    expect(gradeSynthetic({ pristine, properties: [], faults: [], witnesses }).pass).toBe(false);
+    expect(gradeSynthetic({ pristine, properties: ['Safe', 'Safe'], faults: [makeViolation('Safe')], witnesses }).pass).toBe(false);
+    expect(gradeSynthetic({ pristine, properties: ['Bad Name'], faults: [], witnesses }).pass).toBe(false);
 
-    const missingSecond = consumerVerdict({
+    const missingSecond = gradeSynthetic({
       pristine,
       properties: ['Safe', 'Fresh'],
       faults: [makeViolation('Safe')],
@@ -267,7 +302,7 @@ describe('consumerVerdict', () => {
     expect(missingSecond.pass).toBe(false);
     expect(missingSecond.expected).toContain('Fresh');
 
-    const wrongSection = consumerVerdict({
+    const wrongSection = gradeSynthetic({
       pristine,
       properties: [{ name: 'Safe', section: 'PROPERTY' }],
       faults: [makeViolation('Safe', { kind: 'Invariant' })],
@@ -283,8 +318,8 @@ describe('consumerVerdict', () => {
       makeViolation('Safe', { extraError: 'Error: Invariant Extra is violated.' }),
       { status: 12, output: 'Error: Invariant Safe is violated.\nError: The behavior up to this point is:\nFinished in 00s' },
     ]) {
-      expect(consumerVerdict({ pristine, properties: ['Safe'], faults: [badFault], witnesses }).pass).toBe(false);
-      expect(consumerVerdict({ pristine, properties: ['Safe'], faults: { Safe: badFault }, witnesses }).pass).toBe(false);
+      expect(gradeSynthetic({ pristine, properties: ['Safe'], faults: [badFault], witnesses }).pass).toBe(false);
+      expect(gradeSynthetic({ pristine, properties: ['Safe'], faults: { Safe: badFault }, witnesses }).pass).toBe(false);
     }
   });
 
@@ -295,14 +330,14 @@ describe('consumerVerdict', () => {
       faults: [makeViolation('Safe')],
     };
 
-    const oneStateWitness = consumerVerdict({
+    const oneStateWitness = gradeSynthetic({
       ...base,
       witnesses: [makeViolation('Witness', { states: 1 })],
     });
     expect(oneStateWitness.pass).toBe(false);
     expect(oneStateWitness.expected).toContain('more than 1');
 
-    const stutterOnlyWitness = consumerVerdict({
+    const stutterOnlyWitness = gradeSynthetic({
       ...base,
       witnesses: [makeViolation('Witness', { states: 1, stutter: true })],
     });
@@ -321,7 +356,7 @@ describe('consumerVerdict', () => {
         'Finished in 00s',
       ].join('\n'),
     };
-    expect(consumerVerdict({ ...base, witnesses: [nonContiguousWitness] }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, witnesses: [nonContiguousWitness] }).pass).toBe(false);
 
     for (const badWitness of [
       makePristine(4),
@@ -330,22 +365,22 @@ describe('consumerVerdict', () => {
       makeViolation('Witness', { status: 151, states: 2 }),
       { name: 'ExpectedWitness', run: makeViolation('OtherWitness', { states: 2 }) },
     ]) {
-      expect(consumerVerdict({ ...base, witnesses: [badWitness] }).pass).toBe(false);
+      expect(gradeSynthetic({ ...base, witnesses: [badWitness] }).pass).toBe(false);
     }
 
-    expect(consumerVerdict({ ...base, witnesses: 'not-an-array' }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, witnesses: 'not-an-array' }).pass).toBe(false);
 
-    const emptyWitnesses = consumerVerdict({ ...base, witnesses: [] });
+    const emptyWitnesses = gradeSynthetic({ ...base, witnesses: [] });
     expect(emptyWitnesses.pass).toBe(false);
     expect(emptyWitnesses.verdict).toBe('failed');
     expect(emptyWitnesses.expected).toContain('at least one');
 
-    const omittedWitnesses = consumerVerdict(base);
+    const omittedWitnesses = gradeSynthetic(base);
     expect(omittedWitnesses.pass).toBe(false);
     expect(omittedWitnesses.expected).toContain('at least one');
   });
 
-  test('verifies pristineConfig declarations and optional modelFiles boundary audit', () => {
+  test('verifies pristineConfig declarations and the modelFiles boundary audit', () => {
     const base = {
       pristine: makePristine(4),
       properties: ['Safe', { name: 'Live', section: 'PROPERTY' }],
@@ -357,28 +392,28 @@ describe('consumerVerdict', () => {
     };
 
     const completeCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT Safe\nPROPERTY Live\n';
-    expect(consumerVerdict({ ...base, pristineConfig: completeCfg }).pass).toBe(true);
-    expect(consumerVerdict({ ...base, pristineConfig: readConfig(completeCfg) }).pass).toBe(true);
-    expect(consumerVerdict({
+    expect(gradeSynthetic({ ...base, pristineConfig: completeCfg }).pass).toBe(true);
+    expect(gradeSynthetic({ ...base, pristineConfig: readConfig(completeCfg) }).pass).toBe(true);
+    expect(gradeSynthetic({
       ...base,
       pristine: { ...base.pristine, config: completeCfg },
     }).pass).toBe(true);
 
-    const missingProp = consumerVerdict({
+    const missingProp = gradeSynthetic({
       ...base,
       pristineConfig: 'SPECIFICATION Spec\nINVARIANT Safe\n',
     });
     expect(missingProp.pass).toBe(false);
     expect(missingProp.expected).toContain('pristine config did not declare property Live');
 
-    const wrongSection = consumerVerdict({
+    const wrongSection = gradeSynthetic({
       ...base,
       pristineConfig: 'SPECIFICATION Spec\nINVARIANT Safe\nINVARIANT Live\n',
     });
     expect(wrongSection.pass).toBe(false);
     expect(wrongSection.expected).toContain('declared Live as INVARIANT, expected PROPERTY');
 
-    const bareFaultMismatch = consumerVerdict({
+    const bareFaultMismatch = gradeSynthetic({
       pristine: makePristine(4),
       properties: ['Safe'],
       faults: [makeViolation('Safe', { kind: 'Invariant', states: 2 })],
@@ -388,14 +423,14 @@ describe('consumerVerdict', () => {
     expect(bareFaultMismatch.pass).toBe(false);
     expect(bareFaultMismatch.expected).toContain('declared Safe as PROPERTY, but fault run violated it as INVARIANT');
 
-    const missingCfgFile = consumerVerdict({
+    const missingCfgFile = gradeSynthetic({
       ...base,
       pristineConfig: join(repoRoot, 'nonexistent-pristine.cfg'),
     });
     expect(missingCfgFile.pass).toBe(false);
     expect(missingCfgFile.expected).toContain('pristineConfig file not found');
 
-    expect(consumerVerdict({ ...base, pristineConfig: 42 }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, pristineConfig: 42 }).pass).toBe(false);
 
     const library = {
       pristine: makePristine(4),
@@ -418,6 +453,7 @@ describe('consumerVerdict', () => {
       notices: [],
       projection: 'not stated',
       evidence: 'model only',
+      traceOrigin: 'none',
       profiles: 1,
       caveats: modelCaveats,
       reactPin: catalogue.reactPin,
@@ -438,7 +474,7 @@ describe('consumerVerdict', () => {
     expect(emptyModelFiles.expected).toContain('modelFiles must be');
 
     // Action property stays safety rather than progress.
-    const actionOnly = consumerVerdict({
+    const actionOnly = gradeSynthetic({
       pristine: makePristine(4),
       properties: [{ name: 'StepSafe', section: 'PROPERTY' }],
       faults: [makeViolation('StepSafe', { kind: 'Action property', status: 13, states: 2 })],
@@ -465,9 +501,15 @@ describe('consumerVerdict', () => {
         faults: [makeViolation('Safe')],
         witnesses: [makeViolation('Witness')],
         modelFiles: [file],
-        declaredPremises: { multiContractComposition: 'The caller couples these observations.' },
+        declaredPremises: {
+          multiContractComposition: 'The caller couples these observations.',
+          noReplayWindowWrites: 'No external store writes during the replay.',
+        },
         projection: 'every frame',
       };
+      const missing = consumerVerdict({ ...base, declaredPremises: { noReplayWindowWrites: false } });
+      expect(missing.pass).toBe(false);
+      expect(missing.reasons).toEqual([expect.stringContaining('noReplayWindowWrites')]);
       const { pass, claim } = consumerVerdict(base);
       expect(pass).toBe(true);
       expect(claim.assumptions).toEqual(['StrictModeContract', 'SuspenseContract']);
@@ -475,9 +517,9 @@ describe('consumerVerdict', () => {
         StrictModeContract: exclusions('StrictModeContract'),
         SuspenseContract: exclusions('SuspenseContract'),
       });
-      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('mid-replay external interleavings');
+      expect(claim.nonGuarantees.StrictModeContract.join(' ')).toContain('other interleavings during replay');
       expect(claim.notices).toEqual([expect.objectContaining({ id: 'multiContractComposition', declared: true })]);
-      expect(claim.premises).toEqual(['multiContractComposition']);
+      expect(claim.premises).toEqual(['multiContractComposition', 'noReplayWindowWrites']);
       expect(claim.projection).toBe('every frame');
       expect(claim.reactPin).toBe(catalogue.reactPin);
       expect(claim.reactTlaRevision).toBe(revision);
@@ -521,7 +563,7 @@ describe('consumerVerdict', () => {
         reasons: [expect.stringContaining('noRenderAdjustments'), expect.stringContaining('noFinishedIdentityNoops')],
       });
       expect(grade([
-        drain, 'Show == Env ! Publish({}, 3, <<>>)', 'Adjust == Env ! Calculate(<<>>)',
+        drain, 'Show == Env ! PublishAny(3, <<>>)', 'Adjust == Env ! Calculate(<<>>)',
         'Finish == Env ! AcknowledgeNoops({})',
       ].join('\n'), []).pass).toBe(true);
     });
@@ -591,11 +633,76 @@ NeverDrained == value # <<1, 2>>
         claim: { premises: [...declaredPremises].sort(), projection: 'drained' },
       });
 
-      const allChoices = source.replace('Env!Drain(3, <<>>)',
-        String.raw`\E included \in ((SUBSET Env!Classes) \ {{}}) : Env!Publish(included, 3, <<>>)`);
-      const overtaking = run('all', allChoices);
+      const overtaking = run('all', source.replace('Env!Drain(3, <<>>)', 'Env!PublishAny(3, <<>>)'));
       expect(overtaking.status, overtaking.output).toBe(12);
       expect(overtaking.output).toContain('Invariant Prefix is violated');
+    });
+  });
+
+  test.each([
+    ['UpdateQueueEnvironment', 'callerChosenClassSets',
+      'Env!Publish(Env!Classes, 3, <<>>)', 'Env!PublishAny(3, <<>>)'],
+    ['UpdateQueueClassSelection', 'callerChosenReservation',
+      'Env!Reserve(IF 1 \\in acknowledged THEN {"second"} ELSE {"first"}, {})', 'Env!ReserveAny'],
+  ])('%s exposes a non-prefix frame hidden by %s', (target, id, fixed, any) => {
+    withScratch('queue-choices-', dir => {
+      const selection = target === 'UpdateQueueClassSelection';
+      const model = choice => String.raw`---- MODULE AppendQueue ----
+EXTENDS Naturals, Sequences, FiniteSets
+VARIABLES requests, acknowledged, value, calculations${selection ? ', reserved' : ''}
+Reduce(items, call) == Append(items, call.id)
+Env == INSTANCE ${target} WITH
+  InitialValue <- <<>>, Apply <- Reduce, DeferredClasses <- {"first", "second"}
+Next ==
+  \/ /\ Len(requests) = 0
+     /\ Env!SubmitDeferred([id |-> 1], "first")
+  \/ /\ Len(requests) = 1
+     /\ Env!SubmitDeferred([id |-> 2], "second")
+  \/ Env!Calculate(<<>>)
+  \/ Env!AcknowledgeNoops({})
+  \/ ${choice}
+${selection ? '  \\/ Env!Publish(3, <<>>)' : ''}
+Spec == Env!Behavior(Next)
+Prefix == value = [i \in DOMAIN value |-> i]
+SubmittedOnly == \A i \in DOMAIN value : value[i] \in DOMAIN requests
+NeverDrained == value # <<1, 2>>
+====
+`;
+      const config = property => 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT ' + property + '\n';
+      function run(sub, source, property) {
+        const home = join(dir, sub);
+        const file = stageProfile(home, 'AppendQueue', source, config(property));
+        return checkModule(file, join(home, 'AppendQueue.cfg'), home, 1,
+          [join(repoRoot, 'public/contracts'), join(repoRoot, 'public/environments')]);
+      }
+      function claim(label, choice, property) {
+        const source = model(choice);
+        return {
+          pristine: run(label, source, property),
+          pristineConfig: config(property),
+          properties: [property],
+          faults: { [property]: run(label + '-fault', source.replace('Append(items, call.id)', 'Append(items, 0)'), property) },
+          witnesses: [run(label + '-witness', source, 'NeverDrained')],
+          modelFiles: [join(dir, label, 'AppendQueue.tla')],
+          projection: 'every frame',
+        };
+      }
+
+      const restricted = claim('fixed', fixed, 'Prefix');
+      expect(restricted.pristine.status, restricted.pristine.output).toBe(0);
+      expect(consumerVerdict(restricted)).toMatchObject({
+        pass: false, reasons: [expect.stringContaining(id)],
+      });
+      expect(consumerVerdict({ ...restricted, declaredPremises: { [id]: fixed } })).toMatchObject({
+        pass: true, claim: { premises: [id] },
+      });
+
+      const overtaking = run('overtaking', model(any), 'Prefix');
+      expect(overtaking.status, overtaking.output).toBe(12);
+      expect(overtaking.output).toContain('Invariant Prefix is violated');
+      expect(consumerVerdict(claim('all', any, 'SubmittedOnly'))).toMatchObject({
+        pass: true, claim: { premises: [] },
+      });
     });
   });
 
@@ -647,6 +754,7 @@ NeverDrained == value # <<1, 2>>
       const oneStateWitness = checkModule(model, oneStateWitnessCfg, dir);
 
       const ok = consumerVerdict({
+        modelFiles: [model],
         pristine,
         properties: [{ name: 'Safe', section: 'INVARIANT' }, { name: 'Live', section: 'PROPERTY' }],
         faults: [faultSafe, faultLive],
@@ -660,12 +768,15 @@ NeverDrained == value # <<1, 2>>
       expect(ok.witnesses).toEqual([{ property: 'ReachedTwo', status: 12, states: 3 }]);
       expect(ok.claim).toEqual({
         ...unauditedClaim,
+        assumptions: [],
+        caveats: modelCaveats,
         verdict: 'checked at bounds',
         kind: 'safety + progress',
         states: { generated: 3, distinct: 3 },
       });
 
       const reusedFault = consumerVerdict({
+        modelFiles: [model],
         pristine,
         properties: ['Safe', 'Live'],
         faults: { Safe: faultSafe, Live: faultSafe },
@@ -676,6 +787,7 @@ NeverDrained == value # <<1, 2>>
       ]);
 
       const missingFromCfg = consumerVerdict({
+        modelFiles: [model],
         pristine,
         properties: [{ name: 'Safe', section: 'INVARIANT' }, { name: 'Live', section: 'PROPERTY' }],
         faults: [faultSafe, faultLive],
@@ -687,6 +799,7 @@ NeverDrained == value # <<1, 2>>
       expect(missingFromCfg.expected).toContain('pristine config did not declare property Live');
 
       const badWitness = consumerVerdict({
+        modelFiles: [model],
         pristine,
         properties: ['Safe'],
         faults: [faultSafe],
@@ -697,6 +810,7 @@ NeverDrained == value # <<1, 2>>
       expect(badWitness.expected).toContain('more than 1');
 
       const tooFewStates = consumerVerdict({
+        modelFiles: [model],
         pristine,
         properties: ['Safe'],
         faults: [faultSafe],
@@ -727,7 +841,7 @@ NeverDrained == value # <<1, 2>>
         'Finished in 00s',
       ].join('\n'),
     };
-    expect(consumerVerdict({ ...base, pristine: earlierDrainedFinalUndrained }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, pristine: earlierDrainedFinalUndrained }).pass).toBe(false);
 
     const commaUndrained = {
       status: 0,
@@ -738,7 +852,7 @@ NeverDrained == value # <<1, 2>>
         'Finished in 00s',
       ].join('\n'),
     };
-    expect(consumerVerdict({ ...base, pristine: commaUndrained }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, pristine: commaUndrained }).pass).toBe(false);
 
     const progressOnlyDrained = {
       status: 0,
@@ -748,7 +862,7 @@ NeverDrained == value # <<1, 2>>
         'Finished in 00s',
       ].join('\n'),
     };
-    expect(consumerVerdict({ ...base, pristine: progressOnlyDrained }).pass).toBe(false);
+    expect(gradeSynthetic({ ...base, pristine: progressOnlyDrained }).pass).toBe(false);
 
     for (const badCountsLine of [
       '10 states generated, 8 distinct states found, 0,000 states left on queue.',
@@ -767,7 +881,7 @@ NeverDrained == value # <<1, 2>>
           'Finished in 00s',
         ].join('\n'),
       };
-      expect(consumerVerdict({ ...base, pristine: bad }).pass, badCountsLine).toBe(false);
+      expect(gradeSynthetic({ ...base, pristine: bad }).pass, badCountsLine).toBe(false);
     }
 
     const commaDrained = {
@@ -778,7 +892,7 @@ NeverDrained == value # <<1, 2>>
         'Finished in 00s',
       ].join('\n'),
     };
-    const ok = consumerVerdict({ ...base, pristine: commaDrained });
+    const ok = gradeSynthetic({ ...base, pristine: commaDrained });
     expect(ok.pass).toBe(true);
     expect(ok.verdict).toBe('checked at bounds');
     expect(ok.states).toEqual({ generated: 1000, distinct: 50 });
@@ -788,7 +902,7 @@ NeverDrained == value # <<1, 2>>
     const valid = makeViolation('Safe', { states: 2 });
     const protoFault = Object.assign(Object.create({ run: valid }), makePristine(4));
     const protoWitness = Object.assign(Object.create({ run: valid }), makeViolation('InitOnly', { states: 1 }));
-    expect(consumerVerdict({
+    expect(gradeSynthetic({
       pristine: makePristine(4),
       properties: ['Safe'],
       faults: [protoFault],
@@ -797,7 +911,7 @@ NeverDrained == value # <<1, 2>>
 
     Object.defineProperty(Object.prototype, 'run', { value: valid, configurable: true, writable: true });
     try {
-      const verdict = consumerVerdict({
+      const verdict = gradeSynthetic({
         pristine: makePristine(4),
         properties: ['Safe'],
         faults: [makePristine(4)],
@@ -846,7 +960,7 @@ NeverDrained == value # <<1, 2>>
     const validWitness = makeViolation('Witness', { states: 2 });
     for (const target of shapes) {
       expect(mutantVerdict([good, target, { ...good }], 'NotifyOK', 'INVARIANT').pass).toBe(true);
-      const verdict = consumerVerdict({
+      const verdict = gradeSynthetic({
         pristine: good,
         properties: ['NotifyOK'],
         faults: [target],

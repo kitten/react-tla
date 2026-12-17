@@ -876,6 +876,13 @@ equal consecutive frames. A drain repeats host microtasks and mock scheduler
 flushes until idle, throwing after `maxRounds` (default 100) if work remains.
 It does not wait for external promises, timers or I/O.
 
+Use plain records and arrays for nested fields. The returned `rows` are
+deeply frozen. Pass them directly to replay and keep the original replay
+result for `consumerVerdict`. The `captured in this process` mark identifies
+that unchanged array. Copies, file input and other recorders get the caveat
+`trace origin not verified`. The mark cannot identify the component you ship, and code
+that alters the kit's modules can defeat it.
+
 The counter starts at zero. Its only passive effect dispatches one increment.
 The host's `value` prop is the reducer state. The trace model requires the
 mount, the increment and a drain at the committed value. The safety property
@@ -914,14 +921,16 @@ NeverAccepted == cursor <= Len(Word) \/ cursor # 4
 ====
 `
 const cfg = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT '
-const result = replayWordTrace({
+const options = {
   ...capture, model: 'CountTrace', renderModule: render, checkModule,
   safetyConfig: cfg + 'AtMostOne\n', acceptConfig: cfg + 'NeverAccepted\n',
   properties: ['AtMostOne'],
   faults: { AtMostOne: (_, tampered) => render(tampered, 2) },
   tamperedRows: capture.rows.with(1, { kind: 'frame', value: 2 }),
-})
+}
+const result = replayWordTrace(options)
 assert.ok(result.accepted, result.reason)
+assert.equal(result.traceOrigin, 'captured in this process')
 assert.ok(result.rejectedTampered)
 console.log(JSON.stringify({ ...capture, accepted: result.accepted, rejectedTampered: result.rejectedTampered }))
 JS
@@ -940,6 +949,11 @@ with a drain and unmounts off the record. Set `mode: 'development'` to
 repeat in development.
 
 ## Grade saved conformance reports
+
+Pass the full check ID to `pnpm exec react-tla explain` to see the area,
+run command and owning rule's proof. For example, use
+`update-queue/eager-after-yield/release/production/mutation`. A fixture
+name alone can refer to several areas and gives hints on the unknown-key path.
 
 From a prepared checkout, capture the exit status with the report.
 Keep the path and status together when moving the result to another
@@ -1460,19 +1474,30 @@ contracts so finite checks do not produce false or overstated proofs:
    [R-008](0010-update-queue.explainer.md#r-008).
    Set `projection` to `'every frame'` or `'drained'` per
    [LLP 0005 B6](0005-composition-contracts.explainer.md#b6-name-the-observation-projection-of-a-rewrite-claim).
-   Omitting it gives `claim.projection` of `not stated`. In
-   `UpdateQueueEnvironment`, `Drain` publishes all classes. For an alias
-   `Env`, the audit looks for names in the declaring module and its direct
-   and indirect local importers. It scans from the module header to `====`,
-   skips comments and strings, and allows whitespace around `!`.
-   `Env!Drain` without `Env!Publish` requires `drainedProjectionOnly` and
-   `projection: 'drained'`. Such a claim says nothing about intermediate frames.
-   An `Env!Publish` reference in that scope clears this requirement, even if
-   an importer reuses `Env` for another instance. A prime directly after the
-   name makes `Env!Publish'` a different reference for this audit.
-   The scan misses a fixed class
-   set passed to `Publish`, a fixed `Reserve` choice in `UpdateQueueClassSelection`, and a
-   consumer of `UpdateQueueContract` that never publishes.
+   Omitting it gives `claim.projection` of `not stated`.
+
+   In `UpdateQueueEnvironment`, use `Env!PublishAny(boundary, adjustments)`
+   to offer every non-empty class set. This over-approximates React's
+   lane order ([LLP 0010 B7](0010-update-queue.explainer.md#b7)).
+   `Env!Publish` without `Env!PublishAny` requires `callerChosenClassSets`.
+   The claim covers only the publication choices you model.
+   `Env!Drain` publishes all classes. Without either publication operator,
+   it requires `drainedProjectionOnly` and `projection: 'drained'`. Such a
+   claim says nothing about intermediate frames.
+
+   In `UpdateQueueClassSelection`, use `Env!ReserveAny` to offer every
+   admissible root and entanglement choice before `Env!Publish`
+   ([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
+   `Env!Reserve` without `Env!ReserveAny` requires `callerChosenReservation`.
+   The claim covers only the reservations you model.
+
+   The audit scans exact names for each alias in the declaring module
+   and its direct and indirect local importers. It scans from the module
+   header to `====`, skips comments and strings, and allows whitespace
+   around `!`. A prime directly after the name makes `Env!Publish'` a
+   different reference. An importer that reuses the alias can satisfy the
+   scan. Check reachability and guards yourself. Even an unused reference
+   counts, and a hand-written enumeration needs the premise.
 4. **Use the contract as the library's environment, not as a promise of React's schedule.**
    Direction of use: the React contract is the environment of your library model.
    A contract relation states what React *can* do, not what React *will* do. Your
@@ -1480,7 +1505,7 @@ contracts so finite checks do not produce false or overstated proofs:
    claims require an explicit environment or fairness premise. See
    [LLP 0005 B2](0005-composition-contracts.explainer.md#b2-discharge-assumptions-before-checking-a-composition)
    and [LLP 0010 B7](0010-update-queue.explainer.md#b7-standard-react-scheduling-environment-for-updatequeuecontract).
-5. **Include `Calculate` and `AcknowledgeNoops` steps, or state the replacing premise.**
+5. **Model queue steps and replay writes or state the replacing premises.**
    When composing with `UpdateQueueContract` (directly or through
    `UpdateQueueEnvironment` / `UpdateQueueClassSelection`), model both
    `Calculate` and `AcknowledgeNoops` transitions, or record and justify the
@@ -1489,16 +1514,27 @@ contracts so finite checks do not produce false or overstated proofs:
    [LLP 0010 B2](0010-update-queue.explainer.md#b2) for state-dependent
    no-ops and [B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)
    for calculations.
+   For each `StrictModeContract` instance, use `Alias!Window` to model
+   store writes between subscription cleanup and the second setup on a
+   development Strict Mode mount. Without that reference, declare and
+   justify `noReplayWindowWrites` (no store writes in that gap).
+   `Alias!NoWindow` alone requires the premise. The same alias and importer
+   scan as in Rule 3 applies. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
+
    Pass the pristine consumer modules as `modelFiles` (directory or array
    of paths, excluding staged contract and environment copies) to
    `consumerVerdict`. It runs [`auditPublicBoundary`](../public/public-contracts.mjs)
    and fails for every remaining `requiredPremises` entry. Supply
    `declaredPremises` as an array or Set of IDs, or a plain object mapping IDs to
-   `true` or non-empty justifications. Review the justifications yourself.
+   `true` or non-empty justifications. For `callerChosenClassSets` or
+   `callerChosenReservation`, describe the choices included in the claim
+   under Rule 3. Review the justifications yourself.
    `claim.premises` lists declared IDs and `claim.notices` includes any
-   cross-contract composition notice. Omitting `modelFiles` bypasses the audit
-   and can still give `checked at bounds` with `boundary not audited` in
-   `claim.caveats`. The replay helpers check one recorded run. Their accepted
+   cross-contract composition notice. Omitting `modelFiles` fails unless you
+   set `skipBoundaryAudit: true`. Use that option only without model files
+   and keep `boundary not audited` in `claim.caveats`. Combining the skip
+   with files or passing a non-boolean fails.
+   The replay helpers check one recorded run. Their accepted
    claims report `real trace replay` as evidence and include the caveat
    `premises not applicable: trace replay`.
 6. **Record commit, React version, profile, bounds and engine with every claim.**
@@ -1509,6 +1545,8 @@ contracts so finite checks do not produce false or overstated proofs:
    or unidentified package gives a null revision and the caveat
    `react-tla revision unknown`. Record the source commit separately in that case.
 
+   Record the boundary audit or the explicit skip under Rule 5. Neither
+   extra profiles nor replay evidence waives the `modelFiles` requirement.
    `claim.profiles` counts the pristine run plus optional `alternates` at
    other bounds. Each alternate must finish cleanly with at least two
    distinct states. Attach its config as `run.config` to check the same
@@ -1550,8 +1588,14 @@ Verdict: checked at bounds
    [LLP 0329](0329-library-selector-store.explainer.md#verification-and-completion)
    and [LLP 0329 B3](0329-library-selector-store.explainer.md#b3-a-caller-can-write-and-drain-at-zero-exploration-budget).
 8. **Justify the code-to-model mapping and replay real traces to drain.**
-   The consistency check in Rule 6 cannot establish trace provenance. You
-   must verify that the rows came from the claimed React run and fit this model.
+   Check `claim.traceOrigin` alongside the evidence in Rule 6. A value of
+   `captured in this process` identifies the unchanged `captureReleaseTrace`
+   rows replayed by this kit. It cannot establish that the captured component
+   is the code you ship. Code that alters the kit's modules can defeat the mark.
+   Copied rows, rows from files or other tools, and copied replay results
+   count as `supplied by caller` and carry `trace origin not verified`.
+   Without accepted replay evidence the value is `none`. Verify the run and
+   its correspondence to your model.
    Explain why your code corresponds to the modeled state, actions and domain
    encoding. Replay traces captured from real React runs rather than relying on
    synthetic sequences alone, and require each replayed trace to end in a
@@ -1574,7 +1618,7 @@ Verdict: checked at bounds
     Replay update-queue traces through `UpdateQueueClassSelection`.
     `replayWordTrace` adds a non-failing `permissiveReplayEnvironment` notice
     to `result.notices` and `result.claim.notices` when the rendered pristine
-    module instantiates `UpdateQueueEnvironment`. Its `Publish` permits any
+    module instantiates `UpdateQueueEnvironment`. Its `PublishAny` permits any
     non-empty class subset. Class selection is stronger but incomplete.
     Under [Q76](0003-sources-and-rulings.explainer.md#q76), it rejects the
     deferred-first `rebase` frame but still admits the tampered `interrupt`
@@ -1584,8 +1628,8 @@ Verdict: checked at bounds
     For every-frame replay, let a publication with `value' = value`
     consume requests without advancing the trace cursor
     ([LLP 0010 B2](0010-update-queue.explainer.md#b2)).
-    Use `Publish` after reservation in `UpdateQueueClassSelection`, or
-    `Publish` or `Drain` in `UpdateQueueEnvironment`.
+    Use `ReserveAny` followed by `Publish` in `UpdateQueueClassSelection`,
+    or `PublishAny` in `UpdateQueueEnvironment`.
 
     The runnable example below checks a three-step Suspense content-reveal trace
     (`RevealTrace`) against `SuspenseContract!ShowContent` through
@@ -1665,30 +1709,33 @@ const guard = 'Boundary!ShowContent(screen, [view |-> row.view, identity |-> row
 const safetyCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT RevealRequiresReady\n'
 const acceptCfg = 'SPECIFICATION Spec\nCHECK_DEADLOCK FALSE\nINVARIANT NeverAccepted\n'
 
-function runTrace(source, cfg) {
-  return withScratch('reveal-trace-', dir => {
-    const home = join(dir, 'model')
+withScratch('reveal-trace-', dir => {
+  function runTrace(name, source, cfg) {
+    const home = join(dir, name)
     stageProfile(home, 'RevealTrace', source, cfg, { [contractName]: contract })
     return checkModule('RevealTrace.tla', 'RevealTrace.cfg', home)
+  }
+
+  const pristine = runTrace('pristine', traceModule(goodWord, guard), safetyCfg)
+  const fault = runTrace('fault', traceModule(tamperedWord, 'TRUE'), safetyCfg)
+  const accepted = runTrace('accepted', traceModule(goodWord, guard), acceptCfg)
+  const rejected = runTrace('rejected', traceModule(tamperedWord, guard), acceptCfg)
+
+  const grade = consumerVerdict({
+    pristine,
+    pristineConfig: safetyCfg,
+    modelFiles: [join(dir, 'pristine/RevealTrace.tla')],
+    properties: ['RevealRequiresReady'],
+    faults: { RevealRequiresReady: fault },
+    witnesses: [{ name: 'NeverAccepted', run: accepted }],
+    minStates: 4,
   })
-}
-
-const pristine = runTrace(traceModule(goodWord, guard), safetyCfg)
-const fault = runTrace(traceModule(tamperedWord, 'TRUE'), safetyCfg)
-const accepted = runTrace(traceModule(goodWord, guard), acceptCfg)
-const rejected = runTrace(traceModule(tamperedWord, guard), acceptCfg)
-
-const grade = consumerVerdict({
-  pristine,
-  properties: ['RevealRequiresReady'],
-  faults: { RevealRequiresReady: fault },
-  witnesses: [{ name: 'NeverAccepted', run: accepted }],
-  minStates: 4,
+  assert.equal(grade.pass, true, grade.expected)
+  assert.equal(grade.verdict, 'checked at bounds')
+  assert.deepEqual(grade.claim.assumptions, ['SuspenseContract'])
+  assert.equal(modelVerdict(rejected).pass, true)
+  console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejectedTampered: true }))
 })
-assert.equal(grade.pass, true, grade.reason)
-assert.equal(grade.verdict, 'checked at bounds')
-assert.equal(modelVerdict(rejected).pass, true)
-console.log(JSON.stringify({ verdict: grade.verdict, states: grade.states, rejectedTampered: true }))
 JS
 ```
 

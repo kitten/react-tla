@@ -859,7 +859,7 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
-const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID.';
+const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 function editDistance(a, b, limit) {
   if (Math.abs(a.length - b.length) > limit) return Infinity;
@@ -1030,6 +1030,14 @@ export async function proofLookup(options = {}) {
     return result;
   }
 
+  function ruleResult(rule) {
+    const ids = [...new Set(rule.props)];
+    return [
+      ...rule.details,
+      ...(!ids.length ? ['Prose-only: no configured property'] : ids.flatMap(id => rows.get(id).result)),
+    ];
+  }
+
   function lookup(key) {
     let canonical = key;
     if (/^(?:tree|public)\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {
@@ -1048,15 +1056,13 @@ export async function proofLookup(options = {}) {
     const matches = [];
     if (flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });
 
-    if (rules.has(canonical)) {
-      const rule = rules.get(canonical);
-      const ids = [...new Set(rule.props)];
+    if (rules.has(canonical)) matches.push({ kind: 'rule', lines: ruleResult(rules.get(canonical)) });
+
+    const check = checkProof(key);
+    if (check && rules.has(check.key)) {
       matches.push({
-        kind: 'rule',
-        lines: [
-          ...rule.details,
-          ...(!ids.length ? ['Prose-only: no configured property'] : ids.flatMap(id => rows.get(id).result)),
-        ],
+        kind: 'conformance',
+        lines: [`Conformance  ${check.area} · ${key}`, `Run  ${check.command}`, ...ruleResult(rules.get(check.key))],
       });
     }
 
@@ -1096,7 +1102,7 @@ export async function proofLookup(options = {}) {
     return provenance < 0 ? result : result.toSpliced(provenance + 1, 0, provenanceNote);
   }
 
-  const checkProof = checkProofIndex(docs);
+  const checkProof = checkProofIndex(docs, { validateFixtures: true });
   lookup.unknownProof = key => {
     const near = nearKeys(key, [flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
     const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');

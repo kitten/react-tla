@@ -61,7 +61,7 @@ and separate from the internal shared-field boundary table in
 | `RenderPhaseContract` | `tree/l0/render-phase` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0014#model | safety | `TESTED` | [0014](0014-render-phase.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `RootScheduleContract` | `tree/l0/root-schedule` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0013#boundary-contract, @ref LLP 0013#model | safety | `COMMENTED` | [0013](0013-root-schedule.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `SchedulerContract` | `tree/l0/scheduler` | not a library interface | stateful transition | internal model refinement and composition | @ref LLP 0012#model | safety | `COMMENTED` | [0012](0012-scheduler.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
-| `StrictModeContract` | `public/contracts` | `Event`, `Allows`, `Ordered`, `Offer` | observation offer | environment of library model | @ref LLP 0024#model, @ref LLP 0024#b1, @ref LLP 0024#b2, @ref LLP 0024#b3 | safety | `TESTED` | [0024](0024-strict-mode.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
+| `StrictModeContract` | `public/contracts` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows` | observation offer | environment of library model | @ref LLP 0024#model, @ref LLP 0024#b1, @ref LLP 0024#b2, @ref LLP 0024#b3, @ref LLP 0024#b5 | safety | `TESTED` | [0024](0024-strict-mode.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `SuspenseContract` | `public/contracts` | `Content`, `ShowContent` | observation predicate | environment of library model | @ref LLP 0020#model, @ref LLP 0020#b1, @ref LLP 0020#b2, @ref LLP 0020#b5 | safety | `DOCUMENTED` | [0020](0020-suspense.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `TransitionsContract` | `public/contracts` | `Pending` | observation predicate | environment of library model | @ref LLP 0021#model, @ref LLP 0021#b1, @ref LLP 0021#b2 | safety | `DOCUMENTED` | [0021](0021-transitions.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
 | `UpdateQueueContract` | `public/contracts` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` | stateful transition | environment of library model | @ref LLP 0010#model, @ref LLP 0010#b2, @ref LLP 0010#b3, @ref LLP 0010#b6, @ref LLP 0010#r-008 | safety | `DOCUMENTED` | [0010](0010-update-queue.explainer.md) | `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` |
@@ -99,35 +99,65 @@ and separate from the internal shared-field boundary table in
 
 Each of the eight Q75 public contracts defines a bounded safety interface for one React concern. None provides a joint scheduling contract across multiple public contracts: composing more than one public contract leaves cross-contract coupling caller-owned, which `auditPublicBoundary` in [public-contracts.mjs](../public/public-contracts.mjs) flags with a `multiContractComposition` notice.
 
-With `modelFiles`, `consumerVerdict` runs that audit and copies the exclusions below into
+`consumerVerdict` requires `modelFiles` unless the caller sets `skipBoundaryAudit: true`.
+An explicit skip adds `boundary not audited` to `claim.caveats`. A non-boolean
+option or a skip combined with files fails the verdict.
+With `modelFiles`, the grader runs the audit and copies the exclusions below into
 `claim.nonGuarantees` for each contract in `claim.assumptions` with recorded exclusions.
+
+Both `replayWordTrace` and `replayLibraryTrace` report `traceOrigin`.
+For accepted evidence, `claim.traceOrigin` is `captured in this process`
+only for the original result replaying unchanged `captureReleaseTrace` rows.
+Otherwise it is `supplied by caller` with the caveat `trace origin not verified`.
+The caveat changes neither the evidence label nor the verdict.
+Without accepted replay evidence, `claim.traceOrigin` is `none`.
+
 The claim lists declared premise IDs and notices separately. A notice alone does
 not fail the verdict. An undeclared required premise does. The audit checks for
-omitted `Calculate` and `AcknowledgeNoops` references and, for an
-`UpdateQueueEnvironment` alias `Env`, for `Env!Drain` without `Env!Publish`.
+omitted `Calculate` and `AcknowledgeNoops` references and for caller
+choices under [LLP 0002 Rules 3 and 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 It scans from the module header to `====` in the declaring module and its
 direct and indirect local importers, ignoring comments and strings and
-allowing whitespace around `!`. An `Env!Publish` reference in that scope counts,
-even if an importer reuses `Env` for another instance. A prime directly
-after the name means `Env!Publish'` does not count as `Publish` for this audit.
-Drain alone requires
-`drainedProjectionOnly` and `projection: 'drained'` under
-[LLP 0002 Rules 3 and 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+allowing whitespace around `!`. For each instance alias, the audit counts
+exact operator names, even in unused references or when an importer reuses
+the alias for another instance. For example, `Env!PublishAny` in such an
+importer satisfies the scan for `PublishAny`. Neither `Env!PublishAny` nor
+`Env!Publish'` counts as `Publish`. Check guards and reachability separately.
+
+- In `UpdateQueueEnvironment`, `Env!PublishAny(boundary, adjustments)`
+  offers all non-empty class sets. `Env!Publish` without `Env!PublishAny`
+  requires `callerChosenClassSets`, limiting the claim to the caller's
+  publication choices. `Env!Drain` without either requires
+  `drainedProjectionOnly` and `projection: 'drained'`.
+- In `UpdateQueueClassSelection`, `Env!ReserveAny` offers all admissible
+  reservations. `Env!Reserve` without `Env!ReserveAny` requires
+  `callerChosenReservation`, limiting the claim to the caller's root
+  and entanglement choices.
 
 | Module | Operator signatures | Non-guarantees |
 | --- | --- | --- |
 | `ExternalStoreContract` | `Request(previous, current, requested)`; `Reads(current, returned)` | Does not enforce snapshot comparison beyond abstract Object.is tokens: JavaScript snapshot-to-token projection stays caller-owned.; Does not schedule renders, guarantee store subscription delivery timing, or couple with other public contracts. |
 | `ReconcilerContract` | `Init`; `Request(request)`; `Publication(frame, clean)`; `Layout(setups, owesPassive)`; `Passive(log)`; `Paint`; `Behavior(step)` | Safety transition contract only: places no deadline on publication (starvation is checked separately in Reconciler.tla).; Does not model Suspense, transitions, StrictMode replay, or per-hook update-queue calculation and no-op acknowledgement. |
 | `RenderCommitContract` | `Init`; `Event(node, slot, kind)`; `Begin(batch)`; `Mutation(log)`; `Layout(log, hasPassive)`; `Passive(log)`; `Paint`; `Behavior(next)` | Safety transition contract only: does not guarantee that pending commits, passive effects, or paints eventually run.; Does not model fiber reconciliation, update-queue lane selection, or StrictMode development double-invocation. |
-| `StrictModeContract` | `Event(dev, strict, operation, value, layout, passive, trace)`; `Allows(e)`; `Ordered(e)`; `Offer(e)` | Models one completed component operation as an atomic trace: does not model mid-replay external interleavings, async writes between double-invoked cleanup and setup, or multi-component lifecycles.; Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes. |
+| `StrictModeContract` | `Event(dev, strict, operation, value, layout, passive, trace, replayWindow)`; `Allows(e)`; `Ordered(e)`; `Offer(e)`; `NoWindow`; `Window(reader, outcome, value)`; `Follows(prev, e)` | Covers the final store value at the second setup of a development Strict Mode mount and its next publication if seen. Excludes other interleavings during replay, the same gap on an update that re-subscribes, and more than one component.; Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes. |
 | `SuspenseContract` | `Content(id)`; `ShowContent(before, after, ready, identity)` | Safety observation predicate only: does not guarantee that suspended content eventually settles or reveals.; Does not model transition protection, update queues, or cross-contract scheduling. |
 | `SuspenseTransitionsContract` | `Allows(before, after, kind, complete)`; `Frame(view, identity, value, pending, input, base, optimistic, actionPending)` | Safety frame predicate only: places no liveness deadline on settling or completing a transition.; Does not include an update queue or a joint scheduling contract with UpdateQueueContract: cross-contract state coupling is caller-owned. |
 | `TransitionsContract` | `Pending(started, unfinished, shown)` | Safety observation predicate only: does not guarantee when or whether a started transition completes.; Does not couple pending flags with Suspense fallback visibility or update-queue lane selection. |
 | `UpdateQueueContract` | `Init`; `Submit(request, requestClass, prepared)`; `Publish(includedClasses, boundary, adjustments)`; `Calculate(adjustments)`; `AcknowledgeNoops(ids)`; `Behavior(step)` | Cannot detect a consumer model that silently omits Calculate or AcknowledgeNoops transitions: callers must model both or state the replacing premise.; Does not guarantee publication progress or lane-selection policy on its own, and does not couple with SuspenseTransitionsContract or StrictModeContract. |
 
+**StrictModeContract public interface change.**
+Under [Q105](0003-sources-and-rulings.explainer.md#q105), `Event` takes an
+eighth argument, `replayWindow`. Existing callers pass `SM!NoWindow`.
+Use `SM!Window(reader, outcome, value)` for a changed snapshot during
+mount replay. `Allows` checks the field and `Offer` also checks
+`SM!Follows(prev, e)` so a seen snapshot is published by the next update.
+A consumer that never references the instance's `Window` must declare
+`noReplayWindowWrites`, meaning the model assumes no store write during
+that gap. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
+
 **StrictModeContract first observation.** With the instance named `SM`,
 define the caller's own
-`Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>)`.
+`Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>, SM!NoWindow)`.
 The explorer's `SM!Init` is private. See [LLP 0024](0024-strict-mode.explainer.md#model)
 for the instance and the neutral unmount trace.
 
@@ -149,7 +179,7 @@ Four of the five are standard consumer environments layered directly over a publ
 
 The fifth module has a distinct role:
 
-- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — **not** a drop-in scheduling environment, but a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and Q76). Sync preemption of an already-reserved deferred attempt remains open at the `RootSchedule` / work-loop boundary rather than being enforced by this module.
+- [UpdateQueueClassSelection](../public/environments/UpdateQueueClassSelection.tla) — a consumer class-selection relation over `UpdateQueueContract` with explicit attempt reservation (`ReserveAny` or `Reserve`, `Abort`, `Publish`) and entanglement premises (`P1` and `P2`, @ref LLP 0010#b9 and Q76). It is not a drop-in scheduling environment. The relation leaves sync preemption of an already-reserved deferred attempt open. That choice belongs to the `RootSchedule` / work-loop boundary.
 
 ## Verification
 

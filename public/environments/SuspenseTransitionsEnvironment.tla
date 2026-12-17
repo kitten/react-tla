@@ -34,9 +34,9 @@ StartUrgent(val) ==
   /\ ready' = FALSE
   /\ UNCHANGED <<visible, publishes>>
 
-\* This environment cannot start a second transition to supersede a pending one.
+\* A transition can replace a pending transition.
 StartTransition(val) ==
-  /\ workKind = "none"
+  /\ workKind \in {"none", "transition"}
   /\ val \in Values
   /\ workKind' = "transition"
   /\ target' = val

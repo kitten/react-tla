@@ -197,13 +197,19 @@
         "Event",
         "Allows",
         "Ordered",
-        "Offer"
+        "Offer",
+        "NoWindow",
+        "Window",
+        "Follows"
       ],
       "callableRelations": [
         "Event",
         "Allows",
         "Ordered",
-        "Offer"
+        "Offer",
+        "NoWindow",
+        "Window",
+        "Follows"
       ],
       "shape": "observation offer",
       "directionOfUse": "environment of library model",
@@ -211,19 +217,23 @@
         "0024#model",
         "0024#b1",
         "0024#b2",
-        "0024#b3"
+        "0024#b3",
+        "0024#b5"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "TESTED",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "operatorSignatures": {
-        "Event": "Event(dev, strict, operation, value, layout, passive, trace)",
+        "Event": "Event(dev, strict, operation, value, layout, passive, trace, replayWindow)",
         "Allows": "Allows(e)",
         "Ordered": "Ordered(e)",
-        "Offer": "Offer(e)"
+        "Offer": "Offer(e)",
+        "NoWindow": "NoWindow",
+        "Window": "Window(reader, outcome, value)",
+        "Follows": "Follows(prev, e)"
       },
       "nonGuarantees": [
-        "Models one completed component operation as an atomic trace: does not model mid-replay external interleavings, async writes between double-invoked cleanup and setup, or multi-component lifecycles.",
+        "Covers the final store value at the second setup of a development Strict Mode mount and its next publication if seen. Excludes other interleavings during replay, the same gap on an update that re-subscribes, and more than one component.",
         "Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes."
       ]
     },

@@ -260,6 +260,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
         pristine,
         properties: ['RevealRequiresReadyAndStableIdentity', 'FallbackRetainsMountedIdentity'],
         faults: {
@@ -328,20 +329,63 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
         [stDir, publicContractsDir, publicEnvsDir],
       );
 
+      const replacementTla = join(witnessStage, 'Replacement.tla');
+      const replacementCfg = join(witnessStage, 'Replacement.cfg');
+      writeFileSync(replacementTla, String.raw`---- MODULE Replacement ----
+EXTENDS SuspenseTransitionsEnvironmentCheck
+VARIABLE step
+Begin == Init /\ step = 0
+Advance ==
+  /\ step' = step + 1
+  /\ \/ step = 0 /\ StartUrgentStep /\ target' = 1
+     \/ step = 1 /\ SettleStep
+     \/ step = 2 /\ ResultStep
+     \/ step = 3 /\ StartTransitionStep /\ target' = 2
+     \/ step = 4 /\ PreviewStep
+     \/ step = 5 /\ visible.pending /\ workKind = "transition" /\ StartTransitionStep /\ target' = 1
+     \/ step = 6 /\ SettleStep
+     \/ step = 7 /\ ResultStep
+NoReplacementResult == ~(step = 8 /\ visible.view = "content" /\ visible.value = 1 /\ ~visible.pending)
+====`);
+      writeFileSync(replacementCfg, `INIT Begin
+NEXT Advance
+CONSTANTS
+  Identities = {1}
+  Values = {1, 2}
+  MaxPublishes = 3
+INVARIANT NoReplacementResult
+CHECK_DEADLOCK FALSE
+`);
+      const replacement = () => checkModule(replacementTla, replacementCfg, witnessStage, 1, [publicContractsDir, publicEnvsDir]);
+      const replacementRun = replacement();
+
+      // Restoring the idle-only guard must remove the witness.
+      const envName = 'SuspenseTransitionsEnvironment.tla';
+      const source = readFileSync(join(publicEnvsDir, envName), 'utf8');
+      const restricted = source.replace('workKind \\in {"none", "transition"}', 'workKind = "none"');
+      expect(restricted).not.toBe(source);
+      writeFileSync(join(witnessStage, envName), restricted);
+      expect(replacement().status).toBe(0);
+
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
         pristine,
         properties: ['ProtectedTransitionKeepsRevealed', 'CompleteClearsPendingAndKeepsIdentity'],
         faults: {
           ProtectedTransitionKeepsRevealed: faultProt,
           CompleteClearsPendingAndKeepsIdentity: faultComp,
         },
-        witnesses: [{ property: 'NoUrgentFallbackAfterReveal', run: witnessRun }],
+        witnesses: [
+          { property: 'NoUrgentFallbackAfterReveal', run: witnessRun },
+          { property: 'NoReplacementResult', run: replacementRun },
+        ],
         minStates: 100,
       });
       expect(verdict.pass).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
-      expect(verdict.states).toEqual({ generated: 1155, distinct: 363 });
+      expect(verdict.states).toEqual({ generated: 1541, distinct: 391 });
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);
+      expect(verdict.witnesses[1]).toEqual({ property: 'NoReplacementResult', status: 12, states: 9 });
 
       // Negative control: passes under transition-only wrapper, fails under SuspenseTransitionsEnvironment.
       const narrowTla = join(dir, 'AlwaysKeepsContentTransitionOnly.tla');
@@ -397,6 +441,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
         pristine,
         properties: ['CoherentAndRetiredNeverReused', 'LayoutBeforePaintAndSettledAttachments'],
         faults: {

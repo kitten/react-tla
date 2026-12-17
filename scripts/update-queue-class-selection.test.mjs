@@ -89,8 +89,7 @@ SubmitOrYield ==
 ${submitBranches}
 
 ReserveStep ==
-  /\\ \\E cls \\in Sel!Classes, extra \\in SUBSET {"deferred-1"} :
-       Sel!Reserve({cls}, extra)
+  /\\ Sel!ReserveAny
   /\\ UNCHANGED <<step, pubIdx>>
 
 AbortStep ==
@@ -303,6 +302,9 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
       );
 
       const verdict = consumerVerdict({
+        modelFiles: [checkTla],
+        // Append-only. ReserveStep enumerates singleton roots and deferred extras.
+        declaredPremises: ['noRenderAdjustments', 'noFinishedIdentityNoops', 'callerChosenReservation'],
         pristine,
         properties: [
           { name: 'ReservedRespectsEntanglementPremise', section: 'INVARIANT' },
@@ -364,7 +366,7 @@ Step(row) ==
     [] row.kind = "transition" -> Env!SubmitDeferred([id |-> row.id], "d")
     [] row.kind = "frame" ->
          /\ ${selection ? 'Env!Publish(Len(requests) + 1, <<>>)'
-           : String.raw`(\E chosen \in SUBSET Env!Classes : Env!Publish(chosen, Len(requests) + 1, <<>>))`}
+           : 'Env!PublishAny(Len(requests) + 1, <<>>)'}
          /\ value' = row.value
     [] row.kind = "drained" ->
          /\ Env!Quiescent /\ value = row.value
@@ -373,7 +375,7 @@ Next ==
   \/ /\ cursor <= Len(Word)
      /\ Step(Word[cursor])
      /\ cursor' = cursor + 1
-${selection ? String.raw`  \/ /\ (\E cls \in Env!Classes : Env!Reserve({cls}, {}))
+${selection ? String.raw`  \/ /\ Env!ReserveAny
      /\ UNCHANGED cursor` : ''}
 SubmittedOnly == \A i \in DOMAIN value : value[i] \in DOMAIN requests
 NeverAccepted == cursor <= Len(Word)
@@ -405,4 +407,5 @@ NeverAccepted == cursor <= Len(Word)
   const real = replay('UpdateQueueClassSelection', recorded);
   expect(real.accepted, real.reason).toBe(true);
   expect(real.notices).toEqual([]);
+  expect(real.claim.caveats).toContain('premises not applicable: trace replay');
 });

@@ -47,8 +47,9 @@ TLA tree/l0/strict-mode/StrictMode.tla#EffectsRefine
 In these host observations, rendering precedes any ordinary layout cleanup,
 which precedes publication. Ordinary layout setup and passive work follow
 publication. The extra cycle follows all ordinary callbacks and introduces
-no additional render or publication. It repeats callback lifetimes without
-resetting component state.
+no additional render or publication within the mount. It repeats callback
+lifetimes without resetting component state. A resulting update is a
+separate operation (B5).
 
 TLA public/contracts/StrictModeContract.tla#PublicOrder
 
@@ -57,8 +58,8 @@ TLA tree/l0/strict-mode/StrictMode.tla#OrderRefines
 ### B4: Upward Strict Mode composition with RenderCommitContract and ReconcilerContract
 
 `StrictModeReconcilerComposition.tla` composes `StrictModeContract` upward with
-`RenderCommitContract` (L1) and `ReconcilerContract` (L2) without altering any
-existing module. Ordinary mount, retained update, and unmount publications drive
+`RenderCommitContract` (L1) and `ReconcilerContract` (L2) with `SM!NoWindow`
+on every operation. Ordinary mount, retained update, and unmount publications drive
 `RenderCommitContract` and `ReconcilerContract`, while development Strict Mode's
 second body call and post-passive mount effect replay (`layout-clean ->
 passive-clean -> layout-setup -> passive-setup`) stutter on both contracts. This
@@ -75,7 +76,62 @@ TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#StrictModeContractAgr
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#DoubleRenderAndReplayAddNoPublication
 TLA tree/l2/reconciler/StrictModeReconcilerComposition.tla#RefinesRenderCommitAndReconciler
 
+### B5: Account for store writes between cleanup and the second setup
+
+On a development Strict Mode mount, a subscription can be absent between
+its replayed cleanup and its second setup. The `replayWindow` field of
+`Event` records the reader, outcome and store value at that second setup.
+Use `NoWindow` (reader and outcome `"none"`, value zero) when there is
+no such change. A `Window(reader, outcome, value)` claim requires a
+value different from the mounted value.
+
+- `"effect"` is a hand-written layout or passive effect subscription.
+  Without a fresh read on subscribe it can miss the write (`"missed"`).
+  When setup re-reads the store, its own state update shows the change
+  (`"seen"`).
+- `"store"` is `useSyncExternalStore`. It requires `"seen"`, including
+  with a cached object snapshot.
+- After `"seen"`, the next operation must be an update that publishes
+  the recorded store value. `"missed"` imposes no constraint on the next
+  operation. This is a safety condition. It does not force progress.
+
+On the mutation host at React `bd1b10d8245d` and 19.3.1, the reader
+rendered twice and published the mounted value once. The subscription
+and a later passive effect ran setup, then cleanup, in declaration order.
+The later cleanup wrote with zero listeners. Both setups ran again.
+The effect without a fresh read kept the mounted value through an unrelated
+update until a later store write. The store reader rendered the changed
+value twice and published it once, with no further callbacks in that update.
+With two writes, readers that saw the change published only the last value.
+Writing back to the mounted value before setup caused no extra mount
+render for any reader. Production Strict Mode and development without
+Strict Mode had no mount cleanup and hence no window.
+
+At the pin, `doubleInvokeEffectsOnFiber` disconnects effects and calls
+`reconnectPassiveEffects`. Reconnection runs passive hooks again,
+including `updateStoreInstance` after subscription. It calls
+`checkIfSnapshotChanged` and, on a change, `forceStoreRerender` on
+`SyncLane`. This check works even when no listener received the write.
+
+The field covers one visible component and this mount gap only. It does
+not describe other interleavings during replay, an update that unsubscribes
+and subscribes again, or coordination between components.
+
+TLA public/contracts/StrictModeContract.tla#PublicWindow
+
+TLA public/contracts/StrictModeContract.tla#PublicFollow
+
 ## Sources
+
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1782@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1789@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1922@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1941@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1963@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:1974@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:5378@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:5172@bd1b10d8245d`
+- `Source packages/react-reconciler/src/ReactFiberCommitWork.js:4429@bd1b10d8245d`
 
 - `Source packages/react-reconciler/src/ReactFiberHooks.js:565@f732f2ad70f3`
 - `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4192@f732f2ad70f3`
@@ -99,8 +155,9 @@ the underlying effect state.
 A caller constructs an observation with `Event`, tests it with `Allows`,
 or records it with `Offer`. Supply development and strict flags, the
 operation, the expected visible value, the ordinary layout and passive
-lists, and the observed event sequence. Derive the ordinary lists from
-the effect contract or the fixture's independently specified dependencies.
+lists, the observed event sequence and the replay window. Derive the
+ordinary lists from the effect contract or the fixture's independently
+specified dependencies.
 Each callback entry pairs a setup or cleanup tag with an identity that
 can include the captured value. Mount lists contain setups, unmount lists
 contain cleanups, and retained updates can supply both groups or no work.
@@ -113,20 +170,32 @@ uses an unmount with no callbacks and just one publication.
 ```tla
 VARIABLE observation
 SM == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}, observation <- observation
-Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>)
+Init == observation = SM!Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>, SM!NoWindow)
 ```
 
 This initial value records no render or effect work. Check it with
 `SM!Allows(observation)` and use `SM!Offer(e)` for subsequent observations.
+
+Use `SM!Window("store", "seen", w)` as the eighth argument for a changed
+snapshot `w` during replay. `SM!Allows(e)` checks the individual event.
+`SM!Offer(e)` also checks `SM!Follows(observation, e)` against the previous
+event. A consumer that omits `SM!Window` must declare and justify
+`noReplayWindowWrites` under [Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 
 The work profile uses two effect slots and dependency values zero and one.
 It prepares retained cases with dependency zero and compares the completed
 observation using callback lists from the imported effect actions. The
 public explorer uses up to one callback identity per group with value
 `{7}`, and up to three with values `{11, 19}` in the alternate profile
-(R-127). Replay checks each operation with `ENABLED Offer` at zero
-explorer size and with an empty value alphabet. Every fixture observation
-belongs to one operation window.
+(R-127). The single value cannot reach a changed snapshot (2,353
+generated, 49 distinct states). The alternate profile reaches both
+readers and both outcomes (204,257 generated, 481 distinct states).
+The work profile uses `Public!NoWindow` (1,608 generated, 1,604 distinct).
+
+At zero explorer size with an empty value alphabet, ordinary fixtures
+check each operation with `ENABLED Offer` from every reachable observation.
+The two replay-window fixtures offer operations in order and reject a
+settled trace that ends with a pending `"seen"` obligation.
 
 ## Rulings
 
@@ -137,8 +206,15 @@ development. Q48 keeps explorer bounds out of the caller relation.
 
 The host fixtures cover combined, layout-only, passive-only, and ordinary
 effects across mount, state change, equal dependencies, removal, and fresh
-mount. The pin additionally checks that component calls occur inside one
-synchronous render with one commit. The release uses host observations only.
+mount. For these fixtures the pin also checks that component calls occur
+inside one synchronous render with one commit. The release uses host
+observations only.
 Named model mutants challenge render multiplicity, effect replay, and ordering.
 Separate pinned bundle mutants skip the second body call and drop passive
 cleanup from the validation cycle.
+
+Run `pnpm exec react-tla conformance --source both --mode both --host both --leaf strict-mode`
+for `window-effect` and `window-store` with their production controls.
+Run `pnpm check --only StrictModeContract.alt` to check B5. `PublicWindow`
+rejects a missed store snapshot, a production window and an update
+window. `PublicFollow` rejects an update that ignores the seen value.

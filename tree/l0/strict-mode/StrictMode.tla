@@ -103,7 +103,7 @@ Next == Place \/ Prepare \/ PreparePassive \/ Start \/ Call \/ CallAgain \/
         FinishCall \/ Layout \/ Publish \/ Passive \/ Replay
 
 Observed == Public!Event(s.dev, s.strict, s.operation, s.value,
-                         Decode(layout), Decode(passives), s.trace)
+                         Decode(layout), Decode(passives), s.trace, Public!NoWindow)
 
 \* @ref LLP 0024#b1
 RenderRefines == s.pc = "done" => Public!RenderAgrees(Observed)

@@ -3,6 +3,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { reactTlaRevision as readRevision, recordedTraceOrigin } from '../kit/host-replay.mjs';
+import { finalReplayCounts, rejectedTamperedWord, releaseReactVersion } from '../kit/replay-validation.mjs';
 import { normalizeDeclaredPremises } from '../public/declared-premises.mjs';
 
 const requireModule = createRequire(import.meta.url);
@@ -284,21 +286,30 @@ function parsePristineConfig(pristineConfig, reasons, label) {
   return loadSpecs().readConfig(text).properties;
 }
 
-// Load the replay helper only when grading, after both modules have initialized.
 // Share Git inspection across a synchronous batch without pinning later batches.
 let batchRevision;
 function claimRevision() {
   if (batchRevision === undefined) {
-    batchRevision = requireModule('../kit/host-replay.mjs').reactTlaRevision();
+    batchRevision = readRevision();
     queueMicrotask(() => { batchRevision = undefined; });
   }
   return batchRevision;
 }
 
-function consumerBoundary(modelFiles, declaredPremises, projection, reasons) {
+function consumerBoundary(options, reasons) {
+  const { modelFiles, declaredPremises, projection } = options;
+  const skipBoundaryAudit = Object.hasOwn(options, 'skipBoundaryAudit') ? options.skipBoundaryAudit : false;
   const claim = { premises: [], notices: [], caveats: [], projection: 'not stated' };
   if (projection === 'every frame' || projection === 'drained') claim.projection = projection;
   else if (projection !== undefined) reasons.push('projection must be "every frame" or "drained"');
+
+  if (typeof skipBoundaryAudit !== 'boolean') {
+    reasons.push('skipBoundaryAudit must be a boolean');
+  } else if (skipBoundaryAudit && modelFiles !== undefined) {
+    reasons.push('skipBoundaryAudit: true cannot be combined with modelFiles');
+  } else if (!skipBoundaryAudit && modelFiles === undefined) {
+    reasons.push('Supply modelFiles for the boundary audit or set skipBoundaryAudit: true');
+  }
 
   try {
     if (modelFiles === undefined) {
@@ -331,7 +342,6 @@ function replayEvidence(replay, reasons) {
   }
   // Both helpers report a versioned, fully consumed word. Only the word
   // helper returns a nested verdict and a tampered-word control.
-  const { releaseReactVersion, finalReplayCounts, rejectedTamperedWord } = requireModule('../kit/replay-validation.mjs');
   const word = replay != null && Object.hasOwn(replay, 'verdict');
   const run = word ? replay.runs?.pristine : replay;
   const counts = consumerPristineClean(run) ? finalReplayCounts(run.output) : null;
@@ -350,19 +360,17 @@ function replayEvidence(replay, reasons) {
   return 'model only';
 }
 
-export function consumerVerdict({
-  pristine,
-  properties,
-  faults,
-  witnesses = [],
-  minStates = 2,
-  pristineConfig,
-  modelFiles,
-  declaredPremises,
-  projection,
-  replay,
-  alternates = [],
-} = {}) {
+export function consumerVerdict(options = {}) {
+  const {
+    pristine,
+    properties,
+    faults,
+    witnesses = [],
+    minStates = 2,
+    pristineConfig,
+    replay,
+    alternates = [],
+  } = options;
   const reasons = [];
   const validMin = Number.isSafeInteger(minStates) && minStates >= 1;
   const requiredStates = validMin ? Math.max(2, minStates) : 2;
@@ -503,7 +511,7 @@ export function consumerVerdict({
     }
   }
 
-  const boundary = consumerBoundary(modelFiles, declaredPremises, projection, reasons);
+  const boundary = consumerBoundary(options, reasons);
 
   const { reactPin, contracts } = requireModule('../public/contract-catalogue.json');
   const nonGuarantees = Object.fromEntries(contracts
@@ -511,8 +519,10 @@ export function consumerVerdict({
     .map(entry => [entry.module, [...entry.nonGuarantees]]));
   const reactTlaRevision = claimRevision();
   const evidence = replayEvidence(replay, reasons);
+  const traceOrigin = evidence === 'model only' ? 'none' : recordedTraceOrigin(replay);
   const profiles = 1 + (Array.isArray(alternates) ? alternates.length : 0);
   if (evidence === 'model only') boundary.caveats.push('model only');
+  if (traceOrigin === 'supplied by caller') boundary.caveats.push('trace origin not verified');
   if (profiles === 1) boundary.caveats.push('single profile');
   if (reactTlaRevision === null) boundary.caveats.push('react-tla revision unknown');
 
@@ -531,6 +541,7 @@ export function consumerVerdict({
     states: counts,
     ...boundary,
     evidence,
+    traceOrigin,
     profiles,
     nonGuarantees,
     reactPin,

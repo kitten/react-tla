@@ -381,6 +381,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['Q75', 'Decision  Q75'],
     ['Q90', 'Decision  Q90'],
     ['pin-refresh', 'Flight  pin-refresh'],
+    ['update-queue/eager-after-yield/release/production/mutation', 'LLP 0010#b4'],
   ]) {
     const res = execBin(['explain', key]);
     expect(res.status, `explain ${key}: ${res.stderr}`).toBe(0);
@@ -436,6 +437,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     premises: [],
     projection: 'every frame',
     evidence: 'model only',
+    traceOrigin: 'none',
     profiles: 1,
   });
   expect(claim.caveats).toEqual(expect.arrayContaining(['model only', 'single profile']));
@@ -480,16 +482,24 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     `  steps(s) { s.dispatch('transition', () => {}); s.yield(); s.flush(); s.drain(); },`,
     `});`,
     `const value: number = capture.rows[0].value;`,
+    `// @ts-expect-error Captured rows are frozen.`,
+    `capture.rows[0].value = 1;`,
     `const example: string = sequentialQueueAdapterPath;`,
     `const variant = { source: 'release', mode: 'production', hostMode: 'mutation' } as const;`,
     `for await (const result of replayQueue(variant, positionsFor(['urgent']))) void result.events[0].event;`,
     `declare const run: CheckerRun, replay: ReplayWordTraceResult | ReplayLibraryTraceResult;`,
+    `const runs = { pristine: run, properties: ['Safe'], faults: [run], witnesses: [run] };`,
+    `consumerVerdict({ ...runs, skipBoundaryAudit: true }); // Synthetic runs only.`,
+    `// @ts-expect-error Require model files or an explicit skip.`,
+    `consumerVerdict(runs);`,
+    `// @ts-expect-error A skip and files are mutually exclusive.`,
+    `consumerVerdict({ ...runs, skipBoundaryAudit: true, modelFiles: ['Gate.tla'] });`,
     `const { claim } = consumerVerdict({`,
     `  pristine: run, alternates: [run], replay, properties: [{ name: 'Safe', statement: 'Ready before reveal' }],`,
     `  faults: [run], witnesses: [run], modelFiles: ['Gate.tla'], declaredPremises: [], projection: 'every frame',`,
     `});`,
     `void [claim.statements.Safe, claim.nonGuarantees.SuspenseContract, claim.reactPin, claim.reactTlaRevision,`,
-    `  claim.projection, claim.premises, claim.notices, claim.caveats, claim.profiles, claim.evidence];`,
+    `  claim.projection, claim.premises, claim.notices, claim.caveats, claim.profiles, claim.evidence, claim.traceOrigin, replay.traceOrigin];`,
   ].join('\n') + '\n');
   const tsRes = spawnSync(tscBin, ['-p', join(consumer, 'tsconfig.json')], {
     cwd: consumer, encoding: 'utf8', timeout: 30_000,

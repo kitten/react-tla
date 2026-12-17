@@ -164712,6 +164712,72 @@
       ]
     },
     {
+      "id": "strict-mode/window-effect/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/window-store/main/production/mutation",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "error-boundaries/nearest-and-reset/main/production/mutation",
       "source": "main",
       "mode": "production",
@@ -321833,6 +321899,72 @@
               0
             ]
           }
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/window-effect/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strict-mode/window-store/main/production/persistence",
+      "source": "main",
+      "mode": "production",
+      "hostMode": "persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "status": "PASS",
+      "observed": [
+        {
+          "step": "mount",
+          "value": 7,
+          "trace": [
+            [
+              "render",
+              7
+            ],
+            [
+              "publish",
+              7
+            ],
+            [
+              "setup",
+              "sub"
+            ],
+            [
+              "setup",
+              "writer"
+            ]
+          ]
         }
       ]
     },

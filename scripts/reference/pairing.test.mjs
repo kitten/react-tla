@@ -152,10 +152,11 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
-const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID.';
+const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
+  ['update-queue/no-such-fixture/release/production/mutation', 'Unknown proof: update-queue/no-such-fixture/release/production/mutation'],
   ['', 'Unknown proof: '],
   ['foo\nbar', 'Unknown proof: foo bar'],
 ])('both explain commands report the unknown key %j only on stderr', (key, message) => {
@@ -167,26 +168,66 @@ test.each([
   }
 });
 
-test('check IDs and fixture IDs point to replay rules without becoming proof keys', async () => {
-  const id = 'update-queue/rebase/release/production/mutation';
+test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
   const run = key => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', key], { encoding: 'utf8' });
-  for (const key of [id, 'rebase']) {
-    expect(run(key)).toMatchObject({
-      status: 1, stdout: '', stderr: [
-        `Unknown proof: ${key}`,
-        "Conformance  update-queue · LLP 0010 · pnpm exec react-tla explain '0010#b4'",
-        'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue',
-        keyKinds, '',
-      ].join('\n'),
+  const lookup = await proofLookup();
+  const command = 'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue';
+  for (const [token, rule, flags] of [
+    ['eager-after-yield', '0010#b4', ''],
+    ['generated', '0010#b5', ' --strict'],
+    ['retain-render-adjustments', '0010#b2', ''],
+  ]) {
+    const check = `update-queue/${token}/release/production/mutation`;
+    expect(run(check)).toMatchObject({
+      status: 0, stderr: '', stdout: [`Conformance  update-queue · ${check}`, command + flags, ...lookup(rule), ''].join('\n'),
     });
   }
-  const lookup = await proofLookup();
+  expect(run('eager-after-yield')).toMatchObject({
+    status: 1, stdout: '', stderr: [
+      'Unknown proof: eager-after-yield',
+      "Conformance  update-queue · LLP 0010 · pnpm exec react-tla explain '0010#b4'",
+      command, keyKinds, '',
+    ].join('\n'),
+  });
+  const flight = 'flight-wire/late-pipe-owed-item/main/production/mutation';
+  expect(lookup(flight)).toEqual([
+    `Conformance  flight-wire · ${flight}`,
+    'Run  pnpm exec react-tla conformance --source main --mode production --host mutation',
+    ...lookup('0138#b6'),
+  ]);
+  expect(lookup('unknown/release/production/mutation')).toBeUndefined();
+  expect(lookup('dom-events/unowned/release/production/mutation')).toBeUndefined();
+  expect(lookup('update-queue/release/production/mutation')).toBeUndefined();
+  expect(lookup('context/generated/release/production/mutation')).toBeUndefined();
+  expect(lookup('effects/eager-after-yield/release/production/mutation')).toBeUndefined();
+  expect(lookup('empty-root/empty/release/production/mutation')).toBeUndefined();
+  expect(lookup.unknownProof('empty')).toContain('Conformance  empty-root · LLP 0004');
   expect(lookup('retain-render-adjustments')).toBeUndefined();
   expect(lookup.unknownProof('retain-render-adjustments')).toContain("explain '0010#b2'");
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  effects · LLP 0016');
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  context · LLP 0018');
   expect(lookup.unknownProof('lifecycle')).toContain('Conformance  activity');
   expect(run('lifecycle')).toMatchObject({ status: 0, stdout: expect.stringContaining('Flight  lifecycle'), stderr: '' });
+});
+
+test('every committed conformance check ID resolves without a collision with another proof kind', async () => {
+  const lookup = await proofLookup();
+  const ids = new Set();
+  for (const file of readdirSync('conformance/reports').filter(name => name.endsWith('.json'))) {
+    for (const { id } of JSON.parse(read('conformance/reports/' + file)).checks) ids.add(id);
+  }
+  for (const reader of ['effect', 'store']) {
+    for (const source of ['main', 'release']) {
+      for (const mode of ['development', 'production']) {
+        for (const host of ['mutation', 'persistence']) {
+          const id = ['strict-mode', 'window-' + reader, source, mode, host].join('/');
+          expect(ids.has(id), id).toBe(true);
+          expect(lookup(id).join('\n')).toContain('LLP 0024#b5');
+        }
+      }
+    }
+  }
+  for (const id of ids) expect(lookup(id)?.[0], id).toBe(`Conformance  ${id.split('/')[0]} · ${id}`);
 });
 
 test('explain accepts one exact key and rejects unknown keys and extra options', () => {
@@ -265,11 +306,15 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     '  Scope  Ordered client update replay and rebase. Initializer and dispatcher edge cases remain open.',
     '  Public contract  UpdateQueueContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
-    '  Evidence  7 rules · 7 rulings · 13 profiles checked at bounds',
+    '  Evidence  7 rules · 7 rulings · 17 profiles checked at bounds',
     '  Run  pnpm exec react-tla check --only l0/update-queue/UpdateQueue.cfg',
     '',
   ]);
   const useReducer = reducerLines.slice(7).join('\n');
+  for (const name of ['UpdateQueuePublishAnyCheck', 'UpdateQueueReserveAnyCheck']) {
+    expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.cfg`);
+    expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.alt.cfg`);
+  }
   expect(useReducer).toMatch(/^API  useReducer \(Runtime exports\)/);
   expect(useReducer).toContain('Public contract  UpdateQueueContract  public/contracts/UpdateQueueContract.tla  (export: react-tla/contracts/update-queue.tla)');
   expect(useReducer).toContain('Standard environment  UpdateQueueEnvironment  public/environments/UpdateQueueEnvironment.tla  (export: react-tla/environments/update-queue.tla)');
@@ -295,11 +340,12 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   }
 
   const strictMode = lookup('StrictMode').join('\n');
-  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4');
+  expect(strictMode).toContain('Rules  0024#b1, 0024#b2, 0024#b3, 0024#b4, 0024#b5');
   expect(strictMode).toContain('LLP 0024#b4');
 
   const externalStore = lookup('useSyncExternalStore').join('\n');
   expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
+  expect(externalStore).toContain('LLP 0024#b5');
   expect(externalStore).toContain('Standard environment  none');
   expect(externalStore).not.toContain('public/environments/');
   expect(externalStore).toContain('Non-DOCUMENTED provenance');
@@ -330,6 +376,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(reducer).toContain('Anchor  llp/0010-update-queue.explainer.md#r-166');
   expect(reducer).toContain('Category  INTENDED');
   expect(reducer).toContain('useReducer');
+  const fallback = lookup('R-167').join('\n');
+  expect(fallback).toContain('Anchor  llp/0044-suspense-transitions.explainer.md#r-167');
+  expect(fallback).toContain('Category  MODEL-ERROR');
+  expect(fallback).toContain('SuspenseTransitionsEnvironment');
 
   // Decision ID: Q28 (table row) and Q69 (subheading)
   const q28 = lookup('Q28');
@@ -383,7 +433,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 
   const strictAllowsText = lookup('StrictModeContract#Allows').join('\n');
   expect(strictAllowsText).toContain('Signature  Allows(e)');
-  expect(strictAllowsText).toContain('Non-guarantees  Models one completed component operation as an atomic trace: does not model mid-replay external interleavings');
+  expect(strictAllowsText).toContain('Non-guarantees  Covers the final store value at the second setup of a development Strict Mode mount');
   expect(strictAllowsText).toContain('Non-guarantees  Safety observation offer only: does not guarantee that a development StrictMode replay occurs or completes.');
 
   // Unlisted operators, non-public contract operators, wrong case, and prototype names remain unknown.
@@ -406,7 +456,7 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   for (const args of [['--api', 'useState'], ['useState', '--json'], ['--operator', 'UpdateQueueContract#Publish']]) {
     expect(run(...args)).toMatchObject({ status: 1, stdout: '', stderr: 'explain takes exactly one proof key.\n' });
   }
-});
+}, 20_000);
 
 test('explain rejects a key that matches more than one kind (checked property and listed relation)', async () => {
   const baseCatalogue = JSON.parse(read('public/contract-catalogue.json'));

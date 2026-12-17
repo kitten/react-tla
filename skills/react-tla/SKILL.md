@@ -32,11 +32,12 @@ pnpm exec react-tla explain 'SelectorStore#FreshSelection'
 pnpm exec react-tla explain R-001
 pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
+pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
 API summaries give scope, public contracts, standard environments, counts of rules, rulings and profiles checked at bounds and a runnable command. Exports and mapped rules follow. Operator annotations and catalogue tags appear separately. This project assigns tags and ruling categories independently of the React team ([LLP 0003 B1](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
 
-Ambiguous and unknown keys exit 1. Check stderr for nearby keys or an LLP rule and conformance command for a check or release fixture ID. For an unexpected `FAIL`, pass the report row's `proof.key` to `explain`. For programmatic lookup, call `proofLookup()` from `react-tla` or `react-tla/explain`.
+A full conformance check ID shows the run command and owning rule’s proof. Ambiguous and unknown keys exit 1. Check stderr for nearby keys or rule hints for a bare fixture ID. For an unexpected `FAIL`, pass the report row's `proof.key` to `explain`. For programmatic lookup, call `proofLookup()` from `react-tla` or `react-tla/explain`.
 
 ## Run conformance
 
@@ -128,9 +129,10 @@ JS
 
 Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model):
 - Always grade via `checkModule` and `consumerVerdict` with `pristineConfig`, one planted fault per property, and a multi-state reachability witness.
-- Pass consumer `modelFiles` to enforce the audit. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
+- Supply pristine `modelFiles`. Omitting them fails unless you set `skipBoundaryAudit: true` and retain the `boundary not audited` caveat. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
+- Use `PublishAny` in `UpdateQueueEnvironment` and `ReserveAny` in `UpdateQueueClassSelection`. For caller-chosen schedules, justify `callerChosenClassSets` or `callerChosenReservation` as described in [Rule 3](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 - This example passes with `model only` and `single profile` in `claim.caveats`. Add pristine runs at other bounds as `alternates` and an accepted real React `replayWordTrace` or `replayLibraryTrace` result as `replay`.
-- [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its `rows` and `reactVersion` to `replayWordTrace`. Replay queue traces through `UpdateQueueClassSelection` and review `permissiveReplayEnvironment` and the [interrupt limitation](../../llp/0010-update-queue.explainer.md#b9).
+- [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its frozen `rows` and `reactVersion` to `replayWordTrace`. Keep the original result for `consumerVerdict` and report `claim.traceOrigin`. Copies carry `trace origin not verified`. Replay queue traces through `UpdateQueueClassSelection` and review `permissiveReplayEnvironment` and the [interrupt limitation](../../llp/0010-update-queue.explainer.md#b9).
 - Set `REACT_TLA_ENGINE=legacy` to run `tla-ts 0.0.10` when no native `everystate` binary exists for the platform.
 
 ## Read rulings and provenance
