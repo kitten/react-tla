@@ -452,6 +452,16 @@ Prose-only. Each of these is outside the family and stays open:
 - whole-run reachability of a given staged count, hint queue or push
   order at a boundary (B6).
 
+<a id="b11"></a>
+### B11: Wait for the first complete record owner
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#FirstYield
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+Require ordered field references to 2, 3 and 4. No listener may answer
+at a partial definition or at the complete third definition. The last
+byte of the first record model answers exactly one reserved read.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the text yields, B1
@@ -466,6 +476,8 @@ depend on host hint effects.
 **Not covered.** B10.
 
 ## Sources
+
+- OBSERVED B11, `Source packages/react-client/src/ReactFlightClient.js:1002@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2072@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:7872@f732f2ad70f3`
@@ -509,6 +521,8 @@ counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Recording a grant at the third definition violates `FirstYield`. These are R-129 observations.
 
 1. **Source explanation.** B2–B8 with the cited lines and LLPs 0126, 0137, 0141,
    0143, 0144, 0146, 0147, 0148 and 0149.

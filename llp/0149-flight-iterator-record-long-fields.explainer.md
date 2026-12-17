@@ -530,6 +530,17 @@ array. React uses those chunks directly.
    premises the checked system eventually commits the primary tree.
    Actual fallback history and registration multiplicity may vary.
 
+<a id="b15"></a>
+### B15: Require separate definitions for the long return fields
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#LongRecord
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+The third record uses ordinal 3. Check the ordered references to 9, a
+and b and compare each payload to its own expected field. Equal left
+and right strings still have separate IDs. The record itself has the
+earlier ID 8.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for the hint sites and the yields, B1 here
@@ -544,6 +555,8 @@ depend on host hint effects.
 **Not covered.** B10.
 
 ## Sources
+
+- OBSERVED B15, `Source packages/react-server/src/ReactFlightServer.js:6617@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:3504@f732f2ad70f3`,
@@ -616,6 +629,8 @@ counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Reversing the return references violates `LongRecord`. These are R-129 observations.
 
 1. **Source explanation.** B2–B8 with the cited lines and LLPs 0126, 0137, 0141,
    0143, 0144, 0145, 0146, 0147 and 0148.

@@ -285,6 +285,32 @@ Prose-only. The lemma does not cover:
 - every family whose block shape is not derived from source, and every
   block length as a model-checked claim.
 
+<a id="b10"></a>
+### B10: Publish two record blocks under interior pressure
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#Publication
+
+Use production Node at bd1b10d8245d. A single-shot generator calls
+prefetchDNS once and yields two fresh records. Each has a kind
+ordinal, two equal strings of 4,100 copies of x and a suffix of
+1,024 copies of y. Complete with 42, a one-field record, a third
+long record or one of the four text returns of LLP 0148 B14.
+Capture each at high water marks 65536 and 1024 with deferred
+callbacks. Require identical words across water marks. Compare
+the hint, start, root, ordered definition IDs, both owner rows,
+writer ID 8, the C reference, physical lengths, write returns and
+drain positions. Large payloads have their own physical writes.
+The pair may span writes. The check rejects an intervening row in
+the wire pair and leaves internal atomic queue operations separate.
+
+Deliver every row up to its last byte and then that byte. Sample
+after each part. Demand before root and register five listeners at
+root, or demand only after normal EOF. Check both record values,
+the terminal and two surplus answers. Terminal values are compared
+to the author at the corresponding call index. These are fixed
+producer and service words. They give no guarantee of arbitrary
+progress, sizes, string encodings or schedules.
+
 ## Boundary contract
 
 **Producer.** A use derives premises 1–5 of B1 from source for its
@@ -298,6 +324,9 @@ service premises of LLP 0135.
 **Not covered.** B9.
 
 ## Sources
+
+- OBSERVED B10, `Source packages/react-server/src/ReactFlightServer.js:6617@bd1b10d8245d`.
+- OBSERVED B10, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:7901@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:8343@f732f2ad70f3`
@@ -386,6 +415,8 @@ counted FAIL. Q62 remains open with no qualified pass. No Q60 cutoff
 and no Q66 claim.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks fourteen captures and 28 replays. Deleting a definition or removing a drain violates `Publication`. These are R-129 observations.
 
 This section owns the shared `publication-block` model recipe for the
 iterator return and yield LLPs.

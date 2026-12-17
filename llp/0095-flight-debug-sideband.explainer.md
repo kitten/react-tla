@@ -60,7 +60,26 @@ TLA tree/l4/flight-wire/FlightDebugSideband.tla#CanDrain
 At the configured profiles, `CanDrain` checks completion of retained required dependencies, the selected publications and close. The proposed source drain uses complete delivery and service of enabled work. This is not a fairness or promptness claim about Node, and does
 not cover missing required input at close.
 
+<a id="b4"></a>
+### B4: Check separate pending counts on split endpoints
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#EndpointDebt
+
+Use development Node at bd1b10d8245d. Pipe a greeting immediately
+with a separate write-only debug destination. Log a signal and a
+native Promise. At each flush entry record both pending counts
+and both attachment bits. The debug attachment sees one unit on
+each side. Main attachment sees only the main unit left. The
+greeting contributes five debug units at its flush and main has
+two or four units depending on padding. Record end calls before
+Node finalization. Main may end with a debug unit left. Debug
+ends only when both accounts are clear. Ignore empty flushes after
+both ends. No independent reader progress follows from producer end.
+
 ## Sources
+
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:8429@bd1b10d8245d`.
 
 - `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:170@f732f2ad70f3`
   selects development endpoints. The debug queue drains on the separate
@@ -206,6 +225,8 @@ profile set, and the zero config has no diagnostic work budget. All three
 exhaust the state space without an explorer cutoff.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks ten captures. Wrong attachment and lost debug work violate `EndpointDebt`. These are R-129 observations.
 
 Run the current abstract profiles and controls with Everystate 0.4.7:
 

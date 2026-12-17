@@ -96,6 +96,21 @@ not wait for that callback or for an external logger. No latency,
 fairness, external output retention or service under host blocking
 is implied.
 
+<a id="b4"></a>
+### B4: Record task timing with the performance track disabled
+
+TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#TaskClock
+
+Use the development bundle of [LLP 0109 B4](0109-flight-development-resources.explainer.md#b4).
+Replace server performance.now reads in memory by 10 through the
+root write and 20 for settlement. Check the origin against the Node
+time origin. Observe the task ID, previous time and requested end
+at markOperationEndTime. The normal retry advances from 10 to 20.
+The supplied I/O visit adds an earlier end at 17. Require no scalar
+time entry among the D rows. The timer path survives compilation
+while enableComponentPerformanceTrack is false at the pin. This
+does not verify the B1 track-enabled profile.
+
 ## Boundary contract
 
 Keep the warning and performance host effects nonthrowing,
@@ -109,6 +124,13 @@ either lookup returns a sequence.
 a separate one-descriptor case with no warnings.
 
 ## Sources
+
+- OBSERVED B4, `Source packages/shared/ReactFeatureFlags.js:244@bd1b10d8245d`.
+
+- OBSERVED B4, `Source packages/shared/ReactFeatureFlags.js:238@bd1b10d8245d`.
+
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:7543@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:7589@bd1b10d8245d`.
 
 - LLPs 0114 and 0115 give the pinned producer sites, warning FIFO,
   and scalar debug attachment.
@@ -141,6 +163,8 @@ Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explain
 the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight development-source` checks both replay settings. Lost or reversed end events violate `TaskClock`. These are R-129 observations.
 
 This source argument uses archived React revision `f732f2ad70f3`.
 For current abstract regressions, use the development-resource case

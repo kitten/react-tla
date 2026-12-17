@@ -31,7 +31,9 @@ Keep these results apart:
 - **Run composition (B4).** A hand induction over passes and slices.
   `RunFramed` and `RunComplete` check it at four fixed two-row words.
   That check is finite regression, with two mutants.
-- **Open (B5).** The source correspondence of the transcription,
+- **Replay (B6).** The current production parser agrees with the transcription on the selected words and cuts.
+- **Deletion (B7).** Compare the suffix before and after removing one completed row on 30 pairs of constructed decoder inputs.
+- **Open (B5).** General source correspondence of the transcription,
   definition-before-use, transport and revival. No producer row and no
   iterator cell closes.
 
@@ -56,7 +58,7 @@ for a representable ID or length by the prefix argument in LLP 0100
 check, debug accounting and view offsets. The decode and revival of
 a dispatched row are outside this step (B5).
 
-This rule is prose-only. No run relates the JavaScript text to `Iter`.
+B1 is a prose-only transcription. B6 and B7 compare actual passes with `Iter` on the named inputs.
 
 ### B2: One pass agrees with the row grammar
 
@@ -165,13 +167,13 @@ TLA tree/l4/flight-wire/FlightLengthFrame.tla#RunComplete
 
 ### B5: What stays open for the producer rows
 
-The checked framing results are the local step universe and the four
-two-row runs in B4. These parts of the native binary and outlined text rows still
+The original framing checks cover the local step universe and the four
+two-row runs in B4. B6 adds a finite production comparison. These parts of the native binary and outlined text rows still
 depend on source or transport:
 
-- **Source correspondence.** B1 is a hand transcription. The bit fold,
-  `Uint8Array` views and offsets, and the aligned or copied `b` slice
-  are not checked against the JavaScript.
+- **Source correspondence.** B1 is a hand transcription. B6 checks the bit fold and
+  retained views at the observed offsets. Other inputs and the aligned
+  or copied `b` slice still need JavaScript correspondence.
 - **Definition before use.** The row's first missing premise is an
   inventory of the routes that can name or reserve a definition before
   its install. Framing does not reach it. It depends on the server
@@ -186,6 +188,69 @@ depend on source or transport:
 
 This rule is prose-only. No producer row closes. Q62 is unchanged.
 
+<a id="b6"></a>
+### B6: Compare the saved parser state and each dispatch to Iter
+
+TLA tree/l4/flight-wire/TraceLengthFrame.tla#PassAgreement
+
+On the production Node pin, compare each pass from its input state,
+slice and zero-based index to the actual next state, index, break flag
+and row events. A payload byte carries its code and one-based position
+in the original word. Check each retained window separately, including
+earlier slices. At slice exit the saved ID, tag, remaining length, state
+and buffer must equal those at the next entry. Each write must reach the
+loop and save its state once. Adjacent passes must agree on the offset.
+The harness checks this continuity before sharing identical pass checks.
+
+Use all 2,048 nonempty-slice partitions per 12-byte decoder word. These
+are the four B4 words and `a:T2,é1:A0,` encoded as UTF-8. Count dispatches
+independently, excluding a final empty row with no successor. Separately
+replay the two [producer words](0180-flight-empty-placement.explainer.md#b9)
+at their selected cuts. These observations do not assert that the server
+emits the five decoder words.
+
+The first two B4 words contain the same two rows in opposite order.
+When `a:A0,` is last, no byte follows the comma. The parser remains
+in `blen` with ID 10, tag 65 and length zero. With the same empty
+payload first, the next row supplies a byte and both rows dispatch.
+Retaining only the payload therefore loses an observable distinction.
+Deleting one successor byte need not remove all later input. A general
+reduction still has to preserve the header accumulators, retained
+positions, successor availability and pending owner, then compose
+the single-step result over a run.
+
+<a id="b7"></a>
+### B7: Remove one complete row at a reset boundary
+
+TLA tree/l4/flight-wire/TraceLengthProjection.tla#AdjacentSteps
+TLA tree/l4/flight-wire/TraceLengthProjection.tla#RebasedPass
+
+At bd1b10d8245d on the production Node decoder compare the same
+suffix after deleting the complete six-byte prefix `9:T1,y`.
+Use `1:A0,` alone and followed by `2:T1,z`, with or without
+a preceding `1:x` line that is never deleted. Also use
+`1:T4,éab` and `1f:T4,éab2:A0,` without the controller.
+These are constructed decoder words. In each pair use one write,
+a separate prefix write, single suffix bytes with the first joined
+to the prefix, cuts at 1, 4 and 5 when internal, or a cut before
+the last byte. A separate controller line always has its own write.
+
+Find the prefix dispatch by ID and pair all following passes by
+index. Check Iter independently on both sides. Remove the prefix
+from the first slice only if it shares that slice with the suffix.
+Subtract its width from the two slice indices in that case and
+from all suffix byte positions in every slice, retained window and
+dispatch. Check the parser fields, break and output at every pass.
+This detects a first mismatching pass even if later states agree.
+A retained controller occupies positions 1 through 4. In that case
+the deleted row starts at position 5. Assuming position 1 fails.
+
+In separate one-write inputs, deleting the initial digit of
+`1f:T4,éab` changes the dispatched ID from 31 to 15. Removing
+the final 2 from `1:A0,2` leaves no successor and no dispatch.
+The check is local to these reset boundaries. It does not preserve arbitrary producer histories,
+admit deletion inside a header, prove the B3 lift or change B4.
+
 ## Boundary contract
 
 | Boundary | Input | Output or premise |
@@ -195,6 +260,11 @@ This rule is prose-only. No producer row closes. Q62 is unchanged.
 | Revival | Row ID, tag and concatenated payload | LLP 0097 and LLP 0100 consume the row. Not checked here |
 
 ## Sources
+
+- OBSERVED B7, `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d`.
+
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:6189@bd1b10d8245d`
+  and `Source packages/react-client/src/ReactFlightClient.js:5860@bd1b10d8245d`.
 
 - `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
   starts the parser. `Source packages/react-client/src/ReactFlightClient.js:6206@f732f2ad70f3`
@@ -266,6 +336,16 @@ Q1–Q68 are unchanged. [Q60](0003-sources-and-rulings.explainer.md#q60) governs
 made. Q64 and Q65 stay the two counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight length-projection` compares 30 pairs and 267 pass pairs. Changed index, dispatch and length violate `AdjacentSteps`. Incorrect deleted width and base violate `RebasedPass`. These are R-129 observations.
+
+Run `pnpm flight length-frame-source` on the current production pin
+`bd1b10d8245d`. The in-memory probe and [runner](../scripts/flight/values/length-frame-source.mjs)
+check 123,950 passes (1,747 distinct) across 10,240 decoder partitions
+and the two producer words at the specified cuts. Changing the saved
+length, dropping a retained window, suppressing dispatch and consuming
+the successor each fail PassAgreement. Swapping either owner fails
+OwnerAgreement. This trace check is separate from the archived runs below.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check --only l4/flight-wire/FlightLengthFrame.cfg --only l4/flight-wire/FlightLengthFrameStep.cfg

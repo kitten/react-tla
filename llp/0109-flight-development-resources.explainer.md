@@ -44,6 +44,23 @@ FIFO. A different endpoint, an empty input callback and EOF do not.
 Frame length zero does not mean its header provides zero input to the
 previous frame.
 
+<a id="b4"></a>
+### B4: Count inline work with and without a ledger capture
+
+TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#PendingWork
+
+In the bd1b10d8245d Node development server combine a shared
+record, a Promise settled with 41, an optional symbol warning and
+a controlled I/O lookup. Render directly or in one bit ledger
+capture without a write. Require a false total for the latter.
+The build flag stays fixed. Inspect nextChunkId, pendingChunks
+and pendingDebugChunks at each flush entry. The origin starts at
+1, 1, 1. Before the root write the next ID is one beyond the
+child. There are two main units plus one for the capture, and
+three debug units for a warning. One I/O result adds one ID and
+one unit per account to the last flush. Both accounts end at zero.
+Other resource and length bounds remain open.
+
 ## Boundary contract
 
 Use the successful addressable ordinary DAG and service hypotheses of
@@ -63,6 +80,9 @@ rows and fixed successful dependencies. Its narrow omission cases and
 replay controls are not a way of deriving framing or erasing reservations.
 
 ## Sources
+
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B4, `Source packages/react-server/src/ReactFlightServer.js:7291@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:862@f732f2ad70f3`
   initializes the counter, and
@@ -185,6 +205,8 @@ explanation, not a public exclusion, a new legal schedule condition, or a Q60
 cutoff. The Q48 model bounds and profiles are in the configs only.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight development-source` compares eight captures and 32 replays. Double charge, missing ID and residual debt violate `PendingWork`. These are R-129 observations.
 
 The finite model keeps allocation independent of occurrence append.
 It checks interleavings of the four reservation accounts and the

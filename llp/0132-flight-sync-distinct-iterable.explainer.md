@@ -194,6 +194,20 @@ transfer across slicing and service remains open. This is
 a completed data observation, not an elapsed-time or renderer
 statement.
 
+<a id="b6"></a>
+### B6: Drain independent synchronous cursors through the same aliases
+
+TLA tree/l4/flight-wire/TraceSyncDrains.tla#DistinctCursor
+
+Change [LLP 0131 B7](0131-flight-sync-self-iterator.explainer.md#b7)
+to a source whose iterator method returns a separate cursor. Require
+one factory call and one iteration method call on that cursor. All
+three client paths now share one array placed inline. Opening two
+iterators yields distinct cursors. After one step of the first, the
+second drains the full snapshot. The first then drains its own suffix
+and a third traversal delivers the whole snapshot again. Check the
+same seven lengths, terminal getter trap, producer and demand cuts.
+
 ## Boundary contract
 
 Use LLP 0107's main-only nonprofiling production profile, ordinary
@@ -235,6 +249,8 @@ first done. No failed, interrupted or resumed runs are covered.
 These premises do not restrict Q62's schedule quantifier.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:5205@bd1b10d8245d`.
 
 - Method selection, path registration and the distinct branch are
   `Source packages/shared/ReactSymbols.js:57@f732f2ad70f3`,
@@ -288,6 +304,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight sync-drains` checks 28 distinct-iterator deliveries. Missing factory, shared cursor and lost suffix violate `DistinctCursor`. These are R-129 observations.
 
 Use the exact committed archive and scoped pinned React blobs for
 the source audit, and scoped static LLP reference and pairing checks.

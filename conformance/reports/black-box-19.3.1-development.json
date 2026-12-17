@@ -94245,6 +94245,23 @@
       ]
     },
     {
+      "id": "core-api/use-state-bailout/release/development/mutation",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "mutation",
+      "status": "PASS",
+      "observed": {
+        "cells": 110,
+        "edges": {
+          "strictInits": 2,
+          "secondWarnings": 1,
+          "nested": 1
+        }
+      }
+    },
+    {
       "id": "core-api/effect-event/release/development/mutation",
       "sourceTag": "DERIVED",
       "level": "MUST",
@@ -233271,6 +233288,23 @@
           "bailout": false
         }
       ]
+    },
+    {
+      "id": "core-api/use-state-bailout/release/development/persistence",
+      "sourceTag": "DERIVED",
+      "level": "MUST",
+      "source": "release",
+      "mode": "development",
+      "hostMode": "persistence",
+      "status": "PASS",
+      "observed": {
+        "cells": 110,
+        "edges": {
+          "strictInits": 2,
+          "secondWarnings": 1,
+          "nested": 1
+        }
+      }
     },
     {
       "id": "core-api/effect-event/release/development/persistence",

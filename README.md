@@ -68,6 +68,10 @@ case-sensitive key with no lookup flags. It reads local records without
 building React or running model checks.
 
 ```sh
+pnpm exec react-tla explain coverage
+pnpm exec react-tla explain coverage/devtools
+pnpm exec react-tla explain react-devtools-core
+pnpm exec react-tla explain G160
 pnpm exec react-tla explain useState
 pnpm exec react-tla explain 'UpdateQueueContract#Publish'
 pnpm exec react-tla explain '0329#b1'
@@ -79,7 +83,8 @@ pnpm exec react-tla explain pin-refresh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
 
-Use a React API name, contract operator (`Module#Operator`), LLP rule
+Browse coverage by group or look up a package name or gap ID directly.
+Other keys include a React API name, contract operator (`Module#Operator`), LLP rule
 (`NNNN#bN`), model property (`Module#Property` or repo-relative path),
 ruling ID (`R-NNN`), decision ID (`QNN`), Flight case ID or full conformance
 check ID. A key matching more than one kind is rejected.
@@ -467,8 +472,19 @@ for the caller assumptions and library examples.
 - [0334 · useDeferredValue Object.is publication](llp/0334-usedeferredvalue-objectis.explainer.md)
 - [0335 · useOptimistic Object.is passthrough](llp/0335-useoptimistic-passthrough.explainer.md)
 - [0336 · Context Object.is value](llp/0336-context-objectis.explainer.md)
+- [0400 · Debug values and hook inspection](llp/0400-debug-values.explainer.md)
 
 ## Proof evidence
+
+Run `pnpm check explain coverage` to browse gaps by group or package.
+For example, `pnpm check explain coverage/devtools` lists the DevTools
+gaps. Go straight to `pnpm check explain react-devtools-core` or
+`pnpm check explain G61` for the checked scope, remaining work and
+replay commands. Follow a proof key for the underlying rule.
+The [coverage gap inventory](tree/l5/api-coverage/coverage-gap-inventory.md)
+and [package map](tree/l5/api-coverage/react-package-coverage.md) supply these entries.
+See the [focused replay guide](llp/0001-project-setup.guide.md#replay-devtools-and-flight-traces)
+for build prerequisites and both replay suites.
 
 [Look up a proof](#find-a-proof) or find its `NNNN#bN` in the
 [bound table](conformance/bound-table.tsv). Search for each full

@@ -498,6 +498,22 @@ on the consumer program. It gives no time bound, no concrete
 reachability of a schedule and no Q60 reduction. It does not discharge
 Q62.
 
+<a id="b14"></a>
+### B14: Distinguish a direct call from native adoption
+
+TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#ServiceJobs
+
+Use both Node builds at bd1b10d8245d on the
+[LLP 0156 B48](0156-flight-multiple-iterator-fields.explainer.md#b48)
+orders. Start direct then and native Promise adoption of the same
+pending child when the root arrives. Record the direct call, the
+adopted continuation and a chained job. The second Blob prerequisite
+of the child completes at ordinary row 17. Only the production direct
+call runs inside that write. Development wraps the callback in a
+native Promise. All three observations arrive before the next row.
+The checks compare these three events in order and the write flag.
+They do not count internal jobs or infer fairness.
+
 ## Boundary contract
 
 **Premises.** S1–S3 from the composing LLP. NT, a finite program and
@@ -506,6 +522,8 @@ admitted states (B6). H1–H3 from the host, for path N only.
 **Proposed correspondence.** The notification target is at most one call per registration, to its present matching function with the chunk outcome. It requires exactly one notification for path N and for path D with its matching function present. The proposed correspondence uses only the order cases of B9.
 
 ## Sources
+
+- OBSERVED B14, `Source packages/react-client/src/ReactFlightClient.js:344@bd1b10d8245d`.
 
 - `Source packages/react-client/src/ReactFlightClient.js:309@f732f2ad70f3`
   makes chunks, and
@@ -625,6 +643,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-callbacks` checks six histories per build. Inline continuation and omitted job violate `ServiceJobs`. These are R-129 observations.
 
 1. **Prose derivation.** B3–B8 with the cited lines. B10 and B11 with the cited
    LLPs.

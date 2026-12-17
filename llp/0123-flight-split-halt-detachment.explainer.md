@@ -181,17 +181,41 @@ missing-input semantics. Its settle-late-demand injection fires only
 after shared close. Neither predecessor checker covers the drain and
 callback ownership split by itself.
 
+<a id="b6"></a>
+### B6: Change drain order with an outlined main suffix
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#DrainOrder
+
+Compare the complete event suffix after the greeting flush in
+[LLP 0120 B6](0120-flight-split-writable.explainer.md#b6).
+Complete writes by microtask except in the delayed main case,
+where each main callback waits two immediates. With an outlined
+main stop, one main and one debug unit remain and main is detached.
+In the fast case drain resumes both. In the delayed case a flush
+first submits the debug unit with main still detached. Drain then
+resumes only the last main unit. Debug end precedes main end in
+both. With small main or debug-only pressure, main ends first.
+Check the extra halt event only in the scheduled resolver case.
+Other event-loop histories and a detached zero-debt main remain open.
+
 ## Boundary contract
 
-Use only the pinned healthy nonthrowing, non-reentrant writable service
-described above. No byte-level reachability of a sampled cut for the
-small greeting, arbitrary scheduler realizability, bounded wall time,
-abnormal transport, failed or partial streams, abort races, tees,
-ledgers, GC, deferred or bidirectional debug, other diagnostic graphs,
-runtime or wire probes. The source explanation does not vary the emitted producer
-outcome or establish general decoded convergence.
+B1–B5 assume healthy, nonthrowing, non-reentrant writable service.
+Those sections fix the emitted producer outcome and use no runtime
+or wire probes.
+
+B6 observes the pinned Node server under both Promise outcomes.
+Its sampled main stop requires the outlined suffix. Neither that
+replay nor B1–B5 establish a sampled stop for the small greeting.
+Arbitrary scheduling, wall-clock bounds, abnormal or partial
+transport, abort races, tees, ledgers, garbage collection, deferred
+or bidirectional debug, other diagnostic graphs and general decoded
+convergence remain outside the claim.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:8407@bd1b10d8245d`.
 
 - [LLP 0119](0119-flight-split-greeting.explainer.md) gives the authored
   dependency and W explanation. LLPs 0120 and 0122 give the capacity and marker
@@ -225,21 +249,24 @@ outcome or establish general decoded convergence.
 Accepted occurrences remain in order and are not producer debt.
 Debug submission of P is unique and cannot resume main. Reader EOF
 follows full delivery and that producer's end. Shared close preserves
-explicit halt. No new TLA contract.
+explicit halt. The B6 trace checks only its named observations.
 
 ## Model
 
-See B5. No implementation simulation or runtime correspondence probe.
+B5 describes the abstract model. B6 checks observed event order with
+`TraceSplitSource` on the current pin.
 
 ## Rulings
 
 Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records
 the counted failures. This source explanation is not a Q60 cutoff or round-wide
-convergence claim. A byte-level witness reaching sampled pressure with the same
-diagnostic construction would need its own source-derived word and capacity
-argument.
+convergence claim. The B6 witness uses padding to reach sampled pressure.
+The small greeting in B1–B5 still needs its own byte-level witness
+and capacity argument.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks both Promise outcomes. Lost drain, stale debug debt and invented drain violate `DrainOrder`. These are R-129 observations.
 
 In the current tree, with its locked dependencies:
 

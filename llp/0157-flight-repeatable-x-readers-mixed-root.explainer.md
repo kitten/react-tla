@@ -2878,6 +2878,20 @@ delivery per designation, and stable primary DOM in the same run.
 The model assumes weak fairness of the seven relay actions and its two
 attachment actions.
 
+<a id="b30"></a>
+### B30: Retain cells across early and late repeatable readers
+
+TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#ReaderOwners
+
+On the [B48 pair](0156-flight-multiple-iterator-fields.explainer.md#b48)
+use zero, one or two early X readers. With two, delay the second
+terminal demand to after EOF and then add a third reader. Each first
+X read names the same cell. The x read owns a different cell. Both
+generator bodies reach yield and return on each capture and one
+factory creates the X iterator. Replay each capture without any X
+reader as well. Producer work completes before replay starts.
+This tests the retained slot, not concurrent reader backpressure.
+
 ## Boundary contract
 
 The source explanation proposes correspondence for `MX` of B1 and `MX1` of B12, each in the
@@ -2920,6 +2934,8 @@ cases. The list is not complete.
 
 ## Sources
 
+- OBSERVED B30, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
+
 - `Source packages/react-server/src/ReactFlightServer.js:2778@f732f2ad70f3`
   calls the method of the iterable once, and
   `Source packages/react-server/src/ReactFlightServer.js:2003@f732f2ad70f3`
@@ -2961,6 +2977,8 @@ the exact dependency. B13–B22 make no ruling. The
 counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-callbacks` checks all three counts per order and build. Splitting a cell or losing production violates `ReaderOwners`. These are R-129 observations.
 
 This section owns the shared mixed-iterator, owed-read, slicing and
 callback source recipes, including the distinct `--pair` invocation

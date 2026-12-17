@@ -16,6 +16,16 @@ export function author(profile) {
   return profile === 'shared' ? [blobs[0], blobs[0], blobs[1], form, form] : [...blobs, form];
 }
 
+export async function capture(render, input) {
+  const output = new PassThrough();
+  const closed = finished(output, { signal: AbortSignal.timeout(3000) });
+  const chunks = [];
+  output.on('data', chunk => chunks.push(chunk));
+  render(input, {}, { onError(error) { output.destroy(error); } }).pipe(output);
+  await closed;
+  return Buffer.concat(chunks);
+}
+
 export async function observe(result) {
   assert(Array.isArray(result));
   // Keep the complete alias partition and the value at every slot.

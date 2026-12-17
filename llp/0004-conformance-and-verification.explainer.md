@@ -226,6 +226,10 @@ and the React correspondence have their own finite dispositions.
 
 ### Trace profiles
 
+Use the [focused replay suites](0001-project-setup.guide.md#replay-devtools-and-flight-traces)
+for the DevTools and Flight trace launchers below. Each launcher
+loads its own fixtures. A trace template alone supplies no observations.
+
 The 25 baseline trace templates and later trace entries use these runner and fixture sources. The
 bound is the exact finite words the named runner builds from the
 listed fixtures or recorded runtime observations, including the
@@ -241,6 +245,44 @@ limit the fixture space remain visible in the property table.
 | DOMHost, DOMResources, DOMSingletons, Noop, TestHost | The respective `tree/l3` conformance runners and their fixture definitions, selected by the host and build variant. |
 | FizzStream, FizzHydration | The respective `tree/l4` fixture and conformance modules. |
 | FlightServer, FlightClient, FlightWire | `pnpm flight server`, `pnpm flight client` and `pnpm flight wire`. All three focused runners passed again at the baseline pin and the release. Their generated observation modules and controls bound the credited trace checks. |
+| TraceToolDiscovery | `pnpm check devtools-discovery` checks [facade attachment and six discovery events](0328-devtools-hook.explainer.md#b12). |
+| TraceExtensionPorts | `pnpm check devtools-extension` checks [two tab targets and a replacement panel](0328-devtools-hook.explainer.md#b14). |
+| TraceFusebox | `pnpm check devtools-fusebox` checks [three hosted Fusebox tabs](0328-devtools-hook.explainer.md#b15). |
+| TraceShell | `pnpm check devtools-shell` checks [two selections through the shell](0328-devtools-hook.explainer.md#b16). |
+| TraceLauncher | `pnpm check devtools-launcher` checks [launcher handoff and a surviving retry](0328-devtools-hook.explainer.md#b17). |
+| TraceSocket | `pnpm check devtools-socket` checks [two loopback sessions and a retry](0328-devtools-hook.explainer.md#b18). |
+| TraceHookSteps | `pnpm check devtools-steps` checks [two renderer IDs and two root tokens](0328-devtools-hook.explainer.md#b19). |
+| TraceInline | `pnpm check devtools-inline` checks [two embedded panel lifetimes](0328-devtools-hook.explainer.md#b11) with separate bridge pairs. |
+| TraceBackendSession | `pnpm check devtools-backend` compares [two connections, inspections and profiling](0328-devtools-hook.explainer.md#b8) on the development mutation host. |
+| TraceAttachment | `pnpm check devtools-backend` checks [one late connection](0328-devtools-hook.explainer.md#b7) and the initial and removal batches of three roots. |
+| DevToolsHookTrace | `pnpm check devtools` checks the [original and priority schedules](0328-devtools-hook.explainer.md#b6) for both host modes and builds. |
+| TraceValueArrival | `pnpm flight value-arrival` compares [observable EOF outcomes](0099-flight-wire-value-eof.explainer.md#b4) and [row dependencies](0100-flight-row-completion.explainer.md#b4) on five production captures and two constructed orders. |
+| TraceScalarSource | `pnpm flight scalar-source` checks the [wait and release order](0173-flight-scalar-run-join.explainer.md#b12) for six symbol roots. |
+| TraceOrdinarySource | `pnpm flight ordinary-source` compares [two first visitors](0107-flight-ordinary-certificate.explainer.md#b4) and [eight deliveries](0112-flight-ordinary-end-to-end.explainer.md#b16). |
+| TraceCaptureOverlap | `pnpm flight capture-overlap` checks [64 capture histories](0192-flight-capture-family-bound.explainer.md#b2) against two discovery orders and four contribution patterns. |
+| TraceMixedWindows | `pnpm flight binary-mixed` checks [fresh definitions and iterator items](0242-flight-binary-window-bound.explainer.md#b5) and [visible windows](0097-flight-wire-binary.explainer.md#b3) across 78 deliveries. |
+| TraceOutlineOrders | `pnpm flight outline-orders` checks [two source words](0125-flight-collection-order-witness.explainer.md#b5), [nested identity](0117-flight-mixed-collections.explainer.md#b5) and [R-093](0096-flight-wire-collections.explainer.md#b4). |
+| TraceDateKeys | `pnpm flight date-keys` compares [Date slots and registry keys](0133-flight-date-symbol.explainer.md#b9). |
+| TraceNativeCuts | `pnpm flight native-cuts` checks [native constructor demand cuts](0098-flight-wire-constructors.explainer.md#b6). |
+| TraceSyncDrains | `pnpm flight sync-drains` checks [self](0131-flight-sync-self-iterator.explainer.md#b7) and [distinct](0132-flight-sync-distinct-iterable.explainer.md#b6) drains. |
+| TraceWaitingHead | `pnpm flight waiting-head` checks [waiting heads](0163-flight-stream-ready-successors.explainer.md#b9) and [transport interruption](0108-flight-lifecycle.explainer.md#b11). |
+| TraceJointDrains | `pnpm flight joint-drains` checks [joint service](0129-flight-byte-iterator-product.explainer.md#b6), [iterator writes](0126-flight-iterator-producer.explainer.md#b16), [cells](0110-flight-iterator-service.explainer.md#b7) and [byte terminals](0094-flight-ordered-terminal.explainer.md#b7). |
+| TraceRejectionCuts | `pnpm flight rejection-cuts` checks [writer submission](0136-flight-rejecting-x-flush.explainer.md#b8), [pipe order](0138-flight-late-pipe-owed-item.explainer.md#b9), [readers](0130-flight-repeatable-iterator.explainer.md#b18), [reserved cells](0139-flight-rejecting-x-induction.explainer.md#b8) and [empty residue](0140-flight-rejecting-x-receipt.explainer.md#b8). |
+| TraceHintOwners | `pnpm flight hint-owners` checks [ordinary grants](0142-flight-ordinary-hints.explainer.md#b11), [empty successors](0143-flight-iterator-hints.explainer.md#b12) and [request lifetime](0144-flight-generator-hints.explainer.md#b8). |
+| TracePublicationSource | `pnpm flight publication-source` checks [two yields and seven returns](0146-flight-publication-block.explainer.md#b10). |
+| TraceSurplusSource | `pnpm flight surplus-source` checks [layout](0179-flight-surplus-item-layout.explainer.md#b7), [submission](0178-flight-surplus-producer-word.explainer.md#b8), [controller state](0176-flight-surplus-client-refinement.explainer.md#b13) and [surplus reads](0155-flight-iterator-surplus-next.explainer.md#b20). |
+| TraceMixedCallbacks | `pnpm flight mixed-callbacks` checks [jobs](0141-flight-observation-service.explainer.md#b14), [controllers](0156-flight-multiple-iterator-fields.explainer.md#b48), [readers](0157-flight-repeatable-x-readers-mixed-root.explainer.md#b30), [cell callbacks](0160-flight-iterator-callback-delivery.explainer.md#b12) and [holder callbacks](0161-flight-chunk-callback-delivery.explainer.md#b30). |
+| TraceMixedBlobs | `pnpm flight mixed-blobs` checks [returns](0127-flight-iterator-blob-return.explainer.md#b6), [yields](0128-flight-iterator-blob-yields.explainer.md#b6), [aliases](0158-flight-blob-leaves-mixed-root.explainer.md#b38) and [holders](0159-flight-blob-root-fields.explainer.md#b40). |
+| TraceSharedPromise | `pnpm flight shared-promises` checks [first visits](0164-flight-same-holder-shared-promise.explainer.md#b14) and subsequent holder references. |
+| TraceDevelopmentSource | `pnpm flight development-source` checks [resources](0109-flight-development-resources.explainer.md#b4), [registration](0113-flight-ordinary-development.explainer.md#b5), [replay](0115-flight-ordinary-warning-replay.explainer.md#b5), [timing](0116-flight-ordinary-replay-profiling.explainer.md#b4) and [I/O](0118-flight-ordinary-async-diagnostic.explainer.md#b6). |
+| TraceSplitSource | `pnpm flight split-source` checks [debt](0095-flight-debug-sideband.explainer.md#b4), [greeting](0119-flight-split-greeting.explainer.md#b6), [writes](0120-flight-split-writable.explainer.md#b6), [late value](0121-flight-split-late-debug.explainer.md#b6), [halt](0122-flight-split-debug-halt.explainer.md#b6) and [drain order](0123-flight-split-halt-detachment.explainer.md#b6). |
+| TraceRenderService | `pnpm flight render-service` checks [quiescent commits](0111-flight-quiescent-render.explainer.md#b6) and [read stability](0162-flight-final-tree-lift.explainer.md#b50). |
+| TraceHostTargets | `pnpm flight host-targets` checks [two-target histories](0248-flight-evaluated-host-row.explainer.md#b9). |
+| TraceLengthProjection | `pnpm flight length-projection` checks [paired steps](0175-flight-length-row-framing.explainer.md#b7) and [live owners](0180-flight-empty-placement.explainer.md#b10). |
+| TraceFlushCut | `pnpm flight flush-source` compares [seven Node flushes](0135-flight-flush-cut.explainer.md#b8) with the queue cut and staging properties. |
+| TraceProducerWord | `pnpm flight flush-source` checks [two orders of the one-byte author](0134-flight-producer-word-certificate.explainer.md#b10) against the producer actions. |
+| TraceActionResult | `pnpm flight action-result` with [the four build and mode selections](0300-flight-action-result.explainer.md#verification-and-completion) supplies the observed lengths, offset sequences, event order and ordered fields. |
+| TraceLengthFrame | `pnpm flight length-frame-source` checks [five partitioned decoder words](0175-flight-length-row-framing.explainer.md#b6) and [two producer captures](0180-flight-empty-placement.explainer.md#b9) against the parser and owner properties. |
 | SelectorStore and CacheRouter (Plan 16) | `pnpm check libraries` uses `tree/l5/library-contracts/check.mjs` and `replay.mjs` to generate four 17-event selector words and eight 18-event router words at the pin. R-163 records the concrete replay evidence and controls. |
 
 See the [strict reports](../conformance/reports) for the concrete

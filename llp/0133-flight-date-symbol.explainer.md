@@ -344,6 +344,27 @@ TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#BareMarker
 TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#FiniteEpoch
 TLA tree/l4/flight-wire/FlightNonfiniteDate.tla#LocationSplit
 
+<a id="b9"></a>
+### B9: Compare valid Date slots and two registry imports across writes
+
+TLA tree/l4/flight-wire/TraceDateKeys.tla#SlotDates
+TLA tree/l4/flight-wire/TraceDateKeys.tla#SymbolUses
+
+On the production Node pin bd1b10d8245d send a record with a repeated
+epoch Date, the registry key å and two pending Promises. One result
+repeats the epoch and adds the Date `+010000-01-01T00:00:00.123Z`.
+The other repeats that second Date. Both reuse å and add registry key
+b. Wait for the root write, then for the first settled result's write
+before settling the other. Capture both settlement orders. Check all
+five row bodies. Import 1 precedes root 0. Import 4 precedes results
+2 and 3 in either order.
+
+Read before input or after normal EOF, with one write or one byte
+at a time. Check every revived ISO value, fresh allocation per slot,
+stable result identity on reread, and registry identity at each use.
+The five Date allocations retain the R-092 loss of authored sharing.
+B8 covers nonfinite Dates separately. Other schedules and general service stay open.
+
 ## Boundary contract
 
 Keep LLP 0107's finite, addressable plain-record and dense-array
@@ -379,6 +400,12 @@ the proved scope, not exceptions to Q62.
 - COMMENTED B8, `Source packages/react-server/src/ReactFlightServer.js:5235@bd1b10d8245d`.
 - COMMENTED B8, `Source packages/react-server/src/ReactFlightServer.js:5294@bd1b10d8245d`.
 - COMMENTED B8, `Source packages/react-client/src/ReactFlightClient.js:3254@bd1b10d8245d`.
+
+- OBSERVED B9, `Source packages/react-server/src/ReactFlightServer.js:4089@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-server/src/ReactFlightServer.js:5393@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:3115@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:3250@bd1b10d8245d`.
+
 - Date conversion, registration and terminal result handling use
   `Source packages/react-server/src/ReactFlightServer.js:3567@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:4083@f732f2ad70f3`,
@@ -455,6 +482,8 @@ for B8. Each of the twelve observations per build and mode must conform
 to the TLA+ placement model. Replacing a nested null with a Date is
 rejected. The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
 include the marker, kind and time class.
+
+At bd1b10d8245d, `pnpm flight date-keys` checks eight deliveries under R-129. Merging two Dates, replacing the future timestamp, moving import 4 after its first use, changing a key or dropping an import fails the corresponding property.
 
 Run the bounded model profiles together:
 

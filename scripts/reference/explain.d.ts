@@ -1,4 +1,6 @@
 export interface ProofLookupOptions {
+  /** Show follow-up lookups using the repository check script. */
+  workspace?: boolean;
   catalogue?: Record<string, unknown>;
 }
 

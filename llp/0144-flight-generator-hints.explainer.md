@@ -241,6 +241,29 @@ The joined two-call profiles of B4 use the same callback check as
 Moving either admitted call to the generator does not change the
 regular dispatch interface. The check excludes B6.
 
+<a id="b8"></a>
+### B8: Track a generator through suspension and completion
+
+TLA tree/l4/flight-wire/TraceHintOwners.tla#HintLifetime
+
+In [LLP 0143 B12](0143-flight-iterator-hints.explainer.md#b12),
+repeat the head key and introduce a second key in the generator
+before suspension. After an independent gate resolves, repeat the
+second key and introduce a third. Introduce keys four and five on
+the two subsequent resumptions. Register a final Promise reaction
+inside the generator and trigger it after output finishes.
+
+At entry to the server DNS dispatcher after request lookup, record
+request identity, prior membership and abortable task count. The
+two head calls see one task. The initial generator calls see two.
+The resumed calls see one. The last reaction still resolves the
+same request with zero tasks and emits no row. The two requests
+have distinct objects and URL namespaces. Client dispatch through
+the same public API sees no server request. Compare every physical
+write with a separate unmodified producer process. This tests two
+settlement orders on the pin. It leaves B6's general async context
+premise and other hint APIs open.
+
 ## Boundary contract
 
 **Producer.** LLP 0143 B1 for `E`, `S` and the yields and return of
@@ -255,6 +278,9 @@ accepting writable or the byte bound for the joined certificate.
 **Not covered.** B6 and B7. P-ALS is not a premise of this LLP.
 
 ## Sources
+
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:1129@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:2140@bd1b10d8245d`.
 
 - `Source packages/react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher.js:41@f732f2ad70f3`
   resolves the request in a hint method and falls back to the previous
@@ -309,6 +335,8 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight hint-owners` checks two concurrent requests per order. A wrong request, false pending count, late hint or missed prior key violates `HintLifetime`. These are R-129 observations.
 
 1. **Source explanation.** B2–B5 with the cited lines and LLPs 0126, 0142 and 0143.
 2. **Regressions.**

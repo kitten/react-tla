@@ -1372,6 +1372,17 @@ regressions. They establish only the stated finite cases.
 
 B14 gives no Q60 cutoff, no Q62 qualified pass and no Q66 claim.
 
+<a id="b15"></a>
+### B15: Check record returns with and without field definitions
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#RecordService
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+For both record writers keep two reserved reads answered through all
+additional definitions and the writer. C wakes the return and the two
+surplus listeners. Late service gives the same five positions after
+EOF.
+
 ## Boundary contract
 
 **Producer.** LLP 0151 B1 for the items and B1 here for `r`. LLP 0148 B2
@@ -1385,6 +1396,8 @@ depend on host hint effects.
 **Not covered.** B10.
 
 ## Sources
+
+- OBSERVED B15, `Source packages/react-client/src/ReactFlightClient.js:4234@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:4216@f732f2ad70f3`,
@@ -1452,6 +1465,8 @@ still unmet, with no qualified pass. No Q60 cutoff and no Q66 claim. The
 [decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Advancing at a return definition violates `RecordService`. These are R-129 observations.
 
 1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0141,
    0143, 0144, 0146, 0147, 0148, 0149, 0151 and 0152. B12 for the

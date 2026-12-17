@@ -15,7 +15,7 @@ Extend [LLP 0121](0121-flight-split-late-debug.explainer.md) to a
 console-only Promise whose halt job wins. The debug endpoint transmits an
 explicit empty-payload row for its reserved ID. Closing both readers
 does not turn that halt into a rejection. This is a source explanation and an
-abstract occurrence check, with no runtime or wire probe.
+abstract occurrence check in B1–B5. B6 adds a current Node replay.
 
 ## Behaviour
 
@@ -139,15 +139,42 @@ remove the reservation or marker, skip debug-only flush, emit after
 cancellation, close at first EOF, block W on its argument, ignore the
 marker, retain listeners, reject at close or resolve on late demand.
 
+<a id="b6"></a>
+### B6: Check the explicit halt on both reader orders
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#HaltRead
+
+Change [LLP 0121 B6](0121-flight-split-late-debug.explainer.md#b6)
+to enqueue the resolver as a microtask after logging. Require the
+same eventual local answer but an empty ID 3 row on debug. Observe
+the server halt entry. The replayed handle remains halted and
+neither its prefix nor its late registration delivers a value or
+error through the turn after late registration. This is a finite
+silence check, with no claim about unbounded waiting.
+
+An additional stock Node run connects the two streams to a live
+client. It resolves the local Promise in the main reader's end
+handler while the replayed handle is pending. Verify that the
+producer log and client log carry distinct handles. The debug
+stream ends with the empty ID 3 row. After debug EOF the client
+handle is halted, the greeting is intact and neither registration
+answers through the following turn. These are direct assertions
+in `main-eof-resolver.mjs`, separate from the 120 trace histories.
+The successful late delivery in LLP 0121 B6 requires fulfillment
+before logging in that fixture.
+
 ## Boundary contract
 
-Normal development webpack Node split transport with LLP 0121's
+B1–B5 use normal development webpack Node split transport with LLP 0121's
 unsampled accepting main cut and one fresh console-only native Promise.
 No sampled detachment, abnormal transport, partial stream, deferred or
 bidirectional debug, arbitrary diagnostic graphs, GC claim, visible
 console rendering or stopped investigations.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:6261@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:3721@bd1b10d8245d`.
 
 - [LLP 0119](0119-flight-split-greeting.explainer.md) gives the ordinary
   recipe and W attempt. [LLP 0121](0121-flight-split-late-debug.explainer.md)
@@ -181,7 +208,7 @@ console rendering or stopped investigations.
 One reservation becomes one debug marker and is paid on submission.
 FIFO dispatch precedes each reader's EOF. Only the second EOF closes
 the response. A mapped explicit halt preserves non-settlement. Authored
-readiness is independent of diagnostic demand. No new TLA contract.
+readiness is independent of diagnostic demand. The B6 trace checks only its named observations.
 
 ## Model
 
@@ -196,6 +223,8 @@ Sampled main detachment with outstanding debug producer debt remains an
 independent obligation.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks 60 reader histories. A settlement or rejection violates `HaltRead`. These are R-129 observations.
 
 This section owns the shared `split-debug-halt` model recipe. The runs at
 `a81c36da` below and at `2b953bfb` in

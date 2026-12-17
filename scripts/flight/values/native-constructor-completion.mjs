@@ -3,9 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { PassThrough } from 'node:stream';
-import { finished } from 'node:stream/promises';
-import { author, observe, replay } from './constructor-observations.mjs';
+import { author, capture, observe, replay } from './constructor-observations.mjs';
 import { fileURLToPath } from 'node:url';
 import { loadProductionFlight, rows } from '../shared/production-replay.mjs';
 
@@ -14,16 +12,6 @@ assert(['pin', 'release'].includes(target) && location);
 const load = createRequire(resolve(location, 'harness/package.json'));
 const manifest = { moduleMap: {}, serverModuleMap: null, moduleLoading: null };
 const pin = target === 'pin' ? loadProductionFlight(location) : null;
-
-async function capture(render, input) {
-  const output = new PassThrough();
-  const closed = finished(output, { signal: AbortSignal.timeout(3000) });
-  const chunks = [];
-  output.on('data', chunk => chunks.push(chunk));
-  render(input, {}, { onError(error) { output.destroy(error); } }).pipe(output);
-  await closed;
-  return Buffer.concat(chunks);
-}
 
 if (target === 'release') {
   for (const pkg of ['react', 'react-dom', 'react-server-dom-webpack']) {

@@ -8,6 +8,11 @@ part earns checked credit. Package metadata and wildcard source paths carry
 the disposition of the implementation they expose. The source paths below
 refer to `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 
+The follow-up checks in [LLP 0328](../../../llp/0328-devtools-hook.explainer.md)
+and [LLP 0400](../../../llp/0400-debug-values.explainer.md) use React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. Their bounded observations
+supplement the original package inventory.
+
 | Package | Pinned entry or implementation evidence | Checked scope and residual disposition |
 | --- | --- | --- |
 | `babel-plugin-react-compiler-rust` | `compiler/packages/babel-plugin-react-compiler-rust/src/index.ts` | Rust compiler plugin and its bindings uncovered, R-148. |
@@ -26,16 +31,16 @@ refer to `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 | `react-art` | `packages/react-art/src/ReactART.js`, `ReactFiberConfigART.js`, and `ReactART-test.js` | Reconciler protocol has LLPs 0060 and 0070. Drawing, resources, events and host effects on an ART surface are uncovered, R-150. |
 | `react-cache` | `packages/react-cache/src/ReactCacheOld.js`, `LRU.js`, and `ReactCacheOld-test.internal.js` | Experimental resource read and preload, context gating, and global LRU uncovered, R-151. |
 | `react-client` | `packages/react-client/src/ReactFlightClient.js` | Common Flight client and wire have LLPs 0092–0093 and the Flight matrix. Environment-specific console and debug adapters uncovered, R-150. |
-| `react-debug-tools` | `packages/react-debug-tools/src/ReactDebugHooks.js` | Hook inspection deferred under Q57. |
-| `react-devtools-cdt-mcp` | `packages/react-devtools-cdt-mcp/package.json` | DevTools MCP, registration and transport deferred under Q57. |
-| `react-devtools-core` | `packages/react-devtools-core/package.json` | DevTools standalone/core deferred under Q57. |
-| `react-devtools-extensions` | `packages/react-devtools-extensions/package.json` | DevTools extensions deferred under Q57. |
-| `react-devtools-facade` | `packages/react-devtools-facade/package.json` | DevTools facade deferred under Q57. |
-| `react-devtools-fusebox` | `packages/react-devtools-fusebox/package.json` | DevTools Fusebox integration deferred under Q57. |
-| `react-devtools-inline` | `packages/react-devtools-inline/package.json` | DevTools inline integration deferred under Q57. |
-| `react-devtools-shared` | `packages/react-devtools-shared/package.json` | DevTools inspection, editing, protocol and profiler UI support deferred under Q57. |
-| `react-devtools-shell` | `packages/react-devtools-shell/package.json` | DevTools shell deferred under Q57. |
-| `react-devtools` | `packages/react-devtools/package.json` | DevTools executable and shell deferred under Q57. |
+| `react-debug-tools` | `packages/react-debug-tools/src/ReactDebugHooks.js` | Optional under Q57. At the refreshed pin `bd1b10d8245d`, LLP 0400 B2–B3 checks nested labels and mounted versus direct inspection for one tree under R-200. Other hook types and error paths remain open. |
+| `react-devtools-cdt-mcp` | `packages/react-devtools-cdt-mcp/package.json` | LLP 0328 B13 checks twelve tool names, local discovery, selected requests and unregister. External MCP transport remains deferred under Q57. |
+| `react-devtools-core` | `packages/react-devtools-core/package.json` | LLP 0328 B7–B9 and B18 check custom-protocol and loopback socket reconnection. Desktop UI, remote hosts and other schedules remain deferred under Q57. |
+| `react-devtools-extensions` | `packages/react-devtools-extensions/package.json` | LLP 0328 B14 checks two tabs and panel replacement with local ports. Browser integration remains deferred under Q57. |
+| `react-devtools-facade` | `packages/react-devtools-facade/package.json` | LLP 0328 B12 checks facade installation, attachment, tree reads and one profile. Other tool behaviours remain deferred under Q57. |
+| `react-devtools-fusebox` | `packages/react-devtools-fusebox/package.json` | LLP 0328 B15 checks three tab initializers with local walls and host unmount. Native integration remains deferred under Q57. |
+| `react-devtools-inline` | `packages/react-devtools-inline/package.json` | LLP 0328 B11 checks embedded remount and inspection on in-memory walls. Default window messaging and other UI behaviour remain deferred under Q57. |
+| `react-devtools-shared` | `packages/react-devtools-shared/package.json` | LLP 0328 B8–B10 checks nine reads, edits and two recordings. A prior ID still edits the surviving root after reconnect. UI behaviour and other histories remain deferred under Q57. |
+| `react-devtools-shell` | `packages/react-devtools-shell/package.json` | LLP 0328 B16 checks selection and button-driven remount. Page reload and other shell applications remain deferred under Q57. |
+| `react-devtools` | `packages/react-devtools/package.json` | LLP 0328 B17 checks launcher handoff and observes a surviving retry after a port conflict. Electron and connected sockets remain deferred under Q57. |
 | `react-dom-bindings` | `packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js` and `src/events` | DOM host, resources, hydration and dispatch have LLPs 0073–0076 and 0306–0310. Browser layout, real-timing adapters and event plugins outside those alphabets are uncovered, R-150. |
 | `react-dom` | `packages/react-dom/package.json` and platform npm wrappers | Root, client, server, legacy, static, profiling, testing and other forks are dispositioned in the [renderer map](renderer-api-coverage.md) and R-138, R-139, R-144 and R-145. |
 | `react-flight-server-fb` | `packages/react-flight-server-fb/src/ReactFlightFBReferences.js` | Meta bundler references and package adapter excluded under Q18/Q73. The common Flight projection remains covered by LLPs 0091–0093. |

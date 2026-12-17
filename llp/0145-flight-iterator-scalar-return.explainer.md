@@ -390,6 +390,16 @@ bound.
 - TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#SlicePrefix
 - TLA tree/l4/flight-wire/FlightTextYieldSlices.tla#ExcludeSliceWitness
 
+<a id="b11"></a>
+### B11: Keep the scalar return distinct from its close
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#ScalarOwner
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+For the scalar author the model at ID 8 is exactly the number 42. No
+return definition intervenes. Require one terminal value at call three
+and no value on either extra call.
+
 ## Boundary contract
 
 **Producer.** LLP 0144 B1 for `E`, `S`, `d1..dk` and the yields, B1
@@ -405,6 +415,8 @@ depend on host hint effects.
 **Not covered.** B8.
 
 ## Sources
+
+- OBSERVED B11, `Source packages/react-server/src/ReactFlightServer.js:6249@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:2041@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:2049@f732f2ad70f3`,
@@ -502,6 +514,8 @@ and no Q66 claim. The [decision index](0003-sources-and-rulings.explainer.md#dec
 next question.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B11 cases. Replacing 42 by zero violates `ScalarOwner`. These are R-129 observations.
 
 1. **Source explanation.** B2–B7 with the cited lines and LLPs 0126, 0135, 0141,
    0143 and 0144.

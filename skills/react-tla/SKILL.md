@@ -7,14 +7,27 @@ description: "Use react-tla as a consumer package: look up bounded React proofs 
 
 `react-tla` is an independent third-party TLA+ model and conformance suite for React. Results are **checked at bounds**, not unbounded theorems.
 
-## Install
+## Start from pnpx
+
+If you already ran `--help`, keep the entire command through `react-tla` and replace only `--help` with `explain coverage` or `explain useState`. In the examples below and in CLI output, substitute your full command for `pnpm exec react-tla`. For a local tarball, keep the same absolute path on every call.
+
+```sh
+pnpx --package file:/path/to/react-tla.tgz react-tla explain coverage
+pnpx --package file:/path/to/react-tla.tgz react-tla explain coverage/devtools
+```
+
+For model options shown as `pnpm check --only …` in workspace help, use `check --only …` after your launcher. Workspace `pnpm check explain <key>` becomes `explain <key>`. Build-dependent suites still require the source workspace.
+
+## Install for project imports or repeated use
 
 Use Node 22+ and `pnpm` with its default isolated linker. Record the `react-tla` commit alongside `react.sha` from the installed package; both revisions move independently.
 
 Trace replay reads the commit from a clean checkout, a `git archive` install, or a staged `pnpm pack` whose `react-tla.sha` is the 40-character source commit. The repository manifest has no `version`. Pass `reactTlaRevision` only when the install does not identify a commit.
 
+In a project with a `package.json`, install the same tarball before using `pnpm exec` or importing `react-tla`.
+
 ```sh
-pnpm add file:./react-tla.tgz
+pnpm add file:/path/to/react-tla.tgz
 pnpm exec react-tla --help
 ```
 
@@ -25,6 +38,7 @@ No React source build is required for proof lookup, model checking, release adap
 `react-tla explain` takes one exact, case-sensitive key with no lookup flags:
 
 ```sh
+pnpm exec react-tla explain coverage
 pnpm exec react-tla explain useState
 pnpm exec react-tla explain 'UpdateQueueContract#Publish'
 pnpm exec react-tla explain '0329#b1'
@@ -34,6 +48,8 @@ pnpm exec react-tla explain Q90
 pnpm exec react-tla explain pin-refresh
 pnpm exec react-tla explain update-queue/eager-after-yield/release/production/mutation
 ```
+
+Browse a group with `pnpm exec react-tla explain coverage/devtools` or enter a package name such as `react-devtools-core` or a gap ID such as `G61`. Follow the linked proofs locally. Replay commands require the source workspace.
 
 API summaries give scope, public contracts, standard environments, counts of rules, rulings and profiles checked at bounds and a runnable command. Exports and mapped rules follow. Operator annotations and catalogue tags appear separately. This project assigns tags and ruling categories independently of the React team ([LLP 0003 B1](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source)).
 

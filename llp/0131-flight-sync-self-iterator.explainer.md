@@ -227,6 +227,26 @@ The distinct root-only rows are 40, 65 and 84 bytes.
 - TLA tree/l4/flight-wire/FlightSyncIterable.tla#Completes requires normal
   EOF and both designated observations under weakly fair service.
 
+<a id="b7"></a>
+### B7: Consume one synchronous cursor through three paths
+
+TLA tree/l4/flight-wire/TraceSyncDrains.tla#SelfCursor
+
+At bd1b10d8245d choose 0, 1, 2, 3, 4, 7 or 16 yields from repetitions
+of a, undefined, b, a. The prefix owns a and b as separate records
+with x equal to one. Follow the iterator with a nested alias and a
+direct alias. The two iteration method calls on the source return
+the iterator itself. Require one more next call than yields and
+trap an attempted read of the terminal value. In the immediate
+pipe case no calls precede pipe. In the delayed case all calls do.
+
+Check the entire outline and root bytes. Deliver one byte per write
+and demand before receipt or after EOF. Advance once through the
+first path. Draining the nested alias must consume the rest of that
+same cursor. Both the first path and the direct alias now give no
+more values. Compare a and b by identity with the decoded prefix.
+Other yield patterns and layouts remain open.
+
 ## Boundary contract
 
 Use the main-only nonprofiling production configuration, ordinary
@@ -272,6 +292,9 @@ Require non-reentrant producer and parser dispatch. No proof of
 arbitrary consumer program termination is used.
 
 ## Sources
+
+- OBSERVED B7, `Source packages/react-server/src/ReactFlightServer.js:4429@bd1b10d8245d`.
+- OBSERVED B7, `Source packages/react-client/src/ReactFlightClient.js:2969@bd1b10d8245d`.
 
 - Method selection, path registration, outline retry and snapshot
   follow `Source packages/shared/ReactSymbols.js:57@f732f2ad70f3`,
@@ -340,6 +363,8 @@ Q64 remains a counted FAIL with its exact allowance. Q62 still has no qualified
 pass. The [decision index](0003-sources-and-rulings.explainer.md#decisions) records the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight sync-drains` checks 28 self deliveries. Restart, duplicate and delayed-enumeration controls violate `SelfCursor`. These are R-129 observations.
 
 The source audit uses exact committed inputs, scoped blobs from the
 React pin and static LLP reference and pairing checks. See the

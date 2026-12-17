@@ -75,6 +75,22 @@ before its result arrives. The fixed legal row delivery and demand
 programs preserve ordered observations and identity, including service
 after normal EOF.
 
+<a id="b5"></a>
+### B5: Follow equal arrays across nested constructor destinations
+
+TLA tree/l4/flight-wire/TraceOutlineOrders.tla#NestedIdentity
+
+Replay each [LLP 0125 B5](0125-flight-collection-order-witness.explainer.md#b5)
+capture unchanged. Read the root and then both results, with demand
+started before rowwise or bytewise input, or after rowwise input and
+normal EOF. Require repeated handle identity and different owners.
+Check the three Map entries, both native Set brands and sizes and
+the record's own keys. The first Map value is the record's s, distinct
+from t. The last two Map keys are separate arrays with content `[7]`.
+They must be the two s members in order and the two t members in
+reverse order. This tests identity independently of array contents.
+Open ancestors, arbitrary nested graphs and failed service stay open.
+
 ## Boundary contract
 
 Use all host, configuration, delivery and successful service premises of
@@ -155,6 +171,8 @@ Ordinary leaf definitions, nested outline walks with backward reads, and
 Promises discovered inside outlines do not require changing the test.
 
 ## Sources
+
+- OBSERVED B5, `Source packages/react-client/src/ReactFlightClient.js:2664@bd1b10d8245d`.
 
 [LLP 0096](0096-flight-wire-collections.explainer.md) audits the Map/Set
 snapshot, outline and constructor paths, including stable aliases to
@@ -390,6 +408,8 @@ supplies a cutoff or qualified pass. The [decision index](0003-sources-and-rulin
 records the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight outline-orders` checks six nested deliveries under R-129. Splitting the nested Set, merging the arrays or swapping the reversed members violates `NestedIdentity`.
 
 Run LLP references, pairing and the abstract mixed model controls on the
 exact committed snapshot.

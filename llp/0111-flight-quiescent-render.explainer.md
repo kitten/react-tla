@@ -2,7 +2,7 @@
 
 **Type:** Explainer
 **Status:** Active
-**Systems:** Flight webpack Node (Q18) and an abstract renderer (Q61)
+**Systems:** Flight webpack Node (Q18), an abstract renderer and the production DOM client (Q61)
 **Date:** 2026-12-06
 
 ## Intent and status
@@ -15,8 +15,9 @@ Discharge the renderer implication in
 [LLP 0093](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)
 for an independently checkable class of renderers. Do not infer that
 arbitrary React components belong to the class or that their decoded
-inputs agree. The only application evidence here is the existing
+inputs agree. B5 uses the existing
 [R-088 paired replay](0093-flight-wire.explainer.md#q54-replay).
+B6 checks a separate two-position DOM program under both sibling orders.
 
 ## Behaviour
 
@@ -216,6 +217,28 @@ evidence for those runs only. Neither the archive nor this pinned
 certificate proves release-source correspondence, decoder convergence,
 or a general renderer theorem.
 
+<a id="b6"></a>
+### B6: Check sibling order at the serviced primary commit
+
+TLA tree/l4/flight-wire/TraceRenderService.tla#PrimaryCommit
+
+At bd1b10d8245d render the list in [LLP 0162 B50](0162-flight-final-tree-lift.explainer.md#b50)
+on the production DOM client in jsdom. Use a main input stream
+with one prefix and two independently gated results. Mount after
+the prefix or after EOF. A single Suspense boundary has a waiting
+fallback. The primary returns an ordered list with two li children.
+The first position reads lime and the second pear, or the fixed
+program reverses those positions. Only the chosen positions and
+their scalar results affect the tree. Neither prior attempts nor
+arrival order enter the result.
+
+Observe the fallback on early mount. Require no submission or
+visible list after just one result. Observe a child-list mutation
+with a complete primary after both results. Require its ordered
+texts and final markup and reject any remaining fallback. This
+checks visible DOM service on a deadline. It supplies no fairness
+argument. R-088 remains outside the history-free premise.
+
 ## Boundary contract
 
 The producer and decoder supply completed equivalence independently for
@@ -228,6 +251,12 @@ The abstract relation is not correspondence for arbitrary React,
 arbitrary custom operators, effects, host updates or hydration.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js:1077@bd1b10d8245d`.
+
+- OBSERVED B6, `Source packages/react-reconciler/src/ReactFiberCommitHostEffects.js:438@bd1b10d8245d`.
+
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:1014@bd1b10d8245d`.
 
 - [LLP 0093's final-tree argument](0093-flight-wire.explainer.md#final-tree-under-fixed-render-inputs)
   and [R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088) give the application and
@@ -301,6 +330,8 @@ correctness of stream, error, cancellation, module or sideband compositions.
 
 ## Verification and completion
 
+At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer programs. Reversing siblings and recording a commit with an owed read violate `PrimaryCommit`. These are R-129 observations.
+
 B5 uses the Q54 archive `SHA256SUMS` digest
 `bf379d2c2cb2ba389b1e53cf243f522d7f3fe3d8bdc1d6e7a29fd480b3b1cb71`
 and the pinned source. Verify the digest and the entries in
@@ -318,8 +349,8 @@ The prior iterator evidence manifest SHA256 is
 `4d7a9b31a6688471087ab7920e3cb9a13e0bec98494b843fd5a86b336f77c566`.
 
 Run the LLP reference and pairing checks, and the standalone abstract
-check with a fresh report directory. No runtime or wire probes are
-needed.
+check with a fresh report directory. That abstract check runs without
+the B6 runtime replay.
 
 ```sh
 pnpm flight quiescent-render -- "$report_dir"

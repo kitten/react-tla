@@ -101,7 +101,31 @@ close and drain returns an empty view with `done: true`. A byte-valued
 *object* stream instead keeps its item boundaries and does not accept a
 BYOB reader. This is the distinction in [R-089](0094-flight-ordered-terminal.explainer.md#r-089).
 
+<a id="b7"></a>
+### B7: Compare byte prefixes, BYOB offsets and local discard
+
+TLA tree/l4/flight-wire/TraceJointDrains.tla#ByteReads
+
+Use the [LLP 0126 B16](0126-flight-iterator-producer.explainer.md#b16)
+production captures. The two source windows omit sentinels and
+supply 1, 2, 3 then 4, 5. Deliver b fragments of lengths 1, 2, 1, 1
+on isolated transferable buffers. Read immediately after root or
+after EOF, with a default reader or fresh two-byte views at offset
+two. Issue the terminal BYOB read after the local terminal row.
+Early readers receive all five bytes before done or digest
+`byte-digest`. At EOF the success queue gives the same bytes, with
+BYOB reads of lengths 2, 2, 1. The failed queue retains no unread
+bytes. Also cancel after the first successful default fragment on
+the post-EOF path. A subsequent read returns done.
+
+These measurements exclude pooled backing stores and BYOB requests
+already pending at close. For object and iterator terminals see
+[LLP 0163 B9](0163-flight-stream-ready-successors.explainer.md#b9)
+and [LLP 0110 B7](0110-flight-iterator-service.explainer.md#b7).
+
 ## Sources
+
+- OBSERVED B7, `Source packages/react-client/src/ReactFlightClient.js:3980@bd1b10d8245d`.
 
 At the Q18 pin, `serializeReadableStream` writes the object-stream start and
 queues a stop after the last producer read. Its read-error branch reports the
@@ -328,6 +352,8 @@ Conformance does not reorder rows, fabricate bytes, or measure React
 render/reveal history.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight joint-drains` checks 180 schedules. A missing byte, reversed BYOB lengths and false done violate `ByteReads`. These are R-129 observations.
 
 Run the standalone checker with a fresh ignored report directory. The
 ordered terminal main profile uses two items with the successful

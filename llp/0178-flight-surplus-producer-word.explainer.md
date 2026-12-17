@@ -270,7 +270,30 @@ Q69 credit follows for the general producer or that instantiation.
   configuration.
 - No Q60 cutoff and no Q62 qualified pass.
 
+<a id="b8"></a>
+### B8: Link a captured queue to FIFO replay
+
+TLA tree/l4/flight-wire/TraceSurplusSource.tla#SentPrefix
+
+Use [LLP 0179 B7](0179-flight-surplus-item-layout.explainer.md#b7).
+At each physical write record cumulative queue bytes published and
+cumulative bytes submitted, including this write. Require only the
+start and root published at the first write, the entire word at
+subsequent writes and no submission beyond the published prefix.
+Require the final submission to cover all bytes. Check the observed
+drain indices and a false result there. A stock process must produce
+the same word, write lengths, returns and drains.
+
+Reassemble the exact bytes and deliver every entry in order with
+a cut before its final byte. Require the same dispatch ID and tag
+sequence. The producer finishes before client replay. FIFO delivery
+is supplied by the fixture. These captures leave concurrent
+submission and receipt and general service open.
+
 ## Sources
+
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-client/src/ReactFlightClient.js:5860@bd1b10d8245d`.
 
 The sources are those of LLPs 0151–0155 and 0176. This LLP cites no new
 upstream line.
@@ -294,6 +317,8 @@ No ruling is added or changed. [Q60](0003-sources-and-rulings.explainer.md#q60) 
 Q62 qualified pass.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight surplus-source` checks 120 paired replays. An oversized first submission, missed drain and reversed dispatch violate `SentPrefix`. These are R-129 observations.
 
 ```sh
 pnpm --config.verify-deps-before-run=false --offline check llp-refs

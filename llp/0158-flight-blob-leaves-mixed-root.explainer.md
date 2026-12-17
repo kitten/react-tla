@@ -9809,6 +9809,25 @@ bytes and MIME type. Binary dispatch at the exact row boundary is a
 model observation. The replay samples the framing seam, independently
 of callback delivery, jointly owed completion and renderer composition.
 
+<a id="b38"></a>
+### B38: Retain the same-holder return failure
+
+TLA tree/l4/flight-wire/TraceMixedBlobs.tla#AliasSites
+
+Use [LLP 0159 B40](0159-flight-blob-root-fields.explainer.md#b40).
+Fresh equal leaves always remain distinct. Repeating one Blob
+within the yield still gives two decoded objects at both demand
+times. Repeating one within the return leaves its second field
+null on early demand and shares the first Blob on late demand.
+
+A separate production author returns {a,b:a} without a yield, where
+a is a Blob of the string x. Check the exact bytes including the
+return record `2:{"a":"$B3","b":"$2:a"}`, then `1:C"$2"` before
+the part and list. Demand the root before the one write and issue
+next from its callback, or demand after EOF. The same null versus
+identity split holds. This is a negative result outside the fresh
+leaf premise. It changes neither R-096 nor the gate.
+
 ## Boundary contract
 
 The proposed source correspondence includes `MB` of B1, `MB1` of B12, `MB1+` of B14, their
@@ -9847,6 +9866,9 @@ is open, as in LLP 0134 B7. B10 names the first missing premise of the
 known open cases. The list is not complete.
 
 ## Sources
+
+- OBSERVED B38, `Source packages/react-client/src/ReactFlightClient.js:2664@bd1b10d8245d`.
+- OBSERVED B38, `Source packages/react-server/src/ReactFlightServer.js:4496@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`
   makes the Blob task, starts the reader and returns the marker.
@@ -10096,6 +10118,8 @@ ruling. The [decision index](0003-sources-and-rulings.explainer.md#decisions) na
 counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-blobs` checks the sixteen runs and the two minimal replays. Repairing the early alias, losing the late alias joining the yield pair or changing a root or child alias violates `AliasSites`. These are R-129 observations.
 
 ### Current checkout
 

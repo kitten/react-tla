@@ -2,7 +2,8 @@ import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofIndex, conformanceHints } from '../../kit/reporting/proof.mjs';
-import { flightCases } from '../flight/command.mjs';
+import { flightCases, traceCommands } from '../flight/command.mjs';
+import { coverageIndex } from './coverage.mjs';
 import { ledgers, loadLLPs, propertyRefs } from './llps.mjs';
 import { annotation, configuredSpecs, filesUnder, isManualConfig, moduleImports, publicDir, read, readConfig } from '../specs.mjs';
 
@@ -110,6 +111,9 @@ function evidenceLocations(file, text, mentions) {
 function documentIndex(rulings) {
   const reviews = reviewMentions();
   const docs = loadLLPs(root, rulings);
+  const addonSuites = new Map([...docs.get('0004').text.matchAll(
+    /^\| (\w+) \| `(pnpm check devtools[\w-]*)`/gm,
+  )].map(([, name, command]) => [name, command]));
   const entries = lines(index);
   const start = entries.indexOf('## LLP index');
   const end = entries.indexOf('## Proof evidence', start + 1);
@@ -127,11 +131,19 @@ function documentIndex(rulings) {
       ? [line.slice(3) + ' ' + (i + 1)] : []);
     const guide = `${index}:${entry} · LLP lines: ${sections.join(', ')}`;
     const context = evidenceLocations(file, text, reviews.get(number));
-    const suites = [...new Set(body.match(/pnpm check (?:libraries|devtools)\b/g) ?? [])];
+    const libraries = body.includes('pnpm check libraries');
     for (const [anchor, { line, targets }] of doc.rules) {
       const key = number + '#' + anchor;
       const location = file + ':' + line;
-      rules.set(key, { props: [...targets], details: [`LLP ${key}  ${location}`, guide, ...suites.map(s => 'Suite  ' + s), ...context] });
+      const suites = new Set(libraries ? ['pnpm check libraries'] : []);
+      for (const target of targets) {
+        if (!target.startsWith('tree/addons/devtools/')) continue;
+        const name = basename(target.split('#')[0], '.tla');
+        const command = addonSuites.get(name) ?? (name.startsWith('Trace') ? null : 'pnpm check devtools');
+        if (command) suites.add(command);
+      }
+      const details = [`LLP ${key}  ${location}`, guide, ...[...suites].map(command => 'Suite  ' + command), ...context];
+      rules.set(key, { props: [...targets], suites, details });
     }
     function cite(id, kind, location) {
       if (!citations.has(id)) citations.set(id, new Map());
@@ -318,7 +330,7 @@ function profileSelector(cfg) {
     addon ? `--addon ${addon} --only ` : '--only ');
 }
 
-function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties) {
+function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapLinks) {
   const scopes = new Set(list.map(item => item.scope));
   const profiles = new Set(properties.flatMap(row => row.checkedProfiles));
   const first = [...profiles].find(cfg => !isManualConfig(cfg) && !cfg.endsWith('.trace.cfg'));
@@ -335,11 +347,12 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties) {
     `  Standard environment  ${environments.map(env => env.module).join(', ') || 'none'}`,
     `  Evidence  ${count(ruleKeys.length, 'rule')} · ${count(rulingIds.size, 'ruling')} · ${count(profiles.size, 'profile')} checked at bounds`,
     `  Run  pnpm exec react-tla ${command}`,
+    ...gapLinks,
     '',
   ];
 }
 
-function apiIndex(rulings, rules, rows, catalogue, categories) {
+function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
   const pubByLlp = new Map();
   for (const entry of catalogue.contracts ?? []) {
     if (!entry.publicLibraryInterface) continue;
@@ -406,7 +419,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories) {
     for (const { ruling } of properties) {
       if (ruling.startsWith('R-')) rulingIds.add(ruling);
     }
-    const out = apiSummary(name, list, matchedPublic, validRules, rulingIds, properties);
+    const out = apiSummary(name, list, matchedPublic, validRules, rulingIds, properties, apiGaps.get(name) ?? []);
 
     if (matchedPublic.length) {
       for (const item of list) {
@@ -859,7 +872,7 @@ function flightContext(key, model, rules, rulings) {
   return [];
 }
 
-const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 function editDistance(a, b, limit) {
   if (Math.abs(a.length - b.length) > limit) return Infinity;
@@ -929,6 +942,28 @@ export async function proofLookup(options = {}) {
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
   const evidence = recordedRuns();
+  const flightTraces = new Map();
+  for (const entry of flightCases.values()) {
+    // A runtime replay can belong to a prose rule without a trace template.
+    if (entry.replayRule) {
+      const [number, anchor] = entry.replayRule.split('#');
+      const source = docs.get(number)?.rules.get(anchor);
+      const rule = rules.get(entry.replayRule);
+      if (!rule || !source?.proseOnly || !source.prose.includes('`pnpm flight ' + entry.id + '`')) {
+        throw new Error('Missing Flight replay recipe for ' + entry.replayRule + ': ' + entry.id);
+      }
+      for (const args of traceCommands(entry)) {
+        const command = 'pnpm flight ' + args.join(' ');
+        rule.suites.add(command);
+        rule.details.push('Launcher  ' + command);
+      }
+    }
+    for (const name of entry.traceTemplates ?? []) {
+      const path = tlaByName.get(name);
+      if (!path || flightTraces.has(path)) throw new Error('Missing or ambiguous Flight trace: ' + name);
+      flightTraces.set(path, entry);
+    }
+  }
   const rows = new Map(), reverse = new Map(), related = new Map(), byRuling = new Map();
   for (const [i, line] of lines(table).entries()) {
     if (!i) continue;
@@ -945,6 +980,7 @@ export async function proofLookup(options = {}) {
     const safetyOrProgress = propertySafetyOrProgress(module, property, profileList, cfgCache, tlaCache);
     const sourceTag = inlineSourceTag(module, property, sourcesByTla, catByModule);
     const premiseLinks = premisesForModule(module, catByModule, tlaByName, docs, tlaCache);
+    const commands = [];
     const result = [
       `${paired ? 'Model' : 'Standalone'}  ${id}  ${table}:${i + 1}`,
       `${disposition}  ${authority}`,
@@ -970,6 +1006,13 @@ export async function proofLookup(options = {}) {
         result.push('    ' + label + run);
         for (const owner of owners) append(related, owner.split('#')[0], `  ${cfg}  ${run}`);
       }
+      if (trace && flightTraces.has(module)) {
+        for (const args of traceCommands(flightTraces.get(module))) {
+          const command = 'pnpm flight ' + args.join(' ');
+          commands.push(command);
+          result.push('    Launcher  ' + command);
+        }
+      }
       for (const loc of recipes.get(cfg) ?? []) result.push('    Recipe  ' + loc);
       for (const command of launchers.get(cfg) ?? []) result.push('    Launcher  ' + command);
       if (manual && !boundary && !recipes.has(cfg) && !launchers.has(cfg)) {
@@ -977,7 +1020,9 @@ export async function proofLookup(options = {}) {
       }
       if (boundary) result.push('    Recipe  ' + local(rulings.get('R-093').file) + '#collection-row-boundary');
       if (!trace && !manual) {
-        result.push('    pnpm check ' + profileSelector(cfg));
+        const command = 'pnpm check ' + profileSelector(cfg);
+        commands.push(command);
+        result.push('    ' + command);
       }
     }
     if (module === 'tree/l4/schedule-reduction/ScheduleReductionContract.tla') {
@@ -990,15 +1035,22 @@ export async function proofLookup(options = {}) {
     }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
     const checkedProfiles = passing.split(', ').filter(cfg => evidence.has(cfg));
-    rows.set(id, { owners, result, sourceTag, ruling, checkedProfiles });
+    rows.set(id, { owners, result, commands, sourceTag, ruling, checkedProfiles });
     append(reverse, basename(module, '.tla') + '#' + property, id);
   }
 
   const categories = rulingCategories(docs);
   const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
-  const apiEntries = apiIndex(rulings, rules, rows, catalogue, categories);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
+
+  const { index: coverage, apiGaps } = coverageIndex(lines, options.workspace, (key, file) => {
+    const rule = rules.get(key);
+    if (!rule || local(docs.get(key.slice(0, 4)).file) !== file) throw new Error('Unknown coverage rule: ' + key);
+    return [...rule.suites, ...rule.props.flatMap(id => rows.get(id)?.commands ?? [])];
+  });
+
+  const apiEntries = apiIndex(rulings, rules, rows, catalogue, categories, apiGaps);
 
   function flightResult(key) {
     const entry = flightCases.get(key);
@@ -1054,6 +1106,7 @@ export async function proofLookup(options = {}) {
       .replace(/^tree\/l4\/flight-wire\/FlightServerContract\.tla#/, 'tree/l4/flight-server/FlightServerContract.tla#');
 
     const matches = [];
+    if (coverage.has(key)) matches.push({ kind: 'coverage', lines: coverage.get(key) });
     if (flightCases.has(key)) matches.push({ kind: 'flight', lines: flightResult(key) });
 
     if (rules.has(canonical)) matches.push({ kind: 'rule', lines: ruleResult(rules.get(canonical)) });
@@ -1104,7 +1157,7 @@ export async function proofLookup(options = {}) {
 
   const checkProof = checkProofIndex(docs, { validateFixtures: true });
   lookup.unknownProof = key => {
-    const near = nearKeys(key, [flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
+    const near = nearKeys(key, [coverage, flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
     const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
     const message = [`Unknown proof: ${displayKey}`, ...conformanceHints(key, checkProof)];
     if (near.length) message.push(`Did you mean: ${near.join(', ')}?`);

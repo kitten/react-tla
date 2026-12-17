@@ -86,7 +86,42 @@ The intermediate Blob for the file is not the File inserted by append.
 This explains the allocation distinction between separately authored
 direct Blobs, not a shared-constructor identity theorem.
 
+<a id="b6"></a>
+### B6: Locate both alias transitions on a single demand axis
+
+TLA tree/l4/flight-wire/TraceNativeCuts.tla#DemandCut
+TLA tree/l4/flight-wire/TraceNativeCuts.tla#FileFields
+
+Use the [LLP 0245](0245-flight-native-constructor-row.explainer.md#b1)
+production Node authors at bd1b10d8245d. Capture the shared 243-byte
+word and both fresh 229-byte words. Compare the two fresh words
+byte for byte. For each prefix length from zero through full length,
+deliver that prefix, yield one immediate, demand the root and deliver
+any suffix. Sample on the next immediate and again after normal EOF.
+Add a separate read after EOF for each word, coded as size plus one.
+The callback is synchronous exactly when the full word is installed.
+
+On the shared word a prefix shorter than 148 bytes leaves the second
+Blob slot null. From byte 148 the alias points to the first Blob.
+The second FormData slot stays null until the complete 243 bytes.
+Trace owners use one-based first occurrences and zero for null.
+Both fresh Blobs remain distinct. Compare every slot again after EOF.
+R-096 remains one combined failure. These cuts describe that same
+author and do not enroll new failures.
+
+Check normalized types, sizes, bytes, ordered duplicate entries and
+File brand directly. The receiver supplies name `blob` and a timestamp
+in the window from demand to the sample. Both authored metadata pairs
+differ from the observed fields. [R-182](0245-flight-native-constructor-row.explainer.md#r-182)
+covers the two fresh roots for G167. General receiver correspondence
+remains open.
+
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:4496@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:4355@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:2902@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:2906@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:4496@f732f2ad70f3`
   reads a Blob's type and accumulates stream parts until done.
@@ -280,6 +315,8 @@ whole-word delivery. With post-EOF demand, both slots held the same
 Blob. The fresh-author bound does not waive that discrepancy.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight native-cuts` checks 707 observations under R-129. Ten controls change either side of each alias boundary, delay an EOF grant, merge fresh slots, reverse keys, restore an authored name, lose a byte or leave the clock window.
 
 ```sh
 pnpm flight wire-constructors -- "$report_dir"

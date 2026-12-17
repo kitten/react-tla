@@ -219,6 +219,32 @@ that composition is proved. LLP 0136 does this for Ordinary Rejecting X
 with scalar yields and leaves its owed-item case conditional on a
 whole run that LLP 0137 does not compose.
 
+<a id="b8"></a>
+### B8: Check real flush boundaries on the pinned Node writer
+
+TLA tree/l4/flight-wire/TraceFlushCut.tla#ConcreteCut
+TLA tree/l4/flight-wire/TraceFlushCut.tla#WriterState
+
+At bd1b10d8245d, fix two symbol imports, one regular binary pair
+and the regular root of [LLP 0134 B10](0134-flight-producer-word-certificate.explainer.md#b10).
+Hints, ledger, debug and errors contribute no entries. Take a queue
+snapshot before submissions. Identify each chunk independently by the
+authored bytes and its queue. Use the atomic marker to group the two
+parts of the definition. Sample capacity after each complete entry,
+including the payload of the pair. The first false fixes the cut.
+Compare the submitted segment and remaining queues with `FlushRefines`.
+Recover the cumulative word separately from the actual writable bytes
+and require FIFO, pair adjacency, the pending count and complete close.
+
+For each sample, offered bytes equal bytes passed down plus bytes staged.
+Capacity is the conjunction of the physical write results so far in this
+flush. Check the final staged byte count against the separate last write.
+A false there alone can coincide with close. A sampled stop detaches
+the destination in these profiles. Drain must resume on the same sink
+with exactly the remaining suffix. The trace checks boundary states.
+Unused internal variables have fixed values. It grants no refinement
+of intermediate `Next` steps or schedules with other queue contents.
+
 ## Boundary contract
 
 **Scope.** Normal, already authored output of the pinned webpack Node
@@ -282,6 +308,11 @@ the question of which write results a concrete writable can return.
 LLP 0137 answers that question for one flush, not for a whole run.
 
 ## Sources
+
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-server/src/ReactFlightServer.js:8407@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-server/src/ReactServerStreamConfigNode.js:203@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-server/src/ReactServerStreamConfigNode.js:211@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:8001@f732f2ad70f3`
   flushes the queues. Lines 8044, 8050, 8065, 8078, 8105, 8148 and
@@ -369,6 +400,20 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight flush-source` checks B8 in production
+against an unmodified server in a separate process (R-129). Bytes,
+physical write lengths, return values and drain counts must match.
+With a 1500-character first key and payloads of 1 and 5000 bytes,
+the 65536-byte high water mark accepts everything. At 1024 the first
+1507-byte import stops the import loop. The regular pair still goes
+out before drain. The second import and root follow on resumption.
+A five-character key, two-byte payload and high water mark of 1
+produce a single 128-byte final write returning false, then close
+without drain. Seven nonempty flushes result. Eight controls add a
+stopped import, lose the resumed suffix, retain attachment, drop a
+delivered part, miscount staging, reset capacity early, lose the final
+write or change its result. Each violates its named invariant.
 
 1. **Checked abstract rules.**
 

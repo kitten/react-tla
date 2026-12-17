@@ -12,8 +12,11 @@ const set = values => `{${values.map(atom).join(', ')}}`;
 const record = entries => `[${Object.entries(entries).map(([key, value]) => `${key} |-> ${value}`).join(', ')}]`;
 const fields = entry => Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, atom(value)]));
 
-function check(rows, roots, scratch) {
-  const word = rows.map(({ input, state, dispatch }) => record({
+function check(rows, roots, scratch, mode, profile) {
+  const word = rows.map(({ input, state, dispatch, metadata }) => record({
+    dev: atom(mode === 'development'),
+    priorityProfile: atom(profile === 'priorities'),
+    metadata: record(fields(metadata ?? { priority: 0, forwarded: 0, didError: false, captured: false })),
     input: record(fields(input)),
     state: record({
       count: state.count,
@@ -39,14 +42,18 @@ withScratch('react-tla-devtools-', scratch => {
     copyFileSync(new URL(file, import.meta.url), join(scratch, file));
   }
   let control;
+  let priorities;
   for (const mode of ['development', 'production']) {
     for (const host of ['mutation', 'persistence']) {
-      const rows = replayJsonSync(fileURLToPath(new URL('replay.mjs', import.meta.url)), [mode, host]);
-      const roots = [...new Set(rows.map(row => row.input.item).filter(Boolean))];
-      const result = check(rows, roots, scratch);
-      assert.equal(result.status, 0, result.output);
-      console.log(`PASS DevTools hook ${mode} ${host}: ${rows.length} notifications`);
-      control ??= { rows, roots };
+      for (const profile of ['original', 'priorities']) {
+        const rows = replayJsonSync(fileURLToPath(new URL('replay.mjs', import.meta.url)), [mode, host, profile]);
+        const roots = [...new Set(rows.map(row => row.input.item).filter(Boolean))];
+        const result = check(rows, roots, scratch, mode, profile);
+        assert.equal(result.status, 0, result.output);
+        console.log(`PASS DevTools hook ${mode} ${host} ${profile}: ${rows.length} notifications`);
+        if (profile === 'priorities') priorities ??= { rows, roots };
+        else control ??= { rows, roots };
+      }
     }
   }
 
@@ -55,9 +62,26 @@ withScratch('react-tla-devtools-', scratch => {
   const invalidInput = structuredClone(control.rows);
   invalidInput[0].input.id = 2;
   for (const [name, rows] of [['missing dispatch', missingDispatch], ['invalid input', invalidInput]]) {
-    const result = check(rows, control.roots, scratch);
+    const result = check(rows, control.roots, scratch, 'development', 'original');
     assert.equal(result.status, 12, result.output);
     assert.match(result.output, /Invariant Replay is violated/);
     console.log(`PASS trace control: ${name} rejected by Replay`);
+  }
+
+  for (const [name, mutate, invariant = 'CommitMetadata'] of [
+    ['wrong priority', rows => Object.assign(rows[2].metadata, { priority: 3, forwarded: 3 })],
+    ['wrong forwarded priority', rows => rows[2].metadata.forwarded = 3],
+    ['missing capture', rows => rows[6].metadata.didError = false],
+    ['stale capture', rows => rows[8].metadata.captured = true],
+    ['missing post', rows => rows.splice(7, 1)],
+    ['wrong renderer', rows => rows[2].input.id = 1, 'Replay'],
+    ['stale root', rows => rows[2].state.roots[1].push('d'), 'Replay'],
+  ]) {
+    const rows = structuredClone(priorities.rows);
+    mutate(rows);
+    const result = check(rows, priorities.roots, scratch, 'development', 'priorities');
+    assert.equal(result.status, 12, result.output);
+    assert.ok(result.output.includes('Invariant ' + invariant + ' is violated'), result.output);
+    console.log(`PASS trace control: ${name} rejected`);
   }
 });

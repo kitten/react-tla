@@ -239,7 +239,22 @@ complete authored sequence and return. Extra demand and EOF are not
 required for that conclusion. Neither producer order nor even full
 delivery supplies demand or observation.
 
+<a id="b6"></a>
+### B6: Read a ready successor while a Blob item waits
+
+TLA tree/l4/flight-wire/TraceMixedBlobs.tla#YieldLeaves
+
+Issue four reads together on [LLP 0159 B40](0159-flight-blob-root-fields.explainer.md#b40).
+With early demand and repeated leaves the second item is ready at
+row 7 or 8 while the first waits to row 15 or 12 respectively.
+With fresh pairs those cut pairs are 9 or 10 and 19 or 14. Check the second record
+and both first-item leaves, each with bytes 65 and 65. This is
+independent cell readiness. It does not give a sequential consumer
+the second item before its first await.
+
 ## Sources
+
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - Yield emission, outline and Blob work:
   `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`,
@@ -291,6 +306,8 @@ Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explain
 the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Early grant and wrong bytes violate `YieldLeaves`. These are R-129 observations.
 
 Seal the exact commit archive, scoped pinned React source and static LLP
 reference and pairing logs with the verified predecessor manifest

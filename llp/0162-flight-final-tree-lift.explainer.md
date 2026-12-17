@@ -15,7 +15,8 @@ Q61 requires equal final rendered trees with fixed render inputs only
 for renderers that do not retain delivery history
 ([R-088](0112-flight-ordinary-end-to-end.explainer.md#r-088)).
 [LLP 0111](0111-flight-quiescent-render.explainer.md) gives the abstract
-rule (B1–B4) and one concrete witness, the R-088 primary tree (B5).
+rule (B1–B4), the R-088 primary tree (B5) and the two-position
+program used in B50 (B6).
 Item 5 of the plan for benign checks in the
 [coverage matrix](0093-flight-wire.explainer.md#wire-coverage-matrix) asks
 to lift each covered row to the final tree.
@@ -107,9 +108,9 @@ for their later callbacks. This LLP does not assume that the final
 tree is a function of the decoded observation. The component rules of B2 explain the proposed correspondence.
 Its general scope remains open.
 
-This is a source explanation. It adds no model, probe, build or
-ruling. It gives no Q60 cutoff, no Q62 qualified pass and no new gate
-grade.
+B1–B49 are source explanations. B50 adds a finite renderer trace
+for two fixed lists. It gives no Q60 cutoff, no Q62 qualified pass
+and no new gate grade.
 
 ## Behaviour
 
@@ -13019,6 +13020,40 @@ hint effects. No model checks the lift.
   mutable Dates, shared invalid Dates and Date-valued iterator
   outcomes.
 
+<a id="b50"></a>
+### B50: Observe registration and retry on a two-position program
+
+TLA tree/l4/flight-wire/TraceRenderService.tla#Registrations
+TLA tree/l4/flight-wire/TraceRenderService.tla#StableReads
+
+At bd1b10d8245d capture a root holding a list of two pending
+Promises. Then replace the second Promise by a pre-reserved next
+cell from a single-shot iterator. Read its value on the first
+yield and require done false. Release the two gates separately in
+either order. Use the
+[LLP 0111 B6](0111-flight-quiescent-render.explainer.md#b6)
+primary. Read both positions through React use. Record successful
+reads and the order and values submitted by the completed primary.
+For a second run on the same bytes wrap each list handle's then
+to record the registration position and a ticket at wake. Require
+the same reads, submissions and DOM observations without that wrap.
+
+With early mount the first position gets three registrations
+before either answer. When it arrives first, require its successful
+read and registration on the second before offering the last answer.
+The retry reads the first again. Otherwise the second position can
+initialize directly when reached. With late mount both registrations
+are at the final cut for the two-Promise list. In the mixed
+program an already fulfilled iterator cell needs no then call. On
+late mount only the Promise gets one. On early mount with the
+Promise read first and the item arriving first, the final attempt
+likewise reads the item without registering. Check every ticket
+against its registration.
+These are observations of renderer calls, not a count of distinct
+ping listeners. The recorded submission is component return, not a
+second call to render. No general lift or historical Q61 manifest
+is inferred. The replay is new evidence under the current pin.
+
 ## Boundary contract
 
 **Premises.** An input of `D` with the family premises of B1, the
@@ -13383,6 +13418,13 @@ outside `PB`, as Q61 and R-088 require. B10 lists the other
 exclusions. The list is not complete.
 
 ## Sources
+
+- OBSERVED B50, `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4977@bd1b10d8245d`.
+
+- OBSERVED B50, `Source packages/react-reconciler/src/ReactFiberThenable.js:122@bd1b10d8245d`.
+
+- OBSERVED B50, `Source packages/react-client/src/ReactFlightClient.js:379@bd1b10d8245d`.
+- OBSERVED B50, `Source packages/react-client/src/ReactFlightClient.js:1337@bd1b10d8245d`.
 
 - [LLP 0111](0111-flight-quiescent-render.explainer.md) B1–B5 give the
   abstract rule and the per-boundary commit argument.
@@ -14033,6 +14075,8 @@ open. This lift claims no Q60 cutoff. Q66 keeps the optional B30–B46
 lifts frozen.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight render-service` checks sixteen paired renderer programs. Missing, early and swapped wake tickets and an extra late cell registration violate `Registrations`. A changed read, list or cut violates `StableReads`. These are R-129 observations.
 
 1. **Source explanation and open claims.** B3–B8 with the cited lines
    and LLPs. B30–B46 are frozen under Q66 and carry no checked guarantee. B11 with the

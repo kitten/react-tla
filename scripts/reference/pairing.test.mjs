@@ -116,6 +116,54 @@ test('LLP 0000 B4 links the input scope survey and Flight reply and action profi
   }
 });
 
+test('coverage links every inventory row and package to a unique exact key', async () => {
+  const lookup = await proofLookup({ workspace: true });
+  const inventory = read('tree/l5/api-coverage/coverage-gap-inventory.md');
+  const gaps = [...inventory.matchAll(/^\| (G\d+) \|/gm)].map(match => match[1]);
+  const map = read('tree/l5/api-coverage/react-package-coverage.md');
+  const packages = [...map.matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]);
+  expect(lookup('coverage')[0]).toBe(`Coverage  ${gaps.length} gaps · ${packages.length} packages`);
+  const groups = lookup('coverage').flatMap(line => line.match(/coverage\/\w+(?=  #)/g) ?? []);
+  const listed = groups.flatMap(key => lookup(key).slice(2).map(line => line.split(' ')[0]));
+  expect(listed.sort()).toEqual(gaps.sort());
+  expect(lookup('coverage/packages').slice(2)).toEqual(packages);
+  for (const name of packages) expect(lookup(name)[0]).toBe('Package  ' + name);
+  for (const id of gaps) {
+    const lines = lookup(id);
+    expect(lines[0]).toMatch(new RegExp('^Gap  ' + id + ' · '));
+    const group = lines.at(-1).split(' ').at(-1);
+    expect(lookup(group)).toContainEqual(expect.stringMatching(new RegExp('^' + id + '  ')));
+  }
+  for (const [, file, anchor] of inventory.matchAll(/\]\(\.\.\/\.\.\/\.\.\/(llp\/[^)]+\.md)#(b\d+)\)/g)) {
+    expect(read(file), file).toContain(`<a id="${anchor}"></a>`);
+  }
+  expect(lookup('g61')).toBeUndefined();
+  expect(lookup.unknownProof('g61')).toContain('Did you mean: G61');
+});
+
+test('coverage offers only the checks linked from the gap and keeps the scope visible', async () => {
+  const lookup = await proofLookup();
+  const replays = key => lookup(key).filter(line => line.startsWith('Replay  '));
+  expect(lookup('coverage/devtools')).toContain('G61  react-devtools-core  [ruled-out]');
+  expect(lookup('react-devtools-core')).toContain('Gap  pnpm exec react-tla explain G61');
+  expect(replays('react-devtools-core')).toEqual(replays('G61'));
+  expect(replays('G61')).toEqual(['Replay  pnpm check devtools-backend', 'Replay  pnpm check devtools-socket']);
+  expect(lookup('G61')).toContain("Proof  pnpm exec react-tla explain '0328#b18'");
+  expect(lookup('G160')).toContain('Scope  The general partition claim remains open.');
+  expect(replays('G160')).toContain('Replay  pnpm flight length-frame-source --mode production');
+  for (const id of ['G164', 'G175']) {
+    expect(replays(id)).toEqual([
+      'Replay  pnpm flight binary-mixed --mode production',
+      'Replay  pnpm flight binary-current --mode production',
+    ]);
+  }
+  expect(lookup('0293#b4')).toContain('Launcher  pnpm flight binary-current --mode production');
+  expect(lookup('0293#b4')).toContain('Prose-only: no configured property');
+  expect(lookup('useDebugValue')).toContain('  Gap  pnpm exec react-tla explain G38');
+  expect(replays('G38')).toEqual(['Replay  pnpm check --only l0/hook-dispatch/DebugValue.cfg']);
+  expect(replays('G5')).toEqual([]);
+});
+
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {
   const lookup = await proofLookup();
   const store = lookup('0329#b1');
@@ -132,6 +180,31 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
   expect(lookup('FlightEntryTransportLive#NoPressureHandoffWithUnreadPrefix').join('\n'))
     .toMatch(/Unbound[\s\S]+Manual.*handoff.cfg[\s\S]+expected-violation NoPressureHandoffWithUnreadPrefix exit 12/);
   expect(lookup('DevToolsHookTrace#Replay').join('\n')).toContain('Trace template');
+  const suites = key => lookup(key).filter(line => line.startsWith('Suite  '));
+  expect(suites('0400#b1')).toEqual([]);
+  expect(suites('0400#b2')).toEqual(['Suite  pnpm check devtools']);
+  expect(suites('0328#b18')).toEqual(['Suite  pnpm check devtools-socket']);
+  expect(suites('TraceBackendSession#Inspections')).toEqual(['Suite  pnpm check devtools-backend']);
+  expect(lookup('TraceRenderService#StableReads')).toContain('    Launcher  pnpm flight render-service --mode production');
+  expect(lookup('0300#b6')).toContain('    Launcher  pnpm flight action-result --mode development -- release .');
+  const help = spawnSync(process.execPath, ['scripts/check-suite.mjs', '--help'], { encoding: 'utf8' });
+  expect(help.status).toBe(0);
+  const registered = /^Suites: (.+)\.$/m.exec(help.stdout)[1].split(', ');
+  const addonCommands = registered.filter(name => name.startsWith('devtools') && name !== 'devtools-all')
+    .map(name => 'Suite  pnpm check ' + name);
+  const discovered = new Set();
+  for (const row of read('conformance/bound-table.tsv').split('\n')) {
+    const [id, , configs] = row.split('\t');
+    if (!configs?.includes('.trace.cfg')) continue;
+    if (id.startsWith('tree/l4/flight-')) {
+      expect(lookup(id), id).toContainEqual(expect.stringMatching(/^    Launcher  pnpm flight /));
+    }
+    if (id.startsWith('tree/addons/devtools/')) {
+      expect(suites(id), id).toHaveLength(1);
+      discovered.add(suites(id)[0]);
+    }
+  }
+  expect(discovered).toEqual(new Set(addonCommands));
   expect(lookup('action-result').join('\n')).toContain('Historical script  llp/0300-');
   expect(lookup('warning-replay')).toContain('Unbound: no direct LLP recipe');
   for (const key of ['0329#b0', 'SelectorStore#Fresh', 'action-result-extra']) expect(lookup(key)).toBeUndefined();
@@ -173,7 +246,7 @@ test('explain follows the focused zero profiles to their own shell recipes', asy
   }
 });
 
-const keyKinds = 'Accepted keys: React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
+const keyKinds = 'Accepted keys: coverage, coverage/group, gap ID, package name, React API, Module#Operator, NNNN#bN, Module#Property or path/Module.tla#Property, R-NNN, QNN, Flight case ID, full conformance check ID.';
 
 test.each([
   ['usereducer', 'Unknown proof: usereducer\nDid you mean: useReducer?'],
@@ -215,6 +288,12 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
     `Conformance  flight-wire · ${flight}`,
     'Run  pnpm exec react-tla conformance --source main --mode production --host mutation',
     ...lookup('0138#b6'),
+  ]);
+  const bailout = 'core-api/use-state-bailout/release/development/persistence';
+  expect(lookup(bailout)).toEqual([
+    `Conformance  core-api · ${bailout}`,
+    'Run  pnpm exec react-tla conformance --source release --mode development --host persistence --leaf core-api',
+    ...lookup('0332#b1'),
   ]);
   expect(lookup('unknown/release/production/mutation')).toBeUndefined();
   expect(lookup('dom-events/unowned/release/production/mutation')).toBeUndefined();
@@ -287,7 +366,10 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   expect(lookup('0188#b1').join('\n')).toContain('d5a96215^ at ');
   const historical = lookup('action-result').join('\n');
   expect(historical).toMatch(/9f29778a at .*f732f2ad70f3[\s\S]*Historical name matches only/);
-  expect(historical).not.toContain('Separate model runs');
+  expect(historical).toMatch(/Recipe  llp\/0300-[\s\S]*Separate model runs for LLP 0300[\s\S]*FlightActionResult.cfg[\s\S]*Historical name matches only/);
+  const archivedOnly = lookup('binary-retained-path').join('\n');
+  expect(archivedOnly).toContain('Historical script  llp/0293-');
+  expect(archivedOnly).not.toContain('Separate model runs');
   expect(lookup('pin-refresh').join('\n')).toMatch(/Separate model runs for LLP 0138[\s\S]*Separate model runs for LLP 0327[\s\S]*R-157  conformance\/pin-refresh-bound-evidence/);
   for (const id of ['collection-row-boundary', 'cyclic-row-bound', 'ordinary-identity', 'scalar-record-return', 'warning-replay']) {
     expect(lookup(id).at(-1)).toBe('Unbound: no direct LLP recipe');
@@ -322,16 +404,17 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 
   // The summary counts distinct profiles across properties and repeated ledger runs.
   const reducerLines = lookup('useReducer');
-  expect(reducerLines.slice(0, 7)).toEqual([
+  expect(reducerLines.slice(0, 8)).toEqual([
     'Summary  useReducer',
     '  Scope  Ordered client update replay and rebase. Object.is dispatch without an eager return, including NaN and signed zero, render-phase restart, initializer and dispatcher edges.',
     '  Public contract  UpdateQueueContract',
     '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
     '  Evidence  11 rules · 8 rulings · 19 profiles checked at bounds',
     '  Run  pnpm exec react-tla check --only l0/update-queue/UpdateQueue.cfg',
+    '  Gap  pnpm exec react-tla explain G1',
     '',
   ]);
-  const useReducer = reducerLines.slice(7).join('\n');
+  const useReducer = reducerLines.slice(8).join('\n');
   for (const name of ['UpdateQueuePublishAnyCheck', 'UpdateQueueReserveAnyCheck']) {
     expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.cfg`);
     expect(reducerLines).toContain(`  Profile  tree/l0/update-queue/${name}.alt.cfg`);
@@ -385,8 +468,11 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     expect(effects).toContain('Public contract  RenderCommitContract  public/contracts/RenderCommitContract.tla');
   }
   expect(lookup('useMemo').join('\n')).toContain('Public contract  none (no mapped contract is a public library interface under Q75 and Q90)');
-  expect(lookup('useDebugValue').join('\n')).toContain('Public contract  none (no paired LLP rule)');
-  expect(lookup('useDebugValue')).toContain("  Run  pnpm exec react-tla explain 'R-154'");
+  const labels = lookup('useDebugValue').join('\n');
+  expect(labels).toContain('Rules  0400#b1, 0400#b2, 0400#b3');
+  expect(labels).toContain('Ruling  R-200');
+  expect(labels).toContain('DebugValue.tla#Forwarding');
+  expect(labels).toContain('DebugLabels.tla#Labels');
 
   // Ruling ID: R-001
   const r001 = lookup('R-001');

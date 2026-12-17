@@ -32,11 +32,11 @@ the commit in [react.sha](../react.sha) under `.react/source`, applies the
 and builds the targeted Node bundles for React, the reconciler and
 constants, and the scheduler and its mock. It also builds the pinned test
 renderer, DOM client, and Fizz with probes. A full React build clears
-the Flight and Fabric stamps because Rollup removes their old output.
+the Flight, DevTools and Fabric stamps because Rollup removes their old output.
 Corepack runs React's own Yarn 1 only inside that checkout.
 
 Use `pnpm build <target>` to rebuild `test-renderer`, `dom`, `fizz`,
-`flight`, or `fabric` against an existing pinned React build.
+`flight`, `devtools`, or `fabric` against an existing pinned React build.
 `pnpm flight build` selects the same Flight target.
 
 React's Closure plugin treats any Java stderr as a failure. On macOS the
@@ -97,6 +97,33 @@ failed required handshakes, mounts, and observations, return a nonzero
 exit status. Report regeneration also checks for unused allowances
 across the complete report set.
 
+## Replay DevTools and Flight traces
+
+After the [workspace checks](#verify), use these focused suites to
+reproduce the [trace profiles](0004-conformance-and-verification.explainer.md#trace-profiles).
+The gate checks API coverage and strict report drift. Run the focused
+suites separately to exercise the runtime fixtures and their controls.
+
+```sh
+pnpm build devtools
+pnpm check devtools-all
+pnpm check flight-traces
+```
+
+Build React first, then Flight and DevTools. Repeat both partial builds
+after rebuilding React. The DevTools build supplies the browser Flight
+renderer used by backend attachment. The socket and launcher fixtures
+use local loopback ports. The add-on sweep includes `pnpm check devtools`
+for the hook and debug labels, plus the individual integration suites.
+
+The Flight sweep runs each listed trace case in its declared modes,
+including the pin and release action results, plus `binary-current`.
+It leaves historical archives and other Flight cases to their named
+recipes. Use `pnpm check explain coverage` to browse groups. Look up
+`pnpm check explain G61` or `pnpm check explain react-devtools-core`
+for the backend and socket suites. Use `pnpm check explain 'TraceRenderService#StableReads'`
+and `pnpm flight --describe render-service` for the renderer recipe.
+
 ## Check a local change
 
 Start in a [pinned source workspace](../README.md#pin-the-proofs).
@@ -141,6 +168,8 @@ describes an upstream tool. The [workspace limits](#workspace) apply here.
    `pnpm check gate --mode both --host both`. Stop on a failed command.
    Run one job at a time. A mutant build can temporarily replace a bundle.
    Give the gate exclusive use of the checkout and let it manage its workers.
+   For changes to the DevTools or Flight traces, run the corresponding
+   [focused replay suites](#replay-devtools-and-flight-traces) separately.
 4. Keep stdout, stderr and exit status separately in local scratch space.
    Check the [gate rows](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
    and compare ordered identities and outcomes with the same workload.

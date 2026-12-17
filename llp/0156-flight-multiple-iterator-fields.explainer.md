@@ -6567,6 +6567,26 @@ call is an admitted cut. The `f0`-only capture of LLP 0162 B1 supplies
 zero iterator positions on that cut. A general lift through that
 capture would need additional submission and per-site grant evidence.
 
+<a id="b48"></a>
+### B48: Settle two independent controllers in opposite orders
+
+TLA tree/l4/flight-wire/TraceMixedCallbacks.tla#ControllerOrder
+
+At bd1b10d8245d make a production and a development root with
+a native pending Promise, a Map with the same Promise and a Blob,
+a single-shot generator and a repeatable iterable. Release the
+gates six immediates apart. Each iterator yields its ordinal, the
+Promise and a fresh Blob, then returns its ordinal and the Promise.
+Issue both yields in either order, resolve the shared Promise with
+two more Blobs, then issue the returns in reverse yield order.
+
+Deliver one row per turn on the Node client. Exclude the development
+time origin from numbering and require it only in development. Compare
+4:x and 5:X, the two item headers and the two close headers. Check
+each returned or yielded handle against the root handle. Compare
+ordinals at callback time under [LLP 0160 B12](0160-flight-iterator-callback-delivery.explainer.md#b12).
+This is one mixed pair, with no claim for arbitrary schedules.
+
 ## Boundary contract
 
 The proposed source domain starts with B1, and the proposed composition concerns the mixed input
@@ -6649,6 +6669,8 @@ B10 and the open list of B12 name the first missing premise of the
 known cases. The lists are not complete.
 
 ## Sources
+
+- OBSERVED B48, `Source packages/react-server/src/ReactFlightServer.js:1993@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:1993@f732f2ad70f3`,
   `Source packages/react-server/src/ReactFlightServer.js:2006@f732f2ad70f3`
@@ -6775,6 +6797,8 @@ and allowances. Q62 remains unmet, with no qualified pass. No Q60 cutoff and no 
 counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-callbacks` checks both orders. Changing a terminal owner violates `ControllerOrder`. These are R-129 observations.
 
 From the current checkout, use lockfile-matched Everystate 0.4.7 and
 fresh report paths. The focused

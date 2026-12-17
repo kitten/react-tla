@@ -1018,6 +1018,17 @@ first direct wake and later attachments. The ordinary safety
 config leaves `Witness = "off"` through the module definition.
 TLA tree/l4/flight-wire/FlightRecordYieldCallbacks.tla#RecordWitness.
 
+<a id="b15"></a>
+### B15: Preserve field positions across the second record
+
+TLA tree/l4/flight-wire/TracePublicationSource.tla#NextYield
+
+Use [LLP 0146 B10](0146-flight-publication-block.explainer.md#b10).
+The second record uses the same three field positions with references
+to 5, 6 and 7. Its model completion advances the grant count from one
+to two on early demand. Reusing the corresponding field of the first
+yield would preserve the string content.
+
 ## Q69 bounded evidence for record yields
 
 **Q69 ruling.** The following checks close the listed dimensions only for the
@@ -1184,6 +1195,8 @@ depend on host hint effects.
 
 ## Sources
 
+- OBSERVED B15, `Source packages/react-client/src/ReactFlightClient.js:1002@bd1b10d8245d`.
+
 - `Source packages/react-server/src/ReactFlightServer.js:2072@f732f2ad70f3`
   and `Source packages/react-server/src/ReactFlightServer.js:7887@f732f2ad70f3`
   send each yield directly to the row emitter and call `next` after it.
@@ -1238,6 +1251,8 @@ counted FAIL. The Q62 coverage requirement is still unmet, with no
 qualified pass. No Q60 cutoff and no Q66 claim.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight publication-source` checks the fixed B15 cases. Borrowing the first record’s right definition violates `NextYield`. These are R-129 observations.
 
 1. **Prose argument.** B2–B8 with the cited lines and LLPs 0126, 0135, 0137,
    0141, 0143, 0144, 0146, 0147, 0148 and 0150.

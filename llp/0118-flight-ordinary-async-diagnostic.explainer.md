@@ -197,6 +197,24 @@ dependency resolution to explain drain of the selected work. To claim diagnostic
 remaining eligible callback. No guarantee of timer promptness or
 output retention follows.
 
+<a id="b6"></a>
+### B6: Supply a resolved fallback at the reaction lookup
+
+TLA tree/l4/flight-wire/TraceDevelopmentSource.tla#ForwardedIO
+
+At bd1b10d8245d intercept the async lookup in memory for the
+[LLP 0109 B4](0109-flight-development-resources.explainer.md#b4)
+Promise reaction. Supply null or a single resolved tag-zero
+descriptor with start 11, end 17 and no owner, stack, promise or
+predecessor. Require one J row with relative times 1 and 7 and
+a D reference on the child immediately before its scalar in the
+selected case. Require neither row with null. Inspect the decoded
+child debug info after EOF for exactly the corresponding unnamed
+descriptor and absolute times. This fixes the lookup input. It
+does not show that Node supplies this descriptor. The separate
+split case in [LLP 0121 B6](0121-flight-split-late-debug.explainer.md#b6)
+covers a console Promise after main end, not a late J descriptor.
+
 ## Boundary contract
 
 This profile is a conditional restriction of source paths, not a new
@@ -211,6 +229,10 @@ general halt/rejection/abort and close, ledgers, arbitrary lifecycle
 composition and release parity. This does not close INV-WIRE.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:7462@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:3360@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:5425@bd1b10d8245d`.
 
 - LLP 0114 indexes the pinned forwarding sites, debug serializer and
   J/D initialization. LLP 0116 indexes performance traversal and replay.
@@ -271,6 +293,8 @@ profile reaches publication while the empty result still needs dispatch
 and the timer is unserviced.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight development-source` checks lookup on and off. Dropping the descriptor or changing its time violates `ForwardedIO`. These are R-129 observations.
 
 From a current commit archive with its locked dependencies, run the
 abstract checks with Everystate 0.4.7.

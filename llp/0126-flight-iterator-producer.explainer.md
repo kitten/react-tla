@@ -1204,7 +1204,27 @@ TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldWriterWitnes
 TLA tree/l4/flight-wire/FlightTextYieldReturnCallbacks.tla#TextYieldDeferredWitness.
 See the [bounded evidence](0147-flight-iterator-record-return.explainer.md#q69-finite-ruling-for-terminal-callbacks-after-two-direct-text-yields).
 
+<a id="b16"></a>
+### B16: Follow the single-shot producer through the return definition
+
+TLA tree/l4/flight-wire/TraceJointDrains.tla#ChainWrites
+
+At bd1b10d8245d start a byte stream and an async generator at
+IDs 1 and 2. Hold each behind its own gate. Yield 0, 1, 2, 5 or 8
+records, each containing an ordinal and its own one-byte view.
+Return a record containing the length. Require three exact writes.
+The first starts both and defines root. Release either source after
+that write, then the other after the second write. At high water
+mark 1 wait for each nonfinal drain. At 65536 require none. Check
+the generator's yield and return positions and every wire byte,
+including each fresh view before its user and the final definition
+before the C reference. The byte source can close or fail normally
+through its error row. Other interleavings remain open.
+
 ## Sources
+
+- OBSERVED B16, `Source packages/react-server/src/ReactFlightServer.js:1993@bd1b10d8245d`.
+- OBSERVED B16, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
 
 - Iterator task, ordinal emission and return outline:
   `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`,
@@ -1270,6 +1290,8 @@ Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explain
 the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight joint-drains` checks 40 captures. A missing drain, skipped yield or exchanged batch violates `ChainWrites`. These are R-129 observations.
 
 Run LLP reference and pairing checks on the exact committed archive.
 Seal that archive, the scoped pinned React source and the check logs.

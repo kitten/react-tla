@@ -356,6 +356,7 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   expect(tarEntries.some(f => /(?:^|\/)node_modules(?:\/|$)/.test(f))).toBe(false);
   expect(tarEntries.some(f => /(?:^|\/)generated(?:\/|$)/.test(f))).toBe(false);
   expect(tarEntries).toContain('package/skills/react-tla/SKILL.md');
+  expect(tarEntries).toContain('package/README.md');
   expect(tarEntries).toContain('package/react-tla.sha');
   expect(tarEntries).toContain('package/public/api.d.ts');
   const packedStamp = spawnSync('tar', ['-xOf', tarball, 'package/react-tla.sha'], {
@@ -383,7 +384,23 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     cwd: consumer, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'],
   });
 
+  const help = execBin(['--help']);
+  expect(help.status, help.stderr).toBe(0);
+  const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  for (const [label, file] of [['Skill', 'skills/react-tla/SKILL.md'], ['README', 'README.md']]) {
+    const path = help.stdout.match(new RegExp('^  ' + label + ' +(.+)$', 'm'))?.[1];
+    expect(path).toBe(join(installedRoot, file));
+    expect(read(path)).toBe(read(join(repoRoot, file)));
+  }
+  const profile = 'l5/library-contracts/SelectorStore.alt.cfg';
+  expect(help.stdout).toContain('react-tla check --only ' + profile);
+  const model = execBin(['check', '--only', profile]);
+  expect(model.status, model.stderr).toBe(0);
+  expect(model.stdout).toContain('PASS SelectorStore.alt');
+
   for (const [key, expected] of [
+    ['useState', 'Summary  useState'],
+    ['coverage', 'Browse  pnpm exec react-tla explain coverage/packages'],
     ['useReducer', 'export: react-tla/environments/update-queue.tla'],
     ['ExternalStoreContract#PublicRead', 'public/contracts/ExternalStoreContract.tla#PublicRead'],
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],

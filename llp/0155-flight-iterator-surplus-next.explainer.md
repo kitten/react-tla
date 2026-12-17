@@ -2341,6 +2341,30 @@ React pin recorded in B18.
 - TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#SlicePrefix
 - TLA tree/l4/flight-wire/FlightRecordYieldSlices.tla#ExcludeSliceWitness
 
+<a id="b20"></a>
+### B20: Compare five ways to issue two extra calls
+
+TLA tree/l4/flight-wire/TraceSurplusSource.tla#Surplus
+
+On [LLP 0179 B7](0179-flight-surplus-item-layout.explainer.md#b7)
+reserve all items, the terminal and two more next calls at root.
+In the second program issue the last two calls inside the return
+listener instead. In the third issue all calls after EOF. In the
+fourth issue both extra calls from the first item listener before
+the write index advances. In the fifth reserve only the first extra
+call at root and issue the other from its listener. Record how many
+answers have arrived at each call. Require one answer per ordinal
+in order. Check each value and done bit.
+
+Every extra call reserved before close lacks an own value key in
+its result. Calls that take the closed fast path have an own
+undefined value. Inside the terminal listener the write index
+still equals the number of items. Inside the first reserved surplus
+listener the post-increment has already advanced it to the number
+of items plus two. Post-EOF calls see the number of items plus one.
+The fast path leaves the read cursor at the end of the stored
+cells. These are successful calls with returning listeners.
+
 ## Boundary contract
 
 **Premises.** P1–P5 of B1 for the outcome law. P6 for reentrant demand
@@ -2365,6 +2389,9 @@ Delivery and order only as in B8.
 **Not covered.** The limits of B9.
 
 ## Sources
+
+- OBSERVED B20, `Source packages/react-client/src/ReactFlightClient.js:4183@bd1b10d8245d`.
+- OBSERVED B20, `Source packages/react-client/src/ReactFlightClient.js:4201@bd1b10d8245d`.
 
 - `Source packages/react-client/src/ReactFlightClient.js:4096@f732f2ad70f3`,
   `Source packages/react-client/src/ReactFlightClient.js:4106@f732f2ad70f3`,
@@ -2444,6 +2471,8 @@ shape uses LLP 0126 B1 and LLP 0145 B4 as they stand, and no new ruling. The
 [decision index](0003-sources-and-rulings.explainer.md#decisions) records the applicable decisions.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight surplus-source` compares 120 programs. Changing field presence, losing a first-item issue or missing the last reentrant answer violates `Surplus`. These are R-129 observations.
 
 1. **Source explanation.** B2–B9 with the cited lines and LLPs 0126, 0141, 0145 and
    0150–0154. The induction of B12, with LLP 0153 B13. The induction

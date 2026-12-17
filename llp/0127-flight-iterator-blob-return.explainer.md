@@ -196,7 +196,22 @@ LLP 0110 to characterize the full observed prefix.
 Without that demand, its indexed ready and observed prefixes
 remain distinct. EOF supplies neither a value nor a demand.
 
+<a id="b6"></a>
+### B6: Distinguish a terminal marker from a complete Blob return
+
+TLA tree/l4/flight-wire/TraceMixedBlobs.tla#ReturnLeaves
+
+Use [LLP 0159 B40](0159-flight-blob-root-fields.explainer.md#b40).
+With Promise first the close is row 9 for repeated leaves or 11
+for fresh pairs and the return needs the last row. In the other
+order close is row 6 and the return needs row 14 or 18 respectively.
+An early surplus read completes at close or
+at root demand if later. Check return bytes 66 and 65, allowing only
+the specific missing second alias of [LLP 0158 B38](0158-flight-blob-leaves-mixed-root.explainer.md#b38).
+
 ## Sources
+
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:4096@bd1b10d8245d`.
 
 - Return and independent Blob task:
   `Source packages/react-server/src/ReactFlightServer.js:2026@f732f2ad70f3`,
@@ -249,6 +264,8 @@ Q62 has no qualified pass. The [decision index](0003-sources-and-rulings.explain
 the counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Early return and partial content violate `ReturnLeaves`. These are R-129 observations.
 
 Run static LLP reference and pairing checks on the exact committed
 archive. Seal that archive, the scoped pinned React source, check

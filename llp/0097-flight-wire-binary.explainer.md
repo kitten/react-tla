@@ -38,7 +38,30 @@ The decoder retains incomplete length-prefixed payloads and publishes the
 whole row once. LF and comma bytes within that payload are not delimiters.
 Copying for fragmentation or alignment does not change the observed window.
 
+<a id="b3"></a>
+### B3: Measure offsets independently of value identity
+
+TLA tree/l4/flight-wire/TraceMixedWindows.tla#WindowPlacement
+
+Use the 230-byte words of LLP 0242 B5. Present each whole word at
+offset 0 or 3 of a 246-byte backing, then deliver the word in one-byte
+slices at offset 0. Test every visible 16-byte window against the
+sequence 1 through 16. No 238 sentinel from either side may appear.
+Compare exact prototypes, sizes and the seven distinct identities,
+including two equal-content root fields. Both repeated references
+must point to the first root object.
+
+For a view the payload starts at byte 6, 28, 49, 133, 154, 205 or
+226 plus the delivery offset. Predict reuse of the transport storage
+only when the start is aligned and the payload does not need merging.
+One-byte slices split every positive payload. An empty payload can
+still point into the successor's slice. Otherwise require offset zero
+and an exact-size copy. ArrayBuffer uses exact storage throughout.
+The backing and offset observations describe these partitions only.
+
 ## Sources
+
+- OBSERVED B3, `Source packages/react-client/src/ReactFlightClient.js:5485@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:5038@f732f2ad70f3`
   precedes binary dispatch with the ordinary identity lookup and registration.
@@ -176,6 +199,8 @@ no additional identity or content projection requiring Q53 or Q54.
 [Q61](0003-sources-and-rulings.explainer.md#q61) governs the separate final-tree implication.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight binary-mixed` checks 26 captures and 78 deliveries under R-129. Five controls inject a sentinel, move the first offset, merge distinct objects, reuse a split payload or copy an aligned empty view.
 
 ```sh
 pnpm flight wire-binary -- "$report_dir"

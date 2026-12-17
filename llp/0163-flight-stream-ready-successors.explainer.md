@@ -238,6 +238,24 @@ The final read yields done with undefined. Late demand drains retained
 values and done after transport EOF. Live demand also demonstrates
 that C closes before EOF when its predecessor obligations are met.
 
+<a id="b9"></a>
+### B9: Keep zero through twenty selected successors behind a waiting head
+
+TLA tree/l4/flight-wire/TraceWaitingHead.tla#WaitOrder
+
+At bd1b10d8245d capture a production object stream whose first
+item contains a two-byte Blob and whose remaining items hold
+successive one-based ordinals. Use 0, 1, 2, 3, 7 or 20 successors.
+Match all bytes. The close row precedes the Blob bytes and outline.
+Issue enough reads for all items and done, either at root grant or
+after the chosen last prefix. With reads issued at grant, sample
+before C, after C, after the binary and one byte short of the
+outline. No read answers until that last newline. Check head bytes
+and type, each value against its read index, terminal and reread.
+The same first-successor corruption fails at counts 1 and 20.
+Deleting successors generally could alter both publication and
+future service. No arbitrary-count reduction follows.
+
 ## Boundary contract
 
 1. The producer premises are those of B1. The owner of an item is its
@@ -254,6 +272,9 @@ that C closes before EOF when its predecessor obligations are met.
    not the time of each effect.
 
 ## Sources
+
+- OBSERVED B9, `Source packages/react-server/src/ReactFlightServer.js:4496@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-client/src/ReactFlightClient.js:3980@bd1b10d8245d`.
 
 - The pump queues `R`, then each item before the next read, then `C`
   (lines 1912–1944 of
@@ -597,6 +618,8 @@ not met. No Q60 cutoff and no Q66. This LLP does not lift the class to
 a final tree under Q61.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight waiting-head` checks 60 schedules. An early grant, wrong successor at either size and missing terminal violate `WaitOrder`. These are R-129 observations.
 
 Run `pnpm check llp-refs` and `pnpm check pairing` on the exact
 snapshot. B8 is registered in the shared model and mutant discovery

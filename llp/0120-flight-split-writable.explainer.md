@@ -147,14 +147,32 @@ EOF, readiness and demand steps once. Faults stop debug early, keep
 a false-returning main entry after acceptance, close at first EOF, or
 grant readiness at main EOF.
 
+<a id="b6"></a>
+### B6: Separate a false staging write from a sampled stop
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#WriterReturns
+
+On [LLP 0095 B4](0095-flight-debug-sideband.explainer.md#b4)
+use high water marks 65536 or 1. A small main has one write,
+accepting or false without a drain. With 5000 padding characters
+require the outlined T header and three writes. Press main or
+debug separately. Every write on the pressed endpoint returns
+false. The other endpoint accepts each write. Debug always has
+three writes and its false returns do not detach main. Check drains
+and exact debt separately in [LLP 0123 B6](0123-flight-split-halt-detachment.explainer.md#b6).
+
 ## Boundary contract
 
-The result is for these prebuilt words and healthy buffered service.
-No wire or runtime probes. Late debug production, partial or failed
+B6 uses the separate pinned Promise greeting and live writable cuts.
+B1–B5 use prebuilt words and healthy buffered service. In those
+profiles late debug production, partial or failed
 transport, reentrancy, tees, ledgers, bidirectional debug, abort races
 and general split close are excluded.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:8051@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-server/src/ReactFlightServer.js:8407@bd1b10d8245d`.
 
 - `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:204@f732f2ad70f3`
   and `Source packages/react-server-dom-webpack/src/server/ReactFlightDOMServerNode.js:218@f732f2ad70f3`
@@ -203,6 +221,8 @@ repository. LLP 0121 separately treats one late debug reservation at main
 exhaustion.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks five pressure schedules for each outcome. Changed final return and lost debug write violate `WriterReturns`. These are R-129 observations.
 
 This section owns the shared `split-writable` model recipe. Keep each
 split-debug evidence run tied to the archive recorded for that run.

@@ -191,15 +191,32 @@ effect without opening the FIFO or removing any value dependency.
 LLP 0095's abstract value-first witness is therefore not a witness
 for this source family.
 
+<a id="b6"></a>
+### B6: Deliver a greeting through two public input streams
+
+TLA tree/l4/flight-wire/TraceSplitSource.tla#GreetingRead
+
+Replay the [LLP 0095 B4](0095-flight-debug-sideband.explainer.md#b4)
+captures on two PassThrough inputs. Offer main including EOF
+before the debug prefix, between prefix and suffix, or after debug
+EOF. Each segment gets a turn. Subscribe before input or after
+both ends. Require the log replay on the prefix, with signal and
+the Promise argument. Early root delivery requires main and prefix.
+Late root delivery is at demand. Traverse the host after EOF and
+check the span, hello and all padding. Connect before input or after the first segment has waited a turn.
+Check the readable backlog before connecting. In both cases observe
+the public client installing the debug data listener then main.
+The API does not independently schedule these two installations.
+
 ## Boundary contract
 
-Use the already sealed public scope only for the supplied scalar
+B6 checks a separate Promise greeting. For B1–B5 use the sealed public scope only for the supplied scalar
 greeting, not for placement of individual rows or the added empty
-argument. No new runtime or wire observations. This narrows the
+argument. The earlier scope narrows the
 LLP 0095 graph to one successful component and does not generalize
 LLP 0118's async I/O descriptor to split transport. In particular
 the neighboring producer branch that closes main with pending debug
-work is not used here. Late debug settlement or halt, bidirectional
+work is outside B1–B5. Late debug settlement or halt, bidirectional
 debug requests and retained objects, unwired or partial delivery,
 ledger completion, failures, error/abort races, and GC/lifetime
 without the retention premise require their own correspondence.
@@ -208,6 +225,11 @@ and families capable of value-before-replay also remain open.
 This does not close INV-WIRE or establish release parity.
 
 ## Sources
+
+- OBSERVED B6, `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:141@bd1b10d8245d`.
+
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:5328@bd1b10d8245d`.
+- OBSERVED B6, `Source packages/react-client/src/ReactFlightClient.js:6570@bd1b10d8245d`.
 
 - LLP 0095 indexes endpoint selection, split draining, reader ends and
   unresolved-input close. LLP 0100 supplies parser framing.
@@ -276,6 +298,8 @@ mandatory owner/host/log transport skeleton, without timing, optional argument
 or replay.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight split-source` checks 120 reader histories. Reversed installation, lost backlog, premature delivery and lost log violate `GreetingRead`. These are R-129 observations.
 
 From a current commit archive with its locked dependencies, run the
 abstract checks with Everystate 0.4.7.

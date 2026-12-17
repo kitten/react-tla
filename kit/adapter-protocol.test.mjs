@@ -273,18 +273,35 @@ describe('Q84 language-neutral NDJSON adapter execution and version match rule',
 });
 
 describe('Q84 react-tla CLI binary', () => {
+  test('explain gives installed users a follow-up lookup and identifies workspace replays', () => {
+    const result = spawnSync(binPath, ['explain', 'G61'], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Browse  pnpm exec react-tla explain coverage/devtools');
+    expect(result.stdout).toContain('Run replays in the react-tla workspace.');
+    expect(result.stdout).toContain('Replay  pnpm check devtools-socket');
+  });
+
   test('supports --help, explain, check --list, and rejects unknown commands', () => {
     const help = spawnSync(binPath, ['--help'], { encoding: 'utf8' });
     expect(help.status, help.stderr).toBe(0);
     expect(help.stdout).toContain('react-tla conformance');
-    expect(help.stdout).toContain(
-      'react-tla explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>',
-    );
+    expect(help.stdout).toContain('react-tla explain <key>');
+    expect(help.stdout).toContain('bounded TLA+ models');
+    expect(help.stdout).toContain('With pnpx, replace only --help');
+    expect(help.stdout).toContain('--package file:/path/to/react-tla.tgz');
+    expect(help.stdout).toContain('replace "pnpm exec react-tla" with that same prefix');
+    expect(help.stdout).toContain('workspace form of "react-tla check"');
     expect(help.stdout).toContain('react-tla check');
 
     const checkHelp = spawnSync(binPath, ['check', '--help'], { encoding: 'utf8' });
     expect(checkHelp.status, checkHelp.stderr).toBe(0);
-    const cliExplainSpec = help.stdout.match(/react-tla explain (<[^>]+>)/)?.[1];
+    const explainHelp = spawnSync(binPath, ['explain', '--help'], { encoding: 'utf8' });
+    expect(explainHelp.status, explainHelp.stderr).toBe(0);
+    expect(explainHelp.stdout).toContain('API name');
+    const cliExplainSpec = explainHelp.stdout.match(/react-tla explain (<[^>]+>)/)?.[1];
+    expect(cliExplainSpec).toBe(
+      '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>',
+    );
     const checkExplainSpec = checkHelp.stdout.match(/pnpm check explain (<[^>]+>)/)?.[1];
     expect(cliExplainSpec).toBe(checkExplainSpec);
 
@@ -324,10 +341,6 @@ describe('Q84 react-tla CLI binary', () => {
     expect(confHelp.status, confHelp.stderr).toBe(0);
     expect(confHelp.stdout).toContain('--projection drained');
     expect(confHelp.stdout).toContain('--adapter-version');
-
-    const explainHelp = spawnSync(binPath, ['explain', '--help'], { encoding: 'utf8' });
-    expect(explainHelp.status, explainHelp.stderr).toBe(0);
-    expect(explainHelp.stdout).toContain('API name');
 
     const badFlag = spawnSync(binPath, ['conformance', '--unknown-flag'], { encoding: 'utf8' });
     expect(badFlag.status).toBe(1);

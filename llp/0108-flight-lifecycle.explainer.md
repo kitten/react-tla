@@ -558,6 +558,21 @@ retry completion changes the certificate, even if native Promise
 settlements would ultimately be the same. This source explanation supplies neither
 a schedule bound nor a comparison of those changed outcomes.
 
+<a id="b11"></a>
+### B11: Distinguish local close from receipt of a missing head dependency
+
+TLA tree/l4/flight-wire/TraceWaitingHead.tla#TransportDebt
+
+On each [LLP 0163 B9](0163-flight-stream-ready-successors.explainer.md#b9)
+capture truncate at each of the four prefixes preceding the last
+newline. Demand the full read list immediately after root or at
+the cut. All responses remain outstanding before transport EOF.
+Every pending read and one subsequent read must reject with
+`Connection closed.` after EOF, including when C already arrived.
+On the full controls each read has already succeeded before EOF.
+This is one interrupted delivery at a time. [R-181](0262-flight-transport-envelope.explainer.md#r-181)
+covers the paired deliveries for G166 at a separate finite bound.
+
 ## Boundary contract
 
 The abstract relation takes admitted channels and finite certificates
@@ -585,6 +600,8 @@ assumed. An abstract mixed instance is not evidence that a new
 combination of concrete producer roles is admitted.
 
 ## Sources
+
+- OBSERVED B11, `Source packages/react-client/src/ReactFlightClient.js:6570@bd1b10d8245d`.
 
 | Existing audited input | What it supplies, and where the bridge stops |
 |---|---|
@@ -766,6 +783,8 @@ neither a new scope restriction nor a cutoff based on graph, item, word or
 partition size.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight waiting-head` checks 48 interrupted deliveries and twelve complete controls. False done, lost rejection and a successful subsequent read after interruption violate `TransportDebt`. These are R-129 observations.
 
 Run `pnpm flight lifecycle -- "$report_dir"`.
 The Q48 configs use one task and one stream with one and two item

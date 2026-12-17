@@ -6443,6 +6443,24 @@ representation. See the [finite profiles and replay evidence](0159-flight-blob-r
 Only this word/blocks/slicing cell is added. No Q60 cutoff, Q61,
 composition, callback timing or new gate claim follows.
 
+<a id="b40"></a>
+### B40: Vary the first completion in a mixed Blob root
+
+TLA tree/l4/flight-wire/TraceMixedBlobs.tla#BlobHolders
+
+At bd1b10d8245d send pairs of native Blobs in the root,
+a Promise result, a single-shot yield and its return. Release
+the Promise before the generator or the generator before the Promise.
+Use fresh equal leaves or the same leaf twice within each pair.
+Each Blob has type test/blob and bytes identifying its site. Issue
+demand before input or after EOF. Deliver whole rows or withhold
+the last byte of each row for one turn. Require no delivery on a
+withheld byte. With early demand and repeated leaves, root delivery is at row 4
+or 8 and Promise delivery at row 11 or 17 respectively. With fresh
+pairs these cuts are 6 or 10 and 15 or 23. Both repeated holders
+have a null second field on early demand and retain identity on
+late demand. The earlier root-only alias cuts remain separate in [LLP 0098 B6](0098-flight-wire-constructors.explainer.md#b6).
+
 ## Boundary contract
 
 The proposed source domain starts with `MR` of B1, `MRN` of B12, `MRC` of B13, `MRT`
@@ -6495,6 +6513,9 @@ the known open cases, and B18
 the obligations for further nesting. The list is not complete.
 
 ## Sources
+
+- OBSERVED B40, `Source packages/react-server/src/ReactFlightServer.js:4496@bd1b10d8245d`.
+- OBSERVED B40, `Source packages/react-client/src/ReactFlightClient.js:2664@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:951@f732f2ad70f3`
   creates the root task.
@@ -6849,6 +6870,8 @@ B16 and B18 add no observation. The
 counted failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight mixed-blobs` checks sixteen deliveries. Changed root and child times violate `BlobHolders`. These are R-129 observations.
 
 ### Current checkout
 

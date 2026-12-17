@@ -333,6 +333,31 @@ Prose-only. B8 rests on three kinds of support.
   conditions of the covered domain. B7 decides them from the input
   and configuration, so they are not assumed here.
 
+<a id="b10"></a>
+### B10: Replay two producer orders for one shared binary and two symbols
+
+TLA tree/l4/flight-wire/TraceProducerWord.tla#ProducerWord
+
+For the one-byte cases of [LLP 0135 B8](0135-flight-flush-cut.explainer.md#b8),
+the root has fields `o, first, second, alias`. Object `o` contains
+`data, first, second` in order. The binary is a Uint8Array containing
+43, shared with `alias`. The two registry keys are 1500 copies of
+`a` and the string `second`. Demand the root before passing the
+physical writes to the client. Check the complete authored value,
+the two registry identities and the shared array by reference.
+
+The fixture checks the exact bytes, including the alias path, then
+projects the accepted rows to the certificate. The definition has ID
+1 and the two imports have IDs 2 and 3. The pair becomes one definition
+after its parts are checked separately. Walk the root once and choose
+`FlushImp` or `FlushReg` by the next observed row. Each prefix must
+agree with the model, conserve reservations and admit framing. Require
+an enabled continuation until producer close and exact equality at
+close. The pressured word places the definition between imports.
+The trace uses producer actions only. Client acceptance is a separate
+runtime check. No Promise, iterator, diagnostic or general service
+claim follows.
+
 ## Boundary contract
 
 ### Joint covered domain
@@ -434,6 +459,9 @@ counted under the existing allowance. The LLP 0130 B11 paper rule is
 not the pinned behavior and is not evidence here.
 
 ## Sources
+
+- OBSERVED B10, `Source packages/react-server/src/ReactFlightServer.js:4433@bd1b10d8245d`.
+- OBSERVED B10, `Source packages/react-server/src/ReactFlightServer.js:6559@bd1b10d8245d`.
 
 - `Source packages/react-server/src/ReactFlightServer.js:3468@f732f2ad70f3`
   advances the shared request counter for every task.
@@ -548,6 +576,12 @@ qualified pass. The [decision index](0003-sources-and-rulings.explainer.md#decis
 failures.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight flush-source` checks the two B10
+words in 12 distinct states (R-129). Changing the first symbol owner,
+changing the second ID, omitting an import, changing the root reference
+or setting the definition length to zero violates `ProducerWord`.
+The larger payloads in B8 of LLP 0135 have no B10 credit.
 
 Keep three results apart.
 

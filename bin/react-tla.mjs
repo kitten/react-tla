@@ -5,17 +5,39 @@ import { fileURLToPath } from 'node:url';
 import { runInherited } from '../kit/host-replay.mjs';
 
 export const explainKeySpec =
-  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>';
+  '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>';
 
-export const usage = `Usage:
-  react-tla conformance [options]
-  react-tla explain ${explainKeySpec}
-  react-tla check [suite|model options]
+export const usage = `react-tla checks React behaviour against bounded TLA+ models. Requires Node 22+.
 
-Run any subcommand with --help for subcommand options.`;
+Usage
+  react-tla explain <key>          Look up an API, proof or coverage gap.
+  react-tla check [suite|options]   Run model checks. Use --list for profiles.
+  react-tla conformance [options]   Compare a React build or adapter with the models.
+
+Examples that need no React source build
+  react-tla explain useState
+  react-tla explain coverage
+  react-tla check --only l5/library-contracts/SelectorStore.alt.cfg
+  react-tla conformance --source release --mode production --leaf strict-mode
+
+With pnpx, replace only --help with the arguments after react-tla above.
+Keep the full prefix, including --package file:/path/to/react-tla.tgz if used.
+In suggested commands, replace "pnpm exec react-tla" with that same prefix.
+Use pnpm exec react-tla only after installing the package in your project.
+
+Run react-tla <command> --help for options. Full conformance needs a source build.
+For model checks, "pnpm check" is the workspace form of "react-tla check".
+For "pnpm check explain <key>", use "react-tla explain <key>".
+
+Start with the agent skill for workflows, adapters and library contracts.
+  Skill   ${fileURLToPath(new URL('../skills/react-tla/SKILL.md', import.meta.url))}
+  README  ${fileURLToPath(new URL('../README.md', import.meta.url))}`;
 
 export const conformanceUsage = `Usage:
   react-tla conformance [options]
+
+With an installed package, try --source release --leaf strict-mode or
+--source release --leaf update-queue. The full suite needs a source build.
 
 Options:
   --source <main|release|both>       Target build (default: release with --adapter, both otherwise)
@@ -33,6 +55,7 @@ export const explainUsage = `Usage:
   react-tla explain ${explainKeySpec}
 
 Read-only lookup for one exact, case-sensitive key (no lookup flags):
+  Coverage              coverage, coverage/devtools, coverage/packages, G61, react-devtools-core
   API name              useState, useReducer, Suspense, StrictMode, ...
   LLP rule              0329#b1, 0010#b7, ...
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop

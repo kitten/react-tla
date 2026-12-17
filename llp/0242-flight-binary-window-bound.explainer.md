@@ -113,6 +113,42 @@ before receipt, after full receipt before EOF, or after EOF. Once the
 root is available the probe demands the Promise result or issues all
 three iterator calls.
 
+<a id="b5"></a>
+### B5: Check mixed definition and installed iterator routes
+
+TLA tree/l4/flight-wire/TraceMixedWindows.tla#BinaryOwner
+
+At bd1b10d8245d, cycle through ArrayBuffer, DataView, Int8Array,
+Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array,
+Uint32Array, Float32Array, Float64Array, BigInt64Array and BigUint64Array.
+Use the current kind for the root and repeatable iterator and the
+next kind for the Promise. Each fixed production author has these
+routes, with decimal IDs below.
+
+| Owner | Bytes and references | Client entry before installation |
+| --- | --- | --- |
+| Root 0 | Two distinct 16-byte windows 1 and 2, an alias through `$0:a`, empty 3, Promise 4 and iterator 5 | IDs 1–3 absent. The opening 5:X supplies a successor for 3. |
+| Promise 4 | A second alias through `$0:a`, fresh 16-byte window 6 and empty 7 | IDs 6–7 absent. Model 4 follows 7. |
+| Iterator 5 | Positive then empty item under the controller ID | Fulfilled entry on both dispatches. Close 5:C follows the empty item. |
+
+Check the current allocation counter and debt before each fresh
+reservation and the ID, next counter and debt at each emission.
+The five definitions each advance the counter once. The two item
+emissions keep the counter at 8. Their destination is the existing
+controller. The literal model rows name the definitions after their
+bytes. No prefix in these words names an uninstalled definition.
+The client probe checks the entry status at every installation and
+the object returned to each reader. This excludes a pending lookup
+on these replays. It cannot establish non-reachability on other
+paths, such as explicit returns, or under other client demand.
+
+Wait for the root write before fulfilling the Promise and for its
+write before yielding. Compare the exact three writes and the normal
+close at high water marks 65536 and 1. The pressured writer drains
+twice. Each capture is replayed with the three partitions of LLP 0097
+B3. Read the root, Promise and iterator and compare the stock and
+probed observations. R-106's route inventory remains open.
+
 ## Boundary contract
 
 Capture fixes the successful producer word. Model Emit releases one more
@@ -123,6 +159,10 @@ public boundary schedules and the actual word, not all host schedules or
 private parser state. Owned input and authored bytes are unmutated.
 
 ## Sources
+
+- OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:4433@bd1b10d8245d`.
+- OBSERVED B5, `Source packages/react-server/src/ReactFlightServer.js:6559@bd1b10d8245d`.
+- OBSERVED B5, `Source packages/react-client/src/ReactFlightClient.js:3789@bd1b10d8245d`.
 
 - [LLP 0097](0097-flight-wire-binary.explainer.md) supplies the Q18 dispatch
   inventory and binary framing argument.
@@ -178,6 +218,8 @@ definitions and provider-stopped paths are outside this work. This is a
 finite Q69 bound with no Q60 reduction.
 
 ## Verification and completion
+
+At bd1b10d8245d, `pnpm flight binary-mixed` checks 26 captures and 78 deliveries under R-129. Four controls remove a reservation, create a pending lookup, lose the installed controller or change the allocation counter.
 
 Use native everystate 0.4.7 and the lock-matched, stamped React build.
 

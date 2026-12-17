@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { builtReactStampMessage, hasBuiltReactStamp } from '../harness/adapter/load-react.mjs';
 import { runInherited } from '../kit/host-replay.mjs';
+import { flightCases, traceCommands } from './flight/command.mjs';
 
 const model = 'scripts/check.mjs';
 const libraryProfiles = [
@@ -23,17 +24,38 @@ const suites = new Map([
     [model, ...libraryProfiles.flatMap(profile => ['--only', profile])],
     ['tree/l5/library-contracts/check.mjs'],
   )],
+  ['devtools-discovery', suite(['tree/addons/devtools/discovery.mjs'])],
+  ['devtools-extension', suite(['tree/addons/devtools/extension.mjs'])],
+  ['devtools-fusebox', suite(['tree/addons/devtools/fusebox.mjs'])],
+  ['devtools-shell', suite(['tree/addons/devtools/shell.mjs'])],
+  ['devtools-launcher', suite(['tree/addons/devtools/launcher.mjs'])],
+  ['devtools-socket', suite(['tree/addons/devtools/socket.mjs'])],
+  ['devtools-steps', suite(['tree/addons/devtools/steps.mjs'])],
+  ['devtools-inline', suite(['tree/addons/devtools/inline.mjs'])],
+  ['devtools-backend', suite(['tree/addons/devtools/attachments.mjs'], ['tree/addons/devtools/session.mjs'])],
   ['devtools', suite(
     [model, '--addon', 'devtools'],
     ['tree/addons/devtools/check-traces.mjs'],
+    ['tree/addons/devtools/debug-labels.mjs', 'development'],
+    ['tree/addons/devtools/debug-labels.mjs', 'production'],
   )],
 ]);
+// Run each fixture in its own process, just as the individual suites do.
+suites.set('devtools-all', suite(...[...suites]
+  .filter(([name]) => name === 'devtools' || name.startsWith('devtools-'))
+  .flatMap(([, group]) => group.steps)));
+suites.set('flight-traces', suite(...[...flightCases.values()]
+  .filter(entry => entry.traceTemplates || entry.replayRule)
+  .flatMap(entry => traceCommands(entry).map(args => ['scripts/flight/run.mjs', ...args]))));
+
 const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');
 const args = process.argv.slice(2);
 const usage = `Usage:
   pnpm check [model options]
   pnpm check <suite> [suite options]
-  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN>
+  pnpm check devtools-all   (after pnpm build react and pnpm build devtools)
+  pnpm check flight-traces  (after pnpm build react and pnpm build flight)
+  pnpm check explain <NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>
 
 Model options include --list, --only <selector>, --addon <addon>, --quick,
 --jobs <n>, --workers <n>, --timings and --timings-json <path>.
@@ -86,7 +108,7 @@ if (args[0] === 'explain') {
   } else {
     const { proofLookup } = await import('./reference/explain.mjs');
     try {
-      const lookup = await proofLookup();
+      const lookup = await proofLookup({ workspace: true });
       const lines = lookup(args[1]);
       if (lines) console.log(lines.join('\n'));
       else {
