@@ -436,7 +436,7 @@ export function consumerVerdict({
       }
       const match = parseViolation(faults[name]);
       if (!match || match.property !== name || (section !== undefined && match.section !== section)) {
-        reasons.push(`fault run for ${name} did not violate ${name} alone with a trace`);
+        reasons.push(`fault run for ${name} did not violate ${name} alone with a trace. Use one fault run per property with a config that names only ${name}.`);
       } else {
         faultSections.set(name, match.section);
         checkedProperties.push({ name, kind: match.kind, status: match.status, states: match.states });

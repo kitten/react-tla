@@ -1432,9 +1432,11 @@ contracts so finite checks do not produce false or overstated proofs:
    prints the `checkModule` output and preserves its exit status. Use
    `consumerVerdict` to grade a consumer claim.
 2. **Pair every property with a planted fault and every model with a witness.**
-   Supply at least one planted fault (mutant) for each named property so the
-   fault run violates that exact property while the pristine run passes, and
-   supply at least one multi-state reachability witness (exit `12`, trace longer
+   Run the pristine model with all properties. For each property, run a
+   planted fault (mutant) separately with a config that names that property
+   alone. Even when one mutant breaks two properties, supply one fault run
+   per property so each violation has its own trace.
+   Supply at least one multi-state reachability witness (exit `12`, trace longer
    than one state) per model so vacuous or one-state models cannot pass. See
    [Isolate a caller's mutant](#isolate-a-callers-mutant). A detected fault
    shows sensitivity to that fault at this bound. It cannot show that the

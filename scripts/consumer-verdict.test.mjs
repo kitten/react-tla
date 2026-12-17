@@ -665,6 +665,16 @@ NeverDrained == value # <<1, 2>>
         states: { generated: 3, distinct: 3 },
       });
 
+      const reusedFault = consumerVerdict({
+        pristine,
+        properties: ['Safe', 'Live'],
+        faults: { Safe: faultSafe, Live: faultSafe },
+        witnesses: [witness],
+      });
+      expect(reusedFault.reasons).toEqual([
+        'fault run for Live did not violate Live alone with a trace. Use one fault run per property with a config that names only Live.',
+      ]);
+
       const missingFromCfg = consumerVerdict({
         pristine,
         properties: [{ name: 'Safe', section: 'INVARIANT' }, { name: 'Live', section: 'PROPERTY' }],
