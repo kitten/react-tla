@@ -489,8 +489,18 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-336](0438-compiler-tools.explainer.md#r-336),
 [R-337](0438-compiler-tools.explainer.md#r-337),
 [R-338](0438-compiler-tools.explainer.md#r-338),
-[R-339](0439-compiler-snap.explainer.md#r-339), and
-[R-340](0439-compiler-snap.explainer.md#r-340).
+[R-339](0439-compiler-snap.explainer.md#r-339),
+[R-340](0439-compiler-snap.explainer.md#r-340),
+[R-301](0428-resources-and-types.explainer.md#r-301),
+[R-302](0428-resources-and-types.explainer.md#r-302),
+[R-303](0428-resources-and-types.explainer.md#r-303),
+[R-304](0429-refresh-families.explainer.md#r-304),
+[R-305](0429-refresh-families.explainer.md#r-305),
+[R-306](0430-scheduler-hosts.explainer.md#r-306),
+[R-307](0430-scheduler-hosts.explainer.md#r-307),
+[R-308](0431-store-adapters.explainer.md#r-308),
+[R-309](0431-store-adapters.explainer.md#r-309), and
+[R-310](0431-store-adapters.explainer.md#r-310).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -580,8 +590,8 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 12 |
 | UNDOCUMENTED | 17 |
-| INTENDED | 39 |
-| Q69 checked bound | 87 |
+| INTENDED | 43 |
+| Q69 checked bound | 93 |
 | MODEL-ERROR | 40 |
 | CONTRACT-VIOLATION | 0 |
 | Contract qualification | 4 |
@@ -589,7 +599,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **228** |
+| **Total** | **238** |
 
 ### REACT-BUG
 
@@ -667,6 +677,10 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-280](0423-markup.explainer.md#r-280) | There is no matching react-markup package for React 19.3.1. | The release comparison uses the ordinary public renderer. |
 | [R-292](0426-test-output.explainer.md#r-292) | Development renderer deprecation, invalid lookups, dirty yields and unequal JSX. | Both targets distinguish thrown guards from a comparison failure. |
 | [R-295](0427-test-utils.explainer.md#r-295) | Stale yield and mismatch guards and ordinary errors in the retry helper. | Both sources clear the asserted log, retry settlements and propagate the ordinary throw. |
+| [R-302](0428-resources-and-types.explainer.md#r-302) | The react-cache alpha expects a React 16 peer. | Loading it with React 19.3.1 fails on absent legacy internals. The resource API runs at the pin. |
+| [R-305](0429-refresh-families.explainer.md#r-305) | Production refresh registration and transformation are guarded. | The runner checks both production diagnostics. |
+| [R-307](0430-scheduler-hosts.explainer.md#r-307) | PostTask cancellation, callback error reporting, unsupported native methods and uncleared mock logs. | Cancellation rejection is suppressed and callback errors reach a timer. |
+| [R-310](0431-store-adapters.explainer.md#r-310) | Shared modules are internal and gesture support is channel-dependent. | Direct feature flag observations apply to the pin. React 19.3.1 checks public behavior. |
 | [R-317](0432-private-entries.explainer.md#r-317) | The experimental list and private WWW entries differ from the ordinary release. | The release alternate checks absent names and sibling publication. |
 | [R-323](0434-memo-attempts.explainer.md#r-323) | The development gates select strict invocation, refresh and diagnostics. | Both modes agree on retained committed values in the suspension profiles. |
 | [R-326](0435-act-continuations.explainer.md#r-326) | Overlap and delayed awaits produce development diagnostics. | Exiting the older pending scope first violates the depth check twice. |
@@ -757,6 +771,12 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-289](0425-art-surface.explainer.md#r-289) | ART SVG rendering, fill resources and click delivery. | Five states, three mutants and matching observations in both modes. |
 | [R-290](0426-test-output.explainer.md#r-290) | Noop output inspection, test instance traversal and matcher results. | Five distinct states. Three mutants. |
 | [R-293](0427-test-utils.explainer.md#r-293) | Test dispatch, task assertions and waitForSuspense. | Six states and three mutants across five traces per build and mode. |
+| [R-301](0428-resources-and-types.explainer.md#r-301) | Resource read gating, shared pending work and global cache eviction. | 16 states and two resource traces per mode. |
+| [R-303](0428-resources-and-types.explainer.md#r-303) | Element categories and admissible types. | 63 states, two mutants and 24 traces per build and mode. |
+| [R-304](0429-refresh-families.explainer.md#r-304) | Refresh family classification and transformed edits. | 22 states and three mutants. Nine development traces and one production trace per source. |
+| [R-306](0430-scheduler-hosts.explainer.md#r-306) | PostTask signal reuse, native scheduler selection and mock control operations. | 40, six and seven states with thirteen traces per source and mode. |
+| [R-308](0431-store-adapters.explainer.md#r-308) | Subscription, external store shims and selector identity. | 34 and 24 states and twelve traces per build and mode. |
+| [R-309](0431-store-adapters.explainer.md#r-309) | SameValue comparison, DOM environment and feature forks. | 18 states and two mutants. Each mode checks five pin traces and a public release control. |
 | [R-316](0432-private-entries.explainer.md#r-316) | LegacyHidden, Scope, SuspenseList and transition tracing. | 47 primary and five alternate states, with nine mutants. |
 | [R-318](0433-id-dispatch.explainer.md#r-318) | ID allocation through render-phase retry, remount, Flight requests and inspection. | 19 states, five mutants and fourteen runtime traces. |
 | [R-321](0434-memo-attempts.explainer.md#r-321) | Dependency shape, strict replay, suspension, refresh and comparator outcomes. | 29 states in each configuration, ten mutants and 40 traces. |

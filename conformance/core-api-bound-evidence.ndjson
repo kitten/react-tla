@@ -116,3 +116,12 @@
 {"cfg":"tree/l3/act-continuations/ActContinuations.cfg","verdict":"pass","status":0,"generated":23,"distinct":23,"ruling":"R-325"}
 {"cfg":"tree/l3/compiler-tools/CompilerTools.cfg","verdict":"pass","status":0,"generated":4,"distinct":4,"ruling":"R-335"}
 {"cfg":"tree/l3/compiler-snap/CompilerSnap.cfg","verdict":"pass","status":0,"generated":3,"distinct":3,"ruling":"R-339"}
+{"cfg":"tree/l0/package-helpers/ResourceLRU.cfg","verdict":"pass","status":0,"generated":16,"distinct":16,"ruling":"R-301"}
+{"cfg":"tree/l0/package-helpers/TypePredicates.cfg","verdict":"pass","status":0,"generated":63,"distinct":63,"ruling":"R-303"}
+{"cfg":"tree/l0/package-helpers/RefreshFamilies.cfg","verdict":"pass","status":0,"generated":22,"distinct":22,"ruling":"R-304"}
+{"cfg":"tree/l0/package-helpers/PostTask.cfg","verdict":"pass","status":0,"generated":40,"distinct":40,"ruling":"R-306"}
+{"cfg":"tree/l0/package-helpers/NativeScheduler.cfg","verdict":"pass","status":0,"generated":6,"distinct":6,"ruling":"R-306"}
+{"cfg":"tree/l0/package-helpers/MockControls.cfg","verdict":"pass","status":0,"generated":7,"distinct":7,"ruling":"R-306"}
+{"cfg":"tree/l0/package-helpers/StoreAdapters.cfg","verdict":"pass","status":0,"generated":34,"distinct":34,"ruling":"R-308"}
+{"cfg":"tree/l0/package-helpers/SelectorMemo.cfg","verdict":"pass","status":0,"generated":24,"distinct":24,"ruling":"R-308"}
+{"cfg":"tree/l0/package-helpers/SharedHelpers.cfg","verdict":"pass","status":0,"generated":18,"distinct":18,"ruling":"R-309"}

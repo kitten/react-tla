@@ -86,7 +86,7 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G54 | tree/l5/api-coverage/react-package-coverage.md, `internal-test-utils` row | marked | Task order, yield assertions and reset on failed assertions. | other | yes | closed | [LLP 0427 B2](../../../llp/0427-test-utils.explainer.md#b2) and R-293. R-295 covers stale and mismatched logs. |
 | G55 | tree/l5/api-coverage/react-package-coverage.md, `jest-react` row | marked | Render matcher JSX projection, unequal comparison and uncleared yield guard. | other | yes | closed | [LLP 0426 B3](../../../llp/0426-test-output.explainer.md#b3) and R-290. R-291 records the missing private dependency and the supported matcher control. |
 | G56 | tree/l5/api-coverage/react-package-coverage.md, `react-art` row | marked | ART SVG path resizing and ordering, gradient removal and listener replacement. | host | yes | closed | [LLP 0425 B1](../../../llp/0425-art-surface.explainer.md#b1) and R-289. B1–B3 compare the pinned renderer with published React ART 19.3.1. |
-| G57 | tree/l5/api-coverage/react-package-coverage.md, `react-cache` row | marked | Experimental resource read and preload, context gating, and global LRU uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
+| G57 | tree/l5/api-coverage/react-package-coverage.md, `react-cache` row | marked | Resource read, preload, renderer gating and global eviction across two resources. | other | yes | closed | [LLP 0428 B1](../../../llp/0428-resources-and-types.explainer.md#b1) and R-301. B2 checks recency and R-302 records the React 16 alpha peer failure on 19.3.1. |
 | G58 | tree/l5/api-coverage/react-package-coverage.md, `react-client` row | marked | Node and browser Flight console formatting, delayed debug delivery and warning deduplication. | flight | yes | closed | [LLP 0411 B4](../../../llp/0411-flight-observations.explainer.md#b4) and R-243. B5 checks the debug adapter with and without string code generation. |
 | G59 | tree/l5/api-coverage/react-package-coverage.md, `react-debug-tools` row | marked | Other hook types and error paths remain open. | devtools | no | ruled-out | R-200 (llp/0400-debug-values.explainer.md#r-200) checks [direct](../../../llp/0400-debug-values.explainer.md#b2) and [mounted inspection](../../../llp/0400-debug-values.explainer.md#b3) of one tree. The remaining inspection behaviour is optional under Q57. |
 | G60 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools-cdt-mcp` row | marked | LLP 0328 B13 checks twelve tool names, local discovery, selected requests and unregister. External MCP transport remains deferred under Q57. | devtools | no | ruled-out | Q57 defers this integration to optional Plan 15. [LLP 0328 B13](../../../llp/0328-devtools-hook.explainer.md#b13) checks the pinned fixture under R-129. |
@@ -100,13 +100,13 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G68 | tree/l5/api-coverage/react-package-coverage.md, `react-devtools` row | marked | LLP 0328 B17 checks launcher handoff and observes a surviving retry after a port conflict. Electron and connected sockets remain deferred under Q57. | devtools | no | ruled-out | Q57 defers this integration to optional Plan 15. [LLP 0328 B17](../../../llp/0328-devtools-hook.explainer.md#b17) checks the pinned fixture under R-129. |
 | G69 | tree/l5/api-coverage/react-package-coverage.md, `react-dom-bindings` row | marked | Browser measurements, frame timing and observer delivery alongside the plugin and replay checks in LLP 0417. | host | yes | closed | [LLP 0416 B2](../../../llp/0416-fragment-browser.explainer.md#b2) and R-256. Chromium checks live DOM geometry and delivery. LLP 0417 B1–B2 cover plugin extraction and service timing. |
 | G70 | tree/l5/api-coverage/react-package-coverage.md, `react-flight-server-fb` row | marked | Meta bundler references and package adapter excluded under Q18/Q73. The common Flight projection remains covered by LLPs 0091–0093. | flight | no | ruled-out | Q18 (llp/0003-sources-and-rulings.explainer.md#q18) keeps bundler integration out of scope. Q73 (llp/0003-sources-and-rulings.explainer.md#q73) keeps that exclusion and puts only the common Flight surface in scope. The row says the shared surface is covered by LLPs 0091–0093. |
-| G71 | tree/l5/api-coverage/react-package-coverage.md, `react-is` row | marked | Core React element brand has LLP 0326 credit. Wrapper classification, category predicates and admissible element-type checks from this package uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
+| G71 | tree/l5/api-coverage/react-package-coverage.md, `react-is` row | marked | Wrapper classification, predicates and admissible element types. | other | yes | closed | [LLP 0428 B3](../../../llp/0428-resources-and-types.explainer.md#b3) and R-303. B4 separates admissible types from element inspection. |
 | G72 | tree/l5/api-coverage/react-package-coverage.md, `react-markup` row | marked | HTML-only host validation, complete markup delivery and original errors. | flight | yes | closed | [LLP 0423 B1](../../../llp/0423-markup.explainer.md#b1) and R-279. B2 checks completion. R-280 bounds the public controls. |
 | G73 | tree/l5/api-coverage/react-package-coverage.md, `react-native-renderer` row | marked | Fabric public instance retention, command routing and surface restart. | host | yes | closed | [LLP 0424 B1](../../../llp/0424-fabric-compat.explainer.md#b1) and R-287. B2–B3 and R-288 apply the pinned renderer to both React builds with a recording native interface. |
 | G74 | tree/l5/api-coverage/react-package-coverage.md, `react-native-renderer` row | marked | Paper excluded under Q17. | host | no | ruled-out | Q17 (llp/0003-sources-and-rulings.explainer.md#q17) keeps React Native Paper out of scope. R-150 repeats the exclusion. Do not reopen the question. |
 | G75 | tree/l5/api-coverage/react-package-coverage.md, `react-noop-renderer` row | marked | Noop flush results, JSX inspection, mutation and persistence counters and scheduled yield. | other | yes | closed | [LLP 0426 B1](../../../llp/0426-test-output.explainer.md#b1) and R-290. The same pinned adapter runs against both reconciler versions. |
 | G76 | tree/l5/api-coverage/react-package-coverage.md, `react-reconciler` row | marked | Reconciler constants, current branch, host and text traversal, Fragment ordering and containment. | packaging | yes | closed | [LLP 0414 B4](../../../llp/0414-hydration-entry.explainer.md#b4) and R-248. B5–B7 and R-249 through R-250 cover the lookup controls and unexpected sibling result. |
-| G77 | tree/l5/api-coverage/react-package-coverage.md, `react-refresh` row | marked | Family registration, signatures, state-preserving/remount policy and transform integration uncovered, R-151. | other | yes | still-open | R-151 (llp/0000-boundaries.explainer.md#r-151) records element inspection, refresh, or the experimental cache as uncovered. Blocked on a new model. |
+| G77 | tree/l5/api-coverage/react-package-coverage.md, `react-refresh` row | marked | Refresh families, hook signatures, transform, preservation and remount policy. | other | yes | closed | [LLP 0429 B1](../../../llp/0429-refresh-families.explainer.md#b1) and R-304. B2 and B3 cover a mounted transformed component and production rejection. |
 | G78 | tree/l5/api-coverage/react-package-coverage.md, `react-server-dom-esm` row | marked | Client/server, static and loader binding specifics excluded under Q18/Q73. Shared Flight has LLPs 0091–0093. | flight | no | ruled-out | Q18 (llp/0003-sources-and-rulings.explainer.md#q18) keeps bundler integration out of scope. Q73 (llp/0003-sources-and-rulings.explainer.md#q73) keeps that exclusion and puts only the common Flight surface in scope. The row says the shared surface is covered by LLPs 0091–0093. |
 | G79 | tree/l5/api-coverage/react-package-coverage.md, `react-server-dom-fb` row | marked | Private FB pull, debug, finish, drain and abort. | flight | yes | closed | [LLP 0422 B2](../../../llp/0422-request-storage.explainer.md#b2) and R-276. B3 and R-277 distinguish finish from buffering and release controls. |
 | G80 | tree/l5/api-coverage/react-package-coverage.md, `react-server-dom-parcel` row | marked | Browser, edge, node, client/server and static binding specifics excluded under Q18/Q73. Shared Flight has LLPs 0091–0093. | flight | no | ruled-out | Q18 (llp/0003-sources-and-rulings.explainer.md#q18) keeps bundler integration out of scope. Q73 (llp/0003-sources-and-rulings.explainer.md#q73) keeps that exclusion and puts only the common Flight surface in scope. The row says the shared surface is covered by LLPs 0091–0093. |
@@ -117,10 +117,10 @@ Flow type-export rows say "Static declaration" under R-125 (llp/0000-boundaries.
 | G85 | tree/l5/api-coverage/react-package-coverage.md, `react-suspense-test-utils` row | marked | Temporary dispatcher continuity, suspension retry and restoration. | other | yes | closed | [LLP 0427 B3](../../../llp/0427-test-utils.explainer.md#b3) and R-293. R-295 checks both settlement directions and an ordinary failure. |
 | G86 | tree/l5/api-coverage/react-package-coverage.md, `react-test-renderer` row | marked | TestInstance queries, parent and wrapper identity, JSON, tree and teardown. | other | yes | closed | [LLP 0426 B2](../../../llp/0426-test-output.explainer.md#b2) and R-290. R-292 records development deprecation and invalid queries. |
 | G87 | tree/l5/api-coverage/react-package-coverage.md, `react` row | marked | The [core map](react-api-coverage.md) dispositions root and server symbols. JSX entries have LLP 0326 and compiler runtime has LLP 0322 with their recorded limits. Package-specific tooling remains under R-148/R-151/R-154. | compiler | yes | still-open | R-148 (llp/0000-boundaries.explainer.md#r-148) records the static-tool surface as uncovered under Q56. LLP 0322 does not supply a transform or diagnostic oracle. Blocked on a new model. Transform equivalence is too large for a finite profile. |
-| G88 | tree/l5/api-coverage/react-package-coverage.md, `scheduler` row | marked | LLP 0012 covers the configured task and yield projection. Browser postTask, native host scheduling, and mock-only control APIs outside that alphabet remain uncovered, R-150. | host | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
-| G89 | tree/l5/api-coverage/react-package-coverage.md, `shared` row | marked | Helpers enter consumer contracts through their observed projections, including LLP 0313. Standalone helper, feature flag and environment-fork behavior uncovered, R-150. | other | yes | still-open | R-150 (llp/0000-boundaries.explainer.md#r-150) records the platform or adapter residual as uncovered. Blocked on a new model. Bundler resolution and Paper are separate ruled-out entries where the row states them. |
-| G90 | tree/l5/api-coverage/react-package-coverage.md, `use-subscription` row | marked | The wrapper forwards subscribe and getCurrentValue to the shim. Core external store consistency has LLPs 0019 and 0043. Shim fallback behavior remains uncovered, R-152. | hooks | yes | still-open | R-152 (llp/0000-boundaries.explainer.md#r-152) leaves shim fallbacks and selector memoization uncovered. LLPs 0019 and 0043 cover the core hook only. Blocked on a new model. The core Object.is token projection is a stated caller-owned limit of ExternalStoreContract, not this entry. |
-| G91 | tree/l5/api-coverage/react-package-coverage.md, `use-sync-external-store` row | marked | The root bridge has the core LLPs 0019 and 0043 projection. Legacy/native shim fallbacks and selector memoization in both selector entries are uncovered, R-152. | hooks | yes | still-open | R-152 (llp/0000-boundaries.explainer.md#r-152) leaves shim fallbacks and selector memoization uncovered. LLPs 0019 and 0043 cover the core hook only. Blocked on a new model. The core Object.is token projection is a stated caller-owned limit of ExternalStoreContract, not this entry. |
+| G88 | tree/l5/api-coverage/react-package-coverage.md, `scheduler` row | marked | Browser postTask priorities and continuations, native binding selection and mock scheduler controls. | host | yes | closed | [LLP 0430 B1](../../../llp/0430-scheduler-hosts.explainer.md#b1) and R-306. B2–B3 cover native and mock entries. R-307 records the failure paths. |
+| G89 | tree/l5/api-coverage/react-package-coverage.md, `shared` row | marked | Standalone own-value comparison, DOM detection and flag differences across forks. | other | yes | closed | [LLP 0431 B4](../../../llp/0431-store-adapters.explainer.md#b4) and R-309. B5 and R-310 separate direct pinned modules from release consumer controls. |
+| G90 | tree/l5/api-coverage/react-package-coverage.md, `use-subscription` row | marked | Subscription and getter forwarding, store changes and unsubscribe across shim choices. | hooks | yes | closed | [LLP 0431 B2](../../../llp/0431-store-adapters.explainer.md#b2) and R-308. B1 supplies the current and legacy environments. |
+| G91 | tree/l5/api-coverage/react-package-coverage.md, `use-sync-external-store` row | marked | Built-in and legacy shim selection, native and server fallbacks and both selector memoization entries. | hooks | yes | closed | [LLP 0431 B1](../../../llp/0431-store-adapters.explainer.md#b1) and R-308. B3 checks selected identity with and without the comparator. |
 | G92 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `createPortal` row | marked | Portal brand, retained fields, key coercion and container validation. | host | no | closed | [LLP 0407 B1](../../../llp/0407-dom-entry.explainer.md#b1) and R-226. Document and fragment targets succeed while the public client rejects comment targets. |
 | G93 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `createRoot` row | marked | Pinned FB root wrapper options, dialog defaults and container validator. | host | no | closed | [LLP 0407 B5](../../../llp/0407-dom-entry.explainer.md#b5) and R-226. R-227 distinguishes the public control from the pinned WWW flag. |
 | G94 | tree/l5/api-coverage/renderer-api-coverage.md, react-dom, `findDOMNode` row | marked | Classic FB host lookup, strict diagnostics and removal. | host | yes | closed | [LLP 0415 B1](../../../llp/0415-fb-client.explainer.md#b1) and R-251. R-252 distinguishes ref controls on modern and ordinary clients. |
@@ -272,8 +272,8 @@ Total entries: 234.
 By disposition:
 
 - close: 0
-- closed: 130
-- still-open: 12
+- closed: 137
+- still-open: 5
 - ruled-out: 92
 
 By group:
@@ -290,7 +290,7 @@ By group:
 
 Still open:
 
-G43, G44, G46, G48, G57, G71, G77, G87, G88, G89, G90, G91
+G43, G44, G46, G48, G87
 
 Closed by LLP 0019 B6, LLP 0262 B5, LLP 0245 B3, LLP 0133 B8, and LLP 0024 B6:
 
@@ -435,6 +435,22 @@ G49, G50
 Closed by LLP 0439 at the R-339 bound:
 
 G51
+
+Closed by LLP 0428 at the R-301 bound:
+
+G57, G71
+
+Closed by LLP 0429 at the R-304 bound:
+
+G77
+
+Closed by LLP 0430 at the R-306 bound:
+
+G88
+
+Closed by LLP 0431 at the R-308 bound:
+
+G89, G90, G91
 
 Ruled out (allow-list candidates; the Flight rows copy the LLP sentence and the question id in the Why column):
 
