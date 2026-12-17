@@ -241,6 +241,7 @@ limit the fixture space remain visible in the property table.
 | DOMHost, DOMResources, DOMSingletons, Noop, TestHost | The respective `tree/l3` conformance runners and their fixture definitions, selected by the host and build variant. |
 | FizzStream, FizzHydration | The respective `tree/l4` fixture and conformance modules. |
 | FlightServer, FlightClient, FlightWire | `pnpm flight server`, `pnpm flight client` and `pnpm flight wire`. All three focused runners passed again at the baseline pin and the release. Their generated observation modules and controls bound the credited trace checks. |
+| TraceBackendSession | `pnpm check devtools-backend` compares [two connections, inspections and profiling](0328-devtools-hook.explainer.md#b8) on the development mutation host. |
 | TraceAttachment | `pnpm check devtools-backend` checks [one late connection](0328-devtools-hook.explainer.md#b7) and the initial and removal batches of three roots. |
 | DevToolsHookTrace | `pnpm check devtools` checks the [original and priority schedules](0328-devtools-hook.explainer.md#b6) for both host modes and builds. |
 | TraceValueArrival | `pnpm flight value-arrival` compares [observable EOF outcomes](0099-flight-wire-value-eof.explainer.md#b4) and [row dependencies](0100-flight-row-completion.explainer.md#b4) on five production captures and two constructed orders. |

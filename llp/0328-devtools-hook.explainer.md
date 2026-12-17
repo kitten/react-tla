@@ -108,6 +108,47 @@ respective IDs, and a matching removal for each root. Flight supplies
 no initial tree. Check interface identity during registration and the
 unsupported flag at its notification.
 
+### B8: Distinguish the connection disposer from agent shutdown
+
+TLA tree/addons/devtools/TraceBackendSession.tla#Connection
+
+Connect through core's custom protocol after mounting two development
+mutation roots. Check one initial operations batch per root (1 and 4).
+Unmount the first, call the returned disposer, then emit an explicit
+operations event on the hook. The first connection forwards nothing
+for this event. The harness still holds the receiver from `onSubscribe`
+and an explicit inspection through it succeeds. Send `shutdown` on
+that receiver and check that the agent clears. A further inspection
+gets no reply there. Reconnect and expect only the surviving root
+(now 7). The first connection stays silent through the last unmount.
+
+### B9: Inspect and edit across root removal and reconnection
+
+TLA tree/addons/devtools/TraceBackendSession.tla#Inspections
+
+Match each forced inspection to its request and element ID. Editing
+2 changes the first component only. After unmount, the same edit
+request and read each warn, the read returns `not-found` and the
+root remains empty. An override acknowledgement alone cannot show
+that the edit reached the component.
+
+On the second connection both the earlier ID 5 and fresh ID 8
+return the surviving component's label. Sending a prop override for
+5 changes the mounted Fiber's memoized label and a read through 8
+returns the changed label. This refutes isolation by ID across this
+reconnect. The harness deliberately sends the prior ID. Whether a UI
+would send that command is outside this observation.
+
+### B10: Separate two profiling intervals
+
+TLA tree/addons/devtools/TraceBackendSession.tla#Recording
+
+On the first connection start and stop profiling twice. Include one
+update to the first root, an update outside the recordings, then one
+update to the other root in the second interval. Require alternating
+status messages and exactly one commit for the corresponding root in
+each response. Timings and UI presentation remain open.
+
 ## Sources
 
 - OBSERVED B1, `Source packages/react-devtools-shared/src/hook.js:208@bd1b10d8245d`.
@@ -142,6 +183,15 @@ unsupported flag at its notification.
 - OBSERVED B7, `Source packages/react-devtools-shared/src/backend/legacy/renderer.js:496@bd1b10d8245d`.
 - OBSERVED B7, `Source packages/react-devtools-core/src/backend.js:346@bd1b10d8245d`.
 - OBSERVED B7, `Source packages/react-server-dom-webpack/src/client/ReactFlightDOMClientBrowser.js:295@bd1b10d8245d`.
+
+- OBSERVED B8, `Source packages/react-devtools-shared/src/backend/index.js:72@bd1b10d8245d`.
+- OBSERVED B8, `Source packages/react-devtools-shared/src/backend/agent.js:987@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-devtools-shared/src/backend/agent.js:577@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-devtools-shared/src/backend/agent.js:798@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:6710@bd1b10d8245d`.
+- OBSERVED B9, `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:7162@bd1b10d8245d`.
+- OBSERVED B10, `Source packages/react-devtools-shared/src/backend/agent.js:995@bd1b10d8245d`.
+- OBSERVED B10, `Source packages/react-devtools-shared/src/backend/fiber/renderer.js:7365@bd1b10d8245d`.
 
 ## Invariants
 
@@ -260,6 +310,15 @@ module reference is resolved. The modeled word contains 14 events.
 Duplicating one initial operation, routing the legacy operation to
 Flight, accepting the unsupported version and removing a different
 root all fail Attachment. R-129 credits this word only.
+
+The separate B8–B10 process in `pnpm check devtools-backend`
+checks one two-connection history, nine reads and two recordings
+under R-129. Eight controls add an old initial batch, forward a
+disposed event, deliver on the shut down connection, contaminate a
+sibling, revive a removed label, hide the observed prior-ID edit,
+retain the first root in the second recording or lose the final
+status. Each fails its named invariant. WebSocket transport, other
+renderer combinations, UI commands and general histories remain open.
 
 ## Open proof obligations
 

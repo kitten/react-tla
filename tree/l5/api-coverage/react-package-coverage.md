@@ -28,12 +28,12 @@ refer to `f732f2ad70f3334c7631b4cf7da413b0471521ea`.
 | `react-client` | `packages/react-client/src/ReactFlightClient.js` | Common Flight client and wire have LLPs 0092–0093 and the Flight matrix. Environment-specific console and debug adapters uncovered, R-150. |
 | `react-debug-tools` | `packages/react-debug-tools/src/ReactDebugHooks.js` | Optional under Q57. At the refreshed pin `bd1b10d8245d`, LLP 0400 B2–B3 checks nested labels and mounted versus direct inspection for one tree under R-200. Other hook types and error paths remain open. |
 | `react-devtools-cdt-mcp` | `packages/react-devtools-cdt-mcp/package.json` | DevTools MCP, registration and transport deferred under Q57. |
-| `react-devtools-core` | `packages/react-devtools-core/package.json` | DevTools standalone/core deferred under Q57. |
+| `react-devtools-core` | `packages/react-devtools-core/package.json` | LLP 0328 B7–B9 checks two custom-protocol connections, disposal and shutdown. Standalone and socket transport remain deferred under Q57. |
 | `react-devtools-extensions` | `packages/react-devtools-extensions/package.json` | DevTools extensions deferred under Q57. |
 | `react-devtools-facade` | `packages/react-devtools-facade/package.json` | DevTools facade deferred under Q57. |
 | `react-devtools-fusebox` | `packages/react-devtools-fusebox/package.json` | DevTools Fusebox integration deferred under Q57. |
 | `react-devtools-inline` | `packages/react-devtools-inline/package.json` | DevTools inline integration deferred under Q57. |
-| `react-devtools-shared` | `packages/react-devtools-shared/package.json` | DevTools inspection, editing, protocol and profiler UI support deferred under Q57. |
+| `react-devtools-shared` | `packages/react-devtools-shared/package.json` | LLP 0328 B8–B10 checks nine reads, edits and two recordings. A prior ID still edits the surviving root after reconnect. UI behaviour and other histories remain deferred under Q57. |
 | `react-devtools-shell` | `packages/react-devtools-shell/package.json` | DevTools shell deferred under Q57. |
 | `react-devtools` | `packages/react-devtools/package.json` | DevTools executable and shell deferred under Q57. |
 | `react-dom-bindings` | `packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js` and `src/events` | DOM host, resources, hydration and dispatch have LLPs 0073–0076 and 0306–0310. Browser layout, real-timing adapters and event plugins outside those alphabets are uncovered, R-150. |
