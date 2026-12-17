@@ -125,7 +125,7 @@ Run `pnpm build react`, `pnpm build flight`,
 The tests use development and production at
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1, with
 published reconciler 0.34.0 for the release host. The pin postback
-tests skip when the Flight stamp is absent. A stale stamp fails.
+tests require the current Flight stamp.
 
 ## R-228
 

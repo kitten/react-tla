@@ -97,9 +97,9 @@ end-to-end result on React 18.
 
 After `pnpm build react` and `pnpm build compiler`, run
 `pnpm check --only PluginEntry --only RuntimeEntry` and
-`pnpm exec vitest run tree/l0/compiler-tools`. React 19.3.1 runs in
-both modes alongside the pin. Without the compiler stamp the package
-entry checks still run.
+`pnpm exec vitest run tree/l0/compiler-tools/compiler.test.mjs`. React 19.3.1 runs in
+both modes alongside the pin. The plugin and helper cases require the
+current compiler stamp. The package entry cases can run independently.
 
 ## R-346
 

@@ -476,6 +476,9 @@ these profiles, other modes, or other observation contracts.
 
 ## Verification and completion
 
+Run `pnpm exec vitest run scripts/flight/residuals/check.test.mjs` after
+`pnpm build react` and `pnpm build flight`.
+
 Run `pnpm check --only FlightNonfiniteDate --only FlightNonfiniteDate.alt`
 and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion)
 for B8. Each of the twelve observations per build and mode must conform

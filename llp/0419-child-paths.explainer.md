@@ -113,7 +113,7 @@ and a six-level word.
 ## Verification and completion
 
 Run `pnpm check --only ChildPaths` and
-`pnpm exec vitest run tree/l0/child-paths` after building React.
+`pnpm exec vitest run tree/l0/child-paths/paths.test.mjs` after building React.
 
 ## R-266
 

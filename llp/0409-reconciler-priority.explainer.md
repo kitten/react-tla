@@ -127,7 +127,7 @@ update after a completed mount.
 ## Verification and completion
 
 Run `pnpm check --only PriorityEntries` and
-`pnpm exec vitest run tree/l3/reconciler-priority`.
+`pnpm exec vitest run tree/l3/reconciler-priority/priority.test.mjs`.
 
 ## R-233
 

@@ -1,12 +1,9 @@
-import {execFileSync, spawnSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
+import {requireReplayBuild} from '../../../scripts/model/replay-build.mjs';
 import {checkObservations} from '../../../scripts/model/check-observations.mjs';
 
-const built = existsSync(new URL('../../../.react/fizz-platforms.sha', import.meta.url));
-const flightBuilt = existsSync(new URL('../../../.react/flight.sha', import.meta.url));
-const bunMissing = spawnSync('bun', ['--version']).error?.code === 'ENOENT';
 function reject(model, trace) {
   const copy = structuredClone(trace);
   const state = copy.at(-1).state;
@@ -28,8 +25,12 @@ for (const source of ['main', 'release']) {
       const file = fileURLToPath(new URL('./' + script + '.mjs', import.meta.url));
       const bun = target === 'bun';
       const flags = target === 'server' || target === 'flight' ? ['--conditions=react-server'] : [];
-      test.skipIf((source === 'main' && (!built || (target === 'flight' && !flightBuilt))) || (bun && bunMissing))(
+      test(
         [script, target, source, mode].join(' '), () => {
+          if (source === 'main') {
+            requireReplayBuild('fizz-platforms');
+            if (target === 'flight') requireReplayBuild('flight');
+          }
           const raw = execFileSync(bun ? 'bun' : process.execPath, [...flags, file, source, mode, target], {
             encoding: 'utf8', env: {...process.env, NODE_ENV: mode}, timeout: 15000,
           });

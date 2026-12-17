@@ -1,10 +1,8 @@
 import {execFileSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
+import {requireReplayBuild} from '../../../scripts/model/replay-build.mjs';
 
-const browserBuilt = existsSync(new URL('../../../.react/devtools.sha', import.meta.url));
-const flightBuilt = existsSync(new URL('../../../.react/flight.sha', import.meta.url));
 for (const source of ['main', 'release']) {
   for (const mode of ['development', 'production']) {
     for (const [name, target, ...flags] of [
@@ -13,8 +11,12 @@ for (const source of ['main', 'release']) {
       ['debug', 'browser'], ['debug', 'browser', '--disallow-code-generation-from-strings'],
     ]) {
       const script = fileURLToPath(new URL('./' + name + '.mjs', import.meta.url));
-      test.skipIf(source === 'main' && (!flightBuilt || (target === 'browser' && !browserBuilt)))(
+      test(
         [name, target, source, mode, ...flags].join(' '), () => {
+          if (source === 'main') {
+            requireReplayBuild('flight');
+            if (target === 'browser') requireReplayBuild('devtools');
+          }
           const output = execFileSync(process.execPath,
             ['--conditions=react-server', ...flags, script, source, mode, target], {
               env: {...process.env, NODE_ENV: mode}, encoding: 'utf8', timeout: 15000,

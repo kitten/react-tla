@@ -83,8 +83,8 @@ R-276 bounds the cases. R-277 records the private surface and R-278 the retry co
 
 Run `pnpm check --only RequestStorage --only PrivateFizz`. After
 `pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms`.
-The suite skips unavailable pin builds and Bun cases without Bun.
+`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs`.
+The suite requires the current pin builds and Bun on PATH.
 
 <!-- Ruling records -->
 

@@ -1,18 +1,17 @@
 import {spawnSync} from 'node:child_process';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
+import {requireReplayBuild} from '../../model/replay-build.mjs';
 
 const script = fileURLToPath(new URL('./check.mjs', import.meta.url));
-const builtFlight = existsSync(new URL('../../../.react/flight.sha', import.meta.url));
 const archive = new URL('../../../conformance/flight/residuals-pin-production.ndjson', import.meta.url);
 
 for (const source of ['main', 'release']) {
   for (const mode of ['development', 'production']) {
     for (const kind of ['date', 'file', 'transport']) {
-      // The ordinary React build clears the optional Flight target.
-      // If present, its stamp and actual source HEAD must still match.
-      test.skipIf(source === 'main' && !builtFlight)(`flight residual ${kind} ${source} ${mode}`, () => {
+      test(`flight residual ${kind} ${source} ${mode}`, () => {
+        if (source === 'main') requireReplayBuild('flight');
         const result = spawnSync(process.execPath, ['--conditions=react-server', script, kind, source], {
           env: {...process.env, NODE_ENV: mode},
           encoding: 'utf8', timeout: 20000,

@@ -33,11 +33,13 @@ and builds the targeted Node bundles for React, client and server JSX,
 the reconciler and its constants, and the scheduler and its mock.
 It also builds the pinned test
 renderer, DOM client, and Fizz with probes. A full React build clears
-the Flight, DevTools and Fabric stamps because Rollup removes their old output.
+the Flight, DevTools, Fabric, Fizz platform, helpers and compiler stamps
+because Rollup removes their old output.
 Corepack runs React's own Yarn 1 only inside that checkout.
 
 Use `pnpm build <target>` to rebuild `test-renderer`, `dom`, `fizz`,
-`flight`, `devtools`, or `fabric` against an existing pinned React build.
+`flight`, `devtools`, `fizz-platforms`, `helpers`, `compiler` or `fabric` against an
+existing pinned React build.
 `pnpm flight build` selects the same Flight target.
 
 React's Closure plugin treats any Java stderr as a failure. On macOS the
@@ -61,9 +63,21 @@ from the caller.
 This guide owns the workspace-wide reference and pairing commands. Use
 the owning LLP for model selectors and commands specific to an archive.
 
-`pnpm test` requires `pnpm build react` for the current pin. Run the tests
-in a clean Git checkout or a [source archive](../README.md#extract-a-clean-source-workspace)
-of a commit so replay can verify the proof revision.
+Run `pnpm test` in a clean Git checkout or a
+[source archive](../README.md#extract-a-clean-source-workspace) of a
+commit so replay can verify the proof revision. The full suite exercises
+the pinned and release controls. A missing or stale build stamp fails
+the affected replay. Run the builds below in order after changing the pin
+or rebuilding React. The [compiler build](#build-compiler-fixtures)
+requires Rust and Cargo. The platform tests use Bun on PATH. For the
+[browser tests](0416-fragment-browser.explainer.md#verification-and-completion)
+provide Playwright's Chromium or set `REACT_TLA_CHROMIUM` to a local
+headless Chromium executable.
+
+For an individual closed inventory row, `pnpm check explain G43` for
+example lists the model selectors and the Vitest command for its React
+observations. The model selectors alone do not execute React. Focused
+tests check the builds used by the selected cases.
 
 Run from a fresh local clone:
 
@@ -71,6 +85,10 @@ Run from a fresh local clone:
 pnpm install --frozen-lockfile
 pnpm build react
 pnpm build flight
+pnpm build devtools
+pnpm build fizz-platforms
+pnpm build helpers
+pnpm build compiler
 pnpm --filter react-tla-harness run generate:trace-types
 pnpm check llp-refs
 pnpm check pairing
@@ -186,7 +204,7 @@ describes an upstream tool. The [workspace limits](#workspace) apply here.
 
 1. In a clean extraction, install from the frozen lockfile. Use the offline
    option only with a populated cache. Run the reference and pairing checks.
-   Build React before running the test suite.
+   Prepare the targets in [Verify](#verify) before running the test suite.
 2. For integration use a separate prepared checkout. Check the React pin,
    patch, lockfile and build stamps before reusing artifacts. A cold
    [build](#build-react) can fetch sources and dependencies. The React

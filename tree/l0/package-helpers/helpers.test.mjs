@@ -1,11 +1,9 @@
 import {execFileSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {expect, test} from 'vitest';
+import {requireReplayBuild} from '../../../scripts/model/replay-build.mjs';
 import {checkObservations} from '../../../scripts/model/check-observations.mjs';
 
-const built = existsSync(new URL('../../../.react/helpers.sha', import.meta.url));
-const babel = existsSync(new URL('../../../.react/source/node_modules/@babel/core', import.meta.url));
 const scenarios = [
   ['resource', 'a'], ['resource', 'b'], ['types', 'all'], ['shared', 'all'], ['refresh', 'all'],
   ...['native', 'fallback', 'mock', 'post', 'yield'].map(target => ['scheduler', target]),
@@ -31,8 +29,9 @@ for (const source of ['main', 'release']) {
   for (const mode of ['development', 'production']) {
     for (const [script, target] of scenarios) {
       const main = source === 'main';
-      test.skipIf((main && !built) || (!main && script === 'refresh' && !babel))(
+      test(
         [script, target, source, mode].join(' '), () => {
+          if (main) requireReplayBuild('helpers');
           const file = fileURLToPath(new URL('./' + script + '.mjs', import.meta.url));
           const flags = script === 'stores' && target === 'native' ? ['--conditions=react-native'] : [];
           const raw = execFileSync(process.execPath, [...flags, file, source, mode, target], {

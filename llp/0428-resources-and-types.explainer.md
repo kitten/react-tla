@@ -96,8 +96,8 @@ R-301 and R-303 bound the checks. R-302 records package compatibility.
 
 Run `pnpm check --only ResourceLRU --only TypePredicates` and, after
 `pnpm build react` and `pnpm build helpers`,
-`pnpm exec vitest run tree/l0/package-helpers`. The pin tests skip
-a missing helpers build. Refresh also needs Babel from the checkout.
+`pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs`. The pin tests require
+the current helpers build. Refresh also needs Babel from the checkout.
 
 <!-- Ruling records -->
 

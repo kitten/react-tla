@@ -156,6 +156,9 @@ evidence remains the LLP 0098 slice.
 
 ## Verification and completion
 
+Run `pnpm exec vitest run scripts/flight/residuals/check.test.mjs` after
+`pnpm build react` and `pnpm build flight`.
+
 For B3 run `pnpm check --only FlightFileMetadata --only FlightFileMetadata.alt`
 and the [Flight residual tests](0262-flight-transport-envelope.explainer.md#verification-and-completion).
 The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)

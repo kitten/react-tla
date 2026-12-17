@@ -120,8 +120,8 @@ R-308 and R-309 bound the checks. R-310 records channel availability.
 
 Run `pnpm check --only StoreAdapters --only SelectorMemo --only SharedHelpers` and, after
 `pnpm build react` and `pnpm build helpers`,
-`pnpm exec vitest run tree/l0/package-helpers`. The pin tests skip
-a missing helpers build. Refresh also needs Babel from the checkout.
+`pnpm exec vitest run tree/l0/package-helpers/helpers.test.mjs`. The pin tests require
+the current helpers build. Refresh also needs Babel from the checkout.
 
 <!-- Ruling records -->
 

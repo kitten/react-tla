@@ -139,8 +139,8 @@ R-217 and R-218 record the two server exceptions.
 
 Run `pnpm check --only RequestCache --only ClientCache`. After
 `pnpm build react` and `pnpm build flight`, run
-`pnpm exec vitest run tree/l0/request-cache`. The pinned server
-processes skip when the Flight build stamp is absent.
+`pnpm exec vitest run tree/l0/request-cache/request-cache.test.mjs`. The pinned server
+processes require the current Flight build stamp.
 
 <!-- Ruling records -->
 

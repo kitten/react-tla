@@ -203,9 +203,9 @@ BYOB offsets, other authors and arbitrary turns stay outside it.
 For B5 run `pnpm check --only FlightTransportConcrete --only FlightTransportConcrete.alt`.
 After `pnpm build react` and `pnpm build flight`, run
 `pnpm exec vitest run scripts/flight/residuals/check.test.mjs`.
-It checks all four source and mode combinations. With only the React
-build the six pinned Flight tests are skipped. The six release tests
-still run. A present but stale Flight stamp fails the pin checks.
+It checks all four source and mode combinations. The six pin cases
+require the current Flight stamp. The six release cases use the
+published packages.
 
 The [pin production observations](../conformance/flight/residuals-pin-production.ndjson)
 record the capture hashes, the terminal effect of the delivered bytes

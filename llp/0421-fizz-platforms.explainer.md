@@ -89,8 +89,8 @@ R-275 bounds the transport and options projection.
 
 Run `pnpm check --only FizzPlatforms`. After
 `pnpm build react`, `pnpm build flight`, `pnpm build fizz` and
-`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms`.
-The suite skips unavailable pin builds and Bun cases without Bun.
+`pnpm build fizz-platforms`, run `pnpm exec vitest run tree/l4/fizz-platforms/platforms.test.mjs`.
+The suite requires the current pin builds and Bun on PATH.
 
 <!-- Ruling records -->
 

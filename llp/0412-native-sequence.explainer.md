@@ -109,8 +109,8 @@ R-244 fixes the bridge's scope under Q69.
 ## Verification and completion
 
 Run `pnpm check --only NativeSequence --only NativeTransfer` and
-`pnpm exec vitest run tree/l4/native-sequence` after `pnpm build react`
-and `pnpm build flight`. Pin tests skip without the Flight build stamp.
+`pnpm exec vitest run tree/l4/native-sequence/native-sequence.test.mjs` after `pnpm build react`
+and `pnpm build flight`. Pin tests require the current Flight build stamp.
 
 <!-- Ruling records -->
 

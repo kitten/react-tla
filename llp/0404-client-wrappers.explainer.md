@@ -123,7 +123,7 @@ R-213 gives the finite profiles. R-214 distinguishes the release surface.
 ## Verification and completion
 
 Run `pnpm check --only ClientWrappers --only LazyLoader` and
-`pnpm exec vitest run tree/l0/client-wrappers`. The trace controls drop
+`pnpm exec vitest run tree/l0/client-wrappers/wrappers.test.mjs`. The trace controls drop
 an insertion cleanup, remove the immediate development frame while
 keeping its ancestor and change the last rejected load count to two.
 
