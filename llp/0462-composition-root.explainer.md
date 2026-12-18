@@ -1,0 +1,262 @@
+# Root composition pilot
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** RenderPhase, CommitPhase, Effects, EffectsRefs, Refs, Reconciler and RenderCommit
+
+## Intent and status
+
+The [Q116](0003-sources-and-rulings.explainer.md#q116) root pilot binds a
+completed render walk to one claimed commit, one root publication and its
+later layout, paint and attachments. It covers the seven root rows of the
+[assessment](0459-composition-assessment.guide.md) and its
+[pair inventory](composition/pairs.tsv). The claim is conditional on the
+caller and observation scopes below.
+
+| Pair | Disposition | Evidence |
+| --- | --- | --- |
+| ER | joint | RootComposition#EffectLog checks the complete phase log for one retained effects owner, including the mount, changed and equal dependency cases. |
+| FR | argument | The selected published name is the EffectsRefs target. Replacement clears the held value at publication, and layout finishes that same publication. |
+| IP | argument | Completion supplies the sole offer. Claim consumes it and begins CommitPhase with the ordered positions of that exact completed walk. |
+| IR | joint | RootComposition#SharedWindow and RootComposition#ServiceEnabled check the shared mutation and layout windows, debt fixed at claim and the service steps that discharge it. |
+| LR | argument | With a single object ref, removing the attached name projects to Detach and layout of an unattached visible name projects to Attach. |
+| PW | argument | An offer carries the whole walk and its frozen frame. Consuming it starts RenderCommit with the next publication ID, even when earlier attempts were discarded. |
+| RW | joint | RootComposition#SharedCycle, RootComposition#EffectLog and RootComposition#PublicationOwners check that both views observe one frame, window, callback log and paint counter. |
+
+## Behaviour
+
+### B1: Claim the completed walk
+
+Give an attempt a fresh ID at start. Freeze a nonempty extension of the
+applied request prefix and build its frame from the last request in that cut.
+A later submission only appends to the request sequence. Finish records all
+begun units and offers the resulting snapshot in the same action. Unwind and
+discard of an unclaimed completion invalidate the offer and record the rejected
+attempt. Claim copies a ready offer into the active slot and clears ready
+while opening the commit window. Claim does not consult the proposal again.
+
+TLA tree/l2/composition-root/RootComposition.tla#CompletedTicket
+
+### B2: Publish and observe the same claimed frame
+
+The active ticket stays fixed through layout and any passive debt. Publication
+installs its frame and records the supplying attempt. It also keeps only
+surviving attachments and retires removed names. Layout attaches the visible
+names and identifies the attempt that supplied that frame. Paint identifies
+the supplying attempt of the frame it observes. Discard preserves root
+observations and commit and effect state. An abandoned and later successful
+attempt may propose the same next publication ID and the same name tokens.
+Only the successful attempt enters the publication ledger.
+
+TLA tree/l2/composition-root/RootComposition.tla#PublicationOwners
+TLA tree/l2/composition-root/RootComposition.tla#DiscardIsPrivate
+TLA tree/l2/composition-root/RootComposition.tla#SharedWindow
+
+### B3: Project phase-specific callbacks and paint
+
+Use one persistent owner at position 1 with one layout and one passive slot.
+Both dependencies come from the frame's context. Mutation exposes the new
+frame and the layout cleanup list together. Layout exposes layout setups
+and updates attachments. Claim fixes passive debt for mount and changed
+dependencies. The passive turn emits cleans before setups. On equal deps
+the layout step closes the local effects stage with an empty passive list.
+Paint can occur during passive debt or after settlement. The RenderCommit
+projection checks Begin, Mutation, Layout, Passive and Paint on that shared
+state, with stutters for private activity.
+
+TLA tree/l2/composition-root/RootComposition.tla#EffectLog
+TLA tree/l2/composition-root/RootComposition.tla#SharedCycle
+
+### B4: Service a claimed commit and a pending paint
+
+The caller supplies weak fairness for the concrete union of publish, layout
+and passive service, and separately for paint. Each expected service action
+is enabled in its window. Other actions preserve the applicable service
+guards until that turn occurs. A claimed commit reaches layout and
+discharges its passive debt. For every published ID a paint eventually
+reaches at least that ID. The observer may skip an intermediate paint.
+Open, paused and completed-but-unclaimed work can stutter. Service here
+gives neither a render completion deadline nor eventual service of
+pending requests.
+
+TLA tree/l2/composition-root/RootComposition.tla#ServiceEnabled
+TLA tree/l2/composition-root/RootComposition.tla#ClaimedDrains
+TLA tree/l2/composition-root/RootComposition.tla#PaintCatchesUp
+
+### B5: Exercise the boundary on reachable states
+
+Prose-only. Invert a state observation to find witnesses in each unmodified
+transition system. Change producer, observer or service steps to confirm
+that the credited properties detect a reachable violation. Every control
+selects its target property alone.
+
+## Sources
+
+The pilot reuses the [RenderCommit](../tree/l1/render-commit/RenderCommit.tla)
+offer/claim and phase mapping, the [RootEnvironment](../public/environments/RootEnvironment.tla)
+frame builder, and the public root actions. [Reconciler](../tree/l2/reconciler/Reconciler.tla)
+models two actual sampling steps, readiness, class choice and invalidation of
+stale work, with a four- or six-position tree projection. Those operations
+are outside this pilot's synthetic fixed-input observation. The
+[publication boundary](0040-render-commit-cycle.explainer.md#boundary-contract),
+[refs behaviour](0017-refs.explainer.md) and
+[sealed ticket observations](0451-commit-observations.explainer.md#b1) give
+the nearby React evidence and its scopes. A root frame is an observation at
+publication. Mutation cleanup callbacks may see intermediate host state.
+Model paint records a paint opportunity. The pilot has no new host replay.
+
+## Boundary contract
+
+The adapter supplies one root, one deferred class and a chain containing
+the persistent effects owner and at most one keyed host child. A child
+description is a key/type pair. Its token is retained while that
+description survives. New names use the publication ID and position.
+Both ordered context readings come from the selected payload, and both
+store readings are the one configured store value. This supplies legal
+abstract readings. A React caller still has to establish the real
+reader, context and store mapping and how a suspended or interrupted
+render selects, invalidates or resumes a cut. The adapter admits prefix
+coalescing and no dynamic dependency vectors, reentrant callbacks,
+development replay, ref retargeting, imperative handles, or host
+callbacks inside its atomic actions.
+
+| Shared state | Mapping and ownership |
+| --- | --- |
+| Work and offer | RenderPhase `recorded` is an attempt ID. Finish copies it and the proposal into `ready`. Commit atomically claims `ready` into `active`. Only Publish takes an attempt into `owners`, indexed by root publication ID. |
+| Tree and visible frame | CommitPhase receives consecutive positions of the offered one- or two-unit chain. Position 1 holds the root frame. The optional position 2 represents the keyed child. RenderCommit `screen` is the batch of root `visible`, with the same ID. Its `ticket` is the batch of `active` while held and the screen after release. |
+| Phase and debt | CommitPhase before-mutation and mutation project to RenderCommit mutation and layout respectively. Idle with debt projects to passive. Idle without debt projects to idle. Reconciler projects both before-mutation and idle to settled. The caller bars paint and a second claim in before-mutation. |
+| Effects and attachments | EffectsContract owns the two local slot lists. The adapter converts codes 1 and 3 into slot 1 layout cleanup and setup, and codes 2 and 4 into slot 2 passive cleanup and setup. Reconciler and RenderCommit use the same callback sequence and paint counter. The root owns the attached-name set. |
+
+Submit and the one yield flag pulse can interleave with service. They
+preserve the captured prefix and all commit observations. Paint can
+service an earlier published frame while another attempt is open, paused
+or ready. A claim excludes another start until layout and any passive debt
+drain. Observations use the active ticket frozen before those later
+submissions. Commit windows and held names are observed at action
+boundaries.
+
+## Model
+
+### Conditional argument for IP and PW
+
+Initially both offer slots are empty. Induct on steps. Start computes its
+frozen frame with the current publication ID plus one and a valid prefix,
+and `P!Start` allocates a fresh attempt. Between start and claim, visible
+is unchanged. Submissions preserve earlier request entries. Walk steps
+cannot write the slots. Only Finish creates a ready offer, in the same
+step that `P!Complete` requires all positions begun and records the
+current attempt. A discard clears that offer, and future starts use higher
+attempt IDs. No publication or commit result is needed to establish any
+of these producer facts.
+
+For IP, Claim opens CommitPhase only with this ready value. The position
+sequence is ordered and distinct, and its length is the completed walk's
+span. Release after layout or flush gives the next claim an idle machine
+with no old debt. For PW, the same Claim moves the RenderCommit projection
+to mutation with the frozen frame ID one ahead of screen, regardless of
+gaps between attempt IDs, and with the same values that Publish will
+install. Previously rejected IDs cannot return through either offer slot.
+During an active claim, cancellation can only apply to a nonexistent
+ready offer or a nonexistent incomplete walk, so the claimed data frame
+is stable. Root view updates and paint leave the producer proof intact.
+These are prefix arguments for the given ownership discipline. A bare
+CommitPhase or RenderCommit Begin accepts caller-supplied data and alone
+cannot establish the walk's origin.
+
+### Conditional argument for FR and LR
+
+Select the single keyed child slot. Let target be its current visible
+name or `"clear"`, and held be the one attached name or `"clear"`.
+Choose a distinct clear sentinel and abstract instance tokens that encode
+root lifetime names injectively. For LR use an object ref for this slot,
+with an unused disjoint handle alphabet and zero cleanup debt.
+
+Both projections initialize clear. At publication the root intersects old
+attachments with new names. If the target stays the same, that preserves
+held. If the target changes, that clears held. At layout the root writes
+all currently visible names and hence held equals target. Submissions,
+render and its discard, the pre-mutation claim, passive settlement and
+paint all stutter on those names. This derives EffectsRefs Publish and
+Finish including the await-layout window, with stutters on every other
+step. For Refs, a lost held token is one Detach in publication. Layout
+adds a new token only when it was clear, which is Attach in object mode.
+Preserving or clearing an already empty slot stutters. No attachment
+axiom needs to be imported from either receiver. Serial publication and
+layout make this induction valid through replacement, retention and
+removal. Equality of names across frames denotes a continuing lifetime
+in the root projection. A host observer needs its own lifetime adapter.
+
+### Bounds and progress by pair
+
+The checked words admit any order of offered, private and service turns
+allowed by the model, including request arrival between capture and claim.
+A new publication strictly extends the applied prefix, so there are at
+most two or three publications respectively. A start guard caps attempts
+at three or four, independently of how many publish. There is no state
+constraint or symmetry pruning. The two guard choices and all constants
+belong to their own profiles.
+
+| Pair | Explorer versus operator | Safety and progress |
+| --- | --- | --- |
+| ER | The standalone Effects explorer uses three/four slots and dependency maxima two/one, with different setup code offsets. The pilot calls the operators with exactly two slots and dependencies in 0..2, and compares the translated logs. The standalone root explorer publishes once, while the root actions allow successive frames. | Mount, changed-dependency cleanup and setup, and equal-dependency skips are checked on the same frame. Passive service uses the continuously enabled turn after layout. This scope has a retained owner, whose slots are separate from the keyed child's ref. |
+| FR | The EffectsRefs example explores two/three target symbols and three/four commits with a commit constraint. Its public Publish and Finish take the mapped target and have no history cap. The argument uses equality of the current and next token; there is no retired-token compression. | A replaced or removed target becomes clear before layout. A settled held value comes from layout of the shared publication. Weakly fair layout services the selected target for a claimed frame. |
+| IP | RenderPhase's standalone size is four and the cap is two/three attempts. The pilot passes size one or two and one deferred identity to Start, with its own three/four-attempt guard. CommitPhase's explorer enumerates up to three/four nodes and two/three commits. Its Begin checks actual node membership and distinctness; the pilot constructs both. | The same offer supplies the complete walk and the distinct tree. There is no obligation to resume, finish or claim an attempt. After claim the indicated service drains. |
+| IR | The standalone root contract samples cap requests at one/two and can publish one frame. CommitPhase's Begin and the root publication operators can be called repeatedly. The checked prefix extension gives a separate bound on the union of actual commits. | Each begin fixes one debt flag. Publish and layout change their shared window once. Flush clears the old debt before another claim. Commit service is weakly fair. |
+| LR | Refs' explorer has one/two instances and two/three handles. Direct Attach admits supplied values. Use name tokens within the actual pilot alphabet, with a disjoint unused handle sentinel, and carry retired names in the root. The argument is instance-parametric under injective naming, not transfer of the explorer's tiny inventory. | A removed name detaches during publication and replacement attaches at layout. Root layout service suffices for the projected Attach; a fresh standalone ref action is never required to service an independent queue. |
+| PW | The RenderCommit work explorer has two/three work units, two/one slots and three/two attempts. Its public Begin accepts an increasing batch ID without a walk budget. The claim argument uses the captured frame and separate attempt ID at the pilot bounds. | Completion plus a non-revoked offer gives the exact batch, and discard cannot owe any service. Weak fairness applies after claim, not to the work walk. |
+| RW | The root work model uses a larger tree projection and RenderCommit's work explorer restricts paint to CommitPhase idle. The pilot checks the public relations directly, with the same two-reader fields and a one/two-unit chain, and covers paint with passive debt. No exhaustion of either separate explorer supplies this joint result. | Mutation, layout, passive and paint agree on frame and log. The finite publication bound plus fair commit service and paint gives eventual paint at or past each published ID. |
+
+In a commit window, only the indicated successor service turn changes
+the window. `ServiceEnabled` checks it stays available. This lets weak
+fairness of the union force that turn without assuming that another
+participant will act first. Paint may be disabled by a subsequent claim
+until that claim reaches layout. There are finitely many claims because
+each one publishes before the next and publication extends the applied
+prefix. After the last relevant layout, a pending paint remains enabled
+until serviced. Each reachable prefix can be extended fairly by stopping
+inputs, draining any claim, then serving any remaining paint and
+stuttering. The model allows paused or discarded work without a committed
+successor. No clock or strongly fair action is used, so the root work
+model's separate clock and starvation claims do not transfer.
+
+## Invariants
+
+- TLA tree/l2/composition-root/RootComposition.tla#CompletedTicket establishes current completed ownership for both offer slots.
+- TLA tree/l2/composition-root/RootComposition.tla#PublicationOwners relates published, laid-out and painted IDs to the attempt ledger, and attachments to visible names.
+- TLA tree/l2/composition-root/RootComposition.tla#SharedWindow relates the counters and debts at each phase.
+- TLA tree/l2/composition-root/RootComposition.tla#ServiceEnabled checks the actual service actions for each applicable window.
+
+## Rulings
+
+[Q116](0003-sources-and-rulings.explainer.md#q116) covers the conditional
+composition claims above. [Q111 and Q111a](0003-sources-and-rulings.explainer.md#q111)
+govern the explicitly fair service. [Q114 and Q115](0458-joint-profiles.guide.md)
+continue to govern joint disclosure and audit notices.
+
+## Verification and completion
+
+Run `pnpm check --only RootComposition --only RootComposition.alt` for
+both configurations and their declared controls. Run
+`pnpm exec vitest run scripts/composition-root.test.mjs` to check exact
+exhaustion counts and the witnesses and controls. Both run without a React
+build. The checker is native everystate 0.4.7 with one worker.
+
+| Configuration | Word and caps | Generated | Distinct |
+| --- | --- | ---: | ---: |
+| [RootComposition.cfg](../tree/l2/composition-root/RootComposition.cfg) | Replace `a` with `b`, contexts 1 and 2, store 0, two requests and three attempts | 1,095 | 500 |
+| [RootComposition.alt.cfg](../tree/l2/composition-root/RootComposition.alt.cfg) | Retain `a` then remove it, contexts 1, 1 and 2, store 1, three requests and four attempts | 5,902 | 2,419 |
+
+In both profiles, inverted observations reach a partial pause, an unwind
+after an earlier publication, a discarded completed offer, and a later
+attempt that attaches and paints after attempt 1 is rejected. Both can
+paint before passive drains. The primary reaches a cleared ref between
+replacement publication and layout. The alternate reaches retained
+object identity with an empty equal-dependency log, and final removal.
+The [declared mutations](../tree/l2/composition-root/RootComposition.mutants.mjs)
+exercise incomplete and stale offers, discarded-name attachment and
+retirement, discarded paint and layout callbacks, lost debt, a wrong
+projected ticket, disabled layout and passive service, and omitted paint
+fairness. The positive profiles exhaust with zero states left on queue.
+Pass `--timings-json .scratch/root-composition-timings.json` to the model
+command for the two profile keys, statuses and counts used in the bound
+ledger.
