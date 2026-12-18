@@ -6,7 +6,7 @@
 
 ## Intent and status
 
-Trace a cached computation through two Flight requests and a resource
+Trace a cached computation through consecutive and overlapping Flight requests and a resource
 through two client refreshes. The pin is React
 `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`. The release is React
 19.3.1. Both use the ordinary builds in development and production.
@@ -22,9 +22,13 @@ entries. NaN matches NaN and the two signs of zero match. Omitting the
 second argument differs from passing undefined. A retry reuses the
 first result and error. A second request starts fresh with the same
 wrapper and arguments. Outside a request and on the client each of
-two identical calls runs the function.
+two identical calls runs the function. Two simultaneously suspended
+requests reading the same object key through the same wrapper also
+have distinct values and distinct cached exceptions. Retrying either
+request reuses only its own entries.
 
 TLA tree/l0/request-cache/RequestCache.tla#RequestMemo
+TLA tree/l0/request-cache/OverlappingRequests.tla#SeparateEntries
 TLA tree/l0/request-cache/ClientCache.tla#ClientBypass
 
 <a id="b2"></a>
@@ -35,8 +39,11 @@ Flight request has one distinct AbortSignal. It stays live during
 suspension and on retry. Normal completion, including a completed
 response carrying a rejected read, aborts the signal once with a
 completion reason. Explicit abort delivers the caller's reason once.
+When two requests are suspended, finishing one leaves the other signal
+live until its own request finishes. The test covers both finish orders.
 
 TLA tree/l0/request-cache/RequestCache.tla#SignalLifetime
+TLA tree/l0/request-cache/OverlappingRequests.tla#IndependentCancellation
 TLA tree/l0/request-cache/ClientCache.tla#ClientBypass
 
 <a id="b3"></a>
@@ -88,8 +95,12 @@ either skips a pending Promise or calls `use` on it. Fulfillment and
 rejection each retry the component once. The first yields the value
 and the second sends the rejection through the request error path.
 Aborting while suspended sends the caller's error without a retry.
+For an overlapping pair, each client receives only its own fulfillment
+value or failure digest. Resolving a gate after abort does not add
+a render by the next observed turn.
 
 TLA tree/l0/request-cache/RequestCache.tla#FlightUse
+TLA tree/l0/request-cache/OverlappingRequests.tla#RoutedReplies
 TLA tree/l0/request-cache/ClientCache.tla#ConditionalUse
 
 ## Sources
@@ -124,6 +135,15 @@ four outcomes in B6 for both requests. This distinguishes fresh from
 reused identities, normal completion from cancellation and a rejected
 read from a skipped one.
 
+OverlappingRequests starts the second request after the first has
+suspended. Both use the same wrapper and key. Each reads a successful
+tuple and a throwing tuple twice before suspension and on each retry.
+The driver assigns encounter ordinals independently for returned objects,
+exceptions and signals. It checks the four underlying cache misses,
+reason identities and error routing. The trace records both requests
+when both are pending, after one finishes and after both finish.
+Each request independently fulfills, rejects or aborts.
+
 ClientCache mounts without reads, enables them, refreshes, disables
 them, refreshes again and enables them. Both seed orders run. Resource
 IDs 1 and 2 identify factory results and 17 identifies the supplied
@@ -137,7 +157,7 @@ R-217 and R-218 record the two server exceptions.
 
 ## Verification and completion
 
-Run `pnpm check --only RequestCache --only ClientCache`. After
+Run `pnpm check --only RequestCache --only ClientCache --only OverlappingRequests`. After
 `pnpm build react` and `pnpm build flight`, run
 `pnpm exec vitest run tree/l0/request-cache/request-cache.test.mjs`. The pinned server
 processes require the current Flight build stamp.
@@ -147,16 +167,21 @@ processes require the current Flight build stamp.
 ## R-215
 
 Q69 checked bound under Q4. RequestCache reached 392 distinct states
-and ClientCache 56. Fourteen mutants failed their named properties.
+and ClientCache 56. OverlappingRequests checks 54 states across 18
+pairs of outcomes and finish orders. Eighteen mutants failed their
+named properties.
 They change primitive equality, error reuse, request isolation, signal
 reason or identity, factory identity, transition initialization, retry,
 context acceptance, client bypass, seed retention, invalidation, refresh
-dispatch or conditional reading.
+dispatch or conditional reading. The overlap mutants swap the cached
+exception on retry, retry a cancelled request, cancel both signals or
+route a fulfillment to the wrong client.
 
 Each source and mode accepted four server and two client traces and
-rejected five server and four client controls. Concurrent requests,
-additional cache boundaries, interrupted refreshes and other usable
-shapes are outside this bound.
+rejected five server and four client controls. Each also accepted 18
+overlap traces and rejected five alterations. More than two requests,
+simultaneous finishes, additional cache boundaries, interrupted
+refreshes and other usable shapes are outside this bound.
 
 ## R-216
 

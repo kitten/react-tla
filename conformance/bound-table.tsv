@@ -1638,6 +1638,9 @@ tree/l0/request-cache/ClientCache.tla#ClientFactory	0405#b3	tree/l0/request-cach
 tree/l0/request-cache/ClientCache.tla#Refresh	0405#b4	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215
 tree/l0/request-cache/RequestCache.tla#ServerTransition	0405#b5	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
 tree/l0/request-cache/RequestCache.tla#FlightUse	0405#b6	tree/l0/request-cache/RequestCache.cfg	tree/l0/request-cache/RequestCache.cfg		R-215
+tree/l0/request-cache/OverlappingRequests.tla#SeparateEntries	0405#b1	tree/l0/request-cache/OverlappingRequests.cfg	tree/l0/request-cache/OverlappingRequests.cfg		R-215
+tree/l0/request-cache/OverlappingRequests.tla#IndependentCancellation	0405#b2	tree/l0/request-cache/OverlappingRequests.cfg	tree/l0/request-cache/OverlappingRequests.cfg		R-215
+tree/l0/request-cache/OverlappingRequests.tla#RoutedReplies	0405#b6	tree/l0/request-cache/OverlappingRequests.cfg	tree/l0/request-cache/OverlappingRequests.cfg		R-215
 tree/l0/request-cache/ClientCache.tla#ConditionalUse	0405#b6	tree/l0/request-cache/ClientCache.cfg	tree/l0/request-cache/ClientCache.cfg		R-215
 tree/l3/reconciler-entry/ReconcilerEntry.tla#FactoryBinding	0406#b1	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220
 tree/l3/reconciler-entry/ReconcilerEntry.tla#RootOptions	0406#b2	tree/l3/reconciler-entry/ReconcilerEntry.cfg	tree/l3/reconciler-entry/ReconcilerEntry.cfg		R-220

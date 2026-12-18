@@ -763,7 +763,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-205](0402-test-selectors.explainer.md#r-205) | Selector construction, traversal, rectangle merging, focus, diagnostics and observers on a supporting host. | 46 distinct states. Both builds check 24 traces per mode. |
 | [R-209](0403-ledger-aggregation.explainer.md#r-209) | Five ledger types, two tasks, two overlapping captures and both settlement orders. | 264 distinct states and 72 in the alternate. The pin checks 32 traces per mode. |
 | [R-213](0404-client-wrappers.explainer.md#r-213) | Client context, ref and insertion lifecycles, owner stack, optimistic calls and lazy caching. | Twenty client states and ten lazy states. Both modes on both builds. |
-| [R-215](0405-request-cache.explainer.md#r-215) | Request caches, cancellation, resource factories, refresh and conditional use. | 392 request and 56 client states. Both builds and modes replayed. |
+| [R-215](0405-request-cache.explainer.md#r-215) | Request caches, cancellation, resource factories, refresh and conditional use. | 392 consecutive request, 54 overlapping request and 56 client states. Both builds and modes replayed. |
 | [R-220](0406-reconciler-entry.explainer.md#r-220) | Custom factory and container options, portal records, error handlers and instance lookup. | 122 distinct states. Both modes and both builds exercise fifteen traces. |
 | [R-226](0407-dom-entry.explainer.md#r-226) | Portal records, flush cuts, public client roots and FB option wrappers. | 168 distinct states and seven mutants across six entry properties. |
 | [R-228](0408-dom-forms.explainer.md#r-228) | DOM reset timing, pending form status and custom host transitions. | 54 distinct states and four mutants. |

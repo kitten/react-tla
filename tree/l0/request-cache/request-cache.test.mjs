@@ -15,9 +15,10 @@ for (const source of ['main', 'release']) {
           const output = execFileSync(process.execPath, [...flags, script, source, mode], {
             env: {...process.env, NODE_ENV: mode}, encoding: 'utf8', timeout: 15000,
           });
-          const {traces, controls} = JSON.parse(output);
+          const {traces, controls, overlap} = JSON.parse(output);
           expect(controls).toBe(server ? 5 : 4);
           if (server) {
+            expect(overlap).toEqual({traces: 18, controls: 5});
             expect(traces.map(trace => trace[0].state.outcome)).toEqual(['skip', 'fulfill', 'reject', 'abort']);
             expect(traces.map(trace => trace.length)).toEqual([23, 25, 25, 25]);
           } else {

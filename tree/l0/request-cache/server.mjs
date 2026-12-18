@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {
   flightNodePairHashes, loadHarnessPair, openPinnedFlightNode,
 } from '../../../scripts/flight/shared/node-artifacts.mjs';
+import {checkOverlap} from './overlap.mjs';
 import {checkObservations} from '../../../scripts/model/check-observations.mjs';
 
 const [source, mode] = process.argv.slice(2);
@@ -169,4 +170,5 @@ for (const change of [
   rejects.push(bad);
 }
 checkObservations('l0/request-cache/RequestCache', traces, {rejects});
-console.log(JSON.stringify({source, mode, traces, controls: rejects.length}));
+const overlap = await checkOverlap({React: R, renderToPipeableStream, createFromNodeStream});
+console.log(JSON.stringify({source, mode, traces, controls: rejects.length, overlap}));

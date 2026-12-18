@@ -1,7 +1,17 @@
+const overlap = 'OverlappingRequests.tla';
 const server = 'RequestCache.tla';
 const client = 'ClientCache.tla';
 
 export default [
+  {file: overlap, name: 'reuse-sibling-error', property: 'SeparateEntries',
+    find: 'Append(@, Identity(i))', replace: 'Append(@, <<i,3-i,i>>)'},
+  {file: overlap, name: 'retry-cancelled-render', property: 'SeparateEntries',
+    find: 'IF abort THEN reads ELSE', replace: 'IF FALSE THEN reads ELSE'},
+  {file: overlap, name: 'cancel-both', property: 'IndependentCancellation',
+    find: 'IF abort THEN "caller" ELSE "complete"]',
+    replace: 'IF abort THEN "caller" ELSE "complete", ![3-i] = "caller"]'},
+  {file: overlap, name: 'misroute-reply', property: 'RoutedReplies',
+    find: 'THEN i ELSE "error"', replace: 'THEN 3-i ELSE "error"' },
   {file: server, name: 'split-signed-zero', property: 'RequestMemo',
     find: 'THEN "a.plus" ELSE x', replace: 'THEN "a.minus" ELSE x'},
   {file: server, name: 'recompute-error', property: 'RequestMemo',
