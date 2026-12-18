@@ -29,12 +29,14 @@ l2/composition-boundary/boundary-action-route.mutants.mjs:an Action render throw
 l2/composition-boundary/boundary-action-route.mutants.mjs:capture reports uncaught before searching the fourth ancestor	l2/composition-boundary/BoundaryActionRoute.alt.cfg	RoutedFault
 l2/composition-boundary/boundary-action-route.mutants.mjs:reading an Action rejection publishes before handler selection	l2/composition-boundary/BoundaryActionRoute.cfg	PublicationCut
 l2/composition-boundary/boundary-action-route.mutants.mjs:rejection starts the next waiting Action before canceling	l2/composition-boundary/BoundaryActionRoute.cfg	ActionCohort
+l2/composition-boundary/boundary-action-route.mutants.mjs:the last Action rejection erases the running request id	l2/composition-boundary/BoundaryActionRoute.cfg	ActionCohort
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:a changed-key reset reuses the fallback owner and epoch	l2/composition-boundary/BoundaryEpochReducer.cfg	RetiresAtCut
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:a changed-key reset silently drops queued dispatch receipts	l2/composition-boundary/BoundaryEpochReducer.cfg	DispatchReceipts
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:a remounted reducer folds two current entries in reverse order	l2/composition-boundary/BoundaryEpochReducer.alt.cfg	OwnedDispatch
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:a saved dispatch crosses the reducer remount	l2/composition-boundary/BoundaryEpochReducer.cfg	OwnedDispatch
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:a stale handle gets the current primary owner stamped on its receipt	l2/composition-boundary/BoundaryEpochReducer.cfg	DispatchReceipts
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:boundary cut drops the old owner without retiring it	l2/composition-boundary/BoundaryEpochReducer.cfg	RetiresAtCut
+l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:draining two live receipts drops the first and leaves the second pending	l2/composition-boundary/BoundaryEpochReducer.cfg	OwnedDispatch
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:keyed reset initializes a lazy reducer from its raw argument	l2/composition-boundary/BoundaryEpochReducer.cfg	FreshReducer
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:reusing the fallback owner bypasses lazy initialization on reset	l2/composition-boundary/BoundaryEpochReducer.cfg	FreshReducer
 l2/composition-boundary/boundary-epoch-reducer.mutants.mjs:same-key reset clears the latched fallback	l2/composition-boundary/BoundaryEpochReducer.cfg	BoundaryOutcome
@@ -71,6 +73,8 @@ l2/composition-context/compositionContext.mutants.mjs:omit a root receipt when t
 l2/composition-context/compositionContext.mutants.mjs:publish a coherent stale root context with old receipts	l2/composition-context/CompositionContext.cfg	RootReads
 l2/composition-context/compositionContext.mutants.mjs:skip a render ticket generation	l2/composition-context/CompositionContext.cfg	TicketPublication
 l2/composition-context/compositionContext.mutants.mjs:strand an armed ticket after a late offer	l2/composition-context/CompositionContext.alt.cfg	ArmedCanPublish
+l2/composition-edges/hook-followup-commit.mutants.mjs:hook-bypass-service-after-paint	l2/composition-edges/HookFollowupCommit.cfg	TicketHookBatch
+l2/composition-edges/hook-followup-commit.mutants.mjs:hook-drop-equal-run-record	l2/composition-edges/HookFollowupCommit.alt.cfg	TicketHookBatch
 l2/composition-edges/hook-followup-commit.mutants.mjs:hook-drop-queued-prefix	l2/composition-edges/HookFollowupCommit.alt.cfg	TicketHookBatch
 l2/composition-edges/hook-followup-commit.mutants.mjs:hook-layout-before-ref	l2/composition-edges/HookFollowupCommit.cfg	AttachedHookSite
 l2/composition-edges/hook-followup-commit.mutants.mjs:hook-passive-mislabeled-layout	l2/composition-edges/HookFollowupCommit.cfg	PhaseHookSite
@@ -119,11 +123,14 @@ l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-drops-hide	l2/
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-reorder-forgets-prior-list	l2/composition-lifetimes/CompositionChildPaths.cfg	ChildNoticeEdge
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-reuse-a-retired-state	l2/composition-lifetimes/CompositionChildPaths.cfg	ChildNotice
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-root-publishes-stale-receipt	l2/composition-lifetimes/CompositionChildPaths.cfg	RootUsesRequest
+l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-root-replays-visible-receipt-instead-of-hide	l2/composition-lifetimes/CompositionChildPaths.cfg	RootUsesRequest
 l2/composition-lifetimes/child-paths.mutants.mjs:composition-path-truncate-nesting	l2/composition-lifetimes/CompositionChildPaths.alt.cfg	PathNormalization
 l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-activity-attaches-during-reveal-mutation	l2/composition-lifetimes/CompositionRefLifetimes.cfg	EffectsRefWindow
 l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-activity-keeps-ref-on-hide	l2/composition-lifetimes/CompositionRefLifetimes.cfg	ActivityRef
 l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-layout-attaches-without-finishing	l2/composition-lifetimes/CompositionRefLifetimes.cfg	EffectsRefWindow
+l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-ref-captures-and-folds-stale-cell	l2/composition-lifetimes/CompositionRefLifetimes.alt.cfg	ReducerCaptureEdge
 l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-ref-deletion-forgets-prior-list	l2/composition-lifetimes/CompositionRefLifetimes.cfg	HostNoticeEdge
+l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-ref-keeps-replacement-word-clear	l2/composition-lifetimes/CompositionRefLifetimes.alt.cfg	ChildHostBinding
 l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-ref-resets-reducer-on-host-replacement	l2/composition-lifetimes/CompositionRefLifetimes.alt.cfg	ReducerRef
 l2/composition-lifetimes/ref-lifetimes.mutants.mjs:composition-ref-reuses-host-on-state-replacement	l2/composition-lifetimes/CompositionRefLifetimes.cfg	ChildHostBinding
 l2/composition-queue/queueComposition.mutants.mjs:accept a stale reply by text	l2/composition-queue/QueueComposition.cfg	SearchBinding
@@ -246,6 +253,7 @@ l2/composition-work/composition-work.mutants.mjs:composition-reticket-late-provi
 l2/composition-work/composition-work.mutants.mjs:composition-reticket-late-provider-store	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-stale-store-frame	l2/composition-work/CompositionWork.cfg	ContextStoreFrame
 l2/composition-work/composition-work.mutants.mjs:composition-submit-notice-as-hook-call	l2/composition-work/CompositionWork.cfg	NoticeRouting
+l2/reconciler/error-boundaries-reconciler.mutants.mjs:boundary reset publishes a new root frame but keeps the previous caught report	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	BoundaryPublicationAgrees
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:capture publishes error report before commit	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	NoEarlyPublicationBeforeCommit
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:error boundary paints during layout window violating RenderCommitContract	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	RefinesRenderCommitAndReconciler
 l2/reconciler/error-boundaries-reconciler.mutants.mjs:error boundary skips eligible root retry before committing failure	l2/reconciler/ErrorBoundariesReconcilerComposition.cfg	RetryBeforeFailureCommit

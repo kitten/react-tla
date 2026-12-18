@@ -49,8 +49,8 @@ and public exports. It checks the assignment, local property references,
 primary and alternate profiles and recorded state counts. It executes
 the composition models and their mutation controls afresh. Every joint
 row must match its own property set in the register. The [control inventory](composition/controls.tsv)
-binds each of the 253 required mutations to its identity, configuration
-and violated property, including the six reused controls. The runner
+binds each of the 261 required mutations to its identity, configuration
+and violated property, including seven for the reused caller. The runner
 checks the violation before reporting the control as passed. The full
 suite additionally exercises the witness tests. Use
 `pnpm check pairing` to verify reciprocal property links.
@@ -174,7 +174,7 @@ runtime claims.
   ],
   "properties": {
     "AC": "CompositionIdentity#ActivityChildren",
-    "AD": "CompositionChildPaths#ActivityPath",
+    "AD": "CompositionChildPaths#ActivityPath CompositionChildPaths#RootUsesRequest",
     "AE": "VisibilityCommit#EffectSegments",
     "AF": "VisibilityCommit#RefRetention",
     "AI": "VisibilityCommit#VisibilityDebt",
@@ -183,13 +183,13 @@ runtime claims.
     "AR": "CompositionIdentity#ActivityRoot",
     "AU": "HiddenBatchComposition#RetainedBatch",
     "AW": "VisibilityCommit#OrdinaryCommit",
-    "BR": "ErrorBoundariesReconcilerComposition#ErrorBoundaryContractAgrees ErrorBoundariesReconcilerComposition#RefinesRenderCommitAndReconciler ErrorBoundariesReconcilerComposition#ReplacementRetiresFailedSubtree",
+    "BR": "ErrorBoundariesReconcilerComposition#BoundaryPublicationAgrees ErrorBoundariesReconcilerComposition#ErrorBoundaryContractAgrees ErrorBoundariesReconcilerComposition#RefinesRenderCommitAndReconciler ErrorBoundariesReconcilerComposition#ReplacementRetiresFailedSubtree",
     "BS": "CompositionResource#ReadyView CompositionResource#RejectedRoute",
     "BT": "BoundaryActionRoute#ActionCohort BoundaryActionRoute#PublicationCut BoundaryActionRoute#ReadBeforeSearch BoundaryActionRoute#RoutedFault",
     "BU": "BoundaryEpochReducer#BoundaryOutcome BoundaryEpochReducer#DispatchReceipts BoundaryEpochReducer#FreshReducer BoundaryEpochReducer#OwnedDispatch BoundaryEpochReducer#RetiresAtCut",
     "BV": "CompositionResource#FaultSeparate CompositionResource#RejectedRoute",
     "CD": "CompositionChildPaths#ChildNotice CompositionChildPaths#ChildNoticeEdge CompositionChildPaths#PathNormalization",
-    "CF": "CompositionRefLifetimes#EffectsRefWindow CompositionRefLifetimes#HostNoticeEdge",
+    "CF": "CompositionRefLifetimes#ChildHostBinding CompositionRefLifetimes#EffectsRefWindow CompositionRefLifetimes#HostNoticeEdge",
     "CL": "CompositionRefLifetimes#ChildHostBinding CompositionRefLifetimes#HostNoticeEdge",
     "CR": "CompositionIdentity#ChildrenRoot",
     "CS": "CompositionIdentity#ChildrenSuspense",
@@ -227,7 +227,7 @@ runtime claims.
     "KU": "ReplayBatchComposition#ReplayBatch",
     "KW": "ReplayBatchComposition#RenderCommitBoundary",
     "LS": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
-    "LU": "CompositionRefLifetimes#ReducerRef",
+    "LU": "CompositionRefLifetimes#ReducerCaptureEdge CompositionRefLifetimes#ReducerRef",
     "LV": "HiddenView#PublicationHandoff HiddenView#RefHandoff HiddenView#ViewAndOwner",
     "MN": "CompositionWork#StoreMemoCut",
     "MP": "CompositionAttempt#MemoVisit",

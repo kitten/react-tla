@@ -4,8 +4,8 @@
 {"cfg":"tree/l2/composition-attempt/CompositionReplay.cfg","verdict":"pass","status":0,"generated":59,"distinct":59,"ruling":"R-398"}
 {"cfg":"tree/l2/composition-boundary/BoundaryActionRoute.alt.cfg","verdict":"pass","status":0,"generated":4589,"distinct":4589,"ruling":"R-398"}
 {"cfg":"tree/l2/composition-boundary/BoundaryActionRoute.cfg","verdict":"pass","status":0,"generated":257,"distinct":257,"ruling":"R-398"}
-{"cfg":"tree/l2/composition-boundary/BoundaryEpochReducer.alt.cfg","verdict":"pass","status":0,"generated":56133,"distinct":18065,"ruling":"R-398"}
-{"cfg":"tree/l2/composition-boundary/BoundaryEpochReducer.cfg","verdict":"pass","status":0,"generated":1693,"distinct":875,"ruling":"R-398"}
+{"cfg":"tree/l2/composition-boundary/BoundaryEpochReducer.alt.cfg","verdict":"pass","status":0,"generated":60365,"distinct":20781,"ruling":"R-398"}
+{"cfg":"tree/l2/composition-boundary/BoundaryEpochReducer.cfg","verdict":"pass","status":0,"generated":1793,"distinct":1005,"ruling":"R-398"}
 {"cfg":"tree/l2/composition-cohort/CompositionCohort.alt.cfg","verdict":"pass","status":0,"generated":1210,"distinct":724,"ruling":"R-398"}
 {"cfg":"tree/l2/composition-cohort/CompositionCohort.cfg","verdict":"pass","status":0,"generated":500,"distinct":303,"ruling":"R-398"}
 {"cfg":"tree/l2/composition-commit/CompositionCommit.alt.cfg","verdict":"pass","status":0,"generated":14174,"distinct":11258,"ruling":"R-398"}
