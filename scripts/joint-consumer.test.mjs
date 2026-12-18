@@ -20,7 +20,7 @@ test('every public joint group and operator resolves with the same profile and p
     'captureReleaseTraceAsync', 'tagWord', 'traceValues', 'traceCodecVersion']) {
     expect(lookup(name).join(' ')).toContain(name);
   }
-});
+}, 20_000);
 
 for (const group of Object.keys(jointGroups)) {
   test('only a single exact ' + group + ' binding with every premise discharges coupling', () => {

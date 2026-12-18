@@ -116,3 +116,9 @@ in LLP 0448, QueueSearch in LLP 0449 and the earlier R-383 exemption
 contradicted the binding tests. The six single-instance controls
 discharge with all listed premises. Both former Q108 exemptions retain
 the notice in the audit regressions.
+
+MODEL-ERROR in the lookup test budget. The full index sweep hit Vitest's
+five-second limit under parallel suite load at 5,018 ms. The isolated
+sweep passed in 711 ms with the same inputs. Give this sweep the
+20-second budget used for the pairing index test. All operator, premise
+and alias assertions still run.
