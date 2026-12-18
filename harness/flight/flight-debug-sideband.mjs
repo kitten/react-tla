@@ -39,9 +39,8 @@ if (action === 'capture') {
     console.log(marker);
     return React.createElement('span', null, 'hello');
   }
-  renderToPipeableStream(React.createElement(Greeting), {}, {
-    ...(process.argv[4] === 'split' ? { debugChannel: debug } : {}),
-  }).pipe(main);
+  const options = process.argv[4] === 'split' ? { debugChannel: debug } : {};
+  renderToPipeableStream(React.createElement(Greeting), {}, options).pipe(main);
   await mainEnd;
   if (dev && process.argv[4] === 'split') await debugEnd;
   process.stdout.write(JSON.stringify({

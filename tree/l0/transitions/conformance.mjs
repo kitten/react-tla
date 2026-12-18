@@ -79,7 +79,7 @@ function project(fixture, trace, grey) {
       record('pending', new Set(), new Set(), shown(before));
       record('pending', new Set([1]), new Set([1]), shown(a));
       record('pending', new Set([1, 2]), new Set([1, 2]), shown(b));
-      for (const { step, value } of publications.filter(e => e.step === 'settle-a')) {
+      for (const { value } of publications.filter(e => e.step === 'settle-a')) {
         record('pending', new Set([1, 2]), new Set([2]), shown(value));
       }
       assert.deepEqual(shown(first), new Set([1, 2]), 'Pending cleared before the last overlapping Action settled');

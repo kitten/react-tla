@@ -51,6 +51,12 @@ suites.set('flight-traces', suite(...[...flightCases.values()]
 const accepting = kind => [...suites].filter(([, suite]) => suite.options === kind).map(([name]) => name).join(' and ');
 const args = process.argv.slice(2);
 const installed = process.env.REACT_TLA_BIN === '1';
+if (!installed) {
+  suites.set('style', suite(
+    ['node_modules/oxlint/bin/oxlint', '--deny-warnings'],
+    ['node_modules/oxfmt/bin/oxfmt', '--check', 'bin', 'public'],
+  ));
+}
 const usage = installed ? `Usage:
   react-tla check [model options]
   react-tla check quick [model options]

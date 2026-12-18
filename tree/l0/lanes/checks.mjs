@@ -227,10 +227,6 @@ export function observeLanes(events) {
   }
 }
 
-function rank(lane) {
-  return lane === 'sync' ? 0 : lane === 'd1' ? 1 : 2;
-}
-
 function tla(value) {
   if (Array.isArray(value)) return `{${value.map(tla).join(', ')}}`;
   if (typeof value === 'string') return JSON.stringify(value);

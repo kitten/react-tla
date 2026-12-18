@@ -1,0 +1,155 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "args": "none",
+        "ignoreRestSiblings": true
+      }
+    ]
+  },
+  "ignorePatterns": [
+    ".react/**",
+    ".scratch/**",
+    ".t3/**",
+    "docs/support/**",
+    "**/generated/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "kit/trace-tags.mjs"
+      ],
+      "rules": {
+        "eslint/no-control-regex": "off"
+      }
+    },
+    {
+      "files": [
+        "tree/l0/commit-phase/commitPhase.ts",
+        "tree/l0/root-schedule/rootSchedule.ts"
+      ],
+      "rules": {
+        "eslint/no-self-assign": "off"
+      }
+    },
+    {
+      "files": [
+        "tree/l0/commit-phase/commitPhase.ts"
+      ],
+      "rules": {
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "none",
+            "varsIgnorePattern": "^finished$"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "tree/l0/lanes/lanes.ts"
+      ],
+      "rules": {
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "none",
+            "varsIgnorePattern": "^UpdateBound$"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "tree/l0/root-schedule/rootSchedule.ts"
+      ],
+      "rules": {
+        "eslint/no-unused-vars": [
+          "error",
+          {
+            "args": "none",
+            "varsIgnorePattern": "^gestureWalk$"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "scripts/flight/iterators/mixed-blobs.mjs",
+        "scripts/flight/values/binary-owners.mjs"
+      ],
+      "rules": {
+        "eslint/require-yield": "off"
+      }
+    },
+    {
+      "files": [
+        "kit/replay/explore.mjs",
+        "scripts/check-report.mjs"
+      ],
+      "rules": {
+        "unicorn/no-new-array": "off"
+      }
+    },
+    {
+      "files": [
+        "conformance/flight/flight-demand-render/serviced-list.mjs",
+        "harness/flight/flight-wire-producer.mjs",
+        "kit/hook-schedules.mjs",
+        "scripts/flight/host/render-service.mjs",
+        "tree/l0/child-paths/observe.mjs",
+        "tree/l0/request-cache/client.mjs",
+        "tree/l0/request-cache/server.mjs",
+        "tree/l0/suspense/drive.mjs",
+        "tree/l1/lanes-scheduler-work-loop/drive.mjs",
+        "tree/l1/suspense-transitions/drive.mjs",
+        "tree/l2/reconciler/drive.mjs",
+        "tree/l2/reconciler/observe-lifetime.mjs",
+        "tree/l4/fizz-platforms/platform.mjs"
+      ],
+      "rules": {
+        "unicorn/no-thenable": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/flight/iterators/iterator-callbacks-source.mjs",
+        "scripts/flight/iterators/owed-returns-source.mjs"
+      ],
+      "rules": {
+        "unicorn/no-unnecessary-await": "off"
+      }
+    },
+    {
+      "files": [
+        "kit/library-replay.test.mjs",
+        "kit/reporting/changed.mjs",
+        "tree/l0/lanes/checks.mjs",
+        "tree/l2/reconciler/drive.mjs",
+        "tree/l4/fizz-hydration/observe.mjs"
+      ],
+      "rules": {
+        "unicorn/no-useless-spread": "off"
+      }
+    },
+    {
+      "files": [
+        "harness/flight/flight-wire-cycle.mjs",
+        "harness/flight/flight-wire-producer.mjs",
+        "scripts/check-report.mjs",
+        "scripts/store-registration/registration.test.mjs",
+        "tree/l4/fizz-platforms/markup.mjs",
+        "tree/l4/fizz-platforms/platform.mjs"
+      ],
+      "rules": {
+        "unicorn/prefer-string-starts-ends-with": "off"
+      }
+    }
+  ]
+}

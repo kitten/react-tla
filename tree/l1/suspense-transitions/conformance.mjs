@@ -22,7 +22,7 @@ const empty = { view: 'empty', identity: 0, value: 0, pending: false,
   input: 0, base: 10, optimistic: 10, actionPending: false };
 function frame(nodes) {
   if (!nodes.length) return empty;
-  const [primary, fallback] = nodes;
+  const [primary] = nodes;
   if (primary.type === 'fallback') {
     assert.deepEqual(nodes, [{ type: 'fallback', hidden: false }]);
     return { ...empty, view: 'fallback' };

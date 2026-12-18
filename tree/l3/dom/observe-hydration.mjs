@@ -36,7 +36,7 @@ if (main) {
 }
 assert.equal(published('jsdom/package.json').version, dependencies.jsdom);
 const { createElement: h, Activity, Suspense, useLayoutEffect } = require('react');
-const { flushSync } = require('react-dom');
+require('react-dom');
 let client;
 if (mutant) {
   assert.ok(main);

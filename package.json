@@ -176,6 +176,9 @@
     "build": "sh scripts/build.sh",
     "flight": "node scripts/flight/run.mjs",
     "check": "node scripts/check-suite.mjs",
+    "format": "oxfmt --write bin public",
+    "format:check": "oxfmt --check bin public",
+    "lint": "oxlint --deny-warnings",
     "test": "vitest run"
   },
   "license": "MIT",
@@ -193,6 +196,8 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

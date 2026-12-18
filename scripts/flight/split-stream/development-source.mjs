@@ -4,7 +4,7 @@
 // @ref LLP 0116#b4
 // @ref LLP 0118#b6
 import assert from 'node:assert/strict';
-import { PassThrough, Writable } from 'node:stream';
+import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { setImmediate as turn } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';

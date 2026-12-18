@@ -15,7 +15,7 @@ Consumers need Node 22 or newer. For repository tests use Node 22.12+, 24 or 26+
 within the supported Vitest lines. Use pnpm and the default isolated linker. Each package
 declares its imports. Run tools via pnpm scripts, `pnpm exec` or `pnpm dlx`.
 The pnpm store and cache live under the ignored `.react/` directory.
-Use Vitest for tests. If lint is needed, use oxlint and oxfmt.
+Use Vitest for tests and `pnpm check style` for lint and formatting.
 
 Make small local commits.
 [Q71](0003-sources-and-rulings.explainer.md#q71-push-completed-work)
@@ -24,6 +24,31 @@ Never open or update a pull request, merge, publish, tag, deploy, bump versions,
 file upstream, or handle secrets. Keep credentials and machine-local paths out
 of tracked files. Keep side effects in this workspace, the React checkout or
 temporary directories.
+
+## Workspace style checks
+
+[Q122](0003-sources-and-rulings.explainer.md#q122) uses the standalone
+CLIs from the exact development pins. Run `pnpm lint` for repository
+JavaScript and TypeScript and `pnpm run format:check` to check formatting.
+Use `pnpm format` to rewrite only the handwritten CLI and public API
+modules and declarations. Both the command paths and the formatter
+allow-list limit writes. This preserves model syntax, generated output,
+quoted evidence, fixtures and prose. The installed CLI omits this suite.
+
+The first lint pass checked 978 files against 96 rules. Of 54 diagnostics,
+13 were redundant imports, bindings, escapes or copies. The remaining
+41 have file-specific exceptions in the checkout’s `.oxlintrc.json`.
+
+| Count | Reason for keeping the construct |
+| ---: | --- |
+| 14 | React and Flight fixtures implement wakeables, synchronous lazy resolution, or instrumentation of the then method itself. |
+| 10 | Anchored regular expressions classify wire rows and diagnostics. A prefix method is a style preference and would assume a string receiver where the test coerces its input. |
+| 5 | Snapshot iteration fixes membership before notification, dependency expansion, lane removal or DOM moves. Iterating a live collection can change the visited elements. |
+| 5 | The model generator reads explicit self-transitions and emits state variables for finished work and the gesture walk. The lane bound alias carries the deadlock annotation. Exempt only the three named declarations and the self-assignments in the two affected model sources. |
+| 2 | Return-only async iterators isolate the terminal value without emitting an item. |
+| 2 | Awaiting a non-promise deliberately inserts a microtask boundary in Flight producers. |
+| 2 | Worker pools allocate result slots by input count before workers complete out of order. |
+| 1 | The trace codec must detect control characters to select the code-unit encoding. |
 
 ## Installed dependencies
 

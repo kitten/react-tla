@@ -141,7 +141,7 @@ if (childKind) {
           }
 
           observe();
-          for (const _row of word) observe('Emit');
+          for (let i = 0; i < word.length; i++) observe('Emit');
           if (schedule === 'early') demandRoot();
           for (const end of [...cuts, bytes.length]) {
             input.write(Uint8Array.from(bytes.subarray(arrived, end)));

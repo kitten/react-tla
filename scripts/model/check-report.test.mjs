@@ -591,8 +591,12 @@ test('suite help names the option groups and quick forwards overrides after its 
   ]);
 });
 
-test('focused replay suites run each selection once and stop on the first failed child', () => {
+test('focused style and replay suites run each selection once and stop on the first failed child', () => {
   const calls = name => intercepted('check-suite.mjs', [name], { status: 0 }).calls.map(c => c.argv);
+  expect(calls('style')).toEqual([
+    ['node_modules/oxlint/bin/oxlint', '--deny-warnings'],
+    ['node_modules/oxfmt/bin/oxfmt', '--check', 'bin', 'public'],
+  ]);
   const flight = calls('flight-traces');
   expect(new Set(flight.map(args => args.join(' '))).size).toBe(flight.length);
   expect(flight.filter(([, id]) => id === 'action-result')).toHaveLength(4);
@@ -603,7 +607,7 @@ test('focused replay suites run each selection once and stop on the first failed
   expect(new Set(addon.map(args => args.join(' '))).size).toBe(addon.length);
   expect(addon).toContainEqual(['tree/addons/devtools/socket.mjs']);
   expect(addon).toContainEqual(['tree/addons/devtools/debug-labels.mjs', 'production']);
-  for (const name of ['devtools-all', 'flight-traces']) {
+  for (const name of ['devtools-all', 'flight-traces', 'style']) {
     const failed = intercepted('check-suite.mjs', [name], { status: 7 });
     expect(failed.status).toBe(7);
     expect(failed.calls).toHaveLength(1);

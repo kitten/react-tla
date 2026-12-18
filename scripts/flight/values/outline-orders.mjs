@@ -86,7 +86,6 @@ async function deliver(kind, first, lines, mode) {
   const models = Object.fromEntries(lines.map((l) => [l[0], JSON.parse(l.slice(2))]));
   if (!nested) {
     assert.deepEqual(Object.keys(b), ['collection']);
-    const tag = kind === 'Map' ? 'Q' : 'W';
     const list =
       kind === 'Map'
         ? [

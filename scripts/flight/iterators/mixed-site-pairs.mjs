@@ -49,7 +49,7 @@ export function initial(lanes) {
 }
 
 export function transition(lanes, program, observers, before, action, mutation) {
-  const { pos, keys, jobs } = before;
+  const { pos, keys } = before;
   const [kind, arg] = action;
   const s = structuredClone(before);
   const events = [];

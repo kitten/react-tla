@@ -215,7 +215,9 @@ followed by the explicit default. A dash records an unfinished search.
 The [lock inventory](dependency-audit.tsv) joins the two lockfile documents
 before and after migration by package name. A dash indicates absence. Read
 each held transitive version with its incoming range in pnpm-lock.yaml.
-The registry column is the latest tag at the audit. The three direct
+The registry column is the latest tag at the audit. The Q118 column
+also includes the 41 later Q122 tooling entries (two tools, 38 platform
+bindings and tinypool) with a dash in the historical registry column. The three direct
 columns list declaration sections in each manifest, separated by commas.
 A section uses the resolved version unless followed by `@range`. A dash there
 means no direct declaration, including when a transitive edge remains.

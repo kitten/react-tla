@@ -5,7 +5,7 @@ import {checkObservations} from '../../../scripts/model/check-observations.mjs';
 import {hydrationHost} from './hydration-host.mjs';
 
 const [source, mode] = process.argv.slice(2);
-const {window, project, render, h, useSyncExternalStore, useLayoutEffect, hydrateRoot, flushSync} =
+const {window, render, h, useSyncExternalStore, useLayoutEffect, hydrateRoot, flushSync} =
   hydrationHost(source, mode);
 
 async function observe(scenario) {
