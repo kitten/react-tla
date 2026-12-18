@@ -350,3 +350,30 @@ third-party material, drafts and raw records. Check logs for machine paths
 and private details. Keep unresolved items local and preserve the source
 records. Neither Git authorship, a dependency's terms, a local archive
 nor a successful verification grants project distribution approval.
+
+### Release scan at 99b1cf30
+
+Under [Q122](0003-sources-and-rulings.explainer.md#q122), repeat the P13
+expressions over tracked regular files outside the upstream draft
+directory. Count each expression independently. At c7c90e6c, 213 of the
+218 flagged hits came from six retired planning and support files. The
+five flagged passages in LLPs 0001, 0003 and 0138 have since changed.
+Review the replacement records as well, since attribution moved with
+the decisions. The new scan counts 2,000 hits in 110 files at 1,974
+distinct starting positions.
+
+| Group | Hits | Examples | Disposition |
+| --- | ---: | --- | --- |
+| Reference links and source fetch | 1,718 | React source index, build script | Retain citations and the pinned checkout location. |
+| Schema, namespace and fixture URLs | 19 | Adapter schema identifier, Flight hint literals | Retain protocol identifiers and test inputs. |
+| Technical and project roles | 200 | Fabric coordination, offline checkout arguments | Keep the terms and decision provenance. |
+| Loopback and dummy addresses | 10 | DevTools socket, Git fixture author | Keep the eight local endpoints and two synthetic addresses. |
+| Attribution and repository references | 53 | MIT notice, Q118 quotations | Two expressions overlap at 26 of the 27 locations. Keep the notice. Review consent for the quoted decisions and project references before distribution. |
+
+The original expressions found no personal-root or temporary paths.
+A separate check removed 25 relative scratch references from examples
+and a compiler fixture. No credential signatures were found in the
+supplemental pattern check. The three model-name mentions in the
+[verbatim Q118 record](0478-checker-choice.explainer.md#decision-record)
+remain for the same disclosure review. These checks cover the snapshot
+only. They do not clear history or third-party rights.

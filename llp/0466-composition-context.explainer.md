@@ -292,7 +292,7 @@ have an empty queue and check the six properties in their configs.
 The checked profile paths are
 `tree/l2/composition-context/CompositionContext.cfg` and
 `tree/l2/composition-context/CompositionContext.alt.cfg`. Add
-`--timings-json .scratch/composition-context-timings.json` to capture
+`--timings-json composition-context-timings.json` to capture
 the model counts and statuses together with the mutant results. The
 bound records use full configuration paths, pass status and both
 counts under [R-398](0476-composition-coverage.guide.md#r-398).

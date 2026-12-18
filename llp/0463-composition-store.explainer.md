@@ -271,8 +271,9 @@ correspondence and fall under R-405. No React implementation
 divergence was observed. Regenerate the raw traces with the following command.
 
 ```sh
-mkdir -p .scratch
-STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run scripts/store-width > .scratch/q117-store-width.log
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
+STORE_WIDTH_EVIDENCE=1 pnpm exec vitest run scripts/store-width > "$output/q117-store-width.log"
 ```
 
 TLA tree/l2/composition-store/StoreCut.tla#RootSteps
@@ -441,10 +442,12 @@ model runner additionally checks the existing hydration model's other
 two mutants when selecting its profiles.
 
 ```sh
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
 pnpm exec vitest run scripts/composition-store.test.mjs
 pnpm check --only StoreCut --only StoreCut.alt --only StoreReplay --only StoreReplay.alt \
   --only HydrationOwnership --only HydrationOwnership.alt --workers 1 --timings \
-  --timings-json .scratch/composition-store-runs.json
+  --timings-json "$output/composition-store-runs.json"
 ```
 
 For the bound ledger, take the four new model rows from the timings

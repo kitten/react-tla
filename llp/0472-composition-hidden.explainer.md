@@ -417,8 +417,9 @@ extension.
 ## Verification and completion
 
 ```sh
-mkdir -p .scratch
-pnpm check --only HiddenView --only HiddenView.alt --timings-json .scratch/composition-hidden-timings.json
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
+pnpm check --only HiddenView --only HiddenView.alt --timings-json "$output/composition-hidden-timings.json"
 pnpm test scripts/composition-hidden.test.mjs
 ```
 

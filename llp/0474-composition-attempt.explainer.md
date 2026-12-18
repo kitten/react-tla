@@ -357,10 +357,11 @@ profile bounds.
 Run both profiles of each module and keep the timing and state records.
 
 ```sh
-mkdir -p .scratch
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
 pnpm check --only CompositionAttempt --only CompositionAttempt.alt \
   --only CompositionReplay --only CompositionReplay.alt \
-  --timings-json .scratch/composition-wave-2-replay-follow-up.json
+  --timings-json "$output/composition-wave-2-replay-follow-up.json"
 pnpm test scripts/composition-attempt.test.mjs
 ```
 

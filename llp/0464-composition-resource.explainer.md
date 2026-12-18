@@ -355,7 +355,7 @@ stamp against the selected pin.
 
 Run `pnpm check --only CompositionResource --only CompositionResource.alt --workers 1 --timings`
 and `pnpm exec vitest run scripts/composition-resource.test.mjs`.
-Use `--timings-json` with a path under `.scratch/` to capture the solver
+Use `--timings-json` with a temporary output path to capture the solver
 counts. Everystate 0.4.7 completed both profiles with an empty state queue.
 
 | Config | Generated | Distinct | Expected counterexamples |

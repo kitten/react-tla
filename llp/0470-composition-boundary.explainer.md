@@ -147,11 +147,12 @@ The two new modules call the existing public observation relations with empty st
 Run both profiles of each model and their declared mutants from the repository root.
 
 ```sh
-mkdir -p .scratch
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
 pnpm check --only BoundaryEpochReducer --only BoundaryEpochReducer.alt \
   --only BoundaryActionRoute --only BoundaryActionRoute.alt \
   --only ErrorBoundariesReconcilerComposition --only ErrorBoundariesReconcilerComposition.alt \
-  --timings-json .scratch/composition-boundary-publication-follow-up.json
+  --timings-json "$output/composition-boundary-publication-follow-up.json"
 ```
 
 Everystate 0.4.7 exhausted all six runs. The BR profiles come from LLP 0023 B6.

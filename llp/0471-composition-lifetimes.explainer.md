@@ -592,10 +592,11 @@ extend the profile bounds or cover arbitrary JSX transformations.
 Run the models and their declared controls together:
 
 ```sh
-mkdir -p .scratch
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
 pnpm check --only CompositionChildPaths --only CompositionChildPaths.alt \
   --only CompositionRefLifetimes --only CompositionRefLifetimes.alt \
-  --timings-json .scratch/composition-lifetimes.json
+  --timings-json "$output/composition-lifetimes.json"
 ```
 
 | Profile | Selected words and limits | Everystate 0.4.7 generated / distinct |

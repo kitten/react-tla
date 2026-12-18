@@ -322,8 +322,9 @@ token, additional effect position and form variant remain caller fixtures.
 pnpm check llp-refs
 pnpm check pairing
 pnpm exec vitest run scripts/composition-queue.test.mjs
-mkdir -p .scratch
-pnpm check --only QueueComposition --only QueueComposition.alt --workers 1 --timings --timings-json .scratch/queue-composition-timings.json
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
+pnpm check --only QueueComposition --only QueueComposition.alt --workers 1 --timings --timings-json "$output/queue-composition-timings.json"
 ```
 
 With native everystate 0.4.7, the two [primary](../tree/l2/composition-queue/QueueComposition.cfg)

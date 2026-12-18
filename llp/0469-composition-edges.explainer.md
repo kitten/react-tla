@@ -136,10 +136,11 @@ The applicable leaf scope is recorded in [Activity](0022-activity.explainer.md),
 ## Verification and completion
 
 ```sh
-mkdir -p .scratch
+output=$(mktemp -d)
+printf 'Results in %s\n' "$output"
 pnpm check --only VisibilityCommit --only VisibilityCommit.alt \
   --only HookFollowupCommit --only HookFollowupCommit.alt --jobs 2 --workers 1 \
-  --timings-json .scratch/composition-edges.json
+  --timings-json "$output/composition-edges.json"
 ```
 
 | Profile | Generated | Distinct |

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compiler, profile} from '../compiler-lint/tool.mjs';
@@ -21,8 +22,7 @@ assert.throws(() => compiler('@babel/core').transformSync(invalid, {
     }}}]],
 }), /Hooks must always/);
 assert.deepEqual(events, [['Hooks', 'Error']]);
-mkdirSync('.scratch', {recursive: true});
-const cwd = mkdtempSync('.scratch/health-');
+const cwd = mkdtempSync(join(tmpdir(), 'react-tla-health-'));
 try {
   const put = (name, source) => writeFileSync(join(cwd, name), source);
   put('App.jsx', app);

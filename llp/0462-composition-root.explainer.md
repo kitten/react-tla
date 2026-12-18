@@ -284,7 +284,7 @@ publication IDs, satisfies `CompletedTicket` and `SharedCycle` but fails
 `FrozenProposal`. Suppressing layout cleanup on a valid publication
 satisfies both public publication relations and fails `EffectLog`.
 The positive profiles exhaust with zero states left on queue.
-Pass `--timings-json .scratch/root-composition-timings.json` to the model
+Pass `--timings-json root-composition-timings.json` to the model
 command for the two profile keys, statuses and counts used in the bound
 ledger.
 
