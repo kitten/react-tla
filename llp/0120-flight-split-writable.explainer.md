@@ -206,18 +206,11 @@ varies all four dimensions.
 
 ## Rulings
 
-This evidence supplies no a pass for all arrival orders, cutoff or round-wide
-convergence claim. Flight scope records the
-accepted the bounded delivery checks at the checked bounds with the counted surplus-read failure and
-Late-pipe failure failures. The general arrival-order claim is outside the credited
-scope. [R-153](0090-flight.explainer.md#r-153) records the final finite verification
-disposition of R-103–R-107. Automatic safety review stopped the
-R-104 Row 70 runtime check. Separately, the executable profile remains
-outside landed ancestry, so the landed corpus has no executable Row 70
-checker. Row 70 earns no positive runtime correspondence credit.
-Repository workflow
-allows pushing completed work and fast-forwarding main on this private
-repository. LLP 0121 separately treats one late debug reservation at main
+The checked bounds retain the surplus-read and late-pipe failures.
+They establish neither a cutoff nor agreement for all arrival orders.
+[R-153](0090-flight.explainer.md#r-153) records the finite scope.
+The adapter in R-100 isolates two fixed words. Row 70 gets zero
+public correspondence credit. LLP 0121 separately treats one late debug reservation at main
 exhaustion.
 
 ## Verification and completion

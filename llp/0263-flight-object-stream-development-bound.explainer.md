@@ -170,13 +170,8 @@ EOF drains the retained ordinals and then observes done.
   owed behind the head or a production model tail, and the ordering
   after head wake. Carry the cases through close and late drain in
   their applicable production and B7 profiles.
-- **Zero-length owned views in ready models.** Cover a fresh zero-length
-  Uint8Array definition for a ready prefix in production and B7 and
-  for a ready-model successor in production. With a cut after its
-  header, the next nonempty input must install the definition by
-  referring-model dispatch. Verify initialization, distinct
-  ownership, enqueue order and drain. These definition IDs feed
-  the model item and do not own additional stream effects.
+The owned-view header cut has a separate bounded result under
+[R-101](#r-101). Direct empty handle items have a different owner.
 
 These cases are separate from an ordinary empty result at EOF. Wider
 authors remain under the LLP 0163 source premises, including larger
@@ -286,12 +281,22 @@ observes row receipt and reader settlement.
 
 ## R-101
 
-ROW 65 ZERO-LENGTH OWNED-VIEW HEADER-CUT
-CORRESPONDENCE. LLP 0163 supplies the conditional installation-before-
-owner argument. Checked coverage does not include the production ready
-prefix, B7 ready prefix, or production ready successor. At the header
-cut, a correspondence claim requires subsequent nonempty input to install
-the distinct value at its own definition ID before its owner reads it,
-and the owner's single ordinal must remain ordered through enqueue and
-drain. [LLP 0263](0263-flight-object-stream-development-bound.explainer.md)
-records the remaining evidence and this obstruction.
+ROW 65. In the pinned Flight checkout run
+`NODE_ENV=production pnpm exec node scripts/flight/object-streams/empty-owned-view.mjs`
+and repeat with `NODE_ENV=development`. A six-item production stream
+has the fresh empty view in the ready prefix or in the first ready
+record after the blocked head. The development B7 stream has it in
+the prefix. In each stream the Blob input follows local close.
+
+Each placement crosses a cut just after the `o0,` comma or uncut
+delivery with live or post-EOF default demand. All eight production and
+four development traces passed. At the cut no definition had been
+dispatched. The next nonempty input installed a fulfilled Uint8Array
+under the distinct wire ID before its referring owner was dispatched.
+The observer checks that exact object at drain, one owner dispatch,
+ordered native controller enqueues and all reads through done. The
+blocked successor waits behind the head. No extra handle item appears.
+
+This resolves the three owned-definition placements. It adds no
+claim for empty direct handle effects, additional wake schedules or
+development ready successors.

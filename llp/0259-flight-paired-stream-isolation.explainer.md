@@ -149,9 +149,7 @@ representative executions support the source bridge for the captured
 words. They do not certify other producer orders as reachable or
 supply an isolation contract for arbitrary raw Node delivery.
 
-The matrix row stays open. Closure under R-100 needs a B1 isolation
-contract or proof for an admitted public delivery path, plus a completed
-trace of both actual default drains under the same designated program.
+The matrix row stays open for unrestricted Node delivery.
 Wider authors and deliveries need corresponding writer, observation and
 service coverage. This bound does not extend to BYOB, shared writers
 or identities, additional endpoints, active metadata, pressure, errors,
@@ -179,12 +177,25 @@ which records the original fixture, commands and bundle digests.
 
 ## R-100
 
-ROW 70 RUNTIME VERIFICATION OBSTRUCTION.
-The conditional isolation bound in
-[LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
-stands. Automatic safety review stopped the delegated runtime check. The archived executable profile is outside landed ancestry, so the landed corpus has no executable Row 70 checker. The recorded evidence does not include an admitted public
-delivery path that enforces the isolation premise or a completed trace
-of both actual default reader drains under the same designated consumer
-program. Row 70 therefore earns no positive runtime correspondence credit.
+ROW 70. The production pin reproduces the two exact 156-byte words
+above. Run `NODE_ENV=production pnpm exec node scripts/flight/object-streams/paired-isolation.mjs`
+in a checkout with the pinned Flight build. The fixed adapter cuts at each
+byte-frame header and copies every delivered slice into fresh storage.
+A probe verifies backing identity and the complete allocation window at
+each actual parser callback. A partial byte payload consumes only its
+exclusive allocation. A payload followed by a suffix uses the parser's
+copy path. No ordinary definition precedes a byte frame in that allocation.
 
-Compare [coverage Row 70](0090-flight.explainer.md#r-104-row-70) and [correspondence Row 70](0090-flight.explainer.md#r-104-row-70-correspondence) with [R-153](0090-flight.explainer.md#r-153).
+Both words × 157 possible extra cut positions (including endpoints) ×
+early or post-EOF demand gave 628 successful paired default drains.
+The same program checks distinct handles, concatenated bytes, both object
+items in order, the retained view and Blob contents after drain, and both
+done results. The fresh-buffer control without frame isolation delivers
+the first 145 bytes of the object-first word together. It detaches the
+retained object view on the pin.
+
+R-104 Row 70 gets **zero public correspondence or model credit**. The
+adapter knows these two words. General Node delivery does not enforce
+its storage boundary. Exclude arbitrary shared backing, unrestricted
+delivery cuts and the archived abstract product from the Flight claim.
+See [R-153](0090-flight.explainer.md#r-153).

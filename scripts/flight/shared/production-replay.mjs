@@ -18,7 +18,7 @@ export function loadProductionFlight(artifacts, probes) {
 export function loadPinnedFlight(artifacts, probes) {
   const mode = process.env.NODE_ENV;
   assert(['production', 'development'].includes(mode));
-  if (probes) assert.equal(mode, 'production');
+  if (probes?.server) assert.equal(mode, 'production');
   const pin = readFlightPin();
   assertFlightStamps(pin, [resolve(artifacts, 'built.sha'), resolve(artifacts, 'flight.sha')]);
   const repo = resolve(artifacts, 'source');

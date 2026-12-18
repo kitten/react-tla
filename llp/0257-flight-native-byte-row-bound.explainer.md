@@ -118,10 +118,9 @@ for extending these four instances.
 The matrix row combines success and ordinary error. Whole-row credit
 remains open for ordinary error and its observed-prefix and terminal
 behavior across cuts, cancellation and wider cross-handle effects.
-[R-102](0093-flight-wire.explainer.md#r-102) requires a concrete comparison
-at the same fulfilled-byte offset at `E`, under the same designated read
-program, retaining every result and capability. The successful programs
-here have no `E` transition.
+[R-102](0093-flight-wire.explainer.md#r-102) now records the separate
+error comparison for two fixed programs and five schedules. The
+successful programs here have no `E` transition.
 Further success scope includes an empty BYOB read pending at close,
 other BYOB minima, view types or capacities, broader author shapes and
 placements, and concrete schedules pairing arbitrary header/cross-row
