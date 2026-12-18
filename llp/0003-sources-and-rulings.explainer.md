@@ -356,7 +356,7 @@ The next free question is Q90.
 | Q118 | <a id="q118"></a>Phil, 18 Dec 2026. Keep the React pin and 19.3.1. Retire Java checking. | [Decision and addenda](0478-checker-choice.explainer.md#decision-record) and [checker comparison](0478-checker-choice.explainer.md#decision-under-q118). |
 | Q119 | <a id="q119"></a>Phil, 18 Dec 2026, 16:49 GMT. Rename the two failure categories and show resolution separately. | Use MODEL-CORRECTION and CALLER-CONTRACT-BREACH. [One status per ruling](#resolution-status) and a filterable ledger. Assess peer ranges without changing the reference pins. |
 | Q121 | <a id="q121"></a>Phil, 18 Dec 2026, 16:58 GMT. Use a required TypeScript peer range for the compiler API. | Allow `^6.0.3` in installed projects, keep 6.0.3 for development and leave the React reference stack pinned. See [installed dependencies](0001-project-setup.guide.md#installed-dependencies). |
-| Q122 | <a id="q122"></a>Phil, 18 Dec 2026, 17:10 GMT. Use the MIT licence from gqqql. Review the release scan outside the React bug drafts, verify R-371 and assess formatting and linting. | [LICENSE](../LICENSE) replaces the unrelated attribution in e0f75690. This supersedes the licence instructions in [Q80](#q80) and [Q104](#q104). The package remains private and unversioned. |
+| Q122 | <a id="q122"></a>Phil, 18 Dec 2026, 17:10 GMT. Use the MIT licence from gqqql. Review the release scan outside the React bug drafts, assess the original R-371 evidence and evaluate formatting and linting. | [LICENSE](../LICENSE) replaces the unrelated attribution in e0f75690. This supersedes the licence instructions in [Q80](#q80) and [Q104](#q104). The package remains private and unversioned. |
 
 The next free question is Q123. Q120 is already allocated.
 
@@ -920,7 +920,7 @@ remain separate. Use `explain R-371` to inspect the supporting text.
 | --- | --- | --- | --- |
 | [R-361](0040-render-commit-cycle.explainer.md#r-361) | Planted passive setup before cleanup. | Reject the modified release and name B4 on the failed trace. | EXPECTED-REJECTION |
 | [R-364](0443-release-capture.guide.md#r-364) | Hook schedules and stale projection. | Reject changed hook lists, static-flag diagnostics and stale text. | EXPECTED-REJECTION |
-| [R-371](0446-store-boundary.explainer.md#r-371) | Legend-State binding schedules. | At Legend-State 2b808d1a47ab, hook order changed and falsy or rejected payloads stayed on fallback. An external fix is unverified. | EXTERNAL-FINDING |
+| [R-371](0446-store-boundary.explainer.md#r-371) | Legend-State binding schedules observed outside the model. | At Legend-State 2b808d1a47ab, a single selector call changed hook order. Falsy and rejected cases retained fallback through the observed retries under the caller’s settlement requirement. An external fix is unverified. | EXTERNAL-FINDING |
 | [R-374](0447-store-attempt.explainer.md#r-374) | Planted hydration listener leak. | Reject abandoned tracking after recovery. | EXPECTED-REJECTION |
 | [R-381](0450-evidence.guide.md#r-381) | Conditional hook schedules. | Separate diagnostics, exceptions and listener leaks. | EXPECTED-REJECTION |
 | [R-408](0464-composition-resource.explainer.md#r-408) | Renderer writes during commit preparation. | Enforce the caller write fence through publication. | SCOPED |

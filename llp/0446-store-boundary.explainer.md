@@ -103,8 +103,41 @@ a changed-version witness, stale-text counterexample and release replay.
 
 ## R-371
 
-The finding concerns the external binding at the revision below. A fix
-in that binding remains unverified.
+This external finding records which caller premises failed at one
+revision. An external fix remains unverified. No current release was
+assessed in the Q122 review.
+
+**What the original check covered.** With react-tla at `f3ddff15`,
+the consumer's `NoStaleAfterRead` compared two selected-value tokens
+after a read. A write could leave the old text visible until then.
+The eight-state, depth-five search passed, reached a changed token
+and rejected a planted wrong read. Its grade was `model only`.
+The consumer corrected an attempt to use private operators by
+using the public `Reads` and `Request` relations. That boundary error
+did not participate in the failing renders. The recorder then lacked
+the hooks to host this binding. The later publication replay below
+also covers only its own input word.
+
+**Independent runtime evidence.** React DOM 19.3.1 with a simulated
+document, `createRoot` and `act` produced the diagnostics and visible
+text independently of grading. The initial selector example called
+the hook in two branches. The follow-up kept one unconditional
+`useSelector(asFn ? () => obs$.get() : obs$)` call on the same mounted
+component. Only the argument kind changed. React reported a change
+from `useSyncExternalStore` to `useContext`, then threw while comparing
+memo inputs. This isolates the binding's conditional hook path.
+See the binding revision below, `src/react/useSelector.ts` lines
+133–156, `useObservable.ts` line 39, `useObserve.ts` line 67 and
+`For.tsx` lines 30–34 in the same directory.
+
+**Scope of the resource result.** In `src/react/useSelector.ts` lines
+124–130 and 171–174, suspension delegates to `when(selector)`.
+The scalar test in `src/when.ts` lines 41–47 waits for truthiness.
+The library's own `tests/react.test.tsx` lines 524–588 exercise a
+truthy string. Revealing every settled falsy value and reporting
+rejection are the consumer's stronger requirements. Observing fallback
+after the tested retries establishes a mismatch with those requirements,
+without establishing an infinite hang or a promised error policy.
 
 CALLER-CONTRACT-BREACH in the binding under the supplied hook and settled
 resource obligations. A local check used the Legend-State React bundle
