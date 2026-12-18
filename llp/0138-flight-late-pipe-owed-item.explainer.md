@@ -200,6 +200,7 @@ This does not need the order of the flush immediates. It holds whether
 
 The accepted word of Run P is X, root, `y1`, `y2`, E, then EOF.
 
+<a id="b6"></a>
 ### B6: The serviced outcomes differ
 
 Prose-only. Apply the LLP 0136 B4 cell law with the demand program of

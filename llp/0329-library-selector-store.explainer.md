@@ -361,13 +361,12 @@ Use the [contract catalogue](0331-contract-catalogue.guide.md), the
 [renderer](../tree/l5/api-coverage/renderer-api-coverage.md) and
 [package](../tree/l5/api-coverage/react-package-coverage.md) maps to
 separate public library interfaces from composition and renderer contracts.
-The [audited table](0331-contract-catalogue.guide.md) covers the contracts admitted under consumer observation as well as `ExternalStoreContract`,
-`SuspenseContract`, `TransitionsContract` and `SuspenseTransitionsContract`
-from compiler, plus `UpdateQueueContract`, `StrictModeContract`,
-`RenderCommitContract` and `ReconcilerContract` in the public contract catalogue, and
-`ActivityContract`, `MemoContract` and `UseReducerContract` in the contract catalogue. Renderer host contracts remain internal.
-[CacheRouter](0330-library-cache-router.explainer.md) and SelectorStore
-consume only the four compiler contracts.
+The [audited table](0331-contract-catalogue.guide.md) lists the public
+contracts. SelectorStore and [CacheRouter](0330-library-cache-router.explainer.md)
+use four of them across the two library models: `ExternalStoreContract`,
+`SuspenseContract`, `TransitionsContract` and `SuspenseTransitionsContract`.
+These checks cover the library patterns and their stated premises.
+They do not run React Compiler. Renderer host contracts remain internal.
 
 | Interface | Assumptions and exposed observations | LLP reference |
 | --- | --- | --- |

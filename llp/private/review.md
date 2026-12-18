@@ -57,7 +57,7 @@ The eight families are hypotheses about reusable caller models. They target edge
 
 ### Timing model and confidence
 
-The assessment brief reports **six joint groups in about 40 minutes in round 3**. The [group inventory](../scripts/group-evidence.mjs#L12) defines the unit of work used here, a bounded caller with named actions, two checked profiles, observer, projections and residual premises. Several pair targets can share a caller. The repository records those artifacts, but the brief and scratch logs do not establish the historical thread count or per-group effort. The observed aggregate rate is approximately nine groups per elapsed hour.
+The assessment brief reports **six joint groups in about 40 minutes in round 3**. The [group inventory](../../scripts/group-evidence.mjs#L12) defines the unit of work used here, a bounded caller with named actions, two checked profiles, observer, projections and residual premises. Several pair targets can share a caller. The repository records those artifacts, but the brief and scratch logs do not establish the historical thread count or per-group effort. The observed aggregate rate is approximately nine groups per elapsed hour.
 
 For budgeting, assume **six staffed threads** throughout every round, including design, controls and review, with six groups per build round. Use 40 minutes for the lower estimate and allow 60 for the upper estimate. The longer round is a planning allowance. Elapsed hours equal rounds × minutes ÷ 60. Budgeted thread-hours equal elapsed hours × 6. This counts all six slots even on a partially filled final round. Actual active effort may be lower.
 

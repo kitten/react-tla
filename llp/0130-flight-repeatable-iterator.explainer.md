@@ -328,6 +328,7 @@ consumer service debt. Each reader obtains its designated prefix only
 when it observes its own n items and rejection at t. A rejection or a
 done result seen first is not evidence of earlier observations.
 
+<a id="b8"></a>
 ### B8: Extra-call service is schedule-sensitive, not an identity loss
 
 Prose-only. Fix one ordinary scalar yield and the same throw and digest.
@@ -878,8 +879,7 @@ readers.
    `L + 1 ≤ 2^32 - 1` at every append before the latch. `L` is the
    largest cursor or the write index, not the sum of the cursors. So
    each index that a reader selects is an array index below `L`, and
-   each reservation is a new array index. Neither bound is a cutoff argument
-   cutoff.
+   each reservation is a new array index. Neither bound is a cutoff.
 6. **Late service.** A new reader after `C` or EOF reads only the
    shared variables of item 1. A call below the fixed length reads a
    stored cell, and a call at it takes the fast path. A closed

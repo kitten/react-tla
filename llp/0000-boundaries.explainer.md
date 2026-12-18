@@ -142,17 +142,15 @@ pair each behaviour rule with checked properties under @ref LLP 0002#pairing.
 
 ## R-120
 
-class parity, coverage ruling. Class state and lifecycle parity,
-PureComponent's shallow comparison and the base class's updater behavior
-remain assigned to package under class parity. ReactBaseClasses.js defines these
-surfaces. LLP 0023 B1–B5 check the error-boundary seam. That seam does
-not establish general class parity.
+The error-boundary checks in LLP 0023 B1–B5 cover recovery, with no
+general class parity claim. ReactBaseClasses.js defines the class surface.
+R-130–R-133 cover the class update queue, lifecycle, shallow comparison
+and reconciler publication within their listed finite profiles.
 
 ## R-121
 
-class parity, coverage ruling under coverage audit. The ViewTransition
-component and transition type admission, gesture transitions and the
-Compiler memo-cache ABI remain assigned to correspondence. At the pin the
+R-143 covers the compiler memo-cache ABI and R-144 covers selected
+ViewTransition and gesture entry profiles. At the pin the
 ViewTransition token reaches the reconciler via ReactClient.js,
 gesture admission starts in ReactStartTransition.js, and
 ReactCompilerRuntime.js forwards memo-cache calls to the dispatcher.
@@ -161,8 +159,7 @@ transition contract does not establish gesture or view semantics.
 
 ## R-122
 
-class parity, coverage ruling under coverage audit. Record unmodeled runtime
-families for the correspondence expansion. The relevant source groups are
+Runtime API inventory. R-154 records remaining coverage limits. The relevant source groups are
 ReactChildren.js and jsx/ReactJSXElement.js for record construction and
 traversal, ReactMemo.js and ReactHooks.js for memo and event hooks,
 ReactCacheClient.js and ReactCacheServer.js for cache dispatch,
@@ -174,13 +171,11 @@ or Flight delivery is insufficient to claim these API contracts.
 LLP 0025 explicitly excludes fragments. At the pin,
 ReactChildFiber.js handles Fragment creation, reuse and top-level
 unwrapping, and ReactFiberConfigDOM.js implements Fragment instances.
-correspondence owns those paths.
+Consult the API inventory for the separate Fragment profiles.
 
 ## R-123
 
-class parity, coverage ruling under coverage audit. Preserve the bounded
-nodes listed for partly covered APIs and assign their missing behavior
-to correspondence. The inventory states each missing facet. ReactHooks.js
+Credit partly covered APIs only for the listed bounded profiles. The inventory states each missing facet. ReactHooks.js
 exposes more dispatcher paths than these nodes exercise, including
 server snapshots and request-scoped use. [R-185](0019-external-store.explainer.md#r-185)
 now checks the server snapshot facet for Fizz Node and DOM hydration.
@@ -193,30 +188,27 @@ is limited to the cited profiles.
 
 ## R-124
 
-class parity, coverage ruling. Version and private internals
+Version and private internals
 are recorded as build surface entries with no library behavioral
 contract. Profiler, act, captureOwnerStack and useDebugValue behavior
-remain in the correspondence API sweep under coverage audit. DevTools integration is
-DevTools within the optional DevTools scope. The inventory distinguishes own-property presence
+require their own API observations. The optional DevTools profiles cover integration separately. The inventory distinguishes own-property presence
 from development-only observable functionality. See ReactAct.js,
 ReactOwnerStack.js, ReactHooks.js and ReactVersion.js.
 
 ## R-125
 
-class parity, coverage ruling. The Flow exports of the literal
+The Flow exports of the literal
 index are compile-time aliases and are erased from the checked
 JavaScript entry points. Record them separately from runtime behavior.
-Static type checking and Flow alias consistency remain for the
-correspondence full surface audit under coverage audit.
+Static type checking and Flow alias consistency are outside this runtime inventory.
 
 ## R-126
 
-class parity, renderer events coverage ruling. The DOM event map references
+The DOM event map references
 LLPs 0306–0310 and R-115–R-119. The Fabric event map references LLPs
 0304–0305 and R-113–R-114. These are the existing checked profiles.
 Broader plugin families, root topologies, blockers, platform listeners
-and native event policies outside those profiles remain for the
-correspondence full surface audit. This map makes no new cutoff claim.
+and native event policies outside those profiles receive no additional credit. This map makes no new cutoff claim.
 
 ## R-148
 
@@ -281,8 +273,7 @@ those entries at their own bounds.
 
 ## R-152
 
-correspondence. Uncovered selector and compatibility shim behavior
-under coverage audit. At the pin, `useSubscription.js` calls the shim with the provided
+The core hook profiles alone leave selector and compatibility shim behavior uncovered. At the pin, `useSubscription.js` calls the shim with the provided
 subscription pair. The fallback client uses its own effect checks and the
 fallback server reads a snapshot directly. The selector package tracks the
 last input and selection inside the memoized getter closure. It may retain

@@ -87,7 +87,7 @@ orders proves that condition.
 
 ## Sources
 
-- [all-order coverage coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
+- [all-order coverage](0090-flight.explainer.md#wire-schedule-obligations) supplies the
   all-orders quantifier and cutoff argument preservation test.
 - [LLP 0100](0100-flight-row-completion.explainer.md) supplies fixed-word
   framing and the acyclic writer boundary.
