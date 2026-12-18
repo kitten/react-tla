@@ -48,6 +48,11 @@ export {
 } from '../kit/reporting/report.mjs';
 export { positionsFor, replay } from '../kit/replay/explore.mjs';
 export { replayStoreTrace } from '../kit/store-replay.mjs';
-export { captureReleaseTrace, captureReleaseTraceAsync, checkCaptureEvents, checkHookOrder } from '../kit/release-capture.mjs';
+export {
+  captureReleaseTrace,
+  captureReleaseTraceAsync,
+  checkCaptureEvents,
+  checkHookOrder,
+} from '../kit/release-capture.mjs';
 export { replaySuspenseOutcomes } from '../kit/outcome-replay.mjs';
 export { tagWord, traceCodecVersion, traceValues } from '../kit/trace-tags.mjs';

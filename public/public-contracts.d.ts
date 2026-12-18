@@ -49,11 +49,25 @@ export interface BoundaryResult {
 }
 
 export interface RequiredPremise {
-  id: 'noReplayWindowWrites' | 'noRenderAdjustments' | 'noFinishedIdentityNoops' | 'drainedProjectionOnly'
-    | 'cacheStableInputs' | 'comparatorPureTotal' | 'comparatorFault'
-    | 'schedulerRootInputs' | 'schedulerLedger' | 'schedulerCut' | 'schedulerCancellation'
-    | 'schedulerClock' | 'schedulerWeakFairness' | 'schedulerFiniteArrivals' | 'schedulerDelivery' | 'schedulerSettlement'
-    | 'callerChosenClassSets' | 'callerChosenReservation';
+  id:
+    | 'noReplayWindowWrites'
+    | 'noRenderAdjustments'
+    | 'noFinishedIdentityNoops'
+    | 'drainedProjectionOnly'
+    | 'cacheStableInputs'
+    | 'comparatorPureTotal'
+    | 'comparatorFault'
+    | 'schedulerRootInputs'
+    | 'schedulerLedger'
+    | 'schedulerCut'
+    | 'schedulerCancellation'
+    | 'schedulerClock'
+    | 'schedulerWeakFairness'
+    | 'schedulerFiniteArrivals'
+    | 'schedulerDelivery'
+    | 'schedulerSettlement'
+    | 'callerChosenClassSets'
+    | 'callerChosenReservation';
   operator: string;
   modules: string[];
   contracts: string[];
@@ -78,8 +92,13 @@ export interface AuditPublicBoundaryOptions {
     | Readonly<Record<string, boolean | string>>;
 }
 
-export type JointGroupName = 'StoreTransitionTicket' | 'CommitTicket' | 'HydrationOwnership'
-  | 'StoreAttempts' | 'LifetimeHistory' | 'QueueSearch';
+export type JointGroupName =
+  | 'StoreTransitionTicket'
+  | 'CommitTicket'
+  | 'HydrationOwnership'
+  | 'StoreAttempts'
+  | 'LifetimeHistory'
+  | 'QueueSearch';
 export interface JointProfile {
   module: string;
   source: string;
@@ -90,13 +109,20 @@ export interface JointProfile {
   bound: string;
   path: string;
 }
-export const jointGroups: Readonly<Record<JointGroupName, {
-  readonly directory: string; readonly actions: readonly string[];
-  readonly premises: readonly string[]; readonly observer: string;
-}>>;
+export const jointGroups: Readonly<
+  Record<
+    JointGroupName,
+    {
+      readonly directory: string;
+      readonly actions: readonly string[];
+      readonly premises: readonly string[];
+      readonly observer: string;
+    }
+  >
+>;
 export function jointProfile(name: JointGroupName, alternate?: boolean): JointProfile;
 export interface AuditBoundaryResult extends BoundaryResult {
-  joint?: {group: JointGroupName; bound: string; premises: readonly string[]};
+  joint?: { group: JointGroupName; bound: string; premises: readonly string[] };
   requiredPremises: RequiredPremise[];
   declaredPremises: string[];
   notices: BoundaryNotice[];

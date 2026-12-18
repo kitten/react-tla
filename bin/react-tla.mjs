@@ -74,11 +74,10 @@ function isHelpArg(arg) {
 
 function isCliError(error, builtReactStampMessage) {
   return Boolean(
-    error && (
-      error.cliError ||
+    error &&
+    (error.cliError ||
       error.message === builtReactStampMessage ||
-      (typeof error.code === 'string' && error.code.startsWith('ERR_PARSE_ARGS_'))
-    ),
+      (typeof error.code === 'string' && error.code.startsWith('ERR_PARSE_ARGS_'))),
   );
 }
 
@@ -114,7 +113,8 @@ export async function runCli(
 
   const [command, ...rest] = argv;
   if (command === 'compare-flight') {
-    const help = 'Usage: react-tla compare-flight <path-to-.react>\n' +
+    const help =
+      'Usage: react-tla compare-flight <path-to-.react>\n' +
       'Requires pnpm build react and pnpm build flight in the source workspace.\n' +
       'In this project run pnpm add react@19.3.1 react-dom@19.3.1 react-server-dom-webpack@19.3.1';
     if (rest.length === 1 && isHelpArg(rest[0])) {
@@ -156,24 +156,30 @@ export async function runCli(
     const { reports, checks, unexpected, unused, clean, reportPath, summary } = result;
     stderr(formatReportSummary(summary, checks));
     if (reportPath) {
-      stdout(JSON.stringify({
-        report: reportPath,
-        verdict: summary.verdict,
-        ...(summary.projection ? { projection: summary.projection } : {}),
-        checks: summary.checks,
-        passed: summary.passed,
-        failed: summary.failed,
-        allowedFails: summary.allowedFails,
-        unexpectedFails: summary.unexpectedFails,
-        rulings: summary.rulings,
-        rulingCounts: summary.rulingCounts,
-        allowedFailureClasses: summary.allowedFailureClasses,
-        allowedWitnesses: summary.allowedWitnesses,
-        skipped: summary.skipped,
-        unexpected: summary.unexpected,
-        unused: summary.unused,
-        clean,
-      }, null, 2));
+      stdout(
+        JSON.stringify(
+          {
+            report: reportPath,
+            verdict: summary.verdict,
+            ...(summary.projection ? { projection: summary.projection } : {}),
+            checks: summary.checks,
+            passed: summary.passed,
+            failed: summary.failed,
+            allowedFails: summary.allowedFails,
+            unexpectedFails: summary.unexpectedFails,
+            rulings: summary.rulings,
+            rulingCounts: summary.rulingCounts,
+            allowedFailureClasses: summary.allowedFailureClasses,
+            allowedWitnesses: summary.allowedWitnesses,
+            skipped: summary.skipped,
+            unexpected: summary.unexpected,
+            unused: summary.unused,
+            clean,
+          },
+          null,
+          2,
+        ),
+      );
     } else {
       stdout(JSON.stringify({ reports, unexpected, unused, summary }, null, 2));
     }
@@ -189,7 +195,8 @@ export async function runCli(
       stderr('explain takes exactly one proof key.');
       return 1;
     }
-    const loadLookup = proofLookup ?? (await import('../scripts/reference/explain.mjs')).proofLookup;
+    const loadLookup =
+      proofLookup ?? (await import('../scripts/reference/explain.mjs')).proofLookup;
     try {
       const lookup = await loadLookup();
       const lines = lookup(rest[0]);
