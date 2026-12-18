@@ -1,4 +1,3 @@
-import { releasePins as dependencies } from '../release-pins.mjs';
 import Module, { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +7,7 @@ import { instrument } from '../probes/transform.mjs';
 const root = new URL('../../', import.meta.url);
 const requireHarness = createRequire(new URL('../package.json', import.meta.url));
 const requirePackage = createRequire(new URL('../../package.json', import.meta.url));
-
+const { dependencies, peerDependencies } = requireHarness('./package.json');
 
 function resolveReleaseRequire() {
   try {
@@ -36,7 +35,7 @@ export function hasBuiltReactStamp(repoRoot = root) {
 }
 
 export const release = Object.fromEntries(
-  ['react', 'react-reconciler', 'scheduler'].map((name) => [name, dependencies[name]]),
+  ['react', 'react-reconciler', 'scheduler'].map((name) => [name, peerDependencies[name] ?? dependencies[name]]),
 );
 
 export function loadReact(source, mode, hostConfig, {
