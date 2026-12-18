@@ -128,6 +128,8 @@ test.each(['main', 'release'])('store, strict replay, hook schedules and boundar
   const { hooks, captures } = JSON.parse(run.stdout);
   expect(hooks.map(hook => hook.name)).toEqual(['observer', 'useObservable', 'useObserve', 'For']);
   expect(captures[0].strict[0].gap).toEqual([1]);
+  expect(captures[0].reconnect[0].gap).toEqual([1]);
+  expect(captures[0].reconnect.at(-1)).toMatchObject({snapshot: 1, text: 'after', kind: 'drained'});
   for (const capture of captures) {
     expect(capture.transition[1]).toMatchObject({ pending: true, text: 'draft' });
     expect(capture.outcomes).toHaveLength(6);

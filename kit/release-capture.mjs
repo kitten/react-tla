@@ -82,8 +82,10 @@ function startCapture({
         const unsubscribe = subscribe(notify);
         subscriptions++;
         if (subscriptions <= 2) gapTrace.push(['setup', 'store']);
-        if (subscriptions === 2 && reader !== gapReader) {
-          throw new Error('onReplayGap requires one mounted store reader');
+        if (subscriptions === 2) {
+          if (reader !== gapReader) throw new Error('onReplayGap requires one mounted store reader');
+          // A disconnected selector can advance its version only when it reconnects.
+          rows[0].gap.push(structuredClone(snapshotToken(getSnapshot())));
         }
         return () => {
           unsubscribe();
@@ -91,7 +93,6 @@ function startCapture({
             gapReader = reader;
             gapTrace.push(['cleanup', 'store']);
             onReplayGap();
-            rows[0].gap.push(structuredClone(snapshotToken(getSnapshot())));
           }
         };
       };

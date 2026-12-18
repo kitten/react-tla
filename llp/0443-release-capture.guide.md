@@ -76,9 +76,11 @@ before a drain. A caller requiring agreement after every publication
 can use a stronger `replayWordTrace` model.
 
 For the optional development StrictMode gap, supply one stable subscriber
-and a synchronous `onReplayGap` that changes its snapshot. The recorder
-runs it after unsubscribing and before the second setup. It records
-the write in `gap` and the actual render, publication, setup, cleanup and
+and a synchronous `onReplayGap` that writes the store. The recorder
+runs it after unsubscribing and before the second setup. It samples
+`gap` when the second subscription returns, so the snapshot can
+advance either at the write or on reconnect. It records render,
+publication, setup, cleanup and
 second setup observations in `gapTrace` on the first frame. The replay
 checks the mount with `StrictModeContract!Window` and `Allows`, then
 requires the next frame to carry the written token via `Follows`.
@@ -158,6 +160,16 @@ A stalled Suspense lane also invalidates an assumption that every
 recording reaches a drain. The async option preserves that pending
 observation separately. Neither result extends a later-read proof
 to arbitrary hooks or scheduling.
+
+Sampling the replay window before reconnect was another MODEL-ERROR.
+The [R-371](0446-store-boundary.explainer.md#r-371) selector on each
+development build read version 0 with `one`. A write of `two` while
+disconnected left its version at 0 until the second subscribe advanced
+it to 1. Sampling too early rejected the correct next publication of
+version 1 and `two`. The recorder now takes the window snapshot at the
+second setup as required by [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
+Both immediate and reconnect-time increments must pass. The stale
+next frame and missing second setup must fail in both cases.
 
 ## R-364
 

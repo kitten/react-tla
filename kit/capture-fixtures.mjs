@@ -54,16 +54,22 @@ function hookChecks(source) {
 // @ref LLP 0443#b1
 const labels = ['before', 'after'];
 const project = n => labels[n];
-function captureStore(source, mode, strict, stale = false) {
+function captureStore(source, mode, strict, stale = false, reconnect = false) {
   let version = 0;
+  let written = 0;
   const readers = new Set();
   const subscribe = notify => {
     readers.add(notify);
+    if (reconnect && version !== written) {
+      version = written;
+      notify();
+    }
     return () => readers.delete(notify);
   };
   function write() {
     assert.equal(readers.size, strict ? 0 : 1);
-    version++;
+    written++;
+    if (!reconnect) version = written;
     for (const notify of readers) notify();
   }
   const capture = captureReleaseTrace({
@@ -73,7 +79,7 @@ function captureStore(source, mode, strict, stale = false) {
       const context = R.useRef(null);
       context.current ??= R.createContext('');
       const prefix = R.useContext(context.current);
-      const selected = R.useMemo(() => labels[version], [stale ? 0 : version]);
+      const selected = R.useMemo(() => labels[written], [stale ? 0 : written]);
       R.useSyncExternalStore(subscribe, () => version);
       return R.createElement('item', null, prefix, selected);
     },
@@ -83,8 +89,8 @@ function captureStore(source, mode, strict, stale = false) {
   return capture;
 }
 
-async function verifyStore(source, mode, strict) {
-  const capture = captureStore(source, mode, strict);
+async function verifyStore(source, mode, strict, reconnect = false) {
+  const capture = captureStore(source, mode, strict, false, reconnect);
   const { rows } = capture;
   assert.equal(rows[0].snapshot, 0);
   assert.equal(rows.at(-1).snapshot, 1);
@@ -101,7 +107,7 @@ async function verifyStore(source, mode, strict) {
     }
   }
   await agrees(rows, true);
-  const stale = captureStore(source, mode, strict, true);
+  const stale = captureStore(source, mode, strict, true, reconnect);
   assert.equal(stale.rows.at(-1).text, 'before');
   await agrees(stale.rows, false);
   if (strict) {
@@ -160,6 +166,7 @@ for (const mode of ['development', 'production']) {
   }
   const store = await verifyStore(source, mode, false);
   const strict = mode === 'development' ? await verifyStore(source, mode, true) : [];
-  result.captures.push({ mode, store, strict, transition: captureTransition(source, mode), outcomes: outcomes.map(({ expected, view }) => [expected, view]) });
+  const reconnect = mode === 'development' ? await verifyStore(source, mode, true, true) : [];
+  result.captures.push({ mode, store, strict, reconnect, transition: captureTransition(source, mode), outcomes: outcomes.map(({ expected, view }) => [expected, view]) });
 }
 console.log(JSON.stringify(result));
