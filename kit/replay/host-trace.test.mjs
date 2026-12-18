@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { hash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { withScratch } from '../host-replay.mjs';
 import * as checker from '../../scripts/checker.mjs';
@@ -111,7 +112,7 @@ test('one-shot hosts preserve exit and diagnostic policies and clean up on failu
   }
 });
 
-function offlineGrade(change, afterCapture = () => {}) {
+function offlineGrade(change, afterCapture = () => {}, installed = '1'.repeat(40)) {
   const guide = readFileSync(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url), 'utf8');
   const block = guide.split('## Recheck library observations offline\n')[1].split('```sh\n')[2];
   const input = block.split("<<'JS'\n")[1].split('\nJS\n')[0];
@@ -127,13 +128,25 @@ function offlineGrade(change, afterCapture = () => {}) {
   change(runs);
   const digest = hash('sha256', JSON.stringify([identity, runs]));
   return withScratch('react-tla-libraries-', dir => {
+    // Consumer projects resolve the package but have no local react.sha.
+    const pkg = join(dir, 'node_modules/react-tla');
+    mkdirSync(pkg, { recursive: true });
+    for (const path of ['kit', 'package.json', 'react.sha']) {
+      cpSync(new URL('../../' + path, import.meta.url), join(pkg, path), {
+        recursive: true, filter: src => !src.endsWith('/node_modules'),
+      });
+    }
+    for (const path of ['harness', 'public', 'scripts', 'tree', 'node_modules']) {
+      symlinkSync(fileURLToPath(new URL('../../' + path, import.meta.url)), join(pkg, path), 'dir');
+    }
+    writeFileSync(join(pkg, 'react-tla.sha'), installed);
     const recording = join(dir, 'recording');
     const receipt = join(dir, 'receipt');
     writeFileSync(receipt, JSON.stringify([identity, digest]));
     afterCapture(runs);
     writeFileSync(recording, JSON.stringify([identity, runs]));
     const result = spawnSync(process.execPath, ['--input-type=module', '-', revision, recording, receipt],
-      { input, encoding: 'utf8' });
+      { cwd: dir, input, encoding: 'utf8' });
     expect(result.status).toBe(1);
     expect(result.stdout).not.toContain('complete');
     return result;
@@ -149,6 +162,7 @@ test('the offline guide accepts a legal prefix without crediting a complete work
 });
 
 test('the offline guide distinguishes changed bytes, requested choices and event order', () => {
+  expect(offlineGrade(() => {}, undefined, '3'.repeat(40)).stderr).toContain('installed proof revision');
   const reorder = runs => runs[0][1].reverse();
   expect(offlineGrade(() => {}, reorder).stderr).toContain('recording changed');
   expect(offlineGrade(reorder).stderr).toContain('observation order');

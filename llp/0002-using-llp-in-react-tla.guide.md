@@ -739,7 +739,7 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { completedModelCheck, tlaTraceValue, withScratch } from 'react-tla/host-replay'
+import { completedModelCheck, reactTlaRevision, tlaTraceValue, withScratch } from 'react-tla/host-replay'
 import { checkModule } from 'react-tla/checker'
 import { moduleIndex, moduleLibraries } from 'react-tla/specs'
 import { library, tree } from 'react-tla/public-contracts'
@@ -755,7 +755,9 @@ assert.ok(Array.isArray(identity) && identity.length === 3 && Array.isArray(iden
 assert.deepEqual(identity, expected, 'capture identity')
 assert.match(revision, /^[0-9a-f]{40}$/)
 assert.equal(identity[0], revision, 'proof revision')
-assert.equal(identity[1], readFileSync('react.sha', 'utf8').trim(), 'React pin')
+assert.equal(reactTlaRevision(), revision, 'installed proof revision')
+const pin = new URL('react.sha', import.meta.resolve('react-tla/package.json'))
+assert.equal(identity[1], readFileSync(pin, 'utf8').trim(), 'React pin')
 assert.equal(identity[2].length, 7)
 for (const sha of identity[2]) assert.match(sha, /^[0-9a-f]{64}$/)
 
