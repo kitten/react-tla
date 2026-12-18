@@ -1,0 +1,42 @@
+const change = (name, property, find, replace) =>
+  ({ file: 'CompositionResource.tla', name, property, find, replace });
+
+const mutants = [
+  change('resource old wake consumes a current blocker', 'WakeOwnership',
+    String.raw`oldWake' = oldWake \ {b}
+  /\ UNCHANGED <<job, visible`,
+    String.raw`oldWake' = oldWake \ {b}
+  /\ job' = [job EXCEPT !.waiting = @ \ {b}]
+  /\ UNCHANGED <<visible`),
+  change('resource rejection invents an enclosing handler', 'RejectedRoute',
+    'IF handlers = {} THEN 0', 'IF handlers = {} THEN 1'),
+  change('resource fault changes the frozen primary frame', 'FaultSeparate',
+    'job\' = [job EXCEPT !.phase = "failed"]\n  /\\ UNCHANGED <<oldWake, visible,',
+    'job\' = [job EXCEPT !.phase = "failed"]\n  /\\ visible\' = [visible EXCEPT !.view = "error"]\n  /\\ UNCHANGED <<oldWake,'),
+  change('resource ignores delivered store urgency', 'StoreUrgency',
+    'IF notified \\/ retried THEN "urgent" ELSE job.origin\nPaired',
+    'IF retried THEN "urgent" ELSE job.origin\nPaired'),
+  change('resource commits a coherent stale store pair', 'CommonSample',
+    'Ready /\\ Paired /\\ Fresh', 'Ready /\\ Paired /\\ O!Coherent(Store!Values)'),
+  change('resource publishes the failed Action result', 'RejectedAction',
+    'job\' = [job EXCEPT !.phase = "failed"]\n  /\\ UNCHANGED <<oldWake, visible,',
+    'job\' = [job EXCEPT !.phase = "failed"]\n  /\\ visible\' = [visible EXCEPT !.value = job.payload]\n  /\\ UNCHANGED <<oldWake,'),
+  change('resource completes without source readiness', 'ReadyView',
+    'Ready /\\ Paired /\\ Fresh', 'job.waiting = {} /\\ job.status # "rejected" /\\ Paired /\\ Fresh'),
+  change('resource replaces protected content with fallback', 'ReadyView',
+    'ELSE [visible EXCEPT !.pending = TRUE, !.actionPending = job.action]',
+    'ELSE [visible EXCEPT !.view = "fallback"]'),
+  change('resource clears pending with an outstanding cohort', 'PendingFlags',
+    '!.pending = TRUE, !.actionPending = job.action', '!.pending = FALSE, !.actionPending = job.action'),
+  change('resource clears Action pending before its result', 'PendingFlags',
+    '!.actionPending = job.action', '!.actionPending = FALSE'),
+  change('resource omits fair host service', 'Progress',
+    'Spec /\\ WF_vars(Host) /\\ WF_vars(Resolve)', 'Spec /\\ WF_vars(Resolve)'),
+  change('resource omits fair settlement', 'Progress',
+    'Spec /\\ WF_vars(Host) /\\ WF_vars(Resolve)', 'Spec /\\ WF_vars(Host)'),
+];
+
+export default mutants.flatMap(mutant => [
+  mutant,
+  { ...mutant, name: mutant.name + ' at alternate bound', config: 'CompositionResource.alt.cfg' },
+]);
