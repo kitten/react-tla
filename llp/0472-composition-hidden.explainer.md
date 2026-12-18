@@ -177,7 +177,7 @@ content uses its own installed dependency comparison at that same cut.
 For a passive slot with stable deps, admit the direct Suspense Offscreen
 path on which the passive connection bit stays set during fallback. The
 passive disconnect traversal explicitly bypasses this parent tag at the
-historical source pin. Read that topology and bit independently. Project
+cited React revision. Read that topology and bit independently. Project
 the passive slot to its own E instance, mounted once with the primary
 and stuttering on hide/reveal with no dependency churn. On true deletion
 project its own unmount and service its cleanup once. Closing the empty
