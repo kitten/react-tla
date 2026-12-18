@@ -80,6 +80,29 @@ Use successful server and live getters on one text leaf outside Suspense.
 In NS, observe S on a separate boundary on the same root. A suspended
 N leaf or a K callback that changes the other slice fails this mapping.
 
+The recorder closes each interval from its own event stream **before**
+evaluating any contract. Require a lossless, ordered source with owner
+and operation IDs and an end marker after all producers have delivered
+through that point. Count every owned event exactly once. Gaps, reordered
+ordinals or a late insertion into a closed interval invalidate the record.
+Neither a matching prefix nor silence certifies the end. In particular:
+
+- For [N](0019-external-store.explainer.md#b6), start at hydration of the
+  server text, stop immediately before the first recorded notification
+  and retain every commit of the observed leaf in between, including
+  repeats. Require the notification boundary in this replay. If a
+  retained shell differs from live, the two-token word is still pending
+  until that boundary. An extra live commit before notification makes
+  the word length three and fails Hydrated, including in NS.
+- For [K](0024-strict-mode.explainer.md#b5), require the completed host
+  operation with its full ordinary and development replay callbacks.
+  Record the actual subscription gap, all writes and the value and
+  reader outcome at second setup. Use NoWindow only in the absence of
+  a qualifying change. A missed write for a store reader fails
+  WindowAgrees. A seen change from 1 to 2 followed by an update to 1
+  fails Follows even when the next operation was unselected. With no
+  next operation the follow obligation remains outstanding.
+
 1. Allocate a fresh, immutable root ticket on selection of a completed
    publication. Give each endpoint a private slice of that ticket's
    evidence, including its actual before state. Keep attempts, cancelled
@@ -134,7 +157,13 @@ multiplies the other's input. The induction is on the operator relations.
 To use a finite check, keep **each** slice, including its preparation and
 completion, inside its own [listed profile](composition/pairs.tsv) and
 its actual reachable input alphabet. Count Q29 submissions, adjustments,
-roots, slots and lanes locally. A replay outside either profile cannot
+roots, slots and lanes locally. Use only profiles that
+exercise the selected operator. In particular the N smoke profiles
+omit Hydrated. The [all](../tree/l0/external-store/ServerSnapshot.cfg)
+and [edge](../tree/l0/external-store/ServerSnapshot.alt.cfg) ServerSnapshot
+fixtures give evidence for their tested hydration words. Those fixtures
+still need the ticket and interference argument to compose. A replay
+outside either profile cannot
 borrow the larger bound. The construction gives no cutoff for payloads,
 no transfer from a smoke run to arbitrary histories and no bound on an
 unrelated scheduler.
