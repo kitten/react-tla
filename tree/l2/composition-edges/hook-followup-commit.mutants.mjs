@@ -17,6 +17,13 @@ export default [
     'HookFollowupCommit.alt.cfg'),
   fault('hook-publish-equal-result', 'TicketHookBatch',
     'IF result = stored', 'IF FALSE'),
+  fault('hook-bypass-service-after-paint', 'TicketHookBatch',
+    'turn\' = "ready"',
+    'turn\' = IF painted = screen.id /\\ payload = <<"inc">> THEN "done" ELSE "ready"'),
+  fault('hook-drop-equal-run-record', 'TicketHookBatch',
+    "run' = [id |-> issued.id, prior |-> stored, entries |-> 1, result |-> result]",
+    "run' = IF result = stored THEN NoRun ELSE [id |-> issued.id, prior |-> stored, entries |-> 1, result |-> result]",
+    'HookFollowupCommit.alt.cfg'),
   fault('hook-strand-issued-batch', 'HookTurnEnabled',
     'turn = "ready" /\\ issued # NoIssue', 'turn = "ready" /\\ issued = NoIssue'),
 ];

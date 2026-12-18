@@ -18,8 +18,8 @@ These conditional closures cover ten pairs in the [Q116 assessment](0459-composi
 | AW | joint | `VisibilityCommit#OrdinaryCommit` checks one retained publication, complete phase-specific ordinary logs and the paint boundary for the same ticket. |
 | FU | joint | `HookFollowupCommit#AttachedHookSite` checks the ref sampled by the issuing callback after the attachment substep. `HookFollowupCommit#TicketHookBatch` checks the resulting batch. |
 | IU | joint | `HookFollowupCommit#PhaseHookSite` checks that each issuing callback belongs to layout or the owed passive flush as declared. `HookFollowupCommit#TicketHookBatch` checks the serviced result. |
-| RU | joint | `HookFollowupCommit#RootHookFrame` binds the issuing frame and surviving root child. `HookFollowupCommit#TicketHookBatch` checks that the root's shared publication count gains a follow-up exactly when the reducer result changes. |
-| UW | joint | `HookFollowupCommit#TicketHookBatch` binds the dispatch to the source ticket's callback and checks the ordered batch against the consumed follow-up ticket or equal-value bailout. |
+| RU | joint | `HookFollowupCommit#RootHookFrame` binds the issuing frame and surviving root child. `HookFollowupCommit#TicketHookBatch` requires a completed batch and checks that the root gains a follow-up frame exactly when the reducer result changes. |
+| UW | joint | `HookFollowupCommit#TicketHookBatch` binds the dispatch to the source ticket's callback and requires a completed run for the ordered batch, with either a consumed follow-up ticket or an equal-value bailout. |
 
 ## Visibility caller
 
@@ -93,6 +93,8 @@ TLA tree/l2/composition-edges/HookFollowupCommit.tla#RootHookFrame
 
 Layout and passive pass the issuing slot log and screen ID into the captured batch. The callback word must occur in the actual predecessor log, and the capture survives the switch to the later ticket. The runner reduces the prefix before its last action. Independently, the UseReducer contract folds the word from its head and checks the input, stored value, one entry and number of frames. At service the ticket, if any, is issued at the next ID. The predecessor stays visible until mutation. Equal results consume the batch with zero additional host frames. The check reads the actual final frame count relative to the issuing ID. Plain and lazy mount, a singleton no-op, restoration within a batch, and different orders of noncommuting updates have concrete cells in the two profiles.
 
+The `done` turn requires both the captured issue and a completed run with that issue's ID. The dispatch predicate is checked at completion even if the mount was already painted and the final frame count did not change. A changed result therefore needs the successor publication, and an equal result still needs a record of evaluation and consumption.
+
 TLA tree/l2/composition-edges/HookFollowupCommit.tla#TicketHookBatch
 
 ### B11: A captured batch can complete without another producer
@@ -149,6 +151,6 @@ pnpm check --only VisibilityCommit --only VisibilityCommit.alt \
 
 Useful visibility witnesses include visible, hidden, visible, which disconnects and reattaches the host with scalar values 1, 2 and 3. The alternate can keep the outer mode visible while hiding the inner one, then reveal again with both modes visible. Development Strict Mode exercises an initial visible mount with an additional replay word and a later replay after reconnection. The [visibility controls](../tree/l2/composition-edges/visibility-commit.mutants.mjs) omit setup, preserve a hidden ref, always publish a clear ref target, drop hide debt, omit the layout log, reset state on hide, skip the final paint, insert a replay publication, restrict the replay scheduler to first mounts, ignore inner visibility, or block a later reveal's layout. The last three run on the alternate.
 
-The layout singleton increment changes mount value 1 to 2 in a separate frame. Passive identity and alternate restoration complete without a second frame. On a plain mount, alternate increment then double reaches 4 and double then increment reaches 3. The [hook controls](../tree/l2/composition-edges/hook-followup-commit.mutants.mjs) omit ref attachment, mislabel a passive dispatch, stamp an old root frame, drop an alternate batch's prefix, reverse its order, publish an equal result, or strand an issued batch. All eighteen controls violate their designated invariants on reachable prefixes.
+The layout singleton increment changes mount value 1 to 2 in a separate frame. Passive identity and alternate restoration complete without a second frame. On a plain mount, alternate increment then double reaches 4 and double then increment reaches 3. The [hook controls](../tree/l2/composition-edges/hook-followup-commit.mutants.mjs) omit ref attachment, mislabel a passive dispatch, stamp an old root frame, drop an alternate batch's prefix, reverse its order, publish an equal result, complete an already painted mount while its increment is still owed, erase the run record for an equal result, or strand an issued batch. All twenty controls across the two models violate their designated invariants on reachable prefixes.
 
 For the bound ledger, record the four successful `kind: "model"` results, prefixing each timing `key` with `tree/` for `cfg` and carrying over `status`, `generated` and `distinct` with verdict `"pass"`. The other timing records are named negative controls. Regenerate the table with `node scripts/reference/bound-inventory.mjs --table` after recording the four profiles.
