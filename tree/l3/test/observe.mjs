@@ -16,7 +16,7 @@ const versions = Object.fromEntries(['react','react-reconciler','scheduler','rea
 if (main) {
   assert.equal(readFileSync(new URL('.react/test-renderer.sha', root), 'utf8').trim(), pin);
 } else {
-  for (const [name, version] of Object.entries(versions)) assert.equal(version, manifest.dependencies[name]);
+  for (const [name, version] of Object.entries(versions)) assert.equal(version, manifest.dependencies[name] ?? manifest.devDependencies[name]);
 }
 const React = require('react');
 const h = React.createElement;

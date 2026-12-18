@@ -400,6 +400,34 @@ keeps React at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and the black-box
 release at 19.3.1. The R-157 and R-158 release witnesses are already
 corrected on the pin. R-407 separately records intermediate observations.
 
+### Reading a failure category
+
+A category records **why the original observation failed**. The disposition
+and linked ruling tell you what changed and which conditions still matter.
+For the status of a run use its verdict, failed checks and allowances.
+`react-tla explain R-167`, for example, identifies a corrected environment
+step. The public contract already accepted the observed fallback.
+
+- [MODEL-ERROR](#model-error) covers an incorrect model, projection,
+  matcher, harness, or claim about evidence. All 63 entries below have
+  a correction, narrower premise or withdrawn inference in this corpus.
+  R-032 was superseded by R-033. A deliberately bad control should still
+  fail. R-379's warnings remain advisory under Q112.
+- [CONTRACT-VIOLATION](#contract-violation) identifies a caller, adapter
+  or trace outside a named obligation. The seven cases have different
+  owners. The following table distinguishes their outcomes. No entry
+  calls for weakening a check to admit the failing input.
+
+| Case | What is resolved here | Continuing limit |
+| --- | --- | --- |
+| [R-361](0040-render-commit-cycle.explainer.md#r-361) | The checker rejects reordered passive callbacks. | The faulty adapter was planted. |
+| [R-364](0443-release-capture.guide.md#r-364) | Stable schedules pass, changed hook lists and stale projections fail. Retry reporting distinguishes recovery. | These are small fixture implementations. |
+| [R-371](0446-store-boundary.explainer.md#r-371) | The hook and settled-resource obligations and failing schedules are identified. | The external Legend-State binding at `2b808d1a47ab` violated them. No external fix is established. A passing selector batch does not settle these schedules. |
+| [R-374](0447-store-attempt.explainer.md#r-374) | The leak control fails and the clean fixture disposes its last registration. | The separate shared-process listener observation remains UNDOCUMENTED. |
+| [R-381](0450-evidence.guide.md#r-381) | Exceptions, diagnostic-only results and silent listener leaks are distinguished. | Conditional hook fixtures intentionally break the premise. |
+| [R-408](0464-composition-resource.explainer.md#r-408) | The caller must fence writes through publication. The post-seal write is excluded. | A coherent first frame can be stale without that fence. |
+| [R-414](0477-commit-errors.explainer.md#r-414) | Both public examples use admitted relations and pass the audit. | The internal commit-error profile still uses private helpers. |
+
 ### Q4 review sign-off (digest)
 
 - R-039 remains REACT-BUG. The owner confirmed the classification.

@@ -8,7 +8,7 @@ import { checkHostObservation, observeJson, tlaHostValue as tla, traceAccepted }
 
 const observe = fileURLToPath(new URL('./observe.mjs', import.meta.url));
 const pin = readFileSync(new URL('../../../react.sha', import.meta.url), 'utf8').trim();
-const releaseRenderer = createRequire(import.meta.url)('../../../harness/package.json').dependencies['react-test-renderer'];
+const releaseRenderer = createRequire(import.meta.url)('../../../harness/package.json').devDependencies['react-test-renderer'];
 export const fixtures = ['ordered-edits', 'activity-visibility', 'commit-reads'];
 
 export async function accept(steps) {

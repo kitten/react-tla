@@ -25,6 +25,48 @@ file upstream, or handle secrets. Keep credentials and machine-local paths out
 of tracked files. Keep side effects in this workspace, the React checkout or
 temporary directories.
 
+## Installed dependencies
+
+The root [manifest](../package.json) controls a tarball install. The nested
+[harness](../harness/package.json) and [kit](../kit/package.json) manifests
+also serve as metadata. pnpm installs their separate dependency sets when
+developing in the workspace. The [inventory](dependency-audit.tsv) gives
+the section for each direct pin.
+
+| Installed operation | Direct dependencies and reason |
+| --- | --- |
+| Check models and replay traces | `everystate` supplies native and WebAssembly execution. Both paths must be available on a clean install. |
+| Verify generated inputs and compile changed TypeScript controls | `typescript` supplies the compiler API. `tla-ts` parses the generated module and configuration. Even a selected check verifies generated sources. The specs API also exports the generator directory. |
+| Capture and replay events | The harness imports `2g`, the kit imports `2g/api`, and both resolve through the root in the tarball. |
+| Capture the reference release | `react`, `react-reconciler` and `scheduler` supply a version-checked renderer with a mock scheduler. `react-dom` supplies DOM and server entry points. `jsdom` supplies the document. |
+
+The reference release must work in an empty project and in a project using
+a different React. Host peers could substitute the application's version
+or require it to install the fixture. Optional dependencies would allow
+installs missing required replay or checker functionality. There are no
+root optional, peer or peer metadata entries. The workspace's optional
+Jest and webpack peer extensions apply only to checkout fixtures.
+
+Vitest is a checkout tool. In the harness, TypeScript generates trace
+types. The extra renderer, ART, Jest matcher, Flight, refresh, cache,
+type predicate and subscription packages are development fixtures.
+Keep their exact versions for the corresponding checkout observations.
+The renderer observer reads its version from the development pins.
+`compare-flight` separately resolves the specified release triplet from
+the caller's project for that command. Making it a peer would affect
+unrelated installs and would not ensure resolution from the caller.
+
+The bin dispatches lookup, model checking, conformance and Flight comparison.
+Keep the typed API and compatibility paths, TLA+ and data exports, skill,
+tree wildcard and manifest. Keep the shipped sources and scripts needed by
+those paths, the pin and revision stamps, LLPs and conformance evidence.
+The file exclusions keep workspace modules, generated trace directories
+and tests out of the archive. Clear the inherited `NODE_PATH` for the
+consumer test. The pnpm Vitest wrapper can expose checkout-only packages
+such as jest-react to CommonJS resolution even from a new temporary directory.
+Check the installed surface with
+`pnpm exec vitest run scripts/model/specs.test.mjs`.
+
 ## Build React
 
 Run `pnpm build react` with Corepack and Java available. The script fetches

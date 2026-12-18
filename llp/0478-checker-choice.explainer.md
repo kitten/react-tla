@@ -215,7 +215,10 @@ followed by the explicit default. A dash records an unfinished search.
 The [lock inventory](dependency-audit.tsv) joins the two lockfile documents
 before and after migration by package name. A dash indicates absence. Read
 each held transitive version with its incoming range in pnpm-lock.yaml.
-The registry column is the latest tag at the audit. For platform packages
+The registry column is the latest tag at the audit. The three direct
+columns identify the current declaration in each manifest. A dash there
+means no direct declaration, including when a transitive edge remains.
+See [installed dependencies](0001-project-setup.guide.md#installed-dependencies). For platform packages
 use the version required by pnpm even when the tag points to 0.0.0.
 
 * Enumerate packageManager, root, harness and kit declarations, traverse

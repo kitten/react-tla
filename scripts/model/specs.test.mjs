@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { delimiter, dirname, join, relative } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { checkerCommand, checkModule, checkModuleAsync } from '../checker.mjs';
 import { headRevision, writeRevisionStamp } from '../pack-stamp.mjs';
-import { engine, everystatePackage, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../specs.mjs';
+import { engine, everystatePackage, filesUnder, legacyPackage, moduleImports, moduleIndex, moduleLibraries, read } from '../specs.mjs';
 
 let root;
 const tree = () => join(root, 'tree');
@@ -132,6 +132,36 @@ test('removed checker overrides fail before checking', () => {
 
 const guide = read(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
 const install = guide.split('## Verify the installed archive\n')[1];
+
+test('the direct dependency inventory follows the installed and workspace manifests', () => {
+  const manifest = path => JSON.parse(read(new URL('../../' + path + 'package.json', import.meta.url)));
+  const packages = [manifest(''), manifest('harness/'), manifest('kit/')];
+  const [installed, harness, kit] = packages;
+  expect(Object.keys(harness.devDependencies).sort()).toEqual([
+    'jest-react', 'react-art', 'react-cache', 'react-is', 'react-refresh', 'react-server-dom-webpack',
+    'react-test-renderer', 'typescript', 'use-subscription', 'use-sync-external-store',
+  ]);
+  for (const workspace of [harness, kit]) {
+    expect(installed.dependencies).toMatchObject(workspace.dependencies);
+  }
+  const [, ...rows] = read(new URL('../../llp/dependency-audit.tsv', import.meta.url)).trimEnd().split('\n');
+  for (const [index, pkg] of packages.entries()) {
+    const declarations = {};
+    if (pkg.packageManager) declarations.pnpm = ['packageManager', pkg.packageManager.split('@')[1]];
+    for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+      for (const [name, version] of Object.entries(pkg[section] ?? {})) {
+        expect(declarations).not.toHaveProperty(name);
+        declarations[name] = [section, version];
+      }
+    }
+    const recorded = {};
+    for (const row of rows) {
+      const fields = row.split('\t');
+      if (fields[index + 4] !== '-') recorded[fields[0]] = [fields[index + 4], fields[2]];
+    }
+    expect(recorded).toEqual(declarations);
+  }
+});
 
 test('loads the documented archive and semantic exports with the runtime dependencies', () => {
   const pkg = join(root, 'node_modules/react-tla');
@@ -310,6 +340,7 @@ test('a checker signal cannot turn a partial violation into a witness', async ()
 
 test('packed tarball installed in clean temp consumer runs bin, SKILL.md, exports, and tsc', () => {
   const repoRoot = realpathSync(new URL('../../', import.meta.url));
+  vi.stubEnv('NODE_PATH', undefined);
   const staged = join(root, 'staged');
   mkdirSync(staged);
   for (const entry of [
@@ -351,6 +382,16 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const tarList = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8', timeout: 15_000 });
   expect(tarList.status, tarList.stderr).toBe(0);
   const tarEntries = tarList.stdout.trim().split('\n');
+  const contents = new Set(tarEntries);
+  for (const directory of ['llp', 'tree', 'public', 'conformance']) {
+    for (const path of filesUnder(join(repoRoot, directory))) {
+      const file = relative(repoRoot, path).replaceAll('\\', '/');
+      if (directory === 'conformance' && !/^conformance\/([^/]+-bound-evidence\.ndjson|[^/]+-index\.md|allowed\.json|bound-table\.tsv|queue-five\.tsv|flight\/flight-collection-row-boundary\/.*)$/.test(file)) continue;
+      if (directory === 'llp' || /\.(tla|cfg|ts|mutants\.mjs|ndjson|tsv|md|json)$/.test(file)) {
+        expect(contents.has('package/' + file), file).toBe(true);
+      }
+    }
+  }
   expect(tarEntries).toContain('package/conformance/queue-five.tsv');
   expect(tarEntries).toContain('package/llp/dependency-audit.tsv');
   expect(tarEntries.some(f => f.startsWith('package/docs/'))).toBe(false);
@@ -390,6 +431,34 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const help = execBin(['--help']);
   expect(help.status, help.stderr).toBe(0);
   const installedRoot = realpathSync(join(consumer, 'node_modules/react-tla'));
+  const surface = spawnSync(process.execPath, ['--input-type=module'], {
+    cwd: consumer, encoding: 'utf8', input: `
+      import assert from 'node:assert/strict';
+      import { existsSync } from 'node:fs';
+      import { createRequire } from 'node:module';
+      const consumer = createRequire(import.meta.url);
+      const installed = createRequire(consumer.resolve('react-tla/package.json'));
+      const manifest = installed('./package.json');
+      const harness = installed('./harness/package.json');
+      for (const name of Object.keys(harness.devDependencies)) {
+        if (!(name in manifest.dependencies)) {
+          assert.throws(() => installed.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
+        }
+      }
+      for (const name of ['react', 'react-dom', 'typescript', 'vitest']) {
+        assert.throws(() => consumer.resolve(name), { code: 'MODULE_NOT_FOUND' }, name);
+      }
+      for (const [key, target] of Object.entries(manifest.exports)) {
+        const specifier = key.replace(/^\\./, 'react-tla').replace('*', 'l5/library-contracts/SelectorStore.alt.cfg');
+        assert.ok(existsSync(consumer.resolve(specifier)), specifier);
+        if (target.types) {
+          assert.ok(existsSync(installed.resolve(target.types)), target.types);
+          await import(specifier);
+        }
+      }
+    `,
+  });
+  expect(surface.status, surface.stderr).toBe(0);
   for (const [label, file] of [['Skill', 'skills/react-tla/SKILL.md'], ['README', 'README.md']]) {
     const path = help.stdout.match(new RegExp('^  ' + label + ' +(.+)$', 'm'))?.[1];
     expect(path).toBe(join(installedRoot, file));
@@ -419,6 +488,8 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['UpdateQueueContract#Publish', 'Operator  UpdateQueueContract#Publish'],
     ['FlightCollectionRowBoundary#Publication', 'conformance/flight/flight-collection-row-boundary/FlightCollectionRowBoundary.tla#Publication'],
     ['R-001', 'Ruling  R-001'],
+    ['R-167', 'Category  MODEL-ERROR'],
+    ['R-414', 'Category  CONTRACT-VIOLATION'],
     ['Q75', 'Decision  Q75'],
     ['Q90', 'Decision  Q90'],
     ['pin-refresh', 'React pin comparison'],

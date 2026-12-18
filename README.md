@@ -25,6 +25,11 @@ when writing a caller.
 The [rulings digest](llp/0003-sources-and-rulings.explainer.md#plan-17-end-of-run-rulings-digest)
 links each finding to its evidence and lists the scope of the checked bounds.
 
+Read `Category` as the cause of the original finding and `Disposition`
+as its outcome. [MODEL-ERROR and CONTRACT-VIOLATION](llp/0003-sources-and-rulings.explainer.md#reading-a-failure-category)
+include corrected checks and deliberately invalid callers. Use the run's
+verdict to assess your own result.
+
 ## Pin the proofs
 
 Record the full `react-tla` commit alongside the proof keys you rely on. The
@@ -37,6 +42,11 @@ WebAssembly otherwise. Library trace replay uses WebAssembly. The repository's
 Vitest runner requires Node 22.12+, 24 or 26+ within its supported lines.
 
 ### Install as a package dependency
+
+The [installed dependencies](llp/0001-project-setup.guide.md#installed-dependencies)
+include a pinned React release for conformance. Your application can use
+its own React version. Only `compare-flight` needs you to install the
+separate release packages in the calling project.
 
 From the repository root, pack committed `HEAD` into a fresh temporary
 directory and install it in a separate project. The helper archives tracked

@@ -271,6 +271,7 @@ pnpm exec react-tla explain R-002
 pnpm exec react-tla explain R-158
 ```
 
+- Read `Scope` and `Disposition` with `Category`. [MODEL-ERROR and CONTRACT-VIOLATION](../../llp/0003-sources-and-rulings.explainer.md#reading-a-failure-category) classify the original finding. Check whether a correction, planted fault or caller premise applies before reporting an open defect.
 - Provenance tags (`DOCUMENTED`, `TESTED`, `COMMENTED`, `OBSERVED`, `DERIVED`) and ruling categories are defined in [LLP 0003](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source).
 - A passing conformance run (`clean: true`) can include allowed `FAIL` rows. The stderr summary and JSON `allowedFailureClasses` show the citation and witness counts by configuration. Compare `allowedFails` (rows) with `allowedWitnesses` (occurrences).
 - Mismatches on `COMMENTED`, `OBSERVED`, or `DERIVED` rules are not automatic React bugs; minimize and triage discrepancies by hand rather than filing upstream ([LLP 0003 Q23](../../llp/0003-sources-and-rulings.explainer.md#q23)).
