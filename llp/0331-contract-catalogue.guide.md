@@ -188,7 +188,7 @@ for the instance and the neutral unmount trace.
 
 ## Standard consumer environments and class-selection module
 
-Alongside the twenty-three public contracts, fourteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). [Q90](0003-sources-and-rulings.explainer.md#q90) exports them under `react-tla/environments/*.tla`.
+Alongside the twenty-three public contracts, sixteen reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). [Q90](0003-sources-and-rulings.explainer.md#q90) exports them under `react-tla/environments/*.tla`.
 
 For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 `UpdateQueueEnvironment` in the pristine trace module triggers a
@@ -197,6 +197,8 @@ For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 
 The following environments supply shared actions and observations.
 
+- [CacheObservationEnvironment](0455-cache-observations.explainer.md) checks committed ref cells and bounded cache reuse, discard, restoration and comparison.
+- [SchedulerEnvironment](0456-scheduler-environment.explainer.md) checks reservations, transfers, preemption, task service and conditional progress.
 - [ExternalStoreEnvironment](../public/environments/ExternalStoreEnvironment.tla) checks subscription changes, refresh and review.
 - [StoreBoundaryEnvironment](../public/environments/StoreBoundaryEnvironment.tla) checks drained payloads, handled failures and the write between cleanup and replay setup.
 - [TransitionSchedule](../public/environments/TransitionSchedule.tla) checks joint frame observations and progress conditional on fair turns and settlement.

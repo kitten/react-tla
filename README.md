@@ -3,7 +3,7 @@
 Bounded TLA+ models, public consumer contracts, and a conformance harness for
 React behaviour. For an agent quickstart, read
 [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
-For the 23 public contracts and 14 standard consumer environments, see the
+For the 23 public contracts, 16 environments and six joint profiles, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 

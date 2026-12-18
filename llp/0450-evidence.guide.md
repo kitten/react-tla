@@ -113,7 +113,7 @@ INTENDED limit of the legacy trace domain. The internal tag experiment in
 `kit/trace-tags.mjs` distinguishes the tested values, references and marker
 strings and locates an unsupported symbol by field path. The original and
 signed-zero corruption encode differently after tagging. No existing word
-is rewritten or rejected by this experiment.
+is rewritten or rejected by this experiment. [Q113](0457-trace-capture.guide.md#b2) subsequently adopted versioned tags for new captures and detects ambiguity in selected legacy fields.
 
 ## R-381
 
