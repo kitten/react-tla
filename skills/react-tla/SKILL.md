@@ -117,7 +117,7 @@ Transition == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, Ma
   MaxOptimisticLength <- 0, WaitingQueueLength <- 0, observation <- screen
 ```
 
-- Within one Activity lifetime, use `Pane!Retain(before, changes, after)` with ordered integer increments. Check the key and token history with `Pane!Lifetime(oldKey, newKey, oldToken, newToken, retired)` before applying retained updates. Initialize replacement state separately.
+- Within one Activity lifetime, use `Pane!Retain(before, changes, after)` with ordered integer increments. Check the key and token history with `Pane!Lifetime(oldKey, newKey, oldToken, newToken, retired)` before applying retained updates. Pass only tokens retired before this step. After checking a replacement, record the outgoing token and initialize replacement state separately.
 - Check each default memo row with `Row!Props(previous, incoming, oldRef, nextRef, hasWork, rendered, observed)`. Give fresh callbacks and objects fresh identity tokens. When combining contracts, explain how the caller pairs the observations in one commit.
 - For a reducer rewrite, compare `Hook!Mount(arg, lazy, calls, stored)` and `Hook!Dispatch(site, previous, actions, stored, renders, frames)` at each measured batch. Supply the ordered action sequence and encode `NaN` as one token and signed zeros as two. Use this public contract instead of importing the stateful `UseReducerBailout` explorer.
 - For a visible deferred value, use `Transition!Deferred(kind, previous, input, initial, shown)` with `"initial"` for an initial override, `"urgent"` for an established urgent update or `"background"` for a current-input publication. Model debounce timing and stale-response rejection in your own code.

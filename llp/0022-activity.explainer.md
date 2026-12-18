@@ -196,8 +196,12 @@ INTENDED under Q107. Hiding or revealing an existing Activity preserves
 its child token. `Retain` applies admitted integer increments within
 that lifetime. On a change of key with the parent, slot and types fixed,
 `Lifetime` requires a fresh token even on return to an earlier key.
-Supply the tokens retired before this step and add the outgoing token
-when replacing the boundary. Initialize the new child independently.
+Pass only tokens retired before the step. For example, after replacing
+token 1 with 2, a return to the original key satisfies
+`Lifetime("b", "a", 2, 3, {1})`. Only after checking this replacement
+add token 2 to the retired set for later steps. Supplying `{1, 2}` to
+this check is a MODEL-ERROR because 2 is still the outgoing live token.
+Initialize the new child independently.
 The old library allow-list excluded these observations. B1–B3 support
 the first three predicates and [LLP 0442 B5](0442-child-lifetime.explainer.md#b5)
 checks keyed continuity against `Lifetime`. The public audit and

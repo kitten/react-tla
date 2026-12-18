@@ -9,6 +9,7 @@ const h = react.createElement;
 const frames = [];
 const identities = new Map();
 const rendered = new Set();
+const callbackToken = (generation, key) => 4 * generation + 2 * key;
 const Row = react.memo(function Row({callback, object}) {
   rendered.add(identities.get(callback));
   return h('item', {callback: identities.get(callback), object: identities.get(object)});
@@ -17,16 +18,16 @@ function List({generation}) {
   return [0, 1].map(key => {
     const callback = () => generation;
     const object = {generation};
-    const id = 2 * generation + key;
+    const id = callbackToken(generation, key);
     identities.set(callback, id);
-    identities.set(object, id);
+    identities.set(object, id + 1);
     return h(Row, {key, callback, object});
   });
 }
 host.setCommitObserver(stage => {
   if (stage !== 'publish') return;
   frames.push(host.container.children.map(({props}, key) => ({
-    rendered: rendered.has(2 * frames.length + key),
+    rendered: rendered.has(callbackToken(frames.length, key)),
     observed: {callback: props.callback, object: props.object},
   })));
   rendered.clear();

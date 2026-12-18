@@ -26,13 +26,14 @@ Step(state, action) == IF action = "identity" THEN state ELSE action
 ${bindings}
 Init == screen = 0
 Next == screen < 2 /\ screen' = screen + 1
-RowAt(g) == [callback |-> g, object |-> g]
+RowAt(g) == [callback |-> 2 * g, object |-> 2 * g + 1]
 Observations ==
   IF screen = 0 THEN TRUE ELSE
     /\ Pane!Display(<<"visible", "hidden">>, FALSE)
     /\ Pane!Effects(TRUE, <<"hidden">>, <<"cleanup">>, <<"cleanup">>)
     /\ Pane!Retain(3, <<>>, 3)
     /\ Pane!Lifetime("a", "a", 1, 1, {})
+    /\ Pane!Lifetime("a", "b", 1, 2, {})
     /\ Pane!Lifetime("b", "a", 2, 3, {1})
     /\ ~Row!CanBailOut(RowAt(0), RowAt(screen), 0, 0, FALSE)
     /\ Row!Props(RowAt(0), RowAt(screen), 0, 0, FALSE, TRUE, RowAt(screen))
@@ -69,7 +70,9 @@ test('the skill bindings admit audited public observations and detect counterexa
     for (const [label, before, after] of [
       ['hidden reset', 'Retain(3, <<>>, 3)', 'Retain(3, <<>>, 0)'],
       ['revived token', '2, 3, {1}', '2, 1, {1}'],
-      ['stale callback', 'TRUE, RowAt(screen)', 'TRUE, [callback |-> 0, object |-> screen]'],
+      ['premature retirement', '2, 3, {1}', '2, 3, {1, 2}'],
+      ['stale callback', 'TRUE, RowAt(screen)', 'TRUE, [callback |-> 0, object |-> 2 * screen + 1]'],
+      ['aliased props', 'TRUE, RowAt(screen)', 'TRUE, [callback |-> 2 * screen, object |-> 2 * screen]'],
       ['no init', '<<4>>, 8', '<<>>, 4'],
       ['no restart', '"one", 2, 1', '"one", 1, 1'],
       ['NaN republished', '"NaN", 1, 0', '"NaN", 1, 1'],

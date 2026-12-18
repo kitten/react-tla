@@ -53,7 +53,7 @@
         "Lifetime": "Lifetime(previousKey, nextKey, previousToken, nextToken, retired)"
       },
       "nonGuarantees": [
-        "Retain covers admitted integer increments within one child lifetime. The caller supplies prior visibility, stable effects, matching parent and types, and the retired token history.",
+        "Retain covers admitted integer increments within one child lifetime. The caller supplies prior visibility, stable effects, matching parent and types, and only the tokens retired before this step. Record the outgoing token after checking a replacement.",
         "No hidden-work deadline, Strict Mode replay or joint scheduling guarantee."
       ]
     },

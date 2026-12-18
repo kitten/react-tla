@@ -13,7 +13,7 @@ function replay(frames) {
 EXTENDS Naturals
 M == INSTANCE MemoContract
 Frames == ${tlaTraceValue(frames)}
-Expected(step, row) == [callback |-> 2 * step + row, object |-> 2 * step + row]
+Expected(step, row) == [callback |-> 4 * step + 2 * row, object |-> 4 * step + 2 * row + 1]
 VARIABLE step
 Init == step = 0
 Next == step < 2 /\\ step' = step + 1
@@ -34,11 +34,16 @@ test.each(['main', 'release'])('memo publishes each row with both inline identit
     env: {...process.env, NODE_ENV: 'production'}, encoding: 'utf8',
   }));
   expect(frames.map(frame => frame.length)).toEqual([2, 2, 2]);
+  const tokens = frames.flat().flatMap(({observed}) => [observed.callback, observed.object]);
+  expect(new Set(tokens).size).toBe(12);
   const control = await replay(frames);
   expect(control.status, control.failure?.message).toBe('success');
   for (const field of ['callback', 'object']) {
-    const fault = structuredClone(frames);
-    fault[1][1].observed[field] = frames[0][1].observed[field];
-    expect(await replay(fault)).toMatchObject({status: 'invariant-violation', violation: {name: 'Matches'}});
+    const other = field === 'callback' ? 'object' : 'callback';
+    for (const wrong of [frames[0][1].observed[field], frames[1][1].observed[other]]) {
+      const fault = structuredClone(frames);
+      fault[1][1].observed[field] = wrong;
+      expect(await replay(fault)).toMatchObject({status: 'invariant-violation', violation: {name: 'Matches'}});
+    }
   }
 });
