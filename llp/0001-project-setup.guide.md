@@ -11,7 +11,8 @@ Set up the checker, React builds and adapter entry points.
 
 ## Workspace
 
-Use Node 22 or newer, pnpm and the default isolated linker. Each package
+Consumers need Node 22 or newer. For repository tests use Node 22.12+, 24 or 26+
+within the supported Vitest lines. Use pnpm and the default isolated linker. Each package
 declares its imports. Run tools via pnpm scripts, `pnpm exec` or `pnpm dlx`.
 The pnpm store and cache live under the ignored `.react/` directory.
 Use Vitest for tests. If lint is needed, use oxlint and oxfmt.

@@ -3,6 +3,7 @@ EXTENDS Naturals, Sequences
 CONSTANTS Tokens, Props
 VARIABLES scenario, sample
 C == INSTANCE CacheObservationEnvironment
+M == INSTANCE MemoContract
 
 Init == /\ scenario = "start" /\ sample = <<>>
 Dependencies == {<<>>} \cup {<<x>> : x \in Tokens} \cup (Tokens \X Tokens)
@@ -74,6 +75,17 @@ RestoredCommit ==
 ComparatorResult ==
   scenario = "compare" => C!Compare(Props, sample.table, sample.previous, sample.incoming,
                                    sample.refChanged, sample.work, sample.observation)
+
+\* @ref LLP 0455#b3
+DefaultMemoAgreement ==
+  IF scenario = "compare"
+  THEN LET a == sample.previous
+           b == sample.incoming
+           seen == sample.observation
+       IN sample.table[<<a,b>>] = (a = b) =>
+            M!Props([label |-> a], [label |-> b], FALSE, sample.refChanged,
+                    sample.work, seen.rendered, [label |-> seen.observed])
+  ELSE TRUE
 
 \* @ref LLP 0455#b4
 ComparatorError ==

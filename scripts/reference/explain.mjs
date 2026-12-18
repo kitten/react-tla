@@ -904,7 +904,10 @@ function operatorIndex(docs, catalogue, cfgCache, rows, categories) {
 
 // A profile importing an environment witnesses use of the module, not
 // necessarily a check of every operator in that environment.
-function indexPublicModules(entries, specs, tlaCache) {
+function indexPublicModules(entries, specs, tlaCache, docs) {
+  // LLP 0481 is rechecked against auditPublicBoundary in the repository.
+  const examples = new Map([...docs.get('0481').text.matchAll(/^\| (\w+) \| (\d+) \| (\d+) \|$/gm)]
+    .map(([, name, notices, premises]) => [name, Number(notices) + Number(premises)]));
   const paths = new Map(Object.entries(JSON.parse(read(join(root, 'package.json'))).exports)
     .filter(([key]) => /^\.\/(contracts|environments)\//.test(key))
     .map(([key, file]) => [basename(file, '.tla'), 'react-tla' + key.slice(1)]));
@@ -928,8 +931,11 @@ function indexPublicModules(entries, specs, tlaCache) {
       ...(name === 'CacheObservationEnvironment' ? ['LLP 0455  Bounded observations only. React may evict caches outside the checked cases.'] : []),
       ...Object.entries(operatorPremises[name] ?? {}).map(([op, ids]) => 'Premises  ' + op + '  ' + ids),
       ...(callers.get(name) ?? []).map(cfg => {
-        const label = cfg === 'tree/l2/reconciler/CommitErrors.cfg' ? 'Internal profile' : 'Example caller';
-        return label + '  pnpm exec react-tla check ' + profileSelector(cfg);
+        const caller = basename(cfg, '.cfg');
+        const label = Object.hasOwn(jointGroups, caller) ? 'Joint profile' :
+          examples.has(caller) ? 'Example caller' : 'Internal profile';
+        const note = examples.get(caller) ? '  (see LLP 0481 for notices or premises)' : '';
+        return label + '  pnpm exec react-tla check ' + profileSelector(cfg) + note;
       }),
     ];
     entries.set(name, summary);
@@ -1077,6 +1083,13 @@ export async function proofLookup(options = {}) {
   }
   const cfgCache = new Map();
   const tlaCache = new Map();
+  const dependencies = new Map();
+  const usedBy = new Map();
+  for (const file of tlaByName.values()) {
+    const direct = [...new Set(readTla(file, tlaCache).imports)].map(name => tlaByName.get(name)).filter(Boolean);
+    dependencies.set(file, direct);
+    for (const target of direct) append(usedBy, target, file);
+  }
   const sourceBoundsCache = new Map();
   const mutants = await mutantLocations(files);
   const { routes: launchers, models } = manualLaunchers(files, focused);
@@ -1173,6 +1186,11 @@ export async function proofLookup(options = {}) {
       if (controls[property]) result.push(`  Focused shell controls for ${property}  ${controls[property]}  scripts/model/check-schedule-reduction.sh`);
     }
     for (const control of mutants.get(id) ?? []) result.push('  Mutant  ' + control);
+    const imports = dependencies.get(module) ?? [];
+    const callers = usedBy.get(module) ?? [];
+    if (imports.length) result.push('  Imports  ' + imports.join(', '));
+    if (callers.length) result.push('  Used by  ' + callers.slice(0, 3).join(', ') +
+      (callers.length > 3 ? ' and ' + (callers.length - 3) + ' more' : ''));
     const checkedProfiles = passing.split(', ').filter(cfg => evidence.has(cfg));
     rows.set(id, { owners, result, commands, sourceTag, ruling, checkedProfiles });
     append(reverse, basename(module, '.tla') + '#' + property, id);
@@ -1182,7 +1200,7 @@ export async function proofLookup(options = {}) {
   const decisionEntries = decisionIndex(docs);
   const rulingEntries = rulingIndex(rulings, docs, byRuling);
   const operatorEntries = operatorIndex(docs, catalogue, cfgCache, rows, categories);
-  indexPublicModules(operatorEntries, specs, tlaCache);
+  indexPublicModules(operatorEntries, specs, tlaCache, docs);
   for (const [name, group] of Object.entries(jointGroups)) {
     const profile = jointProfile(name);
     const path = 'tree/' + profile.path + '.tla';

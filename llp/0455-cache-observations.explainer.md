@@ -99,6 +99,19 @@ equivalence between the two prop values.
 
 TLA tree/l0/hook-dispatch/CacheObservations.tla#ComparatorResult
 
+For a single enumerable label token, compare the custom comparator's
+decision on this ordered pair with token equality. Where they agree,
+the rendered flag and observed label must satisfy the
+[default memo contract](../public/contracts/MemoContract.tla). Encode the
+old ref as FALSE and the next ref by its changed bit. With child work and
+equal tokens the two props records coincide even if React reuses the old
+object. This projects values, never the number of comparator invocations.
+An accepting decision on unequal labels invalidates this implication
+without the guard. A stale label after rendering a changed prop fails it
+even with the guard.
+
+TLA tree/l0/hook-dispatch/CacheObservations.tla#DefaultMemoAgreement
+
 <a id="b4"></a>
 ### B4: Isolate a throwing comparator
 
@@ -171,7 +184,7 @@ React observations before loading the public module for replay.
 ## R-390
 
 INTENDED under Q110, Q110a and Q110b. The primary and alternate
-profiles reach 534 and 324 distinct states and catch sixteen mutants.
+profiles reach 534 and 324 distinct states and catch eighteen mutants including the two B3 projection controls.
 On `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and React 19.3.1,
 development and production each pass sixteen updates, three discarded
 mounts, four restored updates, 256 ordinary comparisons and four fault

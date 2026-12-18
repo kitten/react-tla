@@ -7,6 +7,8 @@ description: "Use react-tla as a consumer package: look up bounded React proofs 
 
 `react-tla` is an independent third-party TLA+ model and conformance suite for React. Results are **checked at bounds**, not unbounded theorems.
 
+Property results list direct imports and callers. Use Example caller entries for public boundary examples, review notices and supply required premises. Joint profiles require the exact group and premises. Internal profiles are for reproduction. See [the model guide](../../llp/0481-model-links.guide.md).
+
 ## Start from pnpx
 
 If you already ran `--help`, keep the entire command through `react-tla` and replace only `--help` with `explain coverage` or `explain useState`. In the examples below and in CLI output, substitute your full command for `pnpm exec react-tla`. For a local tarball, keep the same absolute path on every call.

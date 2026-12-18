@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -7,7 +7,7 @@ import { checkModuleAsync } from '../checker.mjs';
 import { deep } from './check-deep.mjs';
 import { compile } from './generate.mjs';
 import { detail, failureReport, modelVerdict, mutantVerdict, pool, stateCounts } from '../check-report.mjs';
-import { annotation, configuredSpecs, filesUnder, moduleIndex, moduleLibraries, publicDir, read } from '../specs.mjs';
+import { annotation, configuredSpecs, filesUnder, moduleImports, moduleIndex, moduleLibraries, publicDir, read } from '../specs.mjs';
 
 // With no options this is the exhaustive check. --quick skips the deep
 // items of check-deep.mjs and --only selects items by name; either one is
@@ -51,7 +51,7 @@ const within = (base, target) => {
   const rel = relative(base, target);
   return Boolean(rel) && !rel.startsWith('..');
 };
-const scratch = mkdtempSync(join(tmpdir(), 'react-tla-'));
+const scratch = mkdtempSync(join(realpathSync(tmpdir()), 'react-tla-'));
 const modules = moduleIndex(tree, files);
 const modelKey = (spec) => relative(tree, spec.cfg);
 
@@ -115,6 +115,7 @@ try {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);
   }
   const librariesByModule = new Map();
+  const closures = new Map();
   const prepared = specs.map((spec) => {
     const module = inCopy(spec.tla, baseline);
     const config = inCopy(spec.cfg, baseline);
@@ -122,7 +123,9 @@ try {
     if (spec.source !== spec.tla) compileModel(inCopy(spec.source, baseline), module, config, true);
     const key = modelKey(spec);
     if (!librariesByModule.has(module)) {
-      librariesByModule.set(module, moduleLibraries(baselineTree, modules, module));
+      const closure = [];
+      librariesByModule.set(module, moduleLibraries(baselineTree, modules, module, closure));
+      closures.set(spec.tla, closure.map(file => relative(baseline, file)));
     }
     return { ...spec, key, ...selection(deepModels, key, spec.name), module, config,
       libraries: librariesByModule.get(module) };
@@ -168,9 +171,22 @@ try {
       if (!mutant.run || options.list) continue;
 
       const copy = join(scratch, `mutant-${mutants.length - 1}`);
-      cpSync(baseline, copy, { recursive: true, verbatimSymlinks: true });
+      // Preserve the baseline directory layout, but avoid thousands of
+      // complete corpus copies for single-expression edits. Import changes
+      // need the full search space. Generated sources have no local imports.
+      const edited = original.replace(find, () => replace);
+      if (moduleImports(original).join(',') !== moduleImports(edited).join(',')) {
+        cpSync(baseline, copy, { recursive: true, verbatimSymlinks: true });
+      } else {
+        for (const path of new Set([...closures.get(checked.tla), relative(repoRoot, target)])) {
+          const dest = join(copy, path);
+          if (!within(copy, dest)) throw new Error(`Unexpected mutant source: ${path}`);
+          mkdirSync(dirname(dest), { recursive: true });
+          copyFileSync(join(baseline, path), dest);
+        }
+      }
       const changed = inCopy(target, copy);
-      writeFileSync(changed, read(changed).replace(find, () => replace));
+      writeFileSync(changed, edited);
       if (target.endsWith('.ts')) compileModel(changed, inCopy(targetSpec.tla, copy), inCopy(targetSpec.cfg, copy));
 
       const moduleFile = inCopy(checked.tla, copy);

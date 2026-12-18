@@ -13,6 +13,15 @@ and [Q23](llp/0003-sources-and-rulings.explainer.md#q23), `COMMENTED`,
 `OBSERVED`, and `DERIVED` mismatches are not automatically React bugs;
 minimize and triage discrepancies by hand rather than auto-filing upstream.
 
+## Choose a starting point
+
+After installing, try `pnpm exec react-tla explain useState` for an API or
+`pnpm exec react-tla explain SelectorStore#FreshSelection` for a library.
+[Follow the model links](llp/0481-model-links.guide.md) to reproduce an observation,
+check a fork or assess a rewrite. Property lookups show direct imports and
+callers. Internal profiles can be checked in place. Use the public catalogue
+when writing a caller.
+
 ## Pin the proofs
 
 Record the full `react-tla` commit alongside the proof keys you rely on. The
@@ -634,6 +643,7 @@ for the caller assumptions and library examples.
 - [0478 · Checker comparison and decision](llp/0478-checker-choice.explainer.md)
 - [0479 · Historical limits and their disposition](llp/0479-historical-limits.explainer.md)
 - [0480 · Projection and publication proofs](llp/0480-composition-proofs.explainer.md)
+- [0481 · Following the links between React models](llp/0481-model-links.guide.md)
 
 ## Proof evidence
 

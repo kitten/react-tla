@@ -1,14 +1,14 @@
 import { execFile, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { checkPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
+import { auditPublicBoundary, checkPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
-import { read, readConfig } from '../specs.mjs';
+import { configuredSpecs, moduleIndex, moduleImports, read, readConfig } from '../specs.mjs';
 
 // All cases in this file read the same immutable checkout.
 const lookup = await proofLookup();
@@ -722,7 +722,7 @@ test('explain resolves every audited module and relation, including properties t
     expect(lookup(exportPath), exportPath).toEqual(summary);
     exports.add(exportPath);
     if (Object.hasOwn(environments, name)) {
-      expect(summary.join('\n')).toContain('Example caller  pnpm exec react-tla check --only ');
+      expect(summary.join('\n'), name).toMatch(/(Example caller|Joint profile)  pnpm exec react-tla check --only /);
     }
     for (const op of operators) {
       const key = name + '#' + op;
@@ -889,4 +889,40 @@ test('lookup separates mounted identity and pin comparisons from similarly named
   for (const key of ['0040#b4', '0040#b6', 'R-073', 'useEffect', 'RenderCommitContract#Passive']) {
     expect(lookup(key).join('\n'), key).toContain('--leaf render-commit');
   }
+});
+
+test('the example register matches the standalone audit and public modules stay connected', () => {
+  const tree = resolve('tree');
+  const modules = moduleIndex(tree);
+  const graph = new Map([...modules.keys()].map(name => [name, new Set()]));
+  const surface = new Set([...Object.keys(contracts), ...Object.keys(environments)]);
+  const primary = new Set(configuredSpecs(tree).filter(s => !s.trace && !s.alternate).map(s => s.tla));
+  const accepted = [];
+  for (const [name, dirs] of modules) {
+    const file = resolve(tree, dirs[0], name + '.tla');
+    const imports = new Set(moduleImports(read(file)));
+    for (const target of imports) {
+      if (!graph.has(target)) continue;
+      graph.get(name).add(target);
+      graph.get(target).add(name);
+    }
+    if (!primary.has(file) || ![...imports].some(n => surface.has(n))) continue;
+    let audit;
+    try {
+      audit = auditPublicBoundary([file]);
+    } catch {
+      continue;
+    }
+    accepted.push(`| ${name} | ${audit.notices.length} | ${audit.requiredPremises.length} |`);
+  }
+  const component = new Set(['MemoContract']);
+  for (const name of component) for (const adjacent of graph.get(name)) component.add(adjacent);
+  expect([...surface].filter(n => !component.has(n))).toEqual([]);
+  const guide = read('llp/0481-model-links.guide.md');
+  expect(guide.match(/^\| \w+ \| \d+ \| \d+ \|$/gm)).toEqual(accepted.sort());
+  expect(lookup('ErrorBoundariesContract').join('\n')).toContain(
+    'Internal profile  pnpm exec react-tla check --only l2/projection-kernel/FirstPublication.cfg');
+  const row = lookup('CacheObservations#DefaultMemoAgreement').find(line => line.startsWith('  Imports  '));
+  expect(row).toContain('CacheObservationEnvironment.tla');
+  expect(row).toContain('MemoContract.tla');
 });

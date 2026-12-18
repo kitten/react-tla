@@ -20,4 +20,9 @@ export default [
   fault('cache-render-incoming-after-skip', 'ComparatorResult', 'IF replace THEN b ELSE a', 'IF replace \\/ work THEN b ELSE a'),
   fault('cache-swallow-comparator-fault', 'ComparatorError', 'caught |-> TRUE', 'caught |-> FALSE'),
   fault('cache-enter-faulty-child', 'ComparatorError', 'rendered |-> FALSE', 'rendered |-> TRUE'),
+  fault('cache-transfer-arbitrary-comparator', 'DefaultMemoAgreement',
+    'sample.table[<<a,b>>] = (a = b) =>', 'TRUE =>'),
+  {...fault('cache-pass-stale-label-through-memo', 'DefaultMemoAgreement',
+    'seen.rendered, [label |-> seen.observed]', 'seen.rendered, [label |-> a]'),
+    config: 'CacheObservations.alt.cfg'},
 ];
