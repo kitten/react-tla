@@ -33,14 +33,16 @@ RetainedFallback(e) == e.kind = "fallback" /\ e.before # Empty =>
   ShowFallback(e.before, e.after)
 Reveal(e) == e.kind = "content" => ShowContent(e.before, e.after, e.ready, e.identity)
 Kinds == {"suspend", "settle", "try", "fallback", "content"}
+InitialEvent == Event("idle", Empty, Empty, FALSE, 0)
 Allows(e) ==
-  /\ e.kind \in Kinds
-  /\ Quiet(e) /\ FirstFallback(e) /\ RetainedFallback(e) /\ Reveal(e)
+  IF e.kind = "idle" THEN e = InitialEvent
+  ELSE /\ e.kind \in Kinds
+       /\ Quiet(e) /\ FirstFallback(e) /\ RetainedFallback(e) /\ Reveal(e)
 
 Offer(e) == Allows(e) /\ observation' = e
 
 \* Standalone exploration only. Callers supply their own views and inputs.
-Init == observation = Event("idle", Empty, Empty, FALSE, 0)
+Init == observation = InitialEvent
 Screens == {Empty} \cup {Content(id) : id \in Identities}
            \cup {Placeholder(s) : s \in {Empty} \cup {Content(id) : id \in Identities}}
 Next ==

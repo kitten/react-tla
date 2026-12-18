@@ -148,3 +148,7 @@ The public Suspense event check also exposed a MODEL-ERROR. An
 because none of the four event implications applied. The Q108 caller
 test failed on that event. `Allows` now checks the same five kinds as
 the explorer and the test accepts the fallback control.
+Restricting the check to those five kinds alone was also a MODEL-ERROR.
+The Flight Suspense bridge checks the initial observation before any
+event. Accept its exact empty idle record and reject an idle record
+that changes the screen. The bridge and the caller check both cases.

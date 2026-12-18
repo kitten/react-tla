@@ -95,5 +95,7 @@ test('Suspense accepts a fallback event and rejects an unknown event kind', () =
   exercise(observations + String.raw`S == INSTANCE SuspenseContract WITH Identities <- {1}, observation <- i
 Matches ==
   /\ S!Allows(S!Event("fallback", S!Empty, S!Placeholder(S!Empty), FALSE, 0))
+  /\ S!Allows(S!Event("idle", S!Empty, S!Empty, FALSE, 0))
+  /\ ~S!Allows(S!Event("idle", S!Empty, S!Content(1), FALSE, 1))
   /\ ~S!Allows(S!Event("unknown", S!Empty, S!Content(1), FALSE, 1))`);
 });
