@@ -65,7 +65,7 @@ Patches ==
      /\ T!Optimistic(ApplyChanges, PatchBase, ops, Rows[2])
      /\ T!Optimistic(ApplyChanges, base, ops, Rows[3])
      /\ T!Optimistic(ApplyChanges, base, <<>>, Rows[4])
-NeverAccepted == ~(Patches /\ \A i \in DOMAIN Groups : CheckGroup(Groups[i]))
+NeverAccepted == ~(Init /\ Patches /\ \A i \in DOMAIN Groups : CheckGroup(Groups[i]))
 ====`;
 }
 

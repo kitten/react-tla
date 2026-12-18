@@ -317,7 +317,7 @@ NeverAccepted == ~(${check})
   const stronger = 'R!Fallback(active.owner, active, Before, After, "urgent", FALSE, Blockers)';
   assert(await bound(after,stronger));
   const changed = {...after,pending:false,input:3};
-  assert(await bound(changed,'F!Allows(Before, After, "urgent", FALSE)'));
+  assert(await bound(changed,'Init /\\ F!Allows(Before, After, "urgent", FALSE)'));
   assert(!await bound(changed,stronger));
   assert(!await bound(after,'R!Fallback(999, active, Before, After, "urgent", FALSE, Blockers)'));
   assert(!await bound(after,'R!Fallback(active.owner, active, Before, After, "urgent", TRUE, {})'));

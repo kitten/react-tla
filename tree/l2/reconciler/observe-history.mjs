@@ -27,7 +27,7 @@ VARIABLE cursor
 H == INSTANCE LifetimeEnvironment
 Init == cursor = 0
 Next == FALSE /\ UNCHANGED cursor
-NeverAccepted == ~(${condition})
+NeverAccepted == ~(Init /\ ${condition})
 ====`,
     config: 'INIT Init\nNEXT Next\nINVARIANT NeverAccepted\nCHECK_DEADLOCK FALSE',
     loadModule,

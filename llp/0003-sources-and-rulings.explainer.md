@@ -585,8 +585,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-418](0468-composition-discharge.guide.md#r-418),
 [R-419](0471-composition-lifetimes.explainer.md#r-419),
 [R-406](0010-update-queue.explainer.md#r-406),
-[R-407](0010-update-queue.explainer.md#r-407), and
-[R-420](0481-model-links.guide.md#r-420).
+[R-407](0010-update-queue.explainer.md#r-407),
+[R-420](0481-model-links.guide.md#r-420), and
+[R-421](0478-checker-choice.explainer.md#r-421).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -684,14 +685,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 20 |
 | INTENDED | 74 |
 | Q69 checked bound | 102 |
-| MODEL-ERROR | 61 |
+| MODEL-ERROR | 62 |
 | CONTRACT-VIOLATION | 7 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **312** |
+| **Total** | **313** |
 
 ### REACT-BUG
 
@@ -989,6 +990,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-419](0471-composition-lifetimes.explainer.md#r-419) | Counting Activity hide as one host publication. | Retain the child element for the one-step witness. Check the extra hidden commit separately. |
 | [R-406](0010-update-queue.explainer.md#r-406) | Render adjustments consumed setter IDs past the fixed trace limit. | Bound both submission paths by the observed calls. |
 | [R-420](0481-model-links.guide.md#r-420) | Misleading public caller labels | Audit each example and identify internal and joint profiles separately. |
+| [R-421](0478-checker-choice.explainer.md#r-421) | Constant observation used as an invariant. | Evaluate input-only observations at initial states. Keep configuration errors fatal. |
 
 ### CONTRACT-VIOLATION
 

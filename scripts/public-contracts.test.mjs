@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -850,7 +850,8 @@ describe('library-contracts built.sha stamp check', () => {
   });
 
   test('harness/adapter/load-react.mjs guards missing and stale .react/built.sha and still loads a matching stamp', async () => {
-    const dir = makeTempDir('rtla-loader-guard-');
+    // Load the shim and its relative export from one canonical URL under Vitest.
+    const dir = realpathSync(makeTempDir('rtla-loader-guard-'));
     const pin = 'bd1b10d8245dafb4aa78bd459ea546464fd0faa0\n';
     writeFileSync(join(dir, 'react.sha'), pin);
     mkdirSync(join(dir, 'harness/adapter'), { recursive: true });

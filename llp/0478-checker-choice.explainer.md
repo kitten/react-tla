@@ -262,6 +262,26 @@ use the version required by pnpm even when the tag points to 0.0.0.
   checker that produced them. The twelve archived composition probes now
   run on everystate, including all four expected negative controls.
 
+## R-421
+
+MODEL-ERROR in the three constant observation tests for resource preview,
+transition patches and lifetime history. On the same one-state cursor
+model, everystate 0.4.7 returns an initial violation for a constant false
+invariant. Version 0.4.13 rejects it at configuration. Counting a checker
+error as acceptance would let a bad observation through. Use
+`NeverAccepted == ~(Init /\ observed)` instead. The initial set must be
+nonempty. The changed tests inspect facts fixed by the input word, so
+evaluating them only at initialization gives the same existential answer.
+The stronger preview check still ranges over reachable active tickets.
+Only the weaker input-only fallback control uses the initial state. History and schedule controls still reject altered
+observations. A configuration error remains fatal.
+
+Reproduce with `Init == cursor = 0`, `Next == FALSE /\ UNCHANGED cursor`
+and deadlock checking off. For true and false input respectively, the
+guarded form gives an initial violation and a pass, each with one generated
+and distinct state on both releases. The unguarded false input passes on
+both. No change to the public relations, fixture inputs or gate allowances.
+
 ## Decision record
 
 ## Q118 — tla-ts pass scope (Phil, 18 Dec 2026, 14:40 GMT)
