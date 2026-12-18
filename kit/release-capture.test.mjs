@@ -38,7 +38,8 @@ test('the guide captures a passive increment, replays it and rejects a doubled f
   expect(run.status, run.stderr).toBe(0);
   expect(JSON.parse(run.stdout)).toEqual({
     reactVersion: release.react, accepted: true, rejectedTampered: true,
-    rows: [{ kind: 'frame', value: 0 }, { kind: 'frame', value: 1 }, { kind: 'drained', value: 1 }],
+    rows: [{ kind: 'frame', value: 0 }, { kind: 'frame', value: 1 }, { kind: 'drained', value: 1 }]
+      .map(row => ({ ...row, snapshot: '', snapshots: [], text: '', gap: [] })),
   });
 }, 30_000);
 
@@ -116,5 +117,112 @@ test('the terminal drain includes work queued directly after an explicit drain',
       increment();
     },
   });
-  expect(rows.at(-1)).toEqual({ kind: 'drained', value: 1 });
+  expect(rows.at(-1)).toMatchObject({ kind: 'drained', value: 1 });
+});
+
+test.each(['main', 'release'])('store, strict replay, hook schedules and boundary captures on %s', source => {
+  const run = spawnSync(process.execPath, ['kit/capture-fixtures.mjs', source], {
+    cwd: new URL('../', import.meta.url), encoding: 'utf8', timeout: 30_000,
+  });
+  expect(run.status, run.stderr).toBe(0);
+  const { hooks, captures } = JSON.parse(run.stdout);
+  expect(hooks.map(hook => hook.name)).toEqual(['observer', 'useObservable', 'useObserve', 'For']);
+  expect(captures[0].strict[0].gap).toEqual([1]);
+  for (const capture of captures) {
+    expect(capture.transition[1]).toMatchObject({ pending: true, text: 'draft' });
+    expect(capture.outcomes).toHaveLength(6);
+    expect(capture.store.at(-1)).toMatchObject({ snapshot: 1, text: 'after', kind: 'drained' });
+  }
+}, 30_000);
+
+test('snapshot recording uses only published hooks, keeps falsy values and ignores user overrides', () => {
+  const subscribe = () => () => {};
+  let replace;
+  const { rows } = captureReleaseTrace({
+    component(R) {
+      const [state, set] = R.useState(false);
+      replace = set;
+      const returned = R.useSyncExternalStore(subscribe, () => state);
+      return R.createElement('item', null, String(returned));
+    },
+    steps(s) {
+      s.dispatch('transition', () => replace('aborted'));
+      s.yield();
+      s.dispatch('sync', () => replace(0));
+    },
+    read: () => ({ text: 'wrong', snapshot: 'wrong', kind: 'wrong', snapshots: ['wrong'] }),
+  });
+  expect(rows[0]).toMatchObject({ snapshot: false, snapshots: [false], text: 'false' });
+  expect(rows.at(-1)).toMatchObject({ snapshot: 0, snapshots: [0], text: '0', kind: 'drained' });
+  expect(rows.every(row => row.snapshot !== 'aborted')).toBe(true);
+});
+
+test('a recorder must actually reach its requested replay window and drain asynchronous work', async () => {
+  const { captureReleaseTraceAsync, checkHookOrder } = await import('./release-capture.mjs');
+  const options = { strict: true, onReplayGap() {}, component: () => null };
+  expect(() => captureReleaseTrace(options)).toThrow(/development StrictMode/);
+  expect(() => captureReleaseTrace({ ...options, mode: 'development' })).toThrow(/Missing replay/);
+  const original = console.error;
+  const bad = checkHookOrder({ component() { throw new Error('hook fixture failed'); } });
+  expect(bad.pass).toBe(false);
+  expect(console.error).toBe(original);
+  const promise = new Promise(() => {});
+  const suspended = {
+    maxRounds: 3,
+    component(R) {
+      const Read = () => R.use(promise);
+      return R.createElement(R.Suspense, { fallback: 'waiting' }, R.createElement(Read));
+    },
+  };
+  await expect(captureReleaseTraceAsync(suspended)).rejects.toThrow(/pending work/);
+  const result = await captureReleaseTraceAsync({ ...suspended, allowPending: true });
+  expect(result.rows.map(row => row.kind)).toEqual(['frame', 'pending']);
+  expect(result.rows.at(-1).text).toBe('waiting');
+});
+
+test.each(['main', 'release'])('memoized reader stays recorded until actual unmount on %s', source => {
+  const active = new Set();
+  const listen = notify => {
+    active.add(notify);
+    return () => active.delete(notify);
+  };
+  let Child, update;
+  let renders = 0;
+  const { rows } = captureReleaseTrace({
+    source,
+    component(R) {
+      Child ??= R.memo(function Reader() {
+        renders++;
+        return R.useSyncExternalStore(listen, () => 'held');
+      });
+      const [screen, set] = R.useState(0);
+      update = set;
+      return R.createElement('pane', null, String(screen), screen < 2 ? R.createElement(Child) : null);
+    },
+    steps(s) {
+      update(1);
+      s.drain();
+      expect(active.size).toBe(1);
+      update(2);
+      s.drain();
+      expect(active.size).toBe(0);
+    },
+  });
+  expect(renders).toBe(1);
+  expect(rows.map(row => [row.text, row.snapshots])).toEqual([
+    ['0held', ['held']], ['1held', ['held']], ['1held', ['held']], ['2', []], ['2', []],
+  ]);
+});
+
+test('a warning unrelated to hook order cannot fail an otherwise stable schedule', async () => {
+  const { checkHookOrder } = await import('./release-capture.mjs');
+  const result = checkHookOrder({
+    component(R) {
+      console.error('Unrelated library warning');
+      return R.useRef('visible').current;
+    },
+  });
+  expect(result.pass).toBe(true);
+  expect(result.diagnostics).toEqual([]);
+  expect(result.warnings).toContain('Unrelated library warning');
 });

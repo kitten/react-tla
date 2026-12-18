@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {
+  auditPublicBoundary, captureReleaseTrace, checkModule, consumerVerdict,
+  replayStoreTrace, stageProfile, withScratch,
+} from 'react-tla';
+
+const read = path => readFileSync(new URL(import.meta.resolve('react-tla/' + path)), 'utf8');
+const source = read('tree/l0/external-store/StorePublication.tla');
+const helpers = {
+  'ExternalStoreContract.tla': read('contracts/external-store.tla'),
+  'ExternalStoreEnvironment.tla': read('environments/external-store.tla'),
+};
+const config = read('tree/l0/external-store/StorePublication.cfg')
+  .replace(/INVARIANTS .*/, 'INVARIANT PublishedProjection');
+
+// @ref LLP 0444#b2
+let version = 0;
+const listeners = new Set();
+const subscribe = listener => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+const labels = ['server', 'client'];
+const capture = captureReleaseTrace({
+  component(R) {
+    const selected = labels[version];
+    R.useSyncExternalStore(subscribe, () => 'v' + version);
+    return selected;
+  },
+  steps({drain}) {
+    drain();
+    version++;
+    for (const notify of listeners) notify();
+  },
+});
+assert.deepEqual(capture.rows.filter(row => row.kind === 'drained').map(row => row.text), labels);
+const replay = replayStoreTrace({...capture, project: token => token === 'v0' ? 'server' : 'client'});
+withScratch('store-projection-', dir => {
+  const run = (label, model, cfg = config) => {
+    const home = join(dir, label);
+    const file = stageProfile(home, 'StorePublication', model, cfg, helpers);
+    assert.deepEqual(auditPublicBoundary([file]).requiredPremises, []);
+    return {file, result: checkModule('StorePublication.tla', 'StorePublication.cfg', home)};
+  };
+  const pristine = run('control', source);
+  const fault = run('stale', source.replace("Env!Publish(text')", 'Env!Publish(Project(sampled))'));
+  const witness = run('witness', source.replace('====', 'NeverClient == text # "client"\n===='),
+    config.replace('PublishedProjection', 'NeverClient'));
+  const grade = consumerVerdict({
+    pristine: pristine.result, pristineConfig: config, modelFiles: [pristine.file],
+    properties: [{name: 'PublishedProjection', statement: 'Each drained text matches its version.'}],
+    faults: {PublishedProjection: fault.result}, witnesses: [{name: 'NeverClient', run: witness.result}],
+    projection: 'drained', replay,
+  });
+  assert(grade.pass, grade.expected);
+  assert.equal(grade.claim.evidence, 'model + real trace replay');
+  assert.equal(grade.claim.traceOrigin, 'captured in this process');
+  console.log(JSON.stringify({rows: capture.rows, claim: grade.claim}));
+});

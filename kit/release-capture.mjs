@@ -22,14 +22,14 @@ function freezeTrace(value) {
 // The release entry points select a mode once at require time. Give each
 // capture its own mock scheduler, including after a failed drain. Restore
 // the caller's modules and environment before running any component code.
-function releaseHost(mode, onError) {
+function releaseHost(source, mode, onError, onCaughtError) {
   const cache = Module._cache;
   const isolated = Object.create(null);
   const previous = process.env.NODE_ENV;
   try {
     Module._cache = isolated;
     process.env.NODE_ENV = mode;
-    return classHost({ source: 'release', mode, hostMode: 'mutation' }, onError);
+    return classHost({ source, mode, hostMode: 'mutation', instrumentMain: false, moveOnAppend: true, onCaughtError }, onError);
   } finally {
     Module._cache = cache;
     if (previous === undefined) delete process.env.NODE_ENV;
@@ -46,20 +46,86 @@ function releaseHost(mode, onError) {
   }
 }
 
-export function captureReleaseTrace({ component, read, steps, mode = 'production', maxRounds = 100 }) {
+// @ref LLP 0443#b1
+function visibleText(nodes) {
+  return nodes.map(node => node.hidden ? '' : node.text ?? visibleText(node.children)).join('');
+}
+
+function startCapture({
+  source = 'release', mode = 'production', maxRounds = 100, component, read = () => ({}),
+  strict = false, onReplayGap, snapshotToken = value => value, onCaughtError,
+}) {
+  if (!['main', 'release'].includes(source)) throw new TypeError('Invalid React source');
   if (!['production', 'development'].includes(mode)) throw new TypeError('Invalid release mode');
   if (!Number.isSafeInteger(maxRounds) || maxRounds < 1) throw new RangeError('maxRounds must be a positive integer');
-
   if (typeof component !== 'function' || typeof read !== 'function') {
     throw new TypeError('component and read must be functions');
+  }
+  if (onReplayGap && (!strict || mode !== 'development')) {
+    throw new TypeError('onReplayGap needs a development StrictMode capture');
   }
 
   const errors = [];
   const { react, reconciler, root, host, constants, scheduler, sync, flush } =
-    releaseHost(mode, error => errors.unshift(error));
+    releaseHost(source, mode, error => errors.unshift(error), error => onCaughtError?.(error));
   const rows = [];
+  const readers = new Map();
+  const gapTrace = [];
+  let subscriptions = 0;
+  let gapReader;
+  const { useSyncExternalStore } = react;
+  react.useSyncExternalStore = (subscribe, getSnapshot, getServerSnapshot) => {
+    const reader = react.useRef(null);
+    const listen = react.useMemo(() => {
+      if (!onReplayGap) return subscribe;
+      return notify => {
+        const unsubscribe = subscribe(notify);
+        subscriptions++;
+        if (subscriptions <= 2) gapTrace.push(['setup', 'store']);
+        if (subscriptions === 2 && reader !== gapReader) {
+          throw new Error('onReplayGap requires one mounted store reader');
+        }
+        return () => {
+          unsubscribe();
+          if (subscriptions === 1 && rows.length === 1 && !gapReader) {
+            gapReader = reader;
+            gapTrace.push(['cleanup', 'store']);
+            onReplayGap();
+            rows[0].gap.push(structuredClone(snapshotToken(getSnapshot())));
+          }
+        };
+      };
+    }, [subscribe]);
+    const value = useSyncExternalStore(listen, getSnapshot, getServerSnapshot);
+    if (onReplayGap && rows.length === 0) gapTrace.push(['render', snapshotToken(value)]);
+    // Only the render whose insertion effects ran may annotate this publication.
+    // A later getSnapshot call can already see a different store version.
+    react.useInsertionEffect(() => {
+      readers.set(reader, structuredClone(snapshotToken(value)));
+      return () => { readers.delete(reader); };
+    });
+    return value;
+  };
+  react.ErrorBoundary = class ErrorBoundary extends react.Component {
+    state = { failed: false };
+    static getDerivedStateFromError(error) { return { failed: true, error }; }
+    componentDidCatch(error) { this.props.onError?.(error); }
+    render() {
+      if (!this.state.failed) return this.props.children;
+      const { fallback } = this.props;
+      return typeof fallback === 'function' ? fallback(this.state.error) : fallback;
+    }
+  };
+
   function record(kind) {
-    rows.push({ ...structuredClone(read(host.container.children)), kind });
+    const children = host.container.children;
+    const snapshots = [...readers.values()];
+    const text = visibleText(children);
+    if (onReplayGap && rows.length === 0) gapTrace.push(['publish', snapshots[0]]);
+    rows.push({
+      ...structuredClone(read(children)), kind, snapshots,
+      snapshot: snapshots.length === 1 ? snapshots[0] : '', text, gap: [],
+    });
   }
   host.setCommitObserver(stage => {
     if (stage === 'publish') {
@@ -75,10 +141,17 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
     flush();
     if (errors.length) throw errors[0];
   }
-  function settle() {
+  function idle() {
+    return !scheduler.unstable_hasPendingWork() && root.pendingLanes === 0;
+  }
+  function settle(allowPending = false) {
     for (let round = 0; round < maxRounds; round++) {
       runRound();
-      if (!scheduler.unstable_hasPendingWork() && root.pendingLanes === 0) return;
+      if (idle()) return true;
+      if (allowPending && rows.length && !scheduler.unstable_hasPendingWork() &&
+          root.pendingLanes !== 0 && (root.pendingLanes & ~root.suspendedLanes) === 0) {
+        return false;
+      }
     }
     throw new Error(`Release host still has pending work after ${maxRounds} flush rounds`);
   }
@@ -101,22 +174,97 @@ export function captureReleaseTrace({ component, read, steps, mode = 'production
     settle();
     record('drained');
   }
-
-  reconciler.updateContainer(react.createElement(Render), root, null, null);
-  try {
-    if (steps) {
-      settle();
-      const result = steps({ dispatch, yield: yieldRender, flush: runRound, drain });
-      if (result?.then) throw new TypeError('Capture steps must be synchronous');
+  function finish(allowPending) {
+    const drained = settle(allowPending);
+    if (onReplayGap && (!gapReader || subscriptions < 2)) {
+      throw new Error('Missing replay cleanup or second subscription');
     }
-    settle();
-    if (rows.at(-1)?.kind !== 'drained') record('drained');
+    if (!drained) record('pending');
+    else if (rows.at(-1)?.kind !== 'drained') record('drained');
+    if (onReplayGap) rows[0].gapTrace = structuredClone(gapTrace);
     freezeTrace(rows);
-    capturedRows.add(rows);
+    if (source === 'release') capturedRows.add(rows);
     return { rows, reactVersion: react.version };
-  } finally {
+  }
+  function close() {
     host.setCommitObserver(null);
     reconciler.updateContainer(null, root, null, null);
     flush();
   }
+  const tree = react.createElement(Render);
+  reconciler.updateContainer(strict ? react.createElement(react.StrictMode, null, tree) : tree, root, null, null);
+  return { scheduler, settle, finish, close, steps: { dispatch, yield: yieldRender, flush: runRound, drain } };
+}
+
+export function captureReleaseTrace(options) {
+  const session = startCapture(options);
+  try {
+    if (options.steps) {
+      session.settle();
+      const result = options.steps(session.steps);
+      if (result?.then) throw new TypeError('Capture steps must be synchronous');
+    }
+    return session.finish();
+  } finally {
+    session.close();
+  }
+}
+
+// @ref LLP 0443#b2
+export async function captureReleaseTraceAsync(options) {
+  const session = startCapture(options);
+  try {
+    session.steps.flush();
+    session.scheduler.unstable_advanceTime(1000);
+    await options.steps?.(session.steps);
+    await new Promise(resolve => setImmediate(resolve));
+    return session.finish(options.allowPending === true);
+  } finally {
+    session.close();
+  }
+}
+
+// @ref LLP 0443#b3
+export function checkHookOrder({ component, before, after, source = 'release' }) {
+  if (!['main', 'release'].includes(source)) throw new TypeError('Invalid React source');
+  const diagnostics = [];
+  const warnings = [];
+  const original = console.error;
+  const hooks = [[], []];
+  let step = 0;
+  let recording = false;
+  const report = error => diagnostics.push(String(error));
+  const { react, reconciler, root, flush } = releaseHost(source, 'development', report);
+  const wrapped = { ...react };
+  for (const [name, hook] of Object.entries(react)) {
+    if (/^use[A-Z]/.test(name) && typeof hook === 'function') {
+      wrapped[name] = (...args) => {
+        if (recording) hooks[step].push(name);
+        return hook(...args);
+      };
+    }
+  }
+  function Render({ input }) {
+    hooks[step] = [];
+    recording = true;
+    try { return component(wrapped, input); } finally { recording = false; }
+  }
+  console.error = (...args) => {
+    const message = args.map(String).join(' ');
+    const hookError = /order of Hooks|Rendered (more|fewer) hooks|Expected static flag was missing|Invalid hook call/i;
+    (hookError.test(message) ? diagnostics : warnings).push(message);
+  };
+  try {
+    for (const input of [before, after]) {
+      reconciler.updateContainer(react.createElement(Render, { input }), root, null, null);
+      flush();
+      step = 1;
+    }
+    reconciler.updateContainer(null, root, null, null);
+    flush();
+  } finally {
+    console.error = original;
+  }
+  const changed = hooks[0].join(',') !== hooks[1].join(',');
+  return { pass: !changed && !diagnostics.length, changed, hooks, diagnostics, warnings };
 }

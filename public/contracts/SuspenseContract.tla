@@ -17,6 +17,15 @@ ShowContent(before, after, ready, identity) ==
   /\ before.identity \in {0, identity}
   /\ after = Content(identity)
 
+\* @ref LLP 0446#b1
+\* A resource's outcome is independent of its mounted identity. Null and
+\* other non-TLA values use caller tokens, never the absence of a screen.
+Outcome(status, expected, view, payload) ==
+  CASE status = "pending" -> view = "fallback"
+    [] status = "fulfilled" -> view = "content" /\ payload = expected
+    [] status = "rejected" -> view = "error" /\ payload = expected
+    [] OTHER -> FALSE
+
 Quiet(e) == e.kind \in {"suspend", "settle", "try"} => Wait(e.before, e.after)
 FirstFallback(e) == e.kind = "fallback" /\ e.before = Empty =>
   ShowFallback(e.before, e.after)

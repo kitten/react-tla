@@ -37,7 +37,9 @@ function useString(React, hook) {
   return [value, action => set(previous => reduce(previous, action))];
 }
 
-const emptyTrace = [{ kind: 'frame', value: '' }, { kind: 'drained', value: '' }];
+const emptyTrace = ['frame', 'drained'].map(kind => ({
+  kind, value: '', snapshot: '', snapshots: [], text: '', gap: [],
+}));
 
 const pop = { kind: 'sync', call: { id: 2, kind: 'pop' } };
 const appendThenPop = [{ kind: 'transition', call: { id: 1, kind: 'append' } }, pop];

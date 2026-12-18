@@ -874,10 +874,15 @@ From an [archive consumer](#use-the-checker-from-a-local-archive), use
 `captureReleaseTrace` for synchronous work on the release mutation host.
 No React build is needed. Use the supplied React instance for hooks.
 `read` projects the committed host children to cloneable fields for
-`tlaTraceValue`. The helper adds `kind` and records every commit, including
+`tlaTraceValue`. The helper adds `kind`, `text`, `snapshot` and `snapshots` and records every commit, including
 equal consecutive frames. A drain repeats host microtasks and mock scheduler
 flushes until idle, throwing after `maxRounds` (default 100) if work remains.
 It does not wait for external promises, timers or I/O.
+
+For one store reader, use `replayStoreTrace` with the snapshot projection.
+For async resources, `captureReleaseTraceAsync` supplies a retry opportunity
+and can report pending work separately. See the [store capture guide](0443-release-capture.guide.md)
+and [outcome checks](0446-store-boundary.explainer.md#b1).
 
 Use plain records and arrays for nested fields. The returned `rows` are
 deeply frozen. Pass them directly to replay and keep the original replay
@@ -1528,10 +1533,11 @@ contracts so finite checks do not produce false or overstated proofs:
    [LLP 0010 B2](0010-update-queue.explainer.md#b2) for state-dependent
    no-ops and [B6](0010-update-queue.explainer.md#b6-record-calculations-before-submission)
    for calculations.
-   For each `StrictModeContract` instance, use `Alias!Window` to model
+   For each mount replay instance of `StrictModeContract`, use `Alias!Window` to model
    store writes between subscription cleanup and the second setup on a
    development Strict Mode mount. Without that reference, declare and
    justify `noReplayWindowWrites` (no store writes in that gap).
+   An instance used exclusively for the four B6 observations makes no B5 claim.
    `Alias!NoWindow` alone requires the premise. The same alias and importer
    scan as in Rule 3 applies. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
 
@@ -1630,20 +1636,20 @@ Verdict: checked at bounds
     does for the pinned release).
 11. **Use a minimal `Word` + cursor + `NeverAccepted` trace-model template.**
     Replay update-queue traces through `UpdateQueueClassSelection`.
-    `replayWordTrace` adds a non-failing `permissiveReplayEnvironment` notice
-    to `result.notices` and `result.claim.notices` when the rendered pristine
-    module instantiates `UpdateQueueEnvironment`. Its `PublishAny` permits any
-    non-empty class subset. Class selection is stronger but incomplete.
-    Under [Q76](0003-sources-and-rulings.explainer.md#q76), it rejects the
-    deferred-first `rebase` frame but still admits the tampered `interrupt`
-    word `["", "1", "12"]` after a deferred reservation precedes a sync request
-    ([LLP 0010 B9](0010-update-queue.explainer.md#b9)).
+    `replayWordTrace` rejects `UpdateQueueEnvironment` with
+    `permissiveReplayEnvironment`. Its `PublishAny` can still be used in
+    safety exploration. It admits any non-empty class subset.
+    Class selection rejects deferred-first `rebase` and, with the
+    [Q108 replay premise](0445-transition-schedule.explainer.md#b2), the
+    tampered `interrupt` word `["", "1", "12"]`. The original
+    [Q76 result](0010-update-queue.explainer.md#b9) remains scoped
+    to the private reservation action.
 
     For every-frame replay, let a publication with `value' = value`
     consume requests without advancing the trace cursor
     ([LLP 0010 B2](0010-update-queue.explainer.md#b2)).
-    Use `ReserveAny` followed by `Publish` in `UpdateQueueClassSelection`,
-    or `PublishAny` in `UpdateQueueEnvironment`.
+    Offer `ReserveAny`, `Abort` and `Publish` in `UpdateQueueClassSelection`.
+    If sync arrives during a deferred reservation, abort and reselect.
 
     The runnable example below checks a three-step Suspense content-reveal trace
     (`RevealTrace`) against `SuspenseContract!ShowContent` through

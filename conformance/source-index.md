@@ -1980,3 +1980,10 @@ Sources read on 2026-12-01, with paths relative to each repository.
 - `Source packages/react-reconciler/src/ReactChildFiber.js:1686@bd1b10d8245d` — [Single-element key scan and type test](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L1686-L1758)
 - `Source packages/react-reconciler/src/ReactChildFiber.js:1851@bd1b10d8245d` — [Normalize one top-level Fragment](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactChildFiber.js#L1851-L1861)
 - `Source packages/react-reconciler/src/ReactFiberSuspenseContext.js:89@bd1b10d8245d` — [Mounting and previously revealed boundaries](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberSuspenseContext.js#L89-L102)
+
+## Transition frames, interruption and fair draining
+
+- `Source packages/react-reconciler/src/ReactFiberLane.js:44@bd1b10d8245d` — [Sync and transition masks](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberLane.js#L44-L77)
+- `Source packages/react-reconciler/src/ReactFiberLane.js:243@bd1b10d8245d` — [Selection with work in progress](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberLane.js#L243-L355)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:2074@bd1b10d8245d` — [Optimistic base and reducer](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L2074-L2101)
+- `Source packages/react-reconciler/src/ReactFiberHooks.js:3224@bd1b10d8245d` — [Transition callback and optimistic indicator](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberHooks.js#L3224-L3285)

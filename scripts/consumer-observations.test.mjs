@@ -13,7 +13,7 @@ test('the consumer skill pairs every import with exactly the admitted operators'
   const rows = skill.split('\n').filter(line => /^\| `react-tla\/(contracts|environments)\//.test(line));
   expect(rows).toHaveLength(Object.keys(contracts).length + Object.keys(environments).length);
   for (const [name, [dir, ops]] of Object.entries({...contracts, ...environments})) {
-    const [path] = Object.entries(manifest.exports).find(([, target]) => target === `${dir.slice(1)}/${name}.tla`);
+    const [path] = Object.entries(manifest.exports).find(([, target]) => target === `${dir.startsWith('../') ? dir.slice(1) : './tree/' + dir}/${name}.tla`);
     expect(rows).toContain(`| \`react-tla${path.slice(1)}\` | \`${name}\` | ${ops.map(op => '\`' + op + '\`').join(', ')} |`);
   }
 });

@@ -1,4 +1,11 @@
 export type PublicContractName =
+  | 'RenderPhaseContract'
+  | 'HydrationContract'
+  | 'ErrorBoundariesContract'
+  | 'RefsContract'
+  | 'EffectsContract'
+  | 'ContextContract'
+  | 'ChildReconcileContract'
   | 'ActivityContract'
   | 'MemoContract'
   | 'UseReducerContract'
@@ -12,6 +19,9 @@ export type PublicContractName =
   | 'ReconcilerContract';
 
 export type StandardEnvironmentName =
+  | 'TransitionSchedule'
+  | 'StoreBoundaryEnvironment'
+  | 'ExternalStoreEnvironment'
   | 'UpdateQueueEnvironment'
   | 'UpdateQueueClassSelection'
   | 'SuspenseEnvironment'

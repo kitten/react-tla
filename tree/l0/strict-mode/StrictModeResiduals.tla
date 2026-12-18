@@ -48,6 +48,7 @@ Observe(m, n) ==
 
 VARIABLES remaining, seen, mode, name, observation
 vars == <<remaining, seen, mode, name, observation>>
+Public == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}
 Init ==
   /\ remaining = Budget
   /\ seen = FALSE
@@ -67,7 +68,7 @@ Spec == Init /\ [][Next]_vars
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 LayoutInterleave ==
   seen /\ name = "layout" =>
-    /\ observation.parent = 2 /\ observation.child = 2
+    /\ Public!LayoutWrite(2, observation.events[1][2], observation.parent, observation.child)
     /\ observation.parentRenders = (IF mode = "dev" THEN 4 ELSE 2)
     /\ observation.childRenders = observation.parentRenders
     /\ observation.events = << <<"write", 0>> >>
@@ -77,21 +78,22 @@ UpdateResubscribe ==
   seen /\ name = "update" =>
     LET e == observation.events
         i == Len(e) - 6
-    IN /\ observation.held = 1
-       /\ observation.mount = (IF mode = "dev" THEN 4 ELSE 1)
-       /\ observation.store = (IF mode = "dev" THEN 5 ELSE 4)
-       /\ observation.follow = <<9, 9>>
+    IN /\ observation.mount = (IF mode = "dev" THEN 4 ELSE 1)
        /\ SubSeq(e, i, Len(e)) =
             << <<"update">>, <<"unsubscribe", "store", 0>>, <<"unsubscribe", "effect", 0>>,
                <<"write", 0>>, <<"subscribe", "store", 1>>, <<"subscribe", "effect", 1>>,
                <<"write", 2>> >>
+       /\ Public!Resubscribe(IF mode = "dev" THEN 5 ELSE 4, e[i+3][2],
+                              observation.store, 1, observation.held, 9, observation.follow)
 
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 TwoReaders ==
   seen /\ name \in {"readers", "reconnect"} =>
     IF mode = "dev" THEN
-      /\ observation.values = <<7, 7>> /\ observation.renders = <<4, 4>>
-      /\ observation.events = (IF name = "readers" THEN << <<"write", 0>> >> ELSE << <<"write", 1>> >>)
+      /\ observation.renders = <<4, 4>>
+      /\ Len(observation.events) = 1 /\ observation.events[1][1] = "write"
+      /\ Public!TwoReaders(7, IF name = "readers" THEN 0 ELSE 1,
+                           observation.events[1][2], observation.values)
     ELSE
       /\ observation.values = <<1, 1>> /\ observation.renders = <<1, 1>>
       /\ observation.events = <<>>
@@ -99,6 +101,5 @@ TwoReaders ==
 \* @ref LLP 0024#b6 @invariant INV-REPLAY
 RenderInterleave ==
   seen /\ name = "render" =>
-    /\ observation.published = 3
-    /\ observation.values = (IF mode = "dev" THEN <<1, 3, 3>> ELSE <<1, 3>>)
+    Public!RenderWrite(1, 3, mode = "dev", observation.values, observation.published)
 ====

@@ -315,7 +315,7 @@ function validateContractCatalogue({
     if (Array.isArray(entry.callableRelations)) {
       const source = stripTlaComments(readModule(entry.path));
       for (const op of entry.callableRelations) {
-        const def = new RegExp(`^\\s*${op}(?:\\([^)]*\\))?\\s*==`, 'm');
+        const def = new RegExp(`^\\s*${op}(?:\\([^=\\n]*\\))?\\s*==`, 'm');
         if (!def.test(source)) {
           errors.push(`${entry.module}: listed callable relation ${op} is not defined in ${entry.path}`);
         }

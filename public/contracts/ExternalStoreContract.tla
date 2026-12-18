@@ -10,6 +10,17 @@ Unreadable == "throws"
 \* restrict arguments to the checker alphabets.
 Changed(previous, current) == current = Unreadable \/ previous # current
 Reads(current, returned) == current = returned
+
+\* @ref LLP 0444#b2
+\* The caller supplies one stable interpretation of snapshot tokens.
+Projected(snapshot, text, project(_)) == text = project(snapshot)
+
+\* @ref LLP 0019#b6
+\* One text leaf, outside Suspense, with successful server and live getters.
+Hydrated(shell, firstRead, live, retained, commits) ==
+  /\ retained = (firstRead = shell)
+  /\ commits = (IF retained /\ shell # live THEN <<shell, live>> ELSE <<live>>)
+
 Request(previous, current, requested) == requested = Changed(previous, current)
 Replace(before, desired, removed, added) ==
   /\ removed = (IF before # desired THEN before ELSE NoSubscription)

@@ -343,6 +343,7 @@ The next free question is Q90.
 | Q105 | <a id="q105"></a>“Proposal 3: new field on StrictModeContract” Change the [Q75](#q75) public interface to distinguish a missed effect subscription write from a snapshot seen by `useSyncExternalStore` during development Strict Mode mount replay. Qualify [Q77](#q77) only for a minimal store and reader in the strict-mode fixtures and tests. The scratch hooks stay excluded. | `Event` gains the eighth field `replayWindow`. `Allows` and `Offer` each gain a conjunct. Add three public relations (`NoWindow`, `Window`, `Follows`) and one required premise (`noReplayWindowWrites` when omitting `Window`). See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup). |
 | Q106 | <a id="q106"></a>Driver ruling subject to owner override. Leave `version` absent. [Q80](#q80) and the no-version clause of [Q91](#q91) stand. `pnpm pack` on the repository manifest fails with `ERR_PNPM_PACKAGE_VERSION_NOT_FOUND` because pnpm requires that field. Do not add or choose a `version` to satisfy the failure. A caller may pack a staged copy only by putting a transient version on that copy, never in the repository. That string is not a package version and is not recorded here. Supersede only Q91's unexpanded-stamp clause: before `pnpm pack`, write the 40-character `HEAD` into the staged `react-tla.sha`. The tarball then carries the revision with no `version` in the repository. `git archive` and `export-subst` stay as in Q91. This does not authorize publishing, a tag, or a visibility change. | [`scripts/pack-stamp.mjs`](../scripts/pack-stamp.mjs) writes the staged stamp. Replay reads it when the install has no checkout and no valid `gitHead`. |
 | Q107 | <a id="q107"></a>Driver ruling under [Q75](#q75) and [Q90](#q90), subject to owner override. Admit Activity visibility, effect edges, retained state and keyed lifetimes, default memo bailout eligibility and published props, ordinary reducer initialization and single-batch dispatch equivalence, and deferred-value publication. Keep internal explorers and comparator-specific observations outside the allow-list. A caller combining interfaces still supplies the joint scheduling premise. | [R-357](0022-activity.explainer.md#r-357), [R-358](0317-memoization.explainer.md#r-358), [R-359](0333-usereducer-bailout.explainer.md#r-359), [R-360](0021-transitions.explainer.md#r-360) and [LLP 0331](0331-contract-catalogue.guide.md) list the interfaces and limits. |
+| Q108 | <a id="q108"></a>Phil authorized widening the library surface on 18 Dec 2026 at 01:29 GMT (t206u). Extend store and transition observations, Suspense outcomes, Strict Mode replay and release capture. Admit context, refs, effects, error boundaries, hydration, render phase and child reconciliation. Supply checked compositions, conditional progress and tighter queue replay. Q107 remains in force for its original scope. | [LLP 0331](0331-contract-catalogue.guide.md) lists callable relations. [LLP 0446](0446-store-boundary.explainer.md) specifies the joint observations. |
 
 The next free question is Q108. Skip Q120, which is already allocated.
 
@@ -517,8 +518,18 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-358](0317-memoization.explainer.md#r-358),
 [R-359](0333-usereducer-bailout.explainer.md#r-359),
 [R-360](0021-transitions.explainer.md#r-360),
-[R-361](0040-render-commit-cycle.explainer.md#r-361), and
-[R-362](0004-conformance-and-verification.explainer.md#r-362).
+[R-361](0040-render-commit-cycle.explainer.md#r-361),
+[R-362](0004-conformance-and-verification.explainer.md#r-362),
+[R-363](0443-release-capture.guide.md#r-363),
+[R-364](0443-release-capture.guide.md#r-364),
+[R-365](0444-external-store-environment.explainer.md#r-365),
+[R-366](0024-strict-mode.explainer.md#r-366),
+[R-367](0019-external-store.explainer.md#r-367),
+[R-368](0445-transition-schedule.explainer.md#r-368),
+[R-369](0445-transition-schedule.explainer.md#r-369),
+[R-370](0445-transition-schedule.explainer.md#r-370),
+[R-371](0446-store-boundary.explainer.md#r-371), and
+[R-372](0446-store-boundary.explainer.md#r-372).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -611,16 +622,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | --- | ---: |
 | REACT-BUG | 15 |
 | UNDOCUMENTED | 18 |
-| INTENDED | 50 |
+| INTENDED | 56 |
 | Q69 checked bound | 97 |
-| MODEL-ERROR | 41 |
-| CONTRACT-VIOLATION | 1 |
+| MODEL-ERROR | 43 |
+| CONTRACT-VIOLATION | 3 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **255** |
+| **Total** | **265** |
 
 ### REACT-BUG
 
@@ -719,6 +730,12 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-358](0317-memoization.explainer.md#r-358) | Default memo comparison. | A skipped attempt requires eligible props, ref and work. |
 | [R-359](0333-usereducer-bailout.explainer.md#r-359) | Reducer equivalence. | Mount and dispatch counts and values for the measured batch. |
 | [R-360](0021-transitions.explainer.md#r-360) | Public deferred publication. | Admit the three modeled kinds, with no debounce deadline. |
+| [R-365](0444-external-store-environment.explainer.md#r-365) | External-store environment. | Check read, review, publish, refresh and subscription changes. |
+| [R-366](0024-strict-mode.explainer.md#r-366) | Strict Mode residual windows. | Admit separate layout, resubscription, two-reader and render-write observations. |
+| [R-367](0019-external-store.explainer.md#r-367) | Distinct server and client stores. | Transfer the shell value or observe hydration recovery. |
+| [R-368](0445-transition-schedule.explainer.md#r-368) | Pending and request classes. | Connect the fallback and completion frames to the dispatch source. |
+| [R-370](0445-transition-schedule.explainer.md#r-370) | Fair drain after settlement. | Check conditional progress on the finite schedule. |
+| [R-372](0446-store-boundary.explainer.md#r-372) | Joint store and boundary observations. | Check handled error reports, committed payloads, replay updates and public callers. |
 
 ### Q69 checked bound
 
@@ -867,12 +884,16 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-177](0333-usereducer-bailout.explainer.md#r-177) | Boolean observations admitted a skipped restart or extra frame. Callback calls and warnings were unobserved. | Count body entries, frames, calls and warnings by mode. |
 | [R-178](0335-useoptimistic-passthrough.explainer.md#r-178) | Prop updates masked a faulty optimistic fold comparison. | Hold props fixed and check the action and completion frames independently. |
 | [R-362](0004-conformance-and-verification.explainer.md#r-362) | Installed proof selection and packaging instructions. | Route identity, API and pin questions to scoped checks. Isolate the transient manifest and show the selected verdict. |
+| [R-363](0443-release-capture.guide.md#r-363) | Incomplete recorder projection. | Record returned snapshots separately from committed text. |
+| [R-369](0445-transition-schedule.explainer.md#r-369) | Permissive interrupt replay. | Require sync preemption and reject the permissive replay environment. |
 
 ### CONTRACT-VIOLATION
 
 | Ruling and evidence | Observation or scope | Recorded disposition |
 | --- | --- | --- |
 | [R-361](0040-render-commit-cycle.explainer.md#r-361) | Planted passive setup before cleanup. | Reject the modified release and name B4 on the failed trace. |
+| [R-364](0443-release-capture.guide.md#r-364) | Hook schedules and stale projection. | Reject changed hook lists, static-flag diagnostics and stale text. |
+| [R-371](0446-store-boundary.explainer.md#r-371) | Legend-State binding schedules. | Observe hook-order errors and falsy or rejected payloads left on fallback. |
 
 ### Contract qualification
 

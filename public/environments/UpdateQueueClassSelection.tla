@@ -12,9 +12,8 @@
 \*   P1: entangled \subseteq (Pending \cap DeferredClasses) \ rootChoice
 \*   P2: rootChoice = {Sync} => entangled = {}
 \*
-\* Sync preemption of an already-reserved deferred attempt stays open here
-\* (Q76 negative result): ConcurrentUpdates does not force Discard on Sync
-\* arrival, so preemption belongs to the RootSchedule / work-loop boundary.
+\* Q76 covers PublishReserved only. Public Publish adds the Q108
+\* preemption premise of LLP 0445 B2 for single-root interrupt replay.
 EXTENDS Naturals, Sequences, FiniteSets
 CONSTANTS InitialValue, Apply(_, _), DeferredClasses
 VARIABLES requests, acknowledged, value, calculations, reserved
@@ -74,10 +73,17 @@ Abort ==
   /\ reserved' = {}
   /\ UNCHANGED <<requests, acknowledged, value, calculations>>
 
-Publish(boundary, adjustments) ==
+PublishReserved(boundary, adjustments) ==
   /\ reserved # {}
   /\ Queue!Publish(reserved, boundary, adjustments)
   /\ reserved' = {}
+
+\* @ref LLP 0445#b2
+Publish(boundary, adjustments) ==
+  /\ (Sync \in OutstandingClasses => reserved = {Sync})
+  /\ reserved \subseteq OutstandingClasses
+  /\ \A i \in DOMAIN requests : Sync \in requests[i].classes => requests[i].id < boundary
+  /\ PublishReserved(boundary, adjustments)
 
 Quiescent ==
   /\ reserved = {}

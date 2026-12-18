@@ -57,6 +57,26 @@ Allows(e) ==
   /\ WindowAgrees(e)
 Offer(e) == Allows(e) /\ Follows(observation, e) /\ observation' = e
 
+\* @ref LLP 0024#b6
+\* Separate from the mount-only Window. These are settled projections
+\* for the named interleavings, with a changed write in each case.
+LayoutWrite(written, active, parent, child) ==
+  /\ active = 0
+  /\ parent = written /\ child = written
+
+Resubscribe(written, active, store, heldBefore, held, notified, follow) ==
+  /\ active = 0
+  /\ store = written /\ held = heldBefore
+  /\ follow = <<notified, notified>>
+
+TwoReaders(written, expected, active, values) ==
+  /\ expected \in {0, 1} /\ active = expected
+  /\ values = <<written, written>>
+
+RenderWrite(initial, written, dev, values, published) ==
+  /\ initial # written /\ published = written
+  /\ values = (IF dev THEN <<initial, written, written>> ELSE <<initial, written>>)
+
 \* Explorer only. The observation relation does not enumerate caller values
 \* or impose any maximum on the supplied callback lists.
 Init == observation = Event(FALSE, FALSE, "unmount", 0, <<>>, <<>>, <<<<"publish", 0>>>>, NoWindow)

@@ -493,6 +493,31 @@ const requireHostHelper = createRequire(import.meta.url);
 let checkReportModule;
 const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../scripts/check-report.mjs'));
 
+// Q108. Look through reachable replay helpers, including modules supplied
+// in a library directory. An unused example alongside a model is harmless.
+function usesPermissiveQueue(main, home, libraries) {
+  const { moduleImports } = requireHostHelper('../scripts/specs.mjs');
+  const files = new Set([main]);
+  let classSelection = false;
+  let reservedPublication = false;
+  for (const file of files) {
+    const code = moduleCode(readFileSync(file, 'utf8'));
+    if (basename(file) !== 'UpdateQueueClassSelection.tla' && /\bPublishReserved\b/.test(code)) reservedPublication = true;
+    for (const name of moduleImports(code)) {
+      if (name === 'UpdateQueueEnvironment') return true;
+      if (name === 'UpdateQueueClassSelection') classSelection = true;
+      for (const dir of [home, ...libraries]) {
+        const path = join(dir, name + '.tla');
+        if (existsSync(path)) {
+          files.add(path);
+          break;
+        }
+      }
+    }
+  }
+  return classSelection && reservedPublication;
+}
+
 function validateObservationRows(rows, label) {
   if (!Array.isArray(rows) || rows.length === 0) {
     return { ok: false, reason: `${label} must be a non-empty array of observation rows`, drainedCount: 0, lastKind: null };
@@ -657,18 +682,28 @@ export function replayWordTrace({
   const requiredStates = Math.max(rows.length + 1, minStates ?? 2);
 
   return withScratch(prefix, scratch => {
+    const permissive = Symbol('permissiveReplayEnvironment');
     const runStage = (subdir, source, cfgText, extraModules = {}) => {
       const home = join(scratch, subdir);
       stageProfile(home, model, source, cfgText, { ...modules, ...extraModules });
       const tlaFile = join(home, `${model}.tla`);
       const cfgFile = join(home, `${model}.cfg`);
       const resolvedLibraries = typeof libraries === 'function' ? libraries(tlaFile) : libraries;
+      if (subdir === 'pristine' && usesPermissiveQueue(tlaFile, home, resolvedLibraries)) {
+        return permissive;
+      }
       return checkModule(tlaFile, cfgFile, home, workers, resolvedLibraries);
     };
 
     const pristineSource = renderModule(goodWord);
     const tamperedSource = renderModule(tamperedWord);
     const pristine = runStage('pristine', pristineSource, safetyConfig);
+    if (pristine === permissive) {
+      const reason = 'Use UpdateQueueClassSelection!Publish (LLP 0010 B9 and LLP 0445 B2). Permissive queue replay cannot establish intermediate frames.';
+      return fail(reason, { lastKind, drainedCount, notices: [{
+        id: 'permissiveReplayEnvironment', contracts: ['UpdateQueueContract'], declared: false, reason,
+      }] });
+    }
 
     let faultRuns;
     if (Array.isArray(faults)) {
@@ -701,14 +736,6 @@ export function replayWordTrace({
     });
 
     const { notices } = verdict.claim;
-    if (/\bINSTANCE\s+UpdateQueueEnvironment\b/.test(moduleCode(pristineSource))) {
-      notices.push({
-        id: 'permissiveReplayEnvironment',
-        contracts: ['UpdateQueueContract'],
-        declared: false,
-        reason: 'UpdateQueueEnvironment allows arbitrary non-empty class subsets. Replay queue traces through UpdateQueueClassSelection (LLP 0010 B9). The interrupt tampering remains possible.',
-      });
-    }
     verdict.claim.caveats = verdict.claim.caveats.map(caveat =>
       caveat === 'boundary not audited' ? traceCaveat : caveat);
 

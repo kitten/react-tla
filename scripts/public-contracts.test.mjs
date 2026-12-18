@@ -39,7 +39,7 @@ describe('package exports, public allow-list, and contract catalogue', () => {
     const exportedByPath = new Map();
     for (const [subpath, target] of exportEntries) {
       expect(subpath).toMatch(/^\.\/contracts\/[a-z-]+\.tla$/);
-      expect(target.startsWith('./public/contracts/')).toBe(true);
+      expect(target).toMatch(/^\.\/(?:public\/contracts|tree\/l0\/[a-z-]+)\/\w+Contract\.tla$/);
       const rel = target.slice('./'.length);
       expect(read(join(repoRoot, rel)).length).toBeGreaterThan(0);
       exportedByPath.set(rel, subpath);
@@ -123,14 +123,17 @@ describe('package exports, public allow-list, and contract catalogue', () => {
         .replace(/\(\*[\s\S]*?\*\)/g, ' ')
         .replace(/\\\*[^\n]*/g, ' ');
       for (const relation of relations) {
-        const def = new RegExp(`^\\s*${relation}(?:\\([^)]*\\))?\\s*==`, 'm');
+        const def = new RegExp(`^\\s*${relation}(?:\\([^=\\n]*\\))?\\s*==`, 'm');
         expect(source, `${name}!${relation} should be defined`).toMatch(def);
       }
     }
     expect(Object.keys(environments).sort()).toEqual([
+      'ExternalStoreEnvironment',
       'RootEnvironment',
+      'StoreBoundaryEnvironment',
       'SuspenseEnvironment',
       'SuspenseTransitionsEnvironment',
+      'TransitionSchedule',
       'UpdateQueueClassSelection',
       'UpdateQueueEnvironment',
     ]);
@@ -348,10 +351,10 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
   test('still rejects non-public contracts that Q75 did not make public', () => {
     for (const nonPublic of [
       'UseReducerBailout',
-      'ErrorBoundariesContract',
+      'HostConfigContract',
       'RootScheduleContract',
       'SchedulerContract',
-      'EffectsContract',
+      'EffectsRefsContract',
       'ExternalStoresContract',
     ]) {
       const dir = makeTempDir('rtla-q75-nonpublic-');
@@ -367,9 +370,10 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
       }
     }
 
-    // StrictMode.tla also depends on non-public RenderPhaseContract and EffectsContract.
-    expect(() => checkPublicBoundary([join(tree, 'l0/strict-mode/StrictMode.tla')]))
-      .toThrow(/Non-public dependency: (?:RenderPhaseContract|EffectsContract)/);
+    // Q108 admits lifecycle actions, but not render-phase explorer symmetry.
+    const dir = makeTempDir('rtla-q108-private-');
+    writeFileSync(join(dir, 'Bad.tla'), '---- MODULE Bad ----\nR == INSTANCE RenderPhaseContract\nLeak == R!DeferredSymmetry\n====');
+    expect(() => checkPublicBoundary(dir)).toThrow('Non-public relation: RenderPhaseContract!DeferredSymmetry');
   });
 
   test('still rejects non-admitted operators on the four Q75 contracts', () => {
@@ -514,7 +518,7 @@ describe('checkPublicBoundary on in-repo models and Q75 contracts', () => {
 
     // Boundary violations still throw as in checkPublicBoundary.
     expect(() => auditPublicBoundary([join(tree, 'l0/strict-mode/StrictMode.tla')]))
-      .toThrow(/Non-public dependency/);
+      .toThrow(/Non-public relation: EffectsContract!Slots/);
   });
 
   test('checks named instances only in module code', () => {

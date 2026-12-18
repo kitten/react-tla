@@ -46,7 +46,12 @@ function render(element) {
 async function observe(scenario) {
   const container = window.document.querySelector('main');
   const failure = new Error('server getter failed');
-  let hydrating = false, live = scenario === 'equal' ? 'one' : 'three';
+  const origin = Object.freeze({version: 0, value: 'one'});
+  const transferred = Object.freeze(JSON.parse(JSON.stringify(origin)));
+  let client = Object.freeze({version: 0, value: scenario === 'equal' ? 'one' : 'three'});
+  const separate = scenario === 'separate';
+  const split = scenario === 'split';
+  let hydrating = false, hydrationText = 'none';
   let serverReads = 0, clientRead = false, subscriptions = 0, cleanups = 0;
   const commits = [], listeners = new Set(), recovered = [];
   const subscribe = callback => {
@@ -59,15 +64,22 @@ async function observe(scenario) {
   };
   const get = () => {
     clientRead = true;
-    return live;
+    if (separate) return client;
+    return split ? client.version : client.value;
   };
   const server = scenario === 'missing' ? undefined : () => {
     serverReads++;
     if (scenario === 'throw') throw failure;
-    return hydrating && scenario === 'mismatch' ? 'two' : 'one';
+    if (separate) return hydrating ? transferred : origin;
+    if (split) return (hydrating ? client : origin).version;
+    return hydrating && scenario === 'mismatch' ? 'two' : origin.value;
   };
-  function App() {
-    const value = useSyncExternalStore(subscribe, get, server);
+  function App({store}) {
+    const selected = store().value;
+    const snapshot = useSyncExternalStore(subscribe, get, server);
+    const value = split ? selected : separate ? snapshot.value : snapshot;
+    if (split) assert.equal(snapshot, store().version);
+    if (hydrating && !clientRead && hydrationText === 'none') hydrationText = value;
     useLayoutEffect(() => {
       assert.equal(container.textContent, value);
       if (!commits.length) assert.equal(subscriptions, 0);
@@ -79,7 +91,7 @@ async function observe(scenario) {
   function record(phase, extra = {}) {
     trace.push({state: {phase, serverReads, clientRead, subscriptions, cleanups, commits: [...commits], ...extra}});
   }
-  const {html, error, errors} = await render(h(App));
+  const {html, error, errors} = await render(h(App, {store: () => origin}));
   assert.equal(errors.length, error ? 1 : 0);
   if (error) {
     assert.equal(error, errors[0]);
@@ -95,12 +107,12 @@ async function observe(scenario) {
   hydrating = true;
   let root;
   flushSync(() => {
-    root = hydrateRoot(container, h(App), {onRecoverableError: e => recovered.push(e)});
+    root = hydrateRoot(container, h(App, {store: () => client}), {onRecoverableError: e => recovered.push(e)});
   });
-  for (let tick = 0; tick < 100 && (!listeners.size || container.textContent !== live); tick++) {
+  for (let tick = 0; tick < 100 && (!listeners.size || container.textContent !== client.value); tick++) {
     await setImmediate();
   }
-  assert.equal(container.textContent, live);
+  assert.equal(container.textContent, client.value);
   assert.equal(listeners.size, 1);
   assert(recovered.length <= 1);
   let recovery = 'none';
@@ -115,8 +127,8 @@ async function observe(scenario) {
       recovery = 'mismatch';
     }
   }
-  record('hydrated', {retained: original === container.firstChild, recovery});
-  live = 'four';
+  record('hydrated', {hydrationText, retained: original === container.firstChild, recovery});
+  client = Object.freeze({version: 1, value: 'four'});
   flushSync(() => { for (const notify of listeners) notify(); });
   record('notified');
   flushSync(() => root.unmount());
@@ -127,12 +139,19 @@ async function observe(scenario) {
 
 try {
   const traces = [];
-  for (const scenario of ['equal', 'changed', 'missing', 'throw', 'mismatch']) {
+  for (const scenario of ['equal', 'changed', 'missing', 'throw', 'mismatch', 'separate', 'split']) {
     traces.push(await observe(scenario));
   }
   const bad = structuredClone(traces[1]);
   bad[2].state.commits = ['three'];
-  checkObservations('l0/external-store/ServerSnapshot', traces, {rejects: [bad]});
+  const split = structuredClone(traces[6]);
+  split[2].state.retained = true;
+  const separate = structuredClone(traces[5]);
+  separate[2].state.commits = ['three'];
+  checkObservations('l0/external-store/ServerSnapshot', traces, {
+    rejects: [bad, separate, split],
+    libraries: [fileURLToPath(new URL('../../../public/contracts', import.meta.url))],
+  });
   console.log(JSON.stringify({source, mode, traces}));
 } finally {
   window.close();

@@ -154,6 +154,16 @@ A render-phase `setState` publishes 3. Development records the render
 sequence 1, 3, 3. Production records 1, 3.
 
 The pin and React 19.3.1 agree on all five cases in both modes.
+The public predicates for these projections take observed values,
+plus independent inputs describing the schedule. `LayoutWrite` checks
+the listener count, parent value and child value. `Resubscribe` checks
+that the store reader takes the missed write, the effect without a
+fresh read keeps its old value and both see the later notification.
+`TwoReaders` compares the observed count against zero at disconnect
+or one after the first reconnect. `RenderWrite` checks the body values
+and publication for one changed local state update during render.
+For an external write with notification deferred to a microtask,
+see [LLP 0444 B1](0444-external-store-environment.explainer.md#b1).
 
 TLA tree/l0/strict-mode/StrictModeResiduals.tla#LayoutInterleave
 TLA tree/l0/strict-mode/StrictModeResiduals.tla#UpdateResubscribe
@@ -220,8 +230,10 @@ This initial value records no render or effect work. Check it with
 Use `SM!Window("store", "seen", w)` as the eighth argument for a changed
 snapshot `w` during replay. `SM!Allows(e)` checks the individual event.
 `SM!Offer(e)` also checks `SM!Follows(observation, e)` against the previous
-event. A consumer that omits `SM!Window` must declare and justify
-`noReplayWindowWrites` under [Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+event. A consumer using ordinary Strict Mode events without `SM!Window` must declare and justify
+the premise `noReplayWindowWrites` under [Rule 5](0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
+
+The B6 projections alone do not assume that the B5 gap is empty.
 
 The work profile uses two effect slots and dependency values zero and one.
 It prepares retained cases with dependency zero and compares the completed
@@ -242,7 +254,8 @@ settled trace that ends with a pending `"seen"` obligation.
 
 [Q15](0003-sources-and-rulings.explainer.md#q15) limits Strict Mode validation to
 development. Q48 keeps explorer bounds out of the caller relation.
-R-184 records the B6 cells. Production is the control where mount replay
+R-184 records the B6 cells. [R-366](#r-366) exposes their projections.
+Production is the control where mount replay
 does not run.
 
 ## Verification and completion
@@ -285,3 +298,20 @@ or lose a production layout render. All were rejected.
 The pin and React 19.3.1 agree on the B6 observations. The effect
 reader misses the update write in both modes and recovers on the next
 notification. Q105's one-component mount field is unchanged.
+
+## R-366
+
+INTENDED under Q108. B5 describes the development mount gap. A
+changing subscription also has a cleanup gap on update in production.
+A handwritten effect that neither re-reads on subscribe nor receives
+a notification there can stay stale. This is not a guarantee of
+freshness from an ordinary effect. B6 checks four public predicates
+for five interleavings independently of the B5 event field. The bounds
+and six mutants in R-184 remain in force. All five cases on each
+build and mode reject altered traces, including an incorrect listener
+count on reconnect, a copied store value, a lost render and a stale
+publication.
+
+From an installed package run
+`NODE_ENV=development pnpm exec node node_modules/react-tla/tree/l0/strict-mode/residuals.mjs release development`.
+Change both occurrences of `development` to `production` for the control.

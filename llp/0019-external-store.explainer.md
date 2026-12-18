@@ -85,12 +85,24 @@ HTML. Successful cases hydrate the original Fizz output.
 | Missing | missing getter | absent | three | three | replaced |
 | Throw | exception | throws | three | three | replaced |
 | Mismatch | one | two | three | three | replaced |
+| Separate stores, transferred snapshot | one | one | three | one, three | retained |
+| Separate stores, split version and text | one | three | three | three | replaced |
+
+The last two cases use independent origin and client stores, both at
+version zero. In the first, hydration reads a serialized copy of the
+server snapshot. The live client getter returns a different stable
+object. In the second, both hooks return the integer zero but the
+component selects text from the local store before invoking the hook.
+The table records the rendered text, including the hydration render
+that React discards. `Hydrated(shell, firstRead, live, retained, commits)`
+takes the projected texts for successful getters, the observed reuse
+bit and the sequence of host commits before notification.
 
 Hydration reads a successful server getter twice in development and
 once in production. Throwing stops after the first call. Missing and
 throwing getters cause recoverable hydration errors with the corresponding
 cause. A text mismatch reports a recoverable mismatch. Each recovery
-commits the live value. In all five cases one listener receives a later
+commits the live value. In all seven cases one listener receives a later
 write to `four`, the host publishes `four` and unmount cleans up once.
 
 TLA tree/l0/external-store/ServerSnapshot.tla#ServerRead
@@ -125,7 +137,9 @@ shell completion, settled hydration, notification and removal.
 `serverReads` counts Fizz calls at the first step and client calls to
 the server getter thereafter. The commit sequence is the host text
 observed in layout effects. The model tracks span identity and
-subscription lifetime. It leaves the public client contract unchanged.
+subscription lifetime. [R-367](#r-367) adds the public hydration predicate.
+[LLP 0444](0444-external-store-environment.explainer.md) checks read,
+review, notification and projection for client publication.
 
 The leaf tracks one candidate, subscription, and last saved comparison
 per reader. The caller supplies each store read, allowing the value to
@@ -167,8 +181,11 @@ silent case changes the ruling.
 
 Run `pnpm check --only ServerSnapshot --only ServerSnapshot.alt`
 and `pnpm exec vitest run tree/l0/external-store/server-snapshot.test.mjs`.
-The latter checks twenty traces, each from initial state to removal.
-A control that drops the first commit in the changed case must fail.
+The latter checks 28 traces, each from initial state to removal.
+The controls drop the server commit or claim false host reuse.
+From an installed package run
+`NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production`.
+Use `development` in both places for development.
 
 The [model mutants](../tree/l0/external-store/external-store.mutants.mjs)
 target each checked property. A planted reconciler build skips review,
@@ -209,3 +226,20 @@ hydration value causes text mismatch recovery. These are expected error
 paths. A changed live snapshot with matching server markup instead
 retains the span and publishes the server value before the live value.
 The bound covers one Fizz Node shell and one DOM hydration root.
+
+## R-367
+
+INTENDED hydration recovery and a CONTRACT-VIOLATION in the split
+reader's projection. Two independent stores can have the same version
+without the same value. In the split case version zero maps to both
+`one` and `three`. The server and initial client text disagree. Both
+builds report a recoverable mismatch, replace the span and publish
+`three`. With the transferred snapshot both preserve the span and
+publish `one` then `three`. Each accepts a later write and unsubscribes
+once. This fixture tests the projection, without attributing the
+failure to an untested library.
+
+Q108 extends R-185 to seven cases per mode and 70 generated and
+distinct states. The alternate remains at 20. Two additional mutants
+trust an equal counter and skip the transferred snapshot respectively.
+The pin and React 19.3.1 agree in development and production.

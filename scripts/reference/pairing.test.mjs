@@ -566,8 +566,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   const externalStore = lookup('useSyncExternalStore').join('\n');
   expect(externalStore).toContain('Public contract  ExternalStoreContract  public/contracts/ExternalStoreContract.tla  (export: react-tla/contracts/external-store.tla)');
   expect(externalStore).toContain('LLP 0024#b5');
-  expect(externalStore).toContain('Standard environment  none');
-  expect(externalStore).not.toContain('public/environments/');
+  expect(externalStore).toContain('Standard environment  ExternalStoreEnvironment');
+  expect(externalStore).toContain('public/environments/StoreBoundaryEnvironment.tla');
+  expect(externalStore).toContain('Run  pnpm exec react-tla check --only l0/external-store/StorePublication.cfg');
+  expect(lookup('checkHookOrder').join('\n')).toContain('capture-fixtures.mjs release');
   expect(externalStore).toContain('Non-DOCUMENTED provenance');
   expect(externalStore).toContain('R-001 (UNDOCUMENTED)');
   expect(externalStore.indexOf('Public contract')).toBeLessThan(externalStore.indexOf('LLP 0019#b1'));

@@ -211,7 +211,7 @@ describe('Q89 standard environments (Suspense, SuspenseTransitions, Reconciler)'
       assumptions: ['ReconcilerContract'],
     });
 
-    expect(Object.keys(contracts)).toHaveLength(11);
+    expect(Object.keys(contracts)).toHaveLength(18);
     expect(Object.hasOwn(contracts, 'SuspenseEnvironment')).toBe(false);
     expect(Object.hasOwn(contracts, 'SuspenseTransitionsEnvironment')).toBe(false);
     expect(Object.hasOwn(contracts, 'RootEnvironment')).toBe(false);

@@ -21,7 +21,7 @@ ClassSelStep ==
        ClassSel!SubmitDeferred([id |-> Len(submitted) + 1, lane |-> cls], cls)
   \/ ClassSel!Reserve({renderClass'}, selected' \ {renderClass'})
   \/ ClassSel!Abort
-  \/ ClassSel!Publish(cut, <<>>)
+  \/ ClassSel!PublishReserved(cut, <<>>)
 
 \* @ref LLP 0010#b9 @source DERIVED
 RefinesClassSelection ==

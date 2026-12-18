@@ -108,20 +108,21 @@ identity at most once per run.
 
 `TransitionsContract.tla` is hand-written. Callers own observations and
 when they are made. The [Q107](0003-sources-and-rulings.explainer.md#q107)
-consumer interface admits `Pending` and `Deferred`. Internal models can
-use `Scope`, `Pending`, `Optimistic`, `Deferred`,
-`ActionStart`, `ActionView` and `ActionFailure` with caller state, or
-`Allows` with projected events. For `Pending`, supply the participating
+consumer interface admitted `Pending` and `Deferred`.
+[Q108](0003-sources-and-rulings.explainer.md#q108) also admits
+`Scope`, `Optimistic`, `ActionStart`, `ActionView` and `ActionFailure`
+with caller state. Internal models can use `Allows` with projected events. For `Pending`, supply the participating
 indicators that have been admitted to the publication being checked,
 and the unfinished members of that same group. For `Deferred`, distinguish
 an initial override, an urgent update to an established value, and a
 completed publication using the current input. For `ActionView`, supply
 the outstanding status of the modeled batch and its previous and final
-result. No contract promises a publication, fairness, a deadline, or
-universal grouping of all transitions. Suspense visibility and
-scheduler progress remain separate decisions for future compositions.
+result. This leaf promises no publication, deadline or universal grouping of
+all transitions. [LLP 0445](0445-transition-schedule.explainer.md) checks
+visible Suspense frames together with the indicator and separately
+checks progress for a finite schedule under fair turns.
 
-An internal caller can bind its own reducer to `Optimistic`. The
+A consumer supplies its own ordered fold to `Optimistic`. The
 `optimistic` event applies integer addition. For `Deferred`, use
 `"initial"` for an initial override and `"urgent"` for an established
 urgent update. Use `"background"` for the current input, including a

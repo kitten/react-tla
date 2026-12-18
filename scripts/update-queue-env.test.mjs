@@ -106,8 +106,8 @@ SyncFirstStaysFirst ==
 it.each([
   ['UpdateQueuePublishAnyCheck', 335, 79],
   ['UpdateQueuePublishAnyCheck.alt', 2284, 276],
-  ['UpdateQueueReserveAnyCheck', 50, 30],
-  ['UpdateQueueReserveAnyCheck.alt', 838, 398],
+  ['UpdateQueueReserveAnyCheck', 49, 30],
+  ['UpdateQueueReserveAnyCheck.alt', 806, 394],
 ])('%s covers the explicit choices at the original bounds', (profile, generated, distinct) => {
   const tla = join(queueDir, profile.split('.')[0] + '.tla');
   const run = checkModule(tla, join(queueDir, profile + '.cfg'), queueDir, 1, moduleLibraries(tree, index, tla));

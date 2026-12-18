@@ -1,0 +1,136 @@
+# Store publication, Suspense payloads and handled rejection
+
+**Type:** Explainer
+**Status:** Active
+**Systems:** Client library contracts and release trace replay
+
+## Intent and status
+
+[Q108](0003-sources-and-rulings.explainer.md#q108) authorizes a joint
+observation for libraries that read a store and wait for a resource.
+Capture the result the source actually settled with separately from
+the screen. An ordinary read-after-write invariant cannot detect a
+selector that skips hooks or a gate that stays closed after fulfillment.
+
+## Behaviour
+
+<a id="b1"></a>
+### B1: Preserve payloads and distinguish rejection
+
+For a first pending request the observed view is fallback. After the
+source settles and the controlled retry runs, fulfillment requires
+content with that exact payload. A component's identity can be nonzero
+while its content is zero. Boolean false, an empty string and null
+also count as fulfilled. A rejected resource read by `use` must reach
+the nearest handling ancestor in this fixture. Require both the error
+view with the observed reason and the boundary report. A fallback alone
+fails either settled case. An exception in a detached asynchronous
+callback is outside this rule.
+
+TLA tree/l0/suspense/StoreBoundary.tla#OutcomeAgrees
+
+<a id="b2"></a>
+### B2: Couple the observations at the same publication
+
+`StoreBoundaryEnvironment!Publication` checks one finished transition
+with no remaining participants. Fulfilled content has to be the text
+projected from the current snapshot the hook returned. With a rejected
+read there is no successful hook projection to assert. `Replay` checks
+the same reader at a development Strict Mode mount and the next update.
+A changed snapshot seen during the cleanup gap must request work. The
+next publication must use that version and its projected text.
+
+TLA tree/l0/suspense/StoreBoundary.tla#Drained
+TLA tree/l0/suspense/StoreBoundary.tla#RefreshAgrees
+
+## Boundary contract
+
+The caller supplies one retained boundary, a handling parent, stable
+snapshot tokens, a pure projection and the independently known source
+outcome. `replaySuspenseOutcomes` accepts a nonempty array of records.
+Each has `outcome` (fulfilled or rejected), `expected`, observed `view`,
+observed `payload` and a boolean `boundary`. Use `error` for a handled
+rejection. The checker compares scalar payloads as JSON tokens so
+`false` differs from `"false"`. Use strings, booleans, safe integers
+other than negative zero, or null. The fixture renders JSON text
+explicitly. Ordinary JSX can produce indistinguishable empty output
+for several of those values.
+
+A pending host sample after source settlement can refute a specified
+retry schedule. It cannot count as a drain or establish permanent
+starvation. [LLP 0445](0445-transition-schedule.explainer.md) gives
+separate progress premises. Arbitrary combinations of other public
+interfaces still need an explicit argument for their shared schedule.
+
+## Sources
+
+OBSERVED B1 and B2 in the controlled captures at React
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and 19.3.1.
+[LLP 0020](0020-suspense.explainer.md#b5) governs reveal.
+[LLP 0023](0023-error-boundaries.explainer.md#b1) selects the handler.
+[LLP 0443](0443-release-capture.guide.md) records the hook schedules.
+[LLP 0444](0444-external-store-environment.explainer.md) supplies
+the projection and store premise.
+
+## Invariants
+
+The named controls independently change readiness, the selected value,
+the handler report, the pending bit, the snapshot, the refresh request
+or the text after a replay write. Each must fail its named property.
+
+## Model
+
+The six cases use two steps each, a fallback and a settled screen.
+Five fulfillments and one rejection exercise one suspended read. In
+the joint check a separate store version selects the expected text.
+The replay captures each real resource in a fresh root. Altered rows
+are checked with the same relation as controls.
+
+## Rulings
+
+[R-371](#r-371) records the binding observations.
+[R-372](#r-372) records the scope of the interface and corrections.
+
+## Verification and completion
+
+Run `pnpm check --only StoreBoundary` and
+`pnpm exec vitest run tree/l0/suspense/outcome-replay.test.mjs scripts/q108.test.mjs`.
+Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs`
+in an installed consumer for a separately audited projection model with
+a changed-version witness, stale-text counterexample and release replay.
+
+## R-371
+
+CONTRACT-VIOLATION in the binding under the supplied hook and settled
+resource obligations. A local check used the Legend-State React bundle
+from revision `2b808d1a47abbf3a0c8f5cda61152207bf4f6ac8` with its
+external React import bound to the recorder's instance. On both builds
+the observable-to-function switch inside an observer changed hook order.
+Adding dependencies to useObservable or useObserve produced the more-hooks
+error. For gaining a list after a missing each produced the static-flag
+diagnostic. The diagnostic does not imply the list failed to commit.
+
+In production on both builds a batched selector changed from version 0
+and text `one` to version 1 and text `two`. Under Suspense, `ready` revealed,
+but the four falsy values were already in the store while the view still
+showed fallback after the retry opportunity. A rejected source left
+fallback with no caught report. In that revision the observer branch of
+`src/react/useSelector.ts` bypasses hooks, the optional dependency paths
+add a nested hook, and `src/react/For.tsx` returns before its selector.
+The gate through `src/when.ts` requires truthiness. These observations
+concern those inputs and the stated obligation. They make no claim
+about every library API, a deadline on React, or upstream intent.
+The package ships independent controls and fault schedules, without
+the external library bundle.
+
+## R-372
+
+INTENDED under Q108. Consumers may use the named lifecycle and tree
+relations in [LLP 0331](0331-contract-catalogue.guide.md) and the joint
+observations above. The original development model compared an integer
+version to the store's string exception marker and left Boolean initial
+values unassigned. Both were MODEL-ERRORs. Bind the initial flags
+explicitly and encode the equality test as comparable old and new
+tokens for the request predicate. The profile explores 12 distinct
+states with 12 planted faults. The 24 runtime outcomes cover both modes
+of both builds. Each rejects an altered view, report and payload.

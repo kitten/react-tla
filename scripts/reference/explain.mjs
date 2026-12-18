@@ -302,7 +302,22 @@ const apiMapLegends = {
   'tree/l5/api-coverage/react-api-coverage.md': 'tree/l5/api-coverage/react-api-coverage.md:10-19',
   'tree/l5/api-coverage/renderer-api-coverage.md': 'tree/l5/api-coverage/renderer-api-coverage.md:3-9',
 };
+const storeBoundary = {
+  label: 'Standard environment', module: 'StoreBoundaryEnvironment',
+  path: 'public/environments/StoreBoundaryEnvironment.tla',
+  exportPath: 'react-tla/environments/store-boundary.tla',
+};
 const contractEnvironments = {
+  ExternalStoreContract: [{
+    label: 'Standard environment', module: 'ExternalStoreEnvironment',
+    path: 'public/environments/ExternalStoreEnvironment.tla',
+    exportPath: 'react-tla/environments/external-store.tla',
+  }, storeBoundary],
+  TransitionsContract: [{
+    label: 'Standard environment', module: 'TransitionSchedule',
+    path: 'public/environments/TransitionSchedule.tla',
+    exportPath: 'react-tla/environments/transition-schedule.tla',
+  }],
   UpdateQueueContract: [
     {
       label: 'Standard environment',
@@ -324,6 +339,7 @@ const contractEnvironments = {
       path: 'public/environments/SuspenseEnvironment.tla',
       exportPath: 'react-tla/environments/suspense.tla',
     },
+    storeBoundary,
   ],
   SuspenseTransitionsContract: [
     {
@@ -355,7 +371,8 @@ const primaryProfiles = new Map(Object.entries({
   useContext: 'ContextObjectIs', useDeferredValue: 'DeferredObjectIs',
   useOptimistic: 'OptimisticPassthrough', memo: 'MemoRows',
   flushSync: 'DOMEntry', useLayoutEffect: 'DOMEntry', useEffect: 'RenderCommit',
-  Suspense: 'Suspense', Activity: 'ActivityContract',
+  Suspense: 'Suspense', Activity: 'ActivityContract', StrictMode: 'StrictModeResiduals',
+  useSyncExternalStore: 'StorePublication', useTransition: 'TransitionScheduleCheck',
 }));
 
 const passiveReplay = [
@@ -383,6 +400,11 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     `  Run  pnpm exec react-tla ${command}`,
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
     ...(name === 'useEffect' ? passiveReplay : []),
+    ...(name === 'useSyncExternalStore' ? [
+      '  Model and release replay  pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs',
+      '  Verify projection, hook order and replay gap  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
+    ] : []),
+    ...(name === 'Suspense' ? ['  Falsy payloads and handled rejection  pnpm exec react-tla check --only StoreBoundary'] : []),
     ...(['Activity', 'Fragment', 'lazy', 'memo', 'createPortal'].includes(name)
       ? ['  Identity  pnpm exec react-tla explain key'] : []),
     ...(name === 'Suspense' ? ['  Replacement  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg'] : []),
@@ -1164,7 +1186,16 @@ export async function proofLookup(options = {}) {
     '  Release  NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l2/reconciler/observe-lifetime.mjs release production',
     '  Inspect  pnpm exec react-tla explain coverage/identity',
   ];
+  const recording = [
+    'Capture commits and test hook order · LLP 0443 · store publication and settled outcomes',
+    '  Capture  captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder',
+    '  Replay  replayStoreTrace, replaySuspenseOutcomes',
+    '  Run  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
+    '  Joint checks  pnpm exec react-tla check --only StorePublication --only StoreBoundary',
+    '  Guide  llp/0443-release-capture.guide.md',
+  ];
   const guides = new Map([
+    ...['captureReleaseTrace', 'captureReleaseTraceAsync', 'checkHookOrder', 'replayStoreTrace', 'replaySuspenseOutcomes'].map(key => [key, recording]),
     ['key', identity], ['identity', identity], ['reconciliation', identity],
     ['pin-refresh', pinComparison], ['flight/pin-refresh', flightResult('pin-refresh')],
   ]);

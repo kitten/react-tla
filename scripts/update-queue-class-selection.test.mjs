@@ -36,7 +36,7 @@ function toTlaSeq(frame) {
 
 // Build a replay harness over UpdateQueueClassSelection for a fixture's
 // submission sequence (with optional yield point) and target publication frames.
-function buildFixtureChecker(moduleName, steps, frames, { preemptAtPublish = false } = {}) {
+function buildFixtureChecker(moduleName, steps, frames, { reservationOnly = false } = {}) {
   const submitEvents = [];
   for (const step of steps) {
     if (step.op === 'update') {
@@ -50,10 +50,6 @@ function buildFixtureChecker(moduleName, steps, frames, { preemptAtPublish = fal
     }
   }
   const nonEmptyFrames = frames.slice(1); // frame 0 is initial ""
-  const publishGuard = preemptAtPublish
-    ? '  /\\ (Sel!Sync \\in Sel!OutstandingClasses => Sel!Sync \\in reserved)\n'
-    : '';
-
   const submitBranches = submitEvents
     .map((ev, i) => {
       if (ev.op === 'yield') {
@@ -99,7 +95,7 @@ AbortStep ==
 PublishStep ==
   /\\ step = ${totalSteps}
   /\\ pubIdx < Len(Frames)
-${publishGuard}  /\\ Sel!Publish(Len(requests) + 1, <<>>)
+  /\\ Sel!${reservationOnly ? 'PublishReserved' : 'Publish'}(Len(requests) + 1, <<>>)
   /\\ value' = Frames[pubIdx + 1]
   /\\ pubIdx' = pubIdx + 1
   /\\ UNCHANGED step
@@ -218,16 +214,16 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
       expect(interruptOk.output).toContain('Invariant NeverAccepted is violated.');
 
       // interrupt tampered frame 3: ["", "1", "12"] (deferred commits after sync arrives following yield).
-      // Under UpdateQueueClassSelection alone (what ConcurrentUpdates refines), it is NOT rejected (exit 12):
+      // Under the internal reservation-only relation (what ConcurrentUpdates refines) it is NOT rejected (exit 12):
       // this is the recorded Q76 negative result.
-      const interruptTamperedOpen = runFixtureCheck(dir, 'InterruptTamperedOpen', interrupt.steps, ['', '1', '12']);
+      const interruptTamperedOpen = runFixtureCheck(dir, 'InterruptTamperedOpen', interrupt.steps, ['', '1', '12'], { reservationOnly: true });
       expect(interruptTamperedOpen.status).toBe(12);
       expect(interruptTamperedOpen.output).toContain('Invariant NeverAccepted is violated.');
 
       // With an explicit publication-time sync-preemption premise, ["", "1", "12"] IS rejected (exit 0),
       // while ConcurrentUpdatesClassSelectionRefinement's mutant proves ConcurrentUpdates does not discharge it.
       const interruptTamperedPreempt = runFixtureCheck(
-        dir, 'InterruptTamperedPreempt', interrupt.steps, ['', '1', '12'], { preemptAtPublish: true },
+        dir, 'InterruptTamperedPreempt', interrupt.steps, ['', '1', '12'],
       );
       expect(interruptTamperedPreempt.status).toBe(0);
       expect(interruptTamperedPreempt.output).toContain('No error has been found');
@@ -320,7 +316,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
 
       expect(verdict.pass).toBe(true);
       expect(verdict.verdict).toBe('checked at bounds');
-      expect(verdict.states).toEqual({ generated: 838, distinct: 398 });
+      expect(verdict.states).toEqual({ generated: 806, distinct: 394 });
       expect(verdict.witnesses).toHaveLength(1);
       expect(verdict.witnesses[0].property).toBe('NoTwoDeferredEntangled');
       expect(verdict.witnesses[0].states).toBeGreaterThan(1);
@@ -338,7 +334,7 @@ LaneSelectionAllowsNonPendingEntangle == ~(selected = {"d1", "d2"})
   });
 });
 
-it('warns when a rebase replay admits a deferred publication ahead of pending sync work', () => {
+it('refuses permissive replay and excludes deferred publications ahead of pending sync work', () => {
   const { steps, expected } = JSON.parse(readFileSync(join(queueDir, 'fixtures.json')))
     .find(f => f.id === 'rebase');
   const recorded = [
@@ -349,7 +345,7 @@ it('warns when a rebase replay admits a deferred publication ahead of pending sy
   const deferredFirst = recorded.with(4, { kind: 'frame', value: [2, 4] });
   const impossible = recorded.with(-1, { kind: 'drained', value: [9] });
 
-  function replay(environment, rows) {
+  function replay(environment, rows, tamperedRows = impossible, modules = {}) {
     const selection = environment === 'UpdateQueueClassSelection';
     const renderModule = word => String.raw`---- MODULE QueueReplay ----
 EXTENDS Naturals, Sequences, FiniteSets
@@ -364,6 +360,7 @@ Init == Env!Init /\ cursor = 1
 Step(row) ==
   CASE row.kind = "sync" -> Env!SubmitUrgent([id |-> row.id])
     [] row.kind = "transition" -> Env!SubmitDeferred([id |-> row.id], "d")
+    ${selection ? String.raw`[] row.kind = "yield" -> reserved # {} /\ UNCHANGED <<requests, acknowledged, value, calculations, reserved>>` : ''}
     [] row.kind = "frame" ->
          /\ ${selection ? 'Env!Publish(Len(requests) + 1, <<>>)'
            : 'Env!PublishAny(Len(requests) + 1, <<>>)'}
@@ -375,7 +372,7 @@ Next ==
   \/ /\ cursor <= Len(Word)
      /\ Step(Word[cursor])
      /\ cursor' = cursor + 1
-${selection ? String.raw`  \/ /\ Env!ReserveAny
+${selection ? String.raw`  \/ /\ (Env!ReserveAny \/ Env!Abort)
      /\ UNCHANGED cursor` : ''}
 SubmittedOnly == \A i \in DOMAIN value : value[i] \in DOMAIN requests
 NeverAccepted == cursor <= Len(Word)
@@ -383,7 +380,7 @@ NeverAccepted == cursor <= Len(Word)
 `;
     const config = 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ';
     return replayWordTrace({
-      model: 'QueueReplay', renderModule, rows, tamperedRows: impossible,
+      model: 'QueueReplay', renderModule, rows, tamperedRows, modules,
       checkModule, libraries: [publicContractsDir, publicEnvsDir], reactVersion: release.react,
       safetyConfig: config + 'SubmittedOnly\n', acceptConfig: config + 'NeverAccepted\n',
       properties: ['SubmittedOnly'],
@@ -393,18 +390,36 @@ NeverAccepted == cursor <= Len(Word)
   }
 
   const permissive = replay('UpdateQueueEnvironment', deferredFirst);
-  expect(permissive.accepted, permissive.reason).toBe(true);
+  expect(permissive.accepted).toBe(false);
   expect(permissive.notices).toEqual([expect.objectContaining({
     id: 'permissiveReplayEnvironment', reason: expect.stringMatching(/UpdateQueueClassSelection.*LLP 0010 B9/),
   })]);
-  expect(permissive.claim.notices).toEqual(permissive.notices);
+  expect(permissive.claim).toBeNull();
+  const nested = {
+    'Indirect.tla': '---- MODULE Indirect ----\nEXTENDS UpdateQueueEnvironment\n====',
+    'Hidden.tla': '---- MODULE Hidden ----\nEXTENDS UpdateQueueClassSelection\nUnsafe == PublishReserved(1, <<>>)\n====',
+  };
+  for (const helper of ['Indirect', 'Hidden']) {
+    const rejected = replay(helper, recorded, impossible, nested);
+    expect(rejected.accepted).toBe(false);
+    expect(rejected.notices).toEqual(permissive.notices);
+    expect(rejected.runs).toBeNull();
+  }
   const restricted = replay('UpdateQueueClassSelection', deferredFirst);
   expect(restricted.accepted).toBe(false);
   expect(restricted.runs.accepted.status).toBe(0);
   expect(restricted.runs.accepted.output).toContain('No error has been found');
   expect(restricted.notices).toEqual([]);
   expect(restricted.claim.notices).toEqual([]);
-  const real = replay('UpdateQueueClassSelection', recorded);
+  const interrupt = [
+    { kind: 'transition', id: 1 }, { kind: 'yield' }, { kind: 'sync', id: 2 },
+    { kind: 'frame', value: [2] }, { kind: 'frame', value: [1, 2] }, { kind: 'drained', value: [1, 2] },
+  ];
+  const deferred = interrupt.with(3, { kind: 'frame', value: [1] });
+  const interrupted = replay('UpdateQueueClassSelection', interrupt, deferred);
+  expect(interrupted.accepted, interrupted.reason).toBe(true);
+  expect(interrupted.rejectedTampered).toBe(true);
+  const real = replay('UpdateQueueClassSelection', recorded, impossible, nested);
   expect(real.accepted, real.reason).toBe(true);
   expect(real.notices).toEqual([]);
   expect(real.claim.caveats).toContain('premises not applicable: trace replay');

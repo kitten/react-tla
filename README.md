@@ -3,7 +3,7 @@
 Bounded TLA+ models, public consumer contracts, and a conformance harness for
 React behaviour. For an agent quickstart, read
 [skills/react-tla/SKILL.md](skills/react-tla/SKILL.md) (exported as `react-tla/SKILL.md`).
-For the 11 public contracts and 5 standard consumer environments, see the
+For the 18 public contracts and 8 standard consumer environments, see the
 [contract catalogue](llp/0331-contract-catalogue.guide.md). For a worked library
 example, follow [two subscribers to a settings store](llp/0329-library-selector-store.explainer.md).
 
@@ -144,11 +144,11 @@ Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 Under [Q90](llp/0003-sources-and-rulings.explainer.md#q90), all JavaScript
 exports ship TypeScript `.d.ts` declarations:
 
-- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
+- `react-tla` — unified consumer API (`checkModule`, `checkModuleAsync`, `checkerCommand`, `moduleIndex`, `moduleLibraries`, `readConfig`, `stageProfile`, `stateCounts`, `modelVerdict`, `mutantVerdict`, `consumerVerdict`, `checkPublicBoundary`, `auditPublicBoundary`, `contracts`, `environments`, `proofLookup`, `withScratch`, `tlaTraceValue`, `captureReleaseTrace`, `captureReleaseTraceAsync`, `replayStoreTrace`, `replaySuspenseOutcomes`, `checkHookOrder`, `replayLibraryTrace`, `replayWordTrace`, `replay`, `positionsFor`, `run`, `releaseAdapterLeaves`, `evaluateAllowList`, `evaluateGate`, `runReport`, `gradeFixture`, `adapterAreas`, `allAreas`, `protocolSchema`, `protocolSchemaPath`, `sequentialQueueAdapterPath`).
 - Focused subpaths: `react-tla/checker`, `react-tla/specs`, `react-tla/mutants`, `react-tla/public-contracts`, `react-tla/explain`, `react-tla/host-replay`, `react-tla/gate`, `react-tla/run`, `react-tla/report`, `react-tla/adapter-protocol`.
 - Data and skill assets: `react-tla/allowed.json`, `react-tla/adapter-protocol.schema.json`, `react-tla/contract-catalogue.json`, `react-tla/SKILL.md`, `react-tla/tree/*`.
-- Eleven public contracts under Q75 and Q107: `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer}.tla`.
-- Five standard consumer environments: `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root}.tla`.
+- Eighteen public contracts under Q75, Q107 and Q108 include `react-tla/contracts/{external-store,suspense,transitions,suspense-transitions,update-queue,strict-mode,render-commit,reconciler,activity,memo,use-reducer,context,refs,effects,error-boundaries,child-reconcile,render-phase,hydration}.tla`.
+- Eight standard consumer environments include `react-tla/environments/{update-queue,update-queue-class-selection,suspense,suspense-transitions,root,external-store,store-boundary,transition-schedule}.tla`.
 
 ### Run the selector check without building React
 
@@ -181,12 +181,30 @@ cross-contract notices and non-guarantees with a `checked at bounds` verdict.
 Use `captureReleaseTrace` to [record release commits and replay them](llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits)
 with `replayWordTrace`. Pass the frozen rows and the replay result directly.
 Copies get the `trace origin not verified` caveat. For queue traces use `UpdateQueueClassSelection`
-and review the [preemption limit](llp/0010-update-queue.explainer.md#b9).
+and follow the [interrupt guard](llp/0445-transition-schedule.explainer.md#b2).
 See also
 [selector store boundary contract](llp/0329-library-selector-store.explainer.md#boundary-contract),
 [cache router](llp/0330-library-cache-router.explainer.md),
 [caller mutant isolation](llp/0002-using-llp-in-react-tla.guide.md#isolate-a-callers-mutant),
 and [bounded rewrite checking](llp/0002-using-llp-in-react-tla.guide.md#check-a-bounded-rewrite).
+
+### Check a store binding
+
+Run the following in the installed consumer. The first example grades a
+two-version model with its release trace. The second exercises the recorder,
+the Strict Mode cleanup gap, four hook schedules and promise outcomes.
+
+```sh
+pnpm exec react-tla explain useSyncExternalStore
+pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs
+pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release
+pnpm exec react-tla check --only StorePublication --only StoreBoundary --only TransitionScheduleCheck --only InterruptSelection
+```
+
+To plug in a component, follow the [capture guide](llp/0443-release-capture.guide.md).
+The [store environment](llp/0444-external-store-environment.explainer.md)
+checks missed writes and concurrent review. The [joint boundary example](llp/0446-store-boundary.explainer.md)
+compares fulfillment or rejection with the observed screen and error report.
 
 ## Run conformance
 
@@ -549,6 +567,10 @@ for the caller assumptions and library examples.
 - [0440 · Compiler entry policy and generated cache calls](llp/0440-plugin-entry.explainer.md)
 - [0441 · Compiler compatibility, guards and mutation diagnostics](llp/0441-compiler-helpers.explainer.md)
 - [0442 · Child lifetimes and keyed Suspense replacement](llp/0442-child-lifetime.explainer.md)
+- [0443 · Capture store commits and test hook schedules](llp/0443-release-capture.guide.md)
+- [0444 · External store environment and snapshot projection](llp/0444-external-store-environment.explainer.md)
+- [0445 · Transition frames, interruption and fair draining](llp/0445-transition-schedule.explainer.md)
+- [0446 · Store publication, Suspense payloads and handled rejection](llp/0446-store-boundary.explainer.md)
 
 ## Proof evidence
 

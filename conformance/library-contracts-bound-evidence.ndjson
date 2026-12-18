@@ -46,3 +46,15 @@
 {"cfg":"tree/l2/reconciler/ChildLifetime.cfg","verdict":"pass","status":0,"generated":79,"distinct":79,"ruling":"R-354"}
 {"cfg":"tree/l2/reconciler/ChildLifetime.alt.cfg","verdict":"pass","status":0,"generated":871,"distinct":697,"ruling":"R-354"}
 {"cfg":"tree/l2/reconciler/ChildLifetimeSuspense.cfg","verdict":"pass","status":0,"generated":6715,"distinct":4543,"ruling":"R-355"}
+{"cfg":"tree/l0/external-store/StorePublication.cfg","verdict":"pass","status":0,"generated":645,"distinct":181,"ruling":"R-365"}
+{"cfg":"tree/l0/external-store/ServerSnapshot.cfg","verdict":"pass","status":0,"generated":70,"distinct":70,"ruling":"R-367"}
+{"cfg":"tree/l0/external-store/ServerSnapshot.alt.cfg","verdict":"pass","status":0,"generated":20,"distinct":20,"ruling":"R-367"}
+{"cfg":"tree/l0/strict-mode/StrictModeResiduals.cfg","verdict":"pass","status":0,"generated":11,"distinct":11,"ruling":"R-366"}
+{"cfg":"tree/l0/strict-mode/StrictModeResiduals.alt.cfg","verdict":"pass","status":0,"generated":6,"distinct":6,"ruling":"R-366"}
+{"cfg":"tree/l0/suspense/StoreBoundary.cfg","verdict":"pass","status":0,"generated":12,"distinct":12,"ruling":"R-372"}
+{"cfg":"tree/l0/transitions/TransitionScheduleCheck.cfg","verdict":"pass","status":0,"generated":33,"distinct":26,"ruling":"R-368"}
+{"cfg":"tree/l0/update-queue/InterruptSelection.cfg","verdict":"pass","status":0,"generated":11,"distinct":9,"ruling":"R-369"}
+{"cfg":"tree/l0/update-queue/UpdateQueueClassSelectionCheck.cfg","verdict":"pass","status":0,"generated":49,"distinct":30}
+{"cfg":"tree/l0/update-queue/UpdateQueueClassSelectionCheck.alt.cfg","verdict":"pass","status":0,"generated":806,"distinct":394}
+{"cfg":"tree/l0/update-queue/UpdateQueueReserveAnyCheck.cfg","verdict":"pass","status":0,"generated":49,"distinct":30}
+{"cfg":"tree/l0/update-queue/UpdateQueueReserveAnyCheck.alt.cfg","verdict":"pass","status":0,"generated":806,"distinct":394}

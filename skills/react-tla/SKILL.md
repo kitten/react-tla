@@ -90,22 +90,40 @@ Use a named TLA+ instance. The audit admits only the following relations for eac
 
 | Import | Module | Admitted relations |
 | --- | --- | --- |
+| `react-tla/contracts/render-phase.tla` | `RenderPhaseContract` | `Init`, `SetYield`, `Start`, `Begin`, `Complete`, `Yield`, `Resume`, `Unwind`, `Restart`, `Behavior`, `WholeTreeOrNothing`, `RecordedWalkIsComplete`, `PausedWalkIsResumable`, `UnwoundRecordsNothing`, `SyncDoesNotYield` |
+| `react-tla/contracts/hydration.tla` | `HydrationContract` | `Initial`, `Request`, `Allows`, `Change`, `Offer` |
+| `react-tla/contracts/error-boundaries.tla` | `ErrorBoundariesContract` | `Event`, `Handler`, `Allows`, `Offer` |
+| `react-tla/contracts/refs.tla` | `RefsContract` | `Init`, `Attach`, `Detach`, `Retarget`, `ReplaceHandle`, `CleanupBeforeAttach`, `HandleOnlyWhileAttached`, `DetachedNotCurrent` |
+| `react-tla/contracts/effects.tla` | `EffectsContract` | `Init`, `Place`, `Mount`, `Update`, `Passive`, `Unmount`, `MountRunsSetup`, `EqualDepsSkip`, `CleanupThenSetup` |
+| `react-tla/contracts/context.tla` | `ContextContract` | `Init`, `Place`, `Publish`, `ReadsNearest`, `OneCommitOneValue`, `ContextsDoNotInterfere`, `ChangedValueReachesConsumers`, `UnchangedKeepsReading` |
+| `react-tla/contracts/child-reconcile.tla` | `ChildReconcileContract` | `Event`, `SiblingList`, `Ordered`, `Continuity`, `Removal`, `Allows`, `Offer` |
 | `react-tla/contracts/activity.tla` | `ActivityContract` | `Display`, `Effects`, `Retain`, `Lifetime` |
 | `react-tla/contracts/memo.tla` | `MemoContract` | `CanBailOut`, `Props` |
 | `react-tla/contracts/use-reducer.tla` | `UseReducerContract` | `Mount`, `Dispatch` |
-| `react-tla/contracts/external-store.tla` | `ExternalStoreContract` | `Request`, `Reads` |
-| `react-tla/contracts/suspense.tla` | `SuspenseContract` | `Content`, `ShowContent` |
-| `react-tla/contracts/transitions.tla` | `TransitionsContract` | `Pending`, `Deferred` |
-| `react-tla/contracts/suspense-transitions.tla` | `SuspenseTransitionsContract` | `Allows`, `Frame` |
+| `react-tla/contracts/external-store.tla` | `ExternalStoreContract` | `Request`, `Reads`, `NoSubscription`, `Unreadable`, `Changed`, `Replace`, `Review`, `Reading`, `Listening`, `Checking`, `Reviewing`, `Idle`, `Allows`, `Init`, `Offer`, `Projected`, `Hydrated` |
+| `react-tla/contracts/suspense.tla` | `SuspenseContract` | `Content`, `ShowContent`, `Empty`, `Placeholder`, `Event`, `ShowFallback`, `Allows`, `Outcome` |
+| `react-tla/contracts/transitions.tla` | `TransitionsContract` | `Pending`, `Deferred`, `Optimistic`, `ActionStart`, `ActionView`, `ActionFailure`, `Scope` |
+| `react-tla/contracts/suspense-transitions.tla` | `SuspenseTransitionsContract` | `Allows`, `Frame`, `Empty`, `Init`, `Publish` |
 | `react-tla/contracts/update-queue.tla` | `UpdateQueueContract` | `Init`, `Submit`, `Publish`, `Calculate`, `AcknowledgeNoops`, `Behavior` |
-| `react-tla/contracts/strict-mode.tla` | `StrictModeContract` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows` |
+| `react-tla/contracts/strict-mode.tla` | `StrictModeContract` | `Event`, `Allows`, `Ordered`, `Offer`, `NoWindow`, `Window`, `Follows`, `LayoutWrite`, `Resubscribe`, `TwoReaders`, `RenderWrite` |
 | `react-tla/contracts/render-commit.tla` | `RenderCommitContract` | `Init`, `Event`, `Begin`, `Mutation`, `Layout`, `Passive`, `Paint`, `Behavior` |
 | `react-tla/contracts/reconciler.tla` | `ReconcilerContract` | `Init`, `Request`, `Publication`, `Layout`, `Passive`, `Paint`, `Behavior` |
+| `react-tla/environments/transition-schedule.tla` | `TransitionSchedule` | `PendingFrame`, `FairDrain`, `Progress` |
+| `react-tla/environments/store-boundary.tla` | `StoreBoundaryEnvironment` | `Settled`, `Publication`, `Replay` |
+| `react-tla/environments/external-store.tla` | `ExternalStoreEnvironment` | `Init`, `Read`, `ReadSync`, `Listen`, `Notify`, `Refresh`, `Review`, `Publish`, `Detach`, `Quiescent` |
 | `react-tla/environments/update-queue.tla` | `UpdateQueueEnvironment` | `Sync`, `ValidClasses`, `Classes`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `Publish`, `PublishAny`, `AcknowledgeNoops`, `Drain`, `Quiescent`, `Behavior` |
 | `react-tla/environments/update-queue-class-selection.tla` | `UpdateQueueClassSelection` | `Sync`, `ValidClasses`, `Classes`, `OutstandingClasses`, `AdmissibleSelection`, `Init`, `SubmitUrgent`, `SubmitDeferred`, `Calculate`, `AcknowledgeNoops`, `Reserve`, `ReserveAny`, `Abort`, `Publish`, `Quiescent`, `Behavior` |
 | `react-tla/environments/suspense.tla` | `SuspenseEnvironment` | `ValidBounds`, `Empty`, `FallbackOf`, `Init`, `Suspend`, `Settle`, `Invalidate`, `ShowFallback`, `Reveal`, `Step`, `Settled` |
 | `react-tla/environments/suspense-transitions.tla` | `SuspenseTransitionsEnvironment` | `ValidBounds`, `Empty`, `Init`, `StartUrgent`, `StartTransition`, `Settle`, `PublishPreview`, `PublishFallback`, `PublishResult`, `Quiescent` |
 | `react-tla/environments/root.tla` | `RootEnvironment` | `ValidBounds`, `LastAppliedId`, `TokenFor`, `FrameFor`, `Init`, `Submit`, `Publish`, `RunLayout`, `RunPassive`, `RunPaint`, `Quiescent`, `Behavior` |
+
+### Check a binding on React
+
+- Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs` for a store model with release replay and a stale-text control. Use `ExternalStoreEnvironment` to model read, review, subscription, missed-write refresh and delivery.
+- Use the [recorder example](../../llp/0443-release-capture.guide.md) with the React instance supplied to the component. Route the library's React import to that instance too. Pass the original rows to `replayStoreTrace` with an independent version-to-text function. Supply `onReplayGap` to write between cleanup and setup.
+- For promises use `captureReleaseTraceAsync` and [replaySuspenseOutcomes](../../llp/0446-store-boundary.explainer.md#b1). Record the expected result independently of the host view. Keep a pending observation separate from a drain. To test changing hook schedules use `checkHookOrder` or run `pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release`.
+- `StoreBoundaryEnvironment` and `TransitionSchedule` supply [checked combinations](../../llp/0331-contract-catalogue.guide.md#standard-consumer-environments-and-class-selection-module). For any other coupling, record the joint premise. State fair-turn and settlement assumptions for [progress](../../llp/0445-transition-schedule.explainer.md#b3).
+- Run `NODE_ENV=production pnpm exec node node_modules/react-tla/tree/l0/external-store/server-snapshot.mjs release production` for distinct client and server stores. Use `development` in both positions for diagnostics.
 
 For example, these bindings use caller state `screen` for the unused explorer observation. Bind `Start` and `Step` to your own pure initializer and reducer.
 
@@ -192,7 +210,7 @@ Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react
 - Supply pristine `modelFiles`. Omitting them fails unless you set `skipBoundaryAudit: true` and retain the `boundary not audited` caveat. Justify omitted `Calculate` and `AcknowledgeNoops` steps. Drain-only publication requires `drainedProjectionOnly` and `projection: 'drained'`. Review `claim.notices` and `claim.nonGuarantees`.
 - Use `PublishAny` in `UpdateQueueEnvironment` and `ReserveAny` in `UpdateQueueClassSelection`. For caller-chosen schedules, justify `callerChosenClassSets` or `callerChosenReservation` as described in [Rule 3](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 - This example passes with `model only` and `single profile` in `claim.caveats`. Add pristine runs at other bounds as `alternates` and an accepted real React `replayWordTrace` or `replayLibraryTrace` result as `replay`.
-- [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its frozen `rows` and `reactVersion` to `replayWordTrace`. Keep the original result for `consumerVerdict` and report `claim.traceOrigin`. Copies carry `trace origin not verified`. Replay queue traces through `UpdateQueueClassSelection` and review `permissiveReplayEnvironment` and the [interrupt limitation](../../llp/0010-update-queue.explainer.md#b9).
+- [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its frozen `rows` and `reactVersion` to `replayWordTrace`. Keep the original result for `consumerVerdict` and report `claim.traceOrigin`. Copies carry `trace origin not verified`. Replay queue traces through `UpdateQueueClassSelection` using `ReserveAny`, `Abort` and `Publish` under the [interrupt guard](../../llp/0445-transition-schedule.explainer.md#b2). A `permissiveReplayEnvironment` rejection means the trace still uses the exploration-only class choices.
 - Set `REACT_TLA_ENGINE=legacy` to run `tla-ts 0.0.10` when no native `everystate` binary exists for the platform.
 
 ## Read rulings and provenance

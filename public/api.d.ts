@@ -103,5 +103,8 @@ export function replay(
   width?: number,
   options?: URL | { adapter?: URL; expectedVersion?: string },
 ): AsyncGenerator<QueueWitness & { events: import('../kit/replay/run.js').TraceEvent[] }>;
-export { captureReleaseTrace } from '../kit/release-capture.js';
+export { replayStoreTrace } from '../kit/store-replay.js';
+export { captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder } from '../kit/release-capture.js';
 export type { CaptureOptions, CaptureSteps, HostChild, ReleaseReact } from '../kit/release-capture.js';
+export { replaySuspenseOutcomes } from '../kit/outcome-replay.js';
+export type { SuspenseOutcome } from '../kit/outcome-replay.js';

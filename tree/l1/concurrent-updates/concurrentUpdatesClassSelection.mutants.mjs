@@ -10,8 +10,8 @@ export default [
     name: 'require Sync preemption at Publish time (disproved on ConcurrentUpdates)',
     file: 'ConcurrentUpdatesClassSelectionRefinement.tla',
     config: 'ConcurrentUpdatesClassSelectionRefinement.alt.cfg',
-    find: '  \\/ ClassSel!Publish(cut, <<>>)',
-    replace: '  \\/ ((ClassSel!Sync \\in ClassSel!OutstandingClasses => ClassSel!Sync \\in Reserved) /\\ ClassSel!Publish(cut, <<>>))',
+    find: '  \\/ ClassSel!PublishReserved(cut, <<>>)',
+    replace: '  \\/ ((ClassSel!Sync \\in ClassSel!OutstandingClasses => ClassSel!Sync \\in Reserved) /\\ ClassSel!PublishReserved(cut, <<>>))',
     property: 'RefinesClassSelection',
   },
 ];

@@ -77,11 +77,41 @@
       "packageExport": "react-tla/contracts/external-store.tla",
       "admittedRelations": [
         "Request",
-        "Reads"
+        "Reads",
+        "NoSubscription",
+        "Unreadable",
+        "Changed",
+        "Replace",
+        "Review",
+        "Reading",
+        "Listening",
+        "Checking",
+        "Reviewing",
+        "Idle",
+        "Allows",
+        "Init",
+        "Offer",
+        "Projected",
+        "Hydrated"
       ],
       "callableRelations": [
         "Request",
-        "Reads"
+        "Reads",
+        "NoSubscription",
+        "Unreadable",
+        "Changed",
+        "Replace",
+        "Review",
+        "Reading",
+        "Listening",
+        "Checking",
+        "Reviewing",
+        "Idle",
+        "Allows",
+        "Init",
+        "Offer",
+        "Projected",
+        "Hydrated"
       ],
       "shape": "observation predicate",
       "directionOfUse": "environment of library model",
@@ -89,18 +119,36 @@
         "0019#model",
         "0019#b1",
         "0019#b3",
-        "0019#r-001"
+        "0019#r-001",
+        "0019#b2",
+        "0019#b4",
+        "0019#b5",
+        "0444#b1"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "DOCUMENTED",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "operatorSignatures": {
         "Request": "Request(previous, current, requested)",
-        "Reads": "Reads(current, returned)"
+        "Reads": "Reads(current, returned)",
+        "NoSubscription": "NoSubscription",
+        "Unreadable": "Unreadable",
+        "Changed": "Changed(previous, current)",
+        "Replace": "Replace(before, desired, removed, added)",
+        "Review": "Review(samples, retry)",
+        "Reading": "Reading(current, returned)",
+        "Listening": "Listening(before, desired, removed, added)",
+        "Checking": "Checking(kind, before, current, requested)",
+        "Reviewing": "Reviewing(samples, retry)",
+        "Idle": "Idle",
+        "Allows": "Allows(e)",
+        "Init": "Init",
+        "Offer": "Offer(event)",
+        "Projected": "Projected(snapshot, text, project(_))",
+        "Hydrated": "Hydrated(shell, firstRead, live, retained, commits)"
       },
       "nonGuarantees": [
-        "Does not enforce snapshot comparison beyond abstract Object.is tokens: JavaScript snapshot-to-token projection stays caller-owned.",
-        "Does not schedule renders, guarantee store subscription delivery timing, or couple with other public contracts."
+        "Supply stable Object.is tokens and an explicit snapshot-to-text projection for nonidentity mappings. No subscription delivery deadline."
       ]
     },
     {
@@ -294,7 +342,11 @@
         "Offer",
         "NoWindow",
         "Window",
-        "Follows"
+        "Follows",
+        "LayoutWrite",
+        "Resubscribe",
+        "TwoReaders",
+        "RenderWrite"
       ],
       "callableRelations": [
         "Event",
@@ -303,7 +355,11 @@
         "Offer",
         "NoWindow",
         "Window",
-        "Follows"
+        "Follows",
+        "LayoutWrite",
+        "Resubscribe",
+        "TwoReaders",
+        "RenderWrite"
       ],
       "shape": "observation offer",
       "directionOfUse": "environment of library model",
@@ -312,7 +368,8 @@
         "0024#b1",
         "0024#b2",
         "0024#b3",
-        "0024#b5"
+        "0024#b5",
+        "0024#b6"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "TESTED",
@@ -324,7 +381,11 @@
         "Offer": "Offer(e)",
         "NoWindow": "NoWindow",
         "Window": "Window(reader, outcome, value)",
-        "Follows": "Follows(prev, e)"
+        "Follows": "Follows(prev, e)",
+        "LayoutWrite": "LayoutWrite(written, active, parent, child)",
+        "Resubscribe": "Resubscribe(written, active, store, heldBefore, held, notified, follow)",
+        "TwoReaders": "TwoReaders(written, expected, active, values)",
+        "RenderWrite": "RenderWrite(initial, written, dev, values, published)"
       },
       "nonGuarantees": [
         "Covers the final store value at the second setup of a development Strict Mode mount and its next publication if seen. LLP 0024 B6 checks a layout write before subscribe, an update that re-subscribes, two readers with zero or one listener during replay, and a render-phase write. Further component counts and phases stay outside both checks.",
@@ -349,11 +410,23 @@
       "packageExport": "react-tla/contracts/suspense.tla",
       "admittedRelations": [
         "Content",
-        "ShowContent"
+        "ShowContent",
+        "Empty",
+        "Placeholder",
+        "Event",
+        "ShowFallback",
+        "Allows",
+        "Outcome"
       ],
       "callableRelations": [
         "Content",
-        "ShowContent"
+        "ShowContent",
+        "Empty",
+        "Placeholder",
+        "Event",
+        "ShowFallback",
+        "Allows",
+        "Outcome"
       ],
       "shape": "observation predicate",
       "directionOfUse": "environment of library model",
@@ -361,18 +434,24 @@
         "0020#model",
         "0020#b1",
         "0020#b2",
-        "0020#b5"
+        "0020#b5",
+        "0446#b1"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "DOCUMENTED",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "operatorSignatures": {
         "Content": "Content(id)",
-        "ShowContent": "ShowContent(before, after, ready, identity)"
+        "ShowContent": "ShowContent(before, after, ready, identity)",
+        "Empty": "Empty",
+        "Placeholder": "Placeholder(before)",
+        "Event": "Event(kind, before, after, ready, identity)",
+        "ShowFallback": "ShowFallback(before, after)",
+        "Allows": "Allows(e)",
+        "Outcome": "Outcome(status, expected, view, payload)"
       },
       "nonGuarantees": [
-        "Safety observation predicate only: does not guarantee that suspended content eventually settles or reveals.",
-        "Does not model transition protection, update queues, or cross-contract scheduling."
+        "Outcome observes a fresh pending boundary or a drained result with a handling ancestor. The caller supplies comparable payload tokens and evidence of settlement. No settlement deadline."
       ]
     },
     {
@@ -390,11 +469,17 @@
       "packageExport": "react-tla/contracts/suspense-transitions.tla",
       "admittedRelations": [
         "Allows",
-        "Frame"
+        "Frame",
+        "Empty",
+        "Init",
+        "Publish"
       ],
       "callableRelations": [
         "Allows",
-        "Frame"
+        "Frame",
+        "Empty",
+        "Init",
+        "Publish"
       ],
       "shape": "frame predicate",
       "directionOfUse": "environment of library model",
@@ -409,7 +494,10 @@
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "operatorSignatures": {
         "Allows": "Allows(before, after, kind, complete)",
-        "Frame": "Frame(view, identity, value, pending, input, base, optimistic, actionPending)"
+        "Frame": "Frame(view, identity, value, pending, input, base, optimistic, actionPending)",
+        "Empty": "Empty",
+        "Init": "Init",
+        "Publish": "Publish(after, kind, complete)"
       },
       "nonGuarantees": [
         "Safety frame predicate only: places no liveness deadline on settling or completing a transition.",
@@ -437,11 +525,21 @@
       "packageExport": "react-tla/contracts/transitions.tla",
       "admittedRelations": [
         "Pending",
-        "Deferred"
+        "Deferred",
+        "Optimistic",
+        "ActionStart",
+        "ActionView",
+        "ActionFailure",
+        "Scope"
       ],
       "callableRelations": [
         "Pending",
-        "Deferred"
+        "Deferred",
+        "Optimistic",
+        "ActionStart",
+        "ActionView",
+        "ActionFailure",
+        "Scope"
       ],
       "shape": "observation predicate",
       "directionOfUse": "environment of library model",
@@ -449,19 +547,24 @@
         "0021#model",
         "0021#b1",
         "0021#b2",
-        "0021#b4"
+        "0021#b4",
+        "0021#b3",
+        "0021#b5"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "DOCUMENTED",
       "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
       "operatorSignatures": {
         "Pending": "Pending(started, unfinished, shown)",
-        "Deferred": "Deferred(kind, previous, input, initial, shown)"
+        "Deferred": "Deferred(kind, previous, input, initial, shown)",
+        "Optimistic": "Optimistic(apply(_, _), base, changes, shown)",
+        "ActionStart": "ActionStart(waiting, active, result, request, previous)",
+        "ActionView": "ActionView(outstanding, previous, result, pending, shown)",
+        "ActionFailure": "ActionFailure(failed, startedAnother, publishedResult)",
+        "Scope": "Scope(callsBeforeReturn, returnsNothing, explicitlyWrapped, marked)"
       },
       "nonGuarantees": [
-        "Safety observation predicate only: does not guarantee when or whether a started transition completes.",
-        "Does not couple pending flags with Suspense fallback visibility or update-queue lane selection.",
-        "Deferred takes initial, urgent or background publications. The caller classifies each observation and owns debounce timing and response ordering."
+        "Supply a pure fold over ordered optimistic changes. For joint pending and fallback observations use TransitionSchedule. No unconditional completion guarantee."
       ]
     },
     {
@@ -585,18 +688,46 @@
         "tree/l0/child-reconcile/ChildReconcileContract.alt.cfg",
         "tree/l0/child-reconcile/ChildReconcileContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/child-reconcile.tla",
+      "admittedRelations": [
+        "Event",
+        "SiblingList",
+        "Ordered",
+        "Continuity",
+        "Removal",
+        "Allows",
+        "Offer"
+      ],
+      "callableRelations": [
+        "Event",
+        "SiblingList",
+        "Ordered",
+        "Continuity",
+        "Removal",
+        "Allows",
+        "Offer"
+      ],
       "shape": "observation offer",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0025#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Event": "Event(before, requested, visible, began, ended)",
+        "SiblingList": "SiblingList(xs)",
+        "Ordered": "Ordered(e)",
+        "Continuity": "Continuity(e)",
+        "Removal": "Removal(e)",
+        "Allows": "Allows(e)",
+        "Offer": "Offer(e)"
+      },
+      "nonGuarantees": [
+        "Unique sibling keys and matching kinds under one retained parent. List indices used as keys identify positions. The caller supplies retirement history across nonadjacent publications."
+      ]
     },
     {
       "module": "ChildrenContract",
@@ -672,18 +803,49 @@
         "tree/l0/context/ContextContract.alt.cfg",
         "tree/l0/context/ContextContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/context.tla",
+      "admittedRelations": [
+        "Init",
+        "Place",
+        "Publish",
+        "ReadsNearest",
+        "OneCommitOneValue",
+        "ContextsDoNotInterfere",
+        "ChangedValueReachesConsumers",
+        "UnchangedKeepsReading"
+      ],
+      "callableRelations": [
+        "Init",
+        "Place",
+        "Publish",
+        "ReadsNearest",
+        "OneCommitOneValue",
+        "ContextsDoNotInterfere",
+        "ChangedValueReachesConsumers",
+        "UnchangedKeepsReading"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0018#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Place": "Place(roles, contexts, parents)",
+        "Publish": "Publish(values)",
+        "ReadsNearest": "ReadsNearest",
+        "OneCommitOneValue": "OneCommitOneValue",
+        "ContextsDoNotInterfere": "ContextsDoNotInterfere",
+        "ChangedValueReachesConsumers": "ChangedValueReachesConsumers",
+        "UnchangedKeepsReading": "UnchangedKeepsReading"
+      },
+      "nonGuarantees": [
+        "Supply the parent map in ancestor-first order and Object.is tokens. No scheduling or provider relocation across commits."
+      ]
     },
     {
       "module": "EffectsContract",
@@ -702,18 +864,52 @@
         "tree/l0/effects/EffectsContract.alt.cfg",
         "tree/l0/effects/EffectsContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/effects.tla",
+      "admittedRelations": [
+        "Init",
+        "Place",
+        "Mount",
+        "Update",
+        "Passive",
+        "Unmount",
+        "MountRunsSetup",
+        "EqualDepsSkip",
+        "CleanupThenSetup"
+      ],
+      "callableRelations": [
+        "Init",
+        "Place",
+        "Mount",
+        "Update",
+        "Passive",
+        "Unmount",
+        "MountRunsSetup",
+        "EqualDepsSkip",
+        "CleanupThenSetup"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0016#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Place": "Place(newKinds)",
+        "Mount": "Mount(values)",
+        "Update": "Update(values)",
+        "Passive": "Passive",
+        "Unmount": "Unmount",
+        "MountRunsSetup": "MountRunsSetup",
+        "EqualDepsSkip": "EqualDepsSkip",
+        "CleanupThenSetup": "CleanupThenSetup"
+      },
+      "nonGuarantees": [
+        "One component with fixed hook slots and dependency tokens. Use StrictModeContract separately for replay."
+      ]
     },
     {
       "module": "ErrorBoundariesContract",
@@ -732,18 +928,37 @@
         "tree/l0/error-boundaries/ErrorBoundariesContract.alt.cfg",
         "tree/l0/error-boundaries/ErrorBoundariesContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/error-boundaries.tla",
+      "admittedRelations": [
+        "Event",
+        "Handler",
+        "Allows",
+        "Offer"
+      ],
+      "callableRelations": [
+        "Event",
+        "Handler",
+        "Allows",
+        "Offer"
+      ],
       "shape": "observation offer",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0023#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "TESTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Event": "Event(kind, args)",
+        "Handler": "Handler(path)",
+        "Allows": "Allows(e)",
+        "Offer": "Offer(e)"
+      },
+      "nonGuarantees": [
+        "Supply nearest-first handlers and recovered, fault or reset reports. No prediction of unhandled asynchronous errors."
+      ]
     },
     {
       "module": "HydrationContract",
@@ -762,18 +977,40 @@
         "tree/l0/hydration/HydrationContract.alt.cfg",
         "tree/l0/hydration/HydrationContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/hydration.tla",
+      "admittedRelations": [
+        "Initial",
+        "Request",
+        "Allows",
+        "Change",
+        "Offer"
+      ],
+      "callableRelations": [
+        "Initial",
+        "Request",
+        "Allows",
+        "Change",
+        "Offer"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0076#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Initial": "Initial(regions)",
+        "Request": "Request(op,r)",
+        "Allows": "Allows(s,a)",
+        "Change": "Change(s,a)",
+        "Offer": "Offer(s,a,t)"
+      },
+      "nonGuarantees": [
+        "Per-region selection, reuse, replacement and delivery. No DOM equivalence or server rendering promise."
+      ]
     },
     {
       "module": "RefsContract",
@@ -791,18 +1028,49 @@
         "tree/l0/refs/RefsContract.alt.cfg",
         "tree/l0/refs/RefsContract.cfg"
       ],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/refs.tla",
+      "admittedRelations": [
+        "Init",
+        "Attach",
+        "Detach",
+        "Retarget",
+        "ReplaceHandle",
+        "CleanupBeforeAttach",
+        "HandleOnlyWhileAttached",
+        "DetachedNotCurrent"
+      ],
+      "callableRelations": [
+        "Init",
+        "Attach",
+        "Detach",
+        "Retarget",
+        "ReplaceHandle",
+        "CleanupBeforeAttach",
+        "HandleOnlyWhileAttached",
+        "DetachedNotCurrent"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0017#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "COMMENTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "Attach": "Attach(instance, next)",
+        "Detach": "Detach",
+        "Retarget": "Retarget(next)",
+        "ReplaceHandle": "ReplaceHandle(next)",
+        "CleanupBeforeAttach": "CleanupBeforeAttach",
+        "HandleOnlyWhileAttached": "HandleOnlyWhileAttached",
+        "DetachedNotCurrent": "DetachedNotCurrent"
+      },
+      "nonGuarantees": [
+        "One mounted instance, callback, object or imperative handle. No ordering across siblings."
+      ]
     },
     {
       "module": "RenderPhaseContract",
@@ -819,18 +1087,70 @@
         "TLC"
       ],
       "configs": [],
-      "publicLibraryInterface": false,
-      "packageExport": null,
-      "admittedRelations": null,
-      "callableRelations": "not a library interface",
+      "publicLibraryInterface": true,
+      "packageExport": "react-tla/contracts/render-phase.tla",
+      "admittedRelations": [
+        "Init",
+        "SetYield",
+        "Start",
+        "Begin",
+        "Complete",
+        "Yield",
+        "Resume",
+        "Unwind",
+        "Restart",
+        "Behavior",
+        "WholeTreeOrNothing",
+        "RecordedWalkIsComplete",
+        "PausedWalkIsResumable",
+        "UnwoundRecordsNothing",
+        "SyncDoesNotYield"
+      ],
+      "callableRelations": [
+        "Init",
+        "SetYield",
+        "Start",
+        "Begin",
+        "Complete",
+        "Yield",
+        "Resume",
+        "Unwind",
+        "Restart",
+        "Behavior",
+        "WholeTreeOrNothing",
+        "RecordedWalkIsComplete",
+        "PausedWalkIsResumable",
+        "UnwoundRecordsNothing",
+        "SyncDoesNotYield"
+      ],
       "shape": "stateful transition",
-      "directionOfUse": "internal model refinement and composition",
+      "directionOfUse": "environment of library model",
       "premises": [
         "0014#model"
       ],
       "safetyOrProgress": "safety",
       "sourceTag": "TESTED",
-      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0"
+      "reactPin": "bd1b10d8245dafb4aa78bd459ea546464fd0faa0",
+      "operatorSignatures": {
+        "Init": "Init",
+        "SetYield": "SetYield(flag)",
+        "Start": "Start(class, size)",
+        "Begin": "Begin",
+        "Complete": "Complete",
+        "Yield": "Yield",
+        "Resume": "Resume",
+        "Unwind": "Unwind",
+        "Restart": "Restart(class, size)",
+        "Behavior": "Behavior(next)",
+        "WholeTreeOrNothing": "WholeTreeOrNothing",
+        "RecordedWalkIsComplete": "RecordedWalkIsComplete",
+        "PausedWalkIsResumable": "PausedWalkIsResumable",
+        "UnwoundRecordsNothing": "UnwoundRecordsNothing",
+        "SyncDoesNotYield": "SyncDoesNotYield"
+      },
+      "nonGuarantees": [
+        "Caller selects a class and supplies yield requests for a chain of work units. No lane selection, fairness or host deadline."
+      ]
     },
     {
       "module": "RootScheduleContract",

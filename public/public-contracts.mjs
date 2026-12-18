@@ -12,12 +12,19 @@ export const contracts = Object.freeze({
   ActivityContract: Object.freeze(['../public/contracts', Object.freeze(['Display', 'Effects', 'Retain', 'Lifetime'])]),
   MemoContract: Object.freeze(['../public/contracts', Object.freeze(['CanBailOut', 'Props'])]),
   UseReducerContract: Object.freeze(['../public/contracts', Object.freeze(['Mount', 'Dispatch'])]),
-  ExternalStoreContract: Object.freeze(['../public/contracts', Object.freeze(['Request', 'Reads'])]),
-  SuspenseContract: Object.freeze(['../public/contracts', Object.freeze(['Content', 'ShowContent'])]),
-  TransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Pending', 'Deferred'])]),
-  SuspenseTransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Allows', 'Frame'])]),
+  ChildReconcileContract: Object.freeze(['l0/child-reconcile', Object.freeze(['Event', 'SiblingList', 'Ordered', 'Continuity', 'Removal', 'Allows', 'Offer'])]),
+  ContextContract: Object.freeze(['l0/context', Object.freeze(['Init', 'Place', 'Publish', 'ReadsNearest', 'OneCommitOneValue', 'ContextsDoNotInterfere', 'ChangedValueReachesConsumers', 'UnchangedKeepsReading'])]),
+  EffectsContract: Object.freeze(['l0/effects', Object.freeze(['Init', 'Place', 'Mount', 'Update', 'Passive', 'Unmount', 'MountRunsSetup', 'EqualDepsSkip', 'CleanupThenSetup'])]),
+  RefsContract: Object.freeze(['l0/refs', Object.freeze(['Init', 'Attach', 'Detach', 'Retarget', 'ReplaceHandle', 'CleanupBeforeAttach', 'HandleOnlyWhileAttached', 'DetachedNotCurrent'])]),
+  ErrorBoundariesContract: Object.freeze(['l0/error-boundaries', Object.freeze(['Event', 'Handler', 'Allows', 'Offer'])]),
+  HydrationContract: Object.freeze(['l0/hydration', Object.freeze(['Initial', 'Request', 'Allows', 'Change', 'Offer'])]),
+  RenderPhaseContract: Object.freeze(['l0/render-phase', Object.freeze(['Init', 'SetYield', 'Start', 'Begin', 'Complete', 'Yield', 'Resume', 'Unwind', 'Restart', 'Behavior', 'WholeTreeOrNothing', 'RecordedWalkIsComplete', 'PausedWalkIsResumable', 'UnwoundRecordsNothing', 'SyncDoesNotYield'])]),
+  ExternalStoreContract: Object.freeze(['../public/contracts', Object.freeze(['Request', 'Reads', 'NoSubscription', 'Unreadable', 'Changed', 'Replace', 'Review', 'Reading', 'Listening', 'Checking', 'Reviewing', 'Idle', 'Allows', 'Init', 'Offer', 'Projected', 'Hydrated'])]),
+  SuspenseContract: Object.freeze(['../public/contracts', Object.freeze(['Content', 'ShowContent', 'Empty', 'Placeholder', 'Event', 'ShowFallback', 'Allows', 'Outcome'])]),
+  TransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Pending', 'Deferred', 'Optimistic', 'ActionStart', 'ActionView', 'ActionFailure', 'Scope'])]),
+  SuspenseTransitionsContract: Object.freeze(['../public/contracts', Object.freeze(['Allows', 'Frame', 'Empty', 'Init', 'Publish'])]),
   UpdateQueueContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Submit', 'Publish', 'Calculate', 'AcknowledgeNoops', 'Behavior'])]),
-  StrictModeContract: Object.freeze(['../public/contracts', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer', 'NoWindow', 'Window', 'Follows'])]),
+  StrictModeContract: Object.freeze(['../public/contracts', Object.freeze(['Event', 'Allows', 'Ordered', 'Offer', 'NoWindow', 'Window', 'Follows', 'LayoutWrite', 'Resubscribe', 'TwoReaders', 'RenderWrite'])]),
   RenderCommitContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Event', 'Begin', 'Mutation', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
   ReconcilerContract: Object.freeze(['../public/contracts', Object.freeze(['Init', 'Request', 'Publication', 'Layout', 'Passive', 'Paint', 'Behavior'])]),
 });
@@ -39,6 +46,9 @@ export const environments = Object.freeze({
     'ValidBounds', 'Empty', 'Init', 'StartUrgent', 'StartTransition', 'Settle',
     'PublishPreview', 'PublishFallback', 'PublishResult', 'Quiescent',
   ])]),
+  ExternalStoreEnvironment: Object.freeze(['../public/environments', Object.freeze(['Init', 'Read', 'ReadSync', 'Listen', 'Notify', 'Refresh', 'Review', 'Publish', 'Detach', 'Quiescent'])]),
+  StoreBoundaryEnvironment: Object.freeze(['../public/environments', Object.freeze(['Settled', 'Publication', 'Replay'])]),
+  TransitionSchedule: Object.freeze(['../public/environments', Object.freeze(['PendingFrame', 'FairDrain', 'Progress'])]),
   RootEnvironment: Object.freeze(['../public/environments', Object.freeze([
     'ValidBounds', 'LastAppliedId', 'TokenFor', 'FrameFor', 'Init', 'Submit',
     'Publish', 'RunLayout', 'RunPassive', 'RunPaint', 'Quiescent', 'Behavior',
@@ -96,7 +106,11 @@ export function checkPublicBoundary(target = library) {
       source = read(resolve(tree, directory, name + '.tla'));
     }
     const definitions = moduleCode(source);
-    for (const dependency of moduleImports(definitions)) check(dependency);
+    for (const dependency of moduleImports(definitions)) {
+      // The render-phase explorer uses TLC's Permutations internally.
+      if (name === 'RenderPhaseContract' && dependency === 'TLC') continue;
+      check(dependency);
+    }
     if (!local.has(name)) return;
 
     const vocabulary = definitions.replace(namedInstance, (declaration, alias, targetModule) =>
@@ -178,7 +192,11 @@ export function auditPublicBoundary(target = library, options = {}) {
         const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}(?![\\w'])`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));
       };
-      if (targetModule === 'StrictModeContract' && !references('Window')) missingWindowModules.add(name);
+      if (targetModule === 'StrictModeContract' && !references('Window')) {
+        const residual = ['LayoutWrite', 'Resubscribe', 'TwoReaders', 'RenderWrite'].some(references);
+        const mount = ['Event', 'Allows', 'Ordered', 'Offer', 'NoWindow', 'Follows'].some(references);
+        if (!residual || mount) missingWindowModules.add(name);
+      }
       if (!updateQueueTargets.has(targetModule)) continue;
       if (targetModule === 'UpdateQueueEnvironment' && !references('PublishAny')) {
         if (references('Publish')) callerChosenClassSets.add(name);
@@ -268,7 +286,13 @@ export function auditPublicBoundary(target = library, options = {}) {
   }
 
   const notices = [];
-  if (boundary.assumptions.length > 1) {
+  // An application of one checked environment inherits its internal
+  // coupling. Mixing it with other interfaces still needs a premise.
+  const interfaces = new Set([...localSources.values()].flatMap(source =>
+    moduleImports(source).filter(name => admitted(name))));
+  const joint = interfaces.size === 1 &&
+    (interfaces.has('StoreBoundaryEnvironment') || interfaces.has('TransitionSchedule'));
+  if (boundary.assumptions.length > 1 && !joint) {
     notices.push({
       id: 'multiContractComposition',
       contracts: boundary.assumptions,

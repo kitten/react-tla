@@ -1,5 +1,9 @@
 const file = 'ServerSnapshot.tla';
 export default [
+  {name: 'hydrate-trust-equal-version', file, property: 'HydrationRead',
+    find: 'scenario = "split" -> Live', replace: 'scenario = "split" -> Getter'},
+  {name: 'hydrate-separate-first-live', file, property: 'HydrationRead',
+    find: 'IF First = Live THEN', replace: 'IF scenario = "separate" THEN <<Live>> ELSE IF First = Live THEN'},
   {name: 'fizz-uses-live-getter', file, property: 'ServerRead',
     find: "shell' = Getter", replace: "shell' = Live"},
   {name: 'missing-server-getter-falls-back', file, config: 'ServerSnapshot.alt.cfg', property: 'ServerRead',

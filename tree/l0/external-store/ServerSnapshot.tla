@@ -3,17 +3,21 @@
 EXTENDS Naturals, Sequences
 
 CONSTANT Focus
-Cases == {"equal", "changed", "missing", "throw", "mismatch"}
-VARIABLES mode, scenario, phase, shell, serverReads, clientRead, subscriptions,
+Cases == {"equal", "changed", "missing", "throw", "mismatch", "separate", "split"}
+VARIABLES mode, scenario, phase, shell, hydrationText, serverReads, clientRead, subscriptions,
           commits, retained, recovery, cleanups
-vars == <<mode, scenario, phase, shell, serverReads, clientRead, subscriptions,
+vars == <<mode, scenario, phase, shell, hydrationText, serverReads, clientRead, subscriptions,
           commits, retained, recovery, cleanups>>
+
+Store == INSTANCE ExternalStoreContract WITH Snapshots <- {}, Subscriptions <- {}, observation <- phase
 
 Getter == CASE scenario = "missing" -> "missing"
             [] scenario = "throw" -> "throw"
             [] OTHER -> "one"
 Live == IF scenario = "equal" THEN "one" ELSE "three"
-Hydrating == IF scenario = "mismatch" THEN "two" ELSE Getter
+Hydrating == CASE scenario = "mismatch" -> "two"
+               [] scenario = "split" -> Live
+               [] OTHER -> Getter
 Failed == Getter # "one"
 Reuse == ~Failed /\ Hydrating = shell
 First == IF Reuse THEN Hydrating ELSE Live
@@ -22,19 +26,20 @@ Init ==
   /\ mode \in {"dev", "prod"}
   /\ scenario \in (IF Focus = "all" THEN Cases ELSE {"changed", "missing"})
   /\ phase = "start"
-  /\ shell = "none" /\ serverReads = 0 /\ clientRead = FALSE /\ subscriptions = 0
+  /\ shell = "none" /\ hydrationText = "none" /\ serverReads = 0 /\ clientRead = FALSE /\ subscriptions = 0
   /\ commits = <<>> /\ retained = FALSE /\ recovery = "none" /\ cleanups = 0
 
 Fizz ==
   /\ phase = "start" /\ phase' = "fizz"
   /\ shell' = Getter
   /\ serverReads' = IF scenario = "missing" THEN 0 ELSE 1
-  /\ UNCHANGED <<mode, scenario, clientRead, subscriptions, commits, retained, recovery, cleanups>>
+  /\ UNCHANGED <<mode, scenario, hydrationText, clientRead, subscriptions, commits, retained, recovery, cleanups>>
 
 Hydrate ==
   /\ phase = "fizz" /\ phase' = "hydrated"
   /\ serverReads' = IF scenario = "missing" THEN 0
                     ELSE IF Failed \/ mode = "prod" THEN 1 ELSE 2
+  /\ hydrationText' = IF Failed THEN "none" ELSE Hydrating
   /\ retained' = Reuse
   /\ recovery' = IF Failed THEN Getter ELSE IF Reuse THEN "none" ELSE "mismatch"
   /\ commits' = IF First = Live THEN <<First>> ELSE <<First, Live>>
@@ -44,12 +49,12 @@ Hydrate ==
 Notify ==
   /\ phase = "hydrated" /\ phase' = "notified"
   /\ commits' = Append(commits, "four")
-  /\ UNCHANGED <<mode, scenario, shell, serverReads, clientRead, subscriptions, retained, recovery, cleanups>>
+  /\ UNCHANGED <<mode, scenario, shell, hydrationText, serverReads, clientRead, subscriptions, retained, recovery, cleanups>>
 
 Unmount ==
   /\ phase = "notified" /\ phase' = "removed"
   /\ cleanups' = subscriptions
-  /\ UNCHANGED <<mode, scenario, shell, serverReads, clientRead, subscriptions, commits, retained, recovery>>
+  /\ UNCHANGED <<mode, scenario, shell, hydrationText, serverReads, clientRead, subscriptions, commits, retained, recovery>>
 
 Next == Fizz \/ Hydrate \/ Notify \/ Unmount
 Spec == Init /\ [][Next]_vars
@@ -68,11 +73,10 @@ HydrationRead ==
                          [] scenario = "throw" -> 1
                          [] mode = "dev" -> 2
                          [] OTHER -> 1)
-    /\ retained = (scenario \in {"equal", "changed"})
-    /\ recovery = (IF retained THEN "none" ELSE scenario)
-    /\ commits = (CASE scenario = "equal" -> <<"one">>
-                     [] scenario = "changed" -> <<"one", "three">>
-                     [] OTHER -> <<"three">>)
+    /\ retained = (scenario \in {"equal", "changed", "separate"})
+    /\ recovery = (IF retained THEN "none" ELSE IF scenario = "split" THEN "mismatch" ELSE scenario)
+    /\ IF Failed THEN hydrationText = "none" /\ commits = <<"three">>
+       ELSE Store!Hydrated(shell, hydrationText, Live, retained, commits)
 
 \* @ref LLP 0019#b6 @invariant INV-SNAPSHOT
 LiveSubscription ==

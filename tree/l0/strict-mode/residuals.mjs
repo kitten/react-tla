@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {classHost} from '../../../harness/adapter/class-host.mjs';
 import {assertPinnedReactHead, checkObservations} from '../../../scripts/model/check-observations.mjs';
 
@@ -135,9 +136,15 @@ export function measure(source, mode) {
     {state: {seen: false}},
     {state: {mode: mode === 'development' ? 'dev' : 'prod', name, observation}},
   ]);
-  const bad = structuredClone(traces[0]);
-  bad[1].state.observation.parentRenders = 1;
-  checkObservations('l0/strict-mode/StrictModeResiduals', traces, {rejects: [bad]});
+  const rejects = structuredClone(traces);
+  rejects[0][1].state.observation.parentRenders = 1;
+  rejects[1][1].state.observation.held = measured.update.store;
+  rejects[2][1].state.observation.values[0] = 0;
+  rejects[3][1].state.observation.events = [['write', 0]];
+  rejects[4][1].state.observation.published = 1;
+  checkObservations('l0/strict-mode/StrictModeResiduals', traces, {
+    rejects, libraries: [fileURLToPath(new URL('../../../public/contracts', import.meta.url))],
+  });
   return measured;
 }
 
