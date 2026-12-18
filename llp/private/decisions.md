@@ -264,6 +264,21 @@ The next free question is Q90.
 The next free question is Q123. Q120 is already allocated.
 
 
+## Passage map
+
+[passages.tsv](passages.tsv) records one row per affected line of the package at
+`40c2a7c85f0a06f4f2ee26e764e1ece8820903b8`. The final two columns identify
+the exact source file and line. The public location points to the
+replacement section at cleanup or the nearest remaining passage for a
+retired instruction. Several original passages may share a summary.
+The decisions column lists IDs once per passage. The references column
+counts each appearance, including link targets, code citations and Flight
+schedule labels. Capture units, serialized Map tokens, symbol payloads
+and variable names are data and do not count as decision references.
+
+The source record above preserves historical paths relative to the owning
+files. See [internal notes](review.md) for the draft index and estimates.
+
 ## Public documentation decisions
 
 Decided by Phil, 18 December 2026.
@@ -285,7 +300,7 @@ Q118 addendum 3 (Phil, 14:42 GMT, t241u, verbatim): "Is everystate@0.4.13 actual
 Q118 addendum 4 (Phil, 14:43 GMT, t242u, verbatim): "Keep in mind, we don't live in abundance. We should optimise for efficiency (ideally without affecting consumers of react-tla of course), but we need to ensure that we can perform this large pass efficiently". Lane's rules for the pass: the checker head-to-head runs on a representative sample (one or two profiles per model family plus the slowest and the liveness/refinement ones), not the whole suite; the checker and dependency choice is made before any migration, so the suite is migrated once; during steps only the affected models and tests run; the full suite and the strict gate run once, at the end, after the React pin refresh; work stays in the one warm coordinator with its own sub-agents, with no child T3 threads unless parallel work clearly saves time; one Sol 6.2 review at the end. Consumer-facing behaviour, public contracts and the package interface must not regress.
 Q118 addendum 5 (Phil, 15:06 GMT, t244u, verbatim): "Let's defer this. react's repo will move all the time. We can stay on our pin". Plan 14c (final React pin refresh) is deferred and dropped from the final pass; react-tla stays on pin bd1b10d8245dafb4aa78bd459ea546464fd0faa0, with black-box checks on 19.3.1. The single full suite and strict gate at the end run on that pin.
 
- at 99b1cf30
+## Historical release scan at 99b1cf30
 
 Under [Q122](0003-sources-and-rulings.explainer.md#q122), repeat the P13
 expressions over tracked regular files outside the upstream draft

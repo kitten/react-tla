@@ -4,41 +4,41 @@
 
 **Flight delivery and identity**
 
-- [Q64 — Flight’s third iterator read can reject or complete depending on delivery](../docs/support/react-bug-q64-draft.md)
-- [Q65 — Changing Flight pipe timing can replace a null item with a rejection](../docs/support/react-bug-q65-draft.md)
-- [R-092 — Flight can leave a cyclic Map entry pointing to null after the stream ends](../docs/support/react-bug-r092-draft.md)
-- [R-093 — Flight splits a shared Map or Set when the bare promise settles first](../docs/support/react-bug-r093-draft.md)
-- [R-096 — Early demand can replace repeated Blob and FormData values with null in Flight](../docs/support/react-bug-r096-draft.md)
+- [Q64 — Flight’s third iterator read can reject or complete depending on delivery](../../docs/support/react-bug-q64-draft.md)
+- [Q65 — Changing Flight pipe timing can replace a null item with a rejection](../../docs/support/react-bug-q65-draft.md)
+- [R-092 — Flight can leave a cyclic Map entry pointing to null after the stream ends](../../docs/support/react-bug-r092-draft.md)
+- [R-093 — Flight splits a shared Map or Set when the bare promise settles first](../../docs/support/react-bug-r093-draft.md)
+- [R-096 — Early demand can replace repeated Blob and FormData values with null in Flight](../../docs/support/react-bug-r096-draft.md)
 
 **Experimental scheduling, JSX and server behavior**
 
-- [R-039 — A queued root callback escapes cancellation during a suspended gesture commit](../docs/support/react-bug-r039-draft.md)
-- [R-217 — Experimental server startTransition throws before calling its scope](../docs/support/react-bug-r217-draft.md)
-- [R-236 — Production JSX tests the separate key while processing a spread key](../docs/support/react-bug-r236-draft.md)
-- [R-242 — Flight emits the taint error but leaves the Node output open](../docs/support/react-bug-r242-draft.md)
+- [R-039 — A queued root callback escapes cancellation during a suspended gesture commit](../../docs/support/react-bug-r039-draft.md)
+- [R-217 — Experimental server startTransition throws before calling its scope](../../docs/support/react-bug-r217-draft.md)
+- [R-236 — Production JSX tests the separate key while processing a spread key](../../docs/support/react-bug-r236-draft.md)
+- [R-242 — Flight emits the taint error but leaves the Node output open](../../docs/support/react-bug-r242-draft.md)
 
 **Published tools and compiler behavior**
 
-- [R-291 — jest-react 0.18.0 imports a missing internal test utility](../docs/support/react-bug-r291-draft.md)
-- [R-334 — Compiler healthcheck omits a component with a Hook error](../docs/support/react-bug-r334-draft.md)
-- [R-336 — React MCP server rejects compile requests with the locked SDK](../docs/support/react-bug-r336-draft.md)
-- [R-348 — The JavaScript compiler still emits a cache with noEmit enabled](../docs/support/react-bug-r348-draft.md)
-- [R-351 — The first compiler guard cannot read the React 19 dispatcher](../docs/support/react-bug-r351-draft.md)
-- [R-352 — A mounted component disappears from the compiler render counter registry](../docs/support/react-bug-r352-draft.md)
+- [R-291 — jest-react 0.18.0 imports a missing internal test utility](../../docs/support/react-bug-r291-draft.md)
+- [R-334 — Compiler healthcheck omits a component with a Hook error](../../docs/support/react-bug-r334-draft.md)
+- [R-336 — React MCP server rejects compile requests with the locked SDK](../../docs/support/react-bug-r336-draft.md)
+- [R-348 — The JavaScript compiler still emits a cache with noEmit enabled](../../docs/support/react-bug-r348-draft.md)
+- [R-351 — The first compiler guard cannot read the React 19 dispatcher](../../docs/support/react-bug-r351-draft.md)
+- [R-352 — A mounted component disappears from the compiler render counter registry](../../docs/support/react-bug-r352-draft.md)
 
 **Release regression tests already passing on the pin**
 
-- [R-157 — React 19.3.1 Flight changes a lone surrogate at the end of a long string](../docs/support/react-bug-r157-draft.md)
-- [R-158 — An interrupted identity update can repeat a useState publication in 19.3.1](../docs/support/react-bug-r158-draft.md)
+- [R-157 — React 19.3.1 Flight changes a lone surrogate at the end of a long string](../../docs/support/react-bug-r157-draft.md)
+- [R-158 — An interrupted identity update can repeat a useState publication in 19.3.1](../../docs/support/react-bug-r158-draft.md)
 
 **Documentation clarifications**
 
-- [R-001 — Spell out the notification premise for external store consistency](../docs/support/react-docs-r001-draft.md)
-- [R-002 — Clarify how render-time state adjustments interact with deferred updates](../docs/support/react-docs-r002-draft.md)
-- [R-072 — Clarify which host values a layout cleanup can observe](../docs/support/react-docs-r072-draft.md)
-- [R-412 — Clarify which effects still run when setup or cleanup throws](../docs/support/react-docs-r412-draft.md)
+- [R-001 — Spell out the notification premise for external store consistency](../../docs/support/react-docs-r001-draft.md)
+- [R-002 — Clarify how render-time state adjustments interact with deferred updates](../../docs/support/react-docs-r002-draft.md)
+- [R-072 — Clarify which host values a layout cleanup can observe](../../docs/support/react-docs-r072-draft.md)
+- [R-412 — Clarify which effects still run when setup or cleanup throws](../../docs/support/react-docs-r412-draft.md)
 
-Q54 superseded the [R-087 undefined-field draft](0093-flight-wire.explainer.md#undefined-record-fields).
+Q54 superseded the [R-087 undefined-field draft](../0093-flight-wire.explainer.md#undefined-record-fields).
 
 
 
