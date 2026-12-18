@@ -606,8 +606,11 @@ for the caller assumptions and library examples.
 - [0457 · Capture events and preserve trace values](llp/0457-trace-capture.guide.md)
 - [0458 · Joint consumer profiles and premise discharge](llp/0458-joint-profiles.guide.md)
 - [0459 · Composition assessment and pair inventory](llp/0459-composition-assessment.guide.md)
+- [0460 · Commit and attachment composition](llp/0460-composition-commit.explainer.md)
 - [0461 · Queue composition pilot](llp/0461-composition-queue.explainer.md)
+- [0462 · Root composition pilot](llp/0462-composition-root.explainer.md)
 - [0464 · Resource composition pilot](llp/0464-composition-resource.explainer.md)
+- [0465 · Composition of keyed lifetimes, visibility and root frames](llp/0465-composition-identity.explainer.md)
 - [0468 · Pair composition and publication cuts](llp/0468-composition-discharge.guide.md)
 
 ## Proof evidence

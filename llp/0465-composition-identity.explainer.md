@@ -13,13 +13,13 @@ seven rows under one shared schedule and observation model.
 
 | Pair | Discharge | Checked claim |
 |---|---|---|
-| AC | joint | `CompositionIdentity!ActivityChildren` binds Activity visibility and the key/token test to the selected child from the ordered root list under a retained epoch and type. |
-| AR | joint | `CompositionIdentity!ActivityRoot` joins Activity cleanup and setup to the selected old and new owners at root mutation, layout and passive service, including hide without retirement. |
-| CR | joint | `CompositionIdentity!ChildrenRoot` decodes the actual ordered root list into ChildReconcile rows, checks notices and accounts for retirement at replacement of the parent epoch. |
-| CS | joint | `CompositionIdentity!ChildrenSuspense` ties a mounted primary to the selected child lifetime and checks that obsolete wake delivery cannot credit the current owner or request. |
-| CV | joint | `CompositionIdentity!ChildrenTransitions` checks transition publication against the retained child's prior frame or the empty frame for a fresh child lifetime. |
-| RS | joint | `CompositionIdentity!RootSuspense` projects the mounted primary from the child in the actual root frame and checks readiness and same-owner retention through fallback. |
-| RV | joint | `CompositionIdentity!RootTransitions` checks root publication of pending, completed payload and protected content against the request and current owner. |
+| AC | joint | `CompositionIdentity#ActivityChildren` binds Activity visibility and the key/token test to the selected child from the ordered root list under a retained epoch and type. |
+| AR | joint | `CompositionIdentity#ActivityRoot` joins Activity cleanup and setup to the selected old and new owners at root mutation, layout and passive service, including hide without retirement. |
+| CR | joint | `CompositionIdentity#ChildrenRoot` decodes the actual ordered root list into ChildReconcile rows, checks notices and accounts for retirement at replacement of the parent epoch. |
+| CS | joint | `CompositionIdentity#ChildrenSuspense` ties a mounted primary to the selected child lifetime and checks that obsolete wake delivery cannot credit the current owner or request. |
+| CV | joint | `CompositionIdentity#ChildrenTransitions` checks transition publication against the retained child's prior frame or the empty frame for a fresh child lifetime. |
+| RS | joint | `CompositionIdentity#RootSuspense` projects the mounted primary from the child in the actual root frame and checks readiness and same-owner retention through fallback. |
+| RV | joint | `CompositionIdentity#RootTransitions` checks root publication of pending, completed payload and protected content against the request and current owner. |
 
 ## Boundary contract
 
