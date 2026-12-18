@@ -314,7 +314,7 @@ of commit.
 [EffectsRefs](0042-effects-refs.explainer.md) provide the ordinary
 layout-phase observations. The direct Suspense exemption from passive
 disconnect is indexed as
-Source packages/react-reconciler/src/ReactFiberCommitWork.js:5026@f732f2ad70f3.
+Source packages/react-reconciler/src/ReactFiberCommitWork.js:5028@bd1b10d8245d.
 Use that branch premise only when the caller has verified the matching
 topology and passive behavior. [StrictMode](0024-strict-mode.explainer.md)
 covers the visible-operation/replay word. [Memo B4](0317-memoization.explainer.md#b4)

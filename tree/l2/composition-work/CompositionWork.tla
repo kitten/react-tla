@@ -37,7 +37,7 @@ Place ==
   /\ J!Place(<<"provider", "consumer">>, <<"ctx", "ctx">>, <<0, 1>>)
   /\ UNCHANGED <<used, delivery, offered, live, cutState, queue, observation>>
 
-Input(kind) == /\ used < MaxInputs /\ used' = used + 1 /\ delivery' = kind
+Input(deliveryKind) == /\ used < MaxInputs /\ used' = used + 1 /\ delivery' = deliveryKind
 Submit(lane) ==
   /\ Input("other") /\ Q!Submit([id |-> used + 1], lane, {})
   /\ UNCHANGED <<offered, live, cutState, context, observation>>
