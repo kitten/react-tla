@@ -63,7 +63,9 @@ from its greatest selected submission index, or zero before any
 replacement. Abort is possible before arm and leaves the old receipts,
 screen and dependency intact. Offers during capture or after arm append
 outside the cut. An armed ticket admits only appends before its
-mutation. Layout follows mutation. The journal, cut and receipts
+mutation. Every step without a screen change preserves the armed
+window, ticket, memo observation and captured work once armed.
+Layout follows mutation. The journal, cut and receipts
 determine the values before either component's publication is used.
 
 For GW, arm computes all four slots and stores the complete frame as
@@ -287,18 +289,18 @@ pnpm check --only CompositionContext --only CompositionContext.alt --jobs 1 --wo
 The primary exhausts 897 generated and 585 distinct states. The
 alternate exhausts 75,161 generated and 45,065 distinct states. Both
 have an empty queue and check the six properties in their configs.
-The profile paths for the coordinator's evidence are
+The checked profile paths are
 `tree/l2/composition-context/CompositionContext.cfg` and
 `tree/l2/composition-context/CompositionContext.alt.cfg`. Add
 `--timings-json .scratch/composition-context-timings.json` to capture
 the model counts and statuses together with the mutant results. The
 bound records use full configuration paths, pass status and both
-counts under [R-127](0004-conformance-and-verification.explainer.md#r-127).
+counts under [R-398](0476-composition-coverage.guide.md#r-398).
 
 The [source controls](../tree/l2/composition-context/compositionContext.mutants.mjs)
 run separately from the pristine profiles. They produce counterexamples
 on reachable steps for wrong shadow ownership even at equal mount
-tokens, a ticket jump, a late offer that strands an armed mutation,
+tokens, a ticket jump, late offers that strand or disarm an armed mutation,
 a changed spine value without its matching root receipt, a coherent yet
 stale root observation, an omitted receipt under an unchanged context
 token, a bailout despite selected context work, and mistaking pending

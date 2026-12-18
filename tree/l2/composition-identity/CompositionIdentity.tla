@@ -251,6 +251,15 @@ RootTransitions ==
 AtomicFrames ==
   [][ /\ (visible' = visible => UNCHANGED <<screen, retired, lastPub>>)
       /\ (visible' # visible => phase' = "layout" /\ lastPub' # lastPub)
+      /\ (wakes \ wakes' # {} =>
+            \E w \in wakes :
+              /\ wakes' = wakes \ {w}
+              /\ lastWake'.ticket = w
+              /\ lastWake'.latest = Latest /\ lastWake'.from = work
+              /\ lastWake'.result = work'
+              /\ work' = IF work.status = "waiting" /\ w.number = Latest /\ w.owner = work.owner
+                         THEN Work("ready", work.owner, w.number)
+                         ELSE work)
       /\ (lastWake' # lastWake =>
             UNCHANGED <<root, screen, lastPub>> /\
             S!Allows(S!Event("settle", AsSuspense(screen), AsSuspense(screen),

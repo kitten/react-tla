@@ -147,6 +147,12 @@ values in this caller. Delivery and publication service use B9.
 
 TLA tree/l2/composition-identity/CompositionIdentity.tla#AtomicFrames
 
+For each removal from the wake set, compare the actual next work
+state with the delivery computed from the consumed ticket and the
+pre-step request, owner and waiting status. The wake log must agree
+with both states. Crediting request 5 from request 2 while recording
+an unchanged result fails even when both owners used the key A.
+
 Mutation installs the ordered root frame, advances its generation, updates
 retirement and changes the shared screen in one action. Request, layout,
 passive, paint, network delivery and a protected offer preserve the committed

@@ -7,6 +7,10 @@ const fault = (property, name, find, replace) => ({
 });
 
 export default [
+  fault('AtomicFrames', 'credit retired A for the new A without changing the wake log',
+    "IN /\\ work' = next",
+    "IN /\\ work' = IF w.number = 2 /\\ Latest = 5 /\\ work.status = \"waiting\"\n" +
+    '                 THEN Work("ready", work.owner, Latest) ELSE next'),
   fault('ActivityChildren', 'lose selected shell on hide',
     'IN [owner |-> owner, modes |-> d.modes,',
     'IN [owner |-> IF d.context = 2 THEN NoOwner ELSE owner, modes |-> d.modes,'),

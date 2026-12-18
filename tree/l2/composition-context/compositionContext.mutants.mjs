@@ -3,6 +3,13 @@ const alternate = 'CompositionContext.alt.cfg';
 
 export default [
   {
+    file, config: alternate, name: 'a late offer disarms the captured ticket', property: 'TicketPublication',
+    find: ': Offer(p, v, l)',
+    replace: ': (screen.id > 0 /\\ B!Offer(p, v) /\\ U!Dispatch(l)\n' +
+      '       /\\ window\' = (IF window = "mutation" THEN "idle" ELSE window)\n' +
+      '       /\\ UNCHANGED <<screen, ticket, events, painted, cv>>)',
+  },
+  {
     file, name: 'label both shadow readers as outer-owned', property: 'NearestProjection',
     find: 'owners |-> [slot \\in 1..4 |-> StackOwner(slot + 2)]',
     replace: 'owners |-> <<1, 1, 1, 1>>',

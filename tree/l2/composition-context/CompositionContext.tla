@@ -93,6 +93,7 @@ TicketPublication ==
              /\ Visible'.id = screen'.id
              /\ P!Publish(Visible') /\ C!Publish(SelectedValues)
         ELSE /\ UNCHANGED Visible
+             /\ (window = "mutation" => UNCHANGED <<window, ticket, memoAttempt, work>>)
              /\ (UNCHANGED cv \/ \E topology \in Topologies : Arrange(topology))]_pilotVars
 
 \* @ref LLP 0466#b2
