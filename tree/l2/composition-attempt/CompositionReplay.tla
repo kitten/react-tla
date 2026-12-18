@@ -160,6 +160,22 @@ RefReplay ==
           run.refLog = (IF dev THEN <<<<"attach", "host">>, <<"cleanup", "host">>, <<"attach", "host">>>>
                         ELSE <<<<"attach", "host">>>>)
 
+EffectWord(trace) == SelectSeq(trace, LAMBDA row: row[1] \in {"setup", "cleanup"})
+
+\* @ref LLP 0474#b6
+RefEffectOrder ==
+  [][(currentInstance' # currentInstance \/ run.refLog' # run.refLog) =>
+      LET count == Len(run.refLog')
+          layoutCleaned == <<<<"setup", LayoutEvent.id>>, <<"setup", PassiveEvent.id>>,
+                             <<"cleanup", LayoutEvent.id>>>>
+          prefix == CASE count = 1 -> <<>>
+                       [] count = 2 -> layoutCleaned
+                       [] OTHER -> Append(layoutCleaned, <<"cleanup", PassiveEvent.id>>)
+      IN /\ count = Len(run.refLog) + 1 /\ count \in 1..3
+         /\ EffectWord(run.trace) = prefix
+         /\ EffectWord(run.trace') = prefix
+    ]_vars
+
 \* @ref LLP 0474#b7
 StrictRoot ==
   /\ visible.id = 0 \/ R!Consistent(visible)
@@ -178,8 +194,22 @@ OrdinaryCallbacks ==
                   [] OTHER -> <<LayoutEvent, PassiveEvent>>)
 
 \* @ref LLP 0474#b7
+MountWindow ==
+  (~Mounting \/ run.stage \in {"paint", "done"}) =>
+    LET expected == CASE reader = "store" -> K!Window("store", "seen", Written)
+                      [] reader = "effect" -> K!Window("effect", "missed", Written)
+                      [] OTHER -> K!NoWindow
+    IN /\ run.mount.operation = "mount" /\ run.mount.value = 0
+       /\ run.mount.replayWindow = expected /\ run.snapshot = expected.value
+       /\ (Mounting => run.last = run.mount)
+
+\* @ref LLP 0474#b7
 ReplayFramesRoot ==
   [][run.stage \in ReplayStages => UNCHANGED root]_vars
+
+\* @ref LLP 0474#b8
+DriverCanAdvance ==
+  run.stage = "done" \/ ENABLED <<Next>>_vars
 
 \* @ref LLP 0474#b8
 SeenPublishes ==
