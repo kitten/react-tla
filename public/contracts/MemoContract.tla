@@ -4,8 +4,9 @@
 \* enumerable own props are Object.is tokens, including function identities.
 CanBailOut(previous, incoming, oldRef, nextRef, hasWork) ==
   /\ ~hasWork /\ oldRef = nextRef
-  /\ DOMAIN previous = DOMAIN incoming
-  /\ \A key \in DOMAIN previous : previous[key] = incoming[key]
+  /\ IF DOMAIN previous = DOMAIN incoming
+     THEN \A key \in DOMAIN previous : previous[key] = incoming[key]
+     ELSE FALSE
 
 Props(previous, incoming, oldRef, nextRef, hasWork, rendered, observed) ==
   /\ ~rendered => CanBailOut(previous, incoming, oldRef, nextRef, hasWork)

@@ -8,7 +8,9 @@ const {react, reconciler, host, root, flush} = classHost({
 const h = react.createElement;
 const frames = [];
 const identities = new Map();
+const rendered = new Set();
 const Row = react.memo(function Row({callback, object}) {
+  rendered.add(identities.get(callback));
   return h('item', {callback: identities.get(callback), object: identities.get(object)});
 });
 function List({generation}) {
@@ -22,9 +24,12 @@ function List({generation}) {
   });
 }
 host.setCommitObserver(stage => {
-  if (stage === 'publish') frames.push(host.container.children.map(({props}) => ({
-    callback: props.callback, object: props.object,
+  if (stage !== 'publish') return;
+  frames.push(host.container.children.map(({props}, key) => ({
+    rendered: rendered.has(2 * frames.length + key),
+    observed: {callback: props.callback, object: props.object},
   })));
+  rendered.clear();
 });
 for (const generation of [0, 1, 2]) {
   reconciler.updateContainer(h(List, {generation}), root, null, null);

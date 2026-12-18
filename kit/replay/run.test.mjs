@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -621,9 +621,13 @@ test('D3: documented --adapter recipe catches drop-replay-copy on npm react-reco
   const dir = mkdtempSync(join(tmpdir(), 'rtla-d3-recipe-'));
   try {
     const outReport = join(dir, 'report.json');
-    const script = recipe.replace('"$scratch/report.json"', JSON.stringify(outReport));
+    const script = recipe.replaceAll('"$scratch/report.json"', JSON.stringify(outReport));
+    mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true });
+    symlinkSync(fileURLToPath(new URL('../../', import.meta.url)), join(dir, 'node_modules/react-tla'));
+    symlinkSync('../react-tla/bin/react-tla.mjs', join(dir, 'node_modules/.bin/react-tla'));
+    writeFileSync(join(dir, 'package.json'), '{"private":true}');
     const run = spawnSync('sh', ['-e'], {
-      cwd: new URL('../../', import.meta.url),
+      cwd: dir,
       input: script + '\n',
       encoding: 'utf8',
       timeout: 30000,

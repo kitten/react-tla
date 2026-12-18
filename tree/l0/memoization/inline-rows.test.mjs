@@ -18,9 +18,10 @@ VARIABLE step
 Init == step = 0
 Next == step < 2 /\\ step' = step + 1
 Matches == \\A row \\in 0..1 :
-  IF step = 0 THEN Frames[1][row+1] = Expected(0, row)
-  ELSE M!Props(Frames[step][row+1], Expected(step, row), 0, 0,
-               FALSE, TRUE, Frames[step+1][row+1])
+  LET current == Frames[step+1][row+1]
+  IN IF step = 0 THEN current.rendered /\\ current.observed = Expected(0, row)
+     ELSE M!Props(Frames[step][row+1].observed, Expected(step, row), 0, 0,
+                  FALSE, current.rendered, current.observed)
 ====`,
     config: 'INIT Init\nNEXT Next\nINVARIANT Matches\nCHECK_DEADLOCK FALSE',
     loadModule: name => name === 'MemoContract' ? moduleText : undefined,
@@ -37,7 +38,7 @@ test.each(['main', 'release'])('memo publishes each row with both inline identit
   expect(control.status, control.failure?.message).toBe('success');
   for (const field of ['callback', 'object']) {
     const fault = structuredClone(frames);
-    fault[1][1][field] = frames[0][1][field];
+    fault[1][1].observed[field] = frames[0][1].observed[field];
     expect(await replay(fault)).toMatchObject({status: 'invariant-violation', violation: {name: 'Matches'}});
   }
 });

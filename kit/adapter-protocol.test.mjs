@@ -290,7 +290,7 @@ describe('Q84 react-tla CLI binary', () => {
     expect(help.stdout).toContain('With pnpx, replace only --help');
     expect(help.stdout).toContain('--package file:/path/to/react-tla.tgz');
     expect(help.stdout).toContain('replace "pnpm exec react-tla" with that same prefix');
-    expect(help.stdout).toContain('workspace form of "react-tla check"');
+    expect(help.stdout).not.toContain('pnpm check');
     expect(help.stdout).toContain('react-tla check');
 
     const checkHelp = spawnSync(binPath, ['check', '--help'], { encoding: 'utf8' });
@@ -302,8 +302,8 @@ describe('Q84 react-tla CLI binary', () => {
     expect(cliExplainSpec).toBe(
       '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>',
     );
-    const checkExplainSpec = checkHelp.stdout.match(/pnpm check explain (<[^>]+>)/)?.[1];
-    expect(cliExplainSpec).toBe(checkExplainSpec);
+    expect(checkHelp.stdout).toContain('react-tla explain <key>');
+    expect(checkHelp.stdout).not.toContain('pnpm check');
 
     const explain = spawnSync(binPath, ['explain', '0010#b9'], { encoding: 'utf8' });
     expect(explain.status, explain.stderr).toBe(0);

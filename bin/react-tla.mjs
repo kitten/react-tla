@@ -27,8 +27,6 @@ In suggested commands, replace "pnpm exec react-tla" with that same prefix.
 Use pnpm exec react-tla only after installing the package in your project.
 
 Run react-tla <command> --help for options. Full conformance needs a source build.
-For model checks, "pnpm check" is the workspace form of "react-tla check".
-For "pnpm check explain <key>", use "react-tla explain <key>".
 
 Start with the agent skill for workflows, adapters and library contracts.
   Skill   ${fileURLToPath(new URL('../skills/react-tla/SKILL.md', import.meta.url))}

@@ -169,7 +169,7 @@ for the instance and the neutral unmount trace.
 
 ## Standard consumer environments and class-selection module
 
-Alongside the eleven public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). They are not promoted into the eight-contract `contracts` allow-list; under [Q90](0003-sources-and-rulings.explainer.md#q90) they are exported under `react-tla/environments/*.tla`.
+Alongside the eleven public contracts in `public/contracts/`, five reusable consumer modules live in `public/environments/` and are admitted by `checkPublicBoundary` via a separate `environments` allow-list in [public-contracts.mjs](../public/public-contracts.mjs). [Q90](0003-sources-and-rulings.explainer.md#q90) exports them under `react-tla/environments/*.tla`.
 
 For queue traces, use `UpdateQueueClassSelection`. A direct instance of
 `UpdateQueueEnvironment` in the pristine trace module triggers the

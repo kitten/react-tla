@@ -329,7 +329,7 @@ describe('exported result summaries and model-check markers', () => {
     }
   }, 40000);
 
-  test('scripts/check.mjs prints checked at bounds for exhaustive runs and PARTIAL for --only and --quick', () => {
+  test('scripts/check.mjs prints checked at bounds for exhaustive runs and selected passes for --only and --quick', () => {
     const exhaustive = spawnSync(process.execPath, [checkPath, '--addon', 'devtools'], {
       cwd: root, encoding: 'utf8', timeout: 30000,
     });
