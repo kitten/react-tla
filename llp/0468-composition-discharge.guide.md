@@ -41,13 +41,44 @@ assessment still have to be met by the two callers independently. For D
 there is no production of inputs across the boundary, even at unequal
 bounds. A length or state cap applies to each projected prefix separately.
 
+For every D row, try a left-only step that also consumes the next
+right input while leaving the right contract variables unchanged.
+Its right projection increments the input cursor. It is neither a
+stutter on the extended right state nor a right-labelled consumption
+and is rejected. Repeat with left and right exchanged. This tests
+the frame even for a predicate with no mutable contract variables.
+
 ## One publication on a root
 
-For rows marked F and for the 24 nonpilot P rows whose only shared field is
+For the 61 nonpilot rows marked F and for the 24 nonpilot P rows whose only shared field is
 frame, use the following caller. The property is that **both observations
 belong to the same single publication and obey their local safety rules**.
 The observation is a logical cut. It need not be a physical instant during
 which React runs all layout callbacks.
+
+Use an **offline replay** of an immutable, ordered host record. A cut
+below is an action in the replay. Record the actual mutation ordinal,
+samples and callback positions at the time they occur. No live operation
+may consult a future callback. Before replay, associate later evidence
+with its original ticket. For each observed prefix, replay only through
+the longest consecutive prefix of tickets for which all required evidence
+is complete. Buffer the oldest incomplete operation and everything after
+it. Pending evidence contributes no success, failure or progress claim.
+Appending evidence can extend the replay but cannot rewrite its completed
+prefix. A malformed completed operation fails its predicate.
+
+Replay intervening events in their original local order. For K, fold
+Offer over **all** complete operations, selected or otherwise, exactly
+once each, at their own publication markers. Check Follows against the
+previous offer, including its window. Keep later callback records as
+evidence within their operation, without issuing another offer. For N,
+associate all positions of the finished Hydrated word with their own
+actual ordinals. Check that entire word once, then select by position.
+A two-commit word blocks replay at its first position until the second
+is recorded. Intervening unrelated actions keep their original positions.
+Use successful server and live getters on one text leaf outside Suspense.
+In NS, observe S on a separate boundary on the same root. A suspended
+N leaf or a K callback that changes the other slice fails this mapping.
 
 1. Allocate a fresh, immutable root ticket on selection of a completed
    publication. Give each endpoint a private slice of that ticket's
@@ -62,7 +93,7 @@ which React runs all layout callbacks.
    publications and validate any speculative input that can change before
    the cut. It may discard a reservation before exposing either result.
 3. At the cut evaluate both local actions on their own pre-states and
-   frozen arguments. Install both deltas in **one** host step and append a
+   frozen arguments. Install both deltas in **one** replay step and append a
    single tuple (ticket, left observation, right observation) to the log.
    Neither endpoint allocates a second host event. Private completions
    retain their ticket. No publication from this root may split the cut.
@@ -84,7 +115,7 @@ successors exists. Projecting the step gives precisely those successors.
 The only writer of the log appends once, by construction. Its two
 projections append in the same order, so their selected counts and tickets
 agree by induction, including when both actions write and even when the
-observed values repeat. The host supplies atomic install and ownership.
+observed values repeat. The host supplies an indivisible publication record and ownership.
 The equality of histories follows from that mechanism. There is no
 premise that either endpoint already proves the other's conclusion.
 Allowing a visible first half would give unequal selected counts after
