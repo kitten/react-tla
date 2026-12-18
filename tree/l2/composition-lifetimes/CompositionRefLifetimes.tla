@@ -124,9 +124,17 @@ ChildHostBinding ==
   /\ (currentInstance # B!NoHost => held = host)
   /\ (window = "settled" => currentInstance = target)
 
+\* @ref LLP 0471#b6
+HostNoticeEdge ==
+  [][IF step' # step
+     THEN /\ oldStateRetired' = stateRetired
+          /\ B!NoticeAtPublication(childEvent.visible, childEvent'.visible,
+                                   stateRetired, stateRetired', childEvent')
+     ELSE UNCHANGED <<childEvent, stateRetired, oldStateRetired>>]_vars
+
 \* @ref LLP 0471#b7
 EffectsRefWindow ==
-  F!Init /\ [][scenario' = "activity" \/ F!Publish(target') \/ F!Finish \/ UNCHANGED <<target, currentInstance, window>>]_vars
+  F!Init /\ [][IF step' # step THEN F!Publish(target') ELSE F!Finish]_vars
 
 \* @ref LLP 0471#b8
 ReducerRef ==

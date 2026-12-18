@@ -63,7 +63,10 @@ Removal followed by return of the same description begins a new state
 lifetime. A position-only reorder with stable keys retains state.
 
 The path caller writes the child notice and root children at one publication
-and frames both during layout. Submitting a second request while the first
+and frames both during layout. The edge check binds the notice's before
+list to the previously installed root frame and derives the ended set
+and next retirement ledger from the actual adjacent root lists.
+Submitting a second request while the first
 one owns the publication, changing the parent, and relabeling installed
 keys behind the adapter would require a different binding. The child
 operator accepts opaque names and an ordered list directly. Its standalone
@@ -75,6 +78,8 @@ positions, of which eight are used for births.
 
 TLA tree/l2/composition-lifetimes/CompositionChildPaths.tla#ChildNotice
 
+TLA tree/l2/composition-lifetimes/CompositionChildPaths.tla#ChildNoticeEdge
+
 ### B3: Join Activity to one normalized key in one parent
 
 On adjacent publications with one selected Activity in each, use the
@@ -85,8 +90,10 @@ the retirement ledger at the start of the publication, before adding
 this publication's ended names. An unchanged path across a hide retains
 the epoch. In the same word, shifting an unkeyed source leaf across a
 hole changes the generated path; returning to its earlier path still
-uses a fresh epoch. The caller supplies the visibility sample for that
-publication and serializes the input turns. Descendant replacement
+uses a fresh epoch. The accepted request carries the input turn as its
+context token. The check looks up the expected mode through the published
+receipt, so an omitted hide fails even if the path and state epoch stay
+unchanged. The caller serializes the input turns. Descendant replacement
 independent of the Activity path would require a new descendant binding.
 The Activity display/state explorer's limits on mode depth and change
 scripts give no path or epoch bound to the direct `Lifetime` predicate.
@@ -158,6 +165,10 @@ allocates a state epoch. Host and state birth names stay fresh past
 removals, and clearing a ref during hide keeps the physical host live.
 
 The publish action fixes the child notice and host target together.
+The edge check binds the notice to the previously installed child list
+and derives retirement from the two actual installed lists. Even a
+successful host detach on deletion must carry the old child's ended
+notice and advance its state retirement ledger.
 `RefsContract!Detach` clears an outgoing object ref before a different
 target is attached. `RefsContract!Attach` runs only at layout. Rely on the
 actual attachment operations for the selected host and stable object
@@ -172,24 +183,30 @@ equate these identities nor justify recycling a retired birth name.
 
 TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#ChildHostBinding
 
+TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#HostNoticeEdge
+
 ### B7: Bind the ended child and the EffectsRefs target to the same publication
 
-For the ordinary visible words, project the host selected from the new
-child list to `EffectsRefsContract!published` and the object ref's attached
-identity to `refValue`. A stable target keeps the old ref during mutation.
+Project the selected attachable target to `EffectsRefsContract!published`
+and the object ref's attached identity to `refValue`. In the ordinary
+visible words the target comes from the new child list. The Activity
+word selects clear during hide while the physical host stays mounted,
+then selects the same host on reveal. A stable target keeps the old ref
+during mutation.
 A new target or deletion publishes with a clear ref. The ensuing Finish
 installs the new target, or leaves the ref clear on deletion. Because the
 target is already frozen, no competing publish can change it between
 mutation and finish. The proof observes the handoff states. Code running
 in a raw host mutation callback can see other intermediate states under
-[LLP 0042](0042-effects-refs.explainer.md) and R-072. A hide is handled by
-the Activity ref binding in B5.
+[LLP 0042](0042-effects-refs.explainer.md) and R-072. B5 checks physical
+retention independently of the attachable target.
 
 `EffectsRefWindow` checks the temporal projection of those completed
 mutation and layout edges to Publish and Finish, including their stutter
-behavior. The direct ref-window operators consume explicit targets and
-are independent of the host/commit sample counts in the EffectsRefs
-standalone explorer. The ordinary and host-replacement words here each
+behavior. The reveal mutation leaves the ref clear until Finish even
+though the physical host already exists. The direct ref-window operators
+consume explicit targets independently of the host/commit sample counts
+in the EffectsRefs standalone explorer. The ordinary and host-replacement words here each
 have five publications with up to three distinct hosts. Broader commit
 logs, readers and callback order retain their own premises.
 
@@ -260,11 +277,20 @@ Safety permits a render and supplies no reveal or update service. A reveal
 needs an external visible offer and host service under the stable-mode
 premises in B3.
 
+Witness and control. Mount at Activity key `a` with descendant epoch 1,
+props `{label: "x"}`, and ref input `r`. Hide with no descendant update,
+then reveal and offer an ordinary update with equal props, the same ref,
+and no selected work. The skip reads epoch 1's baseline. Replacing the
+Activity key with `b` begins epoch 2. If the adapter offers the same skip
+by reading epoch 1's baseline, the equality check in `Props` can accept
+it. The epoch binding rejects the skip because epoch 2 has no previous row.
+
 **CE.** Index one `EffectsContract` instance by each state epoch. Supply
 fixed hook slot kinds for that epoch, all of its dependency tokens and a
 dispatcher for the same commit's layout and passive turns. Initialize
 and Place on a begin, then Mount with the actual dependency vector. A
-retained epoch that renders uses Update when settled. The effect instance stutters when a retained row has no effect update. On an end, run Unmount
+retained epoch that renders uses Update when settled. The effect instance
+stutters when a retained row has no effect update. On an end, run Unmount
 with the prior installed debt, and retain the ended instance through its
 Passive turn. Start any new epoch in a separate instance, even when the
 key has returned. Prior setup installation and the fixed slot map give
@@ -275,15 +301,26 @@ frozen publication ID. A reentrant callback that submits an update must
 wait for those owners' settlement before taking the next observed commit.
 This yields exactly the owner-local slot ordering and cleanup/setup
 guarantees for completed phase observations. Sibling and tree-wide
-callback order require a separate dispatcher proof. The effects slot count fixes the instance vector
-and event code positions. The explorer enumerates dependencies up to
-`MaxDep`, while the direct operations use the supplied tokens. Bind them to
+callback order require a separate dispatcher proof. The effects slot
+count fixes the instance vector and event code positions. The explorer
+enumerates dependencies up to `MaxDep`, while the direct operations use
+the supplied tokens. Bind them to
 that domain when claiming `DependenciesWithinBound`. A local slot bound
 never bounds the number of child epochs. Cleanup that is still owed is
 safety; eventual passive cleanup requires the dispatcher to keep that
 epoch's Passive enabled until serviced and weak fairness of this particular
 passive action. The serial observation rule alone allows an owed turn to
 stutter indefinitely.
+
+Witness and control. At key `a`, kind `first`, mount epoch 1 with one
+layout slot and one passive slot, both with dependency 0, and run its
+Passive turn. Replace it at the same key with kind `second`, epoch 2,
+with the same slot kinds and dependencies. Epoch 1 now has layout
+cleanup and an owed passive cleanup. Epoch 2 has layout setup and an
+owed passive setup. Service both owners' passive turns. A dispatcher
+that reports the commit settled after running only epoch 2's passive
+setup leaves epoch 1's previously installed passive slot uncleared.
+The epoch 1 settlement requirement rejects that completion.
 
 **CK.** Bind one visible ordinary function child's notice to a measured
 Strict Mode operation. Classify that epoch's first observation as mount,
@@ -293,24 +330,39 @@ development and Strict Mode flags for the profiled root and the measured
 ordinary layout and passive logs of that owner. Keep one Strict Mode
 observation stream per state epoch. Observe the owner-local ordered
 operation at completion, with its publish entry aligned to the shared
-root frame even if that frame also ends a different epoch. `StrictModeContract!Allows` then gives the
-render/publication word and mount-only replay word. Render validation and
-effect replay stutter on the child's installed epoch and its notice.
+root frame even if that frame also ends a different epoch.
+`StrictModeContract!Allows` then gives the render/publication and
+mount-only replay words. Render validation and effect replay stutter on
+the child's installed epoch and its notice.
 Therefore a replay cleanup does not consume an ended notice and a second
-setup does not create a second birth. Under a measured `seen` replay
-window, retain a per-epoch obligation carrying the written snapshot.
-Hold destructive requests for that owner until the obligated update.
-That update reads the written snapshot with no intervening write, then
-consumes the obligation. This supplies `Follows` from the independent
-debt and snapshot discipline. For `missed`, there is no follow-up debt.
-Without the discipline this argument covers only the no-window and
-missed cases. The direct operators consume the actual logs and value
+setup does not create a second birth. In the dispatcher step that records
+a completed mount with a measured `seen` replay window, record the written
+snapshot and reserve the epoch's next measured operation for its follow-up
+update. Hold every competing publication for that epoch, including
+retained prop updates prepared before the write and destructive requests.
+Other epochs can progress if they preserve the snapshot and emit no
+competing observation for this epoch. The reserved update reads the written snapshot with no
+intervening write, publishes that read, then consumes the obligation.
+The reservation supplies the next operation's kind and the pinned read
+supplies its value, establishing `Follows`.
+For no-window and `missed` observations the dispatcher has no reservation
+to consume. The direct operators consume the actual logs and value
 tokens, whereas the strict explorer samples one or three entries per
 phase and one or two values. Keep the callback and follow-up order; a
 matching occurrence count alone transfers no bound. The next-offer
 property is safety. An eventual seen update requires continued readiness
 and weak fairness of the owned, continuously enabled update service
 after replay, plus its commit-phase service.
+
+Witness and control. In development Strict Mode, mount epoch 1 with
+value 1 and a measured store replay window `Window("store", "seen", 2)`.
+Allow the owner's next update to read and publish 2, with its ordinary
+logs and no replay window. The single-epoch stream satisfies `Follows`.
+If an already prepared prop update publishes 1 before the reserved
+update, its own render, publication, and phase logs can satisfy
+`Allows` with a stable store and the same child. It still violates
+`Follows` at the first successor. The reservation blocks that stale
+publication even if an update publishing 2 remains queued.
 
 **CM.** Key-and-kind continuity under the same parent gives the memo
 component instance. Bind its last installed row, the current attempt's
@@ -327,6 +379,14 @@ two prop shapes and the child explorer's widths are independent; the
 argument uses the full record and the complete retirement ledger.
 The guarantee is safety of an observed retained render or skip. Neither
 contract schedules an update.
+
+Witness and control. Begin memo child `a` with epoch 1 and prop row
+`{label: "x"}` alongside sibling `b`. Reorder to `b,a` and offer `a`
+the equal row, unchanged ref and no selected work. Its eligible skip
+reads epoch 1's baseline. Remove `a`, then reinsert the same key and
+kind at epoch 3 with those same inputs. A skip based on a cache indexed
+only by key would pass the prop comparison against the retired row.
+The new notice makes that previous row ineligible.
 
 **CU.** Use the began/retained/ended classification for an ordinary
 reducer component and bind one installed cell to its epoch. Only a
@@ -350,6 +410,14 @@ mount and batch observations are covered. Any eventual batch claim would
 require an external delivery, selection and commit premise for that
 still-live epoch.
 
+Witness and control. Begin key `a` at epoch 1 with argument 1 and lazy
+initializer `x -> x + 10`, storing 11. A retained event batch
+`[+2, +3]` folds to 16 and publishes once. End epoch 1, then mount the
+same key at epoch 2 and initialize to 11 again. Deliver a delayed
+`[+7]` batch addressed to epoch 1. The owner guard drops it. Relabeling
+the batch by key and applying it to epoch 2 can pass a local fold from
+11 to 18, and the epoch binding rejects that offer before it can publish.
+
 ## Boundary contract
 
 | Owner and fields | Shared mapping and atomicity | Interference and bound transfer |
@@ -364,13 +432,13 @@ still-live epoch.
 | Pair | Route | Discharge |
 | --- | --- | --- |
 | AD | joint | CompositionChildPaths#ActivityPath binds a singleton Activity's retained state to the materialized path, including a hide, implicit slot change and key return. |
-| AL | joint | CompositionRefLifetimes#ActivityRef checks a hidden clear ref and a retained physical host and state epoch followed by layout reattachment, with distinct epochs on key replacement. |
+| AL | joint | CompositionRefLifetimes#ActivityRef and CompositionRefLifetimes#EffectsRefWindow bind hide and reveal to a retained physical host and state epoch, and check that reveal keeps the ref clear until layout. |
 | AM | argument | B9 carries the last default memo row across visibility on the same Activity descendant, supplies authentic work, props and ref separately and starts a new baseline on replacement. |
-| CD | joint | CompositionChildPaths#PathNormalization and CompositionChildPaths#ChildNotice check ordered, collision-screened full paths and child notices on the same published array with irreversible retirement. |
+| CD | joint | CompositionChildPaths#PathNormalization, CompositionChildPaths#ChildNotice and CompositionChildPaths#ChildNoticeEdge check ordered, collision-screened paths, notices from the actual preceding array and irreversible retirement. |
 | CE | argument | B9 sends begins, retained effects updates and ends to separate per-epoch Effects instances and keeps the ended epoch's passive cleanup debt until its measured settlement. |
-| CF | joint | CompositionRefLifetimes#EffectsRefWindow maps the child's selected host through mutation and layout, including deletion and the alternate's host-only replacement. |
-| CK | argument | B9 derives operation kind from the notice and keeps strict replay on the same epoch. A seen window uses a separate pinned snapshot and owed update of that epoch. |
-| CL | joint | CompositionRefLifetimes#ChildHostBinding uses independent host births and legal object ref actions, with a host replacement under a retained state epoch in the alternate. |
+| CF | joint | CompositionRefLifetimes#HostNoticeEdge and CompositionRefLifetimes#EffectsRefWindow bind the ended notice and selected host to the same mutation, then check layout through deletion and host-only replacement. |
+| CK | argument | B9 derives operation kind from the notice and keeps strict replay on the same epoch. A seen window reserves that epoch's very next observed operation for an update with the pinned snapshot. |
+| CL | joint | CompositionRefLifetimes#ChildHostBinding and CompositionRefLifetimes#HostNoticeEdge bind legal object ref actions and independent host births to the actual adjacent child lists and retirement ledger. |
 | CM | argument | B9 uses adjacent child continuity to retain the correct prior memo row, and compares the actual full props, work and ref for that same instance and attempt. |
 | CU | argument | B9 binds initialization and dispatch folds to a state epoch, including measurement of no-publication batches and dropping obligations addressed to an ended epoch. |
 | DR | joint | CompositionChildPaths#PathNormalization and CompositionChildPaths#RootUsesRequest join the collision-screened traversal list to the root's eligible request, publication and layout. |
@@ -400,9 +468,9 @@ still-live epoch.
 
 ## Invariants
 
-All eight configured properties check safety and permit stuttering.
-The runner reports the stuttering-closed action checks RootUsesRequest
-and EffectsRefWindow with temporal exit 13 on a bad edge.
+All ten configured properties check safety and permit stuttering.
+The runner reports a bad edge in RootUsesRequest, ChildNoticeEdge,
+HostNoticeEdge or EffectsRefWindow with temporal exit 13.
 
 INV-REFS checks the selected object ref's host pairing. TLA tree/l2/composition-lifetimes/CompositionRefLifetimes.tla#ChildHostBinding
 
@@ -429,7 +497,7 @@ contracts. `CompositionChildPaths` separates Submit, Publish and Layout
 and keeps the earlier request and state names for the next turn.
 `CompositionRefLifetimes` separates Publish and Finish. Its ref actions
 use Refs Attach and Detach directly, and its observer checks the
-EffectsRefs projection on the ordinary words. The reducer fold uses the
+EffectsRefs projection on every word. The reducer fold uses the
 same pure arithmetic throughout, so the testable fault concerns its
 choice of owner's prior state. The Activity word and alternate
 host-replacement word distinguish retention from stable ref identity.
@@ -466,11 +534,16 @@ pnpm check --only CompositionChildPaths --only CompositionChildPaths.alt \
 The controls reach the first explicit empty key, the duplicate offer,
 the depth-three transition in the alternate, a key return after an empty
 frame, the Activity slot shift, and a root publication with the newest
-receipt omitted. The ref controls reach hide, type remount, a layout
-attachment with the mutation window left open, and reducer reset on
-host-only replacement in the alternate. All ten fail on the declared
-properties. The successful release production checks for ChildPaths and
-ChildLifetime are existing leaf evidence. A separate React 19.3.1
+receipt omitted. They also hold the path and state epoch steady while
+dropping the hide, and invent an empty prior list on a retained reorder.
+The ref controls reach hide, type remount, a layout attachment with the
+mutation window left open, and reducer reset on host-only replacement
+in the alternate. They also attach during reveal mutation and omit the
+prior list on deletion, losing both the ended notice and retirement.
+All fourteen fail on the declared properties. The B9 witnesses and
+controls are concrete argument traces. The successful release production
+checks for ChildPaths and ChildLifetime are existing leaf evidence.
+A separate React 19.3.1
 development smoke check with a DOM host observed a clear ref while
 hidden, the original host on reveal, retained reducer text after a host
 type change, and a fresh value after removal and return. These were DOM
