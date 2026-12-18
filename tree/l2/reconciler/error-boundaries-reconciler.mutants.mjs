@@ -29,6 +29,13 @@ export default [
     property: 'NoEarlyPublicationBeforeCommit',
   },
   {
+    name: 'boundary reset publishes a new root frame but keeps the previous caught report',
+    file: 'ErrorBoundariesReconcilerComposition.tla',
+    find: "        /\\ report' = d.report",
+    replace: `        /\\ report' = IF d.kind = "reset" THEN report ELSE d.report`,
+    property: 'BoundaryPublicationAgrees',
+  },
+  {
     name: 'fault replacement skips retiring replaced subtree token',
     file: 'ErrorBoundariesReconcilerComposition.tla',
     find: '        /\\ RC!Publication(frame, d.mutClean)',

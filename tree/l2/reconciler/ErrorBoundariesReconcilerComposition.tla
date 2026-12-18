@@ -224,6 +224,23 @@ Spec == Init /\ [][Next]_vars
 ErrorBoundaryContractAgrees == EB!Allows(ebObs)
 
 \* @ref LLP 0023#b6
+BoundaryPublicationAgrees ==
+  [][ LET completes == stage = "committing" /\ stage' = "idle"
+      IN IF completes \/ visible'.id # visible.id \/ screen'.id # screen.id
+         THEN LET data == ticket.values[1]
+              IN /\ completes
+                 /\ screen' = ticket
+                 /\ visible'.id = ticket.id
+                 /\ visible'.id = visible.id + 1
+                 /\ view' = data.view /\ report' = data.report
+                 /\ RC!Descriptions(visible'.children) = DescOf(view')
+                 /\ ebObs'.kind = data.kind
+                 /\ IF data.kind = "reset"
+                    THEN ebObs'.args[4] = view' /\ ebObs'.args[5] = report'
+                    ELSE ebObs'.args[2] = <<view'>> /\ ebObs'.args[3] = report'
+         ELSE UNCHANGED <<view, report, ebObs>> ]_vars
+
+\* @ref LLP 0023#b6
 RetryBeforeFailureCommit ==
   stage = "committing" /\ pendingKind = "fault" /\ retry => retried
 

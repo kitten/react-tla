@@ -1,9 +1,9 @@
 ---- MODULE BoundaryEpochReducer ----
 EXTENDS Naturals, Sequences
 CONSTANTS Turns, Calls, Args, Actions
-VARIABLES screen, serial, retired, handles, mail, sent, invocation, turns, observation,
+VARIABLES screen, serial, retired, handles, mail, sent, invocation, drains, turns, observation,
           mountLog, renders, publications
-vars == <<screen, serial, retired, handles, mail, sent, invocation, turns, observation,
+vars == <<screen, serial, retired, handles, mail, sent, invocation, drains, turns, observation,
           mountLog, renders, publications>>
 
 EB == INSTANCE ErrorBoundariesContract WITH MaxDepth <- 0, Values <- {}
@@ -19,7 +19,8 @@ Invocation(handle, action) == [handle |-> handle, action |-> action]
 Receipt(owner, action) == [owner |-> owner, action |-> action]
 Init ==
   /\ screen = Empty /\ serial = 1 /\ retired = {} /\ handles = {}
-  /\ mail = <<>> /\ sent = 0 /\ invocation = Invocation(0, 0) /\ turns = 0 /\ EB!Init
+  /\ mail = <<>> /\ sent = 0 /\ invocation = Invocation(0, 0) /\ drains = 0
+  /\ turns = 0 /\ EB!Init
   /\ mountLog = MountLog(0, FALSE, <<>>)
   /\ renders = 0 /\ publications = 0
 
@@ -28,7 +29,7 @@ Cut(next, event) ==
   /\ screen' = next /\ observation' = event /\ publications' = publications + 1
   /\ serial' = IF next.owner # 0 /\ next.owner # screen.owner THEN serial + 1 ELSE serial
   /\ retired' = retired \cup ({screen.owner} \ {0, next.owner})
-  /\ UNCHANGED <<mail, sent, invocation, renders>>
+  /\ UNCHANGED <<mail, sent, invocation, drains, renders>>
 
 Mount(key, arg, lazy) ==
   /\ (screen.view = "empty" \/ (screen.view = "fallback" /\ key # screen.key))
@@ -59,7 +60,7 @@ Send(handle, action) ==
   /\ sent < Calls
   /\ mail' = Append(mail, Receipt(handle, action))
   /\ sent' = sent + 1
-  /\ UNCHANGED <<screen, serial, retired, handles, turns, observation, mountLog, renders, publications>>
+  /\ UNCHANGED <<screen, serial, retired, handles, drains, turns, observation, mountLog, renders, publications>>
 
 RECURSIVE Apply(_, _)
 Apply(previous, batch) ==
@@ -83,7 +84,8 @@ Next ==
   \/ \E handle \in handles, action \in Actions :
        /\ invocation' = Invocation(handle, action)
        /\ Send(handle, action)
-  \/ Drain
+  \/ /\ drains' = drains + 1
+     /\ Drain
 Spec == Init /\ [][Next]_vars
 
 Output(s) == CASE s.view = "child" -> <<"child", s.value>>
@@ -133,18 +135,19 @@ DispatchReceipts ==
            /\ invocation'.handle \in handles /\ invocation'.action \in Actions
            /\ mail' = Append(mail, Receipt(invocation'.handle, invocation'.action))
       ELSE /\ UNCHANGED invocation
-           /\ (turns' # turns => UNCHANGED mail) ]_vars
+           /\ (drains' = drains => UNCHANGED mail) ]_vars
 
 \* @ref LLP 0470#b3
 OwnedDispatch ==
-  [][turns' = turns =>
-       IF mail' = <<>> /\ mail # <<>>
-       THEN LET owned == SelectSeq([i \in DOMAIN mail |-> i],
-                          LAMBDA i : screen.view = "child" /\ mail[i].owner = screen.owner)
-                word == [i \in DOMAIN owned |-> mail[owned[i]].action]
-            IN /\ screen' = [screen EXCEPT !.value = screen'.value]
-               /\ IF word = <<>> THEN UNCHANGED <<screen, renders, publications>>
-                  ELSE U!Dispatch("event", screen.value, word, screen'.value,
-                                  renders' - renders, publications' - publications)
-       ELSE UNCHANGED <<screen, renders, publications>>]_vars
+  [][ IF drains' # drains
+      THEN /\ drains' = drains + 1 /\ UNCHANGED <<turns, sent>>
+           /\ mail # <<>> /\ mail' = <<>>
+           /\ LET owned == SelectSeq([i \in DOMAIN mail |-> i],
+                             LAMBDA i : screen.view = "child" /\ mail[i].owner = screen.owner)
+                  word == [i \in DOMAIN owned |-> mail[owned[i]].action]
+              IN /\ screen' = [screen EXCEPT !.value = screen'.value]
+                 /\ IF word = <<>> THEN UNCHANGED <<screen, renders, publications>>
+                    ELSE U!Dispatch("event", screen.value, word, screen'.value,
+                                    renders' - renders, publications' - publications)
+      ELSE (turns' = turns => UNCHANGED <<screen, renders, publications>>) ]_vars
 ====

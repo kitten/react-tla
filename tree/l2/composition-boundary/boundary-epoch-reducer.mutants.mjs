@@ -45,15 +45,34 @@ export default [
   },
   {
     name: 'a changed-key reset silently drops queued dispatch receipts', file,
-    find: '  /\\ UNCHANGED <<mail, sent, invocation, renders>>',
+    find: '  /\\ UNCHANGED <<mail, sent, invocation, drains, renders>>',
     replace: `  /\\ mail' = IF screen.view = "fallback" /\\ next.key # screen.key THEN <<>> ELSE mail
-  /\\ UNCHANGED <<sent, invocation, renders>>`,
+  /\\ UNCHANGED <<sent, invocation, drains, renders>>`,
     property: 'DispatchReceipts',
   },
   {
     name: 'a saved dispatch crosses the reducer remount', file,
     find: 'LAMBDA m : screen.view = "child" /\\ m.owner = screen.owner',
     replace: 'LAMBDA m : screen.view = "child"',
+    property: 'OwnedDispatch',
+  },
+  {
+    name: 'draining two live receipts drops the first and leaves the second pending', file,
+    find: `  /\\ LET batch == SelectSeq(mail, LAMBDA m : screen.view = "child" /\\ m.owner = screen.owner)
+         value == Apply(screen.value, batch)
+     IN /\\ screen' = [screen EXCEPT !.value = value]
+        /\\ mail' = <<>>
+        /\\ renders' = renders + IF batch = <<>> THEN 0 ELSE 1
+        /\\ publications' = publications + IF value = screen.value THEN 0 ELSE 1`,
+    replace: `  /\\ IF Len(mail) = 2 /\\ screen.view = "child" /\\ (\\A i \\in DOMAIN mail : mail[i].owner = screen.owner)
+     THEN /\\ mail' = Tail(mail)
+          /\\ UNCHANGED <<screen, renders, publications>>
+     ELSE LET batch == SelectSeq(mail, LAMBDA m : screen.view = "child" /\\ m.owner = screen.owner)
+              value == Apply(screen.value, batch)
+          IN /\\ screen' = [screen EXCEPT !.value = value]
+             /\\ mail' = <<>>
+             /\\ renders' = renders + IF batch = <<>> THEN 0 ELSE 1
+             /\\ publications' = publications + IF value = screen.value THEN 0 ELSE 1`,
     property: 'OwnedDispatch',
   },
   {
