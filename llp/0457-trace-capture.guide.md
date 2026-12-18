@@ -216,3 +216,11 @@ negative to positive zero indistinguishable from an unchanged slot, and
 likewise for NaN to null. The paired codecs distinguish both changes and
 null to infinity. The controls reject an inconsistent negative tag at the
 named field.
+
+MODEL-ERROR in the converse control. Copying reader arrays through JSON
+retagged an unchanged negative zero as positive zero. An unrelated label
+change then appeared to break a snapshot property. Matching primitive
+slots inherit their tags individually. That mutation no longer earns a
+counterexample. An empty record, including one left after JSON removes
+an undefined field, also uses the enclosing tag because the raw converter
+would emit an invalid empty record expression.

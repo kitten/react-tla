@@ -83,7 +83,8 @@ function structuralValue(value, path = new Set()) {
   path.add(value);
   const complete = Array.isArray(value)
     ? Array.from(value).every(item => structuralValue(item, path))
-    : Object.entries(value).every(([key, item]) => /^[a-zA-Z_]\w*$/.test(key) && structuralValue(item, path));
+    : Object.keys(value).length > 0 &&
+      Object.entries(value).every(([key, item]) => /^[a-zA-Z_]\w*$/.test(key) && structuralValue(item, path));
   path.delete(value);
   return complete;
 }
@@ -157,7 +158,18 @@ export function replayValues({rows, codec = recorded.get(rows), valueFields = []
       }
       const encoded = mapField(row, field, (value, index) => {
         const location = index === undefined ? path : path + '[' + index + ']';
-        if (mutate) return mutate(value, location);
+        if (mutate) {
+          // JSON copies arrays even when the payload slots did not change.
+          const original = rows[i]?.[field];
+          if (index !== undefined && Array.isArray(original) && index < original.length) {
+            if (field === 'gapTrace') {
+              if (original[index][0] === row[field][index][0] && Object.is(original[index][1], value)) {
+                return projected[i][field][index][1];
+              }
+            } else if (Object.is(original[index], value)) return projected[i][field][index];
+          }
+          return mutate(value, location);
+        }
         if (!codec) return requested.has(field) ? legacyTag(tag, value, location) : tag(value, location);
         const slot = tags?.[field];
         const token = validateTag(tag, value, index === undefined ? slot : slot?.[index], location);

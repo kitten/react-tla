@@ -45,6 +45,7 @@ for (const group of Object.keys(jointGroups)) {
         source.replace('====', source.match(/^Joint == INSTANCE .*$/m)[0].replace('Joint', 'Other') + '\n===='),
         source.replace(/<- .*/, '<- 42'),
         source.replace(/== Joint!\w+/, '== TRUE'),
+        source.replace('====', '    /\\ FALSE\n===='),
       ]) {
         const result = audit(near, [...premises, 'multiContractComposition']);
         expect(result.notices[0]).toMatchObject({id: 'multiContractComposition', declared: true});
@@ -59,6 +60,21 @@ for (const group of Object.keys(jointGroups)) {
   });
 }
 
+
+test('extending the joint caller does not expose private helpers through its alias', () => {
+  withScratch('joint-private-', home => {
+    const p = jointProfile('HydrationOwnership');
+    const helper = stageProfile(home, p.module, p.source, p.config);
+    const file = join(home, 'Caller.tla');
+    const audit = expression => {
+      writeFileSync(file, '---- MODULE Caller ----\nEXTENDS ' + p.module + '\nUse == ' + expression + '\n====');
+      return auditPublicBoundary([file, helper], {declaredPremises:p.premises});
+    };
+    expect(audit('Joint!OwnedListener').notices[0].id).toBe('multiContractComposition');
+    expect(() => audit('Joint!A!Listeners(committed, provisional, active)')).toThrow('Private joint dependency');
+    expect(() => audit('Joint!Private')).toThrow('Non-public relation');
+  });
+});
 
 test('composition counts environment instances even without distinct underlying contracts', () => {
   withScratch('environment-count-', home => {

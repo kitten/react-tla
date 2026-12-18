@@ -75,7 +75,8 @@ withScratch('reader-', home => {
 Keep the generated declarations, one named instance, bound substitution
 and projection aliases intact. Append derived observations before the
 closing delimiter. The audit compares this single module against the
-generated binding, including its name. Even a harmless rewrite can forgo
+generated binding, including its name. Begin the suffix with a new
+operator definition. Even a harmless rewrite can forgo
 automatic discharge. Pass only the caller file to the audit. The checker
 loads the canonical dependencies from the installation. An additional
 interface, a second instance, a different bound or an omitted premise
@@ -131,3 +132,10 @@ contract imports and received no notice after declaring both operators'
 premises. The two instances now retain the notice, as do a helper with a
 second cache binding or a memo contract. One cache binding alone has no
 coupling to declare.
+
+MODEL-ERROR in the audit. Continuing the final OwnedListener definition
+with a false conjunct preserved the prefix but failed the invariant in
+the initial state. Such continuations keep the composition notice. A
+local importer could also reach the private Listeners helper through
+the inherited joint alias. The public operator check now follows that
+alias through local importers. An inherited OwnedListener remains callable.

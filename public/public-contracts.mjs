@@ -103,6 +103,10 @@ function dependencyHint(name) {
 const namedInstance = /\b(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
 
 export function checkPublicBoundary(target = library) {
+  return scanPublicBoundary(target).boundary;
+}
+
+function scanPublicBoundary(target) {
   const index = moduleIndex(tree);
   const files = Array.isArray(target)
     ? target
@@ -119,90 +123,6 @@ export function checkPublicBoundary(target = library) {
     }
     local.set(name, file);
   }
-  const seen = new Set();
-
-  // The six shipped models own their private helpers. Do not admit those
-  // helpers as consumer imports, even after walking the group's closure.
-  const components = new Set();
-  function check(name) {
-    if (standard.has(name) || seen.has(name)) return;
-    seen.add(name);
-    const entry = admitted(name);
-    assert.ok(local.has(name) || Boolean(entry), `Non-public dependency: ${name}${dependencyHint(name)}`);
-    if (Object.hasOwn(jointGroups, name)) {
-      const closure = [];
-      moduleLibraries(tree, index, resolve(tree, entry[0], name + '.tla'), closure);
-      for (const path of closure) {
-        const component = basename(path, '.tla');
-        if (Object.hasOwn(contracts, component)) components.add(component);
-        for (const file of files) {
-          const sibling = join(dirname(file), basename(path));
-          assert.ok(!existsSync(sibling) || realpathSync(sibling) === realpathSync(path),
-            'Local module shadows joint dependency: ' + component);
-        }
-      }
-      return;
-    }
-    let source;
-    if (local.has(name)) {
-      const file = resolve(local.get(name));
-      const directory = relative(tree, dirname(file));
-      if (directory === '' || (directory !== '..' && !directory.startsWith('..' + sep) && !isAbsolute(directory))) {
-        assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
-      } else if (dirname(file).startsWith(resolve(publicRoot) + sep) || dirname(file) === resolve(publicRoot)) {
-        assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
-      }
-      source = read(file);
-    } else {
-      const directory = entry[0];
-      assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
-      source = read(resolve(tree, directory, name + '.tla'));
-    }
-    const definitions = moduleCode(source);
-    for (const dependency of moduleImports(definitions)) {
-      // The render and commit explorers use TLC's Permutations internally.
-      if (['RenderPhaseContract', 'CommitPhaseContract'].includes(name) && dependency === 'TLC') continue;
-      check(dependency);
-    }
-    if (!local.has(name)) return;
-
-    const vocabulary = definitions.replace(namedInstance, (declaration, alias, targetModule) =>
-      targetModule === 'ReconcilerContract' ? alias : declaration);
-    assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
-      `Internal vocabulary in ${name}`);
-    for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
-      const allowed = admitted(targetModule);
-      assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
-      if (Object.hasOwn(jointGroups, targetModule)) {
-        assert.doesNotMatch(definitions, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
-      }
-      for (const [, operator] of definitions.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
-        assert.ok(allowed[1].includes(operator),
-          `Non-public relation: ${targetModule}!${operator}. Public relations: ${allowed[1].join(', ')}`);
-      }
-    }
-    const withoutNamedInstances = definitions.replace(namedInstance, '');
-    for (const imported of moduleImports(withoutNamedInstances)) {
-      assert.ok(!admitted(imported), `Use a named public instance: ${imported}`);
-    }
-  }
-  for (const name of local.keys()) check(name);
-  return { modules: local.size, assumptions: [...new Set([...seen, ...components])].filter(name => Object.hasOwn(contracts, name)).sort() };
-}
-
-const updateQueueTargets = new Set([
-  'UpdateQueueContract',
-  'UpdateQueueEnvironment',
-  'UpdateQueueClassSelection',
-]);
-
-export function auditPublicBoundary(target = library, options = {}) {
-  const boundary = checkPublicBoundary(target);
-  const declared = normalizeDeclaredPremises(options?.declaredPremises);
-  const files = Array.isArray(target)
-    ? target
-    : filesUnder(target).filter(file => file.endsWith('.tla'));
-
   const localSources = new Map();
   const localImports = new Map();
   for (const file of files) {
@@ -232,6 +152,88 @@ export function auditPublicBoundary(target = library, options = {}) {
     return group;
   }
 
+  const seen = new Set();
+
+  // The six shipped models own their private helpers. Do not admit those
+  // helpers as consumer imports, even after walking the group's closure.
+  const components = new Set();
+  function check(name) {
+    if (standard.has(name) || seen.has(name)) return;
+    seen.add(name);
+    const entry = admitted(name);
+    assert.ok(local.has(name) || Boolean(entry), `Non-public dependency: ${name}${dependencyHint(name)}`);
+    if (Object.hasOwn(jointGroups, name)) {
+      const closure = [];
+      moduleLibraries(tree, index, resolve(tree, entry[0], name + '.tla'), closure);
+      for (const path of closure) {
+        const component = basename(path, '.tla');
+        if (Object.hasOwn(contracts, component)) components.add(component);
+        for (const file of files) {
+          const sibling = join(dirname(file), basename(path));
+          assert.ok(!existsSync(sibling) || realpathSync(sibling) === realpathSync(path),
+            'Local module shadows joint dependency: ' + component);
+        }
+      }
+      return;
+    }
+    let definitions;
+    if (local.has(name)) {
+      const file = resolve(local.get(name));
+      const directory = relative(tree, dirname(file));
+      if (directory === '' || (directory !== '..' && !directory.startsWith('..' + sep) && !isAbsolute(directory))) {
+        assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
+      } else if (dirname(file).startsWith(resolve(publicRoot) + sep) || dirname(file) === resolve(publicRoot)) {
+        assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
+      }
+      definitions = localSources.get(name);
+    } else {
+      const directory = entry[0];
+      assert.deepEqual(index.get(name), [directory], `Ambiguous or moved module: ${name}`);
+      definitions = moduleCode(read(resolve(tree, directory, name + '.tla')));
+    }
+    for (const dependency of moduleImports(definitions)) {
+      // The render and commit explorers use TLC's Permutations internally.
+      if (['RenderPhaseContract', 'CommitPhaseContract'].includes(name) && dependency === 'TLC') continue;
+      check(dependency);
+    }
+    if (!local.has(name)) return;
+
+    const vocabulary = definitions.replace(namedInstance, (declaration, alias, targetModule) =>
+      targetModule === 'ReconcilerContract' ? alias : declaration);
+    assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
+      `Internal vocabulary in ${name}`);
+    for (const [, alias, targetModule] of definitions.matchAll(namedInstance)) {
+      const allowed = admitted(targetModule);
+      assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
+      const joint = Object.hasOwn(jointGroups, targetModule);
+      const uses = joint ? [...referencingLocalModules(name)].map(mod => localSources.get(mod)).join('\n') : definitions;
+      if (joint) {
+        assert.doesNotMatch(uses, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
+      }
+      for (const [, operator] of uses.matchAll(new RegExp(`\\b${alias}\\s*!\\s*(\\w+)`, 'g'))) {
+        assert.ok(allowed[1].includes(operator),
+          `Non-public relation: ${targetModule}!${operator}. Public relations: ${allowed[1].join(', ')}`);
+      }
+    }
+    const withoutNamedInstances = definitions.replace(namedInstance, '');
+    for (const imported of moduleImports(withoutNamedInstances)) {
+      assert.ok(!admitted(imported), `Use a named public instance: ${imported}`);
+    }
+  }
+  for (const name of local.keys()) check(name);
+  const boundary = { modules: local.size, assumptions: [...new Set([...seen, ...components])].filter(name => Object.hasOwn(contracts, name)).sort() };
+  return {boundary, files, localSources, referencingLocalModules};
+}
+
+const updateQueueTargets = new Set([
+  'UpdateQueueContract',
+  'UpdateQueueEnvironment',
+  'UpdateQueueClassSelection',
+]);
+
+export function auditPublicBoundary(target = library, options = {}) {
+  const {boundary, files, localSources, referencingLocalModules} = scanPublicBoundary(target);
+  const declared = normalizeDeclaredPremises(options?.declaredPremises);
   const requiredPremises = [];
   const missingWindowModules = new Set();
   const missingCalculateModules = new Set();

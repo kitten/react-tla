@@ -232,10 +232,24 @@ test('a paired negative codec preserves mutations erased by JSON', () => {
   }
 });
 
+test('copying reader arrays through JSON cannot manufacture a changed snapshot', () => {
+  const capture = captureReleaseTrace({
+    component:R => String(R.useSyncExternalStore(() => () => {}, () => -0)),
+    read:() => ({value:'unrelated'}),
+  });
+  const options = wordOptions(capture, 'irrelevant', 'number:-0');
+  const renderModule = word => options.renderModule(word).replace('Word[i].value', 'Word[i].snapshots[1]');
+  const pair = JSON.parse(JSON.stringify({...capture, tamperedRows:options.tamperedRows}));
+  const result = replayWordTrace({...options, ...pair, renderModule, valueFields:['snapshots'],
+    faults:{Correct:(_, negative) => renderModule(negative)}});
+  expect(result).toMatchObject({accepted:false, rejectedTampered:false});
+  expect(result.runs.pristine.status).toBe(0);
+});
+
 test('unselected nested payloads preserve structural records or use the enclosing identity', () => {
   const circular = {};
   circular.self = circular;
-  for (const details of [{unknown:null}, {items:[undefined, NaN]}, circular]) {
+  for (const details of [{unknown:null}, {items:[undefined, NaN]}, {optional:undefined}, {}, circular]) {
     const capture = captureReleaseTrace({
       component: R => String(R.useSyncExternalStore(() => () => {}, () => 7)),
       read: () => ({details, value:7, ordinary:{items:[1, 2]}}),

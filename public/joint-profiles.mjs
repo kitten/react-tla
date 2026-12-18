@@ -1,6 +1,7 @@
 // @ref LLP 0458#b1
 import {readFileSync} from 'node:fs';
 import {readConfig} from '../scripts/parse-config.mjs';
+import {moduleCode} from './module-code.mjs';
 
 function group(directory, actions, premises, observer) {
   return Object.freeze({directory, actions: Object.freeze(actions.split(' ')),
@@ -61,6 +62,10 @@ export function jointBinding(module, text) {
     const header = profile.source.slice(0, profile.source.indexOf('===='));
     if (!source.startsWith(header)) continue;
     const suffix = source.slice(header.length);
+    // An infix continuation would change the last generated projection.
+    // Require the first additional unit to introduce a derived operator.
+    const extra = moduleCode(suffix).trimStart();
+    if (extra && !/^(?:LOCAL\s+)?[a-zA-Z_]\w*\s*(?:\([^()]*\)\s*)?==/.test(extra)) continue;
     if (!source.trimEnd().endsWith('====') || /\b(?:INSTANCE|EXTENDS|MODULE|VARIABLES?|CONSTANTS?|ASSUME|AXIOM)\b/.test(suffix)) continue;
     return {group, bound: profile.bound, premises: profile.premises, suffix};
   }
