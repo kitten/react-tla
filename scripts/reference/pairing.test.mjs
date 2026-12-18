@@ -1,7 +1,8 @@
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { contracts, environments } from '../../public/public-contracts.mjs';
 import { proofLookup } from './explain.mjs';
@@ -12,6 +13,7 @@ import { read, readConfig } from '../specs.mjs';
 // All cases in this file read the same immutable checkout.
 const lookup = await proofLookup();
 const workspaceLookup = await proofLookup({ workspace: true });
+const runCli = promisify(execFile);
 
 let root;
 const write = (name, value) => writeFileSync(join(root, name), value);
@@ -355,13 +357,11 @@ test.each([
   ['update-queue/no-such-fixture/release/production/mutation', 'Unknown proof: update-queue/no-such-fixture/release/production/mutation'],
   ['', 'Unknown proof: '],
   ['foo\nbar', 'Unknown proof: foo bar'],
-])('both explain commands report the unknown key %j only on stderr', (key, message) => {
-  for (const command of ['scripts/check-suite.mjs', 'bin/react-tla.mjs']) {
-    const result = spawnSync(process.execPath, [command, 'explain', key], { encoding: 'utf8' });
-    expect(result).toMatchObject({
-      status: 1, stdout: '', stderr: `${message}\n${keyKinds}\n`,
-    });
-  }
+])('both explain commands report the unknown key %j only on stderr', async (key, message) => {
+  await Promise.all(['scripts/check-suite.mjs', 'bin/react-tla.mjs'].map(command =>
+    expect(runCli(process.execPath, [command, 'explain', key], { encoding: 'utf8' })).rejects.toMatchObject({
+      code: 1, stdout: '', stderr: `${message}\n${keyKinds}\n`,
+    })));
 });
 
 test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
