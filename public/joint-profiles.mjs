@@ -43,6 +43,7 @@ export function jointProfile(name, alternate = false) {
     'VARIABLES ' + variables.join(', '),
     'Joint == INSTANCE ' + name + ' WITH ' + bound[1] + ' <- ' + bound[2],
     ...[...entry, ...properties].map(op => op + ' == Joint!' + op),
+    '----',
     '====', '',
   ].join('\n');
   return {module, source, config: cfg.replace(/^CONSTANT .*\n/m, ''), variables,
@@ -62,10 +63,10 @@ export function jointBinding(module, text) {
     const header = profile.source.slice(0, profile.source.indexOf('===='));
     if (!source.startsWith(header)) continue;
     const suffix = source.slice(header.length);
-    // An infix continuation would change the last generated projection.
-    // Require the first additional unit to introduce a derived operator.
-    const extra = moduleCode(suffix).trimStart();
-    if (extra && !/^(?:LOCAL\s+)?[a-zA-Z_]\w*\s*(?:\([^()]*\)\s*)?==/.test(extra)) continue;
+    // The generated separator ends the last projection. Reject attempts
+    // to continue it, leaving operator signatures to the TLA parser.
+    const extra = moduleCode(suffix).replace(/^\s*-{4,}\s*$/gm, '').trimStart();
+    if (extra && !/^(?:LOCAL\s+)?[a-zA-Z_]\w*\s*(?:\(|==)/.test(extra)) continue;
     if (!source.trimEnd().endsWith('====') || /\b(?:INSTANCE|EXTENDS|MODULE|VARIABLES?|CONSTANTS?|ASSUME|AXIOM)\b/.test(suffix)) continue;
     return {group, bound: profile.bound, premises: profile.premises, suffix};
   }

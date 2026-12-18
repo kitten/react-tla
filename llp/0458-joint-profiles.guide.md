@@ -75,8 +75,8 @@ withScratch('reader-', home => {
 Keep the generated declarations, one named instance, bound substitution
 and projection aliases intact. Append derived observations before the
 closing delimiter. The audit compares this single module against the
-generated binding, including its name. Begin the suffix with a new
-operator definition. Even a harmless rewrite can forgo
+generated binding, including its name and the separator closing the last
+projection. Begin the suffix with a new operator definition. Even a harmless rewrite can forgo
 automatic discharge. Pass only the caller file to the audit. The checker
 loads the canonical dependencies from the installation. An additional
 interface, a second instance, a different bound or an omitted premise
@@ -139,3 +139,6 @@ the initial state. Such continuations keep the composition notice. A
 local importer could also reach the private Listeners helper through
 the inherited joint alias. The public operator check now follows that
 alias through local importers. An inherited OwnedListener remains callable.
+The generated separator prevents continuing an alias while permitting a
+new higher-order definition such as Observed(F(_)) == F(TRUE). The first
+signature check incorrectly excluded this valid definition.

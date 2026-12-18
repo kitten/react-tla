@@ -35,6 +35,7 @@ for (const group of Object.keys(jointGroups)) {
       expect(accepted.joint.group).toBe(group);
       expect(accepted.notices).toEqual([]);
       expect(accepted.assumptions.length).toBeGreaterThan(0);
+      expect(audit(source.replace('====', '----\nObserved(F(_)) == F(TRUE)\n====')).joint).toEqual(accepted.joint);
       for (const id of premises) {
         const result = audit(source, premises.filter(p => p !== id));
         expect(result.joint).toBeUndefined();
