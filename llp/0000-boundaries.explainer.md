@@ -78,6 +78,9 @@ The functional result applies only to those shapes.
   [test renderer](0072-test-renderer-host.explainer.md#verification-and-completion), [DOM mutations](0073-dom-mutation-host.explainer.md#verification-and-completion),
   [resources](0074-dom-resources.explainer.md#verification-and-completion), [singletons](0075-dom-singletons.explainer.md#verification-and-completion),
   [Fizz fixture decoder](0077-fizz-streaming.explainer.md#b7-conformance-requires-a-whole-stream-word) and [mapped-key decoder](0325-children-map-replacement.explainer.md#verification-and-completion).
+- **Interrupt input.** The [reservation check](0445-transition-schedule.explainer.md#b2)
+  rejects a deferred commit over an outstanding sync request. Repeated
+  caller aborts still exclude unconditional progress.
 - **Compiler input.** The [native binding control](0440-plugin-entry.explainer.md#b2)
   checks rejection of an incomplete JSON object before program compilation.
 - **Other limits.** The [inline Date controls](0166-flight-inline-date-composition.explainer.md#inline-date-controls)
