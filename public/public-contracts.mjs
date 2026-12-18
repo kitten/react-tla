@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { jointGroups, jointProfile } from './joint-profiles.mjs';
+import { jointGroups, jointProfile, jointBinding } from './joint-profiles.mjs';
 export { jointGroups, jointProfile };
 import { moduleCode } from './module-code.mjs';
 import { normalizeDeclaredPremises } from './declared-premises.mjs';
@@ -370,14 +370,10 @@ export function auditPublicBoundary(target = library, options = {}) {
   const groups = interfaces.filter(name => Object.hasOwn(jointGroups, name));
   let joint;
   if (files.length === 1 && interfaces.length === 1 && groups.length === 1) {
-    const group = groups[0];
-    const source = read(files[0]).replaceAll('\r\n', '\n');
-    for (const alternate of [false, true]) {
-      const {source: canonical, premises, bound, module} = jointProfile(group, alternate);
-      const header = canonical.slice(0, canonical.indexOf('===='));
-      if (basename(files[0], '.tla') !== module || !source.startsWith(header)) continue;
-      if (!source.trimEnd().endsWith('====') || /\b(?:INSTANCE|EXTENDS|MODULE|VARIABLES?|CONSTANTS?|ASSUME|AXIOM)\b/.test(source.slice(header.length))) continue;
-      if (premises.every(id => declared.has(id))) joint = {group, bound, premises};
+    const binding = jointBinding(basename(files[0], '.tla'), read(files[0]));
+    if (binding?.group === groups[0] && binding.premises.every(id => declared.has(id))) {
+      const {group, bound, premises} = binding;
+      joint = {group, bound, premises};
     }
   }
   if ((boundary.assumptions.length > 1 || groups.length) && !joint) {

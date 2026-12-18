@@ -91,8 +91,13 @@ while leaving other fields alone. Set `valueFields: ['value']` on a
 word or library replay to check the same projection. The TLA predicate
 then compares expressions such as `Word[i].value = "number:-0"`.
 Leave structural fields such as the operation, control flags and
-counters in their original domains. The generic replay default retains
-these existing model domains.
+counters in their original domains. Replay retains directly representable model domains. It tags a whole
+payload column when a value cannot be carried as an ordinary TLA scalar,
+for example an unselected NaN snapshot that JSON has rendered as null.
+The recorder's related snapshot slots and caller payloads can therefore
+share a word even if only one column needs an identity check. Use
+`valueFields` to specify which legacy comparisons require unambiguous
+identities. An incidental column cannot supply that evidence.
 
 | Payload | Version 1 token |
 | --- | --- |
@@ -164,3 +169,10 @@ MODEL-ERROR in the earlier settled-outcome alphabet in LLP 0446.
 The outcome replay tests accept matching negative zero and matching NaN.
 They reject zero in place of negative zero and 1.5 in place of NaN.
 The comparison uses codec v1 even when the fixture renders JSON text.
+
+MODEL-ERROR in partial projections. The parcel weight capture returned
+NaN and then 1.5. Selecting just the weight after JSON left null in
+the snapshot columns. The legacy converter threw before the property
+could run. Generic word and store replays now both accept the supplied
+word and reject altered observations. A separate integer-only claim
+still replays when a legacy word contains an unused null payload.

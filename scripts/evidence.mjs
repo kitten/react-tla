@@ -2,6 +2,7 @@ import {readConfig} from './parse-config.mjs';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
+import {jointBinding} from '../public/joint-profiles.mjs';
 import {moduleCode} from '../public/module-code.mjs';
 
 // @ref LLP 0450#b1
@@ -22,10 +23,15 @@ export function checkedFiles(tla, config, cwd, libraries, imports) {
     const root = resolve(cwd ?? '.', tla);
     const dirs = [dirname(root), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
     const sources = new Map();
+    let joint;
     function visit(path) {
       if (sources.has(basename(path))) return;
       const source = readFileSync(path, 'utf8');
       sources.set(basename(path), hash(source));
+      if (path === root) {
+        const binding = jointBinding(basename(path, '.tla'), source);
+        if (binding) joint = {group: binding.group, bound: binding.bound, observations: hash(binding.suffix)};
+      }
       for (const dependency of imports(moduleCode(source))) {
         const file = dirs.map(dir => join(dir, dependency + '.tla')).find(path => existsSync(path));
         if (file) visit(file);
@@ -34,7 +40,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports) {
     visit(root);
     const text = readFileSync(resolve(cwd ?? '.', config), 'utf8');
     const parsed = readConfig(text);
-    return {properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
+    return {...(joint ? {joint} : {}), properties: Object.fromEntries(parsed.properties), model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
       config: hash(text), bounds: hash(normalizedConfig(parsed.rest.join('\n')))};
   } catch {
     // Checker diagnostics still own missing inputs and unsupported command forms.
@@ -82,7 +88,12 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
     const declared = typeof text === 'string' ? readConfig(text) : text;
     const rest = declared?.rest;
     const synthetic = Array.isArray(rest) ? normalizedConfig(rest.join('\n')) : null;
-    const key = recorded?.bounds ?? (synthetic === null ? null : hash(synthetic));
+    // The generator substitutes the actual bound in the module. Keep
+    // comparing the config separately, including all its other directives.
+    const configKey = recorded?.bounds ?? (synthetic === null ? null : hash(synthetic));
+    const key = recorded?.joint
+      ? hash(JSON.stringify([configKey, recorded.joint.group, recorded.joint.bound]))
+      : configKey;
     if (!recorded) warnings.push('Unverified model files for profile ' + (i + 1));
     if (recorded) {
       for (const property of properties) {
@@ -91,7 +102,7 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
           warnings.push('Unverified property ' + property + ' in profile ' + (i + 1));
       }
     }
-    if (recorded && synthetic !== null && hash(synthetic) !== key)
+    if (recorded && synthetic !== null && hash(synthetic) !== configKey)
       warnings.push('Declared configuration differs from checked profile ' + (i + 1));
     if (key && bounds.has(key)) warnings.push('Duplicate profile bounds ' + (i + 1) + ' and ' + bounds.get(key));
     else if (key) bounds.set(key, i + 1);
@@ -107,8 +118,13 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
       if (digest !== files[0].sources[name])
         warnings.push('Audited module differs from checked model or could not be located');
     }
+    function comparableSources(file) {
+      // Normalize only a recognized generated header. Retain all the
+      // dependency hashes and the caller's complete observation suffix.
+      return JSON.stringify(file.joint ? {...file.sources, [file.model + '.tla']: file.joint.observations} : file.sources);
+    }
     for (const [index, other] of files.entries()) {
-      if (other && JSON.stringify(other.sources) !== JSON.stringify(files[0].sources))
+      if (other && comparableSources(other) !== comparableSources(files[0]))
         warnings.push('Different model sources in profile ' + (index + 1));
     }
   }

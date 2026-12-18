@@ -66,6 +66,7 @@ export interface CheckedWitnessSummary {
 }
 
 interface EvidenceFiles {
+  joint?: {group: import('../public/public-contracts.js').JointGroupName; bound: string; observations: string};
   properties: Record<string, 'INVARIANT' | 'PROPERTY'>;
   model: string;
   sources: Record<string, string>;

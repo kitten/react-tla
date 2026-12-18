@@ -190,3 +190,23 @@ test.each(['throws', 'none', 'unset'])('only selected legacy payloads reject amb
     accepted:false, reason:expect.stringContaining('ambiguous legacy marker "' + value + '"'),
   });
 });
+
+test('unselected store and custom slots survive a partial word projection after JSON', () => {
+  const capture = captureReleaseTrace({
+    component: R => String(R.useSyncExternalStore(() => () => {}, () => NaN)),
+    read: () => ({value: NaN, revision: 7, extra: undefined}),
+  });
+  for (const word of [capture, JSON.parse(JSON.stringify(capture))]) {
+    const result = replayWordTrace(wordOptions(word, 1.5, 'number:NaN'));
+    expect(result.accepted, result.reason).toBe(true);
+    expect(result.rejectedTampered).toBe(true);
+    const store = replayStoreTrace(word);
+    expect(store.accepted, store.reason).toBe(true);
+    expect(store.rejectedTampered).toBe(true);
+  }
+  const {rows, reactVersion} = JSON.parse(JSON.stringify(capture));
+  const legacy = {rows: rows.map(row => ({...row, value: row.revision})), reactVersion};
+  const result = replayWordTrace(wordOptions(legacy, 8, 'number:7'));
+  expect(result.accepted, result.reason).toBe(true);
+  expect(result.rejectedTampered).toBe(true);
+});

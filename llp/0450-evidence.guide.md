@@ -44,7 +44,12 @@ configuration digest, distinct normalized
 bounds, encoded word digest, observed properties, projection, React version,
 package revision, input labels and declared artifact where available.
 The bounds comparison ignores property selection, line comments and
-whitespace between tokens. It does not decide semantic equivalence.
+whitespace between tokens. A [joint profile](0458-joint-profiles.guide.md)
+also binds a constant in the generated TLA module. Count that exact
+substitution with the configuration. When comparing model sources,
+retain every dependency digest and the caller's full observation suffix.
+Only the recognized generated prefix can vary by bound. This comparison
+does not decide semantic equivalence.
 Only original in-process results carry checked file metadata. An alternate
 copied into a new object can still have its supplied configuration compared.
 If no configuration survives the copy, identical solver output gets a
@@ -106,6 +111,14 @@ lost the file association and escaped duplicate detection. A regression
 now checks the output warning even in that case. Another distinguishes
 an absent negative word from a signed-zero encoding collision. The
 isolated replay test stages both evidence and configuration helpers.
+
+MODEL-ERROR in the first joint bound comparison. HydrationOwnership
+reached 22 and 15 states with the same configuration text and different
+Cases substitutions. It incorrectly reported one bound and different
+model sources. Both checked substitutions now count. Repeating the same
+one warns about duplicate bounds. Changing the observation from active
+to committed still warns about different sources. Q112 leaves the
+verdict, label, profile count and caveats unchanged.
 
 ## R-380
 

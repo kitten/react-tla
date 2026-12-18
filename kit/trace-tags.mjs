@@ -64,19 +64,46 @@ function validateTag(tag, value, encoded, path) {
 }
 
 function mapField(row, field, convert) {
-  if (field === 'snapshots' || field === 'gap') {
+  if ((field === 'snapshots' || field === 'gap') && Array.isArray(row[field])) {
     return row[field].map((value, index) => convert(value, index));
   }
-  if (field === 'gapTrace') {
+  if (field === 'gapTrace' && Array.isArray(row[field])) {
     return row[field].map(([op, value], index) =>
       [op, op === 'render' || op === 'publish' ? convert(value, index) : value]);
   }
   return convert(row[field]);
 }
 
+// Replay serializes the whole row, including payloads the property
+// never reads. Keep each ordinary TLA column in its original domain.
+// If a slot cannot be represented, use tags throughout that column.
+function replayColumns(rows, tamperedRows, codec, requested) {
+  const fields = new Set(requested);
+  function inspect(row, index) {
+    for (const field of Object.keys(row)) {
+      if (field === 'kind' || fields.has(field)) continue;
+      mapField(row, field, (value, slot) => {
+        const tags = codec?.rows[index]?.[field];
+        const token = slot === undefined ? tags : tags?.[slot];
+        if (value == null || typeof value === 'bigint' ||
+            (typeof value === 'number' && !Number.isSafeInteger(value)) ||
+            token === 'number:-0') fields.add(field);
+        return value;
+      });
+    }
+    // JSON drops own undefined fields from records.
+    for (const [field, tag] of Object.entries(codec?.rows[index] ?? {})) {
+      if (tag === 'undefined:' && !Object.hasOwn(row, field)) fields.add(field);
+    }
+  }
+  rows.forEach(inspect);
+  tamperedRows?.forEach(inspect);
+  return fields;
+}
+
 // A field is a payload slot. The recorder also owns three sequences of
 // payload slots. Keep operations, callback names and row structure intact.
-export function replayValues({rows, codec = recorded.get(rows), valueFields = [], tamperedRows}) {
+export function replayValues({rows, codec = recorded.get(rows), valueFields = [], tamperedRows}, serialize = false) {
   if (codec !== undefined) {
     if (codec?.version !== traceCodecVersion) throw new TypeError('Unsupported trace codec version ' + codec?.version);
     if (!Array.isArray(codec.rows) || codec.rows.length !== rows.length) throw new TypeError('Trace codec row count mismatch');
@@ -85,14 +112,16 @@ export function replayValues({rows, codec = recorded.get(rows), valueFields = []
   if (!Array.isArray(valueFields) || valueFields.some(field => typeof field !== 'string' || !field || field === 'kind')) {
     throw new TypeError('valueFields must name trace payload fields');
   }
-  if (!valueFields.length) return {rows, tamperedRows};
+  const requested = new Set(valueFields);
+  const fields = serialize ? replayColumns(rows, tamperedRows, codec, requested) : requested;
+  if (!fields.size) return {rows, tamperedRows};
 
   const refs = new WeakMap();
   let next = 0;
   const tag = tagWord();
   function project(row, i, mutate) {
     const result = {...row};
-    for (const field of valueFields) {
+    for (const field of fields) {
       const path = 'rows[' + i + '].' + field;
       const tags = codec?.rows[i];
       // Keep the recorded tag for unchanged slots, even after a lossy JSON round trip.
@@ -108,7 +137,7 @@ export function replayValues({rows, codec = recorded.get(rows), valueFields = []
       const encoded = mapField(row, field, (value, index) => {
         const location = index === undefined ? path : path + '[' + index + ']';
         if (mutate) return mutate(value, location);
-        if (!codec) return legacyTag(tag, value, location);
+        if (!codec) return requested.has(field) ? legacyTag(tag, value, location) : tag(value, location);
         const slot = tags?.[field];
         const token = validateTag(tag, value, index === undefined ? slot : slot?.[index], location);
         if (token.startsWith('ref:')) {

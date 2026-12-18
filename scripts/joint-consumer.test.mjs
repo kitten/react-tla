@@ -1,7 +1,8 @@
 import {expect, test} from 'vitest';
+import {correspondence} from './evidence.mjs';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {auditPublicBoundary, jointGroups, jointProfile, proofLookup, withScratch} from 'react-tla';
+import {auditPublicBoundary, checkModule, moduleIndex, moduleLibraries, tree, jointGroups, jointProfile, proofLookup, withScratch} from 'react-tla';
 
 test('every public joint group and operator resolves with the same profile and premises', async () => {
   const lookup = await proofLookup();
@@ -57,3 +58,24 @@ for (const group of Object.keys(jointGroups)) {
     });
   });
 }
+
+
+test('substituted bounds count separately without hiding a changed caller observation', () => {
+  const index = moduleIndex(tree);
+  withScratch('group-bounds-', home => {
+    const run = (label, alt, observed) => {
+      const p = jointProfile('HydrationOwnership', alt);
+      const source = p.source.replace('====', 'Observed == ' + observed + '\n====');
+      const dir = join(home, label);
+      const file = stageProfile(dir, p.module, source, p.config);
+      const result = checkModule(p.module + '.tla', p.module + '.cfg', dir, 1, moduleLibraries(tree, index, file));
+      expect(result.status, result.output).toBe(0);
+      return Object.assign(result, {config: p.config});
+    };
+    const first = run('full', false, 'active');
+    const compare = alternate => correspondence({pristine: first, alternates: [alternate]}, ['OwnedListener'], 'every frame', null, first.config);
+    expect(compare(run('other', true, 'active'))).toMatchObject({distinctBounds: 2, warnings: []});
+    expect(compare(run('repeat', false, 'active'))).toMatchObject({distinctBounds: 1, warnings: ['Duplicate profile bounds 2 and 1']});
+    expect(compare(run('different', true, 'committed'))).toMatchObject({distinctBounds: 2, warnings: ['Different model sources in profile 2']});
+  });
+});

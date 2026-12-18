@@ -444,7 +444,7 @@ export function replayLibraryTrace({
   if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
   let values;
   try {
-    values = replayValues({rows, codec, valueFields});
+    values = replayValues({rows, codec, valueFields}, true);
   } catch (error) {
     return fail(error.message, {lastKind, drainedCount});
   }
@@ -697,7 +697,7 @@ export function replayWordTrace({
   if (!requirements.pass) return fail(requirements.reason, {lastKind, drainedCount});
   let values;
   try {
-    values = replayValues({rows, codec, valueFields, tamperedRows});
+    values = replayValues({rows, codec, valueFields, tamperedRows}, true);
   } catch (error) {
     return fail(error.message, {lastKind, drainedCount});
   }

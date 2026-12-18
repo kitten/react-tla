@@ -48,3 +48,20 @@ export function jointProfile(name, alternate = false) {
     operators: [...new Set([...entry, 'Init', 'Next', ...group.actions, ...properties])],
     premises: group.premises, bound: bound[0], path};
 }
+
+// @ref LLP 0458#b2
+// The generated prefix fixes every projection and the checked bound. A
+// caller may append observations, but cannot replace the shared binding.
+export function jointBinding(module, text) {
+  const group = module.replace(/Consumer$/, '');
+  if (!Object.hasOwn(jointGroups, group) || module !== group + 'Consumer') return;
+  const source = text.replaceAll('\r\n', '\n');
+  for (const alternate of [false, true]) {
+    const profile = jointProfile(group, alternate);
+    const header = profile.source.slice(0, profile.source.indexOf('===='));
+    if (!source.startsWith(header)) continue;
+    const suffix = source.slice(header.length);
+    if (!source.trimEnd().endsWith('====') || /\b(?:INSTANCE|EXTENDS|MODULE|VARIABLES?|CONSTANTS?|ASSUME|AXIOM)\b/.test(suffix)) continue;
+    return {group, bound: profile.bound, premises: profile.premises, suffix};
+  }
+}
