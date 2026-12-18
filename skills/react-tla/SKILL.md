@@ -258,7 +258,7 @@ Follow the eleven consumer rules in [LLP 0002](../../llp/0002-using-llp-in-react
 - Use `PublishAny` in `UpdateQueueEnvironment` and `ReserveAny` in `UpdateQueueClassSelection`. For caller-chosen schedules, justify `callerChosenClassSets` or `callerChosenReservation` as described in [Rule 3](../../llp/0002-using-llp-in-react-tla.guide.md#check-your-own-library-model).
 - This example passes with `model only` and `single profile` in `claim.caveats`. Add pristine runs at other bounds as `alternates` and an accepted real React `replayWordTrace` or `replayLibraryTrace` result as `replay`.
 - [Capture release commits](../../llp/0002-using-llp-in-react-tla.guide.md#capture-release-commits) using `captureReleaseTrace` from `react-tla`. Pass its frozen `rows` and `reactVersion` to `replayWordTrace`. Keep the original result for `consumerVerdict` and report `claim.traceOrigin`. Copies carry `trace origin not verified`. Replay queue traces through `UpdateQueueClassSelection` using `ReserveAny`, `Abort` and `Publish` under the [interrupt guard](../../llp/0445-transition-schedule.explainer.md#b2). A `permissiveReplayEnvironment` rejection means the trace still uses the exploration-only class choices.
-- Set `REACT_TLA_ENGINE=legacy` to run `tla-ts 0.0.10` when no native `everystate` binary exists for the platform.
+- Use [everystate 0.4.13](../../llp/0478-checker-choice.explainer.md) for checking. CLI checks need its native binary on the host. In-process replay uses its WebAssembly build.
 
 ## Read rulings and provenance
 

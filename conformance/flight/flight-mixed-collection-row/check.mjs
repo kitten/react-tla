@@ -18,7 +18,7 @@ function run(args) {
 }
 const version = run(['-version']);
 assert.equal(version.status, 0, version.report);
-assert.equal(version.report.trim(), 'everystate 0.4.7');
+assert.equal(version.report.trim(), 'everystate 0.4.13');
 const dir = mkdtempSync(join(tmpdir(), 'flight-mixed-collection-row-'));
 const name = 'FlightMixedCollectionRow';
 const path = fileURLToPath(new URL(name + '.tla', modelDir));

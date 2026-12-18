@@ -63,7 +63,7 @@
     {
       "id": "async-diagnostic",
       "script": "flight/transport/async-diagnostic.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -73,8 +73,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "binary-current",
@@ -189,7 +188,7 @@
     {
       "id": "blob-render",
       "script": "flight/blobs/blob-render.sh",
-      "build": "Model only, everystate 0.4.7 from the lock-matched offline worktree",
+      "build": "Model only, everystate 0.4.13 from the lock-matched offline worktree",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -222,7 +221,7 @@
     {
       "id": "byte-stream",
       "script": "flight/termination/byte-stream.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -231,8 +230,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "capture-before-discovery",
@@ -327,7 +325,7 @@
     {
       "id": "capture-pressure",
       "script": "flight/capture/capture-pressure.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -337,8 +335,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "capture-pressure-source",
@@ -504,7 +501,7 @@
     {
       "id": "debug-sideband",
       "script": "flight/termination/debug-sideband.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -514,13 +511,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "demand-render",
       "script": "flight/iterators/demand-render.sh",
-      "build": "Model only, everystate 0.4.7 from the lock-matched offline worktree",
+      "build": "Model only, everystate 0.4.13 from the lock-matched offline worktree",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -577,7 +573,7 @@
     {
       "id": "development-resources",
       "script": "flight/transport/development-resources.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -586,8 +582,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "development-source",
@@ -613,7 +608,7 @@
     {
       "id": "empty-demand",
       "script": "flight/iterators/empty-demand.sh",
-      "build": "Model only, everystate 0.4.7",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -743,7 +738,7 @@
     {
       "id": "flush-cut",
       "script": "flight/transport/flush-cut.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -780,7 +775,7 @@
     {
       "id": "hint-demand",
       "script": "flight/transport/hint-demand.sh",
-      "build": "Model only, everystate 0.4.7",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -972,7 +967,7 @@
     {
       "id": "iterator-hints",
       "script": "flight/iterators/iterator-hints.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -987,7 +982,7 @@
     {
       "id": "iterator-return",
       "script": "flight/iterators/iterator-return.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1002,7 +997,7 @@
     {
       "id": "iterator-service",
       "script": "flight/termination/iterator-service.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1011,8 +1006,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "joint-drains",
@@ -1072,7 +1066,7 @@
     {
       "id": "late-pipe-witness",
       "script": "flight/termination/late-pipe-witness.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1129,7 +1123,7 @@
     {
       "id": "lifecycle",
       "script": "flight/termination/lifecycle.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1138,13 +1132,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "long-fields-return",
       "script": "flight/iterators/long-fields-return.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1177,7 +1170,7 @@
     {
       "id": "metadata-ledger-bound",
       "script": "flight/text/metadata-ledger-bound.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1275,7 +1268,7 @@
     {
       "id": "mixed-collections",
       "script": "flight/values/mixed-collections.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1284,8 +1277,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "mixed-iterator-slices-source",
@@ -1308,7 +1300,7 @@
     {
       "id": "mixed-iterators",
       "script": "flight/iterators/mixed-iterators.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1341,7 +1333,7 @@
     {
       "id": "mixed-owed",
       "script": "flight/iterators/mixed-owed.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1408,7 +1400,7 @@
     {
       "id": "mixed-site-pairs-tla",
       "script": "flight/iterators/mixed-site-pairs-tla.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1423,7 +1415,7 @@
     {
       "id": "multi-handle",
       "script": "flight/transport/multi-handle.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1437,7 +1429,7 @@
     {
       "id": "native-byte-producer",
       "script": "flight/values/native-byte-producer.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1492,7 +1484,7 @@
     {
       "id": "native-constructors",
       "script": "flight/values/native-constructors.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1546,7 +1538,7 @@
     {
       "id": "object-error",
       "script": "flight/termination/object-error.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1556,8 +1548,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "object-stream-delivery",
@@ -1609,7 +1600,7 @@
     {
       "id": "object-stream-witnesses",
       "script": "flight/object-streams/object-stream-witnesses.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1626,7 +1617,7 @@
     {
       "id": "observation-service",
       "script": "flight/transport/observation-service.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1641,7 +1632,7 @@
     {
       "id": "ordered-completion",
       "script": "flight/termination/ordered-completion.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1650,13 +1641,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "ordered-terminal",
       "script": "flight/termination/ordered-terminal.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1665,13 +1655,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "ordinary-hints",
       "script": "flight/transport/ordinary-hints.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1686,7 +1675,7 @@
     {
       "id": "ordinary-identity",
       "script": "flight/values/ordinary-identity.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1695,8 +1684,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "ordinary-multipart",
@@ -1826,7 +1814,7 @@
     {
       "id": "owed-returns",
       "script": "flight/iterators/owed-returns.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1895,7 +1883,7 @@
     {
       "id": "plain-text",
       "script": "flight/text/plain-text.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -1927,7 +1915,7 @@
     {
       "id": "publication-block",
       "script": "flight/iterators/publication-block.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1963,7 +1951,7 @@
     {
       "id": "quiescent-render",
       "script": "flight/transport/quiescent-render.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -1972,8 +1960,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "r088-conformance",
@@ -1995,7 +1982,7 @@
     {
       "id": "record-return",
       "script": "flight/iterators/record-return.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10, with optional Java TLC 2.19 for selected labels",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2014,15 +2001,14 @@
       "flags": {
         "--quick": true,
         "--list": true,
-        "--jobs": "jobs:integer",
-        "--java": "workers:integer"
+        "--jobs": "jobs:integer"
       },
       "rest": "label"
     },
     {
       "id": "record-yield-bound",
       "script": "flight/iterators/record-yield-bound.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -2058,7 +2044,7 @@
     {
       "id": "rejecting-x",
       "script": "flight/iterators/rejecting-x.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2068,13 +2054,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "rejecting-x-flush",
       "script": "flight/termination/rejecting-x-flush.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2089,7 +2074,7 @@
     {
       "id": "rejecting-x-induction",
       "script": "flight/termination/rejecting-x-induction.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2102,7 +2087,7 @@
     {
       "id": "rejecting-x-receipt",
       "script": "flight/termination/rejecting-x-receipt.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2156,7 +2141,7 @@
     {
       "id": "repeatable-readers",
       "script": "flight/iterators/repeatable-readers.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2201,7 +2186,7 @@
     {
       "id": "return-split",
       "script": "flight/iterators/return-split.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2266,7 +2251,7 @@
     {
       "id": "row-completion",
       "script": "flight/termination/row-completion.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2275,13 +2260,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "scalar-independence",
       "script": "flight/iterators/scalar-independence.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2296,7 +2280,7 @@
     {
       "id": "scalar-record-return",
       "script": "flight/iterators/scalar-record-return.sh",
-      "build": "Model only, everystate 0.4.7 or tla-ts 0.0.20",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2307,8 +2291,7 @@
         "report-dir",
         [
           "",
-          "everystate",
-          "tla-ts"
+          "everystate"
         ]
       ]
     },
@@ -2392,7 +2375,7 @@
     {
       "id": "single-shot",
       "script": "flight/iterators/single-shot.sh",
-      "build": "Model only, everystate 0.4.7",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2438,7 +2421,7 @@
     {
       "id": "split-greeting",
       "script": "flight/split-stream/split-greeting.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2448,8 +2431,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "split-halt-detachment",
@@ -2467,7 +2449,7 @@
     {
       "id": "split-joint",
       "script": "flight/split-stream/split-joint.sh",
-      "build": "Model only, everystate 0.4.7",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2545,7 +2527,7 @@
     {
       "id": "stream-successor",
       "script": "flight/termination/stream-successor.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2554,8 +2536,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "surplus-source",
@@ -2602,7 +2583,7 @@
     {
       "id": "sync-iterable",
       "script": "flight/iterators/sync-iterable.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -2617,7 +2598,7 @@
     {
       "id": "sync-iterable-bound",
       "script": "flight/iterators/sync-iterable-bound.mjs",
-      "build": "React-independent finite model with native everystate 0.4.7",
+      "build": "React-independent finite model with native everystate 0.4.13",
       "modes": [],
       "host": "TLA+ model checker",
       "checks": {
@@ -2653,7 +2634,7 @@
     {
       "id": "transport-envelope",
       "script": "flight/transport/transport-envelope.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2663,8 +2644,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "value-arrival",
@@ -2711,7 +2691,7 @@
     {
       "id": "warning-replay",
       "script": "flight/termination/warning-replay.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2720,8 +2700,7 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "wire",
@@ -2747,7 +2726,7 @@
     {
       "id": "wire-binary",
       "script": "flight/values/wire-binary.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2756,13 +2735,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "wire-collections",
       "script": "flight/values/wire-collections.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2771,13 +2749,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "wire-constructors",
       "script": "flight/values/wire-constructors.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2786,13 +2763,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "wire-value-eof",
       "script": "flight/values/wire-value-eof.sh",
-      "build": "Model only, everystate 0.4.7 or legacy Java TLC with a supplied jar",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2801,13 +2777,12 @@
       },
       "args": [
         "report-dir"
-      ],
-      "jar": true
+      ]
     },
     {
       "id": "word-certificate",
       "script": "flight/transport/word-certificate.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2822,7 +2797,7 @@
     {
       "id": "yield-induction",
       "script": "flight/iterators/yield-induction.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {
@@ -2837,7 +2812,7 @@
     {
       "id": "yield-return",
       "script": "flight/iterators/yield-return.sh",
-      "build": "Model only, everystate 0.4.7 or legacy tla-ts 0.0.10",
+      "build": "Model only, everystate 0.4.13",
       "modes": [],
       "host": "Abstract TLA+ model",
       "checks": {

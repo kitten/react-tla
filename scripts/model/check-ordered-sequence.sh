@@ -1,19 +1,17 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/model-engine.sh"
-engine_jar_args "$@"
-set -- "$jar" "$engine_out"
+engine_report_directory "$@"
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-mkdir "$2"
 model=$root/tree/l4/ordered-sequence
-cp "$model"/OrderedSequence*.tla "$model"/OrderedSequence*.cfg "$2/"
-cp "$root"/tree/l4/ordered-sequence/manual-configs/OrderedSequence*.zero.cfg "$root/tree/l4/flight-wire/FlightRowReady.tla" "$2/"
+cp "$model"/OrderedSequence*.tla "$model"/OrderedSequence*.cfg "$engine_out/"
+cp "$root"/tree/l4/ordered-sequence/manual-configs/OrderedSequence*.zero.cfg "$root/tree/l4/flight-wire/FlightRowReady.tla" "$engine_out/"
 
-cd "$2"
+cd "$engine_out"
 
 module=OrderedSequence
 run() {
-  engine_expect_tlc "$1" "$2" "$3" "$module"
+  engine_expect "$1" "$2" "$3" "$module"
 }
 
 run main OrderedSequence.cfg pass
@@ -36,10 +34,9 @@ mutant wrong CertifiedPrefix
 sed 's/^INVARIANT CertifiedPrefix$/INVARIANT CompletedAgreement/' wrong.cfg >wrong-agreement.cfg
 run wrong-agreement wrong-agreement.cfg pass
 sed 's/Fault = "none"/Fault = "stall"/' OrderedSequence.cfg >stall.cfg
-# Older TLC does not name an eventuality in this diagnostic. Ensure the config
-# selects exactly this one temporal property and retains the safety checks.
+# Isolate this eventuality and retain the safety checks.
 test "$(rg '^PROPERT(Y|IES) ' stall.cfg)" = 'PROPERTY FixtureDrains'
-run stall stall.cfg '^Error: Temporal propert(ies were|y FixtureDrains was) violated\.$'
+run stall stall.cfg '^Error: Temporal property FixtureDrains was violated\.$'
 
 module=OrderedSequenceAdapter
 run adapter-main OrderedSequenceAdapter.cfg pass

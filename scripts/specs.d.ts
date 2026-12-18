@@ -14,7 +14,8 @@ export interface ConfiguredSpec extends ParsedConfig {
   name: string;
 }
 
-export const engine: 'everystate' | 'legacy';
+export const engine: 'everystate';
+/** @deprecated The generator package directory, retained for callers of the specs API. */
 export const legacyPackage: string;
 export const everystatePackage: string;
 

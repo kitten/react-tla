@@ -3,7 +3,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_reports "$@"
+flight_reports "$@"
 module=FlightObjectError
 model=$engine_root/tree/l4/flight-object-error/$module
 cd "$reports"

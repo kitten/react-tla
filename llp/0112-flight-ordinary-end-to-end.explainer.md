@@ -1954,13 +1954,10 @@ For the B13 model and the B12 and B13 corrections, use committed React
 blobs, the verified B13 seal (SHA256SUMS digest
 `453bcce77443dddba78150d998e84eca64bb95571314f0bc0e099a7523e807e1`),
 and LLP reference and pairing checks on the exact candidate tree. Run
-the model driver with Everystate 0.4.7, or select TLC 1.7.4 with
-`tlc_jar` set to the historical checker jar. Use a fresh report
-directory for each run:
+the model driver with everystate 0.4.13 in a fresh report directory.
 
 ```sh
 pnpm flight capture-pressure -- "$new_report_dir"
-REACT_TLA_ENGINE=legacy pnpm flight capture-pressure -- "$tlc_jar" "$new_legacy_report_dir"
 ```
 
 The driver checks main, alt, zero, the five staging witnesses and the

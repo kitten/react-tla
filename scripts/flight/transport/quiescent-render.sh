@@ -4,7 +4,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_directory "$@"
+flight_reports "$@"
 model=$root/tree/l4/flight-wire/FlightQuiescentRender
 flight_stage_profiles "$model" "$engine_out"
 cd "$engine_out"
@@ -34,4 +34,4 @@ mutant fixed-arity alt 'fixed arity' 'Invariant FinalTree is violated'
 
 mkdir unfair
 sed 's/ \/\\ \\A i \\in Sides: WF_vars(Render(i))//' FlightQuiescentRender.tla >unfair/FlightQuiescentRender.tla
-(cd unfair && cp ../main.cfg unfair.cfg && run unfair 'Temporal propert(ies were|y OwedRender was) violated')
+(cd unfair && cp ../main.cfg unfair.cfg && run unfair 'Temporal property OwedRender was violated')

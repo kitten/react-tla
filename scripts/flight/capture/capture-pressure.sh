@@ -3,7 +3,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_reports "$@"
+flight_reports "$@"
 models=$root/tree/l4/flight-wire
 model=$models/FlightCapturePressure
 module=${model##*/}
@@ -13,7 +13,7 @@ cd "$reports"
 run() {
   pattern="^Error: Invariant $2 is violated"
   if [ "$2" = temporal ]; then
-    pattern='^Error: Temporal propert(ies were|y EventualClose was) violated'
+    pattern='^Error: Temporal property EventualClose was violated'
   fi
   engine_profile "$1" "$1.cfg" "$module" "$2" "$pattern" exit
   printf '%s: ' "$1"

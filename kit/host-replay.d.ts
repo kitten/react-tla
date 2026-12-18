@@ -121,7 +121,7 @@ export function runInherited(
 export function modelEngine(
   value: string | undefined,
   invalidMessage: (engine: string) => string,
-): 'everystate' | 'legacy';
+): 'everystate';
 export function observeText(
   script: string,
   args: readonly string[],

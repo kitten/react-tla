@@ -39,7 +39,7 @@ function invoke(args, cwd) {
   assert.ifError(result.error);
   return result;
 }
-assert.match(invoke(['-h'], report).stdout, /^everystate 0\.4\.7 /);
+assert.match(invoke(['-h'], report).stdout, /^everystate 0\.4\.13 /);
 
 function run(label, profile, focus, { live = false, property, edit } = {}) {
   const cwd = join(report, label);

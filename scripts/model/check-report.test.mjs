@@ -196,7 +196,7 @@ test('shell profiles retain the checker status and require the named violation',
   const run = (property, status) => withScratch('flight-profile-', cwd => {
     const result = spawnSync('sh', ['-ec', `
       . "$1"
-      engine_tlc() {
+      engine_check() {
         printf '<%s>\\n' "$@" > args
         echo "Error: Invariant $property is violated." >&2
         return "$code"
@@ -204,7 +204,7 @@ test('shell profiles retain the checker status and require the named violation',
       property=$2 code=$3
       check_flight_model control Example FIFO
     `, 'sh', join(here, 'flight/shared/model-check.sh'), property, String(status)], { cwd, encoding: 'utf8' });
-    expect(read(cwd, 'args')).toBe('<4>\n<>\n<control.cfg>\n<Example.tla>\n');
+    expect(read(cwd, 'args')).toBe('<4>\n<control.cfg>\n<Example.tla>\n');
     expect(read(cwd, 'control.exit')).toBe(status + '\n');
     expect(read(cwd, 'control.log')).toBe('Error: Invariant ' + property + ' is violated.\n');
     return [result.status, result.signal, result.stdout, result.stderr];
@@ -214,16 +214,16 @@ test('shell profiles retain the checker status and require the named violation',
   expect(run('FIFO', 0)).toEqual([1, null, '', '']);
 });
 
-test('one-worker profiles keep the metadir, exit policy and drain guard', () => {
+test('one-worker profiles keep the exit policy and drain guard', () => {
   const run = (code, expected, policy, message, negative = '') => withScratch('flight-one-', cwd => {
     const result = spawnSync('sh', ['-ec', `
       . "$1/model/model-engine.sh"
-      engine_tlc() { echo "$*" > args; echo "$message" >&2; return "$code"; }
+      engine_check() { echo "$*" > args; echo "$message" >&2; return "$code"; }
       engine_profile cut input.cfg Example "$2" 'Invariant FIFO is violated' "$3" "$4"
     `, 'sh', here, expected, policy, negative], {
       cwd, encoding: 'utf8', env: { ...process.env, REACT_TLA_ENGINE: 'everystate', code: String(code), message },
     });
-    expect(read(cwd, 'args')).toBe('1 cut.states input.cfg Example\n');
+    expect(read(cwd, 'args')).toBe('1 input.cfg Example\n');
     expect(read(cwd, 'cut.log')).toBe(message + '\n');
     if (policy) expect(read(cwd, 'cut.exit')).toBe(code + '\n');
     else expect(readdirSync(cwd)).not.toContain('cut.exit');
@@ -258,12 +258,12 @@ test('offline render cases check lock, banner and exit 12 before accepting a wit
     return [result.status, result.stdout.trim(), result.stderr.trim(), readdirSync(cwd).includes('report')];
   });
   const lock = read(here, '../pnpm-lock.yaml');
-  const warning = 'expected everystate 0.4.7';
-  expect(run('', 'different', '0.4.7', 12)).toEqual([1, expect.any(String), expect.any(String), false]);
+  const warning = 'expected everystate 0.4.13';
+  expect(run('', 'different', '0.4.13', 12)).toEqual([1, expect.any(String), expect.any(String), false]);
   expect(run('', lock, '0.4.6', 12)).toEqual([2, '', '', false]);
   expect(run(warning, lock, '0.4.6', 12)).toEqual([2, '', warning, false]);
-  expect(run('', lock, '0.4.7', 1)).toEqual([1, '', '', true]);
-  expect(run('', lock, '0.4.7', 12)).toEqual([0, 'Invariant ExcludeMixed is violated', '', true]);
+  expect(run('', lock, '0.4.13', 1)).toEqual([1, '', '', true]);
+  expect(run('', lock, '0.4.13', 12)).toEqual([0, 'Invariant ExcludeMixed is violated', '', true]);
 });
 
 test('Flight config staging distinguishes plural properties from either spelling', () => {
@@ -321,7 +321,7 @@ test.each([
   withScratch('flight-node-', dir => {
     const script = 'flight/text/' + id + '.mjs';
     const report = join(dir, 'report');
-    const stdout = 'everystate 0.4.7\nModel checking completed. No error has been found.\n';
+    const stdout = 'everystate 0.4.13\nModel checking completed. No error has been found.\n';
     const stderr = '42 states generated, 21 distinct states found, ';
     const run = intercepted(script, [report], { status: 0, stdout, stderr });
     expect(run.calls).toStrictEqual([{ command: 'pnpm', timeout, argv: ['--config.verify-deps-before-run=false',
@@ -355,7 +355,7 @@ test('Flight batches require the requested violation and a matching exit', () =>
 
 test('Flight profiles retain partial output on failure and enforce positive action counts', () => {
   withScratch('flight-coverage-', dir => {
-    const stdout = 'everystate 0.4.7\n' + pass + '\n<Read line 5>: 0:2';
+    const stdout = 'everystate 0.4.13\n' + pass + '\n<Read line 5>: 0:2';
     const check = result => reportProfile(dir, result, 'case', 0, undefined, { actions: ['Read'] });
     expect(() => check({ stdout, status: 0 })).toThrow(/Read/);
     expect(() => check({ stdout, status: null, signal: 'SIGKILL' })).toThrow(dir);
@@ -366,7 +366,7 @@ test('Flight profiles retain partial output on failure and enforce positive acti
 
 test('Flight iterable bounds require the Error prefix and distinguish safety from progress', () => {
   withScratch('flight-bound-', dir => {
-    const check = (status, message) => checkBound(dir, { status, stdout: 'everystate 0.4.7\n' + message },
+    const check = (status, message) => checkBound(dir, { status, stdout: 'everystate 0.4.13\n' + message },
       'Completes', { iterable: true });
     expect(() => check(12, 'Error: Temporal property Completes was violated')).toThrow();
     expect(() => check(13, 'Temporal property Completes was violated')).toThrow();
@@ -617,6 +617,17 @@ test('Flight flag values use the same positional grammar as the usage message', 
   expect(intercepted('flight/run.mjs', [...args, '05'], { status: 0 })).toEqual({
     status: 2, calls: [], stderr: 'Flight runner: --jobs requires <jobs:integer>\n',
   });
+});
+
+test('Flight rejects retired checker options before launching a case', () => {
+  for (const args of [
+    ['record-return', '--', 'report', 'text', '--java', '1'],
+    ['scalar-record-return', '--', 'report', 'tla-ts'],
+    ['ordered-terminal', '--', 'tools.jar', 'report'],
+  ]) {
+    expect(intercepted('flight/run.mjs', args, { status: 0 }))
+      .toMatchObject({ status: 2, calls: [], stderr: expect.stringContaining('Invalid arguments') });
+  }
 });
 
 test('explicit quick selection includes the deep model and only its own controls', () => {

@@ -22,7 +22,7 @@ function check(label, model, config, status, violation) {
   writeFileSync(join(cwd, 'check.cfg'), config);
   const run = runEverystate(bin, file, { workers: 1, config: 'check.cfg', cwd, timeout: 30_000 });
   const log = checkedLog(cwd, run);
-  assert.match(log, /everystate 0\.4\.7\b/);
+  assert.match(log, /everystate 0\.4\.13\b/);
   assert.equal(run.status, status, cwd);
   if (violation) {
     assert.match(log, namedViolation(violation, 'Invariant|Action property|Temporal property'));

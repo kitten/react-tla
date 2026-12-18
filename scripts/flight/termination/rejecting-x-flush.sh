@@ -7,7 +7,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_ts_reports "$@"
+flight_reports "$@"
 model=$root/tree/l4/flight-wire/FlightRejectingXFlush
 flight_stage_profiles "$model" "$reports"
 cd "$reports"

@@ -18,7 +18,7 @@ const bridge = run === '--bridge';
 const extended = Boolean(run);
 const artifacts = resolve(process.argv[2]);
 const checker = process.argv[3] && resolve(process.argv[3]);
-if (checker) assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
+if (checker) assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.13 /);
 const spec = new URL(bridge ? '../../../tree/l4/flight-wire/FlightEvaluatedHostBridge.tla'
   : '../../../tree/l4/flight-wire/FlightPictureLazy.tla', import.meta.url);
 const scratch = checker && mkdtempSync(join(tmpdir(), 'flight-picture-lazy-'));

@@ -1,25 +1,9 @@
-# Preserve setup order: jar checks validate the engine first. The tla-ts
-# family reserves the output directory before selecting its checker.
-flight_jar_directory() {
+flight_reports() {
   . "$flight_root/scripts/model/model-engine.sh"
-  engine_jar_args "$@"
-  mkdir "$engine_out"
+  engine_report_directory "$@"
   root=$flight_root
-}
-
-flight_jar_reports() {
-  flight_jar_directory "$@"
   reports=$(cd "$engine_out" && pwd)
-}
-
-flight_ts_reports() {
-  test "$#" = 1
-  mkdir "$1"
-  reports=$(cd "$1" && pwd)
-  root=$flight_root
   dir=$root/tree/l4/flight-wire
-  . "$root/scripts/model/model-engine.sh"
-  engine_setup tla-ts
 }
 
 flight_config() { # property prefix, label, base, spec, constant edit, checks...
@@ -76,7 +60,7 @@ flight_require() { # expected verdict, grep options and violation pattern
 
 flight_four() { # label, module, verdict, optional grep arguments
   module=$2 expected=$3
-  flight_record "$1" engine_tlc 4 "" "$1.cfg" "$module.tla"
+  flight_record "$1" engine_check 4 "$1.cfg" "$module.tla"
   shift 3
   if [ "$#" -eq 0 ]; then
     set -- -Eq "^Error: (Invariant|Temporal property) $expected (is|was) violated"
@@ -107,7 +91,7 @@ flight_render_setup() {
   cmp "$flight_root/pnpm-lock.yaml" "$artifacts/pnpm-lock.yaml"
   engine=$artifacts/node_modules/.bin/everystate
   case $("$engine" -h 2>&1 | sed -n '1p') in
-    'everystate 0.4.7 '*) ;;
+    'everystate 0.4.13 '*) ;;
     *) if [ -n "$3" ]; then echo "$3" >&2; fi; exit 2 ;;
   esac
   mkdir "$2"

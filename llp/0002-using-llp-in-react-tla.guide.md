@@ -72,8 +72,8 @@ artifacts and command recorded for that run.
 
 [LLP 0329](0329-library-selector-store.explainer.md) gives the two
 properties and the limits of the selector model. Here the consumer sets
-the step budget and value domain. Use the default native everystate 0.4.7
-with `TLA_CHECKER` and `REACT_TLA_ENGINE` unset.
+the step budget and value domain. Use the default native everystate 0.4.13
+with `TLA_CHECKER` unset.
 
 Pass an empty array as the fourth argument to `moduleLibraries` to collect
 the entry module and its transitive imports from the indexed tree.
@@ -194,7 +194,7 @@ cd "$consumer"
 cat > package.json <<'JSON'
 {
   "private": true,
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.30.1",
   "dependencies": { "react-tla": "file:./react-tla.tgz" }
 }
 JSON
@@ -231,7 +231,7 @@ built React checkout (`--source main`, `--strict`, `libraries`, `gate`,
 `self-test`, `leaf-mutants`, `api-coverage`).
 
 From the consumer directory, run the [selector profile](0329-library-selector-store.explainer.md#verification-and-completion)
-with one worker. Start with `TLA_CHECKER` and `REACT_TLA_ENGINE` unset.
+with one worker. Start with `TLA_CHECKER` unset.
 
 ```sh
 pnpm exec node --input-type=module <<'JS'
@@ -254,16 +254,13 @@ console.log(output)
 JS
 ```
 
-The default is native everystate 0.4.7. To repeat with tla-ts 0.0.10,
-set `REACT_TLA_ENGINE=legacy` before starting Node. This is also the
-alternative when there is no native binary for the platform.
+Use [native everystate 0.4.13](0478-checker-choice.explainer.md). Choose a host with a supported binary.
 
 `checkerCommand` in [the driver](../scripts/checker.mjs) shows the executable
 and arguments for a model, config, worker count and library list.
 `TLA_CHECKER` overrides the executable at call time. Quote paths with
 spaces inside the value. The driver splits arguments without a shell
-and supplies `-DTLA-Library` when there are libraries. For Java, include
-`tlc2.TLC` or `-jar` so the driver can insert the property before it.
+and supplies `-DTLA-Library` when there are libraries. Use only an everystate executable or compatible wrapper.
 
 `checkModule` returns the exit status and stdout followed by stderr.
 `checkModuleAsync` takes the same arguments and returns a promise with
@@ -275,8 +272,7 @@ if the captured output contains a violation.
 ## Isolate a caller's mutant
 
 Run this block in the [consumer directory](#use-the-checker-from-a-local-archive)
-with a revision containing this section. Use the default checker or
-`REACT_TLA_ENGINE=legacy`. Leave `TLA_CHECKER` unset.
+with a revision containing this section. Use the native checker. Leave `TLA_CHECKER` unset.
 
 The caller chooses a read or a notification over two ordinary snapshot
 tokens. As in [LLP 0329](0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace),
@@ -1290,8 +1286,7 @@ Expect exit 1 with four unexpected failures (`rebase`, `interrupt`,
 
 Can one bit replace a stored snapshot in a listener's change test?
 Try this in the [consumer directory](#use-the-checker-from-a-local-archive)
-with the default native checker. Leave `REACT_TLA_ENGINE` and
-`TLA_CHECKER` unset. Model the decision at
+with the default native checker. Leave `TLA_CHECKER` unset. Model the decision at
 [LLP 0019 B3](0019-external-store.explainer.md#b3)
 and the [read at B1](0019-external-store.explainer.md#b1). Use only
 `Request` and `Reads` from the [public boundary](../public/public-contracts.mjs).
@@ -1593,7 +1588,7 @@ React pin: <catalogue SHA>
 React version: <loaded version, build source, mode, host mode>
 Profile: <config / profile name>
 Bounds: <domain sizes, step/word limits, generated and distinct states>
-Engine: <everystate 0.4.7 | legacy tla-ts 0.0.10 | TLC version>
+Engine: everystate 0.4.13
 Negative controls: <one planted fault per property + reachability witness(es)>
 Evidence: <model only | model + real trace replay>
 Trace replay (if supplied): <real build trace count, ending in drained>

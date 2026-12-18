@@ -79,7 +79,7 @@ Concrete mismatches support this split. [Q29 and Q30](0003-sources-and-rulings.e
 
 ## Scratch TLC experiments
 
-Ran the three archived TLA experiments with Java TLC 2026.11.28.004411 rev 40a7882, breadth-first, one worker, fingerprint polynomial 0. Run `TLA_JAR=/absolute/path/to/tla2tools.jar pnpm exec sh llp/composition/tlc/run.sh` from the root. The archived jar SHA-256 is `df7cef5d37bcca879817424c001696e07fd094d68a72690449af3045fd972469`. [Results](composition/tlc/summary.txt) include all twelve configurations. The four failures below are deliberate falsification tests for stronger claims, not React failures. Deadlock checking was disabled for terminal scripts. No product is an implementation refinement or Q115 certificate.
+Ran the three archived TLA experiments with Java TLC 2026.11.28.004411 rev 40a7882, breadth-first, one worker, fingerprint polynomial 0. Replay with everystate via `pnpm exec sh llp/composition/tlc/run.sh` from the root. The archived jar SHA-256 is `df7cef5d37bcca879817424c001696e07fd094d68a72690449af3045fd972469`. [Results](composition/tlc/summary.txt) include all twelve configurations. The four failures below are deliberate falsification tests for stronger claims, not React failures. Deadlock checking was disabled for terminal scripts. No product is an implementation refinement or Q115 certificate.
 
 |Pair and test|Outcome and interpretation|
 |---|---|

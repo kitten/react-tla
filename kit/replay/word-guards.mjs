@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { engine } from '../../scripts/specs.mjs';
+import '../../scripts/specs.mjs'; // Reject obsolete engine requests at the same boundary as the CLI.
 
 const config = [
   'INIT InputInit',
@@ -11,17 +11,7 @@ const config = [
 
 const checked = new Map();
 
-// Model check with everystate, or with the tla-ts 0.0.10 API under
-// REACT_TLA_ENGINE=legacy. Both report a violated invariant as
-// invariant-violation.
 async function run(root, modules) {
-  if (engine === 'legacy') {
-    const { check } = await import('tla-ts-legacy');
-    const result = await check({
-      source: modules[root], config, workers: 1, loadModule: (name) => modules[name],
-    });
-    return { status: result.status, detail: result.failure?.message ?? JSON.stringify(result.violation ?? '') };
-  }
   const { checkAsync } = await import('everystate');
   const { result } = await checkAsync({ root, modules, config });
   const status = { ok: 'success', invariant: 'invariant-violation' }[result.status] ?? result.status;

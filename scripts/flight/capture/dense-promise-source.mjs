@@ -299,7 +299,7 @@ if (captureMode) {
   const model = fileURLToPath(new URL('../../../tree/l4/flight-wire/FlightDensePromise.tla', import.meta.url));
   const cfg = model.replace(/\.tla$/, '.cfg');
   const bin = resolve(checker);
-  assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.7 /);
+  assert.match(spawnSync(bin, ['-h'], { encoding: 'utf8', timeout: 3000 }).stdout, /^everystate 0\.4\.13 /);
   function conform(label, trace, rejectedAction) {
     const file = resolve(reports, label + '.jsonl');
     writeTrace(file, trace);

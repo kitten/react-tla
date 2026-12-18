@@ -24,7 +24,7 @@ assert.deepEqual(readFileSync(join(worktree, 'pnpm-lock.yaml')),
   readFileSync(new URL('../../../pnpm-lock.yaml', import.meta.url)));
 assert.deepEqual(readFileSync(join(artifacts, 'dom.sha')),
   readFileSync(new URL('../../../react.sha', import.meta.url)));
-assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
+assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.13 /);
 const { createFromNodeStream, manifest } = loadProductionFlight(artifacts);
 const load = createRequire(join(artifacts, 'source/build/node_modules/react/package.json'));
 const { JSDOM } = createRequire(join(worktree, 'harness/package.json'))('jsdom');

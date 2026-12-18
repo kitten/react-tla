@@ -19,6 +19,10 @@ Record the full `react-tla` commit alongside the proof keys you rely on. The
 [React pin](react.sha) in that revision identifies the pinned React source;
 both revisions move independently. Use Node 22+ and the `pnpm` version in
 [package.json](package.json) with the default isolated linker.
+[Everystate 0.4.13](llp/0478-checker-choice.explainer.md) runs the checks.
+Use a platform with its native binary for command-line checks. Library
+trace replay uses the same engine through WebAssembly. The repository's
+Vitest runner requires Node 22.12+, 24 or 26+ within its supported lines.
 
 ### Install as a package dependency
 

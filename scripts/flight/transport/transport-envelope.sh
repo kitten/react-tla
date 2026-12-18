@@ -3,7 +3,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_reports "$@"
+flight_reports "$@"
 module=FlightTransportEnvelope
 model=$root/tree/l4/flight-transport-envelope/$module
 cp "$model.tla" "$reports/"
@@ -42,7 +42,7 @@ check wrong-item 'wrong item' 'INVARIANT StreamCertificate' 'Invariant StreamCer
 check payload-is-done 'payload is done' 'INVARIANT StreamCertificate' 'Invariant StreamCertificate is violated'
 check skip-grant 'skip grant' 'INVARIANT OrdinaryCertificate' 'Invariant OrdinaryCertificate is violated'
 check unfair-stream-service 'unfair stream service' 'PROPERTY PostEndStreamService' \
-  'Temporal propert(ies were|y PostEndStreamService was) violated'
+  'Temporal property PostEndStreamService was violated'
 
 module=FlightTransportPair
 model=$root/tree/l4/flight-transport-envelope/$module

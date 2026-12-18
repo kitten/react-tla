@@ -17,7 +17,7 @@ assert(artifacts && checker && (mode === undefined || mode === '--timing'),
 const timing = mode === '--timing';
 const dev = process.env.NODE_ENV === 'development';
 assert(!timing || dev);
-assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
+assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.13 /);
 const { renderToPipeableStream, createFromNodeStream, manifest } = loadPinnedFlight(artifacts);
 const blobType = 'text/plain';
 const blobText = 'head';

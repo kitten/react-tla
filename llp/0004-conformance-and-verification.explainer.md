@@ -97,14 +97,9 @@ build-specific observation stream. Model invariants apply with later slices.
 
 ## Model
 
-Keep generated tla-ts modules and configs beside their source in the tree.
-Run `pnpm check` on configured modules. Model checking uses the pinned
-everystate 0.4.7 by default. Set `REACT_TLA_ENGINE=legacy` to run the
-former model checker instead. The TypeScript model compiler uses the
-`tla-ts-legacy` dependency pinned to tla-ts 0.0.10 to preserve the generated
-model text.
-Use `TLA_CHECKER`, for example
-`java -cp /path/to/tla2tools.jar tlc2.TLC`, to substitute TLC.
+Keep generated modules and configs beside their TypeScript source.
+Run `pnpm check` on configured modules with [everystate 0.4.13](0478-checker-choice.explainer.md).
+The finite TypeScript frontend and tla-ts 0.0.22 generate the model and config.
 For a module imported from another tree directory, the check passes that
 directory of the checked copy as a TLC library. It fails when an import
 is unresolved or names distinct files.
@@ -430,7 +425,7 @@ independently matched the rewritten live stutter actions and
 the minimal reproduction across everystate, both tla-ts
 versions and Java TLC. The old failing forms remain historical
 evidence. The targeted HostSchedule legacy exception is removed.
-The general `REACT_TLA_ENGINE=legacy` comparison flag remains.
+Q118 retired the legacy comparison flag.
 
 ### Focused parity at 86eaf0c
 

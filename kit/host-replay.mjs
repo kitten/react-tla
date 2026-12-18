@@ -27,7 +27,7 @@ export function runInherited({ executable, argv, cwd, env }, { unknownSignal } =
 
 export function modelEngine(value, invalidMessage) {
   const engine = value || 'everystate';
-  if (engine !== 'everystate' && engine !== 'legacy') throw new Error(invalidMessage(engine));
+  if (engine !== 'everystate') throw new Error(invalidMessage(engine));
   return engine;
 }
 

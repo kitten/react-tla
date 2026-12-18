@@ -85,7 +85,7 @@ export function checkedTraceOutput(file, result, expected, diagnostic) {
 
 export function checkVersion(bin, options) {
   const result = spawnSync(bin, ['-h'], { encoding: 'utf8', ...options });
-  assert.match(result.stdout, /^everystate 0\.4\.7 /);
+  assert.match(result.stdout, /^everystate 0\.4\.13 /);
 }
 
 export function everystateArgs(file, { workers, coverage, config }) {
@@ -148,7 +148,7 @@ export function reportProfile(dir, result, label, status, property, {
   temporal, kinds, actions = [], rejection = label + ' reached ' + property + ' violation',
 } = {}) {
   const log = checkedLog(dir, result);
-  assert.match(log, /everystate 0\.4\.7/);
+  assert.match(log, /everystate 0\.4\.13\b/);
   assert.equal(result.status, status, dir);
   if (property) {
     assert.match(log, namedViolation(property, kinds));
@@ -170,7 +170,7 @@ export function stageBound(dir, name, source, fault, property, witness, invarian
 
 export function checkBound(dir, result, property, { initial, rejection, iterable = false }) {
   const log = checkedLog(dir, result);
-  assert.match(log, /everystate 0\.4\.7/);
+  assert.match(log, /everystate 0\.4\.13\b/);
   assert.equal(result.status, property ? property === 'Completes' ? 13 : 12 : 0, log);
   if (property) {
     const message = property === 'Completes'

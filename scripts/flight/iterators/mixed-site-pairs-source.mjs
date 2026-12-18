@@ -14,7 +14,7 @@ import { initial, lanesFor, pairs, programFor, resultFor, transition } from './m
 
 const [artifacts, bin] = process.argv.slice(2);
 assert(artifacts && bin, 'usage: pnpm flight mixed-site-pairs-source -- <pinned .react> <everystate>');
-assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.7 /);
+assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8' }), /^everystate 0\.4\.13 /);
 const flight = loadProductionFlight(artifacts);
 const model = fileURLToPath(new URL('../../../tree/l4/flight-wire/FlightMixedSitePairs.tla', import.meta.url));
 const actionNames = { issue: 'Issue', register: 'Register', job: 'Service', row: 'Row', eof: 'End' };

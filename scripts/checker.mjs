@@ -2,17 +2,15 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { basename, delimiter, join } from 'node:path';
 import {checkedFiles, rememberRun} from './evidence.mjs';
-import { moduleImports, engine, everystatePackage, legacyPackage } from './specs.mjs';
+import { moduleImports, everystatePackage } from './specs.mjs';
 
-// The native everystate binary. Its WebAssembly fallback prints JSON, not
-// TLC output, so a platform without a binary needs REACT_TLA_ENGINE=legacy.
+// The native binary supplies the text diagnostics read by the verdict API.
 function everystateBinary() {
   const file = join(everystatePackage, 'native', `${process.platform}-${process.arch}`,
     process.platform === 'win32' ? 'everystate.exe' : 'everystate');
-  if (!existsSync(file)) throw new Error(`No everystate binary for ${process.platform}-${process.arch}; set REACT_TLA_ENGINE=legacy`);
+  if (!existsSync(file)) throw new Error(`No everystate binary for ${process.platform}-${process.arch}. Set TLA_CHECKER to an everystate binary`);
   return file;
 }
-const isEverystate = (file) => /^everystate(?:\.exe)?$/.test(basename(file));
 
 function splitCommand(command) {
   const parts = [];
@@ -43,29 +41,20 @@ function splitCommand(command) {
   return parts;
 }
 
-// Java and the tla-ts CLI take the library path as a JVM property before the
-// main class; the tla-ts CLI also accepts the Java form. everystate takes the
-// same property as an option. Without TLA_CHECKER, model checks run on
-// everystate, or on tla-ts 0.0.10 with REACT_TLA_ENGINE=legacy.
+// A custom binary or wrapper receives the same arguments as native everystate.
 export function checkerCommand(tla, config, workers, libraries = [], override = process.env.TLA_CHECKER?.trim()) {
-  let command;
-  if (override) command = splitCommand(override);
-  else if (engine === 'legacy') command = [join(legacyPackage, 'dist/cli.js')];
-  else command = [everystateBinary()];
-  const native = isEverystate(command[0]);
-  const script = /\.[cm]?js$/.test(command[0]);
-  if (script) command = [process.execPath, ...command];
+  const command = override ? splitCommand(override) : [everystateBinary()];
+  if (!command[0] || /^(?:java|tlc|tla|tla-ts)(?:\.exe)?$/i.test(basename(command[0])) ||
+      command.includes('tlc2.TLC') || command.includes('-jar')) {
+    throw new Error('TLA_CHECKER must name an everystate binary or wrapper');
+  }
+  if (/\.[cm]?js$/.test(command[0])) command.unshift(process.execPath);
   if (libraries.length) {
     if (libraries.some((dir) => !dir || dir.includes(delimiter))) throw new Error(`Invalid module library ${libraries}`);
     if (command.some((word) => word.startsWith('-DTLA-Library='))) {
       throw new Error('TLA_CHECKER sets TLA-Library; the checker sets it per module');
     }
-    const flag = `-DTLA-Library=${libraries.join(delimiter)}`;
-    const main = command.findIndex((word) => word === 'tlc2.TLC' || word === '-jar');
-    if (main > 0) command.splice(main, 0, flag);
-    else if (native) command.push(flag);
-    else if (script) command.push(flag, 'tlc2.TLC');
-    else throw new Error('TLA_CHECKER must name tlc2.TLC, -jar or everystate to take a module library');
+    command.push(`-DTLA-Library=${libraries.join(delimiter)}`);
   }
   const [executable, ...prefix] = command;
   return { executable, args: [...prefix, '-workers', String(workers), '-config', config, tla] };

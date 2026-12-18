@@ -17,7 +17,7 @@ mkdirSync(dir);
 const capture = fileURLToPath(new URL('./mixed-iterators-source.mjs', import.meta.url));
 const models = fileURLToPath(new URL('../../../tree/l4/flight-wire/', import.meta.url));
 const bin = fileURLToPath(new URL('../../../node_modules/.bin/everystate', import.meta.url));
-assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8', timeout: 2000 }), /^everystate 0\.4\.7 /);
+assert.match(execFileSync(bin, ['-h'], { encoding: 'utf8', timeout: 2000 }), /^everystate 0\.4\.13 /);
 const deadline = Date.now() + 120_000;
 function conform(name, trace, expected = 0, paired = false) {
   const file = resolve(dir, name + '.jsonl');

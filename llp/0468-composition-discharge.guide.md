@@ -404,6 +404,5 @@ step then consumes a phase or starts one of finitely many commits, with
 at most one flush per commit. No competing action can cycle forever in
 this fixture. This is no general scheduler or React progress result.
 
-Set TLA_JAR to the absolute path of tla2tools.jar and run
-`pnpm exec sh llp/composition/tlc/run.sh` from the checkout to replay
+Run `pnpm exec sh llp/composition/tlc/run.sh` from the checkout to replay
 all twelve cases in a temporary directory.

@@ -13,7 +13,7 @@ case "$#:${3:-}" in
   *) exit 2 ;;
 esac
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_render_setup "$1" "$2" 'expected everystate 0.4.7'
+flight_render_setup "$1" "$2" 'expected everystate 0.4.13'
 for profile in $profiles; do
   sed "s/\"$base\"/\"$profile\"/" "$config" >"$report/$profile.cfg"
   flight_render_pass "$profile" FlightDemandRender -coverage 1

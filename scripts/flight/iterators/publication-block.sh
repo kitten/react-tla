@@ -11,7 +11,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_ts_reports "$@"
+flight_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" \
   "$dir/FlightPublicationBlock.tla" "$dir/FlightHintResplit.tla" "$reports/"
 cp "$dir/FlightPublicationBlock.cfg" "$reports/tree.cfg"

@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const src = join(root, 'tree/l4/flight-wire');
 const bin = join(root, 'node_modules/everystate/native', process.platform + '-' + process.arch, 'everystate');
 const version = spawnSync(bin, ['-h'], { encoding: 'utf8' });
-if (!version.stdout?.startsWith('everystate 0.4.7 ')) throw new Error('expected native everystate 0.4.7');
+if (!version.stdout?.startsWith('everystate 0.4.13 ')) throw new Error('expected native everystate 0.4.13');
 const reports = resolve(process.argv[2]);
 mkdirSync(reports);
 const deadline = Date.now() + 560_000;

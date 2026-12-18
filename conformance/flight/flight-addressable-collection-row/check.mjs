@@ -34,7 +34,7 @@ const version = ['--config.verify-deps-before-run=false', '--offline', 'exec', '
 try {
   const tool = spawnSync('pnpm', [...version, '-version'], { encoding: 'utf8' });
   assert.equal(tool.status, 0, tool.stderr);
-  assert.equal(tool.stdout.trim(), 'everystate 0.4.7');
+  assert.equal(tool.stdout.trim(), 'everystate 0.4.13');
   const path = new URL(module + '.tla', modelDir);
   const config = readFileSync(new URL(module + '.cfg', modelDir), 'utf8');
   console.log(`${cases.length} recipes, ${graphs.size} dependency graphs`);

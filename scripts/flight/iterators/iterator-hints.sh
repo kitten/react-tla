@@ -10,7 +10,7 @@ flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 flight_refines_location=1
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_ts_reports "$@"
+flight_reports "$@"
 cp "$dir/FlightOrdinaryHints.tla" "$dir/FlightIteratorHintsFlush.tla" "$reports/"
 cp "$dir/FlightIteratorHintsFlush.cfg" "$reports/main.cfg"
 cp "$dir/FlightIteratorHintsFlush.alt.cfg" "$reports/alt.cfg"

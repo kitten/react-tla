@@ -44,7 +44,7 @@ if (capture) {
   await end;
   process.stdout.write(Buffer.concat(chunks).toString('base64'));
 } else {
-  assert.match(execFileSync(resolve(bin), ['-h'], { encoding: 'utf8', timeout: 3000 }), /^everystate 0\.4\.7 /);
+  assert.match(execFileSync(resolve(bin), ['-h'], { encoding: 'utf8', timeout: 3000 }), /^everystate 0\.4\.13 /);
   mkdirSync(reports);
   const models = fileURLToPath(new URL('../../../tree/l4/flight-wire/', import.meta.url));
   const { createFromNodeStream } = load('react-server-dom-webpack/client.node');

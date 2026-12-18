@@ -1,10 +1,10 @@
 #!/bin/sh
-# Standalone TLC runs. No other Flight harness or model is loaded.
+# Standalone everystate runs. No other Flight harness or model is loaded.
 set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_reports "$@"
+flight_reports "$@"
 model=$root/tree/l4/flight-wire/FlightWireConstructors
 cp "$model.tla" "$reports/"
 cp "$root/tree/l4/flight-wire/FlightConstructorValues.tla" "$reports/"

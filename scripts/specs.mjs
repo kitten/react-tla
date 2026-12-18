@@ -3,15 +3,11 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { modelEngine } from '../kit/host-replay.mjs';
 
-// Model checks run on everystate. REACT_TLA_ENGINE=legacy selects tla-ts
-// 0.0.10 instead. The TypeScript models
-// compile with tla-ts 0.0.10 in both cases: the compiler of later tla-ts
-// rejects some of them and emits different modules for the rest.
 export const engine = modelEngine(process.env.REACT_TLA_ENGINE?.trim(),
-  value => `REACT_TLA_ENGINE must be legacy or unset, not ${value}`);
+  value => `Unsupported REACT_TLA_ENGINE=${value}. Use everystate or unset it.`);
 const require = createRequire(import.meta.url);
-const packageDir = (name) => dirname(require.resolve(`${name}/package.json`));
-export const legacyPackage = packageDir('tla-ts-legacy');
+// Keep the exported package path for consumers of the specs API.
+export const legacyPackage = dirname(require.resolve('tla-ts/package.json'));
 // everystate exports no package.json; its main entry is wasm/everystate.mjs.
 export const everystatePackage = dirname(dirname(require.resolve('everystate')));
 export const read = (file) => readFileSync(file, 'utf8');
@@ -104,7 +100,7 @@ export function moduleIndex(tree, files = filesUnder(tree)) {
   return index;
 }
 
-// TLC searches the module's directory, then each library. Add the one
+// everystate searches the module's directory, then each library. Add the one
 // indexed directory for each module that does not otherwise resolve, and
 // fail when a name is unresolved or resolves to distinct files.
 export function moduleLibraries(root, index, moduleFile, files) {

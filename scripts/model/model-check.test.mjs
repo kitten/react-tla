@@ -3,7 +3,7 @@ import { check, parseValue } from './model-check.mjs';
 
 const tuple = (...range) => ({ kind: 'Function', domain: range.map((_, i) => i + 1), range, functionClass: 'tuple' });
 
-test('TLC value text parses to the tla-ts value shape', () => {
+test('everystate value text parses to the tla-ts value shape', () => {
   expect(parseValue('<<<<"a", "b">>, <<>>>>')).toEqual(tuple(tuple('a', 'b'), tuple()));
   expect(parseValue('[q |-> "z", p |-> -1]'))
     .toEqual({ kind: 'Function', domain: ['p', 'q'], range: [-1, 'z'], functionClass: 'record' });
@@ -26,14 +26,17 @@ const options = {
 };
 
 test('a violation reports its name, counts and last state', async () => {
-  for (const result of [await check(options), await check({ ...options, legacy: 'test' })]) {
-    expect(result.status).toBe('invariant-violation');
-    expect(result.violation.name).toBe('Small');
-    expect([result.generatedStates, result.distinctStates]).toEqual([3, 3]);
-    const state = result.violation.trace.at(-1).state;
-    expect(state.x).toBe(2);
-    expect(state.log.range.map((entry) => entry.range)).toEqual([['t', 0], ['t', 1]]);
-  }
+  const result = await check(options);
+  expect(result.status).toBe('invariant-violation');
+  expect(result.violation.name).toBe('Small');
+  expect([result.generatedStates, result.distinctStates]).toEqual([3, 3]);
+  const state = result.violation.trace.at(-1).state;
+  expect(state.x).toBe(2);
+  expect(state.log.range.map((entry) => entry.range)).toEqual([['t', 0], ['t', 1]]);
+});
+
+test('rejects a request to switch checkers', async () => {
+  await expect(check({ ...options, legacy: 'test' })).rejects.toThrow(/legacy checker/);
 });
 
 test('a module that does not resolve throws', async () => {

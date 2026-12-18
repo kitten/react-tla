@@ -107,24 +107,27 @@ test('fails when a library shadows a module the checked module resolves locally'
   expect(() => moduleLibraries(tree(), moduleIndex(tree()), main)).toThrow(/View is ambiguous/);
 });
 
-test('passes the library path to everystate, tla-ts and Java TLC', () => {
+test('passes the library path to everystate and custom wrappers', () => {
   const tail = ['-workers', '1', '-config', 'M.cfg', 'M.tla'];
   const flag = `-DTLA-Library=/x${delimiter}/y`;
   expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], 'cli.js')).toEqual(
-    { executable: process.execPath, args: ['cli.js', flag, 'tlc2.TLC', ...tail] });
+    { executable: process.execPath, args: ['cli.js', flag, ...tail] });
   expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], '/bin/everystate')).toEqual(
     { executable: '/bin/everystate', args: [flag, ...tail] });
-  expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y']).args.slice(engine === 'legacy' ? 1 : 0))
-    .toEqual(engine === 'legacy' ? [flag, 'tlc2.TLC', ...tail] : [flag, ...tail]);
-  expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], 'java -cp t.jar tlc2.TLC')).toEqual(
-    { executable: 'java', args: ['-cp', 't.jar', flag, 'tlc2.TLC', ...tail] });
-  expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], 'java -jar t.jar')).toEqual(
-    { executable: 'java', args: [flag, '-jar', 't.jar', ...tail] });
-  expect(checkerCommand('M.tla', 'M.cfg', 1, [], 'java -cp t.jar tlc2.TLC')).toEqual(
-    { executable: 'java', args: ['-cp', 't.jar', 'tlc2.TLC', ...tail] });
-  expect(() => checkerCommand('M.tla', 'M.cfg', 1, ['/x'], 'tlc')).toThrow(/must name tlc2.TLC/);
-  expect(() => checkerCommand('M.tla', 'M.cfg', 1, ['/x'], 'java -DTLA-Library=/z -cp t.jar tlc2.TLC'))
+  expect(checkerCommand('M.tla', 'M.cfg', 1, ['/x', '/y'], '').args).toEqual([flag, ...tail]);
+  expect(() => checkerCommand('M.tla', 'M.cfg', 1, ['/x'], 'everystate -DTLA-Library=/z'))
     .toThrow(/sets TLA-Library/);
+});
+
+test('removed checker overrides fail before checking', () => {
+  for (const command of ['tlc', 'java -cp t.jar tlc2.TLC', 'java -jar t.jar', 'tla-ts']) {
+    expect(() => checkerCommand('M.tla', 'M.cfg', 1, [], command)).toThrow(/everystate/);
+  }
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', "import './scripts/specs.mjs'"], {
+    cwd: new URL('../../', import.meta.url), encoding: 'utf8', env: { ...process.env, REACT_TLA_ENGINE: 'legacy' },
+  });
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain('Unsupported REACT_TLA_ENGINE=legacy');
 });
 
 const guide = read(new URL('../../llp/0002-using-llp-in-react-tla.guide.md', import.meta.url));
@@ -139,11 +142,11 @@ test('loads the documented archive and semantic exports with the runtime depende
   copy('package.json');
   const manifest = JSON.parse(read(join(pkg, 'package.json')));
   expect(manifest).toMatchObject({
-    name: 'react-tla', private: true, type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.14.0',
+    name: 'react-tla', private: true, type: 'module', engines: { node: '>=22' }, packageManager: 'pnpm@12.30.1',
   });
   expect(manifest).not.toHaveProperty('version');
   expect(Object.keys(manifest.dependencies).sort()).toEqual([
-    '2g', 'everystate', 'jsdom', 'react', 'react-dom', 'react-reconciler', 'scheduler', 'tla-ts-legacy',
+    '2g', 'everystate', 'jsdom', 'react', 'react-dom', 'react-reconciler', 'scheduler', 'tla-ts', 'typescript',
   ]);
   expect(manifest).not.toHaveProperty('main');
   expect(manifest.bin).toEqual({ 'react-tla': './bin/react-tla.mjs' });
@@ -180,11 +183,11 @@ test('loads the documented archive and semantic exports with the runtime depende
   }
   // Keep runtime dependencies below react-tla, out of the caller's search path.
   mkdirSync(join(pkg, 'node_modules'));
-  for (const dep of ['2g', 'react', 'react-reconciler', 'scheduler']) {
+  for (const dep of ['2g', 'react', 'react-reconciler', 'scheduler', 'typescript']) {
     symlinkSync(realpathSync(new URL(`../../node_modules/${dep}`, import.meta.url)), join(pkg, `node_modules/${dep}`));
   }
   symlinkSync(everystatePackage, join(pkg, 'node_modules/everystate'));
-  symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts-legacy'));
+  symlinkSync(legacyPackage, join(pkg, 'node_modules/tla-ts'));
   for (const entry of ['bin', 'skills', 'public', 'react-tla.sha', 'react.sha', 'harness', 'kit', 'scripts', 'tree']) copy(entry);
   const imports = new Map();
   const aliases = new Map();
@@ -247,20 +250,16 @@ test('the archive comparison distinguishes omitted aliases from changed links an
   verify(1, 'Missing ' + join('tree', 'M.tla'));
 });
 
-test('resolves both checker engines from pinned runtime dependencies', () => {
+test('resolves the pinned checker and generator from runtime dependencies', () => {
   const { dependencies } = JSON.parse(read(new URL('../../package.json', import.meta.url)));
-  expect(dependencies.everystate).toBe('0.4.7');
-  expect(dependencies['tla-ts-legacy']).toBe('npm:tla-ts@0.0.10');
-  expect(JSON.parse(read(join(everystatePackage, 'package.json')))).toMatchObject({ name: 'everystate', version: '0.4.7' });
-  expect(JSON.parse(read(join(legacyPackage, 'package.json')))).toMatchObject({ name: 'tla-ts', version: '0.0.10' });
-  const { executable, args } = checkerCommand('M.tla', 'M.cfg', 1, [], '');
-  if (engine === 'legacy') {
-    expect(executable).toBe(process.execPath);
-    expect(args[0]).toBe(join(legacyPackage, 'dist/cli.js'));
-  } else {
-    expect(executable).toBe(join(everystatePackage, 'native', process.platform + '-' + process.arch,
-      process.platform === 'win32' ? 'everystate.exe' : 'everystate'));
-  }
+  expect(dependencies.everystate).toBe('0.4.13');
+  expect(dependencies['tla-ts']).toBe('0.0.22');
+  expect(JSON.parse(read(join(everystatePackage, 'package.json')))).toMatchObject({ name: 'everystate', version: '0.4.13' });
+  expect(JSON.parse(read(join(legacyPackage, 'package.json')))).toMatchObject({ name: 'tla-ts', version: '0.0.22' });
+  expect(engine).toBe('everystate');
+  const { executable } = checkerCommand('M.tla', 'M.cfg', 1, [], '');
+  expect(executable).toBe(join(everystatePackage, 'native', process.platform + '-' + process.arch,
+    process.platform === 'win32' ? 'everystate.exe' : 'everystate'));
 });
 
 test('reports checker success and an undefined invariant separately', async () => {
@@ -287,7 +286,7 @@ function override(source) {
 test('forwards quoted arguments and keeps both streams on a normal nonzero exit', async () => {
   override("writeSync(2, 'diagnostic\\n'); writeSync(1, JSON.stringify(process.argv.slice(2))); process.exit(12)");
   const args = ['M.tla', 'M.cfg', root, 3, [root]];
-  const argv = JSON.stringify(['two words', '-DTLA-Library=' + root, 'tlc2.TLC', '-workers', '3', '-config', 'M.cfg', 'M.tla']);
+  const argv = JSON.stringify(['two words', '-DTLA-Library=' + root, '-workers', '3', '-config', 'M.cfg', 'M.tla']);
   expect(checkModule(...args)).toEqual({ status: 12, output: argv + 'diagnostic\n' });
   const result = await checkModuleAsync(...args);
   expect(result.status).toBe(12);

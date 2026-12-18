@@ -1,28 +1,9 @@
 import { Worker } from 'node:worker_threads';
-import { engine } from '../specs.mjs';
+import '../specs.mjs'; // Reject obsolete engine requests at the same boundary as the CLI.
 
-// The in-process model check of the tree modules. It takes the options of
-// the tla-ts `check` API that the tree uses (source, config, loadModule,
-// workers, seed) and returns the fields of the tla-ts result they read:
-// status, violation.name, violation.trace[i].state, failure.message and
-// the state counts. It runs everystate, or tla-ts 0.0.10 with
-// REACT_TLA_ENGINE=legacy.
-//
-// everystate explores exhaustively in breadth-first order and has no seed;
-// `seed` only reaches the legacy engine. `workers` is ignored by
-// everystate's JavaScript API, which checks on one thread.
-//
-// `legacy` names an everystate limit that the model hits. The check then
-// runs on tla-ts 0.0.10 under both engines.
-export async function check({ legacy, ...options }) {
-  if (legacy !== undefined && (typeof legacy !== 'string' || !legacy)) throw new Error('legacy takes a reason');
-  if (engine === 'legacy' || legacy) {
-    const { check: legacyCheck } = await import('tla-ts-legacy');
-    return legacyCheck(options);
-  }
-  return checkEverystate(options);
-}
-
+// A single everystate worker exposes the status, counts and lazy trace
+// values expected by tree callers. Its exhaustive breadth-first search
+// takes neither a seed nor a worker count.
 const statuses = {
   ok: 'success',
   invariant: 'invariant-violation',
@@ -92,11 +73,12 @@ function everystate(input) {
   return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
 }
 
-async function checkEverystate({ source, config, loadModule }) {
+export async function check({ source, config, loadModule, legacy }) {
+  if (legacy !== undefined) throw new Error('The legacy checker is no longer supported. Use everystate.');
   if (typeof config !== 'string') throw new Error('everystate takes the configuration as text');
   const { root, modules } = collectModules(source, loadModule);
   const { out: output, error } = await everystate({ root, modules, config });
-  // A module or configuration that does not parse throws, as in tla-ts.
+  // A module or configuration that does not parse throws.
   if (error) throw new Error(error.kind === undefined ? error.message : `everystate ${error.kind}: ${error.message}`);
   const { result, model } = output;
   const status = statuses[result.status] ?? 'error';
@@ -147,7 +129,7 @@ function lazyState(names, texts) {
 
 const fn = (domain, range, functionClass) => ({ kind: 'Function', domain, range, functionClass });
 
-// Parse TLC's printed form of a value into the shape tla-ts reports:
+// Parse everystate's printed form of a value into the shape tla-ts reports:
 // integers as numbers, strings, booleans, sets as {kind: 'Set', elements},
 // sequences and records as {kind: 'Function', domain, range}. Model values
 // become {kind: 'ModelValue', name}.

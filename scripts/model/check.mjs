@@ -5,8 +5,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkModuleAsync } from '../checker.mjs';
 import { deep } from './check-deep.mjs';
+import { compile } from './generate.mjs';
 import { detail, failureReport, modelVerdict, mutantVerdict, pool, stateCounts } from '../check-report.mjs';
-import { annotation, configuredSpecs, filesUnder, legacyPackage, moduleIndex, moduleLibraries, publicDir, read } from '../specs.mjs';
+import { annotation, configuredSpecs, filesUnder, moduleIndex, moduleLibraries, publicDir, read } from '../specs.mjs';
 
 // With no options this is the exhaustive check. --quick skips the deep
 // items of check-deep.mjs and --only selects items by name; either one is
@@ -32,7 +33,6 @@ const jobs = count('jobs');
 const workers = count('workers');
 const partial = options.quick || options.only.length > 0;
 
-const { compile } = await import(pathToFileURL(join(legacyPackage, 'dist/compile.js')).href);
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const coreTree = join(repoRoot, 'tree');
 const addons = join(coreTree, 'addons');

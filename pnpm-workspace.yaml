@@ -1,8 +1,6 @@
 packages:
   - harness
   - kit
-allowBuilds:
-  esbuild: true
 storeDir: .react/pnpm-store
 cacheDir: .react/pnpm-cache
 packageExtensions:
@@ -14,3 +12,6 @@ packageExtensions:
     peerDependenciesMeta:
       jest:
         optional: true
+minimumReleaseAgeExclude:
+  - everystate@0.4.13
+  - tla-ts@0.0.22

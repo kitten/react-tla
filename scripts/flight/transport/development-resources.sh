@@ -4,7 +4,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_directory "$@"
+flight_reports "$@"
 model=$root/tree/l4/flight-wire/FlightDevelopmentResources
 cp "$model.tla" "$engine_out/"
 cp "$model.cfg" "$engine_out/main.cfg"

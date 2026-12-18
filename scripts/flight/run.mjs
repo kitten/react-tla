@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { modelEngine, runInherited } from '../../kit/host-replay.mjs';
+import { runInherited } from '../../kit/host-replay.mjs';
 import { flightCases, flightCommand } from './command.mjs';
 
 const helpModes = [...new Set([...flightCases.values()].flatMap(entry => entry.modes ?? []))];
@@ -10,9 +10,7 @@ const help = `Usage:
   pnpm flight <case> [--mode ${helpModes.join('|')}] [-- <case arguments>]
 
 Use --describe to see the case's inputs, expected outcomes, and artifact requirements.
-Pass case arguments after -- in the order shown by --describe.
-For cases with a legacy TLC jar, set REACT_TLA_ENGINE=legacy and pass the jar
-before the report directory.`;
+Pass case arguments after -- in the order shown by --describe.`;
 
 function argument(spec) {
   if (Array.isArray(spec)) {
@@ -36,11 +34,6 @@ function fits(args, form, rest) {
 
 function validateArgs(entry, args) {
   const forms = (entry.forms ?? [entry.args]).map(form => form.map(argument));
-  if (entry.jar) {
-    const engine = modelEngine(process.env.REACT_TLA_ENGINE, () => 'REACT_TLA_ENGINE must be legacy or everystate');
-    const jar = argument(engine === 'legacy' ? 'tlc-jar' : '?tlc-jar');
-    for (const form of forms) form.unshift(jar);
-  }
   const rest = entry.rest && argument(entry.rest);
   const flags = new Map(Object.entries(entry.flags ?? {}).map(([flag, param]) =>
     [flag, param === true ? null : argument(param)]));

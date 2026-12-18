@@ -6,7 +6,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_ts_reports "$@"
+flight_reports "$@"
 cp "$dir/FlightRejectingXFlush.tla" "$dir/FlightRejectingXInduction.tla" "$reports/"
 cp "$dir/FlightRejectingXInduction.cfg" "$reports/main.cfg"
 cp "$dir/FlightRejectingXInduction.alt.cfg" "$reports/alt.cfg"

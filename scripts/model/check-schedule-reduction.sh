@@ -1,18 +1,16 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/model-engine.sh"
-engine_jar_args "$@"
-set -- "$jar" "$engine_out"
+engine_report_directory "$@"
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-mkdir "$2"
-cp "$root"/tree/l4/schedule-reduction/ScheduleReductionContract.* "$2/"
-cp "$root"/tree/l4/schedule-reduction/manual-configs/ScheduleReductionContract.zero.cfg "$2/"
-cp "$0" "$2/check-schedule-reduction.sh"
-cd "$2"
+cp "$root"/tree/l4/schedule-reduction/ScheduleReductionContract.* "$engine_out/"
+cp "$root"/tree/l4/schedule-reduction/manual-configs/ScheduleReductionContract.zero.cfg "$engine_out/"
+cp "$0" "$engine_out/check-schedule-reduction.sh"
+cd "$engine_out"
 module=ScheduleReductionContract
 
 run() {
-  engine_expect_tlc "$1" "$2" "$3" "$module"
+  engine_expect "$1" "$2" "$3" "$module"
 }
 
 run main "$module.cfg" pass
@@ -32,4 +30,4 @@ sed 's/^INVARIANT CertifiedCommits$/INVARIANT LocalDiamond/' wrong.cfg >wrong-lo
 run wrong-local wrong-local.cfg pass
 sed 's/Fault = "none"/Fault = "stall"/' "$module.cfg" >stall.cfg
 test "$(rg '^PROPERT(Y|IES) ' stall.cfg)" = 'PROPERTY FixtureDrains'
-run stall stall.cfg '^Error: Temporal propert(ies were|y FixtureDrains was) violated\.$'
+run stall stall.cfg '^Error: Temporal property FixtureDrains was violated\.$'

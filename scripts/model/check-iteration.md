@@ -14,7 +14,7 @@ pnpm check quick                       # node scripts/check.mjs --quick --jobs 1
 node scripts/check.mjs --only FlightRecordReturnSplitInduction   # a model and its mutants
 node scripts/check.mjs --quick --list  # run/skip and deep marks, runs nothing
 pnpm flight record-return -- <new dir> record --quick --jobs 8
-pnpm flight record-return -- <new dir> text --quick --jobs 8 --java 8
+pnpm flight record-return -- <new dir> text --quick --jobs 8
 pnpm flight record-return -- <new dir> record split-refines-two   # one deep case
 pnpm flight record-return -- <new dir> record --list
 ```
@@ -38,15 +38,7 @@ log because the JSON is not written if the runner is stopped mid-pool.
 
 Focused-script labels are the report labels. A label that names no case of
 the section is an error before any case runs. `--jobs N` runs N cases at
-once, each in `run/<label>` with links to the modules. `--java W` runs only
-the cases in `java_ok` on Nix `nixpkgs#tlaplus` (TLC 2.19, checked in each
-log) with W workers, a private `-metadir` and `java.io.tmpdir`; every other
-case stays on the default model checker (everystate 0.4.7;
-`REACT_TLA_ENGINE=legacy` selects the former checker). Java TLC is not
-used for any other case or for
-`pnpm check`. The Nix package is resolved locally, not pinned by this script.
-Parity was benchmarked, not checked on each invocation. Runs using Java
-or multiple jobs are marked non-default even when they run the whole section.
+once, each in `run/<label>` with links to the modules. Use everystate 0.4.13. Multiple jobs mark a run non-default even when it covers the whole section.
 
 ## Deep items
 

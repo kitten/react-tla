@@ -9,7 +9,7 @@ flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 flight_refines_location=1
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_ts_reports "$@"
+flight_reports "$@"
 model=$dir/FlightOrdinaryHints
 flight_stage_profiles "$model" "$reports"
 cd "$reports"

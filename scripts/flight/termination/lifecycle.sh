@@ -4,7 +4,7 @@ set -eu
 flight_helpers=$(dirname -- "$0")/../shared
 . "$flight_helpers/worker.sh"
 . "$flight_root/scripts/flight/shared/model-check.sh"
-flight_jar_reports "$@"
+flight_reports "$@"
 model=$root/tree/l4/flight-lifecycle/FlightLifecycle
 cp "$model.tla" "$reports/"
 cd "$reports"
@@ -30,6 +30,6 @@ control foreign foreign 'INVARIANT Owned' 'Invariant Owned is violated'
 control lifo lifo 'INVARIANT Delivered' 'Invariant Delivered is violated'
 control early-close 'early close' 'INVARIANT Delivered' 'Invariant Delivered is violated'
 control drain-discard 'drain discard' 'PROPERTY DiscardFreezes' 'Action property DiscardFreezes is violated'
-control unserved unserved 'PROPERTY PostCloseService' 'Temporal propert(ies were|y PostCloseService was) violated'
+control unserved unserved 'PROPERTY PostCloseService' 'Temporal property PostCloseService was violated'
 control end-applies 'end applies' 'PROPERTY CloseIsSilent' 'Action property CloseIsSilent is violated'
 control error-as-done 'error as done' 'INVARIANT Observed' 'Invariant Observed is violated'

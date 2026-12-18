@@ -16,7 +16,7 @@ import faults from '../../../tree/l4/flight-wire/flight-wire.mutants.mjs';
 const [artifacts, checker] = process.argv.slice(2);
 assert(artifacts && checker,
   'usage: pnpm flight cyclic-row-bound --mode production -- <pinned .react directory> <everystate binary>');
-assert.match(execFileSync(checker, ['--version'], { encoding: 'utf8' }), /everystate 0\.4\.7\b/);
+assert.match(execFileSync(checker, ['--version'], { encoding: 'utf8' }), /everystate 0\.4\.13\b/);
 const runtime = loadProductionFlight(artifacts);
 
 async function checkSelfRow() {

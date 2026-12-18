@@ -65,7 +65,7 @@ if (childKind) {
   console.log(await capture(childKind, childPlacement));
 } else {
   assert.match(execFileSync(checker, ['-h'], { encoding: 'utf8', timeout: 2000 }),
-    /^everystate 0\.4\.7 /);
+    /^everystate 0\.4\.13 /);
   const { createFromNodeStream } = flight('client');
   const spec = fileURLToPath(new URL('../../../tree/l4/flight-wire/FlightBinaryWindowBound.tla', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'binary-window-bound-'));

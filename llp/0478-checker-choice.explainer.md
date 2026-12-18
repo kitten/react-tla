@@ -209,3 +209,55 @@ followed by the explicit default. A dash records an unfinished search.
 | FlightRootBlobOwed.alt | cap / — | pass / 2096412 | 120006 | 41082 |
 | RootScheduleContract | cap / — | pass / 2257188 | 120008 | 46875 |
 | UpdateQueueRefinement | cap / — | pass / 2282298 | 120004 | 44668 |
+
+## Dependency audit and generation
+
+The [lock inventory](dependency-audit.tsv) joins the two lockfile documents
+before and after migration by package name. A dash indicates absence. Read
+each held transitive version with its incoming range in pnpm-lock.yaml.
+The registry column is the latest tag at the audit. For platform packages
+use the version required by pnpm even when the tag points to 0.0.0.
+
+* Enumerate packageManager, root, harness and kit declarations, traverse
+  regular and optional snapshot edges including platform binaries and
+  compare integrity against version metadata from `pnpm view`. All 174
+  original and 145 resulting rows were reachable with matching integrity.
+  Re-resolve with `pnpm update -r --include-workspace-root --depth Infinity`.
+  Of the new rows, 44 differ from the latest tag due to parent constraints,
+  and two direct dependencies are held. Keep the two exact release-age
+  exceptions for the measured checker and generation packages. No package
+  requires the former esbuild build approval.
+* Use pnpm 12.30.1 and Vitest 5.1.2 for development. Keep jsdom 26.1.0
+  in both manifests. Latest 31.3.0 excludes early Node 22. Both 27.0.0
+  and 27.0.1 fail to load their CSS dependency with
+  `node --no-experimental-require-module`, the CommonJS behaviour on early
+  Node 22. Version 26.1.0 constructs a document in that check. The inherited
+  whatwg-encoding deprecation remains until this constraint changes.
+* TypeScript 7.1.2 lacks the classic createProgram API used here. Keep
+  TypeScript 6.0.3 for the model frontend and trace types. The two
+  optional peer extensions and the deliberate react-cache peer exception
+  in [setup](0001-project-setup.guide.md) still apply.
+* React 19.3.1, react-reconciler 0.34.0 and the companion packages keep
+  their pins. React and DOM 15.6.2 and ws 7.5.13 are DevTools fixture
+  inputs. Hermes, Yarn 1.22.22, Playwright 1.65.1 and esbuild 0.25.1
+  describe React checkout tools or archived evidence. Updating them
+  independently would change the comparison input. The macOS Java
+  wrapper used by React's build remains unrelated to model checking.
+* The generic compiler in tla-ts 0.0.22 emits Program and ESRuntime for
+  six sources and rejects actionConstraint or noDeadlock in three.
+  The refinements need the named state operators. The [finite
+  frontend](../scripts/model/generate.mjs) compiles the supported
+  TypeScript subset, checks its emitted signature against the new
+  tla-ts module AST and generates a config from those parsed definitions.
+  Reparse the config to verify the exact property categories and flags.
+  Unsupported syntax fails generation. Against 0.0.10 the nine sources,
+  94 mutants and the extra R-006 control produced 104 byte-identical
+  results. Retain the header for source discovery. No legacy compiler
+  or evaluator is loaded.
+* The 134 completed comparisons above matched archived distinct counts
+  where available. An additional 35 shell cases compared with 0.4.7
+  agreed on verdict. Both generated and distinct counts agreed in 33.
+  Both versions reported two LocalDiamond violations at initialization
+  without counts. Historical Java measurements remain attributed to the
+  checker that produced them. The twelve archived composition probes now
+  run on everystate, including all four expected negative controls.
