@@ -32,7 +32,10 @@ FirstFallback(e) == e.kind = "fallback" /\ e.before = Empty =>
 RetainedFallback(e) == e.kind = "fallback" /\ e.before # Empty =>
   ShowFallback(e.before, e.after)
 Reveal(e) == e.kind = "content" => ShowContent(e.before, e.after, e.ready, e.identity)
-Allows(e) == Quiet(e) /\ FirstFallback(e) /\ RetainedFallback(e) /\ Reveal(e)
+Kinds == {"suspend", "settle", "try", "fallback", "content"}
+Allows(e) ==
+  /\ e.kind \in Kinds
+  /\ Quiet(e) /\ FirstFallback(e) /\ RetainedFallback(e) /\ Reveal(e)
 
 Offer(e) == Allows(e) /\ observation' = e
 
@@ -42,7 +45,7 @@ Screens == {Empty} \cup {Content(id) : id \in Identities}
            \cup {Placeholder(s) : s \in {Empty} \cup {Content(id) : id \in Identities}}
 Next ==
   \E before, after \in Screens, id \in Identities, ready \in BOOLEAN,
-     kind \in {"suspend", "settle", "try", "fallback", "content"} :
+     kind \in Kinds :
     Offer(Event(kind, before, after, ready, id))
 
 \* @ref LLP 0020#b1

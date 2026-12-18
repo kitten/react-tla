@@ -169,9 +169,10 @@ eighth argument, `replayWindow`. Existing callers pass `SM!NoWindow`.
 Use `SM!Window(reader, outcome, value)` for a changed snapshot during
 mount replay. `Allows` checks the field and `Offer` also checks
 `SM!Follows(prev, e)` so a seen snapshot is published by the next update.
-A consumer that never references the instance's `Window` must declare
+A mount observer that omits the instance's `Window` must declare
 `noReplayWindowWrites`, meaning the model assumes no store write during
-that gap. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
+that gap. An instance used only for the B6 observations `LayoutWrite`,
+`Resubscribe`, `TwoReaders` or `RenderWrite` needs no mount premise. See [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
 
 **StrictModeContract first observation.** With the instance named `SM`,
 define the caller's own

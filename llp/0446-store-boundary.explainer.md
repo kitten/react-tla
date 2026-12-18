@@ -142,3 +142,9 @@ hydration predicates change that digest from `7a419fc245eb` to
 `930141a5989e`. All three examples now check the updated file.
 The input survey in [LLP 0000 B4](0000-boundaries.explainer.md#b4)
 also needed the new interrupt premise, as the link check demonstrated.
+
+The public Suspense event check also exposed a MODEL-ERROR. An
+`unknown` kind could publish unready content from an empty screen
+because none of the four event implications applied. The Q108 caller
+test failed on that event. `Allows` now checks the same five kinds as
+the explorer and the test accepts the fallback control.

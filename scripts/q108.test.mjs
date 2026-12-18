@@ -91,3 +91,9 @@ test('Strict Mode residual observations alone do not assert mount replay', () =>
   exercise(observations + String.raw`S == INSTANCE StrictModeContract WITH MaxEffects <- 0, Values <- {}, observation <- i
 Matches == S!TwoReaders(1, i, i, <<1, 1>>) /\ ~S!TwoReaders(1, i, i, <<0, 1>>)`);
 });
+test('Suspense accepts a fallback event and rejects an unknown event kind', () => {
+  exercise(observations + String.raw`S == INSTANCE SuspenseContract WITH Identities <- {1}, observation <- i
+Matches ==
+  /\ S!Allows(S!Event("fallback", S!Empty, S!Placeholder(S!Empty), FALSE, 0))
+  /\ ~S!Allows(S!Event("unknown", S!Empty, S!Content(1), FALSE, 1))`);
+});
