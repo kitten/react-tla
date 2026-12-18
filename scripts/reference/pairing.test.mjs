@@ -9,6 +9,10 @@ import { checkPairing } from './pairing.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
 import { read, readConfig } from '../specs.mjs';
 
+// All cases in this file read the same immutable checkout.
+const lookup = await proofLookup();
+const workspaceLookup = await proofLookup({ workspace: true });
+
 let root;
 const write = (name, value) => writeFileSync(join(root, name), value);
 const doc = (rule, invariants = '') => write('llp/0010-example.explainer.md', `
@@ -80,7 +84,6 @@ test('LLP 0003 counts each ruling in the category reported by explain', async ()
   const rulings = new Map();
   const ledger = loadLLPs('.', rulings).get('0003').text;
   const summary = ledger.split('### Category counts\n')[1].split('\n### ')[0];
-  const lookup = await proofLookup();
   const counts = new Map();
   for (const id of rulings.keys()) {
     const line = lookup(id).find(line => line.startsWith('Category  '));
@@ -118,7 +121,7 @@ test('LLP 0000 B4 links the input scope survey and Flight reply and action profi
 });
 
 test('coverage links every inventory row and package to a unique exact key', async () => {
-  const lookup = await proofLookup({ workspace: true });
+  const lookup = workspaceLookup;
   const inventory = read('tree/l5/api-coverage/coverage-gap-inventory.md');
   const gaps = [...inventory.matchAll(/^\| (G\d+) \|/gm)].map(match => match[1]);
   const map = read('tree/l5/api-coverage/react-package-coverage.md');
@@ -145,7 +148,7 @@ test('coverage links every inventory row and package to a unique exact key', asy
 test('inventory totals and linked closures agree with their proofs and replays', async () => {
   const inventory = read('tree/l5/api-coverage/coverage-gap-inventory.md');
   const rows = inventory.split('\n').filter(line => /^\| G\d+ /.test(line)).map(line => line.split(' | '));
-  const lookup = await proofLookup({ workspace: true });
+  const lookup = workspaceLookup;
   const counts = {close: 0, closed: 0, 'still-open': 0, 'ruled-out': 0};
   const indexed = new Set();
   for (const [id, , , , , , disposition, basis] of rows) {
@@ -176,7 +179,6 @@ test('inventory totals and linked closures agree with their proofs and replays',
 });
 
 test('coverage offers only the checks linked from the gap and keeps the scope visible', async () => {
-  const lookup = await proofLookup();
   const replays = key => lookup(key).filter(line => line.startsWith('Replay  '));
   expect(lookup('coverage/devtools')).toContain('G61  react-devtools-core  [ruled-out]');
   expect(lookup('react-devtools-core')).toContain('Gap  pnpm exec react-tla explain G61');
@@ -207,7 +209,7 @@ test('coverage offers only the checks linked from the gap and keeps the scope vi
 });
 
 test('closed gaps select only their own cases in shared React test files', async () => {
-  const lookup = await proofLookup({ workspace: true });
+  const lookup = workspaceLookup;
   const prefix = 'Replay  pnpm exec vitest run ';
   function check(ids, file, ...patterns) {
     for (const id of ids.split(' ')) {
@@ -268,7 +270,6 @@ test('closed gaps select only their own cases in shared React test files', async
 });
 
 test('explain joins exact keys without merging owners, profiles or evidence runs', async () => {
-  const lookup = await proofLookup();
   const store = lookup('0329#b1');
   const row = read('README.md').split('\n').findIndex(line => line.startsWith('- [0329 · ')) + 1;
   expect(store).toContainEqual(expect.stringMatching(`^README\\.md:${row} · LLP lines:`));
@@ -314,7 +315,6 @@ test('explain joins exact keys without merging owners, profiles or evidence runs
 });
 
 test('explain separates bare file and archive citations from commands', async () => {
-  const lookup = await proofLookup();
   function cited(key, kind) {
     const entry = lookup(key).find(line => line.startsWith(kind + ' references'));
     const [file, spans] = entry.split('  ')[1].split(':');
@@ -331,7 +331,6 @@ test('explain separates bare file and archive citations from commands', async ()
 });
 
 test('explain follows the focused zero profiles to their own shell recipes', async () => {
-  const lookup = await proofLookup();
   for (const [key, name, owner] of [
     ['OrderedSequence#OrdinalPrefix', 'ordered-sequence', '0102'],
     ['OrderedSequenceAdapter#AdapterGrants', 'ordered-sequence', '0102'],
@@ -367,7 +366,6 @@ test.each([
 
 test('full check IDs show the owning proof and bare fixture IDs still get hints', async () => {
   const run = key => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', key], { encoding: 'utf8' });
-  const lookup = await proofLookup();
   const command = 'Run  pnpm exec react-tla conformance --source release --mode production --host mutation --leaf update-queue';
   for (const [token, rule, flags] of [
     ['eager-after-yield', '0010#b4', ''],
@@ -422,7 +420,6 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
 }, 20_000);
 
 test('every committed conformance check ID resolves without a collision with another proof kind', async () => {
-  const lookup = await proofLookup();
   const ids = new Set();
   for (const file of readdirSync('conformance/reports').filter(name => name.endsWith('.json'))) {
     for (const { id } of JSON.parse(read('conformance/reports/' + file)).checks) ids.add(id);
@@ -455,7 +452,6 @@ test('explain preserves both recorded histories for each repeated profile', asyn
   expect([...links].map(([, file]) => file)).toEqual(ledgers);
   expect(readdirSync('conformance').filter(name => name.endsWith('-bound-evidence.ndjson')).sort())
     .toEqual([...ledgers].sort());
-  const lookup = await proofLookup();
   expect(lookup('0022#b1').join('\n')).toMatch(/f732f2ad70f3 at \d+, \d+.*bd1b10d8245d at \d+/);
   expect(lookup('0010#b1').join('\n')).toContain('f732f2ad70f3 at ');
   for (const [key, first, second] of [
@@ -472,7 +468,6 @@ test('explain preserves both recorded histories for each repeated profile', asyn
 });
 
 test('explain separates LLP evidence, archived names and direct Flight recipes', async () => {
-  const lookup = await proofLookup();
   expect(lookup('0193#b1')).toContain('Cited  llp/0188-flight-dense-promise-alias.explainer.md#historical-source-replay');
   expect(lookup('0188#b1').join('\n')).toContain('d5a96215^ at ');
   const historical = lookup('action-result').join('\n');
@@ -488,7 +483,6 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
 });
 
 test('explain supports Q85 API names, rulings, decisions, and Module#Operator (read-only, no new flags)', async () => {
-  const lookup = await proofLookup();
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
 
   // API name: useState maps to multiple rules of the same kind and prints them all.
@@ -689,7 +683,6 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
 }, 20_000);
 
 test('explain resolves every audited module and relation, including properties that callers can use', async () => {
-  const lookup = await proofLookup();
   const exports = new Set();
   for (const [name, [, operators]] of Object.entries({ ...contracts, ...environments })) {
     const summary = lookup(name);
@@ -747,7 +740,6 @@ test('explain rejects a key that matches more than one kind (checked property an
 });
 
 test('explain shows profile bounds, safety or progress, checked at bounds, source tag or untagged, and catalogue premises', async () => {
-  const lookup = await proofLookup();
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
 
   // 0010#b3: tagged property with profile constant MaxCalls and catalogue premises
@@ -824,7 +816,6 @@ test('explain shows profile bounds, safety or progress, checked at bounds, sourc
 });
 
 test('API and package summaries keep the boundaries of the checked profiles', async () => {
-  const lookup = await proofLookup();
   const summary = key => lookup(key).join('\n');
   expect(summary('react-native-renderer')).toMatch(/Paper.*Q17/);
   expect(summary('react')).toMatch(/core API map.*R-154.*R-346/);
@@ -845,7 +836,6 @@ test('API and package summaries keep the boundaries of the checked profiles', as
 });
 
 test('lookup separates mounted identity and pin comparisons from similarly named proofs', async () => {
-  const lookup = await proofLookup();
   const identity = lookup('key');
   expect(identity).toEqual(lookup('reconciliation'));
   expect(identity).toEqual(lookup('identity'));

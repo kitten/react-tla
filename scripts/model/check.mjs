@@ -65,6 +65,7 @@ function compileModel(sourcePath, output, cfg, verify = false) {
   if (verify && (read(output) !== source || read(cfg) !== config)) {
     throw new Error(`Regenerate ${output} and ${cfg}`);
   }
+  if (verify) return;
   writeFileSync(output, source);
   writeFileSync(cfg, config);
 }
@@ -103,10 +104,12 @@ function selection(index, key, ...names) {
 }
 
 try {
-  const baseline = join(scratch, 'baseline');
+  const baseline = options.list ? repoRoot : join(scratch, 'baseline');
   const baselineTree = inCopy(tree, baseline);
-  cpSync(tree, baselineTree, { recursive: true, verbatimSymlinks: true, filter: (file) => file !== exclude });
-  if (pub) cpSync(pub, inCopy(pub, baseline), { recursive: true, verbatimSymlinks: true });
+  if (!options.list) {
+    cpSync(tree, baselineTree, { recursive: true, verbatimSymlinks: true, filter: (file) => file !== exclude });
+    if (pub) cpSync(pub, inCopy(pub, baseline), { recursive: true, verbatimSymlinks: true });
+  }
   const targets = new Set(specs.map(({ source }) => source));
   for (const file of files.filter((path) => /(?<!\.d)\.ts$/.test(path))) {
     if (!targets.has(file)) throw new Error(`Missing generated model and config for ${file}`);

@@ -51,6 +51,10 @@ No LLP states a security property as a checked claim, so do not infer one.
 Where an LLP includes malformed input, it lists the shapes checked.
 The functional result applies only to those shapes.
 
+- **Composition evidence.** [Publication replay](0468-composition-discharge.guide.md#one-publication-on-a-root)
+  requires a complete ordered record. The observation window closes independently
+  of whether the recorded operation passes the contract.
+
 - **Bounded inputs.** [The scheduler model](0012-scheduler.explainer.md#b8-check-generated-mock-turns-against-the-queue) checks words
   that cancel before any schedule and requires that none completes.
   Flight checks nested strings ending in a lone surrogate at

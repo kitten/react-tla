@@ -12,6 +12,9 @@ import suspenseMutants from '../tree/l0/suspense/suspenseEnvironment.mutants.mjs
 import suspenseTransitionsMutants from '../tree/l1/suspense-transitions/suspenseTransitionsEnvironment.mutants.mjs';
 import rootMutants from '../tree/l2/reconciler/rootEnvironment.mutants.mjs';
 
+// All cases in this file read the same immutable checkout.
+const lookup = await proofLookup();
+
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const tree = join(root, 'tree');
 const publicContractsDir = join(root, 'public/contracts');
@@ -484,7 +487,6 @@ CHECK_DEADLOCK FALSE
   });
 
   it('explain resolves Q89 and the three new LLP rules (0020#b6, 0044#b7, 0060#b12)', async () => {
-    const lookup = await proofLookup();
     expect(lookup('Q89')?.join('\n')).toContain('SuspenseContract, SuspenseTransitionsContract and ReconcilerContract');
     expect(lookup('0020#b6')?.join('\n')).toContain('SuspenseEnvironmentCheck.tla#RevealRequiresReadyAndStableIdentity');
     expect(lookup('0044#b7')?.join('\n')).toContain('SuspenseTransitionsEnvironmentCheck.tla#ProtectedTransitionKeepsRevealed');
@@ -493,7 +495,6 @@ CHECK_DEADLOCK FALSE
   });
 
   it('links the eight urgent-over-preview checks to the environment rule', async () => {
-    const lookup = await proofLookup();
     const reports = join(root, 'conformance/reports');
     const ids = new Set();
     for (const file of readdirSync(reports).filter(name => name.endsWith('.json'))) {
