@@ -2289,6 +2289,8 @@ The read-only gate across both sources, modes and hosts returned
 10,504 rows, with 8,376 passes, eight expected R-002 failures and
 2,120 skips. It reported zero unexpected failures, unused allowances
 or snapshot drift. The rows match the round 2 run excluding wall time.
+R-002 covered eight render-adjustment retention witnesses, one per
+source, mode and host combination.
 
 ### Q53 scope check
 

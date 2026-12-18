@@ -61,7 +61,9 @@ remaining and cite the same decision. The ruling section or decision
 row itself must explicitly authorize that exact pair using the marker
 `<!-- composition-exception XY -->` with its two-letter ID in place of XY. Missing, stale, duplicate and
 unruled exceptions fail. The conformance report retains its own separate
-per-failure adjudications.
+per-failure adjudications. The [gate summary](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
+lists those allowed failure classes and witness counts separately from
+the composition register's remaining pairs.
 
 ## Re-estimate after commit and queue
 

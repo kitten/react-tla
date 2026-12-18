@@ -385,6 +385,14 @@ mode and host, main matched and each release axis added one final
 publication on 382 runs. [R-158](0010-update-queue.explainer.md#r-158)
 covers the identity no-op and the replacement counts.
 
+Both gates allowed eight R-002 render-adjustment retention witnesses
+(one per source, mode and host combination) and five main production
+mutation witnesses (one each for Q64 surplus next, Q65 late pipe,
+R-093 Map alias, R-093 Set alias and R-096 Blob/FormData alias).
+The pre-refresh total was 13 witnesses in 13 rows. The refreshed gate
+also allowed 382 R-158 generated queue witnesses per release mode and
+host, adding 1,528 occurrences for 1,541 witnesses in 17 rows.
+
 The added ReactSuspenseThrottle module reads shared feature flags.
 The noop loader supplies the experimental and profiling constants.
 The element and compiler checks load both JSX runtimes and compiler-runtime.

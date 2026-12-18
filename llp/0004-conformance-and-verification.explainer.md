@@ -58,6 +58,23 @@ exactly once, in the unique main production grey-box report for a React
 commit audited for that finding. These rows record source-backed
 counterexamples as listed under [R-156](0090-flight.explainer.md#r-156).
 
+Under [Q117](0003-sources-and-rulings.explainer.md#q117), the gate summary
+and any final or round report citing the gate list each allowed failure
+class with its ruling or decision, witness count per source, mode and host,
+class total and overall total. Keep distinct fixtures separate even when
+they share a ruling. Count one witness per allowed fixture row and one
+per minimized word and position in each allowed generated row. Replaying a
+witness adds no count. For example, [R-158](0010-update-queue.explainer.md#r-158)
+accounts for four release rows with 382 witnesses each, or 1,528 occurrences
+across the four configurations.
+
+The stderr breakdown uses dev/prod for development/production and mut/pers
+for mutation/persistence. JSON `summary.allowedFailureClasses` gives each
+`ruling`, check `name`, full `byConfiguration` counts and `total`.
+`allowedWitnesses` sums those totals. `allowedFails` and `rulingCounts`
+still count rows. A generated row can cite several rulings and counts once
+under each. Only adjudicated allowances contribute to the gate breakdown.
+
 The fixture report cites source-backed rules in the leaf LLPs using
 COMMENTED, or records the pinned observation using OBSERVED. The
 generated checks against the executable models are DERIVED. A failure

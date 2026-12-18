@@ -21,6 +21,8 @@ if (args.includes('--help') || args.includes('-h')) {
         unexpectedFails: summary.unexpectedFails,
         rulings: summary.rulings,
         rulingCounts: summary.rulingCounts,
+        allowedFailureClasses: summary.allowedFailureClasses,
+        allowedWitnesses: summary.allowedWitnesses,
         skipped: summary.skipped,
         unexpected: summary.unexpected,
         unused: summary.unused,

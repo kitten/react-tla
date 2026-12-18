@@ -111,8 +111,8 @@ Run `pnpm check --help` to list suites and model options. The unqualified
 `pnpm check --only UpdateQueue`.
 
 The gate checks API coverage, strict conformance, and report drift.
-Inspect the `checks` entries for allowed `FAIL` rows even when the gate
-exits successfully. The `unexpected`, `unused` and `drift` fields explain
+Inspect `summary.allowedFailureClasses` and the underlying `checks` even
+when the gate exits successfully. The `unexpected`, `unused` and `drift` fields explain
 gate failures. [LLP 0004 B3](0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)
 defines the report policy.
 Use `pnpm check conformance` to run the replay with raw reports and its
@@ -231,6 +231,8 @@ describes an upstream tool. The [workspace limits](#workspace) apply here.
    and compare ordered identities and outcomes with the same workload.
    Exclude elapsed time only. Investigate drift before any report update.
    Keep skips, allowed failures, deep omissions and partial results visible.
+   Include the [Q117](0003-sources-and-rulings.explainer.md#q117) witness
+   breakdown from stderr or the JSON summary in round and final reports.
 
 For sizing, one prepared run at `4c37739a` took about 3 minutes for
 tests, controls, references, pairing and inventory, then 7 minutes 43

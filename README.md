@@ -254,8 +254,11 @@ Full `--source main`, `--strict`, `noop`, DOM/Fizz harness leaves,
 `pnpm check libraries`, and `pnpm check gate` require a source checkout with
 `pnpm build react` (Git, Corepack, and Java; see
 [Project setup](llp/0001-project-setup.guide.md#build-react)). A passing gate
-can include allowed `FAIL` rows; inspect `checks` and follow each cited ruling
-or decision ([LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)).
+can include allowed `FAIL` rows. The stderr summary and JSON
+`summary.allowedFailureClasses` show the ruling or decision and witness
+counts by configuration for each class. See `summary.allowedWitnesses` for
+the total and `checks` for the evidence
+([LLP 0004 B3](llp/0004-conformance-and-verification.explainer.md#b3-the-gate-enforces-the-strict-report)).
 
 ## Contribute locally
 

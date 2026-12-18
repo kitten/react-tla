@@ -286,7 +286,8 @@ The read-only `pnpm check gate --source both --mode both --host both`
 completed with 10,504 rows matching the exact round 1 gate row for row
 apart from wall time. It recorded 8,376 passes, eight expected failures
 under R-002, 2,120 skips, zero unexpected failures, zero unused allowances
-and zero snapshot drift.
+and zero snapshot drift. R-002 covered eight render-adjustment retention
+witnesses, one per source, mode and host combination.
 
 ## Corrective client runs
 

@@ -283,29 +283,45 @@ export async function report(args, { fullDefault = false, changed, gate = false,
   };
 }
 
+function ownRuling(value) {
+  return value && Object.hasOwn(value, 'ruling') && typeof value.ruling === 'string'
+    ? value.ruling.trim() : '';
+}
+
+function failureEvidence(check) {
+  const match = /\/(main|release)\/(development|production)\/(mutation|persistence)$/.exec(check.id);
+  const name = match ? check.id.slice(0, match.index) : check.id;
+  const configuration = match ? match[0].slice(1) : 'unspecified';
+  const examples = Object.hasOwn(check, 'counterexamples') && Array.isArray(check.counterexamples)
+    ? check.counterexamples : [];
+  const rulings = new Set([ownRuling(check), ...examples.map(ownRuling)].filter(Boolean));
+  // A generated row can contain several rulings. Replays are evidence for the same witness.
+  const witnesses = new Map();
+  for (const item of name === 'update-queue/generated' ? examples : [check]) {
+    const ruling = ownRuling(item) || 'unattributed';
+    witnesses.set(ruling, (witnesses.get(ruling) ?? 0) + 1);
+  }
+  return { name, configuration, rulings, witnesses };
+}
+
 export function summarizeReport({ checks = [], unexpected = [], unused = [], drift = null, projection } = {}) {
-  const rowRulings = (check) => {
-    const ids = new Set();
-    if (check && typeof check === 'object') {
-      if (Object.hasOwn(check, 'ruling') && typeof check.ruling === 'string' && check.ruling.trim()) {
-        ids.add(check.ruling.trim());
-      }
-      if (Object.hasOwn(check, 'counterexamples') && Array.isArray(check.counterexamples)) {
-        for (const witness of check.counterexamples) {
-          if (witness && typeof witness === 'object' && Object.hasOwn(witness, 'ruling') &&
-              typeof witness.ruling === 'string' && witness.ruling.trim()) {
-            ids.add(witness.ruling.trim());
-          }
-        }
-      }
-    }
-    return ids;
-  };
   const adjudication = failAdjudicationFor(unexpected, checks);
   let passed = 0, failed = 0, skipped = 0, info = 0;
   let allowedFails = 0, unexpectedFails = 0;
   const rulingCounts = new Map();
   const failGroups = new Map();
+  const classes = new Map();
+  function recordAllowed({ name, configuration, rulings, witnesses }, rows = 1) {
+    for (const id of rulings) rulingCounts.set(id, (rulingCounts.get(id) ?? 0) + rows);
+    for (const [ruling, count] of witnesses) {
+      const key = JSON.stringify([ruling, name]);
+      const entry = classes.get(key) ?? { ruling, name, byConfiguration: {}, total: 0 };
+      const counts = entry.byConfiguration;
+      counts[configuration] = (counts[configuration] ?? 0) + count * rows;
+      entry.total += count * rows;
+      classes.set(key, entry);
+    }
+  }
 
   for (const [index, check] of checks.entries()) {
     if (check.status === 'PASS') passed++;
@@ -313,17 +329,16 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
     else if (check.status === 'INFO') info++;
     else if (check.status === 'FAIL') {
       failed++;
-      const ids = rowRulings(check);
       if (adjudication) {
         if (adjudication.allowedFailIndices.has(index)) {
           allowedFails++;
-          for (const id of ids) rulingCounts.set(id, (rulingCounts.get(id) ?? 0) + 1);
+          recordAllowed(failureEvidence(check));
         } else {
           unexpectedFails++;
         }
       } else {
         const group = failGroups.get(check.id) ?? [];
-        group.push({ check, rulings: ids });
+        group.push(failureEvidence(check));
         failGroups.set(check.id, group);
       }
     }
@@ -341,20 +356,21 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
       allowedFails += allowCount;
       if (allowCount === 0) continue;
       if (unexpCount === 0) {
-        for (const { rulings: ids } of group) {
-          for (const r of ids) rulingCounts.set(r, (rulingCounts.get(r) ?? 0) + 1);
-        }
+        for (const evidence of group) recordAllowed(evidence);
       } else {
         const keys = group.map(({ rulings: ids }) => JSON.stringify([...ids].sort()));
         if (keys.every((key) => key === keys[0])) {
-          for (const r of group[0].rulings) {
-            rulingCounts.set(r, (rulingCounts.get(r) ?? 0) + allowCount);
-          }
+          // Without adjudicated indices, identical ruling sets need not imply identical counts.
+          const totals = group.map(({ witnesses }) => JSON.stringify([...witnesses].sort()));
+          const witnesses = totals.every((total) => total === totals[0]) ? group[0].witnesses : [];
+          recordAllowed({ ...group[0], witnesses }, allowCount);
         }
       }
     }
   }
   const rulings = [...rulingCounts.keys()].sort();
+  const allowedFailureClasses = [...classes.values()].sort((a, b) =>
+    a.ruling.localeCompare(b.ruling) || a.name.localeCompare(b.name));
   const sortedRulingCounts = Object.fromEntries(rulings.map((id) => [id, rulingCounts.get(id)]));
   const clean = unexpected.length === 0 && unused.length === 0 && !(drift?.length);
   const verdict = !clean ? 'FAIL' : checks.length === 0 ? 'no checks run' : 'checked at bounds';
@@ -370,6 +386,8 @@ export function summarizeReport({ checks = [], unexpected = [], unused = [], dri
     info,
     rulings,
     rulingCounts: sortedRulingCounts,
+    allowedFailureClasses,
+    allowedWitnesses: allowedFailureClasses.reduce((sum, entry) => sum + entry.total, 0),
     unexpected: unexpected.length,
     unused: unused.length,
     drift: drift?.length ?? 0,
@@ -388,10 +406,22 @@ export function formatReportSummary(summary, checks = []) {
     `unexpected: ${summary.unexpected}, unused: ${summary.unused}` +
     (summary.drift ? `, drift: ${summary.drift}` : '') +
     (summary.projection ? `; projection: ${summary.projection}` : '');
+  const witnesses = [];
+  if (summary.allowedFailureClasses?.length) {
+    witnesses.push(`allowed witnesses: ${summary.allowedWitnesses} total (source/mode/host)`);
+    for (const { ruling, name, byConfiguration, total } of summary.allowedFailureClasses) {
+      const counts = Object.entries(byConfiguration).sort().map(([config, count]) => {
+        const key = config.replace('/development/', '/dev/').replace('/production/', '/prod/')
+          .replace('/mutation', '/mut').replace('/persistence', '/pers');
+        return `${key}=${count}`;
+      });
+      witnesses.push(`  ${ruling} ${name}: ${counts.join(' ')} (${total} total)`);
+    }
+  }
   const failures = checks.filter(check => check.status === 'FAIL' && check.proof)
     .map(check => `FAIL  ${check.id} · ${proofPointer(check.proof)}` +
       (check.failedRule ? ' · ' + check.finding : ''));
-  return [countsLine, ...failures].join('\n');
+  return [countsLine, ...witnesses, ...failures].join('\n');
 }
 
 export async function runReport(args, { gate = false, repoRoot = root } = {}) {

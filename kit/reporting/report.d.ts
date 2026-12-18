@@ -27,6 +27,13 @@ export interface ReportSummary {
   info: number;
   rulings: string[];
   rulingCounts: Record<string, number>;
+  allowedFailureClasses: {
+    ruling: string;
+    name: string;
+    byConfiguration: Record<string, number>;
+    total: number;
+  }[];
+  allowedWitnesses: number;
   unexpected: number;
   unused: number;
   drift: number;

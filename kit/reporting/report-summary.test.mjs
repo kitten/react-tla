@@ -72,6 +72,41 @@ describe('exported result summaries and model-check markers', () => {
     expect(line).toContain('checked at bounds:');
     expect(line).toContain('17 allowed FAIL, 0 unexpected FAIL');
     expect(line).toContain('allowed FAIL rulings: Q64 (1), Q65 (1), R-002 (8), R-093 (2), R-096 (1), R-158 (4)');
+    // Pin the classes independently of the summary, including both fixtures under R-093.
+    expect(summary.allowedWitnesses).toBe(1541);
+    expect(line.split('\n').slice(1)).toEqual([
+      'allowed witnesses: 1541 total (source/mode/host)',
+      '  Q64 flight-wire/rejecting-repeatable-surplus-next: main/prod/mut=1 (1 total)',
+      '  Q65 flight-wire/late-pipe-owed-item: main/prod/mut=1 (1 total)',
+      '  R-002 update-queue/retain-render-adjustments: main/dev/mut=1 main/dev/pers=1 main/prod/mut=1 main/prod/pers=1 ' +
+        'release/dev/mut=1 release/dev/pers=1 release/prod/mut=1 release/prod/pers=1 (8 total)',
+      '  R-093 flight-wire/map-bare-field-alias: main/prod/mut=1 (1 total)',
+      '  R-093 flight-wire/set-bare-field-alias: main/prod/mut=1 (1 total)',
+      '  R-096 flight-wire/blob-formdata-root-alias: main/prod/mut=1 (1 total)',
+      '  R-158 update-queue/generated: release/dev/mut=382 release/dev/pers=382 ' +
+        'release/prod/mut=382 release/prod/pers=382 (1528 total)',
+    ]);
+  });
+
+  test('counts each generated witness under its own ruling, irrespective of replay count and row order', () => {
+    const name = 'update-queue/generated';
+    const checks = [
+      { id: name + '/release/production/persistence', status: 'FAIL', counterexamples: [
+        { ruling: 'R-158', replays: [{}, {}] }, { ruling: 'R-999' }, { ruling: 'R-158' },
+      ] },
+      { id: name + '/release/development/mutation', status: 'FAIL', counterexamples: [{ ruling: 'R-158' }] },
+    ];
+    const summary = summarizeReport({ checks });
+    expect(summary).toMatchObject({
+      allowedFails: 2, rulingCounts: { 'R-158': 2, 'R-999': 1 }, allowedWitnesses: 4,
+    });
+    expect(summary.allowedFailureClasses).toEqual([
+      { name, ruling: 'R-158', total: 3, byConfiguration: {
+        'release/development/mutation': 1, 'release/production/persistence': 2,
+      } },
+      { name, ruling: 'R-999', total: 1, byConfiguration: { 'release/production/persistence': 1 } },
+    ]);
+    expect(formatReportSummary(summarizeReport({ checks: checks.toReversed() }))).toBe(formatReportSummary(summary));
   });
 
   test('summarizeReport separates unexpected FAILs, ignores inherited rulings, and refuses checked at bounds on drift or empty runs', () => {
@@ -128,6 +163,8 @@ describe('exported result summaries and model-check markers', () => {
     const empty = summarizeReport({ checks: [], unexpected: [], unused: [] });
     expect(empty.verdict).toBe('no checks run');
     expect(empty.clean).toBe(true);
+    expect(empty.allowedFailureClasses).toEqual([]);
+    expect(empty.allowedWitnesses).toBe(0);
     expect(empty).not.toHaveProperty('projection');
 
     const drained = summarizeReport({
@@ -236,6 +273,8 @@ describe('exported result summaries and model-check markers', () => {
     expect(genSummary).toMatchObject({
       verdict: 'FAIL',
       allowedFails: 1,
+      allowedWitnesses: 1,
+      allowedFailureClasses: [{ ruling: 'R-158', total: 1 }],
       unexpectedFails: 1,
       rulings: ['R-158'],
       rulingCounts: { 'R-158': 1 },
@@ -257,6 +296,7 @@ describe('exported result summaries and model-check markers', () => {
       unexpectedFails: 1,
       rulings: [],
       rulingCounts: {},
+      allowedFailureClasses: [],
     });
   });
 
@@ -292,6 +332,14 @@ describe('exported result summaries and model-check markers', () => {
       });
 
       const saved = JSON.parse(readFileSync(reportFile, 'utf8'));
+      const expectedClasses = [{
+        name: 'update-queue/retain-render-adjustments', ruling: 'R-002', total: 1,
+        byConfiguration: { 'release/production/mutation': 1 },
+      }];
+      expect(stdoutSummary.allowedFailureClasses).toEqual(expectedClasses);
+      expect(stdoutSummary.allowedWitnesses).toBe(1);
+      expect(saved.summary.allowedFailureClasses).toEqual(expectedClasses);
+      expect(cli.stderr).toContain('R-002 update-queue/retain-render-adjustments: release/prod/mut=1 (1 total)');
       expect(saved.reports[0].checks.find(row => row.status === 'FAIL')).not.toHaveProperty('proof');
       expect(saved.summary).toMatchObject({
         verdict: 'checked at bounds',
@@ -315,6 +363,7 @@ describe('exported result summaries and model-check markers', () => {
       expect(bin.stderr).toContain('1 allowed FAIL, 0 unexpected FAIL');
       expect(bin.stderr).toContain('allowed FAIL rulings: R-002 (1)');
       const binOut = JSON.parse(bin.stdout);
+      expect(binOut.summary.allowedFailureClasses).toEqual(expectedClasses);
       expect(binOut.summary).toMatchObject({
         verdict: 'checked at bounds',
         failed: 1,

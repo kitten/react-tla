@@ -171,3 +171,8 @@ with 8,376 passes, 13 allowed failures, 2,120 skips, zero unexpected
 failures, zero unused allowances and zero snapshot drift. The later
 Round 4 evidence commits add standalone checks and leave the gate and
 its enrolled findings unchanged.
+
+The 13 witnesses include one R-002 render-adjustment retention case per
+source, mode and host combination (eight total). Main production mutation
+also had one each for Q64 surplus next, Q65 late pipe, R-093 Map alias,
+R-093 Set alias and R-096 Blob/FormData alias.

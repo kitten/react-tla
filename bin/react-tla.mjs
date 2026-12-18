@@ -165,6 +165,8 @@ export async function runCli(
         unexpectedFails: summary.unexpectedFails,
         rulings: summary.rulings,
         rulingCounts: summary.rulingCounts,
+        allowedFailureClasses: summary.allowedFailureClasses,
+        allowedWitnesses: summary.allowedWitnesses,
         skipped: summary.skipped,
         unexpected: summary.unexpected,
         unused: summary.unused,
