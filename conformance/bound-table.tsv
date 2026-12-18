@@ -1691,6 +1691,7 @@ tree/l3/hydration-entry/ReflectionEntry.tla#FragmentOrder	0414#b7	tree/l3/hydrat
 tree/l3/fb-client/FBClient.tla#FindDOMNode	0415#b1	tree/l3/fb-client/FBClient.cfg	tree/l3/fb-client/FBClient.cfg		R-251
 tree/l3/fb-client/FBClient.tla#EventHandles	0415#b2	tree/l3/fb-client/FBClient.cfg	tree/l3/fb-client/FBClient.cfg		R-251
 tree/l3/fb-client/FBClient.tla#PriorityScope	0415#b3	tree/l3/fb-client/FBClient.cfg	tree/l3/fb-client/FBClient.cfg		R-251
+tree/l3/fb-client/RootFlush.tla#LocalFlush	0415#b4	tree/l3/fb-client/RootFlush.cfg	tree/l3/fb-client/RootFlush.cfg		R-251
 tree/l3/browser-host/FragmentBrowser.tla#FragmentLifetime	0416#b1	tree/l3/browser-host/FragmentBrowser.cfg	tree/l3/browser-host/FragmentBrowser.cfg		R-256
 tree/l3/browser-host/FragmentBrowser.tla#BrowserLayout	0416#b2	tree/l3/browser-host/FragmentBrowser.cfg	tree/l3/browser-host/FragmentBrowser.cfg		R-256
 tree/l3/browser-host/BrowserPlugins.tla#TrackedEdits	0417#b1	tree/l3/browser-host/BrowserPlugins.cfg	tree/l3/browser-host/BrowserPlugins.cfg		R-257

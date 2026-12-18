@@ -18,7 +18,7 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `createPortal` | OSS, FB, FB-modern | 0308#b1 0308#b2 0407#b1 | Portal brand, retained fields, key coercion and container validation. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `createRoot` | FB, FB-modern | 0060#b1 0060#b6 0073#b6 0407#b5 | Pinned FB root wrapper options, dialog defaults and container validator. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `findDOMNode` | FB | 0415#b1 | Classic FB host lookup, strict diagnostics and removal. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
-| `flushSync` | OSS, FB, FB-modern | 0013#b2 0407#b2 | Callback return, errors, nested flushes and layout reentry. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
+| `flushSync` | OSS, FB, FB-modern | 0013#b2 0407#b2 0415#b4 | Callback return, errors, nested flushes, layout reentry and two-root selection. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226), [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
 | `hydrateRoot` | FB, FB-modern | 0076#b1 0076#b2 0080#b3 0310#b1 0407#b6 | Pinned FB hydration wrapper, initial tree, caller overrides and recovery. | [R-226](../../../llp/0407-dom-entry.explainer.md#r-226) |
 | `preconnect` | OSS, FB, FB-modern, RSC | 0401#b1 | Connection hints normalize cross-origin settings and deduplicate by URL and credentials. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
 | `prefetchDNS` | OSS, FB, FB-modern, RSC | 0401#b2 | DNS hints validate options and suppress duplicate links. | [R-201](../../../llp/0401-dom-hints.explainer.md#r-201) |
@@ -31,7 +31,7 @@ legacy roots and R-139 the remaining renderer correspondence.
 | `unmountComponentAtNode` | FB | — | FB source retains a throwing legacy API stub. | [R-138](../../../llp/0073-dom-mutation-host.explainer.md#r-138) |
 | `unstable_batchedUpdates` | OSS, FB, FB-modern | 0060#b7 | Batch callback ownership is checked in the reconciler. DOM wrapper behavior is build-specific. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `unstable_createEventHandle` | FB, FB-modern | 0415#b2 | Imperative FB event handles, independent delivery and disposal. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
-| `unstable_runWithPriority` | FB, FB-modern | 0309#b1 0415#b3 | Nested FB update priority, exceptional restoration and published order. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
+| `unstable_runWithPriority` | FB, FB-modern | 0309#b1 0415#b3 0415#b4 | Nested FB update priority, exceptional restoration and published order across two roots. | [R-251](../../../llp/0415-fb-client.explainer.md#r-251) |
 | `useFormState` | OSS, FB, FB-modern | 0021#b5 0021#b6 0297#b2 0297#b4 | Alias reaches Action state. The existing client and progressive enhancement profiles apply. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |
 | `useFormStatus` | OSS, FB, FB-modern | 0408#b2 | Pending action, method and submitted data identity through settlement. | [R-228](../../../llp/0408-dom-forms.explainer.md#r-228) |
 | `version` | OSS, FB, FB-modern, RSC | — | Version metadata. | [R-139](../../../llp/0070-host-config-contracts.explainer.md#r-139) |

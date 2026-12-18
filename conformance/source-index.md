@@ -1558,6 +1558,10 @@ Sources read on 2026-12-01, with paths relative to each repository.
 
 ## Portals, synchronous flushing and DOM roots
 
+- `Source packages/react-reconciler/src/ReactFiberLane.js:53@bd1b10d8245d` — [Synchronous update lane group](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberLane.js#L53-L54)
+- `Source packages/react-reconciler/src/ReactFiberLane.js:177@bd1b10d8245d` — [Select the pending members of the group](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberLane.js#L177-L181)
+- `Source packages/react-reconciler/src/ReactFiberRootScheduler.js:197@bd1b10d8245d` — [Select synchronous work on each root](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-reconciler/src/ReactFiberRootScheduler.js#L197-L208)
+
 - `Source packages/react-dom/src/shared/ReactDOM.js:57@bd1b10d8245d` — [ReactDOM.js, line 57](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom/src/shared/ReactDOM.js#L57)
 - `Source packages/react-dom/src/shared/ReactDOMFlushSync.js:18@bd1b10d8245d` — [ReactDOMFlushSync.js, line 18](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom/src/shared/ReactDOMFlushSync.js#L18)
 - `Source packages/react-dom/src/client/ReactDOMRoot.js:109@bd1b10d8245d` — [ReactDOMRoot.js, line 109](https://github.com/facebook/react/blob/bd1b10d8245dafb4aa78bd459ea546464fd0faa0/packages/react-dom/src/client/ReactDOMRoot.js#L109)

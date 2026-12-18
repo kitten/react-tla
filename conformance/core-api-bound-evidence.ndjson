@@ -88,6 +88,7 @@
 {"cfg":"tree/l3/hydration-entry/HydrationEntry.cfg","verdict":"pass","status":0,"generated":112,"distinct":112,"ruling":"R-248"}
 {"cfg":"tree/l3/hydration-entry/ReflectionEntry.cfg","verdict":"pass","status":0,"generated":14,"distinct":14,"ruling":"R-248"}
 {"cfg":"tree/l3/fb-client/FBClient.cfg","verdict":"pass","status":0,"generated":48,"distinct":48,"ruling":"R-251"}
+{"cfg":"tree/l3/fb-client/RootFlush.cfg","verdict":"pass","status":0,"generated":1584,"distinct":1584,"ruling":"R-251"}
 {"cfg":"tree/l3/browser-host/FragmentBrowser.cfg","verdict":"pass","status":0,"generated":6,"distinct":6,"ruling":"R-256"}
 {"cfg":"tree/l3/browser-host/BrowserPlugins.cfg","verdict":"pass","status":0,"generated":22,"distinct":16,"ruling":"R-257"}
 {"cfg":"tree/l3/browser-host/ReplaySchedule.alt.cfg","verdict":"pass","status":0,"generated":19,"distinct":18,"ruling":"R-258"}

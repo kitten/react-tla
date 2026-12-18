@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import {assertDOMStamps, domHostRequires, installHostDOM} from '../../../kit/host-replay.mjs';
 import {checkObservations} from '../../../scripts/model/check-observations.mjs';
+import {rootFlush} from './roots.mjs';
 import {sourceEntry} from '../hydration-entry/pin.mjs';
 
 const [source, mode] = process.argv.slice(2);
@@ -17,6 +18,7 @@ const window = installHostDOM(published);
 const {createElement: h, createRef, Component, useState} = load('react');
 const {DiscreteEventPriority, IdleEventPriority} = load('react-reconciler/constants');
 
+const flushes = [];
 async function exercise(fork, api) {
   const classic = fork === 'classic', fb = fork !== 'npm';
   const trace = [{state: {fork, dev: mode === 'development', phase: 'start'}}];
@@ -128,6 +130,7 @@ async function exercise(fork, api) {
   record('settled', [...container.textContent]);
   root.unmount();
   container.remove();
+  flushes.push(await rootFlush(fork, api, load('react'), load('react-reconciler/constants')));
   return trace;
 }
 
@@ -147,7 +150,7 @@ try {
     return bad;
   }));
   checkObservations('l3/fb-client/FBClient', traces, {rejects});
-  console.log(JSON.stringify({source, mode, traces, rejected: rejects.length}));
+  console.log(JSON.stringify({source, mode, traces, flushes, rejected: rejects.length}));
 } finally {
   window.close();
 }
