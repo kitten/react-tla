@@ -179,6 +179,7 @@ FaultSeparate ==
 \* @ref LLP 0464#b4
 StoreUrgency ==
   [][ /\ (notified' # notified => listening /\ N!Request("v0", version, notified'))
+      /\ (job.phase = "active" /\ ~SameTicket => samples' = <<>>)
       /\ (Len(samples') > Len(samples) =>
            LET read == samples'[Len(samples')]
            IN read.registered /\ N!Reads(version, read.value))
@@ -195,19 +196,19 @@ CommonSample ==
   [][ IF Completion
       THEN /\ O!Publish(published')
            /\ DOMAIN samples = {1, 2}
-           /\ \A i \in DOMAIN samples :
-                samples[i].registered /\ published'.values[i] = samples[i].value
-                /\ published'.values[i] = version
+           /\ published'.values = Store!Values
+           /\ \A i \in DOMAIN samples : samples[i].registered /\ samples[i].value = version
            /\ SameTicket /\ UNCHANGED version
       ELSE UNCHANGED published
     ]_vars
 
 \* @ref LLP 0464#b6
 RejectedAction ==
-  [][ (Rejection /\ job.action) =>
-       /\ S!Outcome(job.status, job.payload, "error", fault'.payload)
-       /\ T!ActionFailure(job.status = "rejected", ~SameTicket,
-                           published' # published \/ visible'.value # visible.value)
+  [][ /\ (job.phase = "failed" /\ job.action => UNCHANGED job)
+      /\ (Rejection /\ job.action =>
+           /\ S!Outcome(job.status, job.payload, "error", fault'.payload)
+           /\ T!ActionFailure(job.status = "rejected", FALSE,
+                               published' # published \/ visible'.value # visible.value))
     ]_vars
 
 \* @ref LLP 0464#b7

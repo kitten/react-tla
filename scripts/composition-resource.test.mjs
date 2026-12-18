@@ -76,6 +76,14 @@ for (const { config, generated, distinct, handler } of profiles) {
     });
   }
 
+  test(config + ' clears a complete v0 sample pair on same-version replacement', () => {
+    const probe = String.raw`
+Witness == [][~(job.phase = "active" /\ ~SameTicket /\ Store!Values = <<"v0", "v0">> /\
+                UNCHANGED version /\ samples' = <<>>)]_vars
+====`;
+    violated(check(source.replace(/^====$/m, probe), 'PROPERTY Witness'), 'Witness', 'Action property', 13);
+  });
+
   for (const mutant of mutants.filter(mutant => (mutant.config ?? name + '.cfg') === config)) {
     test(config + ' rejects ' + mutant.name, () => {
       const result = check(patch(mutant), properties.get(mutant.property) + ' ' + mutant.property);
@@ -86,11 +94,19 @@ for (const { config, generated, distinct, handler } of profiles) {
   test(config + ' distinguishes the joins from the standalone frame and batch predicates', () => {
     const unready = mutants.find(item => item.name === 'resource completes without source readiness');
     const stale = mutants.find(item => item.name === 'resource commits a coherent stale store pair');
+    const extra = mutants.find(item => item.name === 'resource appends an unregistered reader to a coherent batch');
     const batchOnly = String.raw`
 StandaloneBatch == [][IF Completion THEN O!Publish(published') ELSE UNCHANGED published]_vars
 ====`;
     passed(check(patch(unready), 'PROPERTY FaultSeparate'));
-    passed(check(patch(stale).replace(/^====$/m, batchOnly), 'PROPERTY FaultSeparate', 'PROPERTY StandaloneBatch'));
+    for (const mutant of [stale, extra]) {
+      passed(check(patch(mutant).replace(/^====$/m, batchOnly), 'PROPERTY FaultSeparate', 'PROPERTY StandaloneBatch'));
+    }
+  });
+
+  test(config + ' distinguishes sample equality from ownership after replacement', () => {
+    const retained = mutants.find(item => item.name === 'resource replacement retains a valid old store pair');
+    passed(check(patch(retained), 'PROPERTY CommonSample'));
   });
 }
 

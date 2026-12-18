@@ -16,11 +16,23 @@ const mutants = [
   change('resource ignores delivered store urgency', 'StoreUrgency',
     'IF notified \\/ retried THEN "urgent" ELSE job.origin\nPaired',
     'IF retried THEN "urgent" ELSE job.origin\nPaired'),
+  change('resource replacement retains a valid old store pair', 'StoreUrgency',
+    String.raw`oldWake' = job.waiting
+  /\ Store!Clear`,
+    String.raw`oldWake' = job.waiting
+  /\ IF Store!Values = <<version, version>> THEN UNCHANGED storeVars ELSE Store!Clear`),
   change('resource commits a coherent stale store pair', 'CommonSample',
     'Ready /\\ Paired /\\ Fresh', 'Ready /\\ Paired /\\ O!Coherent(Store!Values)'),
+  change('resource appends an unregistered reader to a coherent batch', 'CommonSample',
+    "published' = Batch", "published' = [Batch EXCEPT !.values = Append(@, version)]"),
   change('resource publishes the failed Action result', 'RejectedAction',
     'job\' = [job EXCEPT !.phase = "failed"]\n  /\\ UNCHANGED <<oldWake, visible,',
     'job\' = [job EXCEPT !.phase = "failed"]\n  /\\ visible\' = [visible EXCEPT !.value = job.payload]\n  /\\ UNCHANGED <<oldWake,'),
+  change('resource starts a successor Action after failure', 'RejectedAction',
+    String.raw`Start(kind, action, path) ==
+  /\ job.phase = "idle"`,
+    String.raw`Start(kind, action, path) ==
+  /\ (job.phase = "idle" \/ (job.phase = "failed" /\ job.action /\ action))`),
   change('resource completes without source readiness', 'ReadyView',
     'Ready /\\ Paired /\\ Fresh', 'job.waiting = {} /\\ job.status # "rejected" /\\ Paired /\\ Fresh'),
   change('resource replaces protected content with fallback', 'ReadyView',

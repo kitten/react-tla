@@ -16,8 +16,8 @@ under the bindings and service premises below.
 |---|---|---|
 | BS | joint | CompositionResource#RejectedRoute binds the active rejected Suspense ticket and original reason to the supplied ancestor path and ErrorBoundaries report. ReadyView checks the linked before-screen and payload on the separate fulfillment branch. |
 | BV | joint | CompositionResource#FaultSeparate and RejectedRoute give the error route ownership of the fault screen while the previous SuspenseTransitions frame and store receipt freeze. |
-| NV | joint | CompositionResource#StoreUrgency joins the live getter and registered review to the visible completion. A serviced change notification makes the next blocked turn urgent, including an interruption of protected work. |
-| OV | joint | CompositionResource#CommonSample and ReadyView bind both registered slots and the successive batch ID to the same reviewed source cut as the successful SuspenseTransitions publication. |
+| NV | joint | CompositionResource#StoreUrgency joins the live getter and registered review to the visible completion and checks that replacement clears the old review slots. A serviced change notification makes the next blocked turn urgent, including an interruption of protected work. |
+| OV | joint | CompositionResource#StoreUrgency establishes current-attempt sample ownership. CommonSample and ReadyView bind the exact ordered sequence and successive batch ID to the same reviewed cut as the successful SuspenseTransitions publication. |
 | ST | joint | CompositionResource#RejectedAction and RejectedRoute trace one Action's failed result through the same rejected resource, preserving the prior value and suppressing its publication and any successor Action. |
 | SV | joint | CompositionResource#ReadyView and WakeOwnership bind the retained primary and both view projections to the active ticket. Completion requires independent fulfillment after current blockers clear. |
 | TV | joint | CompositionResource#PendingFlags binds the actual cohort to the transition marker and the optional outstanding Action to its separate flag. Urgent fallback retains the hidden primary fields, and success clears both flags. |
@@ -64,6 +64,9 @@ TLA tree/l2/composition-resource/CompositionResource.tla#FaultSeparate
 
 Each reader samples the live source and registers its slot for review. The
 subscription is active throughout the attempt, including after supersession.
+The replacement step must leave the samples empty even if the live token
+is unchanged. Together with the registered reads this gives each reviewed
+slot the current attempt as its owner.
 Delivery of the one changed-snapshot notification and rejection of a stale
 review both select urgent work. Absent those events, the work retains its
 original urgent or transition classification. A write before delivery may
@@ -79,9 +82,12 @@ TLA tree/l2/composition-resource/CompositionResource.tla#StoreUrgency
 Review, seal and successful publication form one modeled step. The live
 source is the same on both sides of that step. The two ordered batch
 positions come from the two registered samples of the current attempt and
-equal its reviewed source token. The batch gets the next publication ID.
+equal its reviewed source token. The published sequence equals the entire
+ordered sample sequence, so every output position has a registered reader.
+The batch gets the next publication ID.
 Pending previews, fallback and rejection leave the successful batch
-unchanged. Coherence alone would accept two equal stale samples.
+unchanged. Coherence alone would accept two equal stale samples or an
+extra copy of a live token.
 
 TLA tree/l2/composition-resource/CompositionResource.tla#CommonSample
 
@@ -90,9 +96,13 @@ TLA tree/l2/composition-resource/CompositionResource.tla#CommonSample
 
 For Action-backed work the sole Action and the active resource share one
 source result. A routed rejection preserves the prior Action value and
-successful publication count. The terminal phase bars further Action
-starts on that scope. The original rejection token remains available to
-the error observer even when the root has no handler.
+successful publication count. `Start` admits an Action only from `idle`,
+supersession excludes Action-backed work, and rejection takes the running
+Action directly to `failed`. Every other caller step that could advance
+the job requires `active`. This singleton lifecycle supplies `FALSE` for
+`ActionFailure`'s successor-start argument and the model checks that the
+failed Action job remains fixed. The original rejection token remains
+available to the error observer even when the root has no handler.
 
 TLA tree/l2/composition-resource/CompositionResource.tla#RejectedAction
 
@@ -172,8 +182,8 @@ evidence, without taking either contract's intended guarantee as input.
 |---|---|
 | BS | The source rejection and reason map to the internal Suspense error outcome and the ErrorBoundaries event for the same attempt. `Fault` consumes the supplied path atomically. Readings, notifications and waits cannot choose its handler. After source settlement and fair host service the rejection routes once. Retry after an error would require a new path and reset binding. |
 | BV | The host error screen and the previously live primary share an owner until routing. On the fault step the V projection stutters and its old fields are historical. The B projection changes only on that disposition. A write or wake does not route a fault. Report delivery is conditional on the same source and host fairness as BS. |
-| NV | The subscription compares the live token against the previously observed `v0`. Two actual reads and their registered review belong to the current ticket. A delivered request or blocking retry sets the urgent classification. Waiting publication changes the V view independently of the samples. The result cut couples the N review and V completion. Conditional progress is for the final disposition even with no delivery, since review sees the write directly. |
-| OV | The two ordered sample positions and the result frame share the atomic successful `Commit` and one ID from the O counter. A write before this cut invalidates either stale slot, including a coherent pair. A write after the cut is outside this single-publication window. Fair source resolution and host service yield this batch on fulfillment. Rejection has no successful batch. |
+| NV | The subscription compares the live token against the previously observed `v0`. Two actual reads and their registered review belong to the current ticket. Same-version replacement clears the old slots before review. A delivered request or blocking retry sets the urgent classification. Waiting publication changes the V view independently of the samples. The result cut couples the N review and V completion. Conditional progress is for the final disposition even with no delivery, since review sees the write directly. |
+| OV | The complete ordered sample sequence and the result frame share the atomic successful `Commit` and one ID from the O counter. A write before this cut invalidates either stale slot, including a coherent pair. On replacement the slot reset is required even without a write. A write after the cut is outside this single-publication window. Fair source resolution and host service yield this batch on fulfillment. Rejection has no successful batch. |
 | ST | The Action result and resource outcome use the same source settlement while the one Action is outstanding. No unrelated request or Action queue can interfere. The error report and suppression of the result share one disposition. Under source and host fairness that Action reaches a disposition, including the rejected route. |
 | SV | Suspense reads `(view, identity)` projected from exactly the V before and after frames. It also reads the current ticket's separate fulfilled status and payload. Wait and completion use the same mounted owner. A stale wake can arrive between those publications but cannot contribute to readiness. Progress depends on current settlement and service. |
 | TV | Pending markers map to the admitted generation's actual cohort, with at most one Action in that scope. A preview reads the cohort and Action status while publishing the V flags. An urgent store interruption may change the view with the hidden flags framed. Successful completion clears both flags in that same step. Fair source and host service eventually reach completion or retire the observation on fault. |
@@ -260,21 +270,26 @@ counts. Everystate 0.4.7 completed both profiles with an empty state queue.
 
 | Config | Generated | Distinct | Expected counterexamples |
 |---|---:|---:|---:|
-| [CompositionResource.cfg](../tree/l2/composition-resource/CompositionResource.cfg) | 43,147 | 15,133 | 12 |
-| [CompositionResource.alt.cfg](../tree/l2/composition-resource/CompositionResource.alt.cfg) | 10,245 | 4,801 | 12 |
+| [CompositionResource.cfg](../tree/l2/composition-resource/CompositionResource.cfg) | 43,147 | 15,133 | 15 |
+| [CompositionResource.alt.cfg](../tree/l2/composition-resource/CompositionResource.alt.cfg) | 10,245 | 4,801 | 15 |
 
 Record both passing config rows under R-398 for the nine paired properties
-B1 to B9. The same twelve source mutations fail in each profile, including
+B1 to B9. The same fifteen source mutations fail in each profile, including
 a stale wake that removes a current blocker, an invented handler, a fault
-write into the primary frame, a dropped store interruption, a coherent
-stale pair, a leaked failed Action result, unready completion, a protected
-fallback, each dropped pending flag, and omission of each fairness premise.
+write into the primary frame, a dropped store interruption, retention of a
+coherent pair on same-version replacement, a coherent stale pair, a
+fabricated third reader, a leaked failed Action result, an Action restarting
+on the same ticket after failure, unready completion, a protected fallback,
+each dropped pending flag, and omission of each fairness premise.
 
 The focused tests reach a pending source after all wakes, a falsy success
 after an obsolete wake, caught and uncaught Action rejections, urgent
 fallback with both historical flags, a write between reads, and a silent
 write repaired by blocking review and retry, in both profiles. The primary
-also reaches a preview after part two finishes first. With only the
-standalone frame predicate selected the premature completion passes. With
-the frame and coherent-batch predicates selected the coherent stale pair
-passes. The joint checks reject both.
+also reaches a preview after part two finishes first. Both profiles reach
+a same-version replacement with both reader slots populated and verify
+that the step empties them. With only the standalone frame predicate
+selected the premature completion passes. The frame and coherent-batch
+predicates alone admit the coherent stale pair and the fabricated third
+reader. The batch equality check alone admits the retained old pair
+because the tokens still match. The joint checks reject all four.
