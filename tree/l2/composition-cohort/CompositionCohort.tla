@@ -1,0 +1,251 @@
+---- MODULE CompositionCohort ----
+EXTENDS Integers, Sequences, FiniteSets
+CONSTANTS Participants, Span
+ASSUME Participants \in {1, 2} /\ Span \in 2..3
+
+VARIABLES span, renderClass, yieldFlag, phase, begun, done, attempt, recorded
+VARIABLES queue, acknowledged, queueWord, calculations
+VARIABLES requests, visible, attached, rootPhase, callbacks, painted, retired
+VARIABLES view, started, completed, slot, dropped, staleDelivered, history, arrival
+
+walkVars == <<span, renderClass, yieldFlag, phase, begun, done, attempt, recorded>>
+queueVars == <<queue, acknowledged, queueWord, calculations>>
+rootVars == <<requests, visible, attached, rootPhase, callbacks, painted, retired>>
+viewVars == <<view, completed, history>>
+workVars == <<slot, dropped, staleDelivered>>
+vars == <<walkVars, queueVars, rootVars, viewVars, workVars, started, arrival>>
+
+Sync == "sync"
+Deferred == IF Participants = 1 THEN {"d1"} ELSE {"d1", "d2"}
+Urgent == Participants + 2
+ParticipantIds == 2..(Urgent - 1)
+P == INSTANCE RenderPhaseContract WITH MaxSize <- Span, DeferredClasses <- Deferred
+AppendId(word, call) == Append(word, call.id)
+Q == INSTANCE UpdateQueueContract WITH InitialValue <- <<>>, Apply <- AppendId,
+        requests <- queue, value <- queueWord
+R == INSTANCE ReconcilerContract WITH Examples <- {}, MaxRequests <- 0, phase <- rootPhase
+V == INSTANCE SuspenseTransitionsContract WITH visible <- view
+T == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, MaxCallbackCount <- 0,
+        MaxOptimisticLength <- 0, WaitingQueueLength <- 0, observation <- 0
+S == INSTANCE UpdateQueueClassSelection WITH InitialValue <- <<>>, Apply <- AppendId,
+        DeferredClasses <- Deferred, requests <- queue, value <- queueWord, reserved <- {}
+
+NoReply == [owner |-> 0, ids |-> {}, payload |-> 0]
+NoSeal == [view |-> "empty", evidence |-> NoReply]
+NoSlot == [owner |-> 0, cut |-> 0, root |-> "none", classes |-> {}, ids |-> {},
+           paused |-> FALSE, reply |-> NoReply, seal |-> NoSeal]
+Init ==
+  /\ P!Init /\ Q!Init /\ R!Init /\ V!Init
+  /\ started = {} /\ completed = {} /\ history = <<>>
+  /\ slot = NoSlot /\ dropped = NoReply /\ staleDelivered = FALSE
+  /\ arrival \in {"paused", "sealed"}
+
+Call(id) == [id |-> id, wrapped |-> id \in ParticipantIds]
+Class(id) == CASE id = 2 -> "d1" [] id = 3 /\ Participants = 2 -> "d2" [] OTHER -> Sync
+Children == <<<<"boundary", "item">>>>
+NamedChildren == <<<<Children[1], 1>>>>
+Rest == rootPhase = "settled" /\ painted = visible.id
+UnsentUrgent == Len(queue) = Urgent - 1
+FirstDeferred == UnsentUrgent /\ slot.root \in Deferred
+ArrivalPhase == IF arrival = "paused" THEN "paused" ELSE "finished"
+
+\* One issue owns both ledger positions and, for a wrapped call, cohort entry.
+Issue ==
+  /\ CASE Len(queue) = 0 -> TRUE
+       [] Len(queue) < Urgent - 1 -> 1 \in completed /\ Rest
+       [] UnsentUrgent -> FirstDeferred /\ phase = ArrivalPhase
+       [] OTHER -> FALSE
+  /\ LET id == Len(queue) + 1
+         call == Call(id)
+     IN /\ Q!Submit(call, Class(id), calculations)
+        /\ R!Request([children |-> Children, context |-> id])
+        /\ started' = IF call.wrapped THEN started \cup {id} ELSE started
+  /\ UNCHANGED <<walkVars, viewVars, workVars>>
+
+LiveAt(cut, doneIds) == (1..(cut - 1)) \ doneIds
+ClassesOf(ids) == UNION {queue[i].classes : i \in ids}
+SelectedIds(ids, classes) == {i \in ids : queue[i].classes \cap classes # {}}
+Selection(root, live) == IF root = Sync THEN {Sync} ELSE ClassesOf(live) \cap Deferred
+Capture(root) ==
+  LET cut == Len(queue) + 1
+      live == LiveAt(cut, completed)
+      classes == Selection(root, live)
+  IN [NoSlot EXCEPT !.owner = attempt + 1, !.cut = cut, !.root = root,
+                    !.classes = classes, !.ids = SelectedIds(live, classes)]
+DueSync == Sync \in ClassesOf(LiveAt(Len(queue) + 1, completed))
+Preempt == phase = "paused" /\ DueSync
+
+PermitYield == 1 \in completed /\ P!SetYield(TRUE) /\ UNCHANGED workVars
+Start ==
+  /\ slot = NoSlot /\ Rest
+  /\ Len(queue) = 1 \/ (Len(queue) >= Urgent - 1 /\ yieldFlag)
+  /\ \E root \in IF DueSync THEN {Sync} ELSE ClassesOf(LiveAt(Len(queue) + 1, completed)) :
+       /\ P!Start(root, Span)
+       /\ slot' = Capture(root)
+  /\ UNCHANGED <<dropped, staleDelivered>>
+ReplyFor(work) ==
+  [owner |-> work.owner, ids |-> work.ids,
+   payload |-> CHOOSE i \in work.ids : \A j \in work.ids : j <= i]
+Restart ==
+  /\ Preempt /\ P!Restart(Sync, Span)
+  /\ dropped' = ReplyFor(slot) /\ slot' = Capture(Sync)
+  /\ UNCHANGED staleDelivered
+Walk ==
+  /\ begun = 0 \/ ~FirstDeferred \/ slot.paused
+  /\ P!Begin /\ UNCHANGED workVars
+Pause ==
+  /\ FirstDeferred /\ begun = 1 /\ ~slot.paused /\ P!Yield
+  /\ slot' = [slot EXCEPT !.paused = TRUE]
+  /\ UNCHANGED <<dropped, staleDelivered>>
+Resume ==
+  /\ ~Preempt /\ arrival = "sealed" /\ P!Resume
+  /\ UNCHANGED workVars
+
+NeedsReply == slot.ids = {1} \/ slot.ids \subseteq acknowledged
+WorkKind(root) == IF root = Sync THEN "urgent" ELSE "transition"
+Seal ==
+  /\ ~NeedsReply \/ slot.reply # NoReply
+  /\ P!Complete
+  /\ LET selectedView == IF slot.reply # NoReply THEN "content"
+                         ELSE IF slot.root = Sync THEN "fallback" ELSE view.view
+     IN slot' = [slot EXCEPT !.seal = [view |-> selectedView, evidence |-> slot.reply]]
+  /\ UNCHANGED <<dropped, staleDelivered>>
+Render ==
+  /\ PermitYield \/ Start \/ Restart \/ Walk \/ Pause \/ Resume \/ Seal
+  /\ UNCHANGED <<queueVars, rootVars, viewVars, started>>
+
+Receive(packet) ==
+  slot' = IF packet.owner = slot.owner /\ slot.seal = NoSeal
+          THEN [slot EXCEPT !.reply = packet] ELSE slot
+CurrentReply ==
+  /\ slot # NoSlot /\ slot.seal = NoSeal /\ slot.reply = NoReply
+  /\ ~(FirstDeferred /\ arrival = "paused")
+  /\ Receive(ReplyFor(slot)) /\ UNCHANGED staleDelivered
+StaleReply ==
+  /\ dropped # NoReply /\ ~staleDelivered
+  /\ Receive(dropped) /\ staleDelivered' = TRUE
+Network ==
+  /\ CurrentReply \/ StaleReply
+  /\ UNCHANGED <<walkVars, queueVars, rootVars, viewVars, dropped, started>>
+
+RootFrame(ids) ==
+  LET context == R!LastRequest(ids).context
+  IN [id |-> visible.id + 1, applied |-> ids, children |-> NamedChildren,
+      context |-> context, contextReads |-> <<context, context>>, storeReads |-> <<0, 0>>]
+ViewFrame(kind, ready) ==
+  IF ready THEN LET val == slot.seal.evidence.payload
+                IN V!Frame(slot.seal.view, 1, val, FALSE, val, 10, 10, FALSE)
+  ELSE [view EXCEPT !.view = slot.seal.view, !.pending = kind = "transition"]
+Publish ==
+  /\ slot.seal # NoSeal /\ ~FirstDeferred
+  /\ Q!Publish(slot.classes, slot.cut, <<>>)
+  /\ R!Publication(RootFrame(acknowledged'), <<>>)
+  /\ LET kind == WorkKind(renderClass)
+         ready == slot.seal.evidence # NoReply
+         after == ViewFrame(kind, ready)
+         finished == completed' \cap started
+     IN /\ completed' = IF ready THEN completed \cup slot.ids ELSE completed
+        /\ view' = after
+        /\ history' = Append(history, [work |-> slot, walk |-> recorded, kind |-> kind,
+                  before |-> view, after |-> after, ready |-> ready, seen |-> acknowledged,
+                  ack |-> acknowledged', word |-> queueWord', applied |-> visible'.applied,
+                  started |-> started, prior |-> completed, finished |-> finished,
+                  shown |-> IF started = finished THEN {} ELSE started])
+  /\ slot' = NoSlot
+  /\ UNCHANGED <<walkVars, dropped, staleDelivered, started>>
+CommitTail ==
+  /\ visible.id > 0
+  /\ R!Layout(<<>>, history[Len(history)].kind = "urgent") \/ R!Passive(<<>>) \/ R!Paint
+  /\ UNCHANGED <<walkVars, queueVars, viewVars, workVars, started>>
+
+Arrivals == Issue /\ UNCHANGED arrival
+Host == (Render \/ Publish \/ CommitTail) /\ UNCHANGED arrival
+Replies == Network /\ UNCHANGED arrival
+Next == Arrivals \/ Host \/ Replies
+Spec == Init /\ [][Next]_vars /\ WF_vars(Arrivals) /\ WF_vars(Host) /\ WF_vars(Replies)
+
+Eligible(work, doneIds) ==
+  LET live == LiveAt(work.cut, doneIds)
+  IN /\ S!AdmissibleSelection(ClassesOf(live), {work.root}, work.classes \ {work.root})
+     /\ work.root \in work.classes
+     /\ work.ids = SelectedIds(live, work.classes)
+     /\ (work.root \in Deferred => work.classes = ClassesOf(live))
+
+\* @ref LLP 0475#b1
+WorkClassAndPreemption ==
+  /\ \A i \in DOMAIN queue :
+       /\ T!Scope(1, TRUE, queue[i].call.wrapped, queue[i].classes \subseteq Deferred)
+       /\ (i \in started) = queue[i].call.wrapped
+  /\ (slot # NoSlot => /\ slot.owner = attempt /\ slot.root = renderClass
+                        /\ Eligible(slot, completed))
+  /\ (arrival = "paused" /\ Len(queue) = Urgent /\ slot.cut = Urgent /\ slot.root \in Deferred
+      => phase = "paused")
+  /\ \A i \in DOMAIN history :
+       LET row == history[i]
+       IN /\ Eligible(row.work, row.prior)
+          /\ row.work.owner # dropped.owner
+          /\ (i > 1 => history[i - 1].work.owner < row.work.owner)
+  /\ (Len(queue) = Urgent /\ Len(history) >= 2 =>
+       IF arrival = "paused" THEN /\ dropped.owner > history[1].work.owner
+                                   /\ history[2].work.root = Sync
+       ELSE /\ dropped = NoReply /\ history[2].work.root \in Deferred
+            /\ history[2].work.cut = Urgent)
+
+\* @ref LLP 0475#b2 @invariant INV-COHORTOWNER
+SelectedViewAndOwner ==
+  /\ (slot.reply # NoReply => slot.reply = ReplyFor(slot) /\ slot.reply.owner # dropped.owner)
+  /\ \A i \in DOMAIN history :
+       LET row == history[i]
+           work == row.work
+           evidence == work.seal.evidence
+       IN /\ row.walk = work.owner
+          /\ (evidence # NoReply => evidence = ReplyFor(work) /\ evidence.owner # dropped.owner)
+          /\ row.kind = IF work.root = Sync THEN "urgent" ELSE "transition"
+          /\ row.ready = (evidence # NoReply)
+          /\ row.after.view = work.seal.view
+          /\ V!Allows(row.before, row.after, row.kind, row.ready)
+          /\ IF row.ready
+             THEN row.after.identity = 1 /\ row.after.value = evidence.payload
+             ELSE IF work.root = Sync THEN row.after.view = "fallback" ELSE row.after.view = row.before.view
+
+\* @ref LLP 0475#b3
+AppliedReceiptsAndResult ==
+  \A i \in DOMAIN history :
+    LET row == history[i]
+        cut == row.work.cut
+        ids == (1..(cut - 1))
+        expected == row.seen \cup SelectedIds(ids, row.work.classes)
+    IN /\ row.seen = IF i = 1 THEN {} ELSE history[i - 1].ack
+       /\ row.ack = expected /\ row.applied = expected
+       /\ row.word = SelectSeq([j \in ids |-> j], LAMBDA j: j \in expected)
+       /\ row.ready = (row.work.seal.evidence # NoReply)
+       /\ (row.ready => row.work.seal.evidence = ReplyFor(row.work))
+       /\ V!Allows(row.before, row.after, row.kind, row.ready)
+       /\ row.after.identity = IF row.ready THEN 1 ELSE row.before.identity
+       /\ row.after.value = IF row.ready THEN row.work.seal.evidence.payload ELSE row.before.value
+       /\ row.work.ids \subseteq row.applied
+
+\* @ref LLP 0475#b4 @invariant INV-COHORTFINISH
+MembershipAndFinish ==
+  /\ DOMAIN requests = DOMAIN queue
+  /\ \A i \in DOMAIN requests : requests[i].context = queue[i].id
+  /\ started = {i \in DOMAIN queue : queue[i].call.wrapped}
+  /\ \A i \in DOMAIN history :
+       LET row == history[i]
+           previous == IF i = 1 THEN {} ELSE history[i - 1].finished
+           evidence == row.work.seal.evidence
+           newlyFinished == IF evidence = NoReply THEN {} ELSE row.work.ids \cap row.started
+       IN /\ row.started = {j \in 1..(row.work.cut - 1) : queue[j].call.wrapped}
+          /\ (evidence # NoReply => evidence = ReplyFor(row.work))
+          /\ row.finished = previous \cup newlyFinished
+          /\ row.finished \subseteq row.started \cap row.applied
+          /\ T!Pending(row.started, row.started \ row.finished, row.shown)
+          /\ (row.started = row.finished => row.shown = {})
+
+Drained ==
+  /\ Len(queue) = Urgent /\ completed = DOMAIN queue /\ acknowledged = DOMAIN queue
+  /\ Rest /\ slot = NoSlot /\ (dropped # NoReply => staleDelivered)
+
+\* @ref LLP 0475#b5
+Serviced == <>Drained
+====

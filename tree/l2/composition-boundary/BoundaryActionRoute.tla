@@ -1,0 +1,110 @@
+---- MODULE BoundaryActionRoute ----
+EXTENDS Naturals, Sequences
+CONSTANTS Depth, Width
+VARIABLES path, stage, waiting, active, started, result, failed, canceled,
+          cursor, target, reason, frame
+vars == <<path, stage, waiting, active, started, result, failed, canceled,
+          cursor, target, reason, frame>>
+
+EB == INSTANCE ErrorBoundariesContract WITH MaxDepth <- 0, Values <- {}, observation <- 0
+T == INSTANCE TransitionsContract WITH Values <- {}, Requests <- {}, MaxCallbackCount <- 0,
+          MaxOptimisticLength <- 0, WaitingQueueLength <- 0, observation <- 0
+
+Paths == UNION {[1..n -> {"plain", "handles", "throws"}] : n \in 0..Depth}
+Requests == [i \in 1..Width |-> i]
+ActionError(id) == <<"reject", id>>
+FallbackError(i) == <<"fallback-throw", i>>
+Frame(output, report, error) == [output |-> output, report |-> report, error |-> error]
+Content(value) == Frame(<<"child", value>>, <<>>, <<>>)
+
+Init ==
+  /\ path \in Paths /\ stage = "ready" /\ waiting = Requests /\ active = 0
+  /\ started = <<>> /\ result = 0 /\ failed = 0 /\ canceled = <<>>
+  /\ cursor = 0 /\ target = 0 /\ reason = <<>> /\ frame = Content(0)
+
+Start ==
+  /\ stage = "ready" /\ waiting # <<>>
+  /\ stage' = "running" /\ active' = Head(waiting)
+  /\ started' = Append(started, <<active', result>>)
+  /\ waiting' = Tail(waiting)
+  /\ UNCHANGED <<path, result, failed, canceled, cursor, target, reason, frame>>
+
+Succeed ==
+  /\ stage = "running"
+  /\ stage' = IF waiting = <<>> THEN "fulfilled" ELSE "ready"
+  /\ result' = result + active /\ active' = 0
+  /\ UNCHANGED <<path, waiting, started, failed, canceled, cursor, target, reason, frame>>
+
+Reject ==
+  /\ stage = "running"
+  /\ stage' = "rejected" /\ failed' = active /\ active' = 0
+  /\ canceled' = waiting /\ waiting' = <<>>
+  /\ UNCHANGED <<path, started, result, cursor, target, reason, frame>>
+
+ReadRejection ==
+  /\ stage = "rejected"
+  /\ stage' = "search" /\ cursor' = 1 /\ reason' = ActionError(failed)
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, target, frame>>
+
+Search ==
+  /\ stage = "search"
+  /\ IF cursor > Len(path)
+     THEN /\ stage' = "selected" /\ target' = 0 /\ UNCHANGED <<cursor, reason>>
+     ELSE CASE path[cursor] = "handles" ->
+                 /\ stage' = "selected" /\ target' = cursor /\ UNCHANGED <<cursor, reason>>
+            [] OTHER ->
+                 /\ cursor' = cursor + 1
+                 /\ reason' = IF path[cursor] = "throws" THEN FallbackError(cursor) ELSE reason
+                 /\ UNCHANGED <<stage, target>>
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, frame>>
+
+PublishFault ==
+  /\ stage = "selected"
+  /\ stage' = "reported"
+  /\ frame' = IF target = 0 THEN Frame(<<"empty", 0>>, <<"uncaught", 0>>, reason)
+                            ELSE Frame(<<"fallback", target>>, <<"caught", target>>, reason)
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, cursor, target, reason>>
+
+PublishSuccess ==
+  /\ stage = "fulfilled"
+  /\ stage' = "done" /\ frame' = Content(result)
+  /\ UNCHANGED <<path, waiting, active, started, result, failed, canceled, cursor, target, reason>>
+
+Next == Start \/ Succeed \/ Reject \/ ReadRejection \/ Search \/ PublishFault \/ PublishSuccess
+Spec == Init /\ [][Next]_vars
+
+\* @ref LLP 0470#b4
+ActionCohort ==
+  [][ /\ (started' # started =>
+             /\ Len(started') = Len(started) + 1
+             /\ T!ActionStart(waiting, active # 0, result, active', started'[Len(started')][2])
+             /\ started' = Append(started, <<active', result>>)
+             /\ waiting' = Tail(waiting))
+      /\ IF failed' # 0
+         THEN /\ T!ActionFailure(TRUE, started' # started, frame' # frame /\ frame'.output[1] = "child")
+              /\ active' = 0 /\ waiting' = <<>> /\ result' = result
+              /\ IF failed = 0 THEN failed' = active /\ canceled' = waiting
+                 ELSE UNCHANGED <<failed, canceled>>
+         ELSE TRUE]_vars
+
+LastThrow(before) ==
+  LET thrown == {i \in 1..(before - 1) : path[i] = "throws"}
+  IN IF thrown = {} THEN 0 ELSE CHOOSE i \in thrown : \A j \in thrown : j <= i
+
+\* @ref LLP 0470#b4
+RoutedFault ==
+  stage = "reported" =>
+    LET handler == EB!Handler(path)
+        replaces == LastThrow(IF handler = 0 THEN Len(path) + 1 ELSE handler)
+    IN /\ failed \in 1..Width
+       /\ EB!Allows(EB!Event("fault", <<path, <<frame.output>>, frame.report>>))
+       /\ frame.error = IF replaces = 0 THEN ActionError(failed) ELSE FallbackError(replaces)
+
+\* @ref LLP 0470#b4
+PublicationCut ==
+  [][ IF stage' = "reported" /\ stage # "reported"
+      THEN stage = "selected"
+      ELSE IF stage' = "done" /\ stage # "done"
+      THEN stage = "fulfilled" /\ failed = 0 /\ frame' = Content(result)
+      ELSE frame' = frame ]_vars
+====
