@@ -6,7 +6,8 @@ import { setImmediate as turn } from 'node:timers/promises';
 import { loadProductionFlight, until } from '../shared/production-replay.mjs';
 
 let expectedCallback;
-const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight('.react', {
+const { renderToPipeableStream, createFromNodeStream, manifest } = loadProductionFlight('.react');
+const { createFromNodeStream: observedClient } = loadProductionFlight('.react', {
   client(code) {
     const header = 'function processBinaryChunk(weakResponse, streamState, chunk) {';
     assert.equal(code.split(header).length, 2);
@@ -79,6 +80,9 @@ async function capture(byteFirst) {
     wire,
     Buffer.concat([prefix, ...(byteFirst ? [binary, ...objects] : [...objects, binary])]),
   );
+  // FlightPairedDelivery offsets, derived independently from the captured rows.
+  assert.equal(wire.indexOf(binary), byteFirst ? 38 : 138);
+  assert.deepEqual([first.length, second.length], [7, 7]);
   return wire;
 }
 
@@ -96,9 +100,9 @@ async function drain(stream) {
   }
 }
 
-async function replay(wire, cut, late, isolate = true) {
+async function replay(client, wire, cut, late, isolate = true) {
   const source = new PassThrough();
-  const root = createFromNodeStream(source, manifest);
+  const root = client(source, manifest);
   const start = wire.indexOf(binary);
   // Split at both payload-frame starts. Every callback owns a fresh allocation,
   // including callbacks split inside a payload. Never read it again after write.
@@ -117,9 +121,14 @@ async function replay(wire, cut, late, isolate = true) {
     if (end > offset) {
       const data = Buffer.alloc(end - offset);
       wire.copy(data, 0, offset, end);
-      expectedCallback = data.buffer;
+      if (client === observedClient) expectedCallback = data.buffer;
       source.write(data);
       assert.equal(expectedCallback, undefined);
+      // Partial b payloads and exact ends transfer the input. With
+      // any remaining suffix the client copies the offered window.
+      const transfer = [start, start + 7].find(frame => end > frame + 5 && end <= frame + 7);
+      assert.equal(data.buffer.detached, transfer !== undefined);
+      if (isolate && transfer !== undefined) assert(offset >= transfer);
       offset = end;
     }
     if (end === cut) await turn();
@@ -145,11 +154,19 @@ for (const byteFirst of [true, false]) {
   assert.equal(wire.length, 156);
   for (let cut = 0; cut <= wire.length; cut++) {
     for (const late of [false, true]) {
-      await replay(wire, cut, late);
+      await replay(createFromNodeStream, wire, cut, late);
+      await replay(observedClient, wire, cut, late);
       count++;
     }
   }
-  if (!byteFirst) await replay(wire, 145, false, false);
+  if (!byteFirst) {
+    for (const cut of [144, 145]) {
+      await replay(createFromNodeStream, wire, cut, false, false);
+      await replay(observedClient, wire, cut, false, false);
+    }
+  }
 }
 assert.equal(count, 628);
-console.log('R-100: 628 isolated paired drains, shared-storage control detached the retained view');
+console.log(
+  'R-100: 628 isolated paired drains per client (public and observed), shared-storage controls detached the retained view',
+);

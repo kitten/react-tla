@@ -340,3 +340,4 @@ number to a passage. It supplements the historical line map above.
 | [Rulings digest](../0003-sources-and-rulings.explainer.md#rulings-digest) | Q123, Q124, Q129–Q132 | Keep the approved classifications and record the additional experimental and DOM evidence. |
 | [Flight scope](../0090-flight.explainer.md#r-104) | Q129–Q132 | Separate adapter evidence, owned views and producer-error observations from unrestricted delivery. |
 | [Store publication](../0464-composition-resource.explainer.md#r-408) and [queue comparison](../0010-update-queue.explainer.md#r-423) | Q129–Q132 | Record the publication fence and five-operation difference without expanding strict allowances. |
+| [Paired Flight delivery](../0259-flight-paired-stream-isolation.explainer.md#r-100) and [Row 70](../0090-flight.explainer.md#r-104) | Q134 | Replace the open evidence gap with a minimized four-configuration witness. Credit only the checked isolation contract and paired schedules. |

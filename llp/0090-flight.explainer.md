@@ -65,7 +65,7 @@ slice and the remaining general obligation. This overview rule is prose-only.
 
 R-103–R-107 apply only at their recorded scopes. [R-153](#r-153) records their final
 correspondence checked-scope disposition and remaining correspondence items;
-under it, R-104 Row 70 earns no positive runtime credit. R-108–R-110
+R-104 Row 70 requires the fixed delivery adapter. R-108–R-110
 are accepted as final checked bounds.
 
 RESERVATION AND LIFECYCLE BOUNDS.
@@ -91,7 +91,7 @@ all four producer rows open.
 | 65 | [LLP 0252](0252-flight-object-stream-ready-model-bound.explainer.md), [LLP 0263](0263-flight-object-stream-development-bound.explainer.md), and [LLP 0291](0291-flight-object-stream-empty-text.explainer.md) cover their recorded nonempty production and B7 profiles and fixed direct empty text profiles. Unpatched timing D was audited in eight captures and 48 replays. Empty text was audited in 96 replays. [LLP 0292](0292-flight-object-stream-empty-uint8.explainer.md) adds the archived C-followed direct view drains and a 221-state conditional model for both placements. | **Direct-view readiness and owned-view header cuts.** The archived waiting head masks the empty view's dispatch boundary. A concrete nonfinal placement and further wake/tail cuts remain unverified. R-101 verifies the three separate owned-view placements in twelve traces. |
 | 66 | [LLP 0281](0281-flight-object-error-cuts.explainer.md) checks two consumed offsets in a 35-state serial error model. [LLP 0286](0286-flight-object-local-cancel.explainer.md) checks the separate post-close discard program in 16 states. | **Concrete terminal program pair.** The archived queued-error branch omits the final post-EOF repeat read. Its answer is source-derived. The local cancel archive supplies one command timing, with the other timings abstract. Rejected item models and cancellation while effects remain owed are outside the checked scope. |
 | 69 | [LLP 0257](0257-flight-native-byte-row-bound.explainer.md) covers its four successful authors, 177,159 default and admitted minimum-one BYOB reader schedules and 457 controls, through local close and first demand after EOF. | **Fulfilled-byte offset at E.** R-102 records equal-offset agreement and unequal completed prefixes in 40 traces. Other demand programs remain outside this result. Cancel and a pending empty BYOB read at C remain open. |
-| 70 | [LLP 0259](0259-flight-paired-stream-isolation.explainer.md#r-100) records two authored words and 628 successful adapter drains. | **Zero credit.** Ordinary public delivery can detach a retained object view. The archived abstract product assumes isolation. |
+| 70 | [LLP 0259](0259-flight-paired-stream-isolation.explainer.md#r-100) checks two production-pin words, 157 extra cuts each and two default demand schedules. Both drains passed all 628 replays under frame isolation. | **Shared delivery.** The public client can detach a retained view on both builds. Broader schedules and arbitrary transport are outside the bound. |
 
 ## R-105
 
@@ -236,11 +236,10 @@ All-order coverage remains unmet.
 correspondence. Final finite verification disposition of the finite profiles in
 R-103–R-107. The [Flight recheck](0090-flight.explainer.md#correspondence-review-of-flight-checked-bounds) names each
 landed profile, its premise and the correspondence outside its checked
-scope. No claimed cutoff extends those profiles. R-104 Row 70 earns no
-positive landed credit under R-100. The pinned public Node reader can transfer
-a buffer that still has retained views, and the adapter supplies exclusive
-storage and both default drains only for its two fixed words. Archive evidence earns
-no landed Row 70 credit. Existing enrolled failures retain their rulings.
+scope. No claimed cutoff extends those profiles. R-104 Row 70 credits the isolated two-word adapter under R-100.
+The ordinary Node client can transfer a buffer that still has retained
+views. The historical abstract product supplies no extra credit.
+Existing enrolled failures retain their rulings.
 
 ## R-156
 
@@ -271,7 +270,7 @@ the designated author, delivery path and complete observation.
 | Ruling | Revisited evidence | Disposition |
 | --- | --- | --- |
 | R-103 | Reviewed rows 59, 61, 64, 73 and 74 against LLPs 0283, 0282, 0273, 0290 and 0262 and the [deferred-writer profile](0093-flight-wire.explainer.md#deferred-successor-measurements). The existing reservation model begins with a same-array certificate. The deferred-writer profile does not establish the cyclic writer route. The outcome and partial-slot models start at abstract lifecycle inputs. The transport envelope supplies abstract observations independently of the pinned ordinary program. | Retain finite profile credit for conditional reservation, acyclic transfer, slot outcomes and the transport projections. The public-author certificate, cyclic writer route, chunk admission, retained Node prelude and joint mixed-program comparisons are outside the finite credit. |
-| R-104 | Reviewed rows 65, 66, 69 and 70. The object-stream checks cover fixed empty-text/view, queued error and post-close cancel programs. The native byte schedules cover the designated default and admitted BYOB reads, with narrower terminal evidence. Row 70 has two captured words and a 105-order abstract paired drain with an exclusive-storage premise. | Retain each narrow bound. Direct-view header cuts, full terminal repetitions, error offsets beyond R-102 and paired public delivery remain open. |
+| R-104 | Reviewed rows 65, 66, 69 and 70. The object-stream checks cover fixed empty-text/view, queued error and post-close cancel programs. The native byte schedules cover the designated default and admitted BYOB reads, with narrower terminal evidence. Row 70 checks delivery and paired drains on two captured words under exclusive storage. | Retain each narrow bound. Direct-view header cuts, full terminal repetitions, error offsets beyond R-102 and broader paired delivery remain outside the bound. |
 | R-105 | Reviewed rows 67 and 68 plus framing, callback, completion and renderer cells. The positive relay and error runs are separate. A finite FIFO partition or callback model cannot certify the producer that creates the word or the timing of native jobs. The surplus-read and late-pipe paired React traces retain their differing completed outcomes. | Keep the bounded successful, archived rejecting and separate abstract service profiles. LLP 0250 indexes those fixtures and provides no independent bound. Retain both enrolled failures, and keep final-empty dispatch, wider writer/service correspondence and the original rejecting renderer bridge open. |
 | R-106 | Reviewed rows 52, 54, 55 and 81 against the [four producer dispositions](0098-flight-wire-constructors.explainer.md#finite-verification-dispositions-for-producer-rows-52-54-55-and-81). The checked registered-home runs fix the admitted constructor or owner roles. R-093 and R-096 retain their exact enrolled failures. | Keep the stated finite profiles. Fresh owner registration, unregistered constructor admission, shared slot agreement, authored metadata and joint rejecting publication remain separate obligations. |
 | R-107 | Reviewed the pinned ordinary reply, release multipart, multi-build reply values, three-slot invocation and two-form checks against LLPs 0294–0298. The 1,183-state invocation profile has five named faults, including the previously omitted settlement fault. The data-only result replay begins with a selected callable and the form-state model receives a trusted resolved action. | Retain those exact finite profiles. Public Node action selection through pre-hydration submission and destination render remains open with Node webpack. |
@@ -279,20 +278,13 @@ the designated author, delivery path and complete observation.
 #### R-104 Row 70
 
 [LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
-records an archived Everystate 0.4.7 check with 243,750 distinct states,
-ten controls and six witnesses. The two captured 156-byte words and the
-105 abstract orders use one fixed author, successful service, two fixed
-windows and two ordered object effects. The model erases native
-allocation and default-read segmentation. Three writer positions
-times 35 merges gives the order count within that grammar. A larger
-grammar or a delivery path that can detach a retained backing store
-can change the verdict. The finite enumeration therefore supplies no
-cutoff. The archived module names six properties at
-`fa03a8e249271bb8256c00141fed70f5611c3215`, which is outside landed
-ancestry. The executable abstract product remains outside the corpus.
-[R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) verifies
-both drains for 628 adapter replays. The shared-storage control fails
-on ordinary input. Row 70 earns zero credit.
+checks the actual byte-frame positions and every extra cut in two
+156-byte words. The delivery model exhausted 1,562 states. The paired
+product exhausted 5,998 states with both default drains under accepting
+service. Twenty registered controls cover the properties and reachable
+schedules. The two checks compose on ordered receipt under B1. Neither
+claims a cutoff. The earlier 105-order, 243,750-state archive assumed
+isolation and supplies no additional credit.
 
 ### Remaining earlier rulings
 
@@ -335,7 +327,7 @@ failed at its designated property. The remaining correspondence items are outsid
 | Ruling | Final checked scope | Items outside checked scope |
 | --- | --- | --- |
 | R-103 | Row 59 starts from a supplied reservation (3,962 states). Row 61 checks acyclic writer transfer (48 and 25 states). Rows 64 and 73 check abstract outcomes and lifecycle inputs (3,330 and 240). Row 74 checks ordinary and envelope transports separately (36, 1,134 and 144,896). | Public-author reachability, a cyclic writer route, producer chunk admission, the Node prelude and a joint mixed-program observation. |
-| R-104 | Rows 65 and 66 retain the fixed empty-text, empty-view and error programs (990, 221 and 35). Row 69 retains the successful LLP 0257 default and admitted BYOB profiles. | R-101 and R-102 add bounded observations. Direct-view header cuts, wider terminal and error schedules remain open. Row 70 earns no positive model or public correspondence credit under R-100. |
+| R-104 | Rows 65 and 66 retain the fixed empty-text, empty-view and error programs (990, 221 and 35). Row 69 retains the successful LLP 0257 default and admitted BYOB profiles. | R-101 and R-102 add bounded observations. Direct-view header cuts, wider terminal and error schedules remain open. Row 70 earns model and public reader credit only behind the R-100 adapter on its two fixed words. |
 | R-105 | Successful relay, separate conceptual dispatch and service, and archived rejecting profiles. The landed framing and two callback models contribute 100, 43,614 and 64,140 states. | Final-empty dispatch and agreement with wider producer/writer/service histories and rejecting renderer bridge. Surplus-read failure/late-pipe failure remain enrolled failures. |
 | R-106 | The finite registered-home profiles in the [producer review](0098-flight-wire-constructors.explainer.md#finite-verification-dispositions-for-producer-rows-52-54-55-and-81) stand. Binary owner, metadata and joint production searches reach 10,519, 4 and 721,345 states. | Fresh-owner registration, unregistered constructors, shared-slot agreement, metadata from the authors and jointly rejecting publication. R-093/R-096 remain enrolled failures and R-097 retains observation-only status. |
 | R-107 | Ordinary reply (20), multipart (4), value-domain reply (21), invocation (1,183), and form program (3,600). The form model begins with a resolved action. | End-to-end public pre-hydration selection and destination rendering for a real submission. Binding-specific manifest resolution remains excluded with Node webpack/shared Flight scope. |
@@ -354,13 +346,14 @@ The same-process copy path at 6167–6169 does not supply a public Node
 contract. Neither the general Node wrapper nor the admitted runtime harness
 guarantees frame-aligned delivery of fresh allocations.
 
-The landed [LLP 0259](0259-flight-paired-stream-isolation.explainer.md)
-records two 156-byte producer words, 105 abstract orders and a historical
-243,750-state search. That search erased buffer ownership and individual
-default-read segmentation, and its executable profile is outside landed
-ancestry. R-100 now records both completed default drains on two fixed
-words with frame isolation. The general delivery path lacks this premise.
-The checked schedules for the other R-104 rows earn their own finite credit.
+[R-100](0259-flight-paired-stream-isolation.explainer.md#r-100)
+isolates the failure on one ordinary byte and one stream byte, on both
+builds in both modes. The client passes an aliased view to enqueue.
+A copy at that call preserves the sibling value. The production-pin
+adapter instead gives each frame a fresh delivery boundary and copies
+each slice. Both default drains passed with live and late demand at all
+157 extra cuts of each fixed word. This bounded correspondence leaves
+the unrestricted producer row open.
 
 ## Pin refresh evidence
 
@@ -646,7 +639,7 @@ their seven negative controls. LLP reference and pairing checks passed
 across 190 LLPs. Verification was scoped to the pass.
 
 R-103 through R-107 and the five enrolled Flight failures retain their
-scope. All-order coverage remains unmet, and Row 70 earns no positive runtime credit under R-100.
+scope. All-order coverage remains unmet. Row 70 has the fixed adapter bound in R-100.
 
 The registration inventory found 84 module/property pairs without a
 named mutant. Everystate caught all 84 additions on the intended checks.

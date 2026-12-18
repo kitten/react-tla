@@ -116,7 +116,8 @@ when a local table says a larger domain remains open.
   [R-104 Row 70](0090-flight.explainer.md#r-104-row-70-correspondence),
   enqueue can detach storage used by another retained view. The 105
   abstract orders and historical 243,750-state run give **no** landed
-  model or public-path credit. Replies, invocation, form submission
+  model or public-path credit. The two captured orders have separate
+  model and replay credit under frame isolation. Replies, invocation, form submission
   and the designated result keep separate evidence. Binding-specific
   manifest resolution is excluded with Node webpack/shared Flight scope.
 * P8–P10 items 15–38. Source arguments about development fields,

@@ -1,201 +1,195 @@
 # Buffer isolation for successful paired Flight streams
 
 **Type:** Explainer
-**Status:** Draft
-**Systems:** Experimental webpack Node Flight, production, one main FIFO
+**Status:** Active
+**Systems:** webpack Node Flight, one main FIFO. Paired model and adapter on
+the production pin. Detachment probe on both builds and in both modes.
 
 ## Intent and status
 
-Assess the successful paired byte and two-item object stream
-[matrix row](0093-flight-wire.explainer.md#coverage-by-producer-and-observed-role)
-at repository snapshot `cda79ba`, using the audit recorded by `7ad0398`
-and the unintegrated candidate `fa03a8e2`. The projection below is
-conditional on isolation at decoder delivery.
+[R-100](#r-100) identifies a client bug. A decoded array can lose its
+contents when a different stream takes ownership of the same allocation.
+[Row 70](0090-flight.explainer.md#r-104) has a positive result under the
+specific delivery contract below. Ordinary Node delivery can violate
+isolation even if the sender never touches a buffer again.
 
 ## Behaviour
 
 ### B1: Each byte handoff has exclusive backing storage
 
-This rule is prose-only. At each handoff to the native byte controller,
-let A be the backing allocation of the offered view. The host transfers
-A. At that point no parser suffix, buffered fragment, installed
-definition, delayed writer input, queued object item or designated
-retained object observation may still depend on A. The transport and
-producer must also have relinquished any later use of A. Test
-disjointness by backing allocation, including views of disjoint ranges
-and values whose readers have already completed. Retain the separate
-premises for stable source windows, successful allocations and no
-external mutation.
+TLA tree/l4/flight-wire/FlightPairedDelivery.tla#Exclusive,
+TLA tree/l4/flight-wire/FlightPairedDelivery.tla#Delivered.
 
-A sufficient decoder-input contract for the fixed family uses fresh
-backing storage for each delivered slice and requires a slice boundary
-at the start of every byte payload frame, including its header. Within
-such a slice the scanner can transfer the input allocation at a partial
-byte payload or a byte payload ending at the slice end. No preceding
-ordinary row or fragment in that slice can have kept a view of the
-allocation. This argument uses the fixed family's positive payload
-lengths and full in-order delivery. If a byte payload ends with input still to parse, the
-scanner passes a fresh copy to the controller. In either case previously
-delivered allocations are disjoint from the current one. The contract
-applies at the actual parser callback boundary, so an upstream grouping
-guarantee needs a proof that the intervening delivery path preserves it.
+At each native byte enqueue, no parser suffix, buffered fragment,
+installed definition, writer input, queued item or retained observation
+may still need that backing allocation. Disjoint ranges can alias the
+same allocation. Keep the producer windows stable, use transferable
+storage, and assume successful allocation and no external mutation.
 
-Alternatively, a receiver contract could require isolated storage for
-every offered byte fragment before enqueue, preserving the exact view
-window, FIFO order and parser state. To apply either contract to the
-actual row, identify the public API or admitted adapter that enforces
-it, or prove the backing allocation condition for every admitted word
-and delivery cut on the pinned path. LLP 0104's disjoint controller and
-writer roles and ownership of a whole callback buffer do not establish
-this condition. In the candidate's historical object-first word, the first
-145 bytes include an ordinary Uint8Array definition and end with the
-first byte payload. A replay delivered that prefix in a fresh buffer.
-Enqueue transferred the buffer, detaching the retained ordinary view.
-This is the concrete reason to check the backing allocation at the
-parser boundary even for distinct handle IDs.
+The [fixed adapter](../scripts/flight/object-streams/paired-isolation.mjs)
+takes one of two captured 156-byte words. Split before **each** byte
+frame header, plus one extra cut in 0 through 156 inclusive. Coalesce
+duplicate cut points, ignore empty slices and deliver all slices in
+order. Copy each slice into its own exact-size allocation. A separate instrumented replay
+checks identity and extent at the actual parser callback, then checks
+detachment at return. It knows the two frame locations from the authored
+word. Searching arbitrary binary inputs for header-shaped bytes is unsafe.
+
+The first frame starts at offset 38 or 138. Each frame occupies seven
+bytes, five of header followed by two of payload. For an end offset
+strictly inside the payload or exactly at its end the parser transfers
+the callback allocation. If a suffix remains after a complete payload
+it copies the offered byte window. `Exclusive` checks that each transferring
+callback starts at or after the corresponding frame start. Such a callback
+contains no earlier ordinary input. The header contributes only parsed
+scalars, and a partial byte payload is forwarded immediately. Every
+other callback uses different storage. Therefore the transfer cannot
+invalidate a live view, even after the reader has finished. The allocation
+and callback premises are checked by replay, not inferred from wire IDs.
 
 ### B2: Isolated delivery preserves both local prefixes
 
-This rule is prose-only. Project delivery onto the published FIFO and
-consumed wire offset. Keep the root and installed handle roles, the byte
-read prefix and unread queue, and the object definition, writer and
-ordered-effect state. Object observations retain the allocation-site
-identity relation and stable values specified by LLP 0104 B1.
+TLA tree/l4/flight-wire/FlightPairedStream.tla#FIFO,
+TLA tree/l4/flight-wire/FlightPairedStream.tla#Handles,
+TLA tree/l4/flight-wire/FlightPairedStream.tla#BytePrefix,
+TLA tree/l4/flight-wire/FlightPairedStream.tla#ObjectPrefix,
+TLA tree/l4/flight-wire/FlightPairedStream.tla#LocalService,
+TLA tree/l4/flight-wire/FlightPairedStream.tla#Completes.
 
-Initially both prefixes are empty. In parser order, each byte fragment
-extends the received byte prefix by the next payload bytes only. B1
-preserves every live ordinary input and retained value at each handoff.
-Ordinary dispatch installs a named input, adds the next object
-obligation, or releases the obligations in order when the head's writer
-is ready. A contiguous callback projects to these ordered receipt
-steps without inserting any public read steps inside the callback.
-Normalize a default byte read to a positive prefix removed from the
-queue. The concatenation of bytes read and queued is always the payload
-prefix received. An object read advances the observed prefix of the
-ordered effects. The direct item and close stay behind the head even
-when their rows arrive before the Blob input.
+Project a callback onto successive ordered byte receipts in the paired
+product. Each ordinary row dispatches only at its end. Each byte payload
+extends the unread queue by its bytes in order. A concrete default read
+removes a positive prefix, preserving the equality of read plus queued
+bytes with the received payload prefix. Model steps inside one callback
+allow extra interleavings. The projection inserts no public reads inside
+an uninterrupted parser call.
 
-Local byte C permits done after the byte queue empties. Object C adds
-the ordered terminal obligation after the two values. Normal EOF
-follows delivery of the complete sealed FIFO and supplies neither a
-writer input nor a terminal effect. With accepting producer, delivery,
-writer and reader service, the finite obligations discharge and the two
-default drains reach actual done. The completed observation consists of
-the role-named root and distinct handles, concatenated byte word, ordered
-object values and their retained identities, and both done results.
+The root exposes distinct byte and object handles. The head owes a
+Blob/view record until the Blob writer resolves. The text and object
+close queue behind it if necessary. An object read advances the prefix
+of ordered effects. Byte close permits done after its queue empties.
+EOF follows a sealed, completely received word and supplies neither a
+writer input nor a terminal effect. B1 lets the model retain ordinary
+values across byte receipts. The native check supplies Blob bytes,
+retained view contents, handle distinction and both actual done results.
+The model abstracts value identity by role and erases call timing and
+default-read segmentation.
+
+The checks compose at the consumed offset. In each schedule the
+delivery cursor advances to 156. Expanding those intervals in order
+consumes exactly the row lengths of the same product word. Publication
+can precede receipt, and native demand is restricted to the two tested
+schedules. Under accepting producer, delivery, writer and reader service,
+every nonstuttering step advances a bounded prefix or a one-way flag.
+Weak fairness of delivery and of the product's next step excludes an
+infinite idle suffix before completion. Neither proves host service.
 
 ## Sources
 
-- [LLP 0104](0104-flight-byte-object-product.explainer.md) gives the
-  authored roles, local projection and service premises. [LLP 0163 B8](0163-flight-stream-ready-successors.explainer.md#b8-a-bounded-production-reader-preserves-the-delivery-readiness-and-completion-roles)
-  gives the blocked-head and ready-successor case.
-- `Source packages/react-client/src/ReactFlightClient.js:6188@f732f2ad70f3`
-  and `Source packages/react-client/src/ReactFlightClient.js:6285@f732f2ad70f3`
-  distinguish the copied and transferable byte fragments.
-  `Source packages/react-client/src/ReactFlightClient.js:5880@f732f2ad70f3`
-  supplies the retained definition case.
-- The [paired audit entry](0093-flight-wire.explainer.md#paired-stream-audit)
-  records independent model verification. The explainer at `fa03a8e`
-  records the candidate's existing positive source evidence.
+- [LLP 0104](0104-flight-byte-object-product.explainer.md) defines the
+  authored roles and local projection. [LLP 0163 B8](0163-flight-stream-ready-successors.explainer.md#b8-a-bounded-production-reader-preserves-the-delivery-readiness-and-completion-roles)
+  covers a blocked head and ready successor.
+- At React `bd1b10d8245dafb4aa78bd459ea546464fd0faa0`,
+  `packages/react-server-dom-webpack/src/client/ReactFlightDOMClientNode.js:79–84`
+  forwards each data callback to the binary parser.
+  `packages/react-client/src/ReactFlightClient.js:6283–6301,6328–6336`
+  constructs views and selects transfer or copy. Lines 5881–5889 retain a
+  contiguous unsigned-byte view. Lines 3789–3803 and 3996–4003 route the
+  stream value to native enqueue.
+- Node 24.22.3, `internal/webstreams/readablestream:3255–3270`,
+  transfers the entire backing store in `readableByteStreamControllerEnqueue`.
+  The [minimal probe](../scripts/flight/object-streams/retained-view.mjs)
+  checks that call boundary separately from the public replay.
 
 ## Invariants
 
-B2 gives the abstract prefix argument under B1. The prior audited model
-checks FIFO and handle roles, both prefixes, local service and
-completion. Buffer allocations are a premise of that model.
+- INV-PAIRED-DELIVERY-EXCLUSIVE TLA tree/l4/flight-wire/FlightPairedDelivery.tla#Exclusive
+- INV-PAIRED-STREAM-FIFO TLA tree/l4/flight-wire/FlightPairedStream.tla#FIFO
+- INV-PAIRED-STREAM-HANDLES TLA tree/l4/flight-wire/FlightPairedStream.tla#Handles
+- INV-PAIRED-STREAM-BYTES TLA tree/l4/flight-wire/FlightPairedStream.tla#BytePrefix
+- INV-PAIRED-STREAM-OBJECT TLA tree/l4/flight-wire/FlightPairedStream.tla#ObjectPrefix
+- INV-PAIRED-STREAM-LOCAL-SERVICE TLA tree/l4/flight-wire/FlightPairedStream.tla#LocalService
 
 ## Model
 
-The historical finite product at `fa03a8e2` fixes one root with `byte`
-and `object` fields in that order, stream handles 1 and 2, and byte
-windows `[58,10]` and `[0,255]`. The object head has a Blob of type
-`text/x-object-stream` with bytes `[255,0,10,58]` and a retained view
-`[58,10,0,128,255]`. Its successor is `ready:🍐` with a final LF.
-The model uses three ordered byte groups, three ordered object groups
-and one writer group after the head. There are three positions for that
-writer among the object groups and 35 interleavings with the byte chain,
-giving 105 abstract orders. Among them are the two captured 156-byte
-words. Both start with byte start, object start and root. The suffixes
-are ordered by the producer held until the other drain reaches done.
+[FlightPairedDelivery](../tree/l4/flight-wire/FlightPairedDelivery.tla)
+checks the parser boundary for both frame locations and all 157 extra
+cuts. [FlightPairedStream](../tree/l4/flight-wire/FlightPairedStream.tla)
+restricts the earlier product to two producer orders. Both begin with
+byte start, object start and root (4, 4 and 30 bytes). Handles 1 and 2
+correspond to the root's byte and object fields respectively.
 
-| Held producer | Captured suffix in wire order |
+| First producer | Captured suffix in wire order |
 | --- | --- |
-| Object | byte 1, byte 2, byte C, view, head, text, object C, Blob part, Blob model |
-| Byte | view, head, Blob part, Blob model, text, object C, byte 1, byte 2, byte C |
+| Byte | byte 1, byte 2, byte C, view, head, text, object C, Blob part, Blob model |
+| Object | view, head, Blob part, Blob model, text, object C, byte 1, byte 2, byte C |
 
-Other orders and intermediate per-byte steps overapproximate publication
-and receipt.
-
-A native isolated delivery maps to successive modeled byte receipts,
-with original public read effects only where native service occurs. The
-historical model projects a default read to the resulting prefix removal
-or done effect. `ReadByte` requires root exposure and either queued
-bytes or local close. `ReadObject` requires root exposure and an unread
-ordered effect. EOF requires a sealed word and full receipt. The model
-uses `WF_vars(Next)` over actions that advance bounded publication,
-receipt, exposure or drain state. The model erases outstanding call
-state and native default-read segmentation. Backing allocations,
-Blob contents and JavaScript identities rely on the source projection
-and B1.
+The byte windows are `[58,10]` and `[0,255]`. The head holds a Blob of
+type `text/x-object-stream` containing `[255,0,10,58]` and a view
+`[58,10,0,128,255]`. The successor is `ready:🍐` followed by LF. The
+object rows occupy 10, 29, 16 and 4 bytes, and the writer rows 9 and
+32. The byte close adds four bytes after the two seven-byte frames.
 
 ## Rulings
 
-Historical finite verification evidence is conditional on this one fixed author,
-its two witnessed successful producer schedules, and the finite
-105-order default-reader abstraction under B1 and accepting service.
-The original report records 628 isolated positive replays across the
-two words and 314 additional positive byte-first replays. These
-representative executions support the source bridge for the captured
-words. They do not certify other producer orders as reachable or
-supply an isolation contract for arbitrary raw Node delivery.
-
-The matrix row stays open for unrestricted Node delivery.
-Wider authors and deliveries need corresponding writer, observation and
-service coverage. This bound does not extend to BYOB, shared writers
-or identities, additional endpoints, active metadata, pressure, errors,
-or cancellation. LLP 0257 supplies separate native byte-stream
-evidence.
+Credit this fixed program, both authored words, the B1 adapter and
+live or post-EOF default demand on the production pin. This is a finite
+result for the public Node reader behind the adapter. Broader authors,
+unrestricted transport, BYOB, other endpoints, shared writers, active
+metadata, pressure, errors and cancellation remain outside it.
+The [historical audit](0093-flight-wire.explainer.md#paired-stream-audit)
+at `fa03a8e2` explored 105 abstract orders and 243,750 states under
+assumed isolation. It contributes no extra coverage or cutoff.
 
 ## Verification and completion
 
-The audit recorded 243,750 distinct states, ten fault controls and six
-witnesses with Everystate 0.4.7 under its isolation premise. A model-only
-recheck of the archived configuration reproduced that count and all 16
-targeted violations. This proposal gives a prose projection. The model
-and configuration remain in the archive.
-B1 remains an isolation assumption, and B2 remains an unchecked
-projection. The positive runtime evidence used React
-`f732f2ad70f3334c7631b4cf7da413b0471521ea`. Its native harness combines
-the positive runs and the detachment control. [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100)
-and [R-153](0090-flight.explainer.md#r-153) retain the runtime
-obstruction. No positive replay was rerun in the audit or in the
-refreshed-pin recheck of the other LLPs. The archive is inspectable
-locally with `git show fa03a8e2:llp/0238-flight-paired-stream-bound.explainer.md`,
-which records the original fixture, commands and bundle digests.
+Run `pnpm check --only FlightPairedDelivery --only FlightPairedStream --workers 1 --jobs 4 --timings`.
+Everystate 0.4.13 exhausted 1,562 delivery states and 5,998 paired
+states. All 20 controls reached their specified violations (13 faults
+and seven reachability witnesses). In particular removing both frame
+cuts for the object-first word at 145 violates `Exclusive`. Dropping
+only the second mandatory cut tests the stronger frame contract.
+Removing fairness permits an idle suffix.
+
+Run `pnpm exec vitest run scripts/flight/object-streams/paired-isolation.test.mjs`.
+Both words × 157 extra cuts × two demand schedules passed all 628
+paired drains on the unmodified public client. An instrumented client
+repeated the same 628 schedules to verify the callback premise. The
+shared-allocation controls deliver the first 144 or 145 bytes of the
+object-first word together. Both the partial and exact payload end
+detach the retained view on both clients. These are targeted checks with no
+gate allowance.
 
 <!-- Ruling records -->
 
 ## R-100
 
-ROW 70. The production pin reproduces the two exact 156-byte words
-above. Run `NODE_ENV=production pnpm exec node scripts/flight/object-streams/paired-isolation.mjs`
-in a checkout with the pinned Flight build. The fixed adapter cuts at each
-byte-frame header and copies every delivered slice into fresh storage.
-A probe verifies backing identity and the complete allocation window at
-each actual parser callback. A partial byte payload consumes only its
-exclusive allocation. A payload followed by a suffix uses the parser's
-copy path. No ordinary definition precedes a byte frame in that allocation.
+REACT-BUG, UPSTREAM-BUG. On Node 24.22.3 the public webpack Node client
+loses a sibling Uint8Array when byte enqueue transfers their shared
+allocation. Reproduced on the pin and 19.3.1, development and production.
+The server runs in another process. It encodes
+`[Uint8Array.of(65), byteStream]`, with a single stream byte 66 and close.
+The 34-byte production body below uses escaped line feeds.
 
-Both words × 157 possible extra cut positions (including endpoints) ×
-early or post-EOF demand gave 628 successful paired default drains.
-The same program checks distinct handles, concatenated bytes, both object
-items in order, the retained view and Blob contents after drain, and both
-done results. The fresh-buffer control without frame isolation delivers
-the first 145 bytes of the object-first word together. It detaches the
-retained object view on the pin.
+```text
+1:o1,A2:r\n0:["$1","$2"]\n2:b1,B2:C\n
+```
 
-R-104 Row 70 gets **zero public correspondence or model credit**. The
-adapter knows these two words. General Node delivery does not enforce
-its storage boundary. Exclude arbitrary shared backing, unrestricted
-delivery cuts and the archived abstract product from the Flight claim.
-See [R-153](0090-flight.explainer.md#r-153).
+Run `NODE_ENV=production pnpm exec node scripts/flight/object-streams/retained-view.mjs pin`
+and repeat for development and for `release`. Each run tries every single
+cut including endpoints, preserving the development timing prefix. Only
+the cut after body byte 30 (plus that prefix) detaches the array. The
+reader still returns 66 then done. At the completed root and drain
+boundary the retained view has length zero instead of one. One byte
+earlier splits before the payload and one byte later leaves a suffix
+that forces copying. Both preserve 65. This is a minimal two-value
+author with one nonempty byte per role, independent of Blob writers,
+a second stream, adapter instrumentation or producer buffer reuse.
+
+Each nonempty delivery uses a fresh allocation exactly once. A bare
+PassThrough preserves that allocation. In a separate diagnostic replay,
+the native byte controller receives a one-byte view whose buffer still
+contains 65 in a disjoint range. It detaches during enqueue. Copying
+just that offered byte preserves both values. React controls the unsafe
+alias, while native transfer is expected. No sender reuse or caller
+contract breach is needed. The positive Row 70 claim requires B1.

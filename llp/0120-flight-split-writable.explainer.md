@@ -209,8 +209,8 @@ varies all four dimensions.
 The checked bounds retain the surplus-read and late-pipe failures.
 They establish neither a cutoff nor agreement for all arrival orders.
 [R-153](0090-flight.explainer.md#r-153) records the finite scope.
-The adapter in R-100 isolates two fixed words. Row 70 gets zero
-public correspondence credit. LLP 0121 separately treats one late debug reservation at main
+Row 70 credits only the R-100 adapter on two fixed words. Shared
+delivery can still detach a retained view. LLP 0121 separately treats one late debug reservation at main
 exhaustion.
 
 ## Verification and completion

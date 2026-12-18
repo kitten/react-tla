@@ -184,7 +184,7 @@ qualifies only the authored Date round trip.
 ## Rulings digest
 
 The [category ledger](#category-counts) indexes each of 314 ruling headings
-once. The six primary categories account for 281 entries. The other 33
+once. The six primary categories account for 282 entries. The other 32
 record qualifications, observation boundaries, correspondence gaps,
 coverage and refresh evidence. The [checker comparison](0478-checker-choice.explainer.md)
 keeps React at `bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and the black-box
@@ -221,11 +221,12 @@ step. The public contract already accepted the observed fallback.
 
 ### End-review evidence
 
-- **Row 70.** R-104 gives this row zero model and public correspondence
-  credit. The historical 243,750-state product assumes isolated storage.
-  On the pin, [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100)
-  verifies 628 paired drains with a fixed adapter. A shared allocation
-  still detaches a retained object view on ordinary Node delivery.
+- **Row 70.** [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100)
+  reproduces a client-side loss of a decoded view on both builds in both
+  modes. R-104 credits only the two production-pin words under the fixed
+  adapter. The delivery and drain models cover 1,562 and 5,998 distinct
+  states respectively, with 628 paired replays. The historical
+  243,750-state run adds no coverage.
 - **Broader checks.** The baseline reproduced five root-scheduling
   failures, a StrictMode injection failure and two queue mutant survivors.
   The follow-up restored distinct forged frames in all four RR9 variants,
@@ -255,6 +256,7 @@ coverage is claimed.
 | R-096 | React 19.3.1 production replay reproduced positions 1 and 4 as null under early demand and shared under late demand. The 243-byte word digest, surviving bytes and FormData order match. R-156 records refreshed-pin corroboration. | A missing completed value exceeds the qualified identity and metadata observations. The exact combined pair remains enrolled. |
 | R-157 | React 19.3.1 replay in both modes replaces only the long lone surrogate in the configured cases. The archived refreshed pin retains U+D800 through the JSON route. | The release changes the actual code unit on round trip. Main already corrects this witness. |
 | R-158 | Each generated `useState` release/host/mode row records 382 exact extra trailing copies of the final publication. The corresponding main rows pass. The strict allowance verifies the shape. | The release discrepancy is real and the main fix is recorded. The ledger supplies a queue publication requirement; no independent public promise of a precise publish count was found in the cited evidence. The extra release publication is a historical bug. |
+| R-100 | A one-byte view and a one-byte stream share a decoder allocation. Cutting after the payload detaches the sibling view in all four builds and modes. | Native enqueue transfers the allocation offered by the client. Copying the offered byte preserves both values. |
 | Flight schedules in R-156 | The React 19.3.1 production replay reproduces the A3 terminal outcome split and A2 item versus rejection split under their respective audited schedules. The refreshed-pin production results are archived in correspondence. | These affect serviced outcomes, so the post-rejection service comparison keeps each difference. The exact observations and allowances stand. |
 
 Production replays on both builds reproduced surplus-read failure, late-pipe failure and
@@ -311,13 +313,12 @@ the caller's write window. No status describes a new conformance run.
 | CORRECTED | 63 | The model, observer, evidence or caller was corrected locally. |
 | SUPERSEDED | 2 | A later decision or ruling replaces the earlier rule or scope. |
 | EXPECTED-REJECTION | 4 | A deliberately invalid caller or adapter exercises the stated obligation. |
-| UPSTREAM-BUG | 16 | The React build or React-maintained package exhibited the behavior. A fix has not been verified for that finding. |
+| UPSTREAM-BUG | 17 | The React build or React-maintained package exhibited the behavior. A fix has not been verified for that finding. |
 | FIXED-ON-PIN | 2 | The witness persists on the named release and is corrected on the React pin. |
 | ACCEPTED | 73 | The recorded interpretation is retained under its stated assumptions. |
 | RECORDED | 21 | The observation or replay stands. It supplies no new guarantee or fix. |
 | BOUNDED | 102 | The result is limited to the checked profiles or the stated cutoff argument. |
 | SCOPED | 30 | A qualification, observation boundary or coverage decision limits the claim. |
-| EVIDENCE-GAP | 1 | The stated correspondence lacks a concrete witness even where the limit is accepted. |
 
 Use `pnpm exec react-tla explain rulings` for JSON. Each object has an
 `id`, `category`, `status`, `scope`, `disposition`, `evidence` (package-relative
@@ -328,7 +329,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 
 | Recorded category | Count |
 | --- | ---: |
-| REACT-BUG | 18 |
+| REACT-BUG | 19 |
 | UNDOCUMENTED | 18 |
 | INTENDED | 74 |
 | Checked bound | 102 |
@@ -336,7 +337,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | CALLER-CONTRACT-BREACH | 6 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
-| Correspondence gap | 3 |
+| Correspondence gap | 2 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
 | **Total** | **314** |
@@ -349,6 +350,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-092](0093-flight-wire.explainer.md#r-092) | A nested Map alias can remain null after all rows and handlers drain. | Both modes reproduce on bd1b10d8245d and 19.3.1. Eight of 24 orders preserve the alias. | UPSTREAM-BUG |
 | [R-093](0096-flight-wire-collections.explainer.md#r-093) | Bare-result-first Map or Set delivery can split an alias that field-first delivery preserves. | Two exact pinned failures stay enrolled and were rechecked at refresh. | UPSTREAM-BUG |
 | [R-096](0245-flight-native-constructor-row.explainer.md#r-096) | Early demand can leave repeated Blob and FormData destinations null after clean EOF. | Exact combined pinned failure stays enrolled and was rechecked at refresh. | UPSTREAM-BUG |
+| [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) | Flight byte enqueue detaches a sibling typed array on the pin and 19.3.1. | Reproduced in both modes. Only the isolated adapter has bounded paired-drain credit. | UPSTREAM-BUG |
 | [R-157](0327-flight-lone-surrogate.explainer.md#r-157) | React 19.3.1 replaces a lone surrogate in outlined text with the replacement character. | Fixed on the refreshed main pin. | FIXED-ON-PIN |
 | [R-158](0010-update-queue.explainer.md#r-158) | React 19.3.1 can publish a trailing duplicate after an interrupted identity-only render. | The 382 differences per release configuration compare with observed pin behavior at length through four. See R-166 for useReducer. | FIXED-ON-PIN |
 | [R-207](0402-test-selectors.explainer.md#r-207) | An unmatched :has test selector overflows the diagnostic formatter. | Both builds recurse on the same selector instead of describing its child. | UPSTREAM-BUG |
@@ -473,7 +475,7 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 | [R-098](0093-flight-wire.explainer.md#r-098) | Five captured cyclic authors have bounded ownership and completed-observation correspondence. | Credit only the audited cyclic scope. | BOUNDED |
 | [R-099](0237-flight-evaluated-host.explainer.md#r-099) | Evaluated host and lazy author profiles cover synchronous and suspended cases. | Credit exactly the checked source and receiver profiles. | BOUNDED |
 | [R-103](0090-flight.explainer.md#r-103) | Five reservation and lifecycle rows have exact finite witnesses and named gaps. | Finite Flight checks only, with remaining correspondence in R-153. | BOUNDED |
-| [R-104](0090-flight.explainer.md#r-104) | Stream rows 65, 66 and 69 have finite credit within their named bounds. | Row 70 gets zero model and public correspondence credit. | BOUNDED |
+| [R-104](0090-flight.explainer.md#r-104) | Stream rows 65, 66, 69 and 70 have finite credit within their named bounds. | Row 70 covers two fixed words under frame isolation with default demand. Ordinary delivery can lose a retained view. | BOUNDED |
 | [R-105](0090-flight.explainer.md#r-105) | Async sequence and rejecting iterator results apply only to listed programs and cuts. | the surplus-read and late-pipe failures remain failed. The other named cells stay open. | BOUNDED |
 | [R-106](0098-flight-wire-constructors.explainer.md#r-106) | Four producer dispositions bound native definitions, constructors and joint production. | Only checked scopes have credit. Correspondence gaps remain. | BOUNDED |
 | [R-107](0090-flight.explainer.md#r-107) | Ordinary replies, action invocation and form state have finite coverage. | Respect the transport and entry-point boundaries. | BOUNDED |
@@ -683,7 +685,6 @@ are accepted as filter and lookup aliases for compatibility. Use `explain R-092`
 
 | Ruling and evidence | Observation or scope | Recorded disposition | Status |
 | --- | --- | --- | --- |
-| [R-100](0259-flight-paired-stream-isolation.explainer.md#r-100) | The fixed adapter passes 628 paired drains. Shared delivery detaches a retained view. | No general isolation premise. Row 70 gets zero public or model credit. | EVIDENCE-GAP |
 | [R-101](0263-flight-object-stream-development-bound.explainer.md#r-101) | Empty owned views initialize before referring model dispatch in twelve traces. | Record three placements with and without an extra header cut, each with live and late demand. Direct empty items are separate. | RECORDED |
 | [R-102](0093-flight-wire.explainer.md#r-102) | Identical producer errors can leave readers with different consumed prefixes. | Equal offsets agree in 40 traces. R-094 distinguishes unequal completed observations. No whole-row credit. | RECORDED |
 

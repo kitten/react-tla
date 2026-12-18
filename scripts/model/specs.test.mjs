@@ -493,7 +493,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import { listRulings as focused } from 'react-tla/explain';
       assert.equal(listRulings, focused);
       assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'UPSTREAM-BUG' }), []);
-      assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 16);
+      assert.equal(focused({ category: 'REACT-BUG', status: 'UPSTREAM-BUG' }).length, 17);
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
