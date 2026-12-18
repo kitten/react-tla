@@ -575,8 +575,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-409](0464-composition-resource.explainer.md#r-409),
 [R-410](0477-commit-errors.explainer.md#r-410),
 [R-411](0477-commit-errors.explainer.md#r-411),
-[R-412](0477-commit-errors.explainer.md#r-412), and
-[R-413](0477-commit-errors.explainer.md#r-413).
+[R-412](0477-commit-errors.explainer.md#r-412),
+[R-413](0477-commit-errors.explainer.md#r-413), and
+[R-414](0477-commit-errors.explainer.md#r-414).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -672,13 +673,13 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | INTENDED | 74 |
 | Q69 checked bound | 99 |
 | MODEL-ERROR | 57 |
-| CONTRACT-VIOLATION | 6 |
+| CONTRACT-VIOLATION | 7 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **303** |
+| **Total** | **304** |
 
 ### REACT-BUG
 
@@ -979,6 +980,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-374](0447-store-attempt.explainer.md#r-374) | Planted hydration listener leak. | Reject abandoned tracking after recovery. |
 | [R-381](0450-evidence.guide.md#r-381) | Conditional hook schedules. | Separate diagnostics, exceptions and listener leaks. |
 | [R-408](0464-composition-resource.explainer.md#r-408) | Renderer writes during commit preparation. | Enforce the caller write fence through publication. |
+| [R-414](0477-commit-errors.explainer.md#r-414) | Boundary caller examples used private relations. | Keep the render examples auditable and identify the internal commit-error check. |
 
 ### Contract qualification
 

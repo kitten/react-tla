@@ -926,7 +926,10 @@ function indexPublicModules(entries, specs, tlaCache) {
       ...(name === 'SchedulerEnvironment' ? ['LLP 0456  Safety and conditional progress under weak fairness'] : []),
       ...(name === 'CacheObservationEnvironment' ? ['LLP 0455  Bounded observations only. React may evict caches outside the checked cases.'] : []),
       ...Object.entries(operatorPremises[name] ?? {}).map(([op, ids]) => 'Premises  ' + op + '  ' + ids),
-      ...(callers.get(name) ?? []).map(cfg => 'Example caller  pnpm exec react-tla check ' + profileSelector(cfg)),
+      ...(callers.get(name) ?? []).map(cfg => {
+        const label = cfg === 'tree/l2/reconciler/CommitErrors.cfg' ? 'Internal profile' : 'Example caller';
+        return label + '  pnpm exec react-tla check ' + profileSelector(cfg);
+      }),
     ];
     entries.set(name, summary);
     entries.set(file, summary);

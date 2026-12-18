@@ -65,6 +65,18 @@ for (const source of ['main', 'release']) {
   }
 }
 
+test.each(['development', 'production'])('pin recovers default work on SyncLane in %s', async mode => {
+  const inputs = [
+    ['update', 'inner', 0, false], ['unmount', 'outer', 0, false],
+    ['detach', 'lost', 1, false], ['null-detach', 'inner', 1, false],
+    ['layout-setup', 'inner', 2, false], ['passive-setup', 'root', 2, true],
+    ['layout-clean', 'outer', 2, false], ['passive-clean', 'inner', 2, false],
+  ];
+  const observed = await observeJson(join(node, 'observe-commit-errors.mjs'),
+    ['main', mode, JSON.stringify(inputs), 'lanes'], mode);
+  expect(observed).toEqual(await capture(inputs, 'main', mode));
+});
+
 test('replay rejects lost cleanup, duplicate destroy, wrong handler and stale remount', async () => {
   const inputs = fixtures([2]);
   const traces = await capture(inputs, 'release', 'production');

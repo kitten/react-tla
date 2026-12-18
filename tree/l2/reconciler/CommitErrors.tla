@@ -40,6 +40,7 @@ Deleting == Route \notin LiveRoutes \/ Site \in {"unmount", "detach", "null-deta
 Path == CASE Route = "root" -> <<>>
           [] Route = "lost" -> <<"handles">>
           [] OTHER -> <<"handles", "handles">>
+MountedPath(start) == [i \in DOMAIN Path |-> IF i < start THEN "plain" ELSE Path[i]]
 FirstMounted == IF Route \in {"outer", "lost"} THEN 2 ELSE 1
 
 \* 1 mount, 2 local state change, 3 faulting commit, 4 sync recovery, 5 fresh key.
@@ -124,7 +125,7 @@ Call ==
         /\ log' = IF effect THEN Append(log, W!Event(1, row[2], name)) ELSE log
         /\ trace' = Append(trace, row) \o (IF fails THEN <<Row("throw", row[2], row[3])>> ELSE <<>>)
         /\ sync' = (sync \/ fails)
-        /\ target' = IF fails THEN B!FirstEligible(Path, FirstMounted) ELSE target
+        /\ target' = IF fails THEN B!Handler(MountedPath(FirstMounted)) ELSE target
         /\ report' = IF name \in {"caught", "uncaught"} THEN <<name, target>> ELSE report
   /\ UNCHANGED <<state, cut, input, turn, step, machine>>
 
@@ -181,8 +182,7 @@ Capture ==
   /\ sync = (Throws # <<>> /\ (turn = 3 \/ (turn = 4 /\ step = "begin")))
   /\ (turn < 4 \/ (turn = 4 /\ step \in {"begin", "mutation"})) => report = <<>>
   /\ turn = 4 /\ step = "finish" =>
-       LET path == [i \in DOMAIN Path |-> IF i < FirstMounted THEN "plain" ELSE Path[i]]
-       IN B!Allows(B!Event("fault", <<path, <<screen.view>>, report>>))
+       B!Allows(B!Event("fault", <<MountedPath(FirstMounted), <<screen.view>>, report>>))
 
 All(name, gen, n) == [i \in 1..n |-> Row(name, i, gen)]
 Prefix(name) == IF Site = name THEN Slot - 1 ELSE 3

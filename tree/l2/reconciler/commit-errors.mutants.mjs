@@ -6,9 +6,9 @@ const fault = (name, property, find, replace, alternate = false) => ({
 export default [
   fault('starve an admitted commit', 'Completes', ' /\\ WF_vars(Next)', ''),
   fault('unmounting boundary captures', 'Capture',
-    'B!FirstEligible(Path, FirstMounted)', 'B!FirstEligible(Path, 1)'),
+    'B!Handler(MountedPath(FirstMounted))', 'B!Handler(MountedPath(1))'),
   fault('outer steals mounted capture', 'Capture',
-    'B!FirstEligible(Path, FirstMounted)', 'B!FirstEligible(Path, 2)'),
+    'B!Handler(MountedPath(FirstMounted))', 'B!Handler(MountedPath(2))'),
   fault('defer synchronous recovery', 'Capture', "sync' = (sync \\/ fails)", "sync' = sync"),
   fault('continue after failed setup', 'EffectAccounting',
     'IF fails /\\ Setup(name)', 'IF FALSE'),

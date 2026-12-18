@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { contracts, environments } from '../../public/public-contracts.mjs';
+import { checkPublicBoundary, contracts, environments } from '../../public/public-contracts.mjs';
 import { proofLookup } from './explain.mjs';
 import { checkPairing } from './pairing.mjs';
 import { ledgers, loadLLPs } from './llps.mjs';
@@ -483,6 +483,15 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
 });
 
 test('commit errors disclose the separate caller, semantics and limits', () => {
+  for (const file of ['tree/l0/error-boundaries/ErrorBoundaries.tla',
+    'tree/l2/reconciler/ErrorBoundariesReconcilerComposition.tla']) {
+    expect(checkPublicBoundary([file]).assumptions).toContain('ErrorBoundariesContract');
+  }
+  for (const key of ['ErrorBoundariesContract', 'EffectsContract', 'EffectsRefsContract',
+    'ReconcilerContract', 'RenderCommitContract', 'CommitPhaseContract']) {
+    const rows = lookup(key).filter(line => line.endsWith('reconciler/CommitErrors.cfg'));
+    expect(rows, key).toEqual(['Internal profile  pnpm exec react-tla check --only l2/reconciler/CommitErrors.cfg']);
+  }
   for (const key of ['Component', 'ErrorBoundary', 'ErrorBoundaries', 'ErrorBoundariesContract',
     'getDerivedStateFromError', 'componentDidCatch', 'componentDidUpdate', 'componentWillUnmount',
     'useEffect', 'useLayoutEffect', 'EffectsContract', 'CommitErrors', 'ErrorBoundariesReconcilerComposition']) {

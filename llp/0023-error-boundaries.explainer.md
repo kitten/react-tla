@@ -82,6 +82,7 @@ TLA tree/l0/error-boundaries/ErrorBoundaries.tla#RetryBeforePublication
 
 TLA tree/l0/error-boundaries/ErrorBoundaries.tla#RetryOnlyOnce
 
+<a id="b6"></a>
 ### B6: Upward error-boundary composition with RenderCommitContract and ReconcilerContract
 
 `ErrorBoundariesReconcilerComposition.tla` composes `ErrorBoundariesContract`

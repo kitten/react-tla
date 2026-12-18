@@ -3,16 +3,22 @@ import { flushWithMicrotasks } from '../../../harness/adapter/drive.mjs';
 import { makeHost } from '../../../harness/adapter/host.mjs';
 import { loadReact } from '../../../harness/adapter/load-react.mjs';
 
-const [source, mode] = process.argv.slice(2);
+const [source, mode, cases, probe] = process.argv.slice(2);
+const probeLanes = probe === 'lanes';
+if (probeLanes) assert.equal(source, 'main');
 assert.ok(['main', 'release'].includes(source) && ['development', 'production'].includes(mode));
 assert.equal(process.env.NODE_ENV, mode);
 
 function observe([site, route, slot, mounting]) {
+  const lanes = [];
+  if (probeLanes) globalThis.__rtlaProbe = (name, fields) => {
+    if (name === 'commit') lanes.push(fields.lanes);
+  };
   let host;
   const { react: R, reconciler, constants, scheduler } = loadReact(source, mode, (react, constants) => {
     host = makeHost(react, constants, () => {}, 'mutation');
     return host.config;
-  }, { instrumentMain: false });
+  }, { instrumentMain: probeLanes });
   const h = R.createElement;
   const trace = [];
   const fault = new Error(site);
@@ -94,7 +100,7 @@ function observe([site, route, slot, mounting]) {
     reconciler.flushSyncFromReconciler(fn);
     const atReturn = trace.length;
     flushWithMicrotasks(host, scheduler);
-    assert.equal(trace.length, atReturn, "Work escaped the synchronous flush");
+    assert.equal(trace.length, atReturn, 'Work escaped the synchronous flush');
   };
   function render(generation) {
     const deleting = generation === 2 && (['unmount', 'detach', 'null-detach'].includes(site) || ['outer', 'lost'].includes(route));
@@ -103,7 +109,13 @@ function observe([site, route, slot, mounting]) {
       h(Lifecycle, null, h(Primary, { generation })), h(Sibling, { generation }));
     if (route !== 'root' && !(deleting && route !== 'inner')) tree = h(Boundary, { id: 1, key }, tree);
     if (route === 'inner' || route === 'outer') tree = h(Boundary, { id: 2, key }, tree);
-    sync(() => reconciler.updateContainer(tree, root, null, null));
+    const update = () => reconciler.updateContainer(tree, root, null, null);
+    if (probeLanes && generation === 2) {
+      lanes.length = 0;
+      update();
+      flushWithMicrotasks(host, scheduler);
+      assert.deepEqual(lanes, [32, 2], site + ' ' + route);
+    } else sync(update);
   }
   if (!mounting) {
     render(1);
@@ -118,8 +130,9 @@ function observe([site, route, slot, mounting]) {
   render(3);
   record('settled');
   snapshot();
+  assert.equal(armed, false, site + ' did not throw');
   return trace;
 }
 
-const inputs = JSON.parse(process.argv[4]);
+const inputs = JSON.parse(cases);
 console.log(JSON.stringify(inputs.map(observe)));

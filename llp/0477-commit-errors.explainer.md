@@ -37,22 +37,27 @@ claim.
 
 The render-error [leaf](0023-error-boundaries.explainer.md) and
 [upward caller](0023-error-boundaries.explainer.md#b6) share
-`FirstEligible` with this caller. The render profiles start at the throw
-site or outside a failing fallback. Here capture starts at the surviving
-ancestor. `ClassCommit` supplies the same update and unmount conditions
+`ErrorBoundariesContract!Handler` with this caller. The render profiles
+start at the throw site or outside a failing fallback. Here capture
+starts at the surviving ancestor. `ClassCommit` supplies the same update and unmount conditions
 as [ClassLifecycle](0312-class-lifecycle.explainer.md#b3).
 [CompositionCommit](0460-composition-commit.explainer.md) checks
 returning callbacks. Here the caller opens each phase, services individual
 callbacks, and gives the attempted primary effect list to the same commit,
 attachment and root contracts. This leaves the admitted public operations
-and their premises unchanged.
+and their premises unchanged. CommitErrors is an internal profile. It
+uses private effect helpers and ClassCommit, which are outside the
+consumer import audit.
 
 ## Behaviour
 
+<a id="b1"></a>
 ### B1: Schedule at the first eligible mounted ancestor
 
 A synchronous throw schedules recovery while the current commit or
-flush still owns its work. There is no render retry. An update can
+flush still owns its work. The pinned commit path enqueues a synchronous
+capture update. The separate render-error retry branch tests for
+`RootErrored`. The replay does not count render attempts. An update can
 reach the inner handler or an unhandled root. A deletion can additionally
 remove an inner boundary with its subtree. Skip it and select the outer
 handler, or the root if the deleted boundary was the last one. Check
@@ -62,6 +67,7 @@ numbers. The report belongs to the recovery publication.
 
 TLA tree/l2/reconciler/CommitErrors.tla#Capture
 
+<a id="b2"></a>
 ### B2: Account for attempted callbacks and installed cleanups separately
 
 On mount or dependency replacement a setup throw at slot i leaves only
@@ -75,6 +81,7 @@ Recovery owes exactly the surviving installations by phase and generation.
 TLA tree/l2/reconciler/CommitErrors.tla#EffectAccounting
 TLA tree/l2/reconciler/CommitErrors.tla#ConsumeOnce
 
+<a id="b3"></a>
 ### B3: Finish the current commit before servicing recovery
 
 Mutation runs outgoing layout cleanups and detaches removed refs.
@@ -95,6 +102,7 @@ does not require an application to request one.
 TLA tree/l2/reconciler/CommitErrors.tla#CommitContinues
 TLA tree/l2/reconciler/CommitErrors.tla#Completes
 
+<a id="b4"></a>
 ### B4: Retire state and attachment at replacement
 
 Removal ends the primary's lifetime at mutation. A deletion can already
@@ -109,6 +117,7 @@ TLA tree/l2/reconciler/CommitErrors.tla#Replacement
 
 ## Sources
 
+- B1 distinguishes `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:1220@bd1b10d8245d` from the commit capture path.
 - B1 and B4 use `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4920@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberThrow.js:88@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberThrow.js:105@bd1b10d8245d` and `Source packages/react-reconciler/src/ReactFiberBeginWork.js:1879@bd1b10d8245d`.
 - B1 and B3 use `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:489@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:750@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:868@bd1b10d8245d` and `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:898@bd1b10d8245d`.
 - B2 and B3 use `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:140@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:248@bd1b10d8245d`, `Source packages/react-reconciler/src/ReactFiberCommitEffects.js:907@bd1b10d8245d` and `Source packages/react-reconciler/src/ReactFiberWorkLoop.js:4795@bd1b10d8245d`.
@@ -125,8 +134,8 @@ from the stimulus. ConsumeOnce checks the take and invoke transitions.
 CommitContinues checks the phase handoff and complete faulting word.
 Replacement checks lifetime, state, reports, host and ref observations.
 The finite service path is deterministic after the initial choice.
-Deadlock checking is on, with a self-loop only at completion. Completes assumes weak fairness of
-the unique enabled service step. No wall-clock deadline follows.
+Deadlock checking is on, with a self-loop only at completion. Completes
+assumes weak fairness of the unique enabled service step. No wall-clock deadline follows.
 
 ## Model
 
@@ -149,7 +158,7 @@ flush and checks that draining host and scheduler work adds no rows.
 [R-411](0477-commit-errors.explainer.md#r-411) covers commit recovery.
 [R-412](0477-commit-errors.explainer.md#r-412) records the partial-list
 behavior. See [R-410](#r-410) for the controls and [R-413](#r-413)
-for the finite scope.
+for the finite scope. [R-414](#r-414) covers the import audit.
 
 ## R-410
 
@@ -163,10 +172,9 @@ assignment resolve those errors. These are model construction failures.
 
 The [source controls](../tree/l2/reconciler/commit-errors.mutants.mjs)
 starve an admitted commit, misroute capture, suppress the sync request,
-keep failed installations,
-continue a failed setup list, stop later destroys, enter a destroy with
-its slot still armed, lose the sibling, retain the host or restore old
-state. The replay controls remove a surviving layout cleanup, duplicate
+keep failed installations, continue a failed setup list, stop later
+destroys, enter a destroy with its slot still armed, lose the sibling,
+retain the host or restore old state. The replay controls remove a surviving layout cleanup, duplicate
 a passive destroy, notify the deleted boundary or reuse state seven.
 Each is an expected model or observation failure.
 
@@ -178,8 +186,11 @@ later recovery before the synchronous flush returns. In the deletion
 fixtures a removed handler never receives the report. Removing the only
 handler gives the same empty recovery as an unhandled root. These
 observations close the missing connection between R-131 and LLP 0023
-for the B1 sites. Lane identity comes from source. Replay observes
-publication and callback order.
+for the B1 sites. The pin-only probe supplies a default-priority
+faulting update at each of the eight sites. Both modes record the
+DefaultLane commit (32) followed by SyncLane recovery (2) with the same
+host observations as synchronous submission. The unmodified release
+replay observes publication and callback order without inspecting lanes.
 
 ## R-412
 
@@ -198,6 +209,18 @@ and ref failures. There are 30 and 46 inputs respectively, with 1,903
 generated and 1,873 distinct states, then 2,943 generated and 2,897
 distinct. The 14 class and ref cases repeat, giving 62 distinct histories.
 No cutoff for other trees, callback counts or schedules is claimed.
+
+## R-414
+
+CONTRACT-VIOLATION. The first implementation indexed every importer as
+an example caller. The consumer audit rejected the render profiles'
+private selection helper and the upward profile's private
+`ReconcilerContract!Descriptions` call. Both now use the admitted
+`Handler` relation, marking every eligible position as handling for
+one capture step. The upward observer projects child descriptions locally.
+Both render files pass the import audit. The commit-error profile
+intentionally uses internal effect and class helpers. The lookup tests
+require its internal label under all six imported contracts.
 
 ## Verification and completion
 

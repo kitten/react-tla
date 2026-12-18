@@ -11,7 +11,7 @@ Init ==
        target |-> 0, retry |-> FALSE, retried |-> FALSE,
        view |-> <<"child", 0>>, report |-> <<>>, last |-> "init"]
 Eligible(i) == i >= s.start /\ s.path[i] # "plain"
-Select == Public!FirstEligible(s.path, s.start)
+Select == Public!Handler([i \in DOMAIN s.path |-> IF Eligible(i) THEN "handles" ELSE "plain"])
 
 Begin(path, retry) ==
   /\ s.phase = "idle"

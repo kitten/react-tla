@@ -48,6 +48,7 @@ the custom decision being called. Force bypasses it in the source
 and fixture. The context fixture checks the rendered result after
 veto.
 
+<a id="b3"></a>
 ### B3: Snapshot the old publication and run callbacks in layout
 
 An updating class snapshot sees prior props and state and reads the

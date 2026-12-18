@@ -25,7 +25,8 @@ vars == <<ev, screen, ticket, window, events, painted,
           requests, visible, attached, phase, callbacks, retired>>
 
 Paths == UNION {[1..n -> {"plain", "handles", "throws"}] : n \in 1..MaxDepth}
-Select == EB!FirstEligible(path, start)
+Select ==
+  EB!Handler([i \in DOMAIN path |-> IF i >= start /\ path[i] # "plain" THEN "handles" ELSE "plain"])
 
 DescOf(v) == IF v[1] = "empty" THEN <<>> ELSE <<v>>
 FrameChildren(cur, v, gen) ==
@@ -230,7 +231,7 @@ BoundaryPublicationAgrees ==
                  /\ visible'.id = ticket.id
                  /\ visible'.id = visible.id + 1
                  /\ view' = data.view /\ report' = data.report
-                 /\ RC!Descriptions(visible'.children) = DescOf(view')
+                 /\ [i \in DOMAIN visible'.children |-> visible'.children[i][1]] = DescOf(view')
                  /\ ebObs'.kind = data.kind
                  /\ IF data.kind = "reset"
                     THEN ebObs'.args[4] = view' /\ ebObs'.args[5] = report'

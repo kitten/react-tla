@@ -5,10 +5,9 @@ VARIABLE observation
 
 \* Paths are nearest first. "handles" shows a fallback, "throws" fails
 \* while showing one, and "plain" does not handle errors.
-FirstEligible(path, start) ==
-  LET choices == {i \in DOMAIN path : i >= start /\ path[i] # "plain"}
-  IN IF choices = {} THEN 0 ELSE CHOOSE i \in choices : \A j \in choices : i <= j
-
+\* A search for the next capture site supplies "handles" for all
+\* eligible positions. For a commit throw, mask deleted ancestors as
+\* "plain" to preserve the original position numbers. @ref LLP 0477#b1
 RECURSIVE Handler(_)
 Handler(path) ==
   IF Len(path) = 0 THEN 0
