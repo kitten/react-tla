@@ -13,15 +13,21 @@ entry. If it supplies only a proposed extension, an unintegrated
 experiment or a source argument, the proposed result earns **zero**
 additional checked credit. The table below accounts for each row once.
 
-| Register | Existing scope | Scope limit | Excluded extension | Source only | Documentation correction | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [P1](0002-using-llp-in-react-tla.guide.md#p1--core-and-host-contracts) 01–68 | 37 | 24 | 6 | 0 | 1 | 68 |
-| [P2–P4](0002-using-llp-in-react-tla.guide.md#p2p4--flight-wire-transport-producers-and-service) F01–F58 | 8 | 39 | 8 | 0 | 3 | 58 |
-| [P5–P6](0002-using-llp-in-react-tla.guide.md#p5p6--return-rendering-framing-streams-and-replies) 01–43 | 5 | 35 | 2 | 0 | 1 | 43 |
-| [P7](0002-using-llp-in-react-tla.guide.md#p7--host-platforms-react-apis-and-library-contracts) S25–S31 | 11 | 47 | 13 | 0 | 0 | 71 |
-| [P8–P10](0002-using-llp-in-react-tla.guide.md#p8p10--flight-capture-streams-and-mixed-roots) 01–38 | 1 | 21 | 0 | 16 | 0 | 38 |
-| [P11](0002-using-llp-in-react-tla.guide.md#p11--final-tree-lift-s38) 1–18 | 5 | 12 | 1 | 0 | 0 | 18 |
-| Total | 67 | 178 | 30 | 16 | 5 | 296 |
+| Register | Existing scope | Scope limit | Excluded extension | Source only | Corrected account | Later evidence | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [P1](0002-using-llp-in-react-tla.guide.md#p1--core-and-host-contracts) 01–68 | 37 | 24 | 5 | 0 | 1 | 1 | 68 |
+| [P2–P4](0002-using-llp-in-react-tla.guide.md#p2p4--flight-wire-transport-producers-and-service) F01–F58 | 8 | 39 | 8 | 0 | 3 | 0 | 58 |
+| [P5–P6](0002-using-llp-in-react-tla.guide.md#p5p6--return-rendering-framing-streams-and-replies) 01–43 | 5 | 35 | 2 | 0 | 1 | 0 | 43 |
+| [P7](0002-using-llp-in-react-tla.guide.md#p7--host-platforms-react-apis-and-library-contracts) S25–S31 | 11 | 46 | 7 | 0 | 0 | 7 | 71 |
+| [P8–P10](0002-using-llp-in-react-tla.guide.md#p8p10--flight-capture-streams-and-mixed-roots) 01–38 | 1 | 21 | 0 | 16 | 0 | 0 | 38 |
+| [P11](0002-using-llp-in-react-tla.guide.md#p11--final-tree-lift-s38) 1–18 | 5 | 12 | 1 | 0 | 0 | 0 | 18 |
+| Total | 67 | 177 | 23 | 16 | 5 | 8 | 296 |
+
+Of 30 proposed extensions and 178 historical proof limits, one proposed
+guard is now present and seven items have distinct profiles. The eight
+later entries below are P1.45 and S26-03, S26-10, S28-06, S28-08,
+S29-08, S30-04 and S31-04. A separate profile leaves the original
+property unchanged.
 
 Use the [property table](../conformance/bound-table.tsv) to identify the
 configured profiles and their own rulings. Preserve a stronger result if
@@ -46,10 +52,12 @@ govern the proposed stronger properties.
 | --- | --- | --- |
 | P1.05, .27 | Class inclusion after publication and the configured render choices. The disabled sync-only publication after acknowledging d1 still satisfies the old postcondition. | Availability of every input from a postcondition or one enabled choice. Check the guard for the actual prefix and adjustment domain. |
 | P1.17, .18 | [LogPrefix](../tree/l0/scheduler/TraceScheduler.tla) admits a short final log. Exact mock logs have their own runtime comparison. [WellTyped](../tree/l0/root-schedule/TraceRootSchedule.tla) uses the acceptance flag that the configured companion checks. | Final log equality from LogPrefix or standalone alphabet validation after acceptance has failed. |
-| P1.45, .55 | Suspense callers validate the five tags. Noop can finish a construction-only word. Its commit comparison is separate. | Rejection of an arbitrary tag by Offer or existence of a commit from a closed prefix. |
+| P1.45 | [Allows](../public/contracts/SuspenseContract.tla) rejects unknown tags and permits only the exact initial idle observation. [The direct-caller control](../scripts/q108.test.mjs) checks both outcomes and their negative cases. | The event guard cannot establish the truth of a caller-supplied readiness sample. |
+| P1.55 | Noop can finish a construction-only word. Its commit comparison is separate. | Existence of a commit from a closed prefix. |
 | P1.56, .61 | [Test frames](../tree/l3/test/TraceTestHost.tla) compare a set and corresponding nodes. [Singleton frames](../tree/l3/dom/TraceDOMSingletons.tla) compare acquired keys to true bindings. | A duplicate entry preserves a set. Removing or adding a false entry preserves the acquired keys. Supply unique frame IDs and the complete binding domain if required. |
 
-Apply these later results to the narrower cases they cover.
+These additional results narrow some limits without establishing
+their stronger claims.
 
 * P1.08, .11–.16, .21–.25 and .32–.33. The fresh-before-pinged case
   now has a discriminating [selector check](0461-composition-queue.explainer.md#r-400).
@@ -137,6 +145,10 @@ For S25–S26 use the surface and event limits of R-111–R-119. One
 ordinary surface omits revision branches and overrides. A registration
 word or an explicit flush opportunity does not derive eligibility for
 other plugins, containers, nested dispatch, roots or blocked intervals.
+S26-03 and S26-10 have separate [plugin](0417-browser-events.explainer.md),
+[form](0408-dom-forms.explainer.md), [portal](0407-dom-entry.explainer.md)
+and [FB entry](0415-fb-client.explainer.md) evidence. The FB event handle
+checks apply at that fork only.
 
 For S27–S29 the [five surviving controls](0002-using-llp-in-react-tla.guide.md#targeted-evidence-for-the-platform-dispositions)
 identify precise exclusions. Reversing a callback list after planning
@@ -151,22 +163,32 @@ with no React failure inferred from the artificial edits.
 
 S27-09 requires stable records whose own string keys are enumerable.
 A hidden right-hand key can satisfy the membership test while a
-different enumerable key supplies the length. S28-06 has a separate
-two-node unmount observation. The observed absence of a late call
-does not turn a consumed once-listener model word into a live-listener
-check. For S28–S29 lifetime, memo and cache claims apply the exact
-[history](0452-lifetime-history.explainer.md) and
+different enumerable key supplies the length. S28-06 and S28-08 have the distinct
+[R-256 browser word](0416-fragment-browser.explainer.md#r-256). It covers
+the live normal listener at full unmount and rejects late delivery to
+the retained buttons. The earlier caller consumed its once listener
+before unmount. Keep these two runs distinct.
+
+For S28–S29 lifetime, memo and cache claims apply the exact
+[child path](0419-child-paths.explainer.md),
+[lifetime](0442-child-lifetime.explainer.md), [history](0452-lifetime-history.explainer.md) and
 [cache](0455-cache-observations.explainer.md) profiles with their
-identity, visibility and arity premises. Exclude other Fragment
-operations, compiler transforms and arbitrary host timings.
+identity, visibility and arity premises. R-260 checks the
+[two gesture offsets](0418-animated-host.explainer.md#r-260) separately
+from capture provenance. S29-08 has scoped evidence for diagnostics,
+tooling, transforms and helpers in LLPs 0436–0441. An arbitrary program
+equivalence or a general host-timing guarantee is outside those profiles.
 
 S30 retains the [R-159 hook boundary](0328-devtools-hook.explainer.md#r-159).
 Recording an attachment does not exercise real backend connections or
-frontend delivery. Separately checked add-on programs and
+frontend delivery. S30-04 has separate real interface, profiler, panel,
+extension and reconnection checks in LLP 0328 B7–B18. Those programs and
 [debug values](0400-debug-values.explainer.md#r-200) keep their own
 finite evidence. For S31 use [R-163](0329-library-selector-store.explainer.md#r-163)
 and the [router caller](0330-library-cache-router.explainer.md).
-A supported import and a matching finite prefix cannot establish
+S31-04 has distinct [shim and selector](0431-store-adapters.explainer.md#r-308)
+evidence, including a subscription leak control. A supported import and
+a matching finite prefix cannot establish
 notification service, arbitrary generation management or a general
 implementation refinement.
 
