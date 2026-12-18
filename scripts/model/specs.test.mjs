@@ -673,6 +673,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     `import { listRulings as focused, type RulingStatus } from 'react-tla/explain';`,
     `const recorded: Ruling[] = listRulings({category: 'MODEL-ERROR'});`,
     `const resolution: RulingStatus = focused({category: 'MODEL-CORRECTION'})[0].status;`,
+    `const historical: RulingStatus = 'EVIDENCE-GAP';`,
+    `focused({status: historical});`,
     `// @ts-expect-error A run verdict is not a resolution.`,
     `listRulings({status: 'PASS'});`,
     `void [${typedEntries.map((_, i) => `m${i}`).join(', ')}];`,

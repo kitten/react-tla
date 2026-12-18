@@ -132,9 +132,12 @@ object rows occupy 10, 29, 16 and 4 bytes, and the writer rows 9 and
 
 ## Rulings
 
-Credit this fixed program, both authored words, the B1 adapter and
-live or post-EOF default demand on the production pin. This is a finite
-result for the public Node reader behind the adapter. Broader authors,
+Credit this fixed program, both authored words, the B1 adapter and two
+default demand schedules on the production pin. Before the first write, the harness schedules both
+drains to start when the root resolves. It yields at the extra cut,
+so a root completed later can delay the first read until EOF. The second waits for EOF before requesting either drain.
+This is a finite result for the public Node reader behind the adapter.
+Broader authors,
 unrestricted transport, BYOB, other endpoints, shared writers, active
 metadata, pressure, errors and cancellation remain outside it.
 The [historical audit](0093-flight-wire.explainer.md#paired-stream-audit)

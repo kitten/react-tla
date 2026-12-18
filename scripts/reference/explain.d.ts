@@ -18,7 +18,7 @@ export type RulingCategory =
 
 export type RulingStatus =
   | 'CORRECTED' | 'SUPERSEDED' | 'EXPECTED-REJECTION' | 'UPSTREAM-BUG'
-  | 'FIXED-ON-PIN' | 'ACCEPTED' | 'RECORDED' | 'BOUNDED' | 'SCOPED';
+  | 'FIXED-ON-PIN' | 'ACCEPTED' | 'RECORDED' | 'BOUNDED' | 'SCOPED' | 'EVIDENCE-GAP';
 
 export interface Ruling {
   id: `R-${number}`;
@@ -35,6 +35,5 @@ export interface Ruling {
 
 export function listRulings(filter?: {
   category?: RulingCategory | 'MODEL-ERROR' | 'CONTRACT-VIOLATION';
-  /** Historical gap queries still resolve to an empty set. */
-  status?: RulingStatus | 'EVIDENCE-GAP';
+  status?: RulingStatus;
 }): Ruling[];

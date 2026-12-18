@@ -327,7 +327,7 @@ failed at its designated property. The remaining correspondence items are outsid
 | Ruling | Final checked scope | Items outside checked scope |
 | --- | --- | --- |
 | R-103 | Row 59 starts from a supplied reservation (3,962 states). Row 61 checks acyclic writer transfer (48 and 25 states). Rows 64 and 73 check abstract outcomes and lifecycle inputs (3,330 and 240). Row 74 checks ordinary and envelope transports separately (36, 1,134 and 144,896). | Public-author reachability, a cyclic writer route, producer chunk admission, the Node prelude and a joint mixed-program observation. |
-| R-104 | Rows 65 and 66 retain the fixed empty-text, empty-view and error programs (990, 221 and 35). Row 69 retains the successful LLP 0257 default and admitted BYOB profiles. | R-101 and R-102 add bounded observations. Direct-view header cuts, wider terminal and error schedules remain open. Row 70 earns model and public reader credit only behind the R-100 adapter on its two fixed words. |
+| R-104 | Rows 65 and 66 retain the fixed empty-text, empty-view and error programs (990, 221 and 35). Row 69 retains the successful LLP 0257 default and admitted BYOB profiles. R-101 and R-102 add bounded observations. Row 70 earns model and public reader credit for the two fixed words behind the R-100 adapter. | Direct-view header cuts, wider terminal and error schedules, and unrestricted shared delivery remain outside the bound. |
 | R-105 | Successful relay, separate conceptual dispatch and service, and archived rejecting profiles. The landed framing and two callback models contribute 100, 43,614 and 64,140 states. | Final-empty dispatch and agreement with wider producer/writer/service histories and rejecting renderer bridge. Surplus-read failure/late-pipe failure remain enrolled failures. |
 | R-106 | The finite registered-home profiles in the [producer review](0098-flight-wire-constructors.explainer.md#finite-verification-dispositions-for-producer-rows-52-54-55-and-81) stand. Binary owner, metadata and joint production searches reach 10,519, 4 and 721,345 states. | Fresh-owner registration, unregistered constructors, shared-slot agreement, metadata from the authors and jointly rejecting publication. R-093/R-096 remain enrolled failures and R-097 retains observation-only status. |
 | R-107 | Ordinary reply (20), multipart (4), value-domain reply (21), invocation (1,183), and form program (3,600). The form model begins with a resolved action. | End-to-end public pre-hydration selection and destination rendering for a real submission. Binding-specific manifest resolution remains excluded with Node webpack/shared Flight scope. |
@@ -351,9 +351,10 @@ isolates the failure on one ordinary byte and one stream byte, on both
 builds in both modes. The client passes an aliased view to enqueue.
 A copy at that call preserves the sibling value. The production-pin
 adapter instead gives each frame a fresh delivery boundary and copies
-each slice. Both default drains passed with live and late demand at all
-157 extra cuts of each fixed word. This bounded correspondence leaves
-the unrestricted producer row open.
+each slice. Both default drains passed at all 157 extra cuts of each fixed
+word with demand scheduled on root resolution or deferred until after
+EOF. The first schedule does not guarantee a read before EOF. This
+bounded correspondence leaves the unrestricted producer row open.
 
 ## Pin refresh evidence
 
