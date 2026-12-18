@@ -1,7 +1,7 @@
 ---- MODULE ErrorBoundariesReconcilerComposition ----
 \* @ref LLP 0023#b6
 \* Composes ErrorBoundariesContract upward with RenderCommitContract (L1) and
-\* ReconcilerContract (L2) without changing any existing model.
+\* ReconcilerContract (L2). Commit faults use the same search in CommitErrors.
 EXTENDS Integers, Sequences, FiniteSets
 CONSTANTS MaxDepth, MaxEpisodes, Values
 ASSUME MaxDepth \in Nat \ {0} /\ MaxEpisodes \in Nat \ {0} /\ Values # {}
@@ -25,10 +25,7 @@ vars == <<ev, screen, ticket, window, events, painted,
           requests, visible, attached, phase, callbacks, retired>>
 
 Paths == UNION {[1..n -> {"plain", "handles", "throws"}] : n \in 1..MaxDepth}
-Eligible(i) == i >= start /\ path[i] # "plain"
-Select ==
-  LET choices == {i \in DOMAIN path : Eligible(i)}
-  IN IF choices = {} THEN 0 ELSE CHOOSE i \in choices : \A j \in choices : i <= j
+Select == EB!FirstEligible(path, start)
 
 DescOf(v) == IF v[1] = "empty" THEN <<>> ELSE <<v>>
 FrameChildren(cur, v, gen) ==

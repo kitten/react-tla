@@ -626,6 +626,7 @@ for the caller assumptions and library examples.
 - [0474 · Attempt, body entry and development replay composition](llp/0474-composition-attempt.explainer.md)
 - [0475 · Work class, receipts and transition cohorts](llp/0475-composition-cohort.explainer.md)
 - [0476 · Composition coverage and strict checks](llp/0476-composition-coverage.guide.md)
+- [0477 · Commit errors and boundary recovery](llp/0477-commit-errors.explainer.md)
 
 ## Proof evidence
 

@@ -57,7 +57,9 @@ the phase. Mutate changes the screen, publishes the target, takes the
 layout cleanup slice and detaches any outgoing ref in one abstract step.
 Layout attaches to the published target and emits setups in one step.
 A callback that can observe intermediate writes, reenter the caller, or
-throw needs a finer model. The order within the mutation step between a
+throw needs a finer model. [CommitErrors](0477-commit-errors.explainer.md)
+supplies individual calls and synchronous capture for the listed throw
+sites. Its traces exclude reentrancy and intermediate host reads. The order within the mutation step between a
 layout cleanup and the ref detach is abstracted. The model does order
 detach before the subsequent attach and before passive cleanup. It
 represents paint as caller service after the debt is discharged.

@@ -82,3 +82,5 @@
 {"cfg":"tree/l0/scheduler/SchedulerEnvironmentCheck.alt.cfg","verdict":"pass","status":0,"generated":49,"distinct":49,"ruling":"R-391"}
 {"cfg":"tree/l0/scheduler/SchedulerProgress.cfg","verdict":"pass","status":0,"generated":422,"distinct":174,"ruling":"R-391"}
 {"cfg":"tree/l0/scheduler/SchedulerProgress.alt.cfg","verdict":"pass","status":0,"generated":520,"distinct":216,"ruling":"R-391"}
+{"cfg":"tree/l2/reconciler/CommitErrors.alt.cfg","verdict":"pass","status":0,"generated":2943,"distinct":2897,"ruling":"R-413"}
+{"cfg":"tree/l2/reconciler/CommitErrors.cfg","verdict":"pass","status":0,"generated":1903,"distinct":1873,"ruling":"R-413"}

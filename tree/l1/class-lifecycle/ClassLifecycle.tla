@@ -2,7 +2,7 @@
 \* React f732f2ad70f3334c7631b4cf7da413b0471521ea.
 \* ReactFiberClassComponent.js:129-156,705-851,1004-1185,
 \* ReactFiberBeginWork.js:1671-1762, ReactFiberCommitEffects.js:339-565,634-748.
-EXTENDS Integers, Sequences, ClassPayload, ClassComparison
+EXTENDS Integers, Sequences, ClassPayload, ClassComparison, ClassCommit
 CONSTANTS Cases, Budget
 VARIABLES stage, remaining, instance, host, follow, work, trace, previous,
           screen, ticket, window, events, painted,
@@ -92,7 +92,7 @@ RootFrame ==
    context |-> 0, contextReads |-> <<0, 0>>, storeReads |-> <<0, 0>>]
 Mutate ==
   /\ stage = "sealed"
-  /\ LET unmount == previous.mount /\ ~work.next.mount
+  /\ LET unmount == WillUnmount(previous.mount, work.next.mount)
          clean == IF unmount THEN <<Commit!Event(1, 1, "layout-clean")>> ELSE <<>>
      IN /\ Commit!Mutation(clean)
         /\ L2!Publication(RootFrame, clean)
@@ -105,7 +105,7 @@ Layout ==
   /\ stage = "mutation"
   /\ LET lifecycle == IF ~instance.mount THEN <<>>
           ELSE IF ~previous.mount THEN <<Event("did-mount", host)>>
-          ELSE IF work.render THEN <<Event("did-update", work.snapshot \o host)>> ELSE <<>>
+          ELSE IF DidUpdate(previous.mount, instance.mount, work.render) THEN <<Event("did-update", work.snapshot \o host)>> ELSE <<>>
          batch == IF lifecycle = <<>> THEN <<>> ELSE <<Commit!Event(1, 1, "layout-setup")>>
      IN /\ trace' = trace \o lifecycle \o
                   (IF work.cmd.callback THEN <<Event("callback", View(instance.state))>> ELSE <<>>)

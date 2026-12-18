@@ -11,9 +11,7 @@ Init ==
        target |-> 0, retry |-> FALSE, retried |-> FALSE,
        view |-> <<"child", 0>>, report |-> <<>>, last |-> "init"]
 Eligible(i) == i >= s.start /\ s.path[i] # "plain"
-Select ==
-  LET choices == {i \in DOMAIN s.path : Eligible(i)} IN
-  IF choices = {} THEN 0 ELSE CHOOSE i \in choices: \A j \in choices: i <= j
+Select == Public!FirstEligible(s.path, s.start)
 
 Begin(path, retry) ==
   /\ s.phase = "idle"

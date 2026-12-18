@@ -6,6 +6,7 @@ import {check} from '../../../scripts/model/model-check.mjs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const modules = Object.fromEntries(Object.entries({
   ClassLifecycle: 'ClassLifecycle.tla',
+  ClassCommit: 'ClassCommit.tla',
   ClassPayload: '../../l0/class-queue/ClassPayload.tla',
   ClassShallow: 'ClassShallow.tla',
   ClassComparison: 'ClassComparison.tla',

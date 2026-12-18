@@ -15,6 +15,10 @@ snapshots. It does not assume the concrete two-component limit. This slice
 does not model error recovery, hidden trees, suspended commits, reentrancy,
 lane selection, update queue state or renderer-specific host operations.
 
+For commit errors see [LLP 0477](0477-commit-errors.explainer.md).
+The separate caller projects attempted effect calls onto the same
+publication windows when a callback throws.
+
 ## Behaviour
 
 ### B1: finish before offering work

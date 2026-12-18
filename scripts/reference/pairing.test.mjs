@@ -482,6 +482,19 @@ test('explain separates LLP evidence, archived names and direct Flight recipes',
   }
 });
 
+test('commit errors disclose the separate caller, semantics and limits', () => {
+  for (const key of ['Component', 'ErrorBoundary', 'ErrorBoundaries', 'ErrorBoundariesContract',
+    'getDerivedStateFromError', 'componentDidCatch', 'componentDidUpdate', 'componentWillUnmount',
+    'useEffect', 'useLayoutEffect', 'EffectsContract', 'CommitErrors', 'ErrorBoundariesReconcilerComposition']) {
+    const result = lookup(key).join('\n');
+    for (const text of ['nearest still-mounted boundary', 'synchronous recovery', 'unhandled error empties',
+      'Failed setup skips', 'cleanup runs once', 'later cleanups continue', 'healthy keyed remount',
+      'excludes multiple faults', 'returning callbacks', '--only CommitErrors', 'R-412 (UNDOCUMENTED)']) {
+      expect(result, key).toContain(text);
+    }
+  }
+});
+
 test('explain supports Q85 API names, rulings, decisions, and Module#Operator (read-only, no new flags)', async () => {
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-suite.mjs', 'explain', ...args], { encoding: 'utf8' });
 

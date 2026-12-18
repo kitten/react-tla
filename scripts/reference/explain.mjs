@@ -1313,6 +1313,31 @@ export async function proofLookup(options = {}) {
     ['pin-refresh', pinComparison], ['flight/pin-refresh', flightResult('pin-refresh')],
   ]);
 
+  const commitErrors = docs.get('0477');
+  const scope = commitErrors.text.split('## Intent and status\n')[1].split('\n## ')[0];
+  const commitSummary = [
+    '  Commit errors  0477#b1–b4 · R-411, R-412 (UNDOCUMENTED), R-413',
+    ...scope.trim().split('\n\n').map(paragraph => '  ' + paragraph.replaceAll('\n', ' ')),
+    '  Check  pnpm exec react-tla check --only CommitErrors --only CommitErrors.alt',
+    '  Guide  ' + local(commitErrors.file),
+  ];
+  for (const key of ['useEffect', 'useLayoutEffect', 'Component']) {
+    apiEntries.get(key).splice(1, 0, ...commitSummary);
+  }
+  for (const key of ['EffectsContract', 'ErrorBoundariesContract']) {
+    operatorEntries.get(key).splice(3, 0, ...commitSummary);
+  }
+  for (const key of ['ErrorBoundary', 'ErrorBoundaries', 'componentDidCatch', 'getDerivedStateFromError',
+    'componentDidUpdate', 'componentWillUnmount', 'CommitErrors', 'ErrorBoundariesReconcilerComposition']) {
+    guides.set(key, ['Boundary recovery  ' + key, ...commitSummary,
+      '  Render errors  pnpm exec react-tla explain Component',
+      '  Commit capture  pnpm exec react-tla explain 0477#b1',
+      '  Partial lists  pnpm exec react-tla explain 0477#b2',
+      '  Commit service  pnpm exec react-tla explain 0477#b3',
+      '  Replacement  pnpm exec react-tla explain 0477#b4',
+      '  Render composition  pnpm exec react-tla explain 0023#b6']);
+  }
+
   function lookup(key) {
     let canonical = key;
     if (/^(?:tree|public)\/(?:[\w-]+\/)+\w+\.tla#\w+$/.test(canonical)) {

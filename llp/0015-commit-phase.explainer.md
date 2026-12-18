@@ -13,6 +13,9 @@ not mention a host fiber. This leaf does not own the work loop or the
 effect-list algebra. It does not claim that a discarded render has no host
 effects. That claim belongs with render and commit together.
 
+For commit errors see [LLP 0477](0477-commit-errors.explainer.md).
+A commit with a throwing callback still takes these service turns.
+
 ## Behaviour
 
 <a id="b1"></a>

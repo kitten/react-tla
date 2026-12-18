@@ -571,8 +571,12 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-403](0462-composition-root.explainer.md#r-403),
 [R-404](0462-composition-root.explainer.md#r-404),
 [R-405](0463-composition-store.explainer.md#r-405),
-[R-408](0464-composition-resource.explainer.md#r-408), and
-[R-409](0464-composition-resource.explainer.md#r-409).
+[R-408](0464-composition-resource.explainer.md#r-408),
+[R-409](0464-composition-resource.explainer.md#r-409),
+[R-410](0477-commit-errors.explainer.md#r-410),
+[R-411](0477-commit-errors.explainer.md#r-411),
+[R-412](0477-commit-errors.explainer.md#r-412), and
+[R-413](0477-commit-errors.explainer.md#r-413).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -664,17 +668,17 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | Recorded category | Count |
 | --- | ---: |
 | REACT-BUG | 15 |
-| UNDOCUMENTED | 18 |
-| INTENDED | 73 |
-| Q69 checked bound | 98 |
-| MODEL-ERROR | 56 |
+| UNDOCUMENTED | 19 |
+| INTENDED | 74 |
+| Q69 checked bound | 99 |
+| MODEL-ERROR | 57 |
 | CONTRACT-VIOLATION | 6 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **299** |
+| **Total** | **303** |
 
 ### REACT-BUG
 
@@ -718,6 +722,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-322](0434-memo-attempts.explainer.md#r-322) | Invalid length changes reuse equal prefixes. | Adding a list warns in development while removing it is silent. |
 | [R-327](0435-act-continuations.explainer.md#r-327) | A rejected development act can leave work for the next successful scope. | An empty scope drains the outstanding mount and effect on both builds. |
 | [R-349](0440-plugin-entry.explainer.md#r-349) | The unannotated input with target 30 throws only in the JavaScript plugin. | The Rust plugin passes this program through unchanged. |
+| [R-412](0477-commit-errors.explainer.md#r-412) | Throwing layout and passive callbacks. | Stop only the failed setup list and consume each installed destroy once. |
 
 ### INTENDED
 
@@ -796,6 +801,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-402](0462-composition-root.explainer.md#r-402) | Sync interruption before or during commit. | Match the yielded draft, queue copies and both publication receipts. |
 | [R-403](0462-composition-root.explainer.md#r-403) | Keyed replacement. | Match both frames and the attachment windows. |
 | [R-409](0464-composition-resource.explainer.md#r-409) | Fenced writes and recovery. | Distinguish first-frame freshness from a later repair. |
+| [R-411](0477-commit-errors.explainer.md#r-411) | Commit-phase capture. | Skip deleted boundaries and finish the commit before recovery. |
 
 ### Q69 checked bound
 
@@ -899,6 +905,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-354](0442-child-lifetime.explainer.md#r-354) | Local slot and parent matching. | Named short histories and a two-slot array comparison. |
 | [R-355](0442-child-lifetime.explainer.md#r-355) | Suspense replacement, return and late wakeup. | Two keys through five steps with retirement and publication checks. |
 | [R-398](0476-composition-coverage.guide.md#r-398) | Conditional pair callers. | Keep both profiles and their discriminating controls. |
+| [R-413](0477-commit-errors.explainer.md#r-413) | One commit fault and a healthy remount. | Two three-slot profiles with exact trace replay. |
 
 ### MODEL-ERROR
 
@@ -960,6 +967,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-400](0461-composition-queue.explainer.md#r-400) | Symbolic eligibility used as exact selection. | Rank the task before expanding entanglement. |
 | [R-404](0462-composition-root.explainer.md#r-404) | Altered linked histories. | Reject the wrong leader and the wrong first receipt separately. |
 | [R-405](0463-composition-store.explainer.md#r-405) | Coherent rows without the actual reads. | Bind each row to a fresh ordered occurrence. |
+| [R-410](0477-commit-errors.explainer.md#r-410) | Commit-error model construction and controls. | Require a consumed destroy, synchronous capture and a complete phase transition. |
 
 ### CONTRACT-VIOLATION
 

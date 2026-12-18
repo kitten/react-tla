@@ -28,6 +28,20 @@ EventList(clean, setup) ==
 EmptyList == [i \in Positions |-> 0]
 NoEvents == [slot \in Slots |-> FALSE]
 
+\* @ref LLP 0477#b2
+\* One phase list. Zero means no destroy. Each nonzero entry identifies
+\* the setup that returned the destroy. A throwing setup returns none.
+CallbackSlots(debt, setup) ==
+  LET due == [i \in Slots |-> debt[i] # 0]
+      codes == IF setup THEN EventList(NoEvents, [i \in Slots |-> TRUE])
+               ELSE EventList(due, NoEvents)
+      calls == SelectSeq(codes, LAMBDA c : c # 0)
+  IN [i \in DOMAIN calls |-> IF setup THEN calls[i] - MaxSlots ELSE calls[i]]
+
+ClearDestroy(debt, i) == [debt EXCEPT ![i] = 0]
+AfterSetup(debt, i, generation, failed) ==
+  [debt EXCEPT ![i] = IF failed THEN 0 ELSE generation]
+
 Changed(kind, next, prior) == kind # "none" /\ next # prior
 
 NextDeps(values) == [slot \in Slots |-> IF kinds[slot] = "none" THEN 0 ELSE values[slot]]

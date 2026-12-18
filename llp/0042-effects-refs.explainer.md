@@ -19,6 +19,10 @@ Use EffectsRefsContract through the [audited consumer table](0331-contract-catal
 for Publish and Finish. Other helper definitions belong to
 the internal refinement unless the table admits them.
 
+For commit errors see [LLP 0477](0477-commit-errors.explainer.md).
+The separate caller checks ref detach errors and the clear and fresh
+ref observations around boundary recovery.
+
 ## Behaviour
 
 <a id="b1"></a>

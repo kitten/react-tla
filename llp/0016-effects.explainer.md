@@ -15,6 +15,10 @@ Use EffectsContract through the [audited consumer table](0331-contract-catalogue
 for Mount, Update, Unmount and Passive. Other helper definitions belong to
 the internal refinement unless the table admits them.
 
+For commit errors see [LLP 0477](0477-commit-errors.explainer.md).
+The ordinary lists below assume returning callbacks. The separate
+caller checks partial setup lists and cleanup after a synchronous throw.
+
 ## Behaviour
 
 <a id="b1"></a>

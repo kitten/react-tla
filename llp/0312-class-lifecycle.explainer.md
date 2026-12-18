@@ -221,5 +221,8 @@ updated instance state and previous host value. The model now
 distinguishes logical instance publication from the host event.
 The finite lifecycle check uses one admitted payload per attempt
 and models a single guarded render- or callback-created request.
-StrictMode replay, hidden callback deferral, and lifecycle errors
-are outside these profiles. LLP 0023 retains the error-boundary seam.
+These profiles assume returning callbacks and exclude StrictMode replay
+and hidden callback deferral. [CommitErrors](0477-commit-errors.explainer.md#b1)
+shares the update and unmount guards and checks throws in
+`componentDidUpdate` and `componentWillUnmount` through recovery.
+[LLP 0023](0023-error-boundaries.explainer.md) covers render errors.

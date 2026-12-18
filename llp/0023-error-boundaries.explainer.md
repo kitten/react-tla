@@ -10,9 +10,11 @@
 Client rendering with ordinary thrown errors and class boundaries that
 derive fallback state. The observations describe a settled render of one
 failing subtree, or an entire root when no boundary handles it. A root
-retry is not a boundary reset. This leaf does not model commit-phase
-errors, legacy catch-only boundaries, hydration, hidden work, simultaneous
-independent faults, or a retry that suspends. Unlike Suspense (LLP 0020),
+retry is not a boundary reset. [CommitErrors](0477-commit-errors.explainer.md)
+shares the capture search and settled fault relation for commit-phase
+errors. This render leaf excludes legacy catch-only boundaries, hydration,
+hidden work, simultaneous independent faults, or a retry that suspends.
+Unlike Suspense (LLP 0020),
 the error replaces the failed subtree rather than hiding it for a wakeup.
 
 ## Behaviour
@@ -83,8 +85,7 @@ TLA tree/l0/error-boundaries/ErrorBoundaries.tla#RetryOnlyOnce
 ### B6: Upward error-boundary composition with RenderCommitContract and ReconcilerContract
 
 `ErrorBoundariesReconcilerComposition.tla` composes `ErrorBoundariesContract`
-upward with `RenderCommitContract` (L1) and `ReconcilerContract` (L2) without
-altering any existing module. Capture walks, throwing-fallback escapes, and the
+upward with `RenderCommitContract` (L1) and `ReconcilerContract` (L2). Capture walks, throwing-fallback escapes, and the
 optional single root retry run before publication without changing `screen`,
 `visible`, `view`, or `report`. Fault commits, recovery commits, and latched
 fallback resets refine `ErrorBoundariesContract!Allows`, `RenderCommitContract`,
