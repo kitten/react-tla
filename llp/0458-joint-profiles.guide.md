@@ -154,3 +154,14 @@ INSTANCE could see the hydration alias, but its importer could not.
 The audit followed that edge too far and rejected an unrelated cache
 alias. The corrected scan stops at the middle module, where it still
 rejects private access. Removing LOCAL restores the inherited check.
+
+MODEL-ERROR in treating a LET instance as exported and in attributing
+an importer's own cache call to the inherited hydration alias. Both legal
+uses of Reuse now pass the operator check with the coupling notice.
+Removing the local cache binding and calling the inherited private
+Listeners helper still fails. A LET instance is checked inside its
+declaring module. The scan remains conservative about name reuse there.
+
+MODEL-ERROR in the companion CLI test budget. The five-process check
+of full conformance IDs took 5,942 ms under suite load and 3,441 ms
+in a focused pass. It now uses the pairing suite's 20-second CLI budget.

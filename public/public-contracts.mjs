@@ -102,6 +102,17 @@ function dependencyHint(name) {
 
 const namedInstance = /\b(?:LOCAL\s+)?(\w+)\s*==\s*INSTANCE\s+(\w+)/g;
 
+// moduleCode has removed strings and comments. A LET declaration
+// (including one after other local definitions) exports no module alias.
+function localInstance(definitions, match) {
+  if (/^LOCAL\s/.test(match[0])) return true;
+  let depth = 0;
+  for (const [token] of definitions.slice(0, match.index).matchAll(/\b(?:LET|IN)\b/g)) {
+    depth += token === 'LET' ? 1 : -1;
+  }
+  return depth > 0;
+}
+
 export function checkPublicBoundary(target = library) {
   return scanPublicBoundary(target).boundary;
 }
@@ -201,12 +212,15 @@ function scanPublicBoundary(target) {
       targetModule === 'ReconcilerContract' ? alias : declaration);
     assert.doesNotMatch(vocabulary, /\b(?:fibers?\w*|\w*Lanes?|reconciler\w*|workInProgress\w*|effectLists?|alternates?|hostConfig)\b/i,
       `Internal vocabulary in ${name}`);
-    for (const [declaration, alias, targetModule] of definitions.matchAll(namedInstance)) {
+    for (const match of definitions.matchAll(namedInstance)) {
+      const [, alias, targetModule] = match;
       const allowed = admitted(targetModule);
       assert.ok(allowed, `Unexpected instance target: ${targetModule}${dependencyHint(targetModule)}`);
       const joint = Object.hasOwn(jointGroups, targetModule);
-      const uses = joint && !/^LOCAL\s/.test(declaration)
-        ? [...referencingLocalModules(name)].map(mod => localSources.get(mod)).join('\n')
+      const uses = joint && !localInstance(definitions, match)
+        ? [...referencingLocalModules(name)].filter(mod => mod === name ||
+          ![...localSources.get(mod).matchAll(namedInstance)].some(other => other[1] === alias))
+          .map(mod => localSources.get(mod)).join('\n')
         : definitions;
       if (joint) {
         assert.doesNotMatch(uses, new RegExp(`\\b${alias}\\s*!\\s*\\w+\\s*!`), 'Private joint dependency');
@@ -246,8 +260,9 @@ export function auditPublicBoundary(target = library, options = {}) {
   const callerChosenReservation = new Set();
 
   for (const [name, definitions] of localSources) {
-    for (const [declaration, alias, targetModule] of definitions.matchAll(namedInstance)) {
-      const scope = /^LOCAL\s/.test(declaration) ? [name] : referencingLocalModules(name);
+    for (const match of definitions.matchAll(namedInstance)) {
+      const [, alias, targetModule] = match;
+      const scope = localInstance(definitions, match) ? [name] : referencingLocalModules(name);
       const references = operator => {
         const pattern = new RegExp(`\\b${alias}\\s*!\\s*${operator}(?![\\w'])`);
         return [...scope].some(mod => pattern.test(localSources.get(mod)));

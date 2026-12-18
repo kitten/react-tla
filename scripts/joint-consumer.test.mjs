@@ -80,6 +80,12 @@ test('extending the joint caller does not expose private helpers through its ali
     const local = auditPublicBoundary([file, helper], {declaredPremises:[...p.premises, 'cacheStableInputs']});
     expect(local.requiredPremises).toEqual([]);
     expect(local.notices[0].id).toBe('multiContractComposition');
+    const instance = p.source.match(/^Joint == INSTANCE .*$/m)[0];
+    const scoped = p.source.slice(0, p.source.indexOf(instance)) + 'Read == LET ' + instance + '\n IN Joint!OwnedListener\n====';
+    writeFileSync(helper, scoped);
+    expect(auditPublicBoundary([file, helper]).notices[0].id).toBe('multiContractComposition');
+    writeFileSync(helper, scoped.replace('Joint!OwnedListener', 'Joint!Private'));
+    expect(() => auditPublicBoundary([file, helper])).toThrow('Non-public relation');
     writeFileSync(helper, p.source.replace('Joint == INSTANCE', 'LOCAL Joint == INSTANCE')
       .replace('====', 'Hidden == Joint!A!Listeners(committed, provisional, active)\n===='));
     expect(() => auditPublicBoundary([file, helper])).toThrow('Private joint dependency');
@@ -102,7 +108,9 @@ test('a LOCAL unnamed import can read the joint alias but does not re-export it'
     writeFileSync(middle, bridge.replace('Joint!OwnedListener', 'Joint!A!Listeners(committed, provisional, active)'));
     expect(audit).toThrow('Private joint dependency');
     writeFileSync(middle, bridge.replace('LOCAL INSTANCE', 'INSTANCE'));
-    expect(audit).toThrow('HydrationOwnership!Reuse');
+    expect(audit().notices[0].id).toBe('multiContractComposition');
+    writeFileSync(file, '---- MODULE Caller ----\nEXTENDS Middle\nReadPrivate == Joint!A!Listeners(committed, provisional, active)\n====');
+    expect(audit).toThrow('Private joint dependency');
   });
 });
 

@@ -207,6 +207,26 @@ test('store projection compares committed strings without JSON escape collisions
   expect(replayStoreTrace({rows:literal, reactVersion, project:()=> 'none'}).accepted).toBe(true);
 });
 
+test('each store field selects the reader alphabet and retains extra selected fields', () => {
+  for (const text of [0, null, {}, 'none']) {
+    expect(() => traceValues({rows:[{kind:'drained', text}]}, ['text'])).toThrow('ambiguous legacy');
+  }
+  const legacy = value => {
+    const {rows, reactVersion} = structuredClone(captureReleaseTrace({
+      component:R => R.useSyncExternalStore(() => () => {}, () => value),
+      read:() => ({extra:0}),
+    }));
+    return {rows, reactVersion};
+  };
+  const plain = legacy('same'), marker = legacy('none');
+  for (const field of ['snapshot', 'snapshots', 'gap', 'gapTrace']) {
+    const valueFields = [field];
+    expect(replayStoreTrace({...plain, valueFields}).accepted).toBe(true);
+    expect(replayStoreTrace({...marker, valueFields}).reason).toContain('ambiguous legacy marker');
+    expect(replayStoreTrace({...plain, valueFields:[field,'extra']}).reason).toContain('extra: ambiguous legacy');
+  }
+});
+
 test('two distinct legacy snapshot strings keep separate projection entries', () => {
   let value = '\b', notify;
   const {rows, reactVersion} = structuredClone(captureReleaseTrace({

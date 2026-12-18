@@ -419,7 +419,7 @@ test('full check IDs show the owning proof and bare fixture IDs still get hints'
   expect(lookup.unknownProof('happy-path')).toContain('Conformance  context · LLP 0018');
   expect(lookup.unknownProof('lifecycle')).toContain('Conformance  activity');
   expect(run('lifecycle')).toMatchObject({ status: 0, stdout: expect.stringContaining('Flight  lifecycle'), stderr: '' });
-});
+}, 20_000);
 
 test('every committed conformance check ID resolves without a collision with another proof kind', async () => {
   const lookup = await proofLookup();

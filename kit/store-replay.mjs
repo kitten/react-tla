@@ -76,7 +76,8 @@ export function replayStoreTrace({ rows, reactVersion, project = String, reactTl
   // Treat snapshot, the reader list and the StrictMode window as one alphabet.
   // A projected legacy token can still be used with its original domain.
   const raw = rows;
-  if (codec || valueFields.includes('snapshot')) valueFields = ['snapshot', 'snapshots', 'gap', 'gapTrace'];
+  const readerFields = ['snapshot', 'snapshots', 'gap', 'gapTrace'];
+  if (codec || readerFields.some(field => valueFields.includes(field))) valueFields = [...valueFields, ...readerFields];
   else rows = legacyStoreStrings(raw);
   valueFields = [...valueFields, 'text'];
   // Let word replay check the event requirements before running caller code.

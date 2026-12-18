@@ -158,6 +158,8 @@ legacy markers (`throws`, `none` or `unset`)
 reports the ambiguous field and asks for a new capture. This restriction
 applies only to selected fields. For a legacy store whose projection
 depends on signed zero, explicitly request `valueFields: ['snapshot']`.
+Selecting any of `snapshot`, `snapshots`, `gap` or `gapTrace` selects all
+four in store replay. Additional requested payloads remain selected.
 A homogeneous legacy token such as a version counter can keep its
 existing domain. Unknown codec versions fail explicitly.
 [The legacy converter](0450-evidence.guide.md#b2) remains available as
@@ -248,3 +250,10 @@ could be a legacy marker.
 Two consecutive raw snapshot keys, backspace and b, also collapsed in
 the solver's projection table. The corrected legacy control calls the
 projection with both original strings and checks the distinct entries.
+
+MODEL-ERROR in selecting the reader list separately. The unversioned
+string same was tagged twice in the list and once in the single reading.
+Each of the four reader selectors now accepts the ordinary word, rejects
+an ambiguous marker and still checks an additional selected zero. Only
+literal screen strings in recorder rows have the committed-text exception.
+An arbitrary legacy payload named text still requires an unambiguous value.
