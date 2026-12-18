@@ -63,7 +63,11 @@ TLA tree/l2/composition-hidden/HiddenView.tla#RefHandoff
 
 The caller publishes the Suspense screen and the transition frame from the
 same mutation. An unready first fallback has identity zero. An urgent
-fallback retains the mounted primary and its committed fields. A transition
+fallback retains the mounted primary and its committed fields. Each
+fallback publication takes its host token from the creating request's
+serial. The serial increases at Start across both generations, and a
+request can create at most one fallback. A later hide after reveal therefore
+allocates a different token. A transition
 preview preserves the primary and can set its pending marker. Completion is
 a sealed current-owner result and requires readiness before sealing.
 Retirement resets both projections at the lifetime boundary. All other
@@ -72,8 +76,13 @@ TLA tree/l2/composition-hidden/HiddenView.tla#PublicationHandoff
 
 ### B6: Hand off the reducer result belonging to the sealed attempt
 
-First reveal installs an ordinary mount value. A retained primary result
-folds the sealed batch from the same owner's prior committed value.
+First reveal installs an ordinary mount value. Start records the admitted
+word. Every action from a live request record to a live request record must
+preserve that word, including delivery and sealing. Terminating a request
+clears the record and a subsequent Start admits its own word. A retained
+primary result folds the sealed batch from the same owner's prior committed
+value. The adjacent-step check links that batch back to Start even if a
+substituted word would agree with the calculator and the fold.
 Fallback, preview, settlement, sealing and abandonment preserve that
 committed value. A replacement starts without an inherited reducer cell.
 The check applies `UseReducerContract.Dispatch` to the isolated completed
@@ -239,6 +248,26 @@ bailout eligibility or completion from a retained identity.
 | SU | joint | First S fallback mounts no reducer. Ready initial content mounts it, and retained reveal uses its prior value and the sealed batch. TLA tree/l2/composition-hidden/HiddenView.tla#PublicationHandoff and TLA tree/l2/composition-hidden/HiddenView.tla#ReducerHandoff. |
 | UV | joint | The preview and fallback preserve the installed reducer value. V's result uses the current owner's ordered sealed fold, without exposing a speculative or abandoned calculation. TLA tree/l2/composition-hidden/HiddenView.tla#PublicationHandoff and TLA tree/l2/composition-hidden/HiddenView.tla#ReducerHandoff. |
 
+### Reachable examples for the arguments
+
+The [eight release tests](../scripts/composition-hidden.test.mjs) use the
+installed React and React DOM 19.3.1 development builds with jsdom. Every
+row observes both sides in one root. The last column identifies a wrong
+coupling that the measured example distinguishes. These are selected
+executions of the argument premises, with no claim about arbitrary
+interleavings or pin behavior.
+
+| Pair | Observed execution | Rejected coupling |
+| --- | --- | --- |
+| AS | Render fallback, hide the Activity wrapper, then settle. Content replaces the fallback while the wrapper remains hidden. Opening the wrapper exposes the same primary node. | Equating the primary's locally visible style with exposure through its ancestor. |
+| AV | A blocked transition publishes pending with the old primary and no fallback. Close the Activity gate during the preview. The transition completes into the same hidden wrapper with updated primary text and pending false. | Treating completion as an Activity reveal, or treating pending work as an urgent fallback. |
+| ES | Urgent fallback hides the mounted primary and cleans layout once. Reveal of the same host reinstalls layout with unchanged dependencies. The stable passive slot records neither cleanup nor setup on those edges. | Keeping the layout connection because the owner survives, or treating reconnect as an ordinary equal-deps update. |
+| EV | A protected preview keeps the primary attached and records no layout or passive change. A later urgent fallback disconnects layout and its completed reveal reconnects it, on the same host. | Running cleanup at the preview or using its content view as evidence that an urgent hide cannot disconnect. |
+| KS | A first suspended StrictMode render enters the body while fallback is the sole published branch. After delivery, the successful mount supplies the body pair and layout/passive replay. | Counting failed body entries as a completed operation or requiring mount replay before first primary publication. |
+| KV | The preview keeps the old host value and pending becomes true. The only primary renders at this checkpoint are blocked attempts at the new value. The eventual update supplies the body pair and dependent cleanup/setup without mount replay. | Creating an ordinary K offer from the marker publication or using the blocked renders as that offer's body entries. |
+| MS | A speculative changed-prop memo body runs before a sibling suspends. Urgent fallback hides the original host, and a successful update back to its old props reuses the committed row without entering Memo. Changing consumed context then runs Memo with the same props. | Installing the failed attempt's props as the previous memo row, or using equal props alone to skip selected context work. |
+| MV | The same failed memo attempt happens on a protected transition with the original host exposed. An urgent return to the old props skips Memo. A later context change forces the body on the same host. | Treating a content-shaped pending preview as installation of the speculative memo row. |
+
 ### Service and interference
 
 The safety claims allow stalled requests, finitely many commits and infinite
@@ -293,7 +322,8 @@ and [UseReducer B5](0333-usereducer-bailout.explainer.md#b5) give the default
 comparison and ordinary hook-batch scopes. These references justify the
 specific owner and phase mechanisms. A consumer still needs evidence
 that the actual common run has the admitted shape, phase cuts, attachment
-policy and selected inputs. No combined React replay is enrolled here.
+policy and selected inputs. The release examples exercise the argument
+rows. The joint profiles use an abstract caller.
 
 ## Invariants
 
@@ -321,7 +351,11 @@ are checked after the action rather than used as gates to disable an
 invalid publication. Live ref operations come from L, and F checks
 their composition with the selected host/window independently.
 The reducer owner explicitly calculates a one- or two-action result,
-and U checks its ordered fold. Ordinary mount takes argument 1; lazy
+and U checks its ordered fold. Start is the only action opening a live
+work record. While one exists, a new Start is disabled, so batch
+preservation across two live records proves by induction that delivery,
+preview, hide and sealing carry the original admission word up to Result.
+Ordinary mount takes argument 1 and lazy
 initialization adds 1. A dispatch in the profiled words always changes
 a mounted value. The batch chosen before a first primary mount is
 unused by that mount. A profiled result following fallback uses the
@@ -362,9 +396,10 @@ come from the monotone request serial. A transfer into these profiles
 must preserve the action sequence, attached phase, role tags, freshness,
 attempt serial/owner and whole input tuple. In particular, two live
 host objects do not establish coverage by the one-host L explorer or
-the 3/4-commit EffectsRefs explorer. L's `Instances`, `Handles` and
-`InitialHandle` must still denote disjoint configured domains, and
-the selected object instance belongs to `Instances`. F's Publish
+the 3/4-commit EffectsRefs explorer. L requires disjoint `Instances`
+and `Handles`, `InitialHandle` in `Handles`, and the `"clear"`
+sentinel outside both sets. The selected object instance belongs to
+`Instances`. F's Publish
 and Finish have no such explorer bounds. U's direct operators take
 the caller's pure reducer, initializer and action word. The sampled
 UseReducer fixtures do not establish a batch-size or schedule cutoff.
@@ -384,6 +419,7 @@ extension.
 ```sh
 mkdir -p .scratch
 pnpm check --only HiddenView --only HiddenView.alt --timings-json .scratch/composition-hidden-timings.json
+pnpm test scripts/composition-hidden.test.mjs
 ```
 
 | Profile | Maximum attempts | Admitted update words | Mount | Generated / distinct |
@@ -399,21 +435,27 @@ For example, complete attempt 1, hide with urgent attempt 2, retire in
 fallback after its layout, then complete attempt 3 under the new owner.
 The alternate reaches these schedules with either ordered word.
 
-All eight declared mutants produced their named counterexamples.
+All ten declared mutants produced their named counterexamples.
 
 | Profile | Fault | Detected by |
 | --- | --- | --- |
 | HiddenView | Select the retained primary as the fallback ref target | `ViewAndOwner` |
 | HiddenView | Attach a replacement during mutation before layout | `RefHandoff` |
 | HiddenView | Hide revealed content on a protected transition | `PublicationHandoff` |
+| HiddenView | Use the first request's fallback token for every hide | `PublicationHandoff` |
 | HiddenView | Seal before matching resource delivery | `PublicationHandoff` |
 | HiddenView | Forget to retire a mounted primary on deletion | `PublicationHandoff` |
 | HiddenView | Seal the old reducer value rather than apply the batch | `ReducerHandoff` |
 | HiddenView.alt | Accept the old request's delivery after replacing its owner | `PublicationHandoff` |
 | HiddenView.alt | Reverse the two-action calculation for a retained reducer | `ReducerHandoff` |
+| HiddenView.alt | Replace the admitted increment/double word at delivery before either calculation or fold reads it | `ReducerHandoff` |
 
 Only the alternate has two-action words. With value 2 after lazy
 mount, increment then double yields 6 and double then increment yields
-5. The alternate delivery control uses a published first generation,
+5. Reversing the calculator alone fails the fold, and substituting the
+word at delivery fails the live-record check before sealing. The stale
+delivery control uses a published first generation,
 retires it, starts a second-generation request and settles it using
-the first request's serial.
+the first request's serial. The fallback reuse control can show fallback
+on request 1, reveal, and hide again on request 2. The second hide must
+allocate request 2's host even though request 1's host has been deleted.

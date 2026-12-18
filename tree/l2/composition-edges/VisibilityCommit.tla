@@ -146,8 +146,9 @@ EffectSegments ==
 
 \* @ref LLP 0469#b2
 RefRetention ==
-  /\ Host(shown) = target
-  /\ held = (IF turn = "layout" /\ ~draft.before THEN "clear" ELSE target)
+  /\ LET attachable == A!Visible(modes)
+     IN /\ target = (IF attachable THEN "host" ELSE "clear")
+        /\ held = (IF attachable /\ (turn # "layout" \/ draft.before) THEN "host" ELSE "clear")
   /\ refWindow = (IF turn = "layout" THEN "await-layout" ELSE "settled")
   /\ (commits > 0 => tree = <<1>>)
 
@@ -165,6 +166,7 @@ VisibilityDebt ==
 
 \* @ref LLP 0469#b4
 OrdinaryCommit ==
+  /\ (turn = "ready" => painted = screen.id)
   /\ (screen.id > 0 /\ turn # "mutate" =>
         /\ screen.values = <<value>>
         /\ A!Retain(draft.prior, <<1>>, value)
@@ -186,9 +188,10 @@ OrdinaryCommit ==
 ReplaySeparated ==
   /\ (~FirstVisible => trace = <<>>)
   /\ (turn \in {"paint", "ready"} /\ commits > 0 =>
-      LET l == StrictCallbacks(SelectSeq(events, LAMBDA e: e.kind = "layout-setup"))
+      LET activated == ~draft.before /\ A!Visible(modes)
+          l == StrictCallbacks(SelectSeq(events, LAMBDA e: e.kind = "layout-setup"))
           p == StrictCallbacks(SelectSeq(events, LAMBDA e: e.kind = "passive-setup"))
-      IN replayLog = (IF NeedsReplay THEN K!Cleanup(l) \o K!Cleanup(p) \o l \o p ELSE <<>>))
+      IN replayLog = (IF dev /\ strict /\ activated THEN K!Cleanup(l) \o K!Cleanup(p) \o l \o p ELSE <<>>))
   /\ (FirstVisible /\ turn \in {"paint", "ready"} =>
       LET l == SelectSeq(events, LAMBDA e: e.kind = "layout-setup")
           p == SelectSeq(events, LAMBDA e: e.kind = "passive-setup")
