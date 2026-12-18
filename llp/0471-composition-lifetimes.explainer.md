@@ -533,6 +533,57 @@ The pair dispositions apply [Q116](0003-sources-and-rulings.explainer.md#q116)
 at the documented interfaces and observations. Source-equivalence for
 broader topology or service has its own evidence scope.
 
+## R-419
+
+MODEL-ERROR in a proposed Activity trace adapter. Counting exactly one
+host publication per hide failed with a fresh child element. The mutation
+host recorded two reset-after-commit calls on hide even though the same
+host instance survived and the settled ref was clear. This occurred on
+both builds in both modes. At the pin, ReactFiberBeginWork.js:737–771
+defers hidden work onto OffscreenLane and resumes it separately. A prop
+update for that subtree can therefore add work beyond the visibility
+change. Supplying the identical child element isolates the one-publication
+hide for this word. Keep the fresh-element case as a separate control.
+Do not collapse extra commits to fit the word.
+
+## Runtime observations
+
+Run `pnpm exec vitest run scripts/lifetime-observations`. The
+[capture](../scripts/lifetime-observations/capture.mjs) uses the mutation
+host, one retained root, and synchronous inputs followed by a drain.
+It loads the uninstrumented reconciler at
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` or release 19.3.1 in each
+of development and production. The [replay](../scripts/lifetime-observations/observations.test.mjs)
+requires a completed everystate trace for each recorded word. Each
+corruption must accept the same prefix and block the changed final step.
+
+* For tags and deep, pass the materialized Children.toArray elements
+  to that root. Decode only the index and explicit segments used by B1.
+  Read order from committed host children. Intern each dispatch by object
+  equality, naming a new one by the cumulative number of prior requested
+  entries plus its one-based index. Reorder retains epochs. Removal or
+  a changed nesting path retires them. Reusing a retired epoch on return
+  fails Publish for both words.
+* For ordinary, replace and activity, name a newly observed dispatch or
+  physical host by its first turn, independently. Sample the object ref
+  at reset-after-commit and after drain. Changing component type gives a
+  new owner and value 11. Changing just the host while dispatching 3 and
+  4 retains the owner and folds 13 to 20. Hide and reveal retain the
+  edited value 13. Changing the empty key to dash and back gives two
+  fresh owners. Substituting the wrong owner or attaching the replacement
+  before layout blocks Publish for each word.
+* As an extra runtime control after each word, calling a retired dispatch
+  adds no commit. In each single-child case the current dispatch then
+  advances the fresh value from 11 to 12. This checks the observed stale
+  delivery separately from the publication model. ReactChildFiber.js:565,
+  825 and 968 match children by type and key, ReactFiberHooks.js:1299
+  allocates the reducer queue and dispatch, and ReactFiberCommitWork.js:1268
+  disconnects deleted fibers.
+
+The four configurations contribute 20 accepted words and 32 rejected
+corruptions. These are trace checks for B1–B3 and B5–B8. They do not
+extend the profile bounds or cover arbitrary JSX transformations.
+
 ## Verification and completion
 
 Run the models and their declared controls together:

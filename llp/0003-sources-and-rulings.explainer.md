@@ -580,8 +580,9 @@ The current counts also include [R-166](0010-update-queue.explainer.md#r-166),
 [R-414](0477-commit-errors.explainer.md#r-414),
 [R-415](0479-historical-limits.explainer.md#r-415),
 [R-416](0480-composition-proofs.explainer.md#r-416),
-[R-417](0468-composition-discharge.guide.md#r-417), and
-[R-418](0468-composition-discharge.guide.md#r-418).
+[R-417](0468-composition-discharge.guide.md#r-417),
+[R-418](0468-composition-discharge.guide.md#r-418), and
+[R-419](0471-composition-lifetimes.explainer.md#r-419).
 The drafts remain local. The documentation gaps accompany their rulings.
 
 ### Q4 review sign-off (digest)
@@ -676,14 +677,14 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | UNDOCUMENTED | 19 |
 | INTENDED | 74 |
 | Q69 checked bound | 102 |
-| MODEL-ERROR | 58 |
+| MODEL-ERROR | 59 |
 | CONTRACT-VIOLATION | 7 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **308** |
+| **Total** | **309** |
 
 ### REACT-BUG
 
@@ -977,6 +978,7 @@ here relies on the [pin-refresh record](0090-flight.explainer.md#pin-refresh-evi
 | [R-405](0463-composition-store.explainer.md#r-405) | Coherent rows without the actual reads. | Bind each row to a fresh ordered occurrence. |
 | [R-410](0477-commit-errors.explainer.md#r-410) | Commit-error model construction and controls. | Require a consumed destroy, synchronous capture and a complete phase transition. |
 | [R-418](0468-composition-discharge.guide.md#r-418) | Publishing an empty fold remained enabled. | Require the example’s value and acknowledgement as well as enabledness. |
+| [R-419](0471-composition-lifetimes.explainer.md#r-419) | Counting Activity hide as one host publication. | Retain the child element for the one-step witness. Check the extra hidden commit separately. |
 
 ### CONTRACT-VIOLATION
 

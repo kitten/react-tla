@@ -252,6 +252,50 @@ arbitrary raw development body entries as ordinary reducer measurements,
 remains outside the pilot. A React caller must establish those
 observations independently.
 
+## Root replay, raw ref and the first follow-up
+
+Run `pnpm exec vitest run scripts/strict-observations/strict.test.mjs`.
+The [capture](../scripts/strict-observations/capture.mjs) loads the
+uninstrumented mutation reconciler at
+`bd1b10d8245dafb4aa78bd459ea546464fd0faa0` and released React 19.3.1
+with react-reconciler 0.34.0. It records every body entry, host publication
+and raw ref sample at resetAfterCommit, callback ref attach and returned
+cleanup, effect call and reducer dispatch. One function owner has a
+layout and a passive dependency on the value. It dispatches one increment
+from the first layout cleanup. The stable callback ref must receive the
+same host object twice if replay reattaches it. Stop after flushing the
+root, before teardown.
+
+In development with Strict Mode at the root, the owner renders zero
+twice. Publication sees the clear ref. Attachment and both setups precede
+layout cleanup, dispatch, ref cleanup and passive cleanup. Reattachment
+precedes the two replay setups. The next two renders see one. The layout
+cleanup precedes the second publication, where the ref is still attached.
+Then layout setup, passive cleanup and passive setup complete the word.
+The other six captures across the two builds (ordinary development,
+ordinary production and strict production) each show one render and one
+publication of zero, one attachment and both setups, without a dispatch.
+
+At the pin see `packages/react-reconciler/src/ReactFiberWorkLoop.js`
+5378–5404 for the development traversal, `ReactFiberCommitWork.js`
+3000–3022, 3055–3058, 3196–3225 and 3294 for parent cleanup before host
+detach and host attach before parent setup, and `ReactFiberHooks.js`
+3689–3724 for reducer dispatch.
+
+The [observation check](../scripts/strict-observations/strict.test.mjs)
+selects B6's two-slot dispatch path at slot one, with changing dependencies.
+It extends ReplayBatchComposition and accumulates emitted trace suffixes,
+receipt creation, ref changes and samples at mutation. The within-turn
+order is the adapter's single parent and host traversal described above.
+All eight captures reach the terminal equality witness with the applicable
+safety invariants enabled. Everystate exhausts the same state count without
+that witness for 16 altered words. On each validating root the five edits
+omit the detach, omit the dispatch, clear the retained ref at the update,
+insert an extra publication or drop the follow-up. Each other capture adds
+a spurious render. These are finite observations under [R-398](0476-composition-coverage.guide.md#r-398).
+They establish no new ordering across siblings, persistence clones or
+interrupted renders.
+
 ## Verification and completion
 
 Run this focused check from the repository root.
@@ -300,3 +344,32 @@ Development without Strict Mode and production with Strict Mode each
 produce a single frame at 0 with no cleanup work before teardown.
 The capture corroborates the two sampled replay paths. The TLA coverage
 remains conditional on the stated caller and observation mapping.
+
+## Hidden cleanup observations
+
+[Capture](../scripts/hidden-observations/capture.mjs) on the uninstrumented
+pinned reconciler and 19.3.1 in development and production. The mutation
+host records every publication. Use the same child element for each render.
+Hide one boundary at depths two and three, dispatch from layout or passive
+cleanup and drain the scheduler before reveal. The two-level cases send
+one increment. The three-level cases send both orders of one and two.
+
+In all 16 cases per build and mode, the four host observations were
+visible four, hidden four, hidden updated value and visible updated value.
+Layout cleanup preceded the hide publication and passive cleanup followed
+it. Both setups returned on reveal. Dispatch identity stayed constant.
+The hidden update is a **host** publication. B1 counts only visible
+reducer publications and separately records the hidden body entry.
+The projection would be wrong for a consumer counting every host commit.
+
+[Replay](../scripts/hidden-observations/hidden.test.mjs) requires that raw
+order and projects mount, input, receiving owner, hidden entry, visibility
+and reveal onto HiddenBatchComposition. Each positive word reaches the
+named observation in five states. Reverse the two received actions while
+keeping the sent input fixed, substitute another receiver or report the old
+value at reveal. Each corruption remains absent through the same five
+states. The order control matters because addition alone cannot distinguish
+the two inputs. The source boundaries are ReactFiberCommitWork.js at the
+[pin](../react.sha), lines 3000 and 3196 for layout and 5158 and 4377
+for passive disconnect and reconnect. Run
+`pnpm exec vitest run scripts/hidden-observations/hidden.test.mjs`.
