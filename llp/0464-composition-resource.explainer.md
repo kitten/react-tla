@@ -14,12 +14,12 @@ under the bindings and service premises below.
 
 | Pair | Evidence | Closure in the pilot |
 |---|---|---|
-| BS | joint | CompositionResource#RejectedRoute binds the active rejected Suspense ticket and original reason to the supplied ancestor path and ErrorBoundaries report. ReadyView checks the linked before-screen and payload on the separate fulfillment branch. |
-| BV | joint | CompositionResource#FaultSeparate and RejectedRoute give the error route ownership of the fault screen while the previous SuspenseTransitions frame and store receipt freeze. |
+| BS | joint | CompositionResource#RejectedRoute binds the active rejected Suspense ticket and original reason to the supplied ancestor path and ErrorBoundaries report. CompositionResource#ReadyView checks the linked before-screen and payload on the separate fulfillment branch. |
+| BV | joint | CompositionResource#FaultSeparate and CompositionResource#RejectedRoute give the error route ownership of the fault screen while the previous SuspenseTransitions frame and store receipt freeze. |
 | NV | joint | CompositionResource#StoreUrgency joins the live getter and registered review to the visible completion and checks that replacement clears the old review slots. A serviced change notification makes the next blocked turn urgent, including an interruption of protected work. |
-| OV | joint | CompositionResource#StoreUrgency establishes current-attempt sample ownership. CommonSample and ReadyView bind the exact ordered sequence and successive batch ID to the same reviewed cut as the successful SuspenseTransitions publication. |
-| ST | joint | CompositionResource#RejectedAction and RejectedRoute trace one Action's failed result through the same rejected resource, preserving the prior value and suppressing its publication and any successor Action. |
-| SV | joint | CompositionResource#ReadyView and WakeOwnership bind the retained primary and both view projections to the active ticket. Completion requires independent fulfillment after current blockers clear. |
+| OV | joint | CompositionResource#StoreUrgency establishes current-attempt sample ownership. CompositionResource#CommonSample and CompositionResource#ReadyView bind the exact ordered sequence and successive batch ID to the same reviewed cut as the successful SuspenseTransitions publication. |
+| ST | joint | CompositionResource#RejectedAction and CompositionResource#RejectedRoute trace one Action's failed result through the same rejected resource, preserving the prior value and suppressing its publication and any successor Action. |
+| SV | joint | CompositionResource#ReadyView and CompositionResource#WakeOwnership bind the retained primary and both view projections to the active ticket. Completion requires independent fulfillment after current blockers clear. |
 | TV | joint | CompositionResource#PendingFlags binds the actual cohort to the transition marker and the optional outstanding Action to its separate flag. Urgent fallback retains the hidden primary fields, and success clears both flags. |
 
 ## Behaviour

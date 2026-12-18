@@ -102,6 +102,12 @@ export function checkComposition({ docs, rulings, matrix, profiles, register, ev
       if (method === 'joint') {
         const refs = [...detail.matchAll(/\b([A-Z]\w*)(?:\.tla)?#(\w+)\b/g)];
         assert(refs.length, 'Missing joint property ' + pair);
+        const modules = new Set(refs.map(([, module]) => module));
+        const bare = new Set(detail.match(/(?<![#!])\b\w+\b/g));
+        for (const key of targets.keys()) {
+          const [module, property] = key.split('#');
+          assert(!modules.has(module) || !bare.has(property), 'Unqualified joint property ' + pair + ' ' + key);
+        }
         properties[pair] = [...new Set(refs.map(([, module, property]) => module + '#' + property))].sort().join(' ');
         for (const [, module, property] of refs) {
           const key = module + '#' + property;

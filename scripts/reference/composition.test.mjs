@@ -68,6 +68,16 @@ test('rejects another checked property from the same caller or borrowed rule', (
   expect(() => checkComposition(reused)).toThrow(/Joint property assignment drift/);
 });
 
+test('rejects a dropped or unqualified companion property on a joint row', () => {
+  const row = /^(\| PQ \| joint \| QueueComposition#RenderBinding) and QueueComposition#ReservationCut/m;
+  const removed = copy();
+  edit(removed, '0461', row, '$1');
+  expect(() => checkComposition(removed)).toThrow(/Joint property assignment drift/);
+  const bare = copy();
+  edit(bare, '0461', row, '$1 and ReservationCut');
+  expect(() => checkComposition(bare)).toThrow(/Unqualified joint property PQ/);
+});
+
 test('rejects losing a second control for the same property, moving it or changing its target', () => {
   const required = [
     'EW drops parent layout cleanup\tCompositionCommit.cfg\tCallbackWord',

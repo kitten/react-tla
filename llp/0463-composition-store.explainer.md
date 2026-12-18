@@ -16,10 +16,10 @@ establish the read, write, listener and commit mapping on the same execution.
 | Pair | Discharge | Claim |
 | --- | --- | --- |
 | HN | argument | An isolated text leaf uses the same measured first reading for shell matching and the hydration observation. The three branch derivations and the listener ownership witness are in B1. |
-| KN | joint | StoreReplay#RefreshHandoff, ReplayObservations and ListenerOwnership connect the measured write while the left listener is absent to the refresh request, seen mount and actual replacement edges. |
-| KO | joint | StoreReplay#ReplayBatch and ReplayPublications bind the next ordinal and both actual reader slots to the replay write. A coherent stale pair fails ReplayBatch. |
-| NO | joint | StoreCut#SampledAndReviewed, PublicationFresh and BatchOnMutation bind the two registered reads through review and any blocking reread to the coherent publication at the next ordinal. |
-| NR | joint | StoreCut#PublicationFresh and RootSteps bind the same final cut to the two ordered root store reads and the supplied root receipt. |
+| KN | joint | StoreReplay#RefreshHandoff, StoreReplay#ReplayObservations and StoreReplay#ListenerOwnership connect the measured write while the left listener is absent to the refresh request, seen mount and actual replacement edges. |
+| KO | joint | StoreReplay#ReplayBatch and StoreReplay#ReplayPublications bind the next ordinal and both actual reader slots to the replay write. A coherent stale pair fails StoreReplay#ReplayBatch. |
+| NO | joint | StoreCut#SampledAndReviewed, StoreCut#PublicationFresh and StoreCut#BatchOnMutation bind the two registered reads through review and any blocking reread to the coherent publication at the next ordinal. |
+| NR | joint | StoreCut#PublicationFresh and StoreCut#RootSteps bind the same final cut to the two ordered root store reads and the supplied root receipt. |
 | OR | argument | Project the root frame's ordered storeReads into the batch at the same ordinal. Reverse acceptance also needs an authentic two-slot inventory and eligible root metadata. Both width controls preserve BatchOnMutation and violate RootSteps. |
 | OW | joint | StoreCut#BatchOnMutation checks consecutive coherent batch publication on the same screen assignment as RenderCommit Mutation, with the other commit turns preserving the batch. |
 
