@@ -37,12 +37,20 @@ TLA tree/l0/suspense/ResourceAttempt.tla#WakeOwnership
 
 For `Terminal(active, blockers, status, expected, policy, row)` supply the
 active ticket, remaining blocker set, independent source status, payload
-token, predeclared rejection policy and a record with fields `ticket`,
+token, predeclared binding policy and a record with fields `ticket`,
 `view`, `payload`, `report` and `serviced`. Require no remaining blockers and
 a completed service opportunity. Encode the four falsy results and
 ordinary results as distinct strings, as in [LLP 0446](0446-store-boundary.explainer.md).
-A fulfilled result has view content and report none. For rejected reads
-the following observations apply.
+Under the ordinary reveal premise a fulfilled result has view content
+and report none, including falsy results. The five error dispositions
+below all use this fulfillment premise. In a separate application
+control the caller declares `hold` before the request. The library
+records the exact payload and a `held` receipt at its serviced callback
+while another gate still blocks display. Its view is fallback. Only
+the source blockers have cleared. This observation gives no credit
+for a React drain. Supplying the hold policy after discovering a
+stuck fallback would invalidate the check. Rejection is excluded
+from this control. For rejected reads the following dispositions apply.
 
 | Policy | View | Report | Payload |
 |---|---|---|---|
@@ -152,7 +160,14 @@ agree on the five rejection policies and both late-wake controls. An
 initial MODEL-ERROR used the rejection token `failure` for the existing
 fixture's `failed`, which blocked only its sixth witness. Using the
 independent source token restores that witness. ResourceAttempt reaches
-450 and 150 distinct states with ten mutants across the two bounds.
+675 and 225 distinct states with eleven mutants across the two bounds.
+
+INTENDED distinction between library policy and React readiness.
+The additional hold control on each build and mode stores each of
+the five successful payloads, then displays it after the separate
+gate opens. Missing the receipt or attributing the same held row to
+the ordinary reveal policy fails the witness. The falsy gate mutant
+still fails the required reveal check.
 
 ## R-376
 

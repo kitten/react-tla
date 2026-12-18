@@ -148,7 +148,10 @@ each labeled promise or microtask in the steps callback. Bound host
 rounds with `maxRounds`. Avoid waiting on a promise the fixture never
 resolves. The optional `observe` callback distinguishes inputs, commits,
 drains, setup, cleanup, caught, recoverable and uncaught errors, teardown
-and closure. Remove the child and drain to check explicit disposal.
+and closure. With an observer a recoverable retry keeps the
+recovered frame and drain. Without one the existing strict default
+still surfaces the error. An uncaught render error fails either way.
+Remove the child and drain to check explicit disposal.
 Check listener counts after closure as well. Automatic root cleanup
 follows the last recorded row, so a teardown error can accompany otherwise
 valid rows. An unsubscribed write after a drain need not render and a
@@ -198,3 +201,10 @@ rejects a missing second setup or a stale next snapshot. The stale
 binding in R-363 violates the stated projection. These fixtures exercise
 small implementations of the branches. They do not establish the
 behaviour of an untested third-party package.
+
+MODEL-ERROR in recovery reporting. A successful retry entered the
+uncaught queue even with an observer attached. A component throwing
+once and then returning `recovered` now gives one frame, one recoverable
+event and one drain on both builds in both modes. A permanent throw
+still aborts capture. Automatic teardown errors remain separately
+observable after the final row.

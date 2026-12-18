@@ -90,3 +90,23 @@ test.each(['main', 'release'])('bounded microtasks and explicit child removal on
   expect(result.rows.filter(row => row.kind === 'drained').map(row => row.text)).toEqual(['0','1','']);
   expect(events.at(-1)).toMatchObject({kind:'closed', input:2});
 });
+
+for (const source of ['main','release']) for (const mode of ['production','development']) {
+  test('record a recoverable retry without crediting uncaught failures ' + source + ' ' + mode, () => {
+    const events = [];
+    let failed = false;
+    const component = () => {
+      if (!failed) { failed = true; throw Error('retry once'); }
+      return 'recovered';
+    };
+    const {rows} = captureReleaseTrace({source, mode, component, observe: e => events.push(e.kind)});
+    expect(rows.map(row => [row.kind, row.text])).toEqual([['frame','recovered'],['drained','recovered']]);
+    expect(events).toContain('recoverable');
+    expect(events).not.toContain('uncaught');
+    failed = false;
+    expect(() => captureReleaseTrace({source, mode, component})).toThrow();
+    expect(() => captureReleaseTrace({source, mode, observe:e=>events.push(e.kind),
+      component() { throw Error('uncaught'); }})).toThrow('uncaught');
+    expect(events).toContain('uncaught');
+  });
+}

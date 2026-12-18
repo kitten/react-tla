@@ -88,6 +88,45 @@ function build() {
 }
 
 // @ref LLP 0448#b2
+// A separate library explicitly defers every payload until the user opens a second gate.
+async function heldFulfillment(expected, index) {
+  const {R, h, visible, render, advance, reports} = build();
+  const source = Promise.withResolvers();
+  const permission = Promise.withResolvers();
+  const holds = [];
+  const data = source.promise.then(value => {
+    holds.push(JSON.stringify(value));
+    return permission.promise.then(() => value);
+  });
+  let displayed;
+  function Child() {
+    displayed = R.use(data);
+    return h('content', {value: displayed});
+  }
+  render(h(R.Suspense, {fallback: h('fallback')}, h(Child)));
+  await advance(() => source.resolve(expected));
+  assert.deepEqual(visible(), ['fallback']);
+  assert.deepEqual(holds, [JSON.stringify(expected)]);
+  const checkpoint = {view:visible()[0], payload:holds[0], report:'held', serviced:true};
+  const witness = (policy, report) => accepts(String.raw`---- MODULE HoldTrace ----
+EXTENDS ResourceAttempt
+NeverAccepted == ~(phase = "done" /\ outcome = ${index + 1} /\ active = First
+  /\ policy = ${tla(policy)} /\ R!Terminal(active,blocked,Status,Payloads[outcome],policy,
+    [ticket |-> active, view |-> ${tla(checkpoint.view)}, payload |-> ${tla(checkpoint.payload)},
+     report |-> ${tla(report)}, serviced |-> TRUE]))
+====`, 'CONSTANT Width = 1');
+  assert(await witness('hold', checkpoint.report));
+  assert(!await witness('hold', 'none'));
+  assert(!await witness('inner', checkpoint.report));
+  await advance(permission.resolve);
+  assert.deepEqual(visible(), ['content']);
+  assert.equal(displayed, expected);
+  assert.deepEqual(reports, []);
+  render(null);
+  return checkpoint;
+}
+
+// @ref LLP 0448#b2
 async function rejection(policy) {
   const {R, h, visible, render, advance, reports} = build();
   const gate = Promise.withResolvers();
@@ -288,6 +327,8 @@ NeverAccepted == ~(${check})
 
 const preview = await overlap();
 const terminal = await outcomes();
+const holds = [];
+for (const [i, value] of [0,false,'',null,'ready'].entries()) holds.push(await heldFulfillment(value,i));
 const policies = [];
 for (const policy of ['inner', 'outer', 'uncaught', 'stored', 'swallowed']) policies.push(await rejection(policy));
 for (const entry of policies) {
@@ -312,4 +353,4 @@ for (const group of groups) {
   stale.turns[3].values = ['v0', 'v0'];
   assert(!await ticketAgrees(stale), '0448#b4 stale result');
 }
-console.log(JSON.stringify({terminal, policies, replacements, groups, preview}));
+console.log(JSON.stringify({terminal, holds, policies, replacements, groups, preview}));

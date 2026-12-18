@@ -64,8 +64,8 @@
 {"cfg":"tree/l0/external-store/StoreAttempts.cfg","verdict":"pass","status":0,"generated":130,"distinct":130,"ruling":"R-373"}
 {"cfg":"tree/l0/hook-dispatch/HookObservations.alt.cfg","verdict":"pass","status":0,"generated":171,"distinct":171,"ruling":"R-385"}
 {"cfg":"tree/l0/hook-dispatch/HookObservations.cfg","verdict":"pass","status":0,"generated":342,"distinct":342,"ruling":"R-385"}
-{"cfg":"tree/l0/suspense/ResourceAttempt.alt.cfg","verdict":"pass","status":0,"generated":190,"distinct":150,"ruling":"R-375"}
-{"cfg":"tree/l0/suspense/ResourceAttempt.cfg","verdict":"pass","status":0,"generated":920,"distinct":450,"ruling":"R-375"}
+{"cfg":"tree/l0/suspense/ResourceAttempt.alt.cfg","verdict":"pass","status":0,"generated":285,"distinct":225,"ruling":"R-375"}
+{"cfg":"tree/l0/suspense/ResourceAttempt.cfg","verdict":"pass","status":0,"generated":1380,"distinct":675,"ruling":"R-375"}
 {"cfg":"tree/l0/transitions/ActionQueueCheck.alt.cfg","verdict":"pass","status":0,"generated":21,"distinct":21,"ruling":"R-377"}
 {"cfg":"tree/l0/transitions/ActionQueueCheck.cfg","verdict":"pass","status":0,"generated":15,"distinct":15,"ruling":"R-377"}
 {"cfg":"tree/l1/concurrent-updates/QueueSearch.alt.cfg","verdict":"pass","status":0,"generated":1084,"distinct":1084,"ruling":"R-378"}

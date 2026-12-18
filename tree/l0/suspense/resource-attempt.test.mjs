@@ -7,8 +7,9 @@ import { check } from '../../../scripts/model/model-check.mjs';
 const script = fileURLToPath(new URL('./observe-attempts.mjs', import.meta.url));
 for (const source of ['main', 'release']) {
   test.each(['development','production'])(source + ' %s resource witnesses and store tickets', async mode => {
-    const {terminal, policies, replacements, groups, preview} = await observeJson(script, [source, mode], mode);
+    const {terminal, holds, policies, replacements, groups, preview} = await observeJson(script, [source, mode], mode);
     expect(terminal.map(item => JSON.parse(item.payload))).toEqual([0, false, '', null, 'ready', 'failed']);
+    expect(holds.map(item => JSON.parse(item.payload))).toEqual([0, false, '', null, 'ready']);
     expect(policies.map(p => p.report)).toEqual(['inner','outer','root','none','none']);
     for (const {commits, before} of replacements) {
       expect(commits.slice(before)).toEqual([[]]);

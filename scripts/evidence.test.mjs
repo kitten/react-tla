@@ -2,6 +2,7 @@ import {expect, test} from 'vitest';
 import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {captureReleaseTrace, replayStoreTrace, consumerVerdict, withScratch, stageProfile, checkModule} from 'react-tla';
+import {correspondence, rememberReplay} from './evidence.mjs';
 import {consumerTable} from './consumer-table.mjs';
 
 test('the skill uses the complete generated table', () => {
@@ -44,6 +45,9 @@ NeverRevealed == view # "content"
     expect(report.warnings.join(' ')).toMatch(/Duplicate profile bounds.*Unmatched replay for Safe/);
     expect(report.replay).toMatchObject({properties:['StoreAgreement'], inputs:['read'], projection:'drained', artifact:'counter@1'});
     expect(report.replay.files.sources['StoreReplay.tla']).toHaveLength(64);
+    const copy = consumerVerdict({...options, alternates:[{...pristine.result}]});
+    expect(copy.claim.correspondence.warnings.join(' ')).toContain('Duplicate solver output in profiles 1 and 2');
+    expect(copy.claim.correspondence.distinctBounds).toBe(1);
     const wrong = {model:'Gate', observer:'StoreReplay', property:'StoreAgreement', artifact:'counter@2', inputs:['write']};
     const different = consumerVerdict({...options, replayMapping:{Safe:wrong}});
     expect(different.claim.correspondence.warnings.join(' ')).toContain('projection, input schedule, artifact');
@@ -72,4 +76,14 @@ test('each internal group identifies its observations, both profiles and transit
       expect(check.run.distinct).toBeGreaterThan(1);
     }
   }
+});
+
+test('missing corruption evidence differs from a trace encoding collision', () => {
+  const report = tampered => {
+    const replay = rememberReplay({}, {rows:[], model:'Example', word:'0', properties:[], tampered});
+    return correspondence({pristine:{}, alternates:[], replay}, [], 'drained', null).warnings;
+  };
+  expect(report()).toContain('No tampered word supplied');
+  expect(report('0')).toContain('Tampered word encodes identically to the original');
+  expect(report('1')).toEqual(['Unverified model files for profile 1']);
 });

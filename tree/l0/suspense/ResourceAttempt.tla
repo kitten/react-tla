@@ -13,7 +13,7 @@ Status == IF Rejected THEN "rejected" ELSE "fulfilled"
 Waiting(t) == [ticket |-> t, view |-> "fallback", payload |-> "absent", report |-> "none", serviced |-> FALSE]
 Init ==
   /\ outcome \in DOMAIN Payloads
-  /\ policy \in IF Rejected THEN {"inner","outer","uncaught","stored","swallowed"} ELSE {"inner"}
+  /\ policy \in IF Rejected THEN {"inner","outer","uncaught","stored","swallowed"} ELSE {"inner","hold"}
   /\ active = First /\ blocked = Blockers /\ retired = {}
   /\ editions = [b \in Blockers |-> 0]
   /\ oldWake = {} /\ phase = "blocked" /\ row = Waiting(First)
@@ -42,12 +42,14 @@ Service ==
   /\ row' = [
        ticket |-> active,
        serviced |-> TRUE,
-       view |-> CASE ~Rejected -> "content"
+       view |-> CASE policy = "hold" -> "fallback"
+                 [] ~Rejected -> "content"
                  [] policy = "uncaught" -> "empty"
                  [] policy \in {"stored","swallowed"} -> "fallback"
                  [] OTHER -> "error",
        payload |-> IF policy = "swallowed" THEN "absent" ELSE Payloads[outcome],
-       report |-> CASE ~Rejected \/ policy \in {"stored","swallowed"} -> "none"
+       report |-> CASE policy = "hold" -> "held"
+                   [] ~Rejected \/ policy \in {"stored","swallowed"} -> "none"
                    [] policy = "uncaught" -> "root"
                    [] OTHER -> policy]
   /\ UNCHANGED <<active, outcome, policy, retired, blocked, oldWake, editions>>

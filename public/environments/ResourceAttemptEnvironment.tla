@@ -30,11 +30,14 @@ Wake(active, blockers, ticket, blocker, remaining) ==
 Terminal(active, blockers, status, expected, policy, row) ==
   /\ Valid(active) /\ active = row.ticket
   /\ blockers = {} /\ row.serviced
-  /\ policy \in {"inner", "outer", "uncaught", "stored", "swallowed"}
-  /\ CASE status = "fulfilled" ->
+  /\ policy \in {"inner", "outer", "uncaught", "stored", "swallowed", "hold"}
+  /\ CASE policy = "hold" ->
+          /\ status = "fulfilled" /\ row.report = "held"
+          /\ row.view = "fallback" /\ row.payload = expected
+       [] status = "fulfilled" /\ policy # "hold" ->
           /\ S!Outcome(status, expected, row.view, row.payload)
           /\ row.report = "none"
-       [] status = "rejected" ->
+       [] status = "rejected" /\ policy # "hold" ->
           IF policy \in {"inner", "outer"}
           THEN S!Outcome(status, expected, row.view, row.payload) /\ row.report = policy
           ELSE CASE policy = "uncaught" ->

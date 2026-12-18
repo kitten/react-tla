@@ -70,7 +70,11 @@ function startCapture({
   const { react, reconciler, root, host, constants, scheduler, sync, flush } =
     releaseHost(source, mode, error => { emit('uncaught', {message: String(error)}); errors.unshift(error); },
       error => { emit('caught', {message: String(error)}); onCaughtError?.(error); },
-      error => { emit('recoverable', {message: String(error)}); errors.unshift(error); });
+      error => {
+        // Preserve the strict default when no observer owns the recovery report.
+        if (observe) emit('recoverable', {message: String(error)});
+        else errors.unshift(error);
+      });
   const rows = [];
   const inputs = [];
   let drainedInput = -1;

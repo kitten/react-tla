@@ -65,8 +65,18 @@ export function rememberReplay(result, {rows, model, word, projection, propertie
 export function correspondence({pristine, alternates, replay, replayMapping, modelFiles}, properties, projection, revision, config) {
   const warnings = [];
   const bounds = new Map();
+  const outputs = new Map();
   const files = [pristine, ...alternates].map((run, i) => {
     const recorded = runs.get(run);
+    // Unattributed equal output is suspicious but cannot establish which bound ran.
+    if (typeof run?.output === 'string' && run.output) {
+      const fingerprint = hash(run.status + '\n' + run.output);
+      const previous = outputs.get(fingerprint);
+      if (previous && (!recorded || !previous.recorded))
+        warnings.push('Duplicate solver output in profiles ' + previous.index + ' and ' + (i + 1) +
+          ' (unverified copy or coincident output)');
+      if (!previous) outputs.set(fingerprint, {index: i + 1, recorded});
+    }
     const cfg = i ? run?.config : config;
     const text = typeof cfg === 'string' && cfg.endsWith('.cfg') && existsSync(cfg) ? readFileSync(cfg,'utf8') : cfg;
     const declared = typeof text === 'string' ? readConfig(text) : text;
@@ -106,7 +116,8 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
   const mappings = [];
   if (replay !== undefined) {
     if (!trace) warnings.push('Unverified replay manifest');
-    if (trace && !trace.distinctTamper) warnings.push('No distinct encoded tamper recorded');
+    if (trace?.distinctTamper === null) warnings.push('No tampered word supplied');
+    if (trace?.distinctTamper === false) warnings.push('Tampered word encodes identically to the original');
     for (const property of properties) {
       const map = replayMapping?.[property];
       const missing = [];

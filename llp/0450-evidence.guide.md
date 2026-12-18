@@ -47,6 +47,10 @@ The bounds comparison ignores property selection, line comments and
 whitespace between tokens. It does not decide semantic equivalence.
 Only original in-process results carry checked file metadata. An alternate
 copied into a new object can still have its supplied configuration compared.
+If no configuration survives the copy, identical solver output gets a
+duplicate-output warning. Equal output alone cannot identify a bound.
+The count includes only identifiable bounds. A missing tampered word
+and identical original and tampered encodings have distinct warnings.
 Inspect warnings for unverified files, duplicate bounds, unverified traces,
 missing or identical encoded corruptions and unmatched property mappings.
 An environment rejection remains visible in the outer notices.
@@ -91,6 +95,12 @@ when the supplied text names it.
 The original verdict, evidence label, caveats and profile count retain their
 existing meanings. These correspondence findings are advisory. Upgrading
 them to a failing grade remains a separate decision.
+
+MODEL-ERROR in the original advisory. A spread copy without configuration
+lost the file association and escaped duplicate detection. A regression
+now checks the output warning even in that case. Another distinguishes
+an absent negative word from a signed-zero encoding collision. The
+isolated replay test stages both evidence and configuration helpers.
 
 ## R-380
 
