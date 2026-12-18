@@ -3,10 +3,10 @@ EXTENDS Naturals, Sequences, FiniteSets
 CONSTANT Cases
 
 VARIABLES scenario, step, offered, normalized, accepted, modes, nextFresh, oldRetired,
-          childEvent, previousModes
+          childEvent
 VARIABLES requests, visible, attached, phase, callbacks, painted, retired
 vars == <<scenario, step, offered, normalized, accepted, modes, nextFresh, oldRetired,
-          childEvent, previousModes, requests, visible, attached, phase, callbacks, painted, retired>>
+          childEvent, requests, visible, attached, phase, callbacks, painted, retired>>
 
 Encode(value) ==
   CASE value = "" -> "empty"
@@ -66,7 +66,7 @@ Words ==
 Init ==
   /\ scenario = "none" /\ step = 0 /\ offered = "none"
   /\ normalized = <<>> /\ accepted = FALSE
-  /\ modes = <<"visible">> /\ previousModes = modes
+  /\ modes = <<"visible">>
   /\ nextFresh = 1 /\ oldRetired = {}
   /\ C!Init /\ R!Init
 
@@ -81,7 +81,7 @@ Submit(name) ==
      IN /\ normalized' = ds
         /\ accepted' = C!SiblingList(ds)
         /\ requests' = IF accepted' THEN Append(requests, request) ELSE requests
-  /\ UNCHANGED <<modes, previousModes, nextFresh, oldRetired, childEvent,
+  /\ UNCHANGED <<modes, nextFresh, oldRetired, childEvent,
                  visible, attached, phase, callbacks, painted, retired>>
 
 Publish ==
@@ -98,14 +98,13 @@ Publish ==
         /\ oldRetired' = retired /\ retired' = B!Retire(retired, e)
         /\ nextFresh' = nextFresh + Len(ds)
         /\ attached' = attached \cap R!Names(next)
-  /\ modes' = IF offered = "hidden" THEN <<"hidden">> ELSE <<"visible">>
-  /\ previousModes' = modes
+        /\ modes' = IF Words[scenario][request.context] = "hidden" THEN <<"hidden">> ELSE <<"visible">>
   /\ phase' = "layout" /\ callbacks' = <<>>
   /\ UNCHANGED <<scenario, step, offered, normalized, accepted, requests, painted>>
 
 Layout ==
   /\ R!Layout(<<>>, FALSE)
-  /\ UNCHANGED <<scenario, step, offered, normalized, accepted, modes, previousModes,
+  /\ UNCHANGED <<scenario, step, offered, normalized, accepted, modes,
                  nextFresh, oldRetired, childEvent>>
 
 Next ==
@@ -118,7 +117,7 @@ PathNormalization ==
   IF offered = "none" THEN TRUE
   ELSE /\ normalized = Expected[offered]
        /\ accepted = (offered # "repeated")
-       /\ IF accepted THEN requests[Len(requests)].children = normalized
+       /\ IF accepted THEN requests[Len(requests)] = [children |-> normalized, context |-> step]
           ELSE Len(requests) = visible.id
 
 \* @ref LLP 0471#b2
@@ -129,18 +128,25 @@ ChildNotice ==
   /\ C!Members(childEvent.began) \cap oldRetired = {}
   /\ retired = oldRetired \cup C!Members(childEvent.ended)
 
+\* @ref LLP 0471#b2
+ChildNoticeEdge ==
+  [][IF visible'.id # visible.id
+     THEN /\ oldRetired' = retired
+          /\ B!NoticeAtPublication(visible.children, visible'.children, retired, retired', childEvent')
+     ELSE UNCHANGED <<childEvent, retired, oldRetired>>]_vars
+
 IsActivity(row) == row[1][2] = "activity"
 ActivityKey(row) == row[1][1]
 
 \* @ref LLP 0471#b3
 ActivityPath ==
-  LET old == SelectSeq(childEvent.before, IsActivity)
-      next == SelectSeq(childEvent.visible, IsActivity)
-  IN IF Len(old) = 1 /\ Len(next) = 1
-     THEN /\ A!Lifetime(ActivityKey(old[1]), ActivityKey(next[1]), old[1][2], next[1][2], oldRetired)
-          /\ (modes # previousModes /\ ActivityKey(old[1]) = ActivityKey(next[1])
-               => next[1][2] \notin C!Members(childEvent.began))
-     ELSE TRUE
+  /\ (scenario = "activity" /\ visible.id > 0 =>
+       modes = IF Words[scenario][visible.context] = "hidden" THEN <<"hidden">> ELSE <<"visible">>)
+  /\ LET old == SelectSeq(childEvent.before, IsActivity)
+         next == SelectSeq(childEvent.visible, IsActivity)
+     IN IF Len(old) = 1 /\ Len(next) = 1
+        THEN A!Lifetime(ActivityKey(old[1]), ActivityKey(next[1]), old[1][2], next[1][2], oldRetired)
+        ELSE TRUE
 
 \* @ref LLP 0471#b4
 RootUsesRequest ==

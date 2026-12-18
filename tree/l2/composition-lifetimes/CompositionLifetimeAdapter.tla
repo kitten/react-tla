@@ -20,6 +20,14 @@ Notice(before, requested, after) ==
 
 Retire(retired, notice) == retired \cup C!Members(notice.ended)
 
+\* @ref LLP 0471#b2
+NoticeAtPublication(before, after, retired, nextRetired, notice) ==
+  LET ended == C!Members(C!Lifetimes(before)) \ C!Members(C!Lifetimes(after))
+  IN /\ notice.before = before
+     /\ notice.visible = after
+     /\ C!Members(notice.ended) = ended
+     /\ nextRetired = retired \cup ended
+
 \* @ref LLP 0471#b5
 \* Epochs are independent of keys, positions, visibility and ref values.
 HostName(birth) == TLCValues!ToString(birth)
