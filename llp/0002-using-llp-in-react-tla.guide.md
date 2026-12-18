@@ -739,10 +739,10 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { completedModelCheck, tlaTraceValue, withScratch } from './kit/host-replay.mjs'
-import { checkModule } from './scripts/checker.mjs'
-import { moduleIndex, moduleLibraries } from './scripts/specs.mjs'
-import { library, tree } from './public/public-contracts.mjs'
+import { completedModelCheck, tlaTraceValue, withScratch } from 'react-tla/host-replay'
+import { checkModule } from 'react-tla/checker'
+import { moduleIndex, moduleLibraries } from 'react-tla/specs'
+import { library, tree } from 'react-tla/public-contracts'
 
 const [revision, recording, receipt] = process.argv.slice(2)
 const [expected, digest] = JSON.parse(readFileSync(receipt))
@@ -1748,9 +1748,8 @@ checking (a different React version is never treated as a match, adapter protoco
 terminal `drained` row enforcement, `pristineConfig` verification, and
 `consumerVerdict` grading.
 
-Omit `reactTlaRevision` for a clean Git checkout (`HEAD`), a
-`git archive` install, or a staged `pnpm pack` whose `react-tla.sha`
-is the 40-character commit.
+Omit `reactTlaRevision` for a clean Git checkout or a package whose
+`react-tla.sha` is the 40-character commit.
 Outside a checkout a valid `gitHead` takes precedence over the stamp.
 Uncomment the option below only when the install does not identify a
 commit, and set it to the original 40-character lowercase Git SHA.
@@ -1822,22 +1821,14 @@ helpers, engine installation paths and generated files remain internal. The
 [contract boundary](../public/public-contracts.mjs)
 limits which TLA operators a library can assume.
 
-After installation, return to the local clone root with the same
-`revision` and absolute `consumer` directory. Use the same Git and
-archive settings for the byte comparison. Keep the extracted copy
-separate from the installation so omitted links are visible.
+For an optional byte comparison, use a second clean registry installation
+of the same locked version. Run this from your original project and set
+`reference` to the absolute path of the other project's
+`node_modules/react-tla`. This checks reproducibility, not the origin
+of the reference package.
 
 ```sh
-(
-  set -eu
-  test "$(git rev-parse --verify "$revision^{commit}")" = "$revision"
-  check=$(mktemp -d)
-  trap 'rm -rf "$check"' EXIT
-  git archive --format=tar.gz --prefix=package/ --output="$check/react-tla.tgz" "$revision"
-  cmp "$check/react-tla.tgz" "$consumer/react-tla.tgz"
-  tar -xf "$check/react-tla.tgz" -C "$check"
-  cd "$consumer"
-  pnpm exec node --input-type=module - "$check/package" <<'JS'
+pnpm exec node --input-type=module - "${reference:?set the reference package path}" <<'JS'
 import assert from 'node:assert/strict'
 import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, join, sep } from 'node:path'
@@ -1852,6 +1843,7 @@ function compare(dir) {
   const entries = new Set(readdirSync(join(installed, dir)))
   if (!dir) entries.delete('node_modules')
   for (const name of readdirSync(join(source, dir))) {
+    if (!dir && name === 'node_modules') continue
     const path = join(dir, name)
     const from = join(source, path)
     const to = join(installed, path)
@@ -1883,19 +1875,15 @@ function compare(dir) {
 compare('')
 console.log({ files, aliases, omitted })
 JS
-)
 ```
 
-At the current revision there are zero relative TLA symlinks in `tree/`
-(earlier revisions carried relative aliases; at commit `4c37739a` the archive
-held 2,041 regular files and 38 relative TLA aliases, which pnpm 12 omits in
-isolated installs). The check compares file contents and link targets,
-excluding the package manager's `node_modules` directory. Run the selector
-example to check actual tool execution. A file match alone cannot establish
+The comparison checks regular files and relative TLA aliases, excluding
+the package manager's dependency directory. Use an independent copy
+when checking for local edits. Run the selector example to verify
 platform support.
 
 Use the [installed source tree](../README.md#pin-the-proofs) for examples
-with relative JavaScript imports, including offline grading, and for
+with relative JavaScript imports, and for
 CLI and adapter sessions. It retains the links and installs the kit and
 harness dependencies. For historical evidence use the recorded checkout,
 React pin and invocation even if a similar launcher exists today.
