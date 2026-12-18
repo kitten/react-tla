@@ -189,9 +189,29 @@ RootReceipts ==
   /\ visible.context = LastWrite!Fold(0, Calls(screen))
   /\ (visible.id > 0 => Root!Consistent(visible))
 
+\* Reconstruct both histories independently of Draw and the current result.
+SearchHistory ==
+  LET typing == <<<<Urgent, 0, 0, Label(Urgent)>>>>
+      initial == Append(typing, <<Final, 0, 0, Label(Final)>>)
+      preview == Append(initial, <<Final, 0, Final, Label(Final)>>)
+      started == <<C!Start(Final,0), C!View(TRUE,0)>>
+      second == started \o <<C!Resolve(Final,Final), C!Start(Final+1,Final)>>
+      final == IF policy = "failed" THEN 0 ELSE Final
+      terminal == IF policy = "failed" THEN Append(started, C!Reject(Final,"error"))
+                  ELSE second \o <<C!Resolve(Final+1,Final), C!View(FALSE,Final)>>
+      histories == <<app.frames, app.events>>
+  IN CASE app.phase = "idle" -> histories = <<<<>>,<<>>>>
+       [] app.phase = "typing" -> histories = <<typing,<<>>>>
+       [] app.phase \in {"timer","old","ready"} \/ policy = "empty" ->
+            histories = <<initial,<<>>>>
+       [] app.phase = "preview" -> histories = <<preview,started>>
+       [] app.phase = "second" -> histories = <<preview,second>>
+       [] OTHER -> /\ app.phase \in {"late","drained"}
+                   /\ histories = <<Append(preview, <<Final, final, final, Label(Final)>>), terminal>>
+
 \* @ref LLP 0461#b6
 SearchBinding ==
-  /\ Ticketed /\ EveryFrame /\ AtDrain
+  /\ Ticketed /\ EveryFrame /\ AtDrain /\ SearchHistory
   /\ (app.phase # "idle" => /\ Finished /\ painted = Len(commits)
                              /\ Urgent \in commits[Len(commits)].ack
                              /\ app.frames[1][1] = Urgent

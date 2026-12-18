@@ -155,6 +155,15 @@ B1 checks the queue actions on this same history, and the
 ActionQueueEnvironment receipt and word checks inspect the
 recorded queue and app observations.
 
+SearchHistory reconstructs the complete expected frame and callback
+prefixes from phase, input IDs and policy at every step. Both typing
+frames start with zero result. Preview adds an optimistic value but
+keeps the result zero through the second start. Only the two resolutions
+and final nonpending view permit the success frame. Rejection adds a
+zero result and rolls back the preview. Injecting the rejected result
+in the preview frame fails this comparison even with the original
+callback word and unchanged application result.
+
 TLA tree/l2/composition-queue/QueueComposition.tla#SearchBinding
 
 <a id="b7"></a>
@@ -325,12 +334,12 @@ predicate at each of the three arrival positions in each profile.
 All six reach the intended counterexample, including the early
 rebase with a rejected Action, the sealed path with equal-text
 stale reply and successful Actions, and the in-commit path with
-no Action. The 15 source mutations cover illegal linking, a
+no Action. The 16 source mutations cover illegal linking, a
 different render class, a wrong capture cut, use of the canceled
 ticket, admission beyond seal, loss of the prior receipt on
 rebase, an unrelated batch fold, stale root receipts, stale reply
-by text, wrong Action predecessor, reversed reducer order, blocked
+by text, a leaked preview result, wrong Action predecessor, reversed reducer order, blocked
 layout and loss of each of the three service assumptions. Each
 fails at its named property. The two passing profile rows and
 the named mutant verdicts are available in the timing output for
-the coordinator's bound table and evidence ledger.
+the [bound ledger](../conformance/composition-bound-evidence.ndjson).
