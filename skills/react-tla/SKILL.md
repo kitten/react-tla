@@ -145,6 +145,14 @@ Use a named TLA+ instance. The audit admits only the following relations for eac
 
 ### Check a binding on React
 
+A model check verifies the behavior encoded in the model. To check your
+binding’s hook order, replay the actual component on React. Keep the same
+component mounted, change one argument at a time, and compare the hook
+sequence, diagnostics and committed output. A successful store update
+alone gives no evidence about untested branches. For suspected listener
+leaks, identify the callback and its owner across teardown before drawing
+a conclusion from a count.
+
 Before grading, write a row for each source branch. Include the input sequence,
 observable output, independent postcondition, witness, negative control and
 evidence level (excluded, model only, runtime observation, or replayed projection).
@@ -273,7 +281,7 @@ pnpm exec react-tla explain R-002
 pnpm exec react-tla explain R-158
 ```
 
-- Read `Category` and [`Status`](../../llp/0003-sources-and-rulings.explainer.md#resolution-status) separately. For example, `explain R-371` shows a CALLER-CONTRACT-BREACH in an external binding with no verified external fix. A MODEL-CORRECTION can be corrected or superseded.
+- Read `Category` and [`Status`](../../llp/0003-sources-and-rulings.explainer.md#resolution-status) separately. For example, `explain R-092` shows a REACT-BUG with status EXTERNAL-FINDING. The React behavior was observed and a fix remains unverified. A MODEL-CORRECTION can be corrected or superseded.
 - Use `pnpm exec react-tla explain rulings` for JSON or `listRulings({ status: 'EXTERNAL-FINDING' })` from `react-tla/explain`. Follow each `evidence` anchor and check its scope before drawing conclusions.
 - Provenance tags (`DOCUMENTED`, `TESTED`, `COMMENTED`, `OBSERVED`, `DERIVED`) and ruling categories are defined in [LLP 0003](../../llp/0003-sources-and-rulings.explainer.md#b1-grade-by-source).
 - A passing conformance run (`clean: true`) can include allowed `FAIL` rows. The stderr summary and JSON `allowedFailureClasses` show the citation and witness counts by configuration. Compare `allowedFails` (rows) with `allowedWitnesses` (occurrences).

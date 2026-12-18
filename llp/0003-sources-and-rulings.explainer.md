@@ -356,11 +356,18 @@ The next free question is Q90.
 | Q118 | <a id="q118"></a>Phil, 18 Dec 2026. Keep the React pin and 19.3.1. Retire Java checking. | [Decision and addenda](0478-checker-choice.explainer.md#decision-record) and [checker comparison](0478-checker-choice.explainer.md#decision-under-q118). |
 | Q119 | <a id="q119"></a>Phil, 18 Dec 2026, 16:49 GMT. Rename the two failure categories and show resolution separately. | Use MODEL-CORRECTION and CALLER-CONTRACT-BREACH. [One status per ruling](#resolution-status) and a filterable ledger. Assess peer ranges without changing the reference pins. |
 | Q121 | <a id="q121"></a>Phil, 18 Dec 2026, 16:58 GMT. Use a required TypeScript peer range for the compiler API. | Allow `^6.0.3` in installed projects, keep 6.0.3 for development and leave the React reference stack pinned. See [installed dependencies](0001-project-setup.guide.md#installed-dependencies). |
-| Q122 | <a id="q122"></a>Phil, 18 Dec 2026, 17:10 GMT. Use the MIT licence from gqqql. Review the release scan outside the React bug drafts, assess the original R-371 evidence and evaluate formatting and linting. | [LICENSE](../LICENSE) replaces the unrelated attribution in e0f75690. This supersedes the licence instructions in [Q80](#q80) and [Q104](#q104). The package remains private and unversioned. |
+| Q122 | <a id="q122"></a>Phil, 18 Dec 2026, 17:10 GMT. Use the MIT licence from gqqql. Review the release scan outside the React bug drafts, review the scope of external findings and evaluate formatting and linting. | [LICENSE](../LICENSE) replaces the unrelated attribution in e0f75690. This supersedes the licence instructions in [Q80](#q80) and [Q104](#q104). The package remains private and unversioned. |
 
 The next free question is Q123. Q120 is already allocated.
 
 <!-- Ruling records -->
+
+Under the owner’s Q122 follow-up, record findings about React, its tools,
+the models and their verification. Keep defects in a consumer’s own
+implementation with that project. Deliberately failing test fixtures
+still document the obligations checked here.
+
+Retired ruling ID R-371. Never reuse this ID.
 
 ## Q4 review sign-off
 
@@ -387,8 +394,8 @@ qualifies only the authored Date round trip.
 
 ## Plan 17 end-of-run rulings digest
 
-The [category ledger](#category-counts) indexes each of 314 ruling headings
-once. The six primary categories account for 281 entries. The other 33
+The [category ledger](#category-counts) indexes each of 313 ruling headings
+once. The six primary categories account for 280 entries. The other 33
 record qualifications, observation boundaries, correspondence gaps,
 coverage and refresh evidence. Q64 and Q65 are separate bug decisions.
 The [local drafts](#existing-drafts-and-notes) cover all 15 bug rulings,
@@ -417,7 +424,7 @@ step. The public contract already accepted the observed fallback.
   R-032 was superseded by R-033. A deliberately bad control should still
   fail. R-379's warnings remain advisory under Q112.
 - [CALLER-CONTRACT-BREACH](#caller-contract-breach) identifies a caller, adapter
-  or trace outside a named obligation. The seven cases have different
+  or trace outside a named obligation. The six cases have different
   owners. The following table distinguishes their outcomes. No entry
   calls for weakening a check to admit the failing input.
 
@@ -425,8 +432,7 @@ step. The public contract already accepted the observed fallback.
 | --- | --- | --- |
 | [R-361](0040-render-commit-cycle.explainer.md#r-361) | The checker rejects reordered passive callbacks. | The faulty adapter was planted. |
 | [R-364](0443-release-capture.guide.md#r-364) | Stable schedules pass, changed hook lists and stale projections fail. Retry reporting distinguishes recovery. | These are small fixture implementations. |
-| [R-371](0446-store-boundary.explainer.md#r-371) | The hook and settled-resource obligations and failing schedules are identified. | The external Legend-State binding at `2b808d1a47ab` violated them. No external fix is established. A passing selector batch does not settle these schedules. |
-| [R-374](0447-store-attempt.explainer.md#r-374) | The leak control fails and the clean fixture disposes its last registration. | The separate shared-process listener observation remains UNDOCUMENTED. |
+| [R-374](0447-store-attempt.explainer.md#r-374) | The leak control fails and the clean fixture disposes its last registration. | The control covers one recovery and teardown schedule. |
 | [R-381](0450-evidence.guide.md#r-381) | Exceptions, diagnostic-only results and silent listener leaks are distinguished. | Conditional hook fixtures intentionally break the premise. |
 | [R-408](0464-composition-resource.explainer.md#r-408) | The caller must fence writes through publication. The post-seal write is excluded. | A coherent first frame can be stale without that fence. |
 | [R-414](0477-commit-errors.explainer.md#r-414) | Both public examples use admitted relations and pass the audit. | The internal commit-error profile still uses private helpers. |
@@ -572,7 +578,7 @@ Neither the allow-list nor the report snapshots changed.
 Every R-number below has exactly one status. It applies to the primary
 ruling, even when the evidence describes multiple controls or historical
 drafts. For instance R-087 retains the accepted projection after the draft
-was withdrawn. R-371 concerns a particular external binding. R-408 limits
+was withdrawn. R-408 limits
 the caller's write window. No status describes a new conformance run.
 
 | Status | Count | Meaning |
@@ -580,7 +586,7 @@ the caller's write window. No status describes a new conformance run.
 | CORRECTED | 63 | The model, observer, evidence or caller was corrected locally. |
 | SUPERSEDED | 2 | A later decision or ruling replaces the earlier rule or scope. |
 | EXPECTED-REJECTION | 4 | A deliberately invalid caller or adapter exercises the stated obligation. |
-| EXTERNAL-FINDING | 14 | The named external build or binding showed the finding. An external fix remains unverified here. |
+| EXTERNAL-FINDING | 13 | The React build or React-maintained package exhibited the behavior. A fix has not been verified for that finding. |
 | FIXED-ON-PIN | 2 | The witness persists on the named release and is corrected on the React pin. |
 | ACCEPTED | 73 | The recorded interpretation is retained under its stated assumptions. |
 | RECORDED | 21 | The observation or replay stands. It supplies no new guarantee or fix. |
@@ -592,7 +598,7 @@ Use `pnpm exec react-tla explain rulings` for JSON. Each object has an
 `id`, `category`, `status`, `scope`, `disposition`, `evidence` (package-relative
 LLP anchor) and `line` (ledger location). The two former category names
 are accepted as filter and lookup aliases under Q119. Q-number decisions
-remain separate. Use `explain R-371` to inspect the supporting text.
+remain separate. Use `explain R-092` to inspect the supporting text.
 
 ### Category counts
 
@@ -603,13 +609,13 @@ remain separate. Use `explain R-371` to inspect the supporting text.
 | INTENDED | 74 |
 | Q69 checked bound | 102 |
 | MODEL-CORRECTION | 63 |
-| CALLER-CONTRACT-BREACH | 7 |
+| CALLER-CONTRACT-BREACH | 6 |
 | Contract qualification | 4 |
 | Observation boundary | 9 |
 | Correspondence gap | 3 |
 | Coverage ruling | 16 |
 | Refresh confirmation | 1 |
-| **Total** | **314** |
+| **Total** | **313** |
 
 ### REACT-BUG
 
@@ -920,7 +926,6 @@ remain separate. Use `explain R-371` to inspect the supporting text.
 | --- | --- | --- | --- |
 | [R-361](0040-render-commit-cycle.explainer.md#r-361) | Planted passive setup before cleanup. | Reject the modified release and name B4 on the failed trace. | EXPECTED-REJECTION |
 | [R-364](0443-release-capture.guide.md#r-364) | Hook schedules and stale projection. | Reject changed hook lists, static-flag diagnostics and stale text. | EXPECTED-REJECTION |
-| [R-371](0446-store-boundary.explainer.md#r-371) | Legend-State binding schedules observed outside the model. | At Legend-State 2b808d1a47ab, a single selector call changed hook order. Falsy and rejected cases retained fallback through the observed retries under the caller’s settlement requirement. An external fix is unverified. | EXTERNAL-FINDING |
 | [R-374](0447-store-attempt.explainer.md#r-374) | Planted hydration listener leak. | Reject abandoned tracking after recovery. | EXPECTED-REJECTION |
 | [R-381](0450-evidence.guide.md#r-381) | Conditional hook schedules. | Separate diagnostics, exceptions and listener leaks. | EXPECTED-REJECTION |
 | [R-408](0464-composition-resource.explainer.md#r-408) | Renderer writes during commit preparation. | Enforce the caller write fence through publication. | SCOPED |

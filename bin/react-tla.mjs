@@ -61,7 +61,7 @@ Read-only lookup for one exact, case-sensitive key (no lookup flags):
   LLP rule              0329#b1, 0010#b7, ...
   Model property        SelectorStore#FreshSelection, tree/.../Module.tla#Prop
   Contract operator     UpdateQueueContract#Publish, SuspenseContract#ShowContent
-  Ruling or decision    R-001, R-371, Q75, Q119
+  Ruling or decision    R-001, R-092, Q75, Q119
   Ruling records (JSON) rulings, MODEL-CORRECTION, CALLER-CONTRACT-BREACH
   Child identity        key, identity, reconciliation
   React pin comparison  pin-refresh

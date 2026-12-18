@@ -250,7 +250,15 @@ const categoryAliases = new Map([
   ['CONTRACT-VIOLATION', 'CALLER-CONTRACT-BREACH'],
 ]);
 
+function retiredRulings(docs) {
+  const ids = docs.get('0003').text.matchAll(/^Retired ruling ID (R-\d+)\./gm);
+  return new Set(Array.from(ids, match => match[1]));
+}
+
 function rulingCategories(docs, rulings) {
+  for (const id of retiredRulings(docs)) {
+    if (rulings.has(id)) throw new Error('Cannot reuse retired ruling ID ' + id);
+  }
   const categories = new Map();
   const all = docs.get('0003').text.split('\n');
   const start = all.indexOf('### Category counts');
@@ -1470,7 +1478,9 @@ export async function proofLookup(options = {}) {
   }
 
   const checkProof = checkProofIndex(docs, { validateFixtures: true });
+  const retired = retiredRulings(docs);
   lookup.unknownProof = key => {
+    if (retired.has(key)) return `Ruling ${key} is retired.`;
     const near = nearKeys(key, [guides, coverage, flightCases, rules, rows, reverse, operatorEntries, apiEntries, rulingEntries, decisionEntries]);
     const displayKey = key.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
     const message = [`Unknown proof: ${displayKey}`, ...conformanceHints(key, checkProof)];

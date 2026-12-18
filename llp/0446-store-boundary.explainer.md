@@ -90,7 +90,6 @@ are checked with the same relation as controls.
 
 ## Rulings
 
-[R-371](#r-371) records the binding observations.
 [R-372](#r-372) records the scope of the interface and corrections.
 
 ## Verification and completion
@@ -100,75 +99,6 @@ Run `pnpm check --only StoreBoundary` and
 Run `pnpm exec node node_modules/react-tla/scripts/check-store-consumer.mjs`
 in an installed consumer for a separately audited projection model with
 a changed-version witness, stale-text counterexample and release replay.
-
-## R-371
-
-This external finding records which caller premises failed at one
-revision. An external fix remains unverified. No current release was
-assessed in the Q122 review.
-
-**What the original check covered.** With react-tla at `f3ddff15`,
-the consumer's `NoStaleAfterRead` compared two selected-value tokens
-after a read. A write could leave the old text visible until then.
-The eight-state, depth-five search passed, reached a changed token
-and rejected a planted wrong read. Its grade was `model only`.
-The consumer corrected an attempt to use private operators by
-using the public `Reads` and `Request` relations. That boundary error
-did not participate in the failing renders. The recorder then lacked
-the hooks to host this binding. The later publication replay below
-also covers only its own input word.
-
-**Independent runtime evidence.** React DOM 19.3.1 with a simulated
-document, `createRoot` and `act` produced the diagnostics and visible
-text independently of grading. The initial selector example called
-the hook in two branches. The follow-up kept one unconditional
-`useSelector(asFn ? () => obs$.get() : obs$)` call on the same mounted
-component. Only the argument kind changed. React reported a change
-from `useSyncExternalStore` to `useContext`, then threw while comparing
-memo inputs. This isolates the binding's conditional hook path.
-See the binding revision below, `src/react/useSelector.ts` lines
-133–156, `useObservable.ts` line 39, `useObserve.ts` line 67 and
-`For.tsx` lines 30–34 in the same directory.
-
-**Scope of the resource result.** In `src/react/useSelector.ts` lines
-124–130 and 171–174, suspension delegates to `when(selector)`.
-The scalar test in `src/when.ts` lines 41–47 waits for truthiness.
-The library's own `tests/react.test.tsx` lines 524–588 exercise a
-truthy string. Revealing every settled falsy value and reporting
-rejection are the consumer's stronger requirements. Observing fallback
-after the tested retries establishes a mismatch with those requirements,
-without establishing an infinite hang or a promised error policy.
-
-CALLER-CONTRACT-BREACH in the binding under the supplied hook and settled
-resource obligations. A local check used the Legend-State React bundle
-from revision `2b808d1a47abbf3a0c8f5cda61152207bf4f6ac8` with its
-external React import bound to the recorder's instance. On both builds
-the observable-to-function switch inside an observer changed hook order.
-Adding dependencies to useObservable or useObserve produced the more-hooks
-error. For gaining a list after a missing each produced the static-flag
-diagnostic. The diagnostic does not imply the list failed to commit.
-
-In production on both builds a batched selector changed from version 0
-and text `one` to version 1 and text `two`. Under Suspense, `ready` revealed,
-but the four falsy values were already in the store while the view still
-showed fallback after the retry opportunity. A rejected source left
-fallback with no caught report. In that revision the observer branch of
-`src/react/useSelector.ts` bypasses hooks, the optional dependency paths
-add a nested hook, and `src/react/For.tsx` returns before its selector.
-The gate through `src/when.ts` requires truthiness. These observations
-concern those inputs and the stated obligation. They make no claim
-about every library API, a deadline on React, or upstream intent.
-The package ships independent controls and fault schedules, without
-the external library bundle.
-
-In a fresh isolated install the same selector and a three-write batch
-also passed the StorePublication consumer check. The caller encoded
-versions 0 and 1 as `v0` and `v1` with labels `server` and `client`.
-Both drained rows matched. The grade was model plus captured release
-replay at one profile, with 645 generated and 181 distinct states,
-a changed-version witness and a rejected stale-text fault. This
-covers the two observed publications, without generalizing the grade
-to the schedules that failed above.
 
 ## R-372
 

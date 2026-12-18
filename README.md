@@ -178,16 +178,16 @@ Unexpected `FAIL` rows include the same LLP pointer. Pass the JSON row's
 
 ### Filter the rulings
 
-`pnpm exec react-tla explain R-371` shows one finding with its supporting
+`pnpm exec react-tla explain R-092` shows one finding with its supporting
 text. For JSON, use `pnpm exec react-tla explain rulings` or pass one
-category such as `CALLER-CONTRACT-BREACH` instead of `rulings`.
+category such as `REACT-BUG` instead of `rulings`.
 The same records are available from `react-tla` and `react-tla/explain`.
 
 ```js
 import { listRulings } from 'react-tla';
 
 const findings = listRulings({
-  category: 'CALLER-CONTRACT-BREACH',
+  category: 'REACT-BUG',
   status: 'EXTERNAL-FINDING',
 });
 for (const { id, disposition, evidence } of findings) {

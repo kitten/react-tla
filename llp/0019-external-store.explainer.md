@@ -308,15 +308,6 @@ builds report a recoverable mismatch, replace the span and publish
 publish `one` then `three`. Each accepts a later write and unsubscribes
 once. This fixture tests the projection independently of any library.
 
-A separate run using the Legend-State bundle identified in
-[R-371](0446-store-boundary.explainer.md#r-371) created distinct server
-and client observables. The server rendered `one`. The store hook
-returned version zero on both sides. Initial client value `one`
-preserved the server span with no recovery. Initial client value
-`three` produced one recoverable mismatch, a fresh span and text
-`three`. Both modes of both builds agreed. Supplying different initial
-text violates the hydration premise even when counters match.
-
 Q108 extends R-185 to seven cases per mode and 70 generated and
 distinct states. The alternate remains at 20. Two additional mutants
 trust an equal counter and skip the transferred snapshot respectively.

@@ -189,12 +189,10 @@ observation separately. Neither result extends a later-read proof
 to arbitrary hooks or scheduling.
 
 Sampling the replay window before reconnect also needed correction.
-The [R-371](0446-store-boundary.explainer.md#r-371) selector on each
-development build read version 0 with `one`. A write of `two` while
-disconnected left its version at 0 until the second subscribe advanced
-it to 1. Sampling too early rejected the correct next publication of
-version 1 and `two`. The recorder now takes the window snapshot at the
-second setup as required by [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
+A write while disconnected may advance the version only when the
+subscription resumes. Sampling too early rejects the correct next
+publication. The recorder now takes the window snapshot at the second
+setup as required by [LLP 0024 B5](0024-strict-mode.explainer.md#b5-account-for-store-writes-between-cleanup-and-the-second-setup).
 Both immediate and reconnect-time increments must pass. The stale
 next frame and missing second setup must fail in both cases.
 

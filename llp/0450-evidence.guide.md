@@ -164,5 +164,4 @@ two diagnostic-only failures and two silent list-to-missing or
 empty-to-missing changes. The silent cases leave a listener at teardown
 in this fixture. A visible commit cannot erase a diagnostic. An unchanged
 parent render need not create a host update. Track attempts separately.
-These are fixture results. [R-371](0446-store-boundary.explainer.md#r-371)
-records the independent binding observations.
+These results apply only to the tested fixtures.

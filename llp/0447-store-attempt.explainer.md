@@ -131,7 +131,7 @@ their own equality, cancellation, batching and service premises.
 ## Rulings
 
 [R-373](#r-373) covers the store observations. [R-374](#r-374)
-distinguishes the listener control from the library-specific observation.
+compares the planted listener leak with a clean teardown.
 
 ## Verification and completion
 
@@ -154,14 +154,6 @@ and React 19.3.1 reject eleven altered observations per schedule.
 The application checks for stale requests and missing delivery are
 stronger than a check of the last read alone.
 
-In a separate check the [R-371](0446-store-boundary.explainer.md#r-371)
-selector loaded with the supplied React peer returned version 0 and
-text `one`, then 1 and `two`. A batch setting `three` then `four`
-gave 2 and `four`. Each pair appeared on a frame and its drain. The
-observable had zero listeners after teardown. The six rows agreed in
-both modes on both builds. This observation concerns this input word
-and supplies no coverage for other binding components.
-
 MODEL-CORRECTION in the initial driver. Setting sync priority alone left
 the sibling write unobserved when the harness checked the queue. Flush
 the render before checking the queued flag, then service the microtask.
@@ -176,14 +168,3 @@ update. The one-region model reaches 22 and 15 distinct states and
 rejects six mutants, including falsely retaining a node on counter equality.
 Both builds in both modes reject the runtime leak and altered reuse,
 refresh and unmount observations.
-
-UNDOCUMENTED for the [R-371](0446-store-boundary.explainer.md#r-371)
-Legend-State binding in the shared DOM process. Independent server and
-client stores both returned zero. Equal text retained the node and
-left one client listener then zero on unmount. Different text produced
-one mismatch, replaced the node and left two client listeners then
-one on unmount. Both accepted a later write. The server observable had
-one listener in both cases. These counts agreed on the pin and React
-19.3.1 in production and development. The count alone does not identify
-the remaining callback or establish retention duration, the behavior of
-a separate server process or an upstream defect.

@@ -450,7 +450,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
     const message = 'Model generation requires TypeScript ^6.0.3. Run pnpm add "typescript@^6.0.3" in your project.';
     const missing = execBin(['check', '--only', 'SelectorStore.alt']);
     expect(missing, missing.stderr).toMatchObject({status: 1, stdout: '', stderr: message + '\n'});
-    const lookup = execBin(['explain', 'R-371']);
+    const lookup = execBin(['explain', 'R-092']);
     expect(lookup.status, lookup.stderr).toBe(0);
     expect(lookup.stdout).toContain('Status  EXTERNAL-FINDING');
     const replay = spawnSync(process.execPath, ['--input-type=module'], {
@@ -464,7 +464,7 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
         for (const load of [consumer, installed]) {
           assert.throws(() => load.resolve('typescript'), {code: 'MODULE_NOT_FOUND'});
         }
-        assert.equal(listRulings().length, 314);
+        assert.equal(listRulings().length, 313);
         const local = path => import(pathToFileURL(installed.resolve(path)));
         const { compile } = await local('./scripts/model/generate.mjs');
         assert.throws(() => compile('let n = 0;', 'test.ts'), {message: ${JSON.stringify(message)}});
@@ -483,8 +483,8 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
       import { listRulings } from 'react-tla';
       import { listRulings as focused } from 'react-tla/explain';
       assert.equal(listRulings, focused);
-      assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING' })
-        .map(row => row.id), ['R-371']);
+      assert.deepEqual(focused({ category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING' }), []);
+      assert.equal(focused({ category: 'REACT-BUG', status: 'EXTERNAL-FINDING' }).length, 13);
       const consumer = createRequire(import.meta.url);
       const installed = createRequire(consumer.resolve('react-tla/package.json'));
       const manifest = installed('./package.json');
@@ -524,10 +524,10 @@ test.each(['6.0.3', '^6.0.3', null])('packed tarball in a clean consumer with Ty
   const records = execBin(['explain', 'rulings']);
   expect(records.status, records.stderr).toBe(0);
   const ledger = JSON.parse(records.stdout);
-  expect(ledger).toHaveLength(314);
-  expect(ledger.find(row => row.id === 'R-371')).toMatchObject({
-    category: 'CALLER-CONTRACT-BREACH', status: 'EXTERNAL-FINDING',
-    disposition: expect.stringContaining('external fix is unverified'),
+  expect(ledger).toHaveLength(313);
+  expect(ledger.some(row => row.id === 'R-371')).toBe(false);
+  expect(execBin(['explain', 'R-371'])).toMatchObject({
+    status: 1, stdout: '', stderr: 'Ruling R-371 is retired.\n',
   });
   const evidence = execBin(['explain', 'R-407']);
   expect(evidence.status, evidence.stderr).toBe(0);

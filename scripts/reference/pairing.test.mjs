@@ -132,10 +132,19 @@ test('every ruling has one resolution and one matching evidence anchor in text a
   expect(lookup('Q119')[0]).toContain('Decision  Q119');
 });
 
+test('retired IDs stay out of the ledger and external findings concern React', () => {
+  expect(lookup('R-371')).toBeUndefined();
+  expect(lookup.unknownProof('R-371')).toBe('Ruling R-371 is retired.');
+  expect(listRulings().some(row => row.id === 'R-371')).toBe(false);
+  const external = listRulings({ status: 'EXTERNAL-FINDING' });
+  expect(external).toHaveLength(13);
+  expect(external.every(row => row.category === 'REACT-BUG')).toBe(true);
+});
+
 test('old category names select canonical records and status filters apply independently', () => {
   for (const [alias, category, count] of [
     ['MODEL-ERROR', 'MODEL-CORRECTION', 63],
-    ['CONTRACT-VIOLATION', 'CALLER-CONTRACT-BREACH', 7],
+    ['CONTRACT-VIOLATION', 'CALLER-CONTRACT-BREACH', 6],
   ]) {
     const selected = listRulings({ category });
     expect(selected).toHaveLength(count);
@@ -143,10 +152,7 @@ test('old category names select canonical records and status filters apply indep
     expect(lookup(alias)).toEqual(lookup(category));
     expect(JSON.parse(lookup(alias)[0])).toEqual(selected);
   }
-  expect(listRulings({category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING'})).toEqual([
-    expect.objectContaining({id: 'R-371', category: 'CALLER-CONTRACT-BREACH',
-      disposition: expect.stringContaining('external fix is unverified')}),
-  ]);
+  expect(listRulings({category: 'CONTRACT-VIOLATION', status: 'EXTERNAL-FINDING'})).toEqual([]);
   expect(listRulings({category: 'MODEL-CORRECTION', status: 'EXTERNAL-FINDING'})).toEqual([]);
 });
 
