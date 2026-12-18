@@ -81,6 +81,7 @@ function reviewMentions() {
 // Include supporting evidence cited by LLPs, without collecting arbitrary
 // conformance links (for example reports or the gate policy).
 const evidencePaths = [
+  /^queue-five\.tsv$/,
   /^[\w-]+-index\.md$/,
   /^external-store-r001\/trace-uses(?:-silent)?\.ndjson$/,
   /^flight\/flight-date-roundtrip\/(?:pin|release)\.json$/,
@@ -291,6 +292,9 @@ function rulingIndex(rulings, docs, byRuling) {
       for (const line of body.split('\n')) {
         if (line.trim()) out.push('  ' + line.trim());
       }
+    }
+    for (const citation of evidenceLocations(rel, body.split('\n'))) {
+      if (citation.startsWith('Cited  conformance/')) out.push(citation);
     }
     for (const prop of byRuling.get(id) ?? []) {
       out.push(`Property  ${prop}`);

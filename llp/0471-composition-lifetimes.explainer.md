@@ -6,6 +6,9 @@
 
 ## Intent and status
 
+Capture scripts and Vitest checks in this LLP run in the source checkout.
+The package contains the models and their configurations.
+
 [Q116](0003-sources-and-rulings.explainer.md#q116) asks for a shared-use
 claim for each measured pair in the [assessment](0459-composition-assessment.guide.md)
 and [inventory](composition/pairs.tsv). The claims here concern a single

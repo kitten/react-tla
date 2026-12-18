@@ -240,7 +240,7 @@ Holding the scheduled turn for 35 ms after replacement reproduces the
 ten-call prefix on both development and production. Wait for the next
 observed wait to open and close after cancelling the staged attempt.
 The unchanged poll bound now yields the twelve-call word in both cases.
-The [delayed-turn test](../tree/l3/dom/stylesheet-cancel.test.mjs)
+The [source-checkout delayed-turn test](../tree/l3/dom/stylesheet-cancel.test.mjs)
 requires the delay to run. The release still observes only the DOM.
 All 28 resource rows agree with their recorded reports. The original
 steps, snapshots and report comparison remain observable and no

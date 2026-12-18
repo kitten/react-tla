@@ -137,6 +137,7 @@
     "react-native.sha",
     "conformance/allowed.json",
     "conformance/bound-table.tsv",
+    "conformance/queue-five.tsv",
     "conformance/*-bound-evidence.ndjson",
     "conformance/*-index.md",
     "conformance/flight/flight-collection-row-boundary/",

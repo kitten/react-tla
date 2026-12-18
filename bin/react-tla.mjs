@@ -8,7 +8,7 @@ export const explainKeySpec =
   '<NNNN#bN|Module#Property|path/Module.tla#Property|Module#Operator|PublicModule|Flight-case-ID|conformance-check-ID|API|R-NNN|QNN|coverage|coverage/group|GNN|package>';
 
 export const usage = `react-tla checks React behaviour against bounded TLA+ models. Requires Node 22+.
-Model checks use the native everystate 0.4.13 binary.
+Model checks use everystate 0.4.13 (native or WebAssembly).
 
 Usage
   react-tla explain <key>          Look up an API, proof or coverage gap.

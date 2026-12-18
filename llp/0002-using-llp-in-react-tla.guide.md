@@ -72,7 +72,7 @@ artifacts and command recorded for that run.
 
 [LLP 0329](0329-library-selector-store.explainer.md) gives the two
 properties and the limits of the selector model. Here the consumer sets
-the step budget and value domain. Use the default native everystate 0.4.13
+the step budget and value domain. Use the default everystate 0.4.13
 with `TLA_CHECKER` unset.
 
 Pass an empty array as the fourth argument to `moduleLibraries` to collect
@@ -183,7 +183,7 @@ new hashes.
 From a local react-tla clone at a commit containing this section, record
 the full revision and install its archive in a fresh consumer directory.
 Use Node 22 or newer and pnpm's default isolated linker. The checker
-resolves both engines from react-tla's own dependencies.
+resolves everystate from react-tla's own dependencies.
 
 ```sh
 revision=$(git rev-parse --verify HEAD)
@@ -254,7 +254,11 @@ console.log(output)
 JS
 ```
 
-Use [native everystate 0.4.13](0478-checker-choice.explainer.md). Choose a host with a supported binary.
+Use [everystate 0.4.13](0478-checker-choice.explainer.md). For package checks
+the native executable is preferred on macOS and Linux x64 and arm64, and
+Windows x64. With no packaged binary the CLI invokes the same checker
+through WebAssembly in one worker. Repository shell experiments use
+native diagnostics and still require a supported binary.
 
 `checkerCommand` in [the driver](../scripts/checker.mjs) shows the executable
 and arguments for a model, config, worker count and library list.
@@ -272,7 +276,7 @@ if the captured output contains a violation.
 ## Isolate a caller's mutant
 
 Run this block in the [consumer directory](#use-the-checker-from-a-local-archive)
-with a revision containing this section. Use the native checker. Leave `TLA_CHECKER` unset.
+with a revision containing this section. Use the default checker. Leave `TLA_CHECKER` unset.
 
 The caller chooses a read or a notification over two ordinary snapshot
 tokens. As in [LLP 0329](0329-library-selector-store.explainer.md#check-a-caller-outside-the-workspace),
@@ -745,7 +749,7 @@ JS
 Grade from an installed source archive of the same exact `revision`.
 Pass the two paths above in the same shell or restore them from your
 own storage. Set `revision` from your project pin, independently of the
-recording. Use the default native checker. This step needs no Git, React
+recording. Use the default checker. This step needs no Git, React
 artifacts or running adapter.
 
 ```sh
@@ -1286,7 +1290,7 @@ Expect exit 1 with four unexpected failures (`rebase`, `interrupt`,
 
 Can one bit replace a stored snapshot in a listener's change test?
 Try this in the [consumer directory](#use-the-checker-from-a-local-archive)
-with the default native checker. Leave `TLA_CHECKER` unset. Model the decision at
+with the default checker. Leave `TLA_CHECKER` unset. Model the decision at
 [LLP 0019 B3](0019-external-store.explainer.md#b3)
 and the [read at B1](0019-external-store.explainer.md#b1). Use only
 `Request` and `Reads` from the [public boundary](../public/public-contracts.mjs).
@@ -1802,7 +1806,7 @@ class attribution — remains a caller-justified obligation under Rule 8.
 Use the [local dependency](#use-the-checker-from-a-local-archive) for the
 selector check, isolated caller mutant and bounded rewrite in this guide.
 These examples use the following package paths at the pinned revision.
-Recheck them on each upgrade, including both engines where available.
+Recheck them on each upgrade, including the WebAssembly path when distributing across architectures.
 
 | Path under `react-tla/` | Use from the consumer |
 | --- | --- |

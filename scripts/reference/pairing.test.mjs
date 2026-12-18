@@ -181,6 +181,7 @@ test('inventory totals and linked closures agree with their proofs and replays',
 });
 
 test('proof lookup cites local draft evidence only when available', () => {
+  expect(lookup('R-407')).toContain('Cited  conformance/queue-five.tsv');
   for (const [key, path] of [['0138#b1', 'docs/support/react-bug-q65-draft.md#evidence'],
     ['0477#b1', 'docs/support/react-docs-r412-draft.md']]) {
     const lines = lookup(key);

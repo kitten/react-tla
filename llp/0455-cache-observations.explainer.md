@@ -198,3 +198,18 @@ the suspended attempt, invert body entry, lose the caught error,
 supply a partial comparator or present the fault as an ordinary
 comparison. The audit test requires the three distinct premise IDs
 and passes with all three justified.
+
+## Independent check of the comparison premise
+
+At bd1b10d8245d and on 19.3.1, use the mutation host without probes.
+Mount a fresh memo component and synchronously update its one prop,
+optionally changing its ref and dispatching local work in the same turn.
+For each of 16 Boolean tables on two labels, take all four ordered
+pairs and both settings of the ref-change and work bits. Record the
+comparator arguments, body entries and final label and local state.
+Development and production on both builds gave 256 matches each.
+128 inputs per configuration agreed with equality on the observed
+pair. In 32 others a stable ref and an accepting custom comparison
+kept the prior distinct label, including when local work ran the body.
+This exercises the boundary at ReactFiberBeginWork.js:526–535 and
+rules out applying the default label observation unconditionally.

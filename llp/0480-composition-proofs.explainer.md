@@ -276,3 +276,23 @@ named violation. The following predicates all have witnesses.
 | 3 | `members = Ports /\ writers = {1,3} /\ closed` |
 | 3 | `members = {1,2} /\ closed /\ cursor[3] = 1` |
 | 3 | `members = {1,2} /\ Ready /\ ~closed /\ cursor[3] = 1` |
+
+## Independent count check
+
+For width n an open port has four inactive forms, eight reader forms
+and twelve writer forms. These count both cursor values, the two cells,
+and either no stage or a permitted intent. The per-port choices are
+independent. After publication the writer's old cell is lost and its
+new cell equals its intent. Each of the three roles then has four
+forms, with the all-inactive cohort excluded. Thus the distinct count
+is `24^n + 12^n - 4^n`, giving 704 and 15,488.
+
+Count initial choices, open private or stage steps, publication and
+closed private steps separately. Counting a writer choosing its own
+value once gives `3^n + 36n·24^(n-1) + 16^n - 4^n + 8n·(12^(n-1) - 4^(n-1))`
+generated states. The two branches of the Stage disjunction can both
+hold. A scratch change to `IF i ∈ writers THEN TRUE ELSE v = cell[i]`
+gave 2,105 and 69,339, exactly the expression above. The original
+disjunction adds `4n·24^(n-1)` repeated successors. Both formulations
+gave the same distinct counts and passed every property. This counts the
+kernel only. It grants no additional caller cutoff.

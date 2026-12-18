@@ -875,8 +875,9 @@ conformance fixtures drive only `useState`.
 ## R-406
 
 MODEL-ERROR in the trace adapter's public submission limit.
-[A trace](../kit/replay/queue-five.test.mjs) can consume more setter calls
-than the length of the driving word. At transition position zero,
+A [queue trace](../tree/l0/update-queue/TraceUpdateQueue.tla) can consume more setter calls
+than the length of the driving word. See the [source-checkout regression](../kit/replay/queue-five.test.mjs).
+At transition position zero,
 `transition-a/urgent-adjust/transition-b/urgent/transition-a` publishes
 the empty string, 2, 42 and 13452 on both production mutation hosts.
 Render adjustments use call IDs too. The sixth call is an external

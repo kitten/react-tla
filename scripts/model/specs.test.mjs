@@ -258,8 +258,9 @@ test('resolves the pinned checker and generator from runtime dependencies', () =
   expect(JSON.parse(read(join(legacyPackage, 'package.json')))).toMatchObject({ name: 'tla-ts', version: '0.0.22' });
   expect(engine).toBe('everystate');
   const { executable } = checkerCommand('M.tla', 'M.cfg', 1, [], '');
-  expect(executable).toBe(join(everystatePackage, 'native', process.platform + '-' + process.arch,
-    process.platform === 'win32' ? 'everystate.exe' : 'everystate'));
+  const native = join(everystatePackage, 'native', process.platform + '-' + process.arch,
+    process.platform === 'win32' ? 'everystate.exe' : 'everystate');
+  expect(executable).toBe(existsSync(native) ? native : process.execPath);
 });
 
 test('reports checker success and an undefined invariant separately', async () => {
@@ -350,6 +351,8 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
   const tarList = spawnSync('tar', ['-tzf', tarball], { encoding: 'utf8', timeout: 15_000 });
   expect(tarList.status, tarList.stderr).toBe(0);
   const tarEntries = tarList.stdout.trim().split('\n');
+  expect(tarEntries).toContain('package/conformance/queue-five.tsv');
+  expect(tarEntries).toContain('package/llp/dependency-audit.tsv');
   expect(tarEntries.some(f => f.startsWith('package/docs/'))).toBe(false);
   expect(tarEntries.some(f => f.startsWith('package/conformance/reports/'))).toBe(false);
   expect(tarEntries.some(f => f.includes('react-bug-'))).toBe(false);
@@ -392,6 +395,10 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     expect(path).toBe(join(installedRoot, file));
     expect(read(path)).toBe(read(join(repoRoot, file)));
   }
+  const evidence = execBin(['explain', 'R-407']);
+  expect(evidence.status, evidence.stderr).toBe(0);
+  expect(evidence.stdout).toContain('Cited  conformance/queue-five.tsv');
+  expect(read(join(installedRoot, 'conformance/queue-five.tsv'))).toBe(read(join(repoRoot, 'conformance/queue-five.tsv')));
   const profile = 'l5/library-contracts/SelectorStore.alt.cfg';
   expect(help.stdout).toContain('react-tla check --only ' + profile);
   const model = execBin(['check', '--only', profile]);
@@ -579,3 +586,27 @@ test('packed tarball installed in clean temp consumer runs bin, SKILL.md, export
     ['production', 'main', 0xd800], ['production', 'release', 0xfffd],
   ]);
 }, 150_000);
+
+
+test('an unbundled architecture uses everystate WASM with libraries and fails closed', () => {
+  module('lib/Limit.tla', 'Max == 1');
+  module('Count.tla', "EXTENDS Naturals, Limit\nVARIABLE x\nInit == x = 0\nNext == x < Max /\\ x' = x+1\nSafe == x <= Max\nSmall == x < Max");
+  for (const [op, status, expected] of [
+    ['Safe', 0, '2 distinct states found, 0 states left on queue.'],
+    ['Small', 12, 'Error: Invariant Small is violated.'],
+    ['Absent', 151, 'not defined'],
+  ]) {
+    writeFileSync(join(tree(), 'Count.cfg'), 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\nINVARIANT ' + op);
+    const run = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import { checkModule } from './scripts/checker.mjs';
+      Object.defineProperty(process, 'arch', { value: 'unbundled' });
+      const result = checkModule('Count.tla', 'Count.cfg', process.argv[1], 2, ['lib']);
+      console.log(result.output);
+      process.exitCode = result.status;
+    `, tree()], { encoding: 'utf8', env: { ...process.env, TLA_CHECKER: '' } });
+    expect(run.status, run.stderr + run.stdout).toBe(status);
+    expect(run.stdout).toContain('WebAssembly');
+    expect(run.stdout).toContain(expected);
+    if (status) expect(run.stdout).not.toContain('No error has been found');
+  }
+});

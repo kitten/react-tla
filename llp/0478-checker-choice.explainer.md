@@ -301,6 +301,23 @@ initial violations. The nine positive profiles retain every generated
 and distinct count in the ledger. All 47 associated controls are caught.
 No change to checker verdict parsing is needed.
 
+## Package execution on other architectures
+
+The consumer command prefers a native executable. The packaged binaries
+cover Linux and macOS x64 and arm64 and Windows x64. Without a matching
+file the same everystate build runs via WebAssembly in a single worker.
+Only a missing binary selects this path. A native failure cannot trigger
+a second checker. The bridge reports the actual exit, property, trace
+and search counts. Check errors remain errors. Local shell recipes
+requiring native output are outside this package path.
+
+Forced WebAssembly checks of both SelectorStore and ProjectionKernel
+profiles matched the native pass counts (110, 24, 704 and 15,488
+distinct states) and detected all twelve controls, including starvation.
+The simulated unbundled-host test also checks a library import and
+configuration rejection. This is execution-path evidence on macOS arm64.
+The other operating systems were not tested here.
+
 ## Decision record
 
 ## Q118 — tla-ts pass scope (Phil, 18 Dec 2026, 14:40 GMT)

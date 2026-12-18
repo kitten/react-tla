@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { basename, delimiter, join } from 'node:path';
 import {checkedFiles, rememberRun} from './evidence.mjs';
@@ -8,8 +9,7 @@ import { moduleImports, everystatePackage } from './specs.mjs';
 function everystateBinary() {
   const file = join(everystatePackage, 'native', `${process.platform}-${process.arch}`,
     process.platform === 'win32' ? 'everystate.exe' : 'everystate');
-  if (!existsSync(file)) throw new Error(`No everystate binary for ${process.platform}-${process.arch}. Set TLA_CHECKER to an everystate binary`);
-  return file;
+  return existsSync(file) ? file : fileURLToPath(new URL('./model/wasm-cli.mjs', import.meta.url));
 }
 
 function splitCommand(command) {

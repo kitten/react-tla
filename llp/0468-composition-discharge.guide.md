@@ -256,7 +256,10 @@ TLA tree/l2/projection-kernel/FirstPublication.tla#PublishedQueue
 Q69 checked bound. The two [profiles](../conformance/projection-kernel-bound-evidence.ndjson)
 exhaust 85 × 6 = 510 and 142 × 6 = 852 distinct states on everystate
 0.4.13 with one worker. Each initial choice gives one state per turn
-through five. No bound on other inputs or longer histories follows.
+through five. All 19 endpoints occur in the pair choices. Only 18 occur
+in triangles. R (ReconcilerContract) has a single neighbour, H, so its
+completion turns are exercised by the primary profile alone. No bound
+on other inputs or longer histories follows.
 Omitting Begin or replacing reuse with an early settle blocks completion.
 Check both profiles with `pnpm check --only FirstPublication --only FirstPublication.alt --workers 1`.
 

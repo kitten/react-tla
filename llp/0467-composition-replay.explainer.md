@@ -6,6 +6,9 @@
 
 ## Intent and status
 
+Capture scripts and Vitest checks in this LLP run in the source checkout.
+The package contains the models and their configurations.
+
 [Q116](0003-sources-and-rulings.explainer.md#q116) asks whether an observed
 cleanup can dispatch or write without another host publication for the
 replayed operation. This pilot covers the seven replay rows of the
@@ -373,3 +376,14 @@ the two inputs. The source boundaries are ReactFiberCommitWork.js at the
 [pin](../react.sha), lines 3000 and 3196 for layout and 5158 and 4377
 for passive disconnect and reconnect. Run
 `pnpm exec vitest run scripts/hidden-observations/hidden.test.mjs`.
+
+## Cross-build observation check
+
+Raw strict replay words agree between the two builds within each mode.
+The retained host publishes the follow-up from cleanup only for the
+development strict root in these traces. The hidden reducer and lifetime
+captures also agree across modes. At depth three, pairing opposite send
+orders at the same boundary and effect site gives 24 pairs over both
+builds and modes. In each pair deleting just the send records makes the
+words equal. Both end at 7 because addition commutes. Comparing only
+the final host result would miss every such reversal.
