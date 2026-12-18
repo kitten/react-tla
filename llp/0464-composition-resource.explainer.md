@@ -14,13 +14,13 @@ under the bindings and service premises below.
 
 | Pair | Evidence | Closure in the pilot |
 |---|---|---|
-| BS | joint | CompositionResource.RejectedRoute binds the active rejected Suspense ticket and original reason to the supplied ancestor path and ErrorBoundaries report. ReadyView checks the linked before-screen and payload on the separate fulfillment branch. |
-| BV | joint | CompositionResource.FaultSeparate and RejectedRoute give the error route ownership of the fault screen while the previous SuspenseTransitions frame and store receipt freeze. |
-| NV | joint | CompositionResource.StoreUrgency joins the live getter and registered review to the visible completion. A serviced change notification makes the next blocked turn urgent, including an interruption of protected work. |
-| OV | joint | CompositionResource.CommonSample and ReadyView bind both registered slots and the successive batch ID to the same reviewed source cut as the successful SuspenseTransitions publication. |
-| ST | joint | CompositionResource.RejectedAction and RejectedRoute trace one Action's failed result through the same rejected resource, preserving the prior value and suppressing its publication and any successor Action. |
-| SV | joint | CompositionResource.ReadyView and WakeOwnership bind the retained primary and both view projections to the active ticket. Completion requires independent fulfillment after current blockers clear. |
-| TV | joint | CompositionResource.PendingFlags binds the actual cohort to the transition marker and the optional outstanding Action to its separate flag. Urgent fallback retains the hidden primary fields, and success clears both flags. |
+| BS | joint | CompositionResource#RejectedRoute binds the active rejected Suspense ticket and original reason to the supplied ancestor path and ErrorBoundaries report. ReadyView checks the linked before-screen and payload on the separate fulfillment branch. |
+| BV | joint | CompositionResource#FaultSeparate and RejectedRoute give the error route ownership of the fault screen while the previous SuspenseTransitions frame and store receipt freeze. |
+| NV | joint | CompositionResource#StoreUrgency joins the live getter and registered review to the visible completion. A serviced change notification makes the next blocked turn urgent, including an interruption of protected work. |
+| OV | joint | CompositionResource#CommonSample and ReadyView bind both registered slots and the successive batch ID to the same reviewed source cut as the successful SuspenseTransitions publication. |
+| ST | joint | CompositionResource#RejectedAction and RejectedRoute trace one Action's failed result through the same rejected resource, preserving the prior value and suppressing its publication and any successor Action. |
+| SV | joint | CompositionResource#ReadyView and WakeOwnership bind the retained primary and both view projections to the active ticket. Completion requires independent fulfillment after current blockers clear. |
+| TV | joint | CompositionResource#PendingFlags binds the actual cohort to the transition marker and the optional outstanding Action to its separate flag. Urgent fallback retains the hidden primary fields, and success clears both flags. |
 
 ## Behaviour
 
@@ -234,7 +234,7 @@ cohorts, deeper paths, more writes, multiple owners, or longer histories.
 
 ## Rulings
 
-## R-396
+## Applying [R-396](0468-composition-discharge.guide.md#r-396)
 
 The measured resource slice requires actual fulfilled status at a
 successful publication. A V frame with a caller-set completion flag
@@ -263,7 +263,7 @@ counts. Everystate 0.4.7 completed both profiles with an empty state queue.
 | [CompositionResource.cfg](../tree/l2/composition-resource/CompositionResource.cfg) | 43,147 | 15,133 | 12 |
 | [CompositionResource.alt.cfg](../tree/l2/composition-resource/CompositionResource.alt.cfg) | 10,245 | 4,801 | 12 |
 
-Record both passing config rows under R-396 for the nine paired properties
+Record both passing config rows under R-398 for the nine paired properties
 B1 to B9. The same twelve source mutations fail in each profile, including
 a stale wake that removes a current blocker, an invented handler, a fault
 write into the primary frame, a dropped store interruption, a coherent

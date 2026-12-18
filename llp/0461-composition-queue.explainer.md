@@ -15,12 +15,12 @@ to the stated bindings and observable fields.
 
 | Pair | Discharge | Claim |
 | --- | --- | --- |
-| IQ | joint | QueueComposition.MutationReceipt ties a CommitPhase mutation to the single consumption of the completed ticket, including its exclusive cut and exact receipt. |
-| PQ | joint | QueueComposition.RenderBinding and ReservationCut tie the RenderPhase class and completed walk to the reservation. Only the paused pre-seal attempt is canceled. |
-| QR | joint | QueueComposition.RootReceipts binds the root frame's request IDs to the queue acknowledgements and its context to the last-write projection of the same word. |
-| QT | joint | QueueComposition.SearchBinding retains QueueSearch's receipt and rebase checks, correlates the search frames with the serviced queue ticket, and checks stale replies, serial Action results and rejection. |
+| IQ | joint | QueueComposition#MutationReceipt ties a CommitPhase mutation to the single consumption of the completed ticket, including its exclusive cut and exact receipt. |
+| PQ | joint | QueueComposition#RenderBinding and ReservationCut tie the RenderPhase class and completed walk to the reservation. Only the paused pre-seal attempt is canceled. |
+| QR | joint | QueueComposition#RootReceipts binds the root frame's request IDs to the queue acknowledgements and its context to the last-write projection of the same word. |
+| QT | joint | QueueComposition#SearchBinding retains QueueSearch's receipt and rebase checks, correlates the search frames with the serviced queue ticket, and checks stale replies, serial Action results and rejection. |
 | QU | argument | The queue Result and UseReducer Fold agree by ordered concatenation for one pure reducer, common base and complete, adjustment-free word. ReducerValue exercises the drained slice. |
-| QW | joint | QueueComposition.BatchPayload and MutationReceipt bind the ordered fold in the completed RenderCommit batch to the same ticket's queue publication. |
+| QW | joint | QueueComposition#BatchPayload and MutationReceipt bind the ordered fold in the completed RenderCommit batch to the same ticket's queue publication. |
 
 ## Behaviour
 
