@@ -1,3 +1,4 @@
+import {readConfig} from '../scripts/parse-config.mjs';
 import {rememberReplay} from '../scripts/evidence.mjs';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
@@ -488,11 +489,10 @@ export function replayLibraryTrace({
       status,
       output,
     }), {rows, model, run, word: witnessSource, projection,
-      properties: [...loadSpecsForEvidence().readConfig(configText.toString()).properties.keys()]});
+      properties: [...readConfig(configText.toString()).properties.keys()]});
   });
 }
 
-const loadSpecsForEvidence = () => requireHostHelper('../scripts/specs.mjs');
 const requireHostHelper = createRequire(import.meta.url);
 let checkReportModule;
 const loadCheckReport = () => (checkReportModule ??= requireHostHelper('../scripts/check-report.mjs'));

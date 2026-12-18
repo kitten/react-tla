@@ -73,6 +73,7 @@ function startCapture({
       error => { emit('recoverable', {message: String(error)}); errors.unshift(error); });
   const rows = [];
   const inputs = [];
+  let drainedInput = -1;
   const emit = (kind, detail) => observe?.({kind, input: inputs.length, ...detail});
   function input(label, run) {
     if (typeof label !== 'string' || !label || typeof run !== 'function') throw new TypeError('Expected an input label and callback');
@@ -149,6 +150,7 @@ function startCapture({
       ...structuredClone(read(children)), kind, snapshots,
       snapshot: snapshots.length === 1 ? snapshots[0] : '', text, gap: [],
     });
+    if (kind === 'drained') drainedInput = inputs.length;
     emit(kind, {index: rows.length - 1, text});
   }
   host.setCommitObserver(stage => {
@@ -204,7 +206,7 @@ function startCapture({
       throw new Error('Missing replay cleanup or second subscription');
     }
     if (!drained) record('pending');
-    else if (rows.at(-1)?.kind !== 'drained') record('drained');
+    else if (rows.at(-1)?.kind !== 'drained' || drainedInput !== inputs.length) record('drained');
     if (onReplayGap) rows[0].gapTrace = structuredClone(gapTrace);
     freezeTrace(rows);
     rememberCapture(rows, typeof artifact === 'string' ? artifact : null, inputs);

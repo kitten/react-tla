@@ -390,12 +390,19 @@ function apiSummary(name, list, contracts, ruleKeys, rulingIds, properties, gapL
     ? 'none (no mapped contract is a public library interface under Q75, Q107 and Q108)'
     : 'none (no paired LLP rule)';
   const environments = contracts.flatMap(entry => contractEnvironments[entry.module] ?? []);
+  const observations = {
+    useSyncExternalStore: ['StoreAttemptEnvironment'], Suspense: ['ResourceAttemptEnvironment', 'LifetimeEnvironment'],
+    useTransition: ['ResourceAttemptEnvironment'], useActionState: ['ActionQueueEnvironment'],
+    StrictMode: ['CommitObservationEnvironment'], Activity: ['CommitObservationEnvironment'],
+    useState: ['HookObservationEnvironment'], useReducer: ['HookObservationEnvironment'],
+  };
+  const modules = [...environments.map(env => env.module), ...(observations[name] ?? [])];
   const count = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
   return [
     `Summary  ${name}`,
     `  Scope  ${[...scopes].join(' ')}`,
     `  Public contract  ${contracts.map(entry => entry.module).join(', ') || none}`,
-    `  Standard environment  ${environments.map(env => env.module).join(', ') || 'none'}`,
+    `  Standard environment  ${modules.join(', ') || 'none'}`,
     `  Evidence  ${count(ruleKeys.length, 'rule')} · ${count(rulingIds.size, 'ruling')} · ${count(profiles.size, 'profile')} checked at bounds`,
     `  Run  pnpm exec react-tla ${command}`,
     ...(['useLayoutEffect', 'flushSync'].includes(name) ? ['  Layout flushSync  0407#b2 · DOMEntry#FlushCallback'] : []),
@@ -573,7 +580,7 @@ function apiIndex(rulings, rules, rows, catalogue, categories, apiGaps) {
 
 function findOperatorLine(all, operator) {
   const escaped = operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`^\\s*${escaped}(?:\\([^)]*\\))?\\s*==`);
+  const pattern = new RegExp(`^\\s*${escaped}(?:\\(.*\\))?\\s*==`);
   let inBlock = false;
   for (let i = 0; i < all.length; i++) {
     let line = all[i];
@@ -677,7 +684,7 @@ function readTla(relPath, cache) {
 function operatorBody(clean, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const match = new RegExp(
-    `^[ \\t]*${escaped}(?:\\([^)]*\\))?\\s*==([\\s\\S]*?)(?=\\n[ \\t]*[A-Za-z_]\\w*(?:\\([^)]*\\))?\\s*==|\\n====|$(?![\\s\\S]))`,
+    `^[ \\t]*${escaped}(?:\\(.*\\))?\\s*==([\\s\\S]*?)(?=\\n[ \\t]*[A-Za-z_]\\w*(?:\\(.*\\))?\\s*==|\\n====|$(?![\\s\\S]))`,
     'm',
   ).exec(clean);
   return match ? match[1] : '';
@@ -1197,6 +1204,7 @@ export async function proofLookup(options = {}) {
     'Child identity and reconciliation · LLP 0442 · checked at bounds',
     '  Run  pnpm exec react-tla check --only l2/reconciler/ChildLifetime.cfg --only l2/reconciler/ChildLifetime.alt.cfg',
     '  Suspense  pnpm exec react-tla check --only l2/reconciler/ChildLifetimeSuspense.cfg',
+    '  Tagged history  LifetimeEnvironment!History and !Boundary · pnpm exec react-tla check --only LifetimeHistory',
     '  Limits  Named rewrites and short arrays. No arbitrary tree depth, server portal hydration,',
     '          nested Suspense shell selection or state guarantees for duplicate keys.',
     '  Related  0025#b2 keyed siblings · 0316#b1 normalization · 0410#b3 experimental optimisticKey',
@@ -1210,6 +1218,8 @@ export async function proofLookup(options = {}) {
     '  Capture  captureReleaseTrace, captureReleaseTraceAsync, checkHookOrder',
     '  Replay  replayStoreTrace, replaySuspenseOutcomes',
     '  Run  pnpm exec node node_modules/react-tla/kit/capture-fixtures.mjs release',
+    '  Hook schedules  pnpm exec node node_modules/react-tla/kit/hook-schedules.mjs release',
+    '  Evidence  claim.correspondence · llp/0450-evidence.guide.md',
     '  Joint checks  pnpm exec react-tla check --only StorePublication --only StoreBoundary',
     '  Guide  llp/0443-release-capture.guide.md',
   ];

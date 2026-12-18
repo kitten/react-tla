@@ -524,7 +524,7 @@ export function consumerVerdict(options = {}) {
   // @ref LLP 0450#b1
   if (replay !== undefined || (Array.isArray(alternates) && alternates.length)) {
     boundary.correspondence = correspondence({...options, alternates: Array.isArray(alternates) ? alternates : []},
-      normalizedProperties.map(p => p.name), boundary.projection, reactTlaRevision, effectiveConfig, loadSpecs().readConfig);
+      normalizedProperties.map(p => p.name), boundary.projection, reactTlaRevision, effectiveConfig);
     if (Array.isArray(replay?.notices)) {
       for (const notice of replay.notices) {
         if (notice?.id === 'permissiveReplayEnvironment') boundary.notices.push({...notice});

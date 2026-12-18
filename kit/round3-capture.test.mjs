@@ -45,7 +45,7 @@ test.each(['main', 'release'])('explicit interval and teardown receipts on %s', 
     async steps(s) {
       s.drain();
       await s.input('write', () => Promise.resolve().then(() => { value++; }));
-      s.drain();
+      // Even a quiet final input needs a fresh drain at finish.
     },
   });
   expect(value).toBe(1);
@@ -59,4 +59,34 @@ test.each(['main', 'release'])('explicit interval and teardown receipts on %s', 
     return R.createElement(R.ErrorBoundary, {fallback: 'error'}, R.createElement(() => { throw Error('caught'); }));
   }});
   expect(caught.some(e => e.kind === 'caught')).toBe(true);
+});
+
+test.each(['main', 'release'])('bounded microtasks and explicit child removal on %s', async source => {
+  const events = [];
+  const active = new Set();
+  const subscribe = cb => { active.add(cb); return () => active.delete(cb); };
+  let value = 0, remove, Child;
+  const result = await captureReleaseTraceAsync({
+    source, observe: e => events.push(e), maxRounds: 12,
+    component(R) {
+      const [visible, set] = R.useState(true);
+      remove = () => set(false);
+      Child ??= () => String(R.useSyncExternalStore(subscribe, () => value));
+      return visible ? R.createElement(Child) : null;
+    },
+    async steps(s) {
+      s.drain();
+      await s.input('notify', async () => {
+        await Promise.resolve();
+        value++;
+        for (const cb of active) cb();
+      });
+      s.drain();
+      s.input('remove', remove);
+      s.drain();
+      expect(active.size).toBe(0);
+    },
+  });
+  expect(result.rows.filter(row => row.kind === 'drained').map(row => row.text)).toEqual(['0','1','']);
+  expect(events.at(-1)).toMatchObject({kind:'closed', input:2});
 });

@@ -25,8 +25,8 @@ every-frame claim one must also check intermediate commits.
 
 Supply an artifact identifier including the revision of the binding
 being executed. Wrap each external stimulus with `steps.input(label, fn)`
-and drain explicitly after an input even if it need not commit. The
-ordinal starts at one. Zero denotes the initial interval. Supply
+and drain explicitly after an input even if it need not commit. A final labeled input gets its own drain on completion, even
+without a new publication. The ordinal starts at one. Zero denotes the initial interval. Supply
 `replayMapping` by checked property in the call to `consumerVerdict`.
 
 ```js

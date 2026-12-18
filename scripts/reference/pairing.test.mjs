@@ -518,8 +518,8 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
     'Summary  useReducer',
     '  Scope  Ordered client update replay and rebase. Object.is dispatch without an eager return, including NaN and signed zero, render-phase restart, initializer and dispatcher edges.',
     '  Public contract  UpdateQueueContract, UseReducerContract',
-    '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection',
-    '  Evidence  12 rules · 9 rulings · 19 profiles checked at bounds',
+    '  Standard environment  UpdateQueueEnvironment, UpdateQueueClassSelection, HookObservationEnvironment',
+    '  Evidence  14 rules · 10 rulings · 21 profiles checked at bounds',
     '  Run  pnpm exec react-tla check --only l0/hook-dispatch/UseReducerBailout.cfg',
     '  Gap  pnpm exec react-tla explain G1',
     '',
@@ -540,6 +540,10 @@ test('explain supports Q85 API names, rulings, decisions, and Module#Operator (r
   expect(useReducer.indexOf('Public contract')).toBeLessThan(useReducer.indexOf('LLP 0010#b1'));
   expect(useReducer).toContain('Rules  0010#b1, 0010#b2, 0010#b3, 0010#b6, 0010#b7, 0010#b8, 0010#b9, 0333#b1, 0333#b2, 0333#b3, 0333#b4');
 
+  expect(lookup('useActionState').slice(0, 7).join('\n')).toContain('ActionQueueCheck.cfg');
+  expect(lookup('SuspenseContract#Wait').join('\n')).toContain('Internal relation');
+  expect(lookup('TransitionsContract#Optimistic').join('\n')).toContain('TransitionsContract.tla:16');
+  expect(lookup('key').join('\n')).toContain('LifetimeEnvironment!History');
   const optimistic = lookup('useOptimistic').join('\n');
   expect(optimistic).toContain('Rules  0021#b3, 0335#b1, 0335#b2, 0335#b3, 0335#b4');
   expect(optimistic).toContain('OptimisticPassthrough.tla#StableBaseFold');

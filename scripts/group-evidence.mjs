@@ -44,7 +44,7 @@ export function groupEvidence() {
       const parsed = readConfig(readFileSync(join(root,cfg),'utf8'));
       const run = ledger.findLast(row => row.cfg === cfg);
       assert.equal(run?.verdict,'pass',cfg);
-      const files = checkedFiles(tla, cfg, root, libraries, moduleImports, readConfig);
+      const files = checkedFiles(tla, cfg, root, libraries, moduleImports);
       assert.ok(files?.sources[basename(tla)]);
       return {files, projections:Object.fromEntries(parsed.properties), directives:parsed.rest, run};
     });

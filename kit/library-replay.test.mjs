@@ -60,7 +60,7 @@ async function makeTempHostReplay(dir, manifest) {
   cpSync(join(repoRoot, 'public/module-code.mjs'), join(dir, 'public/module-code.mjs'));
   cpSync(join(repoRoot, 'kit/host-replay.mjs'), join(dir, 'kit/host-replay.mjs'));
   cpSync(join(repoRoot, 'kit/replay-validation.mjs'), join(dir, 'kit/replay-validation.mjs'));
-  for (const path of ['kit/release-capture.mjs', 'harness/package.json', 'harness/adapter', 'harness/probes']) {
+  for (const path of ['scripts/parse-config.mjs', 'scripts/evidence.mjs', 'kit/release-capture.mjs', 'harness/package.json', 'harness/adapter', 'harness/probes']) {
     cpSync(join(repoRoot, path), join(dir, path), { recursive: true });
   }
   if (manifest !== undefined) {

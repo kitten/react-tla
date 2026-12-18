@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { basename, delimiter, join } from 'node:path';
 import {checkedFiles, rememberRun} from './evidence.mjs';
-import { readConfig, moduleImports, engine, everystatePackage, legacyPackage } from './specs.mjs';
+import { moduleImports, engine, everystatePackage, legacyPackage } from './specs.mjs';
 
 // The native everystate binary. Its WebAssembly fallback prints JSON, not
 // TLC output, so a platform without a binary needs REACT_TLA_ENGINE=legacy.
@@ -77,7 +77,7 @@ function interrupted(signal, output) {
 
 export function checkModule(tla, config, cwd, workers = 1, libraries = []) {
   const { executable, args } = checkerCommand(tla, config, workers, libraries);
-  const files = checkedFiles(tla, config, cwd, libraries, moduleImports, readConfig);
+  const files = checkedFiles(tla, config, cwd, libraries, moduleImports);
   const result = spawnSync(executable, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   const output = result.stdout + result.stderr;
@@ -87,7 +87,7 @@ export function checkModule(tla, config, cwd, workers = 1, libraries = []) {
 
 export function checkModuleAsync(tla, config, cwd, workers = 1, libraries = []) {
   const { executable, args } = checkerCommand(tla, config, workers, libraries);
-  const files = checkedFiles(tla, config, cwd, libraries, moduleImports, readConfig);
+  const files = checkedFiles(tla, config, cwd, libraries, moduleImports);
   return new Promise((resolve, reject) => {
     const child = spawn(executable, args, { cwd });
     let output = '';

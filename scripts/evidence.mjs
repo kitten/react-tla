@@ -1,3 +1,4 @@
+import {readConfig} from './parse-config.mjs';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
@@ -16,7 +17,7 @@ function normalizedConfig(text) {
     .filter(part => !part.startsWith('\\*')).join(' ');
 }
 
-export function checkedFiles(tla, config, cwd, libraries, imports, parse) {
+export function checkedFiles(tla, config, cwd, libraries, imports) {
   try {
     const root = resolve(cwd ?? '.', tla);
     const dirs = [dirname(root), ...libraries.map(dir => resolve(cwd ?? '.', dir))];
@@ -33,7 +34,7 @@ export function checkedFiles(tla, config, cwd, libraries, imports, parse) {
     visit(root);
     const text = readFileSync(resolve(cwd ?? '.', config), 'utf8');
     return {model: basename(root, '.tla'), sources: Object.fromEntries([...sources].sort()),
-      config: hash(text), bounds: hash(normalizedConfig(parse(text).rest.join("\n")))};
+      config: hash(text), bounds: hash(normalizedConfig(readConfig(text).rest.join("\n")))};
   } catch {
     // Checker diagnostics still own missing inputs and unsupported command forms.
     return null;
@@ -60,14 +61,14 @@ export function rememberReplay(result, {rows, model, word, projection, propertie
   return result;
 }
 
-export function correspondence({pristine, alternates, replay, replayMapping, modelFiles}, properties, projection, revision, config, parse) {
+export function correspondence({pristine, alternates, replay, replayMapping, modelFiles}, properties, projection, revision, config) {
   const warnings = [];
   const bounds = new Map();
   const files = [pristine, ...alternates].map((run, i) => {
     const recorded = runs.get(run);
     const cfg = i ? run?.config : config;
     const text = typeof cfg === 'string' && cfg.endsWith('.cfg') && existsSync(cfg) ? readFileSync(cfg,'utf8') : cfg;
-    const rest = typeof text === 'string' ? parse(text).rest : text?.rest;
+    const rest = typeof text === 'string' ? readConfig(text).rest : text?.rest;
     const synthetic = Array.isArray(rest) ? normalizedConfig(rest.join('\n')) : null;
     const key = recorded?.bounds ?? (synthetic === null ? null : hash(synthetic));
     if (!recorded) warnings.push('Unverified model files for profile ' + (i + 1));
@@ -81,8 +82,12 @@ export function correspondence({pristine, alternates, replay, replayMapping, mod
     const name = files[0].model + '.tla';
     const root = Array.isArray(modelFiles) ? modelFiles.find(file => typeof file === 'string' && basename(file) === name)
       : typeof modelFiles === 'string' ? join(modelFiles, name) : undefined;
-    if (modelFiles && (!root || !existsSync(root) || hash(readFileSync(root)) !== files[0].sources[name]))
-      warnings.push('Audited module differs from checked model or could not be located');
+    if (modelFiles) {
+      let digest;
+      try { if (root) digest = hash(readFileSync(root)); } catch { /* reported below */ }
+      if (digest !== files[0].sources[name])
+        warnings.push('Audited module differs from checked model or could not be located');
+    }
     for (const [index, other] of files.entries()) {
       if (other && JSON.stringify(other.sources) !== JSON.stringify(files[0].sources))
         warnings.push('Different model sources in profile ' + (index + 1));
